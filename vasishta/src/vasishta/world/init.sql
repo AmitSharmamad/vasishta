@@ -1,7 +1,7 @@
 -- The world's tables: what is installed, how each service is proven, the secrets, and what arrives.
 -- A row is one thing and the table is named for it. Columns are what is queried or joined;
 -- everything else is a config whose shape the owning model fixes by the row's type.
--- user_id columns point at host.users; the constraint is declared when the host schema lands.
+-- user_id columns point at agent.users; the agent's schema loads after this one and declares the constraint.
 
 CREATE EXTENSION IF NOT EXISTS vector;
 

@@ -7,8 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from tests.conftest import Connection
-from tests.world.fakes import Outcomes, host_with
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, Outcomes, host_with
 from vasishta.agent.tools.world.bash import bash
 from vasishta.agent.tools.world.python import python
 from vasishta.host import Host

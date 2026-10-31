@@ -8,6 +8,7 @@ import pytest
 from psycopg.rows import DictRow
 from pydantic import SecretStr
 
+from tests.conftest import someone
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.security.credential import Credential, Secret, SignIn
 from vasishta.world.security.encryption import Encryption
@@ -22,7 +23,7 @@ def secret(value: str, expires_at: datetime | None = None) -> Secret:
 async def test_store_then_get_reveals_the_secret(
     connection: psycopg.AsyncConnection[DictRow], encryption: Encryption, auth_id: UUID
 ) -> None:
-    user = uuid4()
+    user = await someone(connection)
     stored = await Credential.store(connection, encryption, auth_id, user, secret("ghp_token"))
     found = await Credential.get(
         connection, auth_id, user, Refused(Refusal.CREDENTIAL_MISSING, "none")
@@ -45,7 +46,7 @@ async def test_get_refuses_when_there_is_none(
 async def test_store_replaces_the_row_for_the_same_auth_and_user(
     connection: psycopg.AsyncConnection[DictRow], encryption: Encryption, auth_id: UUID
 ) -> None:
-    user = uuid4()
+    user = await someone(connection)
     first = await Credential.store(connection, encryption, auth_id, user, secret("old-token"))
     second = await Credential.store(connection, encryption, auth_id, user, secret("fresh-token"))
     assert second.id == first.id
@@ -67,7 +68,9 @@ async def test_expiry(
     connection: psycopg.AsyncConnection[DictRow], encryption: Encryption, auth_id: UUID
 ) -> None:
     soon = NOW + timedelta(minutes=5)
-    stored = await Credential.store(connection, encryption, auth_id, uuid4(), secret("t", soon))
+    stored = await Credential.store(
+        connection, encryption, auth_id, await someone(connection), secret("t", soon)
+    )
     assert not stored.expired(NOW)
     assert stored.expired(soon)
 
@@ -75,7 +78,7 @@ async def test_expiry(
 async def test_signin_from_begin_to_reveal(
     connection: psycopg.AsyncConnection[DictRow], encryption: Encryption, auth_id: UUID
 ) -> None:
-    user = uuid4()
+    user = await someone(connection)
     signin = SignIn(state="s3cr3t-state", verifier="v", expires_at=NOW + timedelta(minutes=10))
     pending = await Credential.begin_signin(connection, encryption, auth_id, user, signin)
     with pytest.raises(Refused) as refused:
@@ -96,7 +99,9 @@ async def test_an_unknown_or_expired_signin_is_refused(
     with pytest.raises(Refused):
         await Credential.by_signin(connection, "nobody", NOW)
     signin = SignIn(state="late", verifier="v", expires_at=NOW)
-    await Credential.begin_signin(connection, encryption, auth_id, uuid4(), signin)
+    await Credential.begin_signin(
+        connection, encryption, auth_id, await someone(connection), signin
+    )
     with pytest.raises(Refused):
         await Credential.by_signin(connection, "late", NOW)
 
@@ -104,7 +109,9 @@ async def test_an_unknown_or_expired_signin_is_refused(
 async def test_a_row_sealed_under_another_key_is_refused(
     connection: psycopg.AsyncConnection[DictRow], encryption: Encryption, auth_id: UUID
 ) -> None:
-    stored = await Credential.store(connection, encryption, auth_id, uuid4(), secret("t"))
+    stored = await Credential.store(
+        connection, encryption, auth_id, await someone(connection), secret("t")
+    )
     other = Encryption(key=bytes(32), key_id="0000000000000000")
     with pytest.raises(Refused) as refused:
         stored.reveal(other)
@@ -114,7 +121,7 @@ async def test_a_row_sealed_under_another_key_is_refused(
 async def test_remove(
     connection: psycopg.AsyncConnection[DictRow], encryption: Encryption, auth_id: UUID
 ) -> None:
-    user = uuid4()
+    user = await someone(connection)
     stored = await Credential.store(connection, encryption, auth_id, user, secret("t"))
     await stored.remove(connection)
     with pytest.raises(Refused):

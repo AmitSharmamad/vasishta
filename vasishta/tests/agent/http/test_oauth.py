@@ -12,6 +12,7 @@ from pydantic import HttpUrl
 
 from tests.conftest import Connection
 from tests.world.fakes import (
+    USER,
     Outcomes,
     Receive,
     Scope,
@@ -25,7 +26,6 @@ from tests.world.fakes import (
     signed_in,
 )
 from vasishta.agent.http.server import application
-from vasishta.agent.http.users import USER
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import pauses
 from vasishta.agent.tools.world.rest import rest

@@ -3,12 +3,12 @@
 from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass, field
 from typing import Annotated, Literal
+from uuid import UUID
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
 from langchain.agents.middleware.types import InputAgentState
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
-from langchain_core.runnables import RunnableConfig
 from langgraph.types import Command, Interrupt
 
 from vasishta.agent.http.events import (
@@ -33,7 +33,9 @@ from vasishta.agent.http.events import (
 )
 from vasishta.agent.http.memories import gated, weighed
 from vasishta.agent.http.threads import serde, threads
+from vasishta.agent.http.users import Me, who
 from vasishta.agent.providers.langchain.agent import Graph
+from vasishta.agent.providers.langchain.owner import config_for, owns
 from vasishta.agent.providers.langchain.pointers import begun, heard, unstamp, words
 from vasishta.agent.providers.langchain.signin import Reply
 from vasishta.agent.providers.langchain.window import opened, opening
@@ -197,57 +199,62 @@ class Chats:
 
     async def held(
         self,
+        me: Annotated[Me, Depends(who)],
         offset: Annotated[int, Query(ge=0)] = 0,
         limit: Annotated[int, Query(ge=1, le=LIMIT_MOST)] = 10,
     ) -> ChatList:
-        """GET /chats?offset=&limit=: a page of chats, latest activity first, one row per thread."""
+        """GET /chats?offset=&limit=: a page of the user's chats, latest activity first."""
         async with self.connections() as connection:
-            page = await threads(connection, serde(self.graph), offset, limit)
+            page = await threads(connection, serde(self.graph), me.id, offset, limit)
         return ChatList(count=len(page.rows), total=page.total, offset=offset, chats=page.rows)
 
-    async def read(self, chat_id: str) -> list[Event]:
+    async def read(self, chat_id: str, me: Annotated[Me, Depends(who)]) -> list[Event]:
         """GET /chats/{chat_id}: the chat so far as events, and what it waits on, if anything."""
-        held = await self.graph.aget_state({"configurable": {"thread_id": chat_id}})
-        if not held.values:
+        held = await self.graph.aget_state(config_for(chat_id, me.id))
+        if not held.values or not owns(me.id, held.metadata):
             raise Refused(Refusal.MALFORMED_CALL, f"no chat {chat_id}")
         pauses = tuple(pause for task in held.tasks for pause in task.interrupts)
         async with self.connections() as connection:
             log = await Log.weighed(connection, chat_id)
         return [*replayed(chat_id, held.values["messages"], log), *asked(pauses)]
 
-    async def open(self, message: Message) -> StreamingResponse:
+    async def open(self, message: Message, me: Annotated[Me, Depends(who)]) -> StreamingResponse:
         """POST /chats: a new chat and its first turn; the chat's id rides the X-Chat header."""
-        return self.turn(pointer(), self.payload(message), self.on(message.model))
+        return self.turn(pointer(), self.payload(message), self.on(message.model), me.id)
 
-    async def resume(self, chat_id: str, body: Message | Decision) -> StreamingResponse:
+    async def resume(
+        self, chat_id: str, body: Message | Decision, me: Annotated[Me, Depends(who)]
+    ) -> StreamingResponse:
         """POST /chats/{chat_id}: the next message, or what the paused turn waits for."""
         graph = self.on(body.model)
-        held = await graph.aget_state({"configurable": {"thread_id": chat_id}})
+        held = await graph.aget_state(config_for(chat_id, me.id))
+        if held.values and not owns(me.id, held.metadata):
+            raise Refused(Refusal.MALFORMED_CALL, f"no chat {chat_id}")
         pauses = [pause for task in held.tasks for pause in task.interrupts]
         resume = resumed(body, pauses)
         if resume is not None:
-            return self.turn(chat_id, resume, graph)
+            return self.turn(chat_id, resume, graph, me.id)
         if isinstance(body, Decision):
             raise Refused(Refusal.NOT_LIVE, "this chat waits on nothing")
-        return self.turn(chat_id, self.payload(body), graph)
+        return self.turn(chat_id, self.payload(body), graph, me.id)
 
     def payload(self, message: Message) -> InputAgentState:
         return InputAgentState(messages=[heard(worded(message))])
 
     def turn(
-        self, chat_id: str, payload: InputAgentState | Command[object], graph: Graph
+        self, chat_id: str, payload: InputAgentState | Command[object], graph: Graph, user_id: UUID
     ) -> StreamingResponse:
         return StreamingResponse(
-            self.events(chat_id, payload, graph),
+            self.events(chat_id, payload, graph, user_id),
             media_type="text/event-stream",
             headers={"X-Chat": chat_id},
         )
 
     async def events(
-        self, chat_id: str, payload: InputAgentState | Command[object], graph: Graph
+        self, chat_id: str, payload: InputAgentState | Command[object], graph: Graph, user_id: UUID
     ) -> AsyncIterator[str]:
         """LangGraph's two streams folded into events, one frame each; a failure ends it."""
-        config = RunnableConfig(configurable={"thread_id": chat_id})
+        config = config_for(chat_id, user_id)
         try:
             async for mode, data in graph.astream(payload, config=config, stream_mode=MODES):
                 for event in folded(mode, data):
@@ -255,15 +262,15 @@ class Chats:
             held = await graph.aget_state(config)
             for one, asked_text in begun(held.values.get("messages", [])):
                 carried = asked_text if isinstance(payload, dict) else None
-                async for line in self.moved_on(graph, chat_id, one, carried):
+                async for line in self.moved_on(graph, chat_id, one, carried, user_id):
                     yield line
         except Exception as error:
             yield frame(Error(message=f"{type(error).__name__}: {error}"))
 
     async def moved_on(
-        self, graph: Graph, chat_id: str, one: dict[str, object], carried: str | None
+        self, graph: Graph, chat_id: str, one: dict[str, object], carried: str | None, user_id: UUID
     ) -> AsyncIterator[str]:
-        fresh = RunnableConfig(configurable={"thread_id": bare(str(one["chat"]))})
+        fresh = config_for(bare(str(one["chat"])), user_id)
         first = heard(opening(chat_id, one))
         await graph.aupdate_state(fresh, {"messages": [first]})
         yield frame(moved(chat_id, one, carried))
@@ -275,5 +282,6 @@ class Chats:
                 yield frame(event)
         held = await graph.aget_state(fresh)
         for next_one, asked_text in begun(held.values.get("messages", [])):
-            async for line in self.moved_on(graph, bare(str(one["chat"])), next_one, asked_text):
+            again_on = self.moved_on(graph, bare(str(one["chat"])), next_one, asked_text, user_id)
+            async for line in again_on:
                 yield line

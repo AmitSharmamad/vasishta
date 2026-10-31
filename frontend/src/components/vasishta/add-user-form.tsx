@@ -1,0 +1,88 @@
+"use client";
+
+// One more user, added by the first: a name and a password (12+) sent to the
+// agent's POST /users through the /api/agent rewrite, as the sign-in form
+// sends its own. The server refuses anyone but the first user and any name
+// already taken; the refusal shows here. On success the list above refreshes.
+import { useRouter } from "next/navigation";
+import { useId, useState } from "react";
+import { Icons } from "@/lib/icons";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+const MIN_PASSWORD = 12;
+
+export function AddUserForm() {
+  const router = useRouter();
+  const id = useId();
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [added, setAdded] = useState<string | null>(null);
+  const short = password.length > 0 && password.length < MIN_PASSWORD;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy || short) return;
+    setBusy(true);
+    setError(null);
+    setAdded(null);
+    const res = await fetch("/api/agent/users", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name, password }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setAdded(name);
+      setName("");
+      setPassword("");
+      setBusy(false);
+      router.refresh();
+      return;
+    }
+    setError(typeof body?.message === "string" ? body.message : typeof body?.detail === "string" ? body.detail : `could not add the user (HTTP ${res.status})`);
+    setBusy(false);
+  };
+
+  return (
+    <form onSubmit={submit} className="grid gap-4 rounded-lg border border-border bg-card p-4 shadow-card" autoComplete="off">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-1.5">
+          <Label htmlFor={`${id}-n`}>Name</Label>
+          <Input id={`${id}-n`} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} required />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor={`${id}-p`}>Password</Label>
+          <Input
+            id={`${id}-p`}
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            aria-invalid={short || undefined}
+            required
+          />
+          <p className="text-xs text-muted-foreground">At least {MIN_PASSWORD} characters. They can change nothing here; tell them what you chose.</p>
+        </div>
+      </div>
+      {error ? (
+        <p role="alert" className="text-ui text-danger">
+          {error}
+        </p>
+      ) : null}
+      {added ? (
+        <p role="status" className="text-ui text-muted-foreground">
+          {added} can sign in now.
+        </p>
+      ) : null}
+      <div>
+        <Button type="submit" disabled={busy || !name || !password || short}>
+          <Icons.User /> {busy ? "Adding…" : "Add user"}
+        </Button>
+      </div>
+    </form>
+  );
+}

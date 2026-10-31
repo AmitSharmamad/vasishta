@@ -1,13 +1,15 @@
 // The settings leaf (General). One editable group, the console's own
 // preferences, which the web face owns (localStorage): the chat view, with a
-// live preview of what it changes (how the app looks is Appearance's); then what the agent's server was booted with, reported
+// live preview of what it changes (how the app looks is Appearance's); then who can sign
+// in, listed from GET /users, with a form for the first user alone to add one (POST /users,
+// add-user-form.tsx); then what the agent's server was booted with, reported
 // read-only from GET /settings: the model, the embedder, the judge, the
 // server, the database, the sandbox, the limits. Nothing here mutates the
 // server; a value changes by editing its .env and restarting, said once over
 // the group. Secrets arrive already masked (a …cdef tail, a present/absent
 // bit, a DSN without its password), so no key is ever in the clear here.
 import type { Metadata } from "next";
-import { AgentError, settings as readSettings, type Settings } from "@/lib/agent";
+import { AgentError, listUsers, settings as readSettings, whoAmI, type Me, type Settings, type UserRow } from "@/lib/agent";
 import { ErrorState } from "@/components/app/empty-state";
 import { RetryButton } from "@/components/app/retry-button";
 import { SettingsGroup, SettingsSection, ValueList, ValueRow } from "@/components/app/settings-section";
@@ -15,6 +17,8 @@ import { CopyButton } from "@/components/chat/tools/kit";
 import { RecordLeaf } from "@/components/vasishta/record-leaf";
 import { ChatPrefs } from "@/components/vasishta/chat-prefs";
 import { ShortcutPrefs } from "@/components/vasishta/shortcut-prefs";
+import { AddUserForm } from "@/components/vasishta/add-user-form";
+import { LocalTime } from "@/components/vasishta/local-time";
 
 export const metadata: Metadata = {
   title: "General · Settings · Vasishta",
@@ -44,6 +48,44 @@ function ChatGroup() {
       </SettingsSection>
       <SettingsSection level={3} id="shortcuts" title="Keyboard shortcuts" description="Turn them all on or off, or one at a time. Ctrl / shows them anywhere.">
         <ShortcutPrefs />
+      </SettingsSection>
+    </SettingsGroup>
+  );
+}
+
+/** Who can sign in: everyone, the first made first. The first user set the
+ *  server up and is the one who adds the others; anyone else sees the list. */
+async function UsersGroup() {
+  let users: UserRow[];
+  let me: Me;
+  try {
+    [users, me] = await Promise.all([listUsers(), whoAmI()]);
+  } catch {
+    return null;
+  }
+  const first = users[0];
+  const adds = first !== undefined && first.id === me.id;
+  const note = adds ? "You set this server up, so you add the others." : `${first?.name ?? "The first user"} set this server up and adds the others.`;
+  return (
+    <SettingsGroup title="Users" note={note}>
+      <SettingsSection
+        level={3}
+        id="users"
+        title="Who can sign in"
+        description="Each user has their own chats, memories, credentials, timers and webhooks. Services are the server’s, for everyone."
+      >
+        <ValueList>
+          {users.map((u) => (
+            <ValueRow key={u.id} label={u.id === me.id ? `${u.name} (you)` : u.name}>
+              {u.id === first?.id ? "Set the server up" : "Added"} <LocalTime seconds={Date.parse(u.created_at) / 1000} relative />
+            </ValueRow>
+          ))}
+        </ValueList>
+        {adds ? (
+          <div className="mt-4">
+            <AddUserForm />
+          </div>
+        ) : null}
       </SettingsSection>
     </SettingsGroup>
   );
@@ -94,6 +136,7 @@ export default async function SettingsPage() {
   return (
     <Leaf>
       <ChatGroup />
+      <UsersGroup />
       <SettingsGroup title="Server" note="Set on the agent’s server. To change a value, edit its .env and restart.">
         <SettingsSection level={3} id="model" title="Model" description="The model the agent uses, by its OpenRouter name.">
           <ValueList>

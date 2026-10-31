@@ -5,6 +5,7 @@ import pytest
 
 from tests.conftest import Connection
 from tests.world.fakes import (
+    USER,
     Embedder,
     Outcomes,
     Scripted,
@@ -15,7 +16,6 @@ from tests.world.fakes import (
     vector,
 )
 from vasishta.agent.http.server import application
-from vasishta.agent.http.users import USER
 from vasishta.host import Host
 from vasishta.world.protocols.webhook.event import Event
 from vasishta.world.protocols.webhook.outcome import Notify

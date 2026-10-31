@@ -8,9 +8,8 @@ import pytest
 from pydantic import SecretStr
 
 from tests.conftest import BY_API, Connection, Shop
-from tests.world.fakes import Outcomes
+from tests.world.fakes import USER, Outcomes
 from tests.world.protocols.webhook.test_receive import BODY, count, listen, post, signed
-from vasishta.agent.http.users import USER
 from vasishta.agent.tools.world.webhook import webhook
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused

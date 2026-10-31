@@ -8,8 +8,9 @@ from uuid import UUID
 from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.agents.middleware.types import ModelRequest, ModelResponse
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
-from langgraph.config import get_config, get_stream_writer
+from langgraph.config import get_stream_writer
 
+from vasishta.agent.providers.langchain.owner import chat_of, user_of
 from vasishta.agent.providers.langchain.pointers import calls, results, unstamp, whole, words
 from vasishta.agent.tools.kernel import recall, remember, revise
 from vasishta.host import Connections, Host
@@ -134,11 +135,10 @@ def placed(
 class Lookup(AgentMiddleware[AgentState[None], None, None]):
     """Before the model: the memories judged to steer; after it: what was shown and named."""
 
-    def __init__(self, host: Host, connections: Connections, user_id: UUID) -> None:
+    def __init__(self, host: Host, connections: Connections) -> None:
         super().__init__()
         self.host = host
         self.connections = connections
-        self.user_id = user_id
 
     async def gate(
         self, messages: list[AnyMessage], chat_id: str
@@ -152,17 +152,18 @@ class Lookup(AgentMiddleware[AgentState[None], None, None]):
             vectors = await self.host.embed([key for _, key, _, _ in seen])
         except Refused:  # the embedder not answering: the call goes on with no memories
             return [], {}, [], set()
+        user = user_of()
         async with self.connections() as connection:
             present = await Log.present(connection, chat_id, turn)
-            rule = await Memory.rule(connection, self.user_id)
+            rule = await Memory.rule(connection, user)
             pinned = {rule.id} if rule is not None and rule.id not in present else set()
-            held = await Memory.by_prefixes(connection, self.user_id, holding(messages))
+            held = await Memory.by_prefixes(connection, user, holding(messages))
             skip = sorted(present | pinned | {m.id for m in held})
             found = [
-                (index, await Memory.nearest(connection, self.user_id, v, CANDIDATES, skip=skip))
+                (index, await Memory.nearest(connection, user, v, CANDIDATES, skip=skip))
                 for (index, _, _, _), v in zip(seen, vectors, strict=True)
             ]
-            in_view = await Memory.among(connection, self.user_id, sorted(present | pinned))
+            in_view = await Memory.among(connection, user, sorted(present | pinned))
         once = {m.id: m for _, rows in found for m in rows}
         situation = Situation(
             task=task,
@@ -196,9 +197,9 @@ class Lookup(AgentMiddleware[AgentState[None], None, None]):
         verdicts: dict[UUID, Judgment],
         words: dict[UUID, Word],
     ) -> None:
-        chat_id = str(get_config()["configurable"]["thread_id"])
+        chat_id = chat_of()
         async with self.connections() as connection:
-            relied = await Memory.by_prefixes(connection, self.user_id, named(reply))
+            relied = await Memory.by_prefixes(connection, user_of(), named(reply))
             used = {m.id for m in relied}
             await Log.write(connection, chat_id, turn, str(reply.id), shown, used, verdicts, words)
 
@@ -207,7 +208,7 @@ class Lookup(AgentMiddleware[AgentState[None], None, None]):
         request: ModelRequest[None],
         handler: Callable[[ModelRequest[None]], Awaitable[ModelResponse[None]]],
     ) -> ModelResponse[None]:
-        chat_id = str(get_config()["configurable"]["thread_id"])
+        chat_id = chat_of()
         gated = await self.gate(request.messages, chat_id) if self.host.config.inject else None
         found, verdicts, present, pinned = gated if gated is not None else ([], {}, [], set())
         kept, words = chosen(found, verdicts, self.host.config.injected)

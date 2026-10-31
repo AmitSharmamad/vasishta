@@ -6,13 +6,14 @@ import json
 import secrets
 from dataclasses import dataclass, field
 from typing import Annotated
+from uuid import UUID
 
-from fastapi import APIRouter, Body, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from vasishta.agent.http.events import Decision
-from vasishta.agent.http.users import USER
+from vasishta.agent.http.users import Me, who
 from vasishta.agent.providers.langchain.tools import Tool
 from vasishta.agent.tools.signature import SIGNATURES, Signature, malformed
 from vasishta.host import Connections, Host
@@ -41,8 +42,8 @@ HELD_BYTES = 6
 class Tools:
     host: Host
     connections: Connections
-    #: Calls waiting on the user, by id: the tool's name and the call as it was given.
-    held: dict[str, tuple[str, dict[str, object]]] = field(default_factory=dict)
+    #: Calls waiting on a user, by id: whose, the tool's name and the call as it was given.
+    held: dict[str, tuple[UUID, str, dict[str, object]]] = field(default_factory=dict)
 
     def routes(self) -> APIRouter:
         """The tools, one line per route."""
@@ -60,7 +61,12 @@ class Tools:
             for one in SIGNATURES
         ]
 
-    async def call(self, name: str, fields: Annotated[dict[str, object], Body()]) -> JSONResponse:
+    async def call(
+        self,
+        name: str,
+        fields: Annotated[dict[str, object], Body()],
+        me: Annotated[Me, Depends(who)],
+    ) -> JSONResponse:
         """POST /tools/{name}: the body is the tool's call; the answer is what the model reads."""
         signature = BY_NAME.get(name)
         if signature is None:
@@ -73,23 +79,26 @@ class Tools:
         traits = signature.traits
         if traits is not None and traits.confirms is not None and traits.confirms(asked.call):
             held_id = secrets.token_hex(HELD_BYTES)
-            self.held[held_id] = (name, given)
+            self.held[held_id] = (me.id, name, given)
             pending = {"pending": held_id, "tool": name, "reason": asked.reason}
             return JSONResponse({**pending, "call": asked.call.model_dump(mode="json")}, 202)
-        return await self.run(name, given)
+        return await self.run(name, given, me.id)
 
-    async def decide(self, held_id: str, decision: Decision) -> JSONResponse:
+    async def decide(
+        self, held_id: str, decision: Decision, me: Annotated[Me, Depends(who)]
+    ) -> JSONResponse:
         """POST /tools/pending/{held_id}: the held call runs on approve, dropped on reject."""
-        held = self.held.pop(held_id, None)
-        if held is None:
+        held = self.held.get(held_id)
+        if held is None or held[0] != me.id:
             raise HTTPException(404, f"no call is waiting as {held_id}")
-        name, given = held
+        del self.held[held_id]
+        _, name, given = held
         if not decision.approve:
             return JSONResponse({"rejected": held_id, "tool": name})
-        return await self.run(name, given)
+        return await self.run(name, given, me.id)
 
-    async def run(self, name: str, given: dict[str, object]) -> JSONResponse:
+    async def run(self, name: str, given: dict[str, object], user_id: UUID) -> JSONResponse:
         """One call as the graph runs it; no model's, so its answer comes back whole."""
-        called = Tool(self.host, self.connections, USER, BY_NAME[name], offload=False)
+        called = Tool(self.host, self.connections, BY_NAME[name], offload=False, user_id=user_id)
         text, _ = await called.invoke(**given)
         return JSONResponse(json.loads(text))

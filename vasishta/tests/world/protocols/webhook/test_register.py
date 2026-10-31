@@ -6,8 +6,7 @@ import pytest
 from pydantic_core import to_json
 
 from tests.conftest import BY_API, Connection, Shop
-from tests.world.fakes import Outcomes
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, Outcomes
 from vasishta.agent.tools.world.webhook import webhook
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused

@@ -5,8 +5,7 @@ from uuid import uuid4
 import pytest
 
 from tests.conftest import Connection
-from tests.world.fakes import vector
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, vector
 from vasishta.pointers import short, shown
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.protocols.webhook.event import Event

@@ -8,6 +8,7 @@ import uvicorn
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from vasishta.agent.http.accounts import Users
 from vasishta.agent.http.chat import Chats
 from vasishta.agent.http.credentials import Credentials
 from vasishta.agent.http.files import Files
@@ -19,7 +20,6 @@ from vasishta.agent.http.services import Services
 from vasishta.agent.http.settings import Shown
 from vasishta.agent.http.timers import Timers
 from vasishta.agent.http.tools import Tools
-from vasishta.agent.http.users import USER, Users
 from vasishta.agent.http.webhooks import Webhooks
 from vasishta.agent.providers.langchain.agent import Graph, graphs, saver
 from vasishta.config import Config, load
@@ -42,6 +42,7 @@ STATUS = {
     Refusal.PAYLOAD_INVALID: 422,
     Refusal.TOO_LARGE: 413,
     Refusal.NOT_LIVE: 409,
+    Refusal.NOT_ALLOWED: 403,
     Refusal.UNREACHABLE: 502,
 }
 
@@ -77,6 +78,7 @@ def fitted(
     guard = [Depends(users.signed_in)]
     built.include_router(users.routes())
     built.include_router(credentials.landed())
+    built.include_router(users.guarded(), dependencies=guard)
     built.include_router(Services(host, connections).routes(), dependencies=guard)
     built.include_router(credentials.routes(), dependencies=guard)
     built.include_router(Files(host.config).routes(), dependencies=guard)
@@ -113,7 +115,7 @@ async def served(built: FastAPI) -> AsyncIterator[None]:
     host = await build(config, run_code)
     try:
         async with saver(config) as checkpointer:
-            graph, named = graphs(host, checkpointer, USER)
+            graph, named = graphs(host, checkpointer)
             fitted(built, host, host.pool.connection, graph, named)
             await armed(host, host.pool.connection)
             host.scheduler.start()

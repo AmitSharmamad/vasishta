@@ -2,14 +2,14 @@
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from vasishta.agent.http.users import USER
+from vasishta.agent.http.users import Me, who
 from vasishta.host import Connections, Host
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.protocols.rest.config import RestConfig
@@ -24,7 +24,7 @@ LISTED_SPEC = {"services": {"__all__": {"spec"}}}
 
 
 class Installed(BaseModel):
-    """GET /services/{name}: the service and where it stands for the one user, on the wire."""
+    """GET /services/{name}: the service and where it stands for the user, on the wire."""
 
     model_config = {"frozen": True}
 
@@ -82,20 +82,22 @@ class Services:
     def now(self) -> datetime:
         return datetime.fromtimestamp(self.host.now(), UTC)
 
-    async def installed(self, q: str = "", offset: int = 0, limit: int = 50) -> Listing:
+    async def installed(
+        self, me: Annotated[Me, Depends(who)], q: str = "", offset: int = 0, limit: int = 50
+    ) -> Listing:
         """GET /services: a page of services whose name contains q, where each stands; no spec."""
         async with self.connections() as connection:
             page = await Page.read(connection, q, offset, limit)
             ids = [service.id for service in page.services]
-            standing = await Standing.read(connection, USER, ids, self.now())
+            standing = await Standing.read(connection, me.id, ids, self.now())
         services = [Installed.of(one, standing[one.id]) for one in page.services]
         return Listing(count=len(services), total=page.total, offset=offset, services=services)
 
-    async def get(self, name: str) -> Installed:
-        """GET /services/{name}: the row with its spec and where it stands for the one user."""
+    async def get(self, name: str, me: Annotated[Me, Depends(who)]) -> Installed:
+        """GET /services/{name}: the row with its spec and where it stands for the user."""
         async with self.connections() as connection:
             service = await Service.get(connection, name)
-            standing = await Standing.read(connection, USER, [service.id], self.now())
+            standing = await Standing.read(connection, me.id, [service.id], self.now())
         return Installed.of(service, standing[service.id])
 
     async def auth(self, name: str, kind: Kind) -> Auth:

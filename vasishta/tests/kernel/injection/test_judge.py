@@ -4,8 +4,7 @@ from pydantic import HttpUrl, SecretStr
 from typesafe_sdk import NoulAnswer
 
 from tests.conftest import Connection
-from tests.world.fakes import vector
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, vector
 from vasishta.config import Judge
 from vasishta.kernel.injection.judge import UNJUDGED, Situation, judged, read
 from vasishta.kernel.memory.memory import Memory

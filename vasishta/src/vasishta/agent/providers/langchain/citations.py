@@ -2,16 +2,15 @@
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from uuid import UUID
 
 from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.agents.middleware.types import ToolCallRequest
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 from langchain_core.messages.tool import ToolCall
-from langgraph.config import get_config
 from langgraph.types import Command
 from pydantic import ValidationError
 
+from vasishta.agent.providers.langchain.owner import chat_of, user_of
 from vasishta.agent.providers.langchain.pointers import (
     results,
     unstamp,
@@ -94,18 +93,17 @@ def in_window(pointers: list[str], messages: list[AnyMessage]) -> tuple[list[Cit
 class Citations(AgentMiddleware[AgentState[None], None, None]):
     """Before a world call: what it cites, resolved and judged; after: the logs, and the card."""
 
-    def __init__(self, host: Host, connections: Connections, user_id: UUID) -> None:
+    def __init__(self, host: Host, connections: Connections) -> None:
         super().__init__()
         self.host = host
         self.connections = connections
-        self.user_id = user_id
 
     async def resolved(self, pointers: list[str], messages: list[AnyMessage]) -> list[Cited]:
         """Each pointer as what it names: a message in view, a memory, a document; else refused."""
         found, elsewhere = in_window(pointers, messages)
         prefixes = [bare(p) for p in elsewhere]
         async with self.connections() as connection:
-            held = await Memory.by_prefixes(connection, self.user_id, prefixes)
+            held = await Memory.by_prefixes(connection, user_of(), prefixes)
             read = await check.documents(connection, prefixes)
         bodies = {short(m.id): m.body for m in held}
         docs = {short(d.id): d for d in read}
@@ -169,7 +167,7 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
         answered = await handler(request)
         if isinstance(answered, ToolMessage):
             made = Crossing(
-                chat_id=str(get_config()["configurable"]["thread_id"]),
+                chat_id=chat_of(),
                 call_id=str(call["id"]),
                 reply=reply_of(messages, str(call["id"])),
                 tool=signature.name,

@@ -70,6 +70,25 @@ export async function setupRequired(): Promise<boolean> {
   return body.required;
 }
 
+// --- users -------------------------------------------------------------------
+
+/** Who is signed in, and until when. */
+export type Me = { id: string; name: string; expires_at: string };
+
+/** `GET /me` — the signed-in user; 401 when signed out. */
+export async function whoAmI(): Promise<Me> {
+  return (await call("/me")).json();
+}
+
+/** One user as the list shows them: never a hash. */
+export type UserRow = { id: string; name: string; created_at: string };
+
+/** `GET /users` — everyone, the first made first. The first user, who set the
+ *  server up, is the one who adds the others (`POST /users`, from the page). */
+export async function listUsers(): Promise<UserRow[]> {
+  return (await call("/users")).json();
+}
+
 // --- services ----------------------------------------------------------------
 
 /** What a service's tool needs to reach it; `tool` names the protocol or database. */
@@ -81,7 +100,7 @@ export type ServiceConfig = {
   [key: string]: unknown;
 };
 
-/** The service's api scheme and the one user's credential for it, as the list
+/** The service's api scheme and the signed-in user's credential for it, as the list
  *  shows them. `auth` is the scheme's type (key, basic, oauth, signed, saml,
  *  public) or null when the service names none; `registered` is false only for
  *  an oauth scheme whose app is not on the row yet; `credential` is `expired`
@@ -176,7 +195,7 @@ export async function listCredentials(): Promise<CredentialRow[]> {
 }
 
 /** `PUT /credentials/<name>` — the one secret for the service's api scheme,
- *  sealed for the one user; a PUT replaces. `expiresAt` is an ISO instant. */
+ *  sealed for the signed-in user; a PUT replaces. `expiresAt` is an ISO instant. */
 export async function putCredential(
   name: string,
   value: string,
@@ -247,7 +266,7 @@ export type WebhookRow = {
   created_at: string;
 };
 
-/** `GET /webhooks` — every webhook the one user registered, no secret. */
+/** `GET /webhooks` — every webhook the signed-in user registered, no secret. */
 export async function listWebhooks(): Promise<WebhookRow[]> {
   return (await call("/webhooks")).json();
 }
@@ -428,7 +447,7 @@ export type MemoryRow = {
   last_used_at: string | null;
 };
 
-/** `GET /memories` — everything the one user keeps, most used first, then last changed. */
+/** `GET /memories` — everything the signed-in user keeps, most used first, then last changed. */
 export async function listMemories(): Promise<MemoryRow[]> {
   return (await call("/memories")).json();
 }

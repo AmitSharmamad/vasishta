@@ -8,10 +8,9 @@ import pytest
 from pydantic import HttpUrl
 
 from tests.conftest import Connection, Shop
-from tests.world.fakes import Outcomes, Scripted, Transaction, graph_over, host_for, signed_in
+from tests.world.fakes import USER, Outcomes, Scripted, Transaction, graph_over, host_for, signed_in
 from tests.world.protocols.webhook.test_receive import BODY, listen, signed
 from vasishta.agent.http.server import app, application, refused, run_code
-from vasishta.agent.http.users import USER
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import pauses
 from vasishta.host import Host

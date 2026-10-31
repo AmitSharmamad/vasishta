@@ -79,11 +79,11 @@ class Click(BaseModel):
         return {(str(row["service"]), str(row["key"])): int(row["uses"]) for row in rows}
 
     @classmethod
-    async def every[Row](cls, connection: AsyncConnection[Row]) -> list[Self]:
-        """Every cited document of every call, in the order the calls were made."""
-        query = f"SELECT {COLUMNS} FROM agent.click_log ORDER BY at, key"
+    async def within[Row](cls, connection: AsyncConnection[Row], chat_ids: list[str]) -> list[Self]:
+        """Every cited document of every call in these chats, in the order the calls were made."""
+        query = f"SELECT {COLUMNS} FROM agent.click_log WHERE chat_id = ANY(%s) ORDER BY at, key"
         async with connection.cursor(row_factory=dict_row) as cursor:
-            await cursor.execute(query)
+            await cursor.execute(query, (chat_ids,))
             return [cls.model_validate(row) for row in await cursor.fetchall()]
 
     @classmethod

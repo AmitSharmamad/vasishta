@@ -6,6 +6,7 @@ from collections.abc import Awaitable, Callable, MutableMapping, Sequence
 from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import dataclass, field
 from datetime import UTC
+from uuid import UUID
 
 import httpx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -22,7 +23,7 @@ from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
 from pydantic import Field
 
-from vasishta.agent.http.users import COOKIE, USER
+from vasishta.agent.http.users import COOKIE
 from vasishta.agent.providers.langchain.agent import Graph, Middleware, agent, prompt
 from vasishta.agent.providers.langchain.tools import tools
 from vasishta.agent.tools.signature import SIGNATURES
@@ -37,8 +38,12 @@ Send = Callable[[Scope], Awaitable[None]]
 App = Callable[[Scope, Receive, Send], Awaitable[None]]
 
 DIMENSIONS = 8
-#: The one user every app in a test is signed in as.
+#: The two users every test's tables hold: the first, whom an app in a test is signed in as
+#: unless it says otherwise, and another, for what must stay apart.
+USER = UUID(int=0)
+OTHER = UUID(int=1)
 ACCOUNT = {"name": "user", "password": "a long enough password"}
+OTHERS = {"name": "other", "password": "a long enough password"}
 
 
 async def body_of(receive: Receive) -> bytes:
@@ -128,11 +133,11 @@ def host_with(
     )
 
 
-async def signed_in(app: FastAPI) -> httpx.AsyncClient:
-    """A fresh client of the app, the first user made, the cookie the server set on each call."""
+async def signed_in(app: FastAPI, account: dict[str, str] = ACCOUNT) -> httpx.AsyncClient:
+    """A fresh client of the app signed in as the account, with the cookie the server set."""
     transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://agent") as setup:
-        made = await setup.post("/setup", json=ACCOUNT)
+    async with httpx.AsyncClient(transport=transport, base_url="http://agent") as signing:
+        made = await signing.post("/login", json=account)
     held = {COOKIE: made.cookies[COOKIE]}
     return httpx.AsyncClient(transport=transport, base_url="http://agent", cookies=held)
 
@@ -194,9 +199,9 @@ def graph_over(
     Saved in memory unless a saver is given.
     """
     saver = InMemorySaver() if saver is None else saver
-    return agent(model, tools(host, connections, USER, saver), kept, saver, prompt(window=True))
+    return agent(model, tools(host, connections, saver), kept, saver, prompt(window=True))
 
 
 def bound_over(host: Host, connections: Connections) -> list[StructuredTool]:
     """The tools alone, over a saver nothing else sees."""
-    return tools(host, connections, USER, InMemorySaver())
+    return tools(host, connections, InMemorySaver())

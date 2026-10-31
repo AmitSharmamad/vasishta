@@ -16,6 +16,7 @@ class Refusal(StrEnum):
     PAYLOAD_INVALID = "payload_invalid"
     TOO_LARGE = "too_large"
     NOT_LIVE = "not_live"
+    NOT_ALLOWED = "not_allowed"
     UNREACHABLE = "unreachable"
 
 

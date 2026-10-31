@@ -3,6 +3,7 @@
 import json
 from dataclasses import dataclass
 from typing import Annotated
+from uuid import UUID
 
 from langchain_core.messages import AIMessage, AnyMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
@@ -12,6 +13,7 @@ from langgraph.prebuilt import InjectedState
 from langgraph.types import Command
 from pydantic import BaseModel, create_model
 
+from vasishta.agent.providers.langchain.owner import owns, user_of
 from vasishta.agent.providers.langchain.pointers import (
     folds,
     results,
@@ -36,10 +38,12 @@ class Injected(BaseModel):
     tool_call_id: Annotated[str, InjectedToolCallId]
 
 
-async def saved(saver: BaseCheckpointSaver[str], chat: str) -> list[AnyMessage]:
-    """A chat's messages off the checkpointer; none for a chat that is not there."""
+async def saved(saver: BaseCheckpointSaver[str], chat: str, user_id: UUID) -> list[AnyMessage]:
+    """A chat's messages off the checkpointer; none for a chat not there, or not this user's."""
     kept = await saver.aget_tuple(RunnableConfig(configurable={"thread_id": chat}))
-    return [] if kept is None else list(kept.checkpoint["channel_values"].get("messages", []))
+    if kept is None or not owns(user_id, kept.metadata):
+        return []
+    return list(kept.checkpoint["channel_values"].get("messages", []))
 
 
 CARRIED = "Carried from it, readable by pointer:\n"
@@ -82,12 +86,12 @@ def parent(messages: list[AnyMessage]) -> str | None:
 
 
 async def chain(
-    saver: BaseCheckpointSaver[str], messages: list[AnyMessage]
+    saver: BaseCheckpointSaver[str], messages: list[AnyMessage], user_id: UUID
 ) -> list[list[AnyMessage]]:
-    """The chat's messages, then each chat it continued from, the oldest last."""
+    """The chat's messages, then each of the user's chats it continued from, the oldest last."""
     chats = [messages]
     while (above := parent(chats[-1])) is not None:
-        chats.append(await saved(saver, above))
+        chats.append(await saved(saver, above, user_id))
     return chats
 
 
@@ -143,10 +147,11 @@ class ReadTool:
     async def invoke(self, **fields: object) -> Command[object]:
         given = Injected.model_validate(fields)
         call = read.ReadCall.model_validate(own(fields))
+        user = user_of()
         if call.pointer is None:
-            messages = await saved(self.saver, call.chat) if call.chat else given.messages
+            messages = await saved(self.saver, call.chat, user) if call.chat else given.messages
             return answer(given.tool_call_id, read.NAME, table(messages, folds(messages)))
-        for messages in await chain(self.saver, given.messages):
+        for messages in await chain(self.saver, given.messages, user):
             found = dict(results(messages))
             if call.pointer in found:
                 text = unstamp(words(found[call.pointer].content))[1]

@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage
 
 from tests.conftest import Connection, Shop
 from tests.world.fakes import (
+    USER,
     Outcomes,
     Scripted,
     Transaction,
@@ -18,7 +19,6 @@ from tests.world.fakes import (
     signed_in,
 )
 from vasishta.agent.http.server import application
-from vasishta.agent.http.users import USER
 from vasishta.agent.providers.langchain.agent import Middleware, prompt
 from vasishta.agent.providers.langchain.model import model
 from vasishta.agent.providers.langchain.pointers import Pointers
@@ -54,7 +54,7 @@ async def test_a_bound_signature_answers_json_and_a_refusal_as_json(
 ) -> None:
     del service_id
     uninstall = next(one for one in SIGNATURES if one.name == "uninstall")
-    bound = Tool(host, Transaction(connection).connections, USER, uninstall)
+    bound = Tool(host, Transaction(connection).connections, uninstall, user_id=USER)
     rests: dict[str, object] = {"reason": "retired", "citations": []}
     (removed,) = json.loads((await bound.invoke(**rests, names=["shop"]))[0])
     assert (removed["name"], removed["removed"]) == ("shop", True)

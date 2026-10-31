@@ -1,13 +1,14 @@
 """What the agent keeps: listed and removed by the user; and what the gate did, as chat events."""
 
 from dataclasses import dataclass
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from langchain_core.messages import AIMessage, BaseMessage
 
 from vasishta.agent.http.events import Event, Installing, ShownMemories
-from vasishta.agent.http.users import USER
+from vasishta.agent.http.users import Me, who
 from vasishta.host import Connections
 from vasishta.kernel.memory.call import Forgotten
 from vasishta.kernel.memory.memory import Memory
@@ -26,15 +27,15 @@ class Memories:
         route("/memories/{memory_id}", self.remove, methods=["DELETE"])
         return router
 
-    async def held(self) -> list[Memory]:
-        """GET /memories: everything the one user keeps, last changed first."""
+    async def held(self, me: Annotated[Me, Depends(who)]) -> list[Memory]:
+        """GET /memories: everything the user keeps, last changed first."""
         async with self.connections() as connection:
-            return await Memory.held(connection, USER)
+            return await Memory.held(connection, me.id)
 
-    async def remove(self, memory_id: UUID) -> Forgotten:
+    async def remove(self, memory_id: UUID, me: Annotated[Me, Depends(who)]) -> Forgotten:
         """DELETE /memories/{memory_id}."""
         async with self.connections() as connection:
-            await (await Memory.get(connection, short(memory_id), USER)).remove(connection)
+            await (await Memory.get(connection, short(memory_id), me.id)).remove(connection)
         return Forgotten(id=memory_id)
 
 

@@ -143,7 +143,7 @@ export async function ServicePanel({
   const canAuthenticate = service.auth === "oauth" && service.registered;
 
   // The auth row carries the scheme's own facts (its allowed hosts); the
-  // webhooks are the one user's, filtered to this service. A failed read only
+  // webhooks are the signed-in user's, filtered to this service. A failed read only
   // empties its part. The two reads are independent, so they ride together.
   const [auth, hooks, all] = await Promise.all([
     getServiceAuth(slug, "api").catch(() => null),

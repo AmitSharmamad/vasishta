@@ -6,9 +6,8 @@ from langchain_core.messages import AIMessage
 
 from tests.agent.providers.test_langchain import frames
 from tests.conftest import Connection, Shop
-from tests.world.fakes import Scripted, Transaction, graph_over, host_for, signed_in
+from tests.world.fakes import USER, Scripted, Transaction, graph_over, host_for, signed_in
 from vasishta.agent.http.server import application
-from vasishta.agent.http.users import USER
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import Tool, pauses
 from vasishta.agent.tools.signature import SIGNATURES
@@ -26,7 +25,7 @@ TREE = {
 
 def bound(name: str, host: Host, connection: Connection) -> Tool:
     one = next(one for one in SIGNATURES if one.name == name)
-    return Tool(host, Transaction(connection).connections, USER, one)
+    return Tool(host, Transaction(connection).connections, one, user_id=USER)
 
 
 async def test_components_lists_and_matches_through_the_binding(

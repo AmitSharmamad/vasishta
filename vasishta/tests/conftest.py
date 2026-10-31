@@ -7,7 +7,7 @@ import tempfile
 from collections.abc import AsyncIterator, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import psycopg
 import pytest
@@ -15,8 +15,8 @@ from psycopg.rows import DictRow, dict_row
 from psycopg.types.json import Jsonb
 from pydantic import HttpUrl, SecretStr
 
-from tests.world.fakes import Receive, Scope, Send, body_of, reply
-from vasishta.agent.http.users import USER
+from tests.world.fakes import ACCOUNT, OTHER, OTHERS, USER, Receive, Scope, Send, body_of, reply
+from vasishta.agent.http.users import SALT_BYTES, hashed
 from vasishta.config import load
 from vasishta.world.protocols.rest.config import RestConfig
 from vasishta.world.security.api.key import Key
@@ -41,6 +41,13 @@ BY_API = Hmac(
 
 SOURCE = Path(__file__).parents[1] / "src" / "vasishta"
 INITS = (SOURCE / "world" / "init.sql", SOURCE / "agent" / "init.sql")
+#: Both users under one salt, the hash derived once: scrypt is slow by design.
+SALT = bytes(SALT_BYTES)
+HASH = hashed(SecretStr(ACCOUNT["password"]), SALT)
+USERS = """
+    INSERT INTO agent.users (id, name, salt, hash) VALUES (%s, %s, %s, %s), (%s, %s, %s, %s)
+"""
+SOMEONE = "INSERT INTO agent.users (name, salt, hash) VALUES (%s, %s, %s) RETURNING id"
 
 
 @pytest.fixture
@@ -52,7 +59,19 @@ async def connection() -> AsyncIterator[psycopg.AsyncConnection[DictRow]]:
     async with opened, opened.transaction(force_rollback=True):
         for init in INITS:
             await opened.execute(init.read_text())
+        rows = (USER, ACCOUNT["name"], SALT, HASH, OTHER, OTHERS["name"], SALT, HASH)
+        await opened.execute(USERS, rows)
         yield opened
+
+
+async def someone(connection: Connection) -> UUID:
+    """One more user's row, so a credential, a timer or a webhook has someone to belong to."""
+    cursor = await connection.execute(SOMEONE, (f"user-{uuid4().hex}", SALT, HASH))
+    row = await cursor.fetchone()
+    assert row is not None
+    identifier = row["id"]
+    assert isinstance(identifier, UUID)
+    return identifier
 
 
 @pytest.fixture

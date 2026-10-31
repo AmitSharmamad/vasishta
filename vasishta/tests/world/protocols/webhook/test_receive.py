@@ -11,8 +11,7 @@ import httpx
 import pytest
 
 from tests.conftest import BY_API, Connection, Shop
-from tests.world.fakes import Outcomes, host_with
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, Outcomes, host_with
 from vasishta.agent.tools.world.webhook import webhook
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refused

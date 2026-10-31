@@ -8,12 +8,12 @@ from uuid import UUID, uuid4
 import pytest
 from langchain.agents.middleware.types import InputAgentState
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
-from langchain_core.runnables import RunnableConfig
 from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
 from tests.conftest import Connection
 from tests.world.fakes import (
+    USER,
     Receive,
     Scope,
     Scripted,
@@ -27,9 +27,9 @@ from tests.world.fakes import (
 )
 from vasishta.agent.http.chat import MODEL, done
 from vasishta.agent.http.events import ToolResult
-from vasishta.agent.http.users import USER
 from vasishta.agent.providers.langchain.agent import Graph
 from vasishta.agent.providers.langchain.citations import Citations, Crossing
+from vasishta.agent.providers.langchain.owner import config_for
 from vasishta.agent.providers.langchain.pointers import Pointers, heard, unstamp
 from vasishta.agent.providers.langchain.tools import Tool, pauses
 from vasishta.agent.tools.signature import SIGNATURES
@@ -40,7 +40,7 @@ from vasishta.kernel.citation.log import Click
 from vasishta.pointers import SHORT, short
 from vasishta.world.security.encryption import Encryption
 
-CONFIG = RunnableConfig(configurable={"thread_id": "k1"})
+CONFIG = config_for("k1", USER)
 
 CONTENT = {"summary": "List the orders", "description": "Every order.", "api": {"method": "GET"}}
 
@@ -92,7 +92,7 @@ def host(encryption: Encryption, folder: Path) -> Host:
 
 def bound(host: Host, connection: Connection, name: str) -> Tool:
     one = next(s for s in SIGNATURES if s.name == name)
-    return Tool(host, Transaction(connection).connections, USER, one)
+    return Tool(host, Transaction(connection).connections, one, user_id=USER)
 
 
 async def settled(host: Host) -> None:
@@ -123,7 +123,7 @@ async def test_a_call_cites_a_document_of_its_service_by_id_or_is_refused(
 ) -> None:
     model = Scripted(replies=[])
     connections = Transaction(connection).connections
-    kept = [pauses(), Pointers(host.config.window_tokens), Citations(host, connections, USER)]
+    kept = [pauses(), Pointers(host.config.window_tokens), Citations(host, connections)]
     graph = graph_over(host, connections, model, kept)
     on = {"service": "vendor", "method": "GET", "endpoint": "/orders"}
     blind = step("c1", "rest", reason="list", **on)
@@ -178,7 +178,7 @@ async def test_a_cited_document_leaves_one_click_and_the_judgment_on_the_result(
 ) -> None:
     model = Scripted(replies=[])
     connections = Transaction(connection).connections
-    kept = [pauses(), Pointers(host.config.window_tokens), Citations(host, connections, USER)]
+    kept = [pauses(), Pointers(host.config.window_tokens), Citations(host, connections)]
     graph = graph_over(host, connections, model, kept)
     cited = await listed(graph, model, document_id)
     await settled(host)
@@ -218,7 +218,7 @@ def test_a_tool_message_carries_the_judgment_onto_the_event() -> None:
 
 
 async def test_a_call_that_did_not_run_leaves_no_click(host: Host, connection: Connection) -> None:
-    crossing = Citations(host, Transaction(connection).connections, USER)
+    crossing = Citations(host, Transaction(connection).connections)
     document = Document(id=uuid4(), service="vendor", key="GET /orders", content="{}")
     refused = Crossing("k1", "c9", "", "rest", {"outcome": "credential_missing", "status": None})
     await crossing.logged(refused, [], [document], UNJUDGED)

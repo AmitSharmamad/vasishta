@@ -4,8 +4,7 @@ from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMes
 from langchain_core.messages.tool import ToolCall
 
 from tests.conftest import Connection
-from tests.world.fakes import vector
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, vector
 from vasishta.agent.providers.langchain.lookup import chosen, holding, observations, placed, turn_of
 from vasishta.agent.providers.langchain.pointers import stamp
 from vasishta.kernel.injection.judge import UNJUDGED, Judgment

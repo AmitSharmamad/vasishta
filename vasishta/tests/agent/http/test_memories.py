@@ -2,6 +2,7 @@
 
 from tests.conftest import Connection, Shop
 from tests.world.fakes import (
+    USER,
     Outcomes,
     Scripted,
     Transaction,
@@ -11,7 +12,6 @@ from tests.world.fakes import (
     vector,
 )
 from vasishta.agent.http.server import application
-from vasishta.agent.http.users import USER
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import pauses
 from vasishta.kernel.memory.memory import Memory
