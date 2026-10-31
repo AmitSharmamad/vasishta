@@ -111,7 +111,7 @@ export function Desktop({
   const [locked, setLocked] = useState(false);
   /** About Vasishta, or its makers, open from the system menu. */
   const [about, setAbout] = useState<"none" | "about" | "makers">("none");
-  const [who, setWho] = useState<string | null>(null);
+  const [who, setWho] = useState<{ name: string; email: string } | null>(null);
   const [switching, setSwitching] = useState<number | null>(null);
   const switchAt = useRef<number | null>(null);
   const viewer = useViewer();
@@ -132,7 +132,7 @@ export function Desktop({
     let alive = true;
     fetch("/api/agent/me")
       .then((res) => (res.ok ? res.json() : null))
-      .then((me: { name?: string } | null) => alive && setWho(me?.name ?? null))
+      .then((me: { name: string; email: string } | null) => alive && setWho(me))
       .catch(() => {});
     return () => {
       alive = false;
@@ -368,7 +368,7 @@ export function Desktop({
       <header data-os-bar className="flex h-10 shrink-0 items-center gap-1 bg-inset px-2 shadow-bar">
         {/* The mark is the system menu, as the Apple menu is: About first, the overview inside. */}
         <SystemMenu
-          who={who}
+          who={who?.name ?? null}
           chats={chats}
           onAbout={() => setAbout("about")}
           onOpen={open}
@@ -431,7 +431,7 @@ export function Desktop({
           <Kbd className="ml-auto max-lg:hidden">Ctrl K</Kbd>
         </Button>
         <ClockMenu unread={unread} onOpen={open} />
-        <UserMenu who={who} onLock={() => setLocked(true)} onSettings={() => open("/admin/settings")} />
+        <UserMenu who={who?.name ?? null} onLock={() => setLocked(true)} onSettings={() => open("/admin/settings")} />
       </header>
 
       <Menu items={menuItems} label="Desktop" only={bare}>
@@ -583,7 +583,7 @@ export function Desktop({
       {theme.palette !== "jarvis" && theme.look === "retro" ? <RetroEggs /> : null}
       <AboutDialog open={about === "about"} onOpenChange={(o) => setAbout(o ? "about" : "none")} onMakers={() => setAbout("makers")} />
       <MakersDialog open={about === "makers"} onOpenChange={(o) => setAbout(o ? "makers" : "none")} onBack={() => setAbout("about")} />
-      {locked ? <LockScreen who={who} onUnlock={() => setLocked(false)} /> : null}
+      {locked ? <LockScreen who={who?.name ?? null} email={who?.email ?? null} onUnlock={() => setLocked(false)} /> : null}
     </div>
     </DesktopOpen.Provider>
   );
