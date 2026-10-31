@@ -12,6 +12,4 @@ from vasishta.world.protocols.rest.config import RestConfig
 ServiceConfig = Annotated[RestConfig | PostgresConfig, Field(discriminator="tool")]
 
 #: One line per tool that can be installed from a spec.
-PLUGS: dict[str, Plug] = {
-    "rest": Plug(takes=rest.TAKES, describe=rest.describe)
-}
+PLUGS: dict[str, Plug] = {"rest": Plug(takes=rest.TAKES, describe=rest.describe)}

@@ -16,7 +16,7 @@ import { Door } from "./door";
 export function SignInForm({ next, unreachable }: { next: string; unreachable: string | null }) {
   const router = useRouter();
   const id = useId();
-  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(unreachable);
@@ -29,7 +29,7 @@ export function SignInForm({ next, unreachable }: { next: string; unreachable: s
     const res = await fetch("/api/agent/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name, password }),
+      body: JSON.stringify({ email, password }),
     });
     if (res.ok) {
       router.replace(next);
@@ -53,14 +53,15 @@ export function SignInForm({ next, unreachable }: { next: string; unreachable: s
               stamps its own attributes here before React hydrates. */}
           <form onSubmit={submit} className="grid gap-4" suppressHydrationWarning>
             <div className="grid gap-1.5">
-              <Label htmlFor={`${id}-u`}>Name</Label>
+              <Label htmlFor={`${id}-u`}>Email</Label>
               <Input
                 id={`${id}-u`}
                 suppressHydrationWarning
+                type="email"
                 autoComplete="username"
                 autoFocus
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
@@ -81,7 +82,7 @@ export function SignInForm({ next, unreachable }: { next: string; unreachable: s
                 {error}
               </p>
             ) : null}
-            <Button type="submit" disabled={busy || !name || !password}>
+            <Button type="submit" disabled={busy || !email || !password}>
               <Icons.SignIn /> {busy ? "Signing in…" : "Sign in"}
             </Button>
           </form>

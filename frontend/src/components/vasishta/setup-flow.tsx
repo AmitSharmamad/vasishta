@@ -1,7 +1,8 @@
 "use client";
 
-// First run, one step: the first user — a name and a password (12+) — made
-// by the agent's /setup, which signs them in on the spot with its cookie.
+// First run, one step: the admin, at the email the server reserves, with a name
+// and a password (12+), made by the agent's /setup, which signs them in on the
+// spot with its cookie.
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Icons } from "@/lib/icons";
@@ -13,7 +14,7 @@ import { Door } from "./door";
 
 const MIN_PASSWORD = 12;
 
-export function SetupFlow({ unreachable }: { unreachable: string | null }) {
+export function SetupFlow({ unreachable, admin }: { unreachable: string | null; admin: string }) {
   const router = useRouter();
   const finish = () => {
     router.replace("/chat/new");
@@ -21,12 +22,12 @@ export function SetupFlow({ unreachable }: { unreachable: string | null }) {
   };
   return (
     <Door>
-      <CreateAdmin unreachable={unreachable} onDone={finish} />
+      <CreateAdmin unreachable={unreachable} admin={admin} onDone={finish} />
     </Door>
   );
 }
 
-function CreateAdmin({ unreachable, onDone }: { unreachable: string | null; onDone: () => void }) {
+function CreateAdmin({ unreachable, admin, onDone }: { unreachable: string | null; admin: string; onDone: () => void }) {
   const id = useId();
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -44,7 +45,7 @@ function CreateAdmin({ unreachable, onDone }: { unreachable: string | null; onDo
     const res = await fetch("/api/agent/setup", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name, password }),
+      body: JSON.stringify({ email: admin, name, password }),
     });
     if (res.ok) return onDone();
     const body = await res.json().catch(() => ({}));
@@ -55,9 +56,9 @@ function CreateAdmin({ unreachable, onDone }: { unreachable: string | null; onDo
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>Create the first user</CardTitle>
+        <CardTitle>Create the admin</CardTitle>
         <CardDescription>
-          There is no user yet. The first one signs in as it is created.
+          There is no user yet. The admin is made first, at the reserved email, and signs in as they are created.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -65,8 +66,13 @@ function CreateAdmin({ unreachable, onDone }: { unreachable: string | null; onDo
             stamps its own attributes here before React hydrates. */}
         <form onSubmit={submit} className="grid gap-4" suppressHydrationWarning>
           <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-e`}>Email</Label>
+            <Input id={`${id}-e`} suppressHydrationWarning type="email" autoComplete="username" value={admin} readOnly />
+            <p className="text-xs text-muted-foreground">Reserved for the admin on the server.</p>
+          </div>
+          <div className="grid gap-1.5">
             <Label htmlFor={`${id}-u`}>Name</Label>
-            <Input id={`${id}-u`} suppressHydrationWarning autoComplete="username" autoFocus value={name} onChange={(e) => setName(e.target.value)} required pattern="[A-Za-z0-9_-]{1,64}" />
+            <Input id={`${id}-u`} suppressHydrationWarning autoComplete="name" autoFocus value={name} onChange={(e) => setName(e.target.value)} required pattern="[A-Za-z0-9_-]{1,64}" />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor={`${id}-p`}>Password</Label>
@@ -82,7 +88,7 @@ function CreateAdmin({ unreachable, onDone }: { unreachable: string | null; onDo
           ) : mismatch ? (
             <p className="text-ui text-danger">The passwords don&rsquo;t match.</p>
           ) : null}
-          <Button type="submit" disabled={busy || !name || !password || short || mismatch}>
+          <Button type="submit" disabled={busy || !admin || !name || !password || short || mismatch}>
             <Icons.Permission /> {busy ? "Creating…" : "Create and sign in"}
           </Button>
         </form>

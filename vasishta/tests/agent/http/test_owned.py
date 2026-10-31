@@ -1,11 +1,15 @@
 """Each user's rows are theirs alone: another user lists none of them and reaches none by id."""
 
+from pathlib import Path
+from uuid import UUID
+
 import httpx
 import pytest
 from langchain_core.messages import AIMessage
 
-from tests.agent.http.test_chats import saved
-from tests.conftest import Connection
+from tests.agent.http.test_chats import handed_off, saved
+from tests.agent.http.test_timers import SAYS_HI
+from tests.conftest import Connection, Shop
 from tests.world.fakes import (
     OTHERS,
     USER,
@@ -25,11 +29,9 @@ from vasishta.host import Host
 from vasishta.kernel.memory.memory import Memory
 from vasishta.world.protocols.webhook.event import Event
 from vasishta.world.protocols.webhook.notification import Notification
-from vasishta.world.protocols.webhook.outcome import Notify
 from vasishta.world.security.encryption import Encryption
-from vasishta.world.timer.timer import Timer, TimerConfig, words
+from vasishta.world.timer.timer import Timer, words
 
-SAYS_HI = TimerConfig(cron="*/5 * * * *", outcome=Notify(message="hi"))
 Two = tuple[httpx.AsyncClient, httpx.AsyncClient]
 
 
@@ -102,3 +104,38 @@ async def test_a_chat_is_its_users_alone_to_list_read_and_go_on_with(
     assert [e["kind"] for e in (await mine.get(f"/chats/{chat}")).json()] == ["message", "answer"]
     assert (await theirs.get("/journey")).json()["chats"] == []
     assert [row["id"] for row in (await mine.get("/journey")).json()["chats"]] == [chat]
+
+
+async def test_a_held_tool_call_is_decided_by_its_user_alone(
+    host: Host, connection: Connection
+) -> None:
+    mine, theirs = await apart(host, connection)
+    held = await mine.post("/tools/uninstall", json={"reason": "tidy up", "names": ["nothing"]})
+    assert held.status_code == 202
+    pending = held.json()["pending"]
+    refused = await theirs.post(f"/tools/pending/{pending}", json={"approve": True})
+    assert refused.status_code == 404
+    done = await mine.post(f"/tools/pending/{pending}", json={"approve": True})
+    assert done.status_code == 200
+    assert "nothing" in done.text
+    again = await mine.post(f"/tools/pending/{pending}", json={"approve": True})
+    assert again.status_code == 404
+
+
+async def test_a_chat_the_agent_opens_belongs_to_the_user_whose_turn_opened_it(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection, service_id: UUID
+) -> None:
+    del service_id
+    host = host_for(shop.app, encryption, Outcomes(), files=folder)
+    connections = Transaction(connection).connections
+    model = Scripted(replies=[])
+    kept = [pauses(), Pointers(host.config.window_tokens)]
+    graph = graph_over(host, connections, model, kept, await saved(connection))
+    app = application(host, connections, graph)
+    mine, theirs = await signed_in(app), await signed_in(app, OTHERS)
+    before, after, _ = await handed_off(mine, model)
+    listed = {row["id"] for row in (await mine.get("/chats")).json()["chats"]}
+    assert listed == {before, after}
+    assert (await theirs.get("/chats")).json()["chats"] == []
+    assert (await theirs.get(f"/chats/{after}")).status_code == 422
+    assert (await mine.get(f"/chats/{after}")).json()[0]["kind"] == "opening"

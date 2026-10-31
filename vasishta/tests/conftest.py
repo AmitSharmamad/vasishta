@@ -45,9 +45,10 @@ INITS = (SOURCE / "world" / "init.sql", SOURCE / "agent" / "init.sql")
 SALT = bytes(SALT_BYTES)
 HASH = hashed(SecretStr(ACCOUNT["password"]), SALT)
 USERS = """
-    INSERT INTO agent.users (id, name, salt, hash) VALUES (%s, %s, %s, %s), (%s, %s, %s, %s)
+    INSERT INTO agent.users (id, email, name, salt, hash)
+    VALUES (%s, %s, %s, %s, %s), (%s, %s, %s, %s, %s)
 """
-SOMEONE = "INSERT INTO agent.users (name, salt, hash) VALUES (%s, %s, %s) RETURNING id"
+SOMEONE = "INSERT INTO agent.users (email, name, salt, hash) VALUES (%s, %s, %s, %s) RETURNING id"
 
 
 @pytest.fixture
@@ -59,14 +60,18 @@ async def connection() -> AsyncIterator[psycopg.AsyncConnection[DictRow]]:
     async with opened, opened.transaction(force_rollback=True):
         for init in INITS:
             await opened.execute(init.read_text())
-        rows = (USER, ACCOUNT["name"], SALT, HASH, OTHER, OTHERS["name"], SALT, HASH)
+        admin = (USER, ACCOUNT["email"], ACCOUNT["name"], SALT, HASH)
+        other = (OTHER, OTHERS["email"], OTHERS["name"], SALT, HASH)
+        rows = (*admin, *other)
         await opened.execute(USERS, rows)
         yield opened
 
 
 async def someone(connection: Connection) -> UUID:
     """One more user's row, so a credential, a timer or a webhook has someone to belong to."""
-    cursor = await connection.execute(SOMEONE, (f"user-{uuid4().hex}", SALT, HASH))
+    cursor = await connection.execute(
+        SOMEONE, (f"{uuid4().hex}@example.test", "someone", SALT, HASH)
+    )
     row = await cursor.fetchone()
     assert row is not None
     identifier = row["id"]

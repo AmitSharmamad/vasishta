@@ -3,11 +3,13 @@
 
 CREATE SCHEMA agent;
 
--- Who signs in: a name and a scrypt hash of the password, never the password.
+-- Who signs in: the admin, at the email the config reserves, and the users they add; an email,
+-- a name to show, and a scrypt hash of the password, never the password.
 
 CREATE TABLE agent.users (
     id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
-    name       text        NOT NULL UNIQUE,
+    email      text        NOT NULL UNIQUE,
+    name       text        NOT NULL,
     salt       bytea       NOT NULL,
     hash       bytea       NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()

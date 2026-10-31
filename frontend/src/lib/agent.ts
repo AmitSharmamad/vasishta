@@ -64,16 +64,22 @@ function json(body: unknown, method: string): RequestInit {
 
 // --- sign-in -----------------------------------------------------------------
 
-/** `GET /setup` — true until the first user is made. Open: no cookie needed. */
+/** `GET /setup` — true until the admin is made, and the reserved email the
+ *  admin signs up with. Open: no cookie needed. */
+export type Setup = { required: boolean; admin: string };
+
+export async function setupState(): Promise<Setup> {
+  return (await call("/setup")).json();
+}
+
 export async function setupRequired(): Promise<boolean> {
-  const body: { required: boolean } = await (await call("/setup")).json();
-  return body.required;
+  return (await setupState()).required;
 }
 
 // --- users -------------------------------------------------------------------
 
-/** Who is signed in, and until when. */
-export type Me = { id: string; name: string; expires_at: string };
+/** Who is signed in, whether they are the admin, and until when. */
+export type Me = { id: string; email: string; name: string; admin: boolean; expires_at: string };
 
 /** `GET /me` — the signed-in user; 401 when signed out. */
 export async function whoAmI(): Promise<Me> {
@@ -81,10 +87,10 @@ export async function whoAmI(): Promise<Me> {
 }
 
 /** One user as the list shows them: never a hash. */
-export type UserRow = { id: string; name: string; created_at: string };
+export type UserRow = { id: string; email: string; name: string; created_at: string };
 
-/** `GET /users` — everyone, the first made first. The first user, who set the
- *  server up, is the one who adds the others (`POST /users`, from the page). */
+/** `GET /users` — everyone, the admin first; the admin's to read. The admin
+ *  alone adds the others (`POST /users`, from the page). */
 export async function listUsers(): Promise<UserRow[]> {
   return (await call("/users")).json();
 }

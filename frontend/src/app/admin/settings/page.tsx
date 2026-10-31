@@ -1,7 +1,7 @@
 // The settings leaf (General). One editable group, the console's own
 // preferences, which the web face owns (localStorage): the chat view, with a
-// live preview of what it changes (how the app looks is Appearance's); then who can sign
-// in, listed from GET /users, with a form for the first user alone to add one (POST /users,
+// live preview of what it changes (how the app looks is Appearance's); for the admin
+// alone, who can sign in, listed from GET /users, with a form to add one (POST /users,
 // add-user-form.tsx); then what the agent's server was booted with, reported
 // read-only from GET /settings: the model, the embedder, the judge, the
 // server, the database, the sandbox, the limits. Nothing here mutates the
@@ -53,21 +53,29 @@ function ChatGroup() {
   );
 }
 
-/** Who can sign in: everyone, the first made first. The first user set the
- *  server up and is the one who adds the others; anyone else sees the list. */
+/** Who can sign in, for the admin alone: everyone, the admin first, and the
+ *  form that adds one. An end user sees nothing here. */
 async function UsersGroup() {
   let users: UserRow[];
   let me: Me;
   try {
-    [users, me] = await Promise.all([listUsers(), whoAmI()]);
-  } catch {
-    return null;
+    me = await whoAmI();
+    if (!me.admin) return null;
+    users = await listUsers();
+  } catch (error) {
+    return (
+      <SettingsGroup title="Users">
+        <ErrorState
+          title="Couldn’t load the users."
+          message="The agent’s server didn’t answer. Try again in a moment."
+          hint={error instanceof AgentError ? error.message : "the users couldn’t be read"}
+          action={<RetryButton />}
+        />
+      </SettingsGroup>
+    );
   }
-  const first = users[0];
-  const adds = first !== undefined && first.id === me.id;
-  const note = adds ? "You set this server up, so you add the others." : `${first?.name ?? "The first user"} set this server up and adds the others.`;
   return (
-    <SettingsGroup title="Users" note={note}>
+    <SettingsGroup title="Users" note="You are the admin. You add each user with the password they sign in with; there is no changing it later.">
       <SettingsSection
         level={3}
         id="users"
@@ -76,16 +84,16 @@ async function UsersGroup() {
       >
         <ValueList>
           {users.map((u) => (
-            <ValueRow key={u.id} label={u.id === me.id ? `${u.name} (you)` : u.name}>
-              {u.id === first?.id ? "Set the server up" : "Added"} <LocalTime seconds={Date.parse(u.created_at) / 1000} relative />
+            <ValueRow key={u.id} label={u.name}>
+              <span className="font-mono text-xs">{u.email}</span>
+              <span className="text-muted-foreground"> · {u.email === me.email ? "Admin" : "User"} · </span>
+              <LocalTime seconds={Date.parse(u.created_at) / 1000} relative />
             </ValueRow>
           ))}
         </ValueList>
-        {adds ? (
-          <div className="mt-4">
-            <AddUserForm />
-          </div>
-        ) : null}
+        <div className="mt-4">
+          <AddUserForm />
+        </div>
       </SettingsSection>
     </SettingsGroup>
   );

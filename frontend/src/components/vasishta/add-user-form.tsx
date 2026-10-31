@@ -1,9 +1,11 @@
 "use client";
 
-// One more user, added by the first: a name and a password (12+) sent to the
-// agent's POST /users through the /api/agent rewrite, as the sign-in form
-// sends its own. The server refuses anyone but the first user and any name
-// already taken; the refusal shows here. On success the list above refreshes.
+// One more user, added by the admin: an email, a name and a password (12+)
+// sent to the agent's POST /users through the /api/agent rewrite, as the
+// sign-in form sends its own. The server refuses anyone but the admin and any
+// email already signed up; the refusal shows here. On success the list above
+// refreshes. There is no changing a password later, so the admin tells the
+// user what they chose.
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Icons } from "@/lib/icons";
@@ -16,6 +18,7 @@ const MIN_PASSWORD = 12;
 export function AddUserForm() {
   const router = useRouter();
   const id = useId();
+  const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -29,27 +32,35 @@ export function AddUserForm() {
     setBusy(true);
     setError(null);
     setAdded(null);
-    const res = await fetch("/api/agent/users", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name, password }),
-    });
-    const body = await res.json().catch(() => ({}));
-    if (res.ok) {
-      setAdded(name);
-      setName("");
-      setPassword("");
-      setBusy(false);
-      router.refresh();
-      return;
+    try {
+      const res = await fetch("/api/agent/users", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, name, password }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setAdded(email);
+        setEmail("");
+        setName("");
+        setPassword("");
+        router.refresh();
+      } else {
+        setError(typeof body?.message === "string" ? body.message : typeof body?.detail === "string" ? body.detail : `could not add the user (HTTP ${res.status})`);
+      }
+    } catch {
+      setError("cannot reach the agent — is it running?");
     }
-    setError(typeof body?.message === "string" ? body.message : typeof body?.detail === "string" ? body.detail : `could not add the user (HTTP ${res.status})`);
     setBusy(false);
   };
 
   return (
     <form onSubmit={submit} className="grid gap-4 rounded-lg border border-border bg-card p-4 shadow-card" autoComplete="off">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-1.5">
+          <Label htmlFor={`${id}-e`}>Email</Label>
+          <Input id={`${id}-e`} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </div>
         <div className="grid gap-1.5">
           <Label htmlFor={`${id}-n`}>Name</Label>
           <Input id={`${id}-n`} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} required />
@@ -65,9 +76,9 @@ export function AddUserForm() {
             aria-invalid={short || undefined}
             required
           />
-          <p className="text-xs text-muted-foreground">At least {MIN_PASSWORD} characters. They can change nothing here; tell them what you chose.</p>
         </div>
       </div>
+      <p className="text-xs text-muted-foreground">At least {MIN_PASSWORD} characters. They sign in with this email and password, and cannot change it; tell them what you chose.</p>
       {error ? (
         <p role="alert" className="text-ui text-danger">
           {error}
@@ -79,7 +90,7 @@ export function AddUserForm() {
         </p>
       ) : null}
       <div>
-        <Button type="submit" disabled={busy || !name || !password || short}>
+        <Button type="submit" disabled={busy || !email || !name || !password || short}>
           <Icons.User /> {busy ? "Adding…" : "Add user"}
         </Button>
       </div>

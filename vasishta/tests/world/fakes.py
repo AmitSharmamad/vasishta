@@ -38,12 +38,17 @@ Send = Callable[[Scope], Awaitable[None]]
 App = Callable[[Scope, Receive, Send], Awaitable[None]]
 
 DIMENSIONS = 8
-#: The two users every test's tables hold: the first, whom an app in a test is signed in as
+#: The two users every test's tables hold: the admin, whom an app in a test is signed in as
 #: unless it says otherwise, and another, for what must stay apart.
 USER = UUID(int=0)
 OTHER = UUID(int=1)
-ACCOUNT = {"name": "user", "password": "a long enough password"}
-OTHERS = {"name": "other", "password": "a long enough password"}
+ACCOUNT = {"email": "admin@example.test", "name": "user", "password": "a long enough password"}
+OTHERS = {"email": "other@example.test", "name": "other", "password": "a long enough password"}
+
+
+def login(account: dict[str, str]) -> dict[str, str]:
+    """What an account signs in with: its email and its password, the name left off."""
+    return {"email": account["email"], "password": account["password"]}
 
 
 async def body_of(receive: Receive) -> bytes:
@@ -116,6 +121,7 @@ def host_with(
     overrides.setdefault("handshake_wait_s", 0.0)  # no vendor pings back in a test's transaction
     overrides.setdefault("window", True)  # the tests see the window whatever the env file says
     overrides.setdefault("inject", True)  # and memories shown unasked, the same
+    overrides.setdefault("admin_email", ACCOUNT["email"])  # the admin is the test's first user
     config = load().model_copy(update=overrides)
     return Host(
         config=config,
@@ -137,7 +143,7 @@ async def signed_in(app: FastAPI, account: dict[str, str] = ACCOUNT) -> httpx.As
     """A fresh client of the app signed in as the account, with the cookie the server set."""
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://agent") as signing:
-        made = await signing.post("/login", json=account)
+        made = await signing.post("/login", json=login(account))
     held = {COOKIE: made.cookies[COOKIE]}
     return httpx.AsyncClient(transport=transport, base_url="http://agent", cookies=held)
 

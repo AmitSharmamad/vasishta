@@ -74,6 +74,8 @@ class Config(BaseModel):
     inject: bool = True
     #: How long a sign-in lasts before the user signs in again.
     token_days: int = 30
+    #: The admin's email: the one sign-up /setup takes, and the only user who adds the others.
+    admin_email: str = "amitsharmamad@gmail.com"
     #: How long a webhook call waits for the vendor's handshake before answering as it stands.
     handshake_wait_s: float = 15.0
     body_bytes: int = 64 * 1024 * 1024
@@ -114,6 +116,7 @@ def load() -> Config:
             "model_timeout_s": "VASISHTA_MODEL_TIMEOUT_S",
             "window": "VASISHTA_WINDOW",
             "inject": "VASISHTA_MEMORY_INJECT",
+            "admin_email": "VASISHTA_ADMIN_EMAIL",
         }
     )
     embedder = given(
