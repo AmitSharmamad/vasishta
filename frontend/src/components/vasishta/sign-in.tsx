@@ -1,0 +1,92 @@
+"use client";
+
+// The sign-in form. The password goes through this server to the agent's
+// /login, which answers with its own httpOnly cookie — nothing about the
+// sign-in is ever visible to script. On success the browser lands where the
+// proxy sent it from.
+import { useRouter } from "next/navigation";
+import { useId, useState } from "react";
+import { Icons } from "@/lib/icons";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Door } from "./door";
+
+export function SignInForm({ next, unreachable }: { next: string; unreachable: string | null }) {
+  const router = useRouter();
+  const id = useId();
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(unreachable);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    const res = await fetch("/api/agent/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name, password }),
+    });
+    if (res.ok) {
+      router.replace(next);
+      router.refresh();
+      return;
+    }
+    const body = await res.json().catch(() => ({}));
+    setError(typeof body?.message === "string" ? body.message : typeof body?.detail === "string" ? body.detail : `sign-in failed (HTTP ${res.status})`);
+    setBusy(false);
+  };
+
+  return (
+    <Door>
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <CardTitle>Sign in</CardTitle>
+          <CardDescription>You stay signed in on this browser.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {/* suppressHydrationWarning (form and fields): a password manager
+              stamps its own attributes here before React hydrates. */}
+          <form onSubmit={submit} className="grid gap-4" suppressHydrationWarning>
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${id}-u`}>Name</Label>
+              <Input
+                id={`${id}-u`}
+                suppressHydrationWarning
+                autoComplete="username"
+                autoFocus
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${id}-p`}>Password</Label>
+              <Input
+                id={`${id}-p`}
+                suppressHydrationWarning
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            {error ? (
+              <p role="alert" className="text-ui text-danger">
+                {error}
+              </p>
+            ) : null}
+            <Button type="submit" disabled={busy || !name || !password}>
+              <Icons.SignIn /> {busy ? "Signing in…" : "Sign in"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </Door>
+  );
+}

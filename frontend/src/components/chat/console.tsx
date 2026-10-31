@@ -1,0 +1,887 @@
+"use client";
+
+// The chat console: the transcript, the composer, the context rail, and the
+// one turn in flight. A turn goes to the agent's server through the console's
+// own proxy (/api/agent/chats) and streams back as six kinds of event, which
+// fold into a transcript of typed entries — the user's words, the model's
+// text as it comes, each tool call and its result, a call held for the
+// user's say or for a credential, the answer. A kept chat replays as the
+// same events on open; a message typed while a call is held closes it.
+// The transcript lives in memory for the page's life (lib/transcript.ts),
+// never in the browser's storage: the agent's checkpoint is the record.
+// The parts beside it: transcript.tsx (the scrolling list), message.tsx (one
+// entry of each kind), composer.tsx (the box), review.tsx (the Thought Process beside it).
+//
+// The address bar decides which chat is shown. The console moves it in place
+// twice — a new chat takes its id, the work goes on in another chat — and
+// only through `rename`, so the move is expected and the turn in flight keeps
+// streaming. Any other change of address (a link, Back, New) mounts a fresh
+// console for the chat the address names.
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Page, PageBody, PageHeader } from "@/components/app/page";
+import { Button } from "@/components/ui/button";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import {
+  openChat,
+  readChat,
+  resumeChat,
+  uploadFile,
+  type AgentEvent,
+  type Turn,
+} from "@/lib/agent-stream";
+import {
+  addUsage,
+  NO_USAGE,
+  pointerOf,
+  StreamError,
+  type Attachment,
+  type Entry,
+  type Usage,
+} from "@/lib/chat-stream";
+import { nameStartedChat, useFreshChats } from "@/lib/new-chat";
+import { reviewOf, type PermissionDecision } from "@/lib/permission";
+import { setPref, usePrefs } from "@/lib/prefs";
+import {
+  forgetTranscript,
+  nameOf,
+  NEW,
+  transcriptOf,
+  updateTranscript,
+  useTranscript,
+} from "@/lib/transcript";
+import { openShelved, showFile, useShelf, useViewer } from "@/lib/viewer";
+import { Icons } from "@/lib/icons";
+import { CountBadge } from "@/components/app/count-badge";
+import { Composer } from "./composer";
+import { PointerProvider } from "./pointers";
+import { HINTS, NewChatStart, StagePreview, type Idea } from "./new-chat";
+import { useWide } from "./render/stage-card";
+import { RunReviewView } from "./review";
+import { TranscriptView } from "./transcript";
+import { isPause } from "./work";
+import { showInstall } from "@/lib/installs";
+import { showPause } from "@/lib/pauses";
+import { chatHref } from "@/components/os/links";
+
+/** The models a composer may offer: the server's default and the ones a turn may name. */
+export type ModelChoices = {
+  startup: string;
+  switchable: string[];
+  window: number;
+};
+
+/** A kept file as the composer and the viewer know it. */
+function attachmentOf(kept: {
+  path: string;
+  content_type: string;
+  bytes: number;
+  name: string;
+}): Attachment {
+  return {
+    staged_file: kept.path,
+    content_type: kept.content_type,
+    bytes: kept.bytes,
+    name: kept.name,
+  };
+}
+
+/** One event folded into the entries: the user's words, the model's reasoning
+ *  and text as they come, a call opened, its result landed, a call held for
+ *  the user, the answer, a failure. Usage is not an entry: it is stamped on
+ *  the answer it belongs to and summed on the transcript (see runTurn). */
+export function fold(prev: Entry[], event: AgentEvent): Entry[] {
+  switch (event.kind) {
+    case "message": {
+      // The user's words as saved open with their pointer; the bubble keeps the words.
+      const { hash, body } = pointerOf(event.content);
+      return [...prev, { kind: "user", text: body, pointer: hash ?? undefined }];
+    }
+    case "thinking": {
+      const last = prev[prev.length - 1];
+      if (last?.kind === "thinking" && last.endedAt === undefined)
+        return [
+          ...prev.slice(0, -1),
+          { ...last, text: last.text + event.content },
+        ];
+      return [
+        ...settle(prev),
+        { kind: "thinking", text: event.content, startedAt: Date.now() },
+      ];
+    }
+    case "text": {
+      const last = prev[prev.length - 1];
+      if (last?.kind === "answer" && last.live)
+        return [
+          ...prev.slice(0, -1),
+          { ...last, text: last.text + event.content },
+        ];
+      return [
+        ...settle(prev),
+        { kind: "answer", text: event.content, live: true },
+      ];
+    }
+    case "shown_memories":
+      return [...settle(prev), { kind: "memories", memories: event.memories }];
+    case "installing":
+    case "uninstalling": {
+      // The running batch's row takes the service's latest word; the event's
+      // kind names its tool, and the last such call without a result is it.
+      const tool = event.kind === "installing" ? "install" : "uninstall";
+      const at = prev.findLastIndex((e) => e.kind === "tool" && e.name === tool && e.result === undefined);
+      const entry = prev[at];
+      if (entry?.kind !== "tool") return prev;
+      const rest = (entry.installing ?? []).filter((s) => s.name !== event.name);
+      return prev.map((e, i) => (i === at ? { ...entry, installing: [...rest, event] } : e));
+    }
+    case "usage": {
+      const at = prev.findLastIndex((e) => e.kind === "answer");
+      const user = prev.findLastIndex((e) => e.kind === "user");
+      if (at <= user) return prev;
+      return prev.map((e, i) =>
+        i === at && e.kind === "answer"
+          ? {
+              ...e,
+              usage: {
+                input: event.input,
+                output: event.output,
+                cached: event.cached,
+              },
+            }
+          : e,
+      );
+    }
+    case "error":
+      return [...settle(prev), { kind: "error", text: event.message }];
+    case "tool_call":
+      return [
+        ...settle(prev),
+        {
+          kind: "tool",
+          callId: event.id,
+          name: event.name,
+          args: event.call,
+          startedAt: Date.now(),
+        },
+      ];
+    case "tool_result": {
+      const next = [...prev];
+      for (let i = next.length - 1; i >= 0; i--) {
+        const entry = next[i];
+        if (
+          entry?.kind === "tool" &&
+          entry.result === undefined &&
+          entry.callId === event.id
+        ) {
+          next[i] = {
+            ...entry,
+            result: event.result,
+            judgment: event.judgment ?? undefined,
+            endedAt: Date.now(),
+          };
+          return next;
+        }
+      }
+      return [
+        ...next,
+        {
+          kind: "tool",
+          callId: event.id,
+          name: event.name,
+          args: undefined,
+          result: event.result,
+          judgment: event.judgment ?? undefined,
+        },
+      ];
+    }
+    case "signin":
+      return [
+        ...settle(prev),
+        {
+          kind: "signin",
+          service: event.service,
+          refusal: event.refusal,
+          message: event.message,
+        },
+      ];
+    case "ask": {
+      const last = prev[prev.length - 1];
+      const review = reviewOf(event.description);
+      const call = {
+        tool: event.name,
+        args: event.call,
+        ...(review ? { review } : {}),
+      };
+      if (last?.kind === "permission" && last.decided === undefined) {
+        return [
+          ...prev.slice(0, -1),
+          { ...last, calls: [...last.calls, call] },
+        ];
+      }
+      return [...settle(prev), { kind: "permission", calls: [call] }];
+    }
+    case "opening":
+      return [
+        ...prev,
+        {
+          kind: "opening",
+          chat: event.chat,
+          brief: event.brief,
+          pointers: event.pointers,
+        },
+      ];
+    case "continued":
+      return [...settle(prev), { kind: "continued", chat: event.chat }];
+    case "answer": {
+      // The answer as saved opens with its pointer; the streamed words did not.
+      const { hash, body } = pointerOf(event.content);
+      const at = prev.findLastIndex((e) => e.kind === "answer" && e.live);
+      if (at !== -1)
+        return prev.map((e, i) =>
+          i === at && e.kind === "answer"
+            ? { ...e, live: false, text: body || e.text, pointer: hash ?? undefined }
+            : e,
+        );
+      return body.trim()
+        ? [...prev, { kind: "answer", text: body, pointer: hash ?? undefined }]
+        : prev;
+    }
+  }
+}
+
+/** Nothing streams any more: the live answer, if any, is what it is, and an
+ *  open thinking block is closed with its stamp. */
+export function settle(prev: Entry[]): Entry[] {
+  return prev.map((e) =>
+    e.kind === "answer" && e.live
+      ? { ...e, live: false }
+      : e.kind === "thinking" && e.endedAt === undefined
+        ? { ...e, endedAt: Date.now() }
+        : e,
+  );
+}
+
+/** A call's tokens added to the chat's total. */
+function tally(
+  usage: Usage,
+  event: { input: number; output: number; cached: number },
+): Usage {
+  return addUsage(usage, {
+    input: event.input,
+    output: event.output,
+    cached: event.cached,
+  });
+}
+
+type ConsoleProps = {
+  /** The chat's id from the path; null for a chat the first message opens. */
+  chat: string | null;
+  /** The server's default model and the ones a turn may name; null when its settings could not be read. */
+  models: ModelChoices | null;
+  /** What the model is told, for the empty chat to show; null when it could not be read. */
+  prompt: string | null;
+  /** Text the composer opens with (a new chat's `?draft=`); never sent for the user. */
+  initialDraft?: string;
+};
+
+/** The chat an address names: null at /chat/new, undefined off the chat pages. */
+export function chatAt(path: string): string | null | undefined {
+  if (path === "/chat/new") return null;
+  if (!path.startsWith("/chat/")) return undefined;
+  return decodeURIComponent(path.slice("/chat/".length));
+}
+
+export function Console(props: ConsoleProps) {
+  const path = usePathname();
+  const search = useSearchParams();
+  const fresh = useFreshChats();
+  // `expect` is the address the console is moving itself to; reaching it keeps
+  // this console, reaching any other mounts the next one.
+  const [mount, setMount] = useState<{
+    path: string;
+    expect: string | null;
+    n: number;
+  }>({ path, expect: null, n: 0 });
+  if (path !== mount.path)
+    setMount({
+      path,
+      expect: null,
+      n: path === mount.expect ? mount.n : mount.n + 1,
+    });
+  const rename = (to: string) => {
+    // On the desktop the chat is named in the desktop's own address (/os?chat=), which keeps the path.
+    const there = window.location.pathname === "/os" ? chatHref(chatAt(to) ?? null) : to;
+    setMount((m) => ({ ...m, expect: new URL(there, window.location.origin).pathname }));
+    // eslint-disable-next-line no-restricted-syntax -- the one place the console moves its own address
+    window.history.replaceState(null, "", there);
+  };
+  // On the desktop the chat and its draft ride the query, which New moves without asking the server.
+  const desktop = path === "/os";
+  const at = desktop ? search.get("chat") : chatAt(path);
+  return (
+    <ChatConsole
+      key={`${mount.n}.${fresh}`}
+      {...props}
+      chat={at === undefined ? props.chat : at}
+      initialDraft={desktop ? (search.get("draft") ?? "") : props.initialDraft}
+      rename={rename}
+    />
+  );
+}
+
+function ChatConsole({
+  chat,
+  models,
+  prompt,
+  initialDraft = "",
+  rename,
+}: ConsoleProps & {
+  /** Moves the address bar to `path` without leaving this console. */
+  rename: (path: string) => void;
+}) {
+  const prefs = usePrefs();
+  const [id, setId] = useState<string | null>(chat);
+  const view = id ?? NEW;
+  const transcript = useTranscript(view);
+  const { entries } = transcript;
+
+  const [draft, setDraft] = useState(initialDraft);
+  const [busy, setBusy] = useState(false);
+  /** When the last request was sent and when its turn ended: the composer's clock runs between them, then holds. */
+  const [span, setSpan] = useState<{ sentAt?: number; doneAt?: number }>({});
+  const [staged, setStaged] = useState<{
+    view: string;
+    files: Attachment[];
+    error: string | null;
+  }>({ view, files: [], error: null });
+  const attachments = staged.view === view ? staged.files : [];
+  const uploadError = staged.view === view ? staged.error : null;
+  const [uploading, setUploading] = useState(false);
+  /** The new chat's stage preview; its close hides it until a new chat. */
+  const [preview, setPreview] = useState(true);
+  const [atBottom, setAtBottom] = useState(true);
+
+  const endRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const stick = useRef(true);
+  const count = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const loading = useRef(new Set<string>());
+  const viewRef = useRef(view);
+  useEffect(() => {
+    viewRef.current = view;
+  });
+
+  const setEntries = (fn: (prev: Entry[]) => Entry[]) =>
+    updateTranscript(viewRef.current, (t) => ({
+      ...t,
+      entries: fn(t.entries),
+    }));
+  const push = (entry: Entry) => setEntries((prev) => [...prev, entry]);
+
+  /** Whether the leaf follows the newest line; the pill is its inverse. */
+  const follow = (on: boolean) => {
+    stick.current = on;
+    setAtBottom(on);
+  };
+
+  // The install or uninstall running in this chat, for the desktop's own window (lib/installs.ts).
+  useEffect(() => {
+    const at = entries.findLastIndex((e) => e.kind === "tool" && (e.name === "install" || e.name === "uninstall") && !!e.installing?.length);
+    const entry = entries[at];
+    if (entry?.kind !== "tool" || !entry.installing) return;
+    showInstall({ key: `${view}:${at}`, tool: entry.name === "uninstall" ? "uninstall" : "install", steps: entry.installing, done: entry.result !== undefined });
+  }, [entries, view]);
+
+  useEffect(() => {
+    const added = entries.length > count.current;
+    count.current = entries.length;
+    const tail = entries[entries.length - 1];
+    if (busy && added && tail?.kind === "user") {
+      const turns =
+        scrollRef.current?.querySelectorAll<HTMLElement>("[data-turn]");
+      turns?.[turns.length - 1]?.scrollIntoView({ block: "start" });
+      return;
+    }
+    if (stick.current) endRef.current?.scrollIntoView({ block: "nearest" });
+  }, [entries, busy]);
+
+  useEffect(
+    () => () => {
+      abortRef.current?.abort();
+    },
+    [],
+  );
+
+  const onScroll = () => {
+    const el = scrollRef.current;
+    const end = endRef.current;
+    if (el && end)
+      follow(
+        end.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom <
+          140,
+      );
+  };
+
+  const jump = () => {
+    follow(true);
+    endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  };
+
+  /** A new chat's id, once the server names it: the view moves under it and the address bar follows. */
+  const adopt = (named: string) => {
+    if (!named || viewRef.current !== NEW) return;
+    // Opened here, the chat is already in view: nothing to replay.
+    updateTranscript(named, () => ({ ...transcriptOf(NEW), loaded: true }));
+    forgetTranscript(NEW);
+    viewRef.current = named;
+    setId(named);
+    setStaged((prev) => (prev.view === NEW ? { ...prev, view: named } : prev));
+    nameStartedChat(named, rename);
+  };
+
+  /** The work went on in another chat: the view moves there and the address bar follows; the
+   *  old transcript stays in the store, so Back shows it. The new chat replays on arrival. */
+  const moveTo = (chat: string) => {
+    viewRef.current = chat;
+    setId(chat);
+    setStaged((prev) => ({ ...prev, view: chat, files: [], error: null }));
+    rename(`/chat/${encodeURIComponent(chat)}`);
+  };
+
+  /** Stream one turn and fold its events; the stop button aborts it. */
+  const runTurn = async (open: (signal: AbortSignal) => Turn) => {
+    setBusy(true);
+    setSpan({ sentAt: Date.now() });
+    follow(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      const { id: named, events } = open(controller.signal);
+      void named.then(adopt).catch(() => {});
+      for await (const event of events) {
+        setEntries((prev) => fold(prev, event));
+        if (event.kind === "usage")
+          updateTranscript(viewRef.current, (t) => ({
+            ...t,
+            usage: tally(t.usage, event),
+            window: event.input + event.output,
+          }));
+        if (event.kind === "continued") {
+          // The new chat as the server opened it, built here so no replay races the frames
+          // that follow: the opening card, then the message that moved, then its turn.
+          const from = viewRef.current;
+          const opened: Entry[] = [
+            {
+              kind: "opening",
+              chat: from,
+              brief: event.brief,
+              pointers: event.pointers,
+            },
+          ];
+          if (event.text) opened.push({ kind: "user", text: event.text });
+          updateTranscript(event.chat, () => ({
+            entries: opened,
+            usage: NO_USAGE,
+            window: 0,
+            versions: [],
+            loaded: true,
+          }));
+          moveTo(event.chat);
+        }
+      }
+    } catch (error) {
+      if ((error as Error).name === "AbortError")
+        push({
+          kind: "note",
+          text: "stream detached — the turn may still finish server-side; the next message rejoins this chat.",
+        });
+      else if (error instanceof StreamError && error.status === 409)
+        push({ kind: "note", text: error.message });
+      else
+        push({
+          kind: "error",
+          text: String((error as Error).message ?? error),
+        });
+    } finally {
+      abortRef.current = null;
+      setEntries(settle);
+      setSpan((prev) => ({ ...prev, doneAt: Date.now() }));
+      setBusy(false);
+    }
+  };
+
+  /** A kept chat replayed on open: the same events, folded the same way. The
+   *  store is keyed by the chat's id, so the result lands even when the effect
+   *  was cleaned up meanwhile (dev strict mode runs it twice); the loading set
+   *  keeps the second run from reading again. */
+  useEffect(() => {
+    if (!id || transcriptOf(id).loaded || loading.current.has(id)) return;
+    loading.current.add(id);
+    void (async () => {
+      try {
+        const events = await readChat(id);
+        const usage = events.reduce(
+          (sum, e) => (e.kind === "usage" ? tally(sum, e) : sum),
+          { input: 0, output: 0, cached: 0 },
+        );
+        const last = events.findLast((e) => e.kind === "usage");
+        const window = last?.kind === "usage" ? last.input + last.output : 0;
+        updateTranscript(id, (t) => ({
+          ...t,
+          entries: settle(events.reduce(fold, [])),
+          usage,
+          window,
+          loaded: true,
+        }));
+      } catch (error) {
+        updateTranscript(id, (t) => ({
+          ...t,
+          entries: [
+            ...t.entries,
+            { kind: "error", text: String((error as Error).message ?? error) },
+          ],
+          loaded: true,
+        }));
+      } finally {
+        loading.current.delete(id);
+      }
+    })();
+  }, [id]);
+
+  const send = (message: string, files: Attachment[]) => {
+    // Words typed while a call is held close it: the server answers it as not run.
+    setEntries((prev) => {
+      const held = prev[prev.length - 1];
+      return held?.kind === "signin" && held.decided === undefined
+        ? [...prev.slice(0, -1), { ...held, decided: "cancelled" }]
+        : prev;
+    });
+    push({
+      kind: "user",
+      text: message,
+      attachments: files.length ? files : undefined,
+    });
+    const outgoing = {
+      text: message,
+      files: files.map((f) => f.staged_file),
+      model: prefs.model,
+    };
+    return runTurn((signal) =>
+      id ? resumeChat(id, outgoing, signal) : openChat(outgoing, signal),
+    );
+  };
+
+  /** The user's word on a call held for a credential: connected, so the
+   *  server runs it again, or not, so it is answered as not run. */
+  const decideSignIn = (connected: boolean) => {
+    if (!id) return;
+    setEntries((prev) => {
+      const at = prev.findLastIndex((e) => e.kind === "signin");
+      const held = prev[at];
+      if (held?.kind !== "signin" || held.decided !== undefined) return prev;
+      return prev.map((e, i) =>
+        i === at
+          ? { ...held, decided: connected ? "connected" : "cancelled" }
+          : e,
+      );
+    });
+    return runTurn((signal) =>
+      resumeChat(id, { approve: connected, model: prefs.model }, signal),
+    );
+  };
+
+  /** The user's say over the held calls: the agent takes one word for all of
+   *  them, so the calls run only when every one was approved. */
+  const decideCalls = (decisions: PermissionDecision[]) => {
+    if (!id) return;
+    setEntries((prev) => {
+      const at = prev.findLastIndex((e) => e.kind === "permission");
+      const asked = prev[at];
+      if (asked?.kind !== "permission" || asked.decided !== undefined)
+        return prev;
+      return prev.map((e, i) =>
+        i === at ? { ...asked, decided: decisions } : e,
+      );
+    });
+    return runTurn((signal) =>
+      resumeChat(
+        id,
+        {
+          approve: decisions.every((d) => d === "approve"),
+          model: prefs.model,
+        },
+        signal,
+      ),
+    );
+  };
+
+  // What this chat waits on you for, for the desktop's own dialog (lib/pauses.ts):
+  // the last entry while it is undecided and nothing runs, answered the chat's own way.
+  const answers = useRef({ decideCalls, decideSignIn });
+  useEffect(() => {
+    answers.current = { decideCalls, decideSignIn };
+  });
+  useEffect(() => {
+    const tail = entries[entries.length - 1];
+    const key = `${view}:${entries.length}`;
+    if (busy || (tail?.kind !== "permission" && tail?.kind !== "signin") || tail.decided !== undefined) return showPause(null);
+    if (tail.kind === "permission") return showPause({ key, kind: "permission", entry: tail, decide: (d) => void answers.current.decideCalls(d) });
+    showPause({ key, kind: "signin", entry: tail, decide: (c) => void answers.current.decideSignIn(c) });
+  }, [entries, busy, view]);
+  useEffect(() => () => showPause(null), []);
+
+  const submit = () => {
+    const text = draft.trim();
+    if (!text || busy || uploading) return;
+    const files = attachments;
+    setDraft("");
+    setStaged({ view, files: [], error: null });
+    void send(text, files);
+  };
+
+  /** Files up to the server, one POST each; their paths ride the next message. */
+  const pickFiles = (files: FileList | null) => {
+    const target = view;
+    const list = files ? [...files].slice(0, 10 - attachments.length) : [];
+    if (!list.length) return;
+    setUploading(true);
+    setStaged((prev) =>
+      prev.view === target
+        ? { ...prev, error: null }
+        : { view: target, files: [], error: null },
+    );
+    void (async () => {
+      try {
+        const kept = await Promise.all(list.map((file) => uploadFile(file)));
+        const added = kept.map(attachmentOf);
+        setStaged((prev) =>
+          prev.view === viewRef.current
+            ? { ...prev, files: [...prev.files, ...added].slice(0, 10) }
+            : { view: viewRef.current, files: added.slice(0, 10), error: null },
+        );
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : "upload failed";
+        setStaged((prev) => ({
+          ...prev,
+          view: viewRef.current,
+          error: message,
+        }));
+      } finally {
+        setUploading(false);
+      }
+    })();
+  };
+
+  const removeAttachment = (index: number) =>
+    setStaged((prev) => ({
+      ...prev,
+      view,
+      files: attachments.filter((_, i) => i !== index),
+    }));
+
+  const stop = () => {
+    abortRef.current?.abort();
+  };
+
+  /** An idea picked on the new chat: a ready one sends; one that needs a
+   *  detail fills the box and puts the cursor at its end. */
+  const pick = (idea: Idea) => {
+    if (idea.fill !== undefined) {
+      setDraft(idea.fill);
+      requestAnimationFrame(() => {
+        const box = document.getElementById(
+          "chat-message",
+        ) as HTMLTextAreaElement | null;
+        box?.focus();
+        box?.setSelectionRange(box.value.length, box.value.length);
+      });
+      return;
+    }
+    if (busy || uploading) return;
+    void send(idea.text, []);
+  };
+
+  // The stage: this chat's shelf, and whether it is out beside the talk.
+  const shelf = useShelf(view);
+  const viewer = useViewer();
+  const staging = viewer?.session === view && !viewer.mini;
+  const tail = entries[entries.length - 1];
+  // The Thought Process sits beside a chat that has run a step, while the preference holds it open,
+  // at lg and up only: below that the talk keeps the whole width.
+  const ran = entries.some((e) => e.kind === "tool");
+  const wide = useWide("(min-width: 1024px)");
+  const thinking = !!id && ran && prefs.showThoughts && wide;
+  const asking =
+    !busy && tail?.kind === "permission" && tail.decided === undefined;
+  // A card waits on you (a sign-in, a folder, calls to allow): the composer's edge holds saffron.
+  const waiting = !busy && isPause(tail) && tail.decided === undefined;
+  const name = nameOf(entries);
+
+  // The talk: the transcript over the composer, alone or beside the Thought Process.
+  const talk = (
+    <PageBody
+      enter={false}
+      className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col pt-0 pb-0"
+    >
+      {/* The living run: a faint white glow rising behind the talk while the agent works. */}
+      <span className="run-glow -z-10" data-on={busy ? "" : undefined} data-turn={busy ? "running" : undefined} aria-hidden />
+      <TranscriptView
+        entries={entries}
+        busy={busy}
+        onSignIn={decideSignIn}
+        onAnswer={() => {}}
+        onDecide={() => {}}
+        onPermission={decideCalls}
+        scrollRef={scrollRef}
+        endRef={endRef}
+        onScroll={onScroll}
+        showJump={!atBottom}
+        onJump={jump}
+        empty={null}
+        onOpenFile={(file) => showFile(view, file)}
+        sessionId={view}
+        onReview={id && !busy && !thinking ? () => setPref("showThoughts", true) : undefined}
+      />
+      {asking ? (
+        <div className="shrink-0 pb-5" />
+      ) : (
+        <div className="rise shrink-0">
+          <Composer
+            draft={draft}
+            onDraftChange={setDraft}
+            busy={busy}
+            waiting={waiting}
+            sentAt={span.sentAt}
+            doneAt={span.doneAt}
+            onSubmit={submit}
+            onStop={stop}
+            models={models}
+            model={prefs.model}
+            onModelChange={(spec) => setPref("model", spec)}
+            permissionMode={prefs.permissionMode}
+            onPermissionModeChange={(mode) =>
+              setPref("permissionMode", mode)
+            }
+            used={transcript.window}
+            usage={transcript.usage}
+            attachments={attachments}
+            uploading={uploading}
+            uploadError={uploadError}
+            onPickFiles={pickFiles}
+            onRemoveAttachment={removeAttachment}
+          />
+        </div>
+      )}
+    </PageBody>
+  );
+
+  return (
+    <PointerProvider entries={entries}>
+      {/* The leaf fills the viewport and clips — never hides — its overflow: an
+          overflow-hidden box is still a scroll container, and the transcript's
+          scrollIntoView would scroll it too, dragging the composer up by the
+          header's height. Clip makes it unscrollable by anyone. */}
+      <Page
+        width="wide"
+        className="h-dvh flex-none overflow-clip [--header-pad:12px]"
+      >
+        <PageHeader
+          compact
+          title={name || "New chat"}
+          actions={
+            <>
+              {!entries.length && !preview ? (
+                <Button variant="ghost" size="sm" onClick={() => setPreview(true)} className="tap rise hidden text-muted-foreground lg:inline-flex">
+                  <Icons.Stage aria-hidden />
+                  Stage
+                </Button>
+              ) : null}
+              {/* The Thought Process: this chat read back as the work it was, once it has run a step. */}
+              {id && ran ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setPref("showThoughts", !thinking)}
+                  aria-pressed={thinking}
+                  className="tap rise hidden text-muted-foreground lg:inline-flex"
+                >
+                  <Icons.Journey aria-hidden />
+                  Thought Process
+                </Button>
+              ) : null}
+              {shelf.length && !staging ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => openShelved(shelf[shelf.length - 1])}
+                  className="tap rise text-muted-foreground"
+                >
+                  <Icons.Stage aria-hidden />
+                  Stage
+                  <CountBadge value={shelf.length} />
+                </Button>
+              ) : null}
+            </>
+          }
+        />
+        {entries.length === 0 ? (
+          <div className="flex min-h-0 flex-1">
+            <NewChatStart
+              prompt={prompt}
+              onPick={pick}
+              composer={
+                <Composer
+                  hints={HINTS}
+                  intro
+                  draft={draft}
+                  onDraftChange={setDraft}
+                  busy={busy}
+                  sentAt={span.sentAt}
+                  doneAt={span.doneAt}
+                  onSubmit={submit}
+                  onStop={stop}
+                  models={models}
+                  model={prefs.model}
+                  onModelChange={(spec) => setPref("model", spec)}
+                  permissionMode={prefs.permissionMode}
+                  onPermissionModeChange={(mode) =>
+                    setPref("permissionMode", mode)
+                  }
+                  used={transcript.window}
+                  usage={transcript.usage}
+                  attachments={attachments}
+                  uploading={uploading}
+                  uploadError={uploadError}
+                  onPickFiles={pickFiles}
+                  onRemoveAttachment={removeAttachment}
+                />
+              }
+            />
+            {preview ? <StagePreview onPick={pick} onClose={() => setPreview(false)} /> : null}
+          </div>
+        ) : (
+          <div className="flex min-h-0 flex-1">
+            {thinking ? (
+              // The Thought Process sits beside the talk, the edge between them dragged to share the width.
+              <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
+                <ResizablePanel minSize={420} className="flex min-h-0 flex-col">
+                  {talk}
+                </ResizablePanel>
+                <ResizableHandle />
+                <ResizablePanel defaultSize="40" minSize={360} className="flex min-h-0 flex-col">
+                  {/* Drawn from the chat's own entries, so it grows with the turn as each event lands;
+                      keyed by the chat, so what was picked in one never points into another. */}
+                  <RunReviewView key={id} chat={id} entries={entries} onClose={() => setPref("showThoughts", false)} />
+                </ResizablePanel>
+              </ResizablePanelGroup>
+            ) : (
+              talk
+            )}
+          </div>
+        )}
+      </Page>
+    </PointerProvider>
+  );
+}

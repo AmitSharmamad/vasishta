@@ -1,0 +1,146 @@
+"""The one FastAPI app: the user's routes, one file each, and the world's inbound at /webhooks/."""
+
+import json
+from collections.abc import AsyncIterator, Mapping
+from contextlib import asynccontextmanager
+
+import uvicorn
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from vasishta.agent.http.chat import Chats
+from vasishta.agent.http.credentials import Credentials
+from vasishta.agent.http.files import Files
+from vasishta.agent.http.journey import Journey
+from vasishta.agent.http.memories import Memories
+from vasishta.agent.http.notifications import Notifications
+from vasishta.agent.http.search import Documents
+from vasishta.agent.http.services import Services
+from vasishta.agent.http.settings import Shown
+from vasishta.agent.http.timers import Timers
+from vasishta.agent.http.tools import Tools
+from vasishta.agent.http.users import USER, Users
+from vasishta.agent.http.webhooks import Webhooks
+from vasishta.agent.providers.langchain.agent import Graph, graphs, saver
+from vasishta.config import Config, load
+from vasishta.host import Connections, Host, build, close
+from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.protocols.webhook.event import Event
+from vasishta.world.sandbox.run import PYTHON, run
+from vasishta.world.timer.scheduler import armed
+
+#: What each refusal answers over HTTP.
+STATUS = {
+    Refusal.UNKNOWN_SERVICE: 404,
+    Refusal.MALFORMED_CALL: 422,
+    Refusal.HOST_NOT_ALLOWED: 403,
+    Refusal.AUTH_MISSING: 404,
+    Refusal.CREDENTIAL_MISSING: 404,
+    Refusal.SIGN_IN_REQUIRED: 401,
+    Refusal.CREDENTIAL_EXPIRED: 401,
+    Refusal.CREDENTIAL_REJECTED: 401,
+    Refusal.PAYLOAD_INVALID: 422,
+    Refusal.TOO_LARGE: 413,
+    Refusal.NOT_LIVE: 409,
+    Refusal.UNREACHABLE: 502,
+}
+
+
+async def refused(request: Request, error: Exception) -> JSONResponse:
+    """A refusal under any route: its name and message, with its status."""
+    del request
+    assert isinstance(error, Refused)
+    body = {"refusal": error.refusal, "message": error.message}
+    return JSONResponse(body, status_code=STATUS[error.refusal])
+
+
+async def run_code(config: Config, code: str, event: Event) -> str:
+    """An action outcome: the code run in the sandbox with the event as JSON in $EVENT."""
+    bound = "EVENT=" + json.dumps(event.model_dump(mode="json"))
+    return (await run(config, code, (bound, *PYTHON))).stdout
+
+
+def fitted(
+    built: FastAPI,
+    host: Host,
+    connections: Connections,
+    graph: Graph,
+    named: Mapping[str, Graph] | None = None,
+) -> None:
+    """Each concern's routes included on the app behind sign-in, the world's inbound mounted.
+
+    Open: sign-in itself, the OAuth landing, and the vendors' inbound.
+    """
+    users = Users(host, connections)
+    credentials = Credentials(host, connections)
+    webhooks = Webhooks(host, connections)
+    guard = [Depends(users.signed_in)]
+    built.include_router(users.routes())
+    built.include_router(credentials.landed())
+    built.include_router(Services(host, connections).routes(), dependencies=guard)
+    built.include_router(credentials.routes(), dependencies=guard)
+    built.include_router(Files(host.config).routes(), dependencies=guard)
+    built.include_router(webhooks.routes(), dependencies=guard)
+    built.include_router(Timers(host, connections).routes(), dependencies=guard)
+    built.include_router(Notifications(connections).routes(), dependencies=guard)
+    built.include_router(Shown(host.config).routes(), dependencies=guard)
+    built.include_router(Documents(host, connections).routes(), dependencies=guard)
+    built.include_router(Memories(connections).routes(), dependencies=guard)
+    built.include_router(Chats(connections, graph, named or {}).routes(), dependencies=guard)
+    built.include_router(Journey(connections, graph).routes(), dependencies=guard)
+    built.include_router(Tools(host, connections).routes(), dependencies=guard)
+    built.mount("/webhooks", webhooks.inbound)
+
+
+def application(
+    host: Host,
+    connections: Connections,
+    graph: Graph,
+    named: Mapping[str, Graph] | None = None,
+) -> FastAPI:
+    """The app on a host already built, as a test makes it."""
+    built = FastAPI(
+        title="vasishta", docs_url=None, redoc_url=None, exception_handlers={Refused: refused}
+    )
+    fitted(built, host, connections, graph, named)
+    return built
+
+
+@asynccontextmanager
+async def served(built: FastAPI) -> AsyncIterator[None]:
+    """While served: the host built from the environment, the graphs bound, the routes fitted."""
+    config = load()
+    host = await build(config, run_code)
+    try:
+        async with saver(config) as checkpointer:
+            graph, named = graphs(host, checkpointer, USER)
+            fitted(built, host, host.pool.connection, graph, named)
+            await armed(host, host.pool.connection)
+            host.scheduler.start()
+            yield
+    finally:
+        await close(host)
+
+
+def app() -> FastAPI:
+    """What uvicorn imports, and imports again on every change: the app, filled as it starts."""
+    # The refusal handler is given here: the lifespan runs on the app's first call, after the
+    # error middleware is built, so a handler added there never takes effect.
+    return FastAPI(
+        title="vasishta",
+        docs_url=None,
+        redoc_url=None,
+        lifespan=served,
+        exception_handlers={Refused: refused},
+    )
+
+
+def main() -> None:
+    config = load()
+    uvicorn.run(
+        "vasishta.agent.http.server:app",
+        factory=True,
+        host=config.address,
+        port=config.port,
+        reload=True,
+    )

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'" />
+    <title>Vasishta</title>
+    <style>
+      :root {
+        --canvas: #121317;
+        --card: #1a1b21;
+        --ink: #ffffff;
+        --dim: #9fa4ad;
+        --accent: #e9b25c;
+        --madder: #f25f64;
+        --hair: rgb(255 255 255 / 0.06);
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--canvas);
+        color: var(--dim);
+        font: 400 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -webkit-app-region: drag; /* the window has no title bar: the page is its handle */
+      }
+      main {
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 18px;
+        height: 100%;
+        padding: 0 32px;
+        box-sizing: border-box;
+      }
+      .mark {
+        width: 56px;
+        height: 56px;
+        animation: breathe 2.4s ease-in-out infinite;
+      }
+      @keyframes breathe {
+        50% {
+          opacity: 0.45;
+        }
+      }
+      h1 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+      p {
+        margin: -10px 0 0;
+      }
+      pre {
+        display: none;
+        max-width: min(760px, 100%);
+        max-height: 50vh;
+        margin: 0;
+        overflow: auto;
+        padding: 12px 14px;
+        border-radius: 8px;
+        background: var(--card);
+        box-shadow: inset 0 1px 0 var(--hair);
+        color: var(--dim);
+        font: 12px/1.55 ui-monospace, "JetBrains Mono", Menlo, monospace;
+        white-space: pre-wrap;
+        user-select: text;
+        -webkit-app-region: no-drag;
+      }
+      .failed .mark {
+        animation: none;
+        opacity: 0.5;
+      }
+      .failed h1 {
+        color: var(--madder);
+      }
+      .failed pre {
+        display: block;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mark {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M28 36 50 74 72 36" fill="none" stroke="#e9b25c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="50" cy="33" r="6.5" fill="#e9b25c" />
+      </svg>
+      <h1 id="headline">Starting Vasishta</h1>
+      <p id="note">Bringing up the web face…</p>
+      <pre id="detail"></pre>
+    </main>
+    <script src="splash.js"></script>
+  </body>
+</html>

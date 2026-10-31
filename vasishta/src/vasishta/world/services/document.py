@@ -1,0 +1,96 @@
+"""One unit of search: what is embedded, what the agent reads, and its vector under one model."""
+
+from typing import Self
+from uuid import UUID
+
+from psycopg import AsyncConnection
+from psycopg.rows import dict_row
+from pydantic import BaseModel
+
+from vasishta.world.core.described import Piece
+
+COLUMNS = "id, service_id, key, searchable, content"
+WRITE = f"""
+    INSERT INTO world.documents (service_id, key, searchable, content) VALUES (%s, %s, %s, %s)
+    ON CONFLICT (service_id, key)
+        DO UPDATE SET searchable = EXCLUDED.searchable, content = EXCLUDED.content
+        WHERE (world.documents.searchable, world.documents.content)
+            IS DISTINCT FROM (EXCLUDED.searchable, EXCLUDED.content)
+    RETURNING {COLUMNS}
+"""
+
+
+class Document(BaseModel):
+    model_config = {"frozen": True}
+
+    id: UUID
+    service_id: UUID
+    key: str
+    searchable: str
+    content: str
+
+    @classmethod
+    async def replace[Row](
+        cls, connection: AsyncConnection[Row], service_id: UUID, pieces: list[Piece]
+    ) -> list[Self]:
+        """Exactly these pieces: a changed piece loses its vectors, a dropped key its row."""
+        changed: list[Self] = []
+        async with connection.cursor(row_factory=dict_row) as cursor:
+            for piece in pieces:
+                await cursor.execute(
+                    WRITE, (service_id, piece.key, piece.searchable, piece.content)
+                )
+                row = await cursor.fetchone()
+                if row is not None:
+                    changed.append(cls.model_validate(row))
+            await cursor.execute(
+                "DELETE FROM world.embeddings WHERE document_id = ANY(%s)",
+                ([document.id for document in changed],),
+            )
+            await cursor.execute(
+                "DELETE FROM world.documents WHERE service_id = %s AND NOT (key = ANY(%s))",
+                (service_id, [piece.key for piece in pieces]),
+            )
+        return changed
+
+    @classmethod
+    async def for_service[Row](
+        cls, connection: AsyncConnection[Row], service_id: UUID
+    ) -> list[Self]:
+        async with connection.cursor(row_factory=dict_row) as cursor:
+            await cursor.execute(
+                f"SELECT {COLUMNS} FROM world.documents WHERE service_id = %s ORDER BY key",
+                (service_id,),
+            )
+            return [cls.model_validate(row) for row in await cursor.fetchall()]
+
+    @classmethod
+    async def unembedded[Row](
+        cls, connection: AsyncConnection[Row], service_id: UUID, model: str
+    ) -> list[Self]:
+        """The service's documents with no vector under this model."""
+        async with connection.cursor(row_factory=dict_row) as cursor:
+            await cursor.execute(
+                f"SELECT {COLUMNS} FROM world.documents d WHERE d.service_id = %s AND NOT EXISTS"
+                " (SELECT 1 FROM world.embeddings e WHERE e.document_id = d.id AND e.model = %s)"
+                " ORDER BY key",
+                (service_id, model),
+            )
+            return [cls.model_validate(row) for row in await cursor.fetchall()]
+
+
+class Embedding(BaseModel):
+    model_config = {"frozen": True}
+
+    document_id: UUID
+    model: str
+    vector: list[float]
+
+    @classmethod
+    async def write[Row](cls, connection: AsyncConnection[Row], embeddings: list[Self]) -> None:
+        async with connection.cursor() as cursor:
+            await cursor.executemany(
+                "INSERT INTO world.embeddings (document_id, model, vector) VALUES (%s, %s, %s)"
+                " ON CONFLICT (document_id, model) DO UPDATE SET vector = EXCLUDED.vector",
+                [(e.document_id, e.model, str(e.vector)) for e in embeddings],
+            )

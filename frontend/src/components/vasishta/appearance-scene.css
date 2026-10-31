@@ -1,0 +1,175 @@
+/* ── The Appearance preview (theme-prefs.tsx Scene) ─────────────────────────
+   A small desktop drawn in the choice being made, so the settings page shows
+   the look before you leave it: the background comes from the desktop's own
+   swatch rules (os.css, [data-os-swatch]); the surfaces, inks and frost are
+   set here, scoped to the scene, so the page around it stays as it is. Every
+   rule reads the same data attributes the desktop wears, so the scene follows
+   each change at once. */
+
+/* The theme colour on the scene's surfaces, as the desktop takes it. */
+[data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-hue="graphite"]) {
+  --background: oklch(0.18 calc(var(--os-chroma) * 0.4) var(--os-hue));
+  --card: oklch(0.21 calc(var(--os-chroma) * 0.42) var(--os-hue));
+  --popover: oklch(0.23 calc(var(--os-chroma) * 0.44) var(--os-hue));
+  --secondary: oklch(0.255 calc(var(--os-chroma) * 0.46) var(--os-hue));
+}
+:root[data-mode="light"] [data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-hue="graphite"]) {
+  --background: oklch(0.985 calc(var(--os-chroma) * 0.12) var(--os-hue));
+  --card: oklch(0.993 calc(var(--os-chroma) * 0.08) var(--os-hue));
+  --popover: oklch(0.995 calc(var(--os-chroma) * 0.06) var(--os-hue));
+  --secondary: oklch(0.955 calc(var(--os-chroma) * 0.24) var(--os-hue));
+}
+
+/* Plain: the page itself. */
+[data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"])[data-wallpaper="plain"] {
+  background-color: var(--background);
+}
+
+/* The parts: the bar, the dock, the window, the composer. Solid on Slate. */
+[data-os-scene] [data-part] {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+[data-os-scene] [data-part="bar"] {
+  background-color: var(--popover);
+  border-width: 0 0 1px;
+}
+[data-os-scene] [data-part="titlebar"] {
+  background-color: var(--popover);
+  border-width: 0 0 1px;
+}
+[data-os-scene] :is([data-ink="dim"]) {
+  color: var(--muted-foreground);
+}
+
+/* Glass: the parts frosted over the background, as much as Blur says. */
+[data-os-scene][data-look="glass"] {
+  --scene-blur: 14px;
+  --scene-tint: 0.5;
+  --scene-frost: oklch(0.2 calc(var(--os-chroma) * 0.3) var(--os-hue));
+}
+[data-os-scene][data-look="glass"][data-blur="light"] {
+  --scene-blur: 8px;
+  --scene-tint: 0.34;
+}
+[data-os-scene][data-look="glass"][data-blur="heavy"] {
+  --scene-blur: 22px;
+  --scene-tint: 0.68;
+}
+:root[data-mode="light"] [data-os-scene][data-look="glass"] {
+  --scene-frost: oklch(0.995 calc(var(--os-chroma) * 0.05) var(--os-hue));
+  --scene-tint: 0.62;
+}
+[data-os-scene][data-look="glass"] [data-part] {
+  background-color: color-mix(in oklab, var(--scene-frost) calc(var(--scene-tint) * 85%), transparent);
+  -webkit-backdrop-filter: blur(var(--scene-blur)) saturate(180%);
+  backdrop-filter: blur(var(--scene-blur)) saturate(180%);
+  border-color: rgb(255 255 255 / 0.2);
+  /* The glass's lit top edge, so it reads as glass even small. */
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+:root[data-mode="light"] [data-os-scene][data-look="glass"] [data-part] {
+  border-color: rgb(0 0 0 / 0.1);
+}
+[data-os-scene][data-look="glass"] [data-part="titlebar"] {
+  background-color: transparent;
+  backdrop-filter: none;
+}
+
+/* Parchment: paper in brown ink, whatever the mode. */
+[data-os-scene][data-look="parchment"] {
+  --background: #e6d4ab;
+  --foreground: #2b1d10;
+  --muted-foreground: #5a4630;
+  --card: #efe2c2;
+  --popover: #f3e8cc;
+  --secondary: #dcc79c;
+  --border: rgb(74 46 18 / 0.22);
+}
+[data-os-scene][data-look="parchment"] [data-face-prose] {
+  font-family: var(--scene-garamond, Georgia), Georgia, "Times New Roman", serif;
+}
+
+/* Retro: the old desktops in neon, an arcade after dark, whatever the mode.
+   Square corners, neon hairlines that glow, the classic striped title bar. */
+[data-os-scene][data-look="retro"] {
+  --background: #0b0716;
+  --foreground: #effbff;
+  --muted-foreground: #b3bde0;
+  --card: #130b26;
+  --popover: #1a1033;
+  --secondary: #24164a;
+  --border: rgb(94 242 255 / 0.55);
+  --neon: #5ef2ff;
+  --neon-2: #ff5edb;
+  /* Its ground is the desktop swatch's own (os.css, Retro): the half sun and the neon grid. */
+}
+[data-os-scene][data-look="retro"] [data-part] {
+  border-radius: 0 !important;
+  border: 2px solid var(--border);
+  box-shadow: 0 0 0 1px rgb(94 242 255 / 0.12), 0 0 14px rgb(94 242 255 / 0.25);
+}
+[data-os-scene][data-look="retro"] [data-part="bar"] {
+  border-width: 0 0 2px;
+  box-shadow: 0 0 14px rgb(255 94 219 / 0.25);
+}
+[data-os-scene][data-look="retro"] [data-part="titlebar"] {
+  border-width: 0 0 2px;
+  box-shadow: none;
+  background-image: repeating-linear-gradient(to bottom, rgb(94 242 255 / 0.35) 0 1px, transparent 1px 4px);
+}
+[data-os-scene][data-look="retro"] [data-part="titlebar"] > span {
+  background-color: var(--popover);
+  padding-inline: 6px;
+}
+[data-os-scene][data-look="retro"] [data-pixel] {
+  font-family: var(--os-pixel, ui-monospace), ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+[data-os-scene][data-look="retro"] :is([data-face-prose], [data-face-ui]) {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+[data-os-scene][data-look="retro"] [data-glow] {
+  color: var(--neon);
+  text-shadow: 0 0 8px rgb(94 242 255 / 0.55);
+}
+[data-os-scene][data-look="retro"][data-scanlines="on"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
+}
+
+/* Minimal: Notion's page in either mode, the parts flat and hairlined, no ground. */
+[data-os-scene][data-look="minimal"] {
+  --background: #191919;
+  --foreground: #e3e3e1;
+  --muted-foreground: #9b9b9b;
+  --card: #191919;
+  --popover: #191919;
+  --secondary: #2a2a2a;
+  --border: rgb(255 255 255 / 0.094);
+  background: var(--background);
+}
+:root[data-mode="light"] [data-os-scene][data-look="minimal"] {
+  --background: #ffffff;
+  --foreground: #37352f;
+  --muted-foreground: #6b6a66;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --secondary: #f1f1ef;
+  --border: rgb(55 53 47 / 0.09);
+}
+[data-os-scene][data-look="minimal"] [data-part] {
+  box-shadow: none;
+}
+[data-os-scene][data-look="minimal"] [data-part="bar"] {
+  border-color: transparent;
+}
+[data-os-scene][data-look="minimal"] [data-part="dock"] {
+  background: transparent;
+  border-color: transparent;
+}

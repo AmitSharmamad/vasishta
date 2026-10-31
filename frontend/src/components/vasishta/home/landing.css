@@ -1,0 +1,43 @@
+/* The signed-out home's own motion: the rings behind the hero turn, the core
+   breathes, the hero's words arrive once. Everything else on the page holds
+   still. Reduced motion stops it all at its resting frame. */
+@layer components {
+  @keyframes field-turn {
+    to { transform: rotate(360deg); }
+  }
+  .field-ring {
+    transform-origin: 0 0;
+    animation: field-turn linear infinite;
+  }
+  @keyframes field-breathe {
+    50% { transform: scale(1.5); opacity: 0.6; }
+  }
+  .field-core {
+    transform-origin: 0 0;
+    transform-box: view-box;
+    animation: field-breathe 3.2s var(--motion-ease) infinite;
+  }
+  /* The field fades out toward its edges, so it sits behind the run as depth. */
+  .field-fade {
+    mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  }
+  /* The hero's words come up one beat apart, once, as the page arrives. */
+  @keyframes landing-in {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  .landing-in {
+    animation: landing-in 480ms var(--motion-ease) both;
+  }
+  /* The run's body fades at its foot, so a long run never ends on a hard cut. */
+  .live-run-body {
+    mask-image: linear-gradient(to bottom, #000 88%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .field-ring,
+    .field-core,
+    .landing-in {
+      animation: none;
+    }
+  }
+}

@@ -1,0 +1,102 @@
+"""The signatures as LangChain tools, and the pause before a confirming one."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from uuid import UUID
+
+from langchain.agents.middleware import HumanInTheLoopMiddleware, InterruptOnConfig
+from langchain.agents.middleware.types import ToolCallRequest
+from langchain_core.tools import StructuredTool
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from pydantic import BaseModel, ValidationError
+from pydantic_core import to_json
+
+from vasishta.agent.providers.langchain import window
+from vasishta.agent.tools.signature import SIGNATURES, Signature, malformed
+from vasishta.host import Connections, Host
+from vasishta.world.core.refusals import Refused, envelope
+from vasishta.world.protocols.rest.result import Response
+from vasishta.world.sandbox.run import Run
+
+#: What a tool answers: the text the model reads, and for the crossing alone how the call went.
+Answered = tuple[str, dict[str, object]]
+
+
+def went(result: object) -> str:
+    """How a call went, as the log keeps it: a status, an exit code, or that it answered."""
+    if isinstance(result, Response):
+        return str(result.status)
+    if isinstance(result, Run):
+        return f"exit {result.exit_code}"
+    return "answered"
+
+
+@dataclass(frozen=True)
+class Tool:
+    """One signature bound to the host, the connection source and the user; it answers JSON."""
+
+    host: Host
+    connections: Connections
+    user_id: UUID
+    signature: Signature
+    #: For a tool whose traits say it offloads; off, a long answer comes back whole.
+    offload: bool = True
+
+    async def invoke(self, **fields: object) -> Answered:
+        asked = self.signature.split(fields)
+        traits = self.signature.traits
+        given = {"offload": self.offload} if traits is not None and traits.offloads else {}
+        try:
+            async with self.connections() as connection:
+                run = self.signature.run
+                result = await run(self.host, connection, self.user_id, asked.call, **given)
+        except Refused as refused:
+            return envelope(refused), {"outcome": str(refused.refusal), "status": None}
+        status = result.status if isinstance(result, Response) else None
+        return to_json(result).decode(), {"outcome": went(result), "status": status}
+
+
+@dataclass(frozen=True)
+class Pause:
+    """Whether one call of a confirming tool asks the user first, by the tool's own traits."""
+
+    signature: Signature
+    confirms: Callable[[BaseModel], bool]
+
+    def when(self, request: ToolCallRequest) -> bool:
+        """A call that does not fit its shape is the tool's to refuse, not the user's to approve."""
+        try:
+            asked = self.signature.split(request.tool_call["args"])
+        except ValidationError:
+            return False
+        return self.confirms(asked.call)
+
+
+def tools(
+    host: Host, connections: Connections, user_id: UUID, saver: BaseCheckpointSaver[str]
+) -> list[StructuredTool]:
+    """Every signature as a tool over the host, then the window's tools over the chats."""
+    bound = [
+        StructuredTool.from_function(
+            coroutine=Tool(host, connections, user_id, one).invoke,
+            name=one.name,
+            description=one.description,
+            args_schema=one.shape,
+            handle_validation_error=malformed,
+            response_format="content_and_artifact",
+        )
+        for one in SIGNATURES
+    ]
+    return [*bound, *(window.tools(saver) if host.config.window else [])]
+
+
+def pauses() -> HumanInTheLoopMiddleware:
+    """LangChain's own pause, on every signature whose traits say it confirms."""
+    asked: dict[str, bool | InterruptOnConfig] = {
+        one.name: InterruptOnConfig(
+            allowed_decisions=["approve", "reject"], when=Pause(one, one.traits.confirms).when
+        )
+        for one in SIGNATURES
+        if one.traits is not None and one.traits.confirms is not None
+    }
+    return HumanInTheLoopMiddleware(interrupt_on=asked)

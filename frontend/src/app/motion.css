@@ -1,0 +1,624 @@
+/* ── Motion ──────────────────────────────────────────────────────────────────
+   Every animation in the web face, by name, in one place. The law:
+   - motion reports a change of state (something started, arrived, settled,
+     failed, folded) — never decoration, never a hover trick;
+   - white ink is the agent; saffron moves only for what waits on a person;
+   - three timings and one curve; reduced motion shows the last frame.
+   A component reaches these through components/motion.tsx or by class name;
+   Tailwind's animate-spin/pulse/bounce/ping are banned by eslint. The
+   overlay enter/exit classes (tw-animate-css) stay with the primitives.
+   Layered as components, so a utility on the element (an inset, a delay)
+   still wins over the class. */
+
+@layer components {
+:root {
+  --motion-1: 120ms; /* a control answers: a button swaps its glyph */
+  --motion-2: 200ms; /* a thing arrives or changes: rise, swap, settle */
+  --motion-3: 320ms; /* a region changes size: unfold, a meter fills */
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* lets height animate to and from `auto` (unfold) where the engine can */
+  interpolate-size: allow-keywords;
+}
+
+/* Working — anything in flight: a turn, a call, a viewer loading. A thin arc
+   with a soft tail turning on a faint ring, in the ink of the text around it:
+   the same mark as a running step's orbit, at the size of a glyph. The
+   element sets the size (size-3, size-3.5); the arc fills it. */
+@keyframes working {
+  to { transform: rotate(360deg); }
+}
+.working::before {
+  content: "";
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background:
+    conic-gradient(from 0deg, transparent 0 35%, currentColor 100%),
+    radial-gradient(farthest-side, transparent calc(100% - 1.5px), color-mix(in srgb, currentColor 18%, transparent) calc(100% - 1px));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  animation: working 0.8s linear infinite;
+}
+
+/* Shimmer — live text: "Thinking…", the work fold's now-line. A slow sweep
+   of light across dim text, for as long as the work runs. */
+@keyframes shimmer-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--color-dim) 0%,
+    var(--color-dim) 38%,
+    var(--color-ink) 50%,
+    var(--color-dim) 62%,
+    var(--color-dim) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer-sweep 2.4s linear infinite;
+}
+
+/* Rise — a thing lands: your message, a card, a notice, a row. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(4px); }
+}
+.rise {
+  animation: rise var(--motion-2) var(--motion-ease) both;
+}
+
+/* A page arrives: its body fades in and lifts 4px while the header and the
+   rail hold still, so changing pages reads as one calm swap, never a pop. */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(4px); }
+}
+.page-enter {
+  animation: page-enter 240ms var(--motion-ease) both;
+}
+
+/* Swap — a status line changes: the new words come up from below. */
+.swap-in {
+  animation: rise var(--motion-2) var(--motion-ease) both;
+}
+
+/* Settle — a step completes: its ✓ (or ✕) arrives in place of the spinner. */
+@keyframes settle {
+  from { opacity: 0; transform: scale(0.5); }
+}
+.settle {
+  animation: settle var(--motion-2) var(--motion-ease) both;
+}
+
+/* Unfold — a fold, card or panel opens to its natural height. Closing is
+   instant: the region leaves with what it held. */
+@keyframes unfold {
+  from { height: 0; opacity: 0; }
+}
+.unfold {
+  overflow: clip;
+  overflow-clip-margin: 4px; /* focus rings at the edge stay whole */
+  animation: unfold var(--motion-3) var(--motion-ease) both;
+}
+
+/* Draw — a glyph draws itself in as the thing it names begins: a sub-agent's
+   branch as the spawn goes out. Every stroke of a 24-unit glyph is shorter
+   than 40 units, so one dash of 40 covers it. */
+@keyframes draw {
+  from { stroke-dashoffset: 40; }
+  to { stroke-dashoffset: 0; }
+}
+.draw :is(path, line, polyline, circle, rect) {
+  stroke-dasharray: 40;
+  animation: draw 480ms var(--motion-ease) both;
+}
+
+/* Draw line — a connector draws out from its source: the branch from a Spawn
+   row to its sub-agent. The path carries pathLength="1". */
+@keyframes draw-line {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.draw-line {
+  stroke-dasharray: 1;
+  animation: draw-line var(--motion-3) var(--motion-ease) both;
+}
+
+/* Packet — a call is out on the wire: a soft light glides along a hairline
+   track, eased at both ends, for as long as the result is away (the row then
+   settles). Reduced motion leaves the track alone. */
+@keyframes packet-glide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+.packet {
+  position: relative;
+  height: 2px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-line);
+}
+.packet::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--color-ink), transparent);
+  animation: packet-glide 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Orbit — a step is running: an arc of ink circles its node, the tool's own
+   glyph still inside, so you see what runs and that it runs. Reduced motion
+   keeps the arc, still. */
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+.orbit {
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  background: conic-gradient(from 0deg, transparent 0 40%, var(--color-ink) 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  animation: orbit 0.9s linear infinite;
+  pointer-events: none;
+}
+
+/* Busy line — a turn is in flight: a white sweep along the composer's top. */
+@keyframes busy-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(340%); }
+}
+.busy-line {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.busy-line::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, var(--color-ink), transparent);
+  animation: busy-sweep 1.4s var(--motion-ease) infinite;
+}
+
+/* Gate — something waits on you: the card rises and one saffron ring fades.
+   The only saffron that moves. */
+@keyframes pointer-flash {
+  0% { box-shadow: 0 0 0 2px var(--color-accent); }
+  100% { box-shadow: 0 0 0 2px transparent; }
+}
+.gate-arrive {
+  animation:
+    rise var(--motion-2) var(--motion-ease) both,
+    pointer-flash 1.2s ease-out both;
+}
+
+/* Flash — a pointer jump lands on its call: the same single saffron ring. */
+.pointer-flash {
+  animation: pointer-flash 1.2s ease-out forwards;
+}
+
+/* Pulse — the agent is live: the nav's status dot breathing in moss. */
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-moss) 45%, transparent); }
+  70% { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.pulse-live {
+  animation: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Placeholder — a surface still loading, never a spinner: one soft band of
+   light sweeps left to right across every placeholder at once. The band is
+   pinned to the viewport (background-attachment: fixed), so the bars of a
+   skeleton read as one surface lit together rather than each one pulsing on
+   its own; it crosses in the first half of the loop and rests in the second. */
+@keyframes placeholder-sweep {
+  0% { background-position: -100vw 0; }
+  70%, 100% { background-position: 100vw 0; }
+}
+.placeholder-breathe {
+  background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.05) 50%, transparent 70%);
+  background-size: 200vw 100%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  animation: placeholder-sweep 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* A bar grows from the baseline to its value (the Timeline's activity chart),
+   staggered a few ms per bar so the week reads left to right. */
+@keyframes bar-grow {
+  from { transform: scaleY(0); }
+}
+.bar-grow {
+  transform-origin: bottom;
+  animation: bar-grow var(--motion-3) var(--motion-ease) both;
+}
+
+/* The stage: it arrives from the right edge as the chat makes room; a tab's
+   content settles in place of the last one. */
+@keyframes stage-in {
+  from { opacity: 0; transform: translateX(24px); }
+}
+.stage-in {
+  animation: stage-in var(--motion-3) var(--motion-ease) both;
+}
+@keyframes stage-swap {
+  from { opacity: 0; transform: scale(0.992); }
+}
+.stage-swap {
+  animation: stage-swap var(--motion-3) var(--motion-ease) both;
+}
+
+/* The new chat says hello: its words settle in one after another, out of a
+   soft blur; the composer's top edge catches the light once; and an empty
+   box rolls through examples, each rising in as the last one leaves. */
+@keyframes word-in {
+  from { opacity: 0; transform: translateY(6px); filter: blur(4px); }
+}
+.word-in {
+  display: inline-block;
+  animation: word-in 560ms var(--motion-ease) both;
+}
+.edge-sweep {
+  position: absolute;
+  inset: 0 12px auto 12px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.edge-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--color-ink), transparent);
+  animation: edge-sweep 1.8s var(--motion-ease) 0.6s both;
+}
+@keyframes edge-sweep {
+  from { transform: translateX(-100%); opacity: 1; }
+  to { transform: translateX(260%); opacity: 0; }
+}
+@keyframes hint-in {
+  from { opacity: 0; transform: translateY(40%); }
+}
+.hint-in {
+  animation: hint-in 420ms var(--motion-ease) both;
+}
+
+/* The new chat's stage: the deck floats; the front example is alive (the
+   player's bar moves on, its equalizer bounces, a chart's bars rise). */
+@keyframes deck-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.deck-float {
+  animation: deck-float 7s ease-in-out infinite;
+}
+@keyframes reel-progress {
+  from { width: 30%; }
+  to { width: 64%; }
+}
+.reel-progress {
+  animation: reel-progress 24s linear infinite alternate;
+}
+@keyframes eq-bar {
+  0%, 100% { height: 30%; }
+  50% { height: 100%; }
+}
+.eq-bar {
+  height: 60%;
+  animation: eq-bar 0.9s ease-in-out infinite;
+}
+@keyframes wipe-up {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0); }
+}
+.wipe-up {
+  animation: wipe-up 900ms var(--motion-ease) 200ms both;
+}
+
+/* The new chat's reel: each example eases up into the frame, and the active
+   step's bar fills over its turn; the reel moves on when it ends, so a hover
+   or focus that pauses the bar holds the example. A route draws itself. */
+@keyframes reel-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+}
+.reel-in {
+  animation: reel-in 480ms var(--motion-ease) both;
+}
+@keyframes reel-fill {
+  from { transform: scaleX(0); }
+}
+.reel-fill {
+  transform-origin: left;
+  animation: reel-fill 6s linear both;
+}
+[data-paused] .reel-fill {
+  animation-play-state: paused;
+}
+@keyframes route-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.route-draw {
+  stroke-dasharray: 1;
+  animation: route-draw 1.6s var(--motion-ease) 0.2s both;
+}
+
+/* A skeleton arrives after a beat: a page that loads within 250ms never shows
+   one (it fades straight in, .page-enter), and a slow one fades in instead of
+   flashing. Defined after .page-enter so a skeleton body keeps this one. */
+@keyframes skeleton-in {
+  from { opacity: 0; }
+}
+.skeleton-in {
+  animation: skeleton-in var(--motion-3) var(--motion-ease) 250ms both;
+}
+
+/* Caret — text still arriving: a slim bar that fades out and back in, softly.
+   (The name stays; it was a terminal block once.) */
+@keyframes caret-blink {
+  0%, 45% { opacity: 1; }
+  60%, 85% { opacity: 0.15; }
+  100% { opacity: 1; }
+}
+.caret-block {
+  animation: caret-blink 1.1s ease-in-out infinite;
+}
+/* Streaming prose carries its cursor inline, at the end of the arriving text —
+   not as a sibling after the markdown (which would sit on its own line). The
+   cursor is a pseudo on the last block so it flows with the text it trails. */
+.prose-streaming > *:last-child::after,
+.prose-streaming > ul:last-child > li:last-child::after,
+.prose-streaming > ol:last-child > li:last-child::after,
+.prose-streaming > blockquote:last-child > *:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 0.2rem;
+  border-radius: 1px;
+  transform: translateY(0.15em);
+  background: var(--foreground);
+  animation: caret-blink 1.1s ease-in-out infinite;
+}
+/* Lists, quotes and tables own their trailing edge — without this the generic
+   rule above would draw a second cursor after the container itself. */
+.prose-streaming > ul:last-child::after,
+.prose-streaming > ol:last-child::after,
+.prose-streaming > blockquote:last-child::after,
+.prose-streaming > table:last-child::after {
+  content: none;
+}
+/* Nothing has arrived yet: the wrapper is empty, so there is no last block to
+   hang the cursor on — draw it alone instead. */
+.prose-streaming:empty::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  border-radius: 1px;
+  transform: translateY(0.15em);
+  background: var(--foreground);
+  animation: caret-blink 1.1s ease-in-out infinite;
+}
+
+/* The hand-off (lib/hand-off.ts, components/hand-off.tsx): a rail icon a
+   chip just landed on bumps once; one that rang for a background event
+   rings; a row that arrived on its page rises with a brief wash. */
+.nav-bump {
+  animation: nav-bump 420ms var(--motion-ease);
+}
+@keyframes nav-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22); }
+  70% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+.arrived {
+  animation:
+    rise var(--motion-3) var(--motion-ease) both,
+    arrived-wash 2.4s ease-out;
+}
+@keyframes arrived-wash {
+  0%, 30% { background-color: color-mix(in srgb, var(--foreground) 7%, transparent); }
+  100% { background-color: transparent; }
+}
+
+/* Reduced motion: the last frame, still. */
+/* The page header: it opens with room above the title (--header-pad, 32px)
+   and no rule under it; as the page scrolls under the sticky header it
+   tightens to 12px over the first 48px and a hairline fades in, so the title
+   breathes at rest and the header stays slim while you read. Scroll-linked,
+   not timed; browsers without scroll timelines keep the roomy, unruled header. */
+@property --header-pad {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 32px;
+}
+.header-edge {
+  border-bottom: 1px solid transparent;
+}
+@supports (animation-timeline: scroll()) {
+  .header-edge {
+    animation: header-edge linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 48px;
+  }
+}
+@keyframes header-edge {
+  to {
+    border-bottom-color: var(--color-border);
+    --header-pad: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .working::before,
+  .shimmer-text,
+  .rise,
+  .swap-in,
+  .settle,
+  .unfold,
+  .draw :is(path, line, polyline, circle, rect),
+  .draw-line,
+  .packet::after,
+  .orbit,
+  .busy-line::after,
+  .gate-arrive,
+  .pointer-flash,
+  .pulse-live,
+  .placeholder-breathe,
+  .skeleton-in,
+  .page-enter,
+  .bar-grow,
+  .stage-in,
+  .stage-swap,
+  .reel-in,
+  .deck-float,
+  .reel-progress,
+  .eq-bar,
+  .wipe-up,
+  .word-in,
+  .hint-in,
+  .reel-fill,
+  .route-draw,
+  .caret-block,
+  .nav-bump,
+  .arrived,
+  .prose-streaming > *:last-child::after,
+  .prose-streaming > ul:last-child > li:last-child::after,
+  .prose-streaming > ol:last-child > li:last-child::after,
+  .prose-streaming > blockquote:last-child > *:last-child::after,
+  .prose-streaming:empty::after {
+    animation: none;
+  }
+  .shimmer-text {
+    background: none;
+    color: var(--color-dim);
+  }
+  .packet::after,
+  .busy-line::after,
+  .edge-sweep::after {
+    display: none;
+  }
+}
+
+/* ── The living run ──────────────────────────────────────────────────────
+   While a turn runs the agent is seen at work: a white light travels round
+   the composer's edge (.run-edge) and a faint white glow rises behind the
+   chat (.run-glow); while a card waits on you the edge is a still saffron
+   ring instead. Both go the moment the turn ends. The Working pill's dot
+   breathes (.run-breathe). An answer's blocks rise in as they arrive
+   (.prose-streaming > *). A step's glyph flying in from the composer and a
+   stage card flying to the stage are drawn in script (work.tsx, stage-card.tsx). */
+@property --run-orbit {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.run-edge {
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--run-orbit),
+    transparent 0 62%,
+    color-mix(in oklab, var(--foreground) 20%, transparent) 72%,
+    color-mix(in oklab, var(--foreground) 90%, transparent) 80%,
+    transparent 86% 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation:
+    run-orbit 2.4s linear infinite,
+    run-fade var(--motion-3) var(--motion-ease) both;
+}
+.run-edge[data-tone="wait"] {
+  padding: 0;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-accent) 60%, transparent),
+    0 0 32px -4px color-mix(in oklab, var(--color-accent) 35%, transparent);
+  animation: run-fade var(--motion-3) var(--motion-ease) both;
+}
+@keyframes run-orbit {
+  to { --run-orbit: 360deg; }
+}
+@keyframes run-fade {
+  from { opacity: 0; }
+}
+.run-glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms var(--motion-ease);
+}
+.run-glow::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -38vh;
+  width: 120%;
+  height: 70vh;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--foreground) 9%, transparent), transparent);
+}
+.run-glow[data-on] {
+  opacity: 1;
+}
+.run-glow[data-on]::before {
+  animation: run-glow 4.8s var(--motion-ease) infinite;
+}
+@keyframes run-glow {
+  50% { scale: 1.06; opacity: 0.75; }
+}
+.run-breathe {
+  animation: run-breathe 2.4s ease-in-out infinite;
+}
+@keyframes run-breathe {
+  50% { opacity: 0.35; }
+}
+.prose-streaming > * {
+  animation: block-rise 420ms var(--motion-ease) both;
+}
+@keyframes block-rise {
+  from { opacity: 0; transform: translateY(6px); filter: blur(2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .run-edge,
+  .run-glow[data-on]::before,
+  .run-breathe,
+  .prose-streaming > * {
+    animation: none;
+  }
+  .run-glow {
+    transition: none;
+  }
+}
+/* The same stillness when Settings › Appearance turns motion off. */
+:root[data-motion="reduce"] :is(.run-edge, .run-breathe, .prose-streaming > *),
+:root[data-motion="reduce"] .run-glow[data-on]::before {
+  animation: none;
+}
+:root[data-motion="reduce"] .run-glow {
+  transition: none;
+}
+}

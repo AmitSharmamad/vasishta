@@ -1,0 +1,770 @@
+/* ── Jarvis: a heads-up display in arc-reactor blue ─────────────────────────
+   Settings › Appearance › Desktop › Look › Jarvis (<html data-theme="jarvis">, set by
+   lib/appearance.tsx and, before any script, by the root layout's cookie).
+   The whole app, not only the desktop: the eleven pigments and the shadcn
+   semantics redrawn on a deep navy, always dark, the app seen as a cockpit.
+   Cyan is the system's own ink (the primary, focus, the active row, edges
+   that glow); gold still marks only what waits on you, and the states keep
+   their meanings. Every ink holds 4.5:1 on every surface. Surfaces are dark
+   glass over the display; cards and dialogs carry HUD brackets; titles,
+   labels and buttons read in the display face (--jarvis-display, Chakra
+   Petch), body text keeps the interface face. The display, the cockpit frame
+   and the boot are components/vasishta/jarvis-hud.tsx. `html[...]` outranks
+   globals.css's :root, so the order of imports never matters. */
+html[data-theme="jarvis"] {
+  --jarvis-cyan: #3fd4ff;
+  --jarvis-cyan-rgb: 63 212 255;
+  --radius: 0.25rem;
+  --color-canvas: #04080e;
+  --color-ink: #e4f6ff;
+  --color-dim: #94b6c9;
+  --color-faint: #86a8bb;
+  --color-line: #2c4a5e;
+  --color-accent: #ffc548; /* gold: what waits on you */
+  --color-accent-foreground: #1a1200;
+  --color-moss: #3ee8a0;
+  --color-ochre: #ff9d42;
+  --color-madder: #ff6b78;
+  --color-murrey: #b9a0ff;
+  --color-verdigris: #5cc8ff;
+  --background: var(--color-canvas);
+  --foreground: var(--color-ink);
+  /* Glass: deep enough that every ink keeps 4.5:1 over the brightest part of the display. */
+  --card: rgb(8 17 27 / 0.86);
+  --card-foreground: var(--color-ink);
+  --popover: rgb(10 21 33 / 0.96);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--jarvis-cyan);
+  --primary-foreground: #02121a;
+  --secondary: #10202e;
+  --secondary-foreground: var(--color-ink);
+  --muted: rgb(8 17 27 / 0.86);
+  --muted-foreground: var(--color-dim);
+  --destructive: var(--color-madder);
+  --destructive-fill: #c42d44;
+  --border: rgb(var(--jarvis-cyan-rgb) / 0.22);
+  --border-muted: rgb(var(--jarvis-cyan-rgb) / 0.12);
+  --input: rgb(var(--jarvis-cyan-rgb) / 0.5); /* a field's only edge: 3:1 */
+  --field: rgb(3 8 14 / 0.9);
+  --ring: var(--jarvis-cyan);
+  --wash: rgb(var(--jarvis-cyan-rgb) / 0.1);
+  --wash-foreground: var(--color-ink);
+  --inset: rgb(2 6 11 / 0.82);
+  --shadow-card: inset 0 1px 0 0 rgb(var(--jarvis-cyan-rgb) / 0.18), 0 0 24px rgb(var(--jarvis-cyan-rgb) / 0.05);
+  --shadow-raised: 0 0 0 1px rgb(var(--jarvis-cyan-rgb) / 0.35), 0 0 32px rgb(var(--jarvis-cyan-rgb) / 0.16), 0 16px 40px -8px rgb(0 0 0 / 0.85);
+  --shadow-field: inset 0 0 12px rgb(var(--jarvis-cyan-rgb) / 0.06);
+  --shadow-bar: 0 1px 0 0 rgb(var(--jarvis-cyan-rgb) / 0.3), 0 8px 24px -12px rgb(var(--jarvis-cyan-rgb) / 0.3);
+  color-scheme: dark;
+}
+html[data-theme="jarvis"] ::selection {
+  background: rgb(var(--jarvis-cyan-rgb) / 0.32);
+  color: var(--color-ink);
+}
+
+/* The body hands its ground to the canvas, so the display (z -1) shows through
+   every page that has no fill of its own. */
+html[data-theme="jarvis"] body {
+  background: var(--color-canvas);
+}
+html[data-theme="jarvis"] * {
+  scrollbar-color: rgb(var(--jarvis-cyan-rgb) / 0.35) transparent;
+}
+
+/* The rail and the page header: dark glass over the display, a lit edge. */
+html[data-theme="jarvis"] nav[aria-label="Primary"] {
+  backdrop-filter: blur(14px) saturate(1.3);
+  border-right-color: rgb(var(--jarvis-cyan-rgb) / 0.3);
+  box-shadow: 1px 0 24px -8px rgb(var(--jarvis-cyan-rgb) / 0.35);
+}
+html[data-theme="jarvis"] .header-edge {
+  background-color: rgb(4 8 14 / 0.88);
+}
+
+/* ── Type: the display face for titles, labels and buttons ─────────────── */
+html[data-theme="jarvis"] :is(h1, h2, [data-slot="card-title"], [data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"]) {
+  font-family: var(--jarvis-display), var(--font-stack);
+  letter-spacing: 0.02em;
+}
+html[data-theme="jarvis"] h1 {
+  text-shadow: 0 0 18px rgb(var(--jarvis-cyan-rgb) / 0.45);
+}
+/* Small labels and badges read as instrument labels: the display face, capitals, tracked. */
+html[data-theme="jarvis"] :is(.label-sm, [data-slot="badge"], th) {
+  font-family: var(--jarvis-display), var(--font-stack);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+html[data-theme="jarvis"] [data-slot="button"]:is([data-variant="default"], [data-variant="outline"], [data-variant="secondary"], [data-variant="destructive"]) {
+  font-family: var(--jarvis-display), var(--font-stack);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Focus: the cyan ring with a breath of glow. */
+@layer base {
+  html[data-theme="jarvis"] :focus-visible {
+    outline-color: var(--jarvis-cyan);
+    box-shadow: 0 0 0 4px rgb(var(--jarvis-cyan-rgb) / 0.22), 0 0 16px rgb(var(--jarvis-cyan-rgb) / 0.4);
+  }
+}
+
+/* ── Sections, not windows ────────────────────────────────────────────────
+   Every surface reads as a section of the display, not a box floating over
+   it: an octagon cut at the corners (--chamfer), dark glass, a hairline edge
+   and a glow held inside (a clip would cut one outside). A card's or a
+   dialog's title is the section's header strip: the display face in capitals,
+   cyan, a rule fading out after it and a hairline under the strip. Dialogs
+   lose their drop and their dark veil, so they land as one more section on
+   the display rather than a window over a dimmed page. */
+html[data-theme="jarvis"] {
+  --chamfer: 14px;
+  --chamfer-sm: 6px;
+  --cut: polygon(var(--chamfer) 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer), 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, var(--chamfer) 100%, 0 calc(100% - var(--chamfer)), 0 var(--chamfer));
+  --cut-sm: polygon(var(--chamfer-sm) 0, 100% 0, 100% calc(100% - var(--chamfer-sm)), calc(100% - var(--chamfer-sm)) 100%, 0 100%, 0 var(--chamfer-sm));
+}
+html[data-theme="jarvis"] :is([data-slot="card"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-os-window]) {
+  clip-path: var(--cut);
+  border-radius: 0;
+  border-color: rgb(var(--jarvis-cyan-rgb) / 0.28);
+  backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow: inset 0 0 28px rgb(var(--jarvis-cyan-rgb) / 0.06), inset 0 1px 0 rgb(var(--jarvis-cyan-rgb) / 0.22);
+  /* The two cut corners that face the light catch it: a short lit diagonal top left and bottom right. */
+  background-image:
+    linear-gradient(135deg, transparent calc(var(--chamfer) * 0.7071), var(--jarvis-cyan) calc(var(--chamfer) * 0.7071) calc(var(--chamfer) * 0.7071 + 2px), transparent calc(var(--chamfer) * 0.7071 + 2px)),
+    linear-gradient(315deg, transparent calc(var(--chamfer) * 0.7071), var(--jarvis-cyan) calc(var(--chamfer) * 0.7071) calc(var(--chamfer) * 0.7071 + 2px), transparent calc(var(--chamfer) * 0.7071 + 2px)),
+    linear-gradient(to bottom, rgb(var(--jarvis-cyan-rgb) / 0.06), transparent 64px);
+  background-size: calc(var(--chamfer) + 2px) calc(var(--chamfer) + 2px), calc(var(--chamfer) + 2px) calc(var(--chamfer) + 2px), 100% 100%;
+  background-position: left top, right bottom, 0 0;
+  background-repeat: no-repeat;
+}
+/* Dialogs: one more section on the display, no veil, no drop. */
+html[data-theme="jarvis"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  background-color: rgb(8 17 27 / 0.94);
+}
+html[data-theme="jarvis"] :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="sheet-overlay"]) {
+  background: repeating-linear-gradient(to bottom, rgb(var(--jarvis-cyan-rgb) / 0.03) 0 1px, transparent 1px 4px), rgb(2 6 11 / 0.45);
+  backdrop-filter: blur(2px);
+}
+/* Menus and popovers: a smaller cut, the same glass. */
+html[data-theme="jarvis"] :is([data-slot="dropdown-menu-content"], [data-slot="context-menu-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="command"], [data-slot="tooltip-content"]) {
+  clip-path: var(--cut-sm);
+  border-radius: 0;
+  backdrop-filter: blur(12px);
+}
+/* Badges and tags: instrument tags, cut at two corners. */
+html[data-theme="jarvis"] [data-slot="badge"] {
+  clip-path: var(--cut-sm);
+  border-radius: 0;
+}
+
+/* The header strip: a title, then a rule that fades out, then the hairline under it. */
+html[data-theme="jarvis"] :is([data-slot="card-title"], [data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--jarvis-cyan);
+  text-shadow: 0 0 12px rgb(var(--jarvis-cyan-rgb) / 0.45);
+}
+html[data-theme="jarvis"] :is([data-slot="card-title"], [data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"])::after {
+  content: "";
+  flex: 1;
+  min-width: 24px;
+  height: 1px;
+  background: linear-gradient(to right, rgb(var(--jarvis-cyan-rgb) / 0.6), transparent);
+}
+html[data-theme="jarvis"] [data-slot="card-header"] {
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgb(var(--jarvis-cyan-rgb) / 0.14);
+}
+html[data-theme="jarvis"] :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"], [data-slot="sheet-header"]) {
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgb(var(--jarvis-cyan-rgb) / 0.14);
+}
+/* A page's own section titles wear the strip too. */
+html[data-theme="jarvis"] main h2:not(.sr-only) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--jarvis-cyan);
+}
+html[data-theme="jarvis"] main h2:not(.sr-only)::after {
+  content: "";
+  flex: 1;
+  min-width: 24px;
+  height: 1px;
+  background: linear-gradient(to right, rgb(var(--jarvis-cyan-rgb) / 0.5), transparent);
+}
+
+/* The composer: the same section cut, its edge brightening while you type. */
+html[data-theme="jarvis"] [data-slot="composer"] {
+  clip-path: var(--cut);
+  border-radius: 0;
+  border-color: rgb(var(--jarvis-cyan-rgb) / 0.45);
+  backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow: inset 0 0 28px rgb(var(--jarvis-cyan-rgb) / 0.08), inset 0 1px 0 rgb(var(--jarvis-cyan-rgb) / 0.3);
+}
+html[data-theme="jarvis"] [data-slot="composer"]:focus-within {
+  border-color: var(--jarvis-cyan);
+  box-shadow: inset 0 0 32px rgb(var(--jarvis-cyan-rgb) / 0.14), inset 0 1px 0 var(--jarvis-cyan);
+}
+
+/* Buttons with a fill or an edge: chamfered corners, like a cockpit key, and a glow under the pointer.
+   The cut comes off on focus, so the focus ring is never clipped. */
+html[data-theme="jarvis"] [data-slot="button"]:is([data-variant="default"], [data-variant="destructive"]) {
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  transition: filter var(--motion-2) var(--motion-ease), background-color var(--motion-2) var(--motion-ease);
+}
+html[data-theme="jarvis"] [data-slot="button"][data-variant="default"]:hover {
+  filter: drop-shadow(0 0 8px rgb(var(--jarvis-cyan-rgb) / 0.7)) brightness(1.08);
+}
+html[data-theme="jarvis"] [data-slot="button"]:is([data-variant="default"], [data-variant="destructive"]):focus-visible {
+  clip-path: none;
+}
+html[data-theme="jarvis"] [data-slot="button"][data-variant="outline"] {
+  border-color: rgb(var(--jarvis-cyan-rgb) / 0.5);
+  background-color: rgb(var(--jarvis-cyan-rgb) / 0.06);
+}
+html[data-theme="jarvis"] [data-slot="button"][data-variant="outline"]:hover {
+  box-shadow: 0 0 14px rgb(var(--jarvis-cyan-rgb) / 0.3), inset 0 0 12px rgb(var(--jarvis-cyan-rgb) / 0.12);
+}
+
+/* ── The display (jarvis-hud.tsx), under every page ────────────────────── */
+[data-jarvis-hud] {
+  --hud-x: 0;
+  --hud-y: 0;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 60% 70% at 72% 52%, rgb(var(--jarvis-cyan-rgb) / 0.14), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.7)),
+    radial-gradient(circle, rgb(var(--jarvis-cyan-rgb) / 0.16) 1px, transparent 1.5px),
+    linear-gradient(to right, rgb(var(--jarvis-cyan-rgb) / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--jarvis-cyan-rgb) / 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px, 96px 96px, 96px 96px;
+}
+/* A veil over the reading side, so text that runs past the reactor's bright arcs stays crisp. */
+[data-jarvis-hud]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(4 8 14 / 0.8), rgb(4 8 14 / 0.5) 38%, transparent 58%);
+}
+[data-jarvis-hud] [data-hud="reactor"] {
+  position: absolute;
+  width: min(128vmin, 1240px);
+  aspect-ratio: 1;
+  left: 72%;
+  top: 52%;
+  translate: -50% -50%;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgb(var(--jarvis-cyan-rgb) / 0.55));
+}
+:is([data-jarvis-hud], [data-jarvis-boot]) .hud-line {
+  stroke: rgb(var(--jarvis-cyan-rgb) / 0.42);
+  stroke-width: 1.5;
+}
+:is([data-jarvis-hud], [data-jarvis-boot]) .hud-faint {
+  stroke: rgb(var(--jarvis-cyan-rgb) / 0.2);
+}
+:is([data-jarvis-hud], [data-jarvis-boot]) .hud-strong {
+  stroke: rgb(var(--jarvis-cyan-rgb) / 0.65);
+}
+:is([data-jarvis-hud], [data-jarvis-boot]) .hud-bright {
+  stroke: var(--jarvis-cyan);
+}
+:is([data-jarvis-hud], [data-jarvis-boot]) .hud-wide {
+  stroke-width: 7;
+}
+:is([data-jarvis-hud], [data-jarvis-boot]) .hud-bar {
+  stroke-width: 16;
+}
+:is([data-jarvis-hud], [data-jarvis-boot]) .hud-blade {
+  fill: rgb(var(--jarvis-cyan-rgb) / 0.22);
+  stroke: rgb(var(--jarvis-cyan-rgb) / 0.8);
+  stroke-width: 1.5;
+}
+:is([data-jarvis-hud], [data-jarvis-boot]) .hud-dot {
+  fill: #dff8ff;
+}
+:is([data-jarvis-hud], [data-jarvis-boot]) .hud-text {
+  fill: rgb(var(--jarvis-cyan-rgb) / 0.7);
+  font-family: var(--jarvis-display), ui-monospace, monospace;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+/* Each layer leans toward the pointer by its depth: the core most, the rim least. */
+[data-jarvis-hud] [data-depth] {
+  transition: translate 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-jarvis-hud] [data-depth="0"] { translate: calc(var(--hud-x) * 26px) calc(var(--hud-y) * 26px); }
+[data-jarvis-hud] [data-depth="1"] { translate: calc(var(--hud-x) * 16px) calc(var(--hud-y) * 16px); }
+[data-jarvis-hud] [data-depth="2"] { translate: calc(var(--hud-x) * 9px) calc(var(--hud-y) * 9px); }
+[data-jarvis-hud] [data-depth="3"] { translate: calc(var(--hud-x) * 4px) calc(var(--hud-y) * 4px); }
+
+/* Every ring at its own pace. */
+:is([data-jarvis-hud], [data-jarvis-boot]) [data-spin] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hud-spin 140s linear infinite;
+}
+:is([data-jarvis-hud], [data-jarvis-boot]) [data-spin="reverse"] { animation-duration: 70s; animation-direction: reverse; }
+:is([data-jarvis-hud], [data-jarvis-boot]) [data-spin="mid"] { animation-duration: 45s; }
+:is([data-jarvis-hud], [data-jarvis-boot]) [data-spin="fast"] { animation-duration: 18s; }
+:is([data-jarvis-hud], [data-jarvis-boot]) [data-spin="turbine"] { animation-duration: 24s; animation-direction: reverse; }
+:is([data-jarvis-hud], [data-jarvis-boot]) [data-spin="sweep"] { animation-duration: 6s; }
+:is([data-jarvis-hud], [data-jarvis-boot]) [data-hud="core"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hud-breathe 3.6s ease-in-out infinite;
+}
+
+/* A scan line crosses the screen, then rests. */
+[data-jarvis-hud] [data-hud="scan"] {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, rgb(var(--jarvis-cyan-rgb) / 0.55) 25%, rgb(var(--jarvis-cyan-rgb) / 0.55) 75%, transparent);
+  box-shadow: 0 0 18px rgb(var(--jarvis-cyan-rgb) / 0.5);
+  opacity: 0;
+  animation: hud-scan 12s cubic-bezier(0.5, 0, 0.5, 1) 3s infinite;
+}
+
+/* The radar, low on the right: rings, a turning sweep, two blips that ping. */
+[data-jarvis-hud] [data-hud="radar"] {
+  position: absolute;
+  right: 72px;
+  bottom: 64px;
+  width: 168px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgb(var(--jarvis-cyan-rgb) / 0.5);
+  background:
+    radial-gradient(circle, transparent 0 32%, rgb(var(--jarvis-cyan-rgb) / 0.3) 32.5% 33.5%, transparent 34% 65%, rgb(var(--jarvis-cyan-rgb) / 0.3) 65.5% 66.5%, transparent 67%),
+    linear-gradient(rgb(var(--jarvis-cyan-rgb) / 0.25), rgb(var(--jarvis-cyan-rgb) / 0.25)) center / 100% 1px no-repeat,
+    linear-gradient(rgb(var(--jarvis-cyan-rgb) / 0.25), rgb(var(--jarvis-cyan-rgb) / 0.25)) center / 1px 100% no-repeat,
+    rgb(var(--jarvis-cyan-rgb) / 0.04);
+  box-shadow: 0 0 24px rgb(var(--jarvis-cyan-rgb) / 0.25), inset 0 0 24px rgb(var(--jarvis-cyan-rgb) / 0.12);
+  overflow: hidden;
+}
+[data-jarvis-hud] [data-hud="radar-sweep"] {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgb(var(--jarvis-cyan-rgb) / 0.55), rgb(var(--jarvis-cyan-rgb) / 0) 70deg, transparent);
+  animation: hud-spin 4s linear infinite;
+}
+[data-jarvis-hud] [data-hud="blip"] {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px var(--color-accent);
+  animation: hud-blip 4s ease-out infinite;
+}
+
+/* The telemetry column, on the right edge above the radar: real readouts in the display face. */
+[data-jarvis-hud] [data-hud="telemetry"] {
+  position: absolute;
+  right: 72px;
+  top: 112px;
+  width: 168px;
+  font-family: var(--jarvis-display), ui-monospace, monospace;
+  color: rgb(var(--jarvis-cyan-rgb) / 0.85);
+  border-top: 2px solid rgb(var(--jarvis-cyan-rgb) / 0.6);
+  padding-top: 8px;
+}
+[data-jarvis-hud] [data-hud="label"] {
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-top: 12px;
+}
+[data-jarvis-hud] [data-hud="value"] {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px rgb(var(--jarvis-cyan-rgb) / 0.6);
+}
+[data-jarvis-hud] [data-hud="bars"] {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 48px;
+  margin-top: 8px;
+}
+[data-jarvis-hud] [data-hud="bars"] span {
+  flex: 1;
+  background: linear-gradient(to top, rgb(var(--jarvis-cyan-rgb) / 0.9), rgb(var(--jarvis-cyan-rgb) / 0.25));
+  box-shadow: 0 0 6px rgb(var(--jarvis-cyan-rgb) / 0.5);
+  transform-origin: bottom;
+  animation: hud-level 2.4s ease-in-out infinite alternate;
+}
+
+/* A stream of hex down the far right edge, scrolling up, fading at both ends. */
+[data-jarvis-hud] [data-hud="stream"] {
+  position: absolute;
+  right: 16px;
+  top: 96px;
+  bottom: 96px;
+  width: 40px;
+  overflow: hidden;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 9px;
+  line-height: 14px;
+  color: rgb(var(--jarvis-cyan-rgb) / 0.45);
+  word-break: break-all;
+  mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+}
+[data-jarvis-hud] [data-hud="stream"] > div {
+  animation: hud-stream 40s linear infinite;
+}
+
+/* Under 1100px wide the readouts step aside, so the page keeps the room. */
+@media (width < 70rem) {
+  [data-jarvis-hud] :is([data-hud="telemetry"], [data-hud="stream"], [data-hud="radar"]) {
+    display: none;
+  }
+}
+
+/* ── The cockpit: bezels at the edges, over everything, never in the way ── */
+[data-jarvis-frame] {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgb(var(--jarvis-cyan-rgb) / 0.6));
+}
+[data-jarvis-frame] [data-corner] {
+  position: absolute;
+  width: clamp(140px, 16vw, 260px);
+  height: auto;
+}
+[data-jarvis-frame] [data-corner="tl"] { left: 0; top: 0; }
+[data-jarvis-frame] [data-corner="tr"] { right: 0; top: 0; scale: -1 1; }
+[data-jarvis-frame] [data-corner="bl"] { left: 0; bottom: 0; scale: 1 -1; }
+[data-jarvis-frame] [data-corner="br"] { right: 0; bottom: 0; scale: -1 -1; }
+[data-jarvis-frame] .frame-edge {
+  fill: none;
+  stroke: rgb(var(--jarvis-cyan-rgb) / 0.75);
+  stroke-width: 2;
+}
+[data-jarvis-frame] .frame-inner {
+  fill: none;
+  stroke: rgb(var(--jarvis-cyan-rgb) / 0.3);
+  stroke-width: 1;
+}
+[data-jarvis-frame] .frame-lit {
+  fill: none;
+  stroke: #9be9ff;
+  stroke-width: 4;
+  stroke-linecap: square;
+}
+[data-jarvis-frame] .frame-dash {
+  fill: none;
+  stroke: rgb(var(--jarvis-cyan-rgb) / 0.7);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+[data-jarvis-frame] .frame-pip {
+  fill: rgb(var(--jarvis-cyan-rgb) / 0.8);
+}
+[data-jarvis-frame] [data-blink] {
+  animation: hud-blink 1.6s steps(1) infinite;
+}
+[data-jarvis-frame] .frame-notch {
+  fill: rgb(3 8 14 / 0.92);
+  stroke: rgb(var(--jarvis-cyan-rgb) / 0.75);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+/* The top notch hangs from the top edge, centred, with the date and the time. */
+[data-jarvis-frame] [data-frame="top"] {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 360px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-family: var(--jarvis-display), ui-monospace, monospace;
+  color: var(--color-ink);
+}
+[data-jarvis-frame] [data-frame] > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+[data-jarvis-frame] [data-frame="clock"] {
+  position: relative;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px rgb(var(--jarvis-cyan-rgb) / 0.8);
+}
+[data-jarvis-frame] [data-frame="date"] {
+  position: relative;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: var(--color-dim);
+}
+[data-jarvis-frame] [data-frame="dots"] {
+  position: relative;
+  display: flex;
+  gap: 4px;
+}
+[data-jarvis-frame] [data-frame="dots"] i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--jarvis-cyan);
+  animation: hud-blink 1.2s steps(1) infinite;
+}
+[data-jarvis-frame] [data-frame="dots"] i:nth-child(2) { animation-delay: 0.4s; }
+[data-jarvis-frame] [data-frame="dots"] i:nth-child(3) { animation-delay: 0.8s; }
+[data-jarvis-frame] [data-frame="foot"] {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 200px;
+  height: 14px;
+}
+@media (width < 48rem) {
+  [data-jarvis-frame] :is([data-frame="date"], [data-frame="dots"]) {
+    display: none;
+  }
+  [data-jarvis-frame] [data-frame="top"] {
+    width: 160px;
+  }
+}
+
+/* ── The boot ──────────────────────────────────────────────────────────── */
+[data-jarvis-boot] {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 50%, rgb(6 22 34 / 0.94), rgb(2 5 9 / 0.98) 70%);
+  animation: boot-out 2.8s ease-in forwards;
+}
+[data-jarvis-boot] [data-hud="reactor"] {
+  position: absolute;
+  width: min(70vmin, 640px);
+  aspect-ratio: 1;
+  overflow: visible;
+  filter: drop-shadow(0 0 10px rgb(var(--jarvis-cyan-rgb) / 0.8));
+  animation: boot-in 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+[data-jarvis-boot] :is(circle, path):not([data-anchor]) {
+  stroke-dasharray: 2600;
+  stroke-dashoffset: 2600;
+  animation: boot-draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+[data-jarvis-boot] [data-boot="lines"] {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% + min(37vmin, 340px));
+  text-align: center;
+  font-family: var(--jarvis-display), ui-monospace, monospace;
+  font-size: 0.875rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+[data-jarvis-boot] [data-boot="lines"] p {
+  opacity: 0;
+  animation: boot-line 0.4s ease-out both;
+}
+[data-jarvis-boot] [data-boot="online"] {
+  margin-top: 8px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  text-shadow: 0 0 16px rgb(var(--jarvis-cyan-rgb) / 0.9);
+}
+
+@keyframes hud-spin {
+  to { rotate: 360deg; }
+}
+@keyframes hud-breathe {
+  0%, 100% { opacity: 0.75; scale: 0.94; }
+  50% { opacity: 1; scale: 1.06; }
+}
+@keyframes hud-scan {
+  0% { translate: 0 0; opacity: 0; }
+  4% { opacity: 1; }
+  36% { opacity: 1; }
+  40% { translate: 0 100vh; opacity: 0; }
+  100% { translate: 0 100vh; opacity: 0; }
+}
+@keyframes hud-blip {
+  0%, 60%, 100% { opacity: 0; scale: 0.6; }
+  8% { opacity: 1; scale: 1.4; }
+  30% { opacity: 0.6; scale: 1; }
+}
+@keyframes hud-level {
+  from { scale: 1 0.35; }
+  to { scale: 1 1; }
+}
+@keyframes hud-stream {
+  to { translate: 0 -50%; }
+}
+@keyframes hud-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+@keyframes boot-in {
+  from { opacity: 0; scale: 0.6; rotate: -40deg; }
+  to { opacity: 1; scale: 1; rotate: 0deg; }
+}
+@keyframes boot-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes boot-line {
+  from { opacity: 0; translate: 0 6px; filter: blur(4px); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); }
+}
+@keyframes boot-out {
+  0%, 78% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+/* Still: nothing turns, scrolls, pings or leans. */
+@media (prefers-reduced-motion: reduce) {
+  :is([data-jarvis-hud], [data-jarvis-frame], [data-jarvis-boot]) :is([data-spin], [data-hud], [data-hud] *, [data-blink], [data-frame] i) {
+    animation: none !important;
+  }
+  [data-jarvis-hud] [data-depth] {
+    translate: none;
+  }
+  [data-jarvis-hud] [data-hud="scan"] {
+    display: none;
+  }
+}
+:root[data-motion="reduce"] :is([data-jarvis-hud], [data-jarvis-frame]) :is([data-spin], [data-hud], [data-hud] *, [data-blink], [data-frame] i) {
+  animation: none !important;
+}
+:root[data-motion="reduce"] [data-jarvis-hud] [data-hud="scan"] {
+  display: none;
+}
+
+/* ── The desktop in Jarvis (components/os, data-look="jarvis") ──────────────
+   The ground is see-through so the display turns behind the chat; windows,
+   the dock and the composer are dark glass with a cyan edge. */
+[data-os-desktop][data-look="jarvis"] {
+  background: transparent;
+}
+[data-os-desktop][data-look="jarvis"] [data-os-bar] {
+  background-color: rgb(3 7 12 / 0.85);
+  backdrop-filter: blur(12px);
+}
+/* A window is a section too: its title bar is the header strip, no bar of its own. */
+[data-os-desktop][data-look="jarvis"] [data-os-window] {
+  border: 1px solid rgb(var(--jarvis-cyan-rgb) / 0.4);
+}
+[data-os-desktop][data-look="jarvis"] [data-os-titlebar] {
+  background: transparent;
+  box-shadow: 0 1px 0 0 rgb(var(--jarvis-cyan-rgb) / 0.16);
+}
+[data-os-desktop][data-look="jarvis"] [data-os-titlebar] > span {
+  font-family: var(--jarvis-display), var(--font-stack);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--jarvis-cyan);
+  text-shadow: 0 0 12px rgb(var(--jarvis-cyan-rgb) / 0.45);
+}
+[data-os-desktop][data-look="jarvis"] [data-os-dock] {
+  border: 1px solid rgb(var(--jarvis-cyan-rgb) / 0.4);
+  background-color: rgb(4 8 14 / 0.8);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 28px rgb(var(--jarvis-cyan-rgb) / 0.18);
+}
+[data-os-desktop][data-look="jarvis"] [data-os-dock] button:hover [data-dock-tile],
+[data-os-desktop][data-look="jarvis"] [data-os-dock] button[aria-current] [data-dock-tile] {
+  box-shadow: 0 0 0 1px rgb(var(--jarvis-cyan-rgb) / 0.6), 0 0 16px rgb(var(--jarvis-cyan-rgb) / 0.45);
+}
+
+/* ── Jarvis in the Appearance preview (theme-prefs.tsx Scene, a Look tile) ──
+   The same display in miniature, whatever the page around it: the reactor
+   rings and the grid on the ground, the parts as chamfered dark-glass
+   sections with a cyan edge, the title bar as a header strip. Sizes in
+   container units, as the scene's own are. */
+[data-os-swatch][data-look="jarvis"] {
+  background-color: #04080e;
+  background-image:
+    radial-gradient(circle at 74% 54%, rgb(191 241 255 / 0.9) 0 1.2cqw, rgb(63 212 255 / 0.45) 2cqw, transparent 3.4cqw),
+    radial-gradient(circle at 74% 54%, transparent 0 6cqw, rgb(63 212 255 / 0.85) calc(6cqw + 1px) 6.6cqw, transparent calc(6.6cqw + 1px)),
+    radial-gradient(circle at 74% 54%, transparent 0 11cqw, rgb(63 212 255 / 0.4) calc(11cqw + 1px) 11.8cqw, transparent calc(11.8cqw + 1px)),
+    radial-gradient(circle at 74% 54%, transparent 0 17cqw, rgb(63 212 255 / 0.22) calc(17cqw + 1px) 17.4cqw, transparent calc(17.4cqw + 1px)),
+    radial-gradient(ellipse 60% 70% at 74% 54%, rgb(63 212 255 / 0.18), transparent 70%),
+    linear-gradient(to right, rgb(63 212 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(63 212 255 / 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 4cqw 4cqw, 4cqw 4cqw;
+}
+[data-os-scene][data-look="jarvis"] {
+  --background: #04080e;
+  --foreground: #e4f6ff;
+  --muted-foreground: #94b6c9;
+  --card: rgb(8 17 27 / 0.86);
+  --popover: rgb(6 13 22 / 0.9);
+  --border: rgb(63 212 255 / 0.5);
+  --scene-cut: polygon(1.4cqw 0, 100% 0, 100% calc(100% - 1.4cqw), calc(100% - 1.4cqw) 100%, 0 100%, 0 1.4cqw);
+}
+[data-os-scene][data-look="jarvis"] [data-part] {
+  border-radius: 0 !important;
+  clip-path: var(--scene-cut);
+  box-shadow: inset 0 0 2cqw rgb(63 212 255 / 0.1) !important;
+}
+[data-os-scene][data-look="jarvis"] [data-part="bar"] {
+  clip-path: none;
+  background-color: rgb(3 7 12 / 0.85);
+}
+[data-os-scene][data-look="jarvis"] [data-part="titlebar"] {
+  clip-path: none;
+  background-color: transparent;
+  border-color: rgb(63 212 255 / 0.2);
+  justify-content: flex-start;
+  gap: 1cqw;
+  padding-inline: 2cqw;
+}
+[data-os-scene][data-look="jarvis"] [data-part="titlebar"]::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, rgb(63 212 255 / 0.6), transparent);
+}
+[data-os-scene][data-look="jarvis"] :is([data-pixel], [data-part="titlebar"] > span) {
+  font-family: var(--jarvis-display), var(--font-stack);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #3fd4ff;
+}
+[data-os-scene][data-look="jarvis"] [data-glow] {
+  font-family: var(--jarvis-display), var(--font-stack);
+  color: #e4f6ff;
+  text-shadow: 0 0 1.2cqw rgb(63 212 255 / 0.6);
+}

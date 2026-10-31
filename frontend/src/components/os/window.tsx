@@ -1,0 +1,377 @@
+"use client";
+
+// One window on the desktop: a page of the app drawn in place (app/os/actions)
+// under a title bar that drags it, with back, forward, minimise, maximise and
+// close; its corner resizes it. Dragged to the top edge it fills the desktop,
+// to the right edge it sits beside the chat, to the left it takes that half,
+// the preview naming where it will land; resting on Maximise offers the same
+// places as snap layouts (snap-layouts.tsx). It opens with a short
+// rise and dims its title bar while another window has the focus.
+//
+// The window is its own little browser, as a file manager's window is: it
+// keeps its own address and history, and the page inside reads that address
+// and steers it, through the same router hooks it uses on its own route, so
+// its links, filters and refreshes stay in the window, into any app. The path
+// bar names where it is (the app, then the page), each step a way back up;
+// Alt ← → walk the history and Alt ↑ goes up to the app. A chat's link goes
+// out to the desktop; a Ctrl or middle click opens a fresh window. On a phone
+// a window fills the screen. Inside, every page wears the app's frame
+// (frame.tsx): its places, its toolbar, its content.
+import { useEffect, useMemo, useRef, useState, useTransition, type PointerEvent, type ReactNode } from "react";
+import { AppRouterContext, type AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import {
+  NavigationPromisesContext,
+  PathnameContext,
+  SearchParamsContext,
+} from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+import { show } from "@/app/os/actions";
+import { Icons } from "@/lib/icons";
+import { cn } from "@/lib/utils";
+import { Working } from "@/components/motion";
+import { Button } from "@/components/ui/button";
+import { EmptyState, ErrorState } from "@/components/app/empty-state";
+import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
+import { DesktopApp, type DesktopAppData } from "./apps/desktop-app";
+import { appFor, frameFor } from "./apps";
+import { WindowFrame } from "./frame";
+import { catchLinks, routeOf, type Route } from "./links";
+import { DesktopOpen, linkTo } from "./open";
+import { SNAP_NAMES, SnapLayouts, type Snap } from "./snap-layouts";
+
+type Shown = ({ title: string } & ({ page: ReactNode } | { app: DesktopAppData })) | null | "error";
+
+
+/** How close to an edge a drag ends to snap there. */
+const EDGE = 12;
+
+const SNAPPED: Record<Exclude<Snap, "free">, string> = {
+  max: "inset-0 rounded-none",
+  left: "inset-y-0 left-0 w-1/2 rounded-none",
+  right: "inset-y-0 right-0 w-1/2 rounded-none",
+};
+
+export function OsWindow({
+  start,
+  goTo,
+  z,
+  hidden,
+  place,
+  focused,
+  onFocus,
+  onTitle,
+  onPlace,
+  onSnap,
+  onHide,
+  onClose,
+  onLeave,
+}: {
+  /** The address it opens on. */
+  start: string;
+  /** An address the desktop sends it to, in place; `n` counts the sends. */
+  goTo?: { href: string; n: number };
+  z: number;
+  hidden: boolean;
+  /** Its place in the cascade, so new windows do not stack exactly. */
+  place: number;
+  focused: boolean;
+  onFocus: () => void;
+  onTitle: (title: string) => void;
+  /** Where it is now, each time that changes. */
+  onPlace: (href: string) => void;
+  /** Where it sits, each time that changes, so the chat can give way to a window beside it. */
+  onSnap: (snap: Snap) => void;
+  onHide: () => void;
+  onClose: () => void;
+  /** A link to a chat, or one asked for in a fresh window: the desktop's to follow. */
+  onLeave: (route: Exclude<Route, { kind: "leave" }>, fresh: boolean) => void;
+}) {
+  const box = useRef<HTMLElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const [trail, setTrail] = useState({ at: 0, hrefs: [start], reads: 0 });
+  const [shown, setShown] = useState<Shown | undefined>(undefined);
+  const [loading, startLoading] = useTransition();
+  const [spot, setSpot] = useState({ x: 96 + (place % 5) * 32, y: 24 + (place % 5) * 28 });
+  const [snap, setSnap] = useState<Snap>("free");
+  const [aim, setAim] = useState<Snap>("free");
+  /** Its free size once its corner has been dragged; until then its classes size it. */
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const href = trail.hrefs[trail.at]!;
+  const title = shown && shown !== "error" ? shown.title : "";
+  const app = appFor(href);
+  const Icon = app.Icon;
+
+  useEffect(() => {
+    startLoading(async () => {
+      try {
+        setShown(await show(href));
+      } catch {
+        setShown("error");
+      }
+    });
+  }, [href, trail.reads]);
+
+  useEffect(() => {
+    if (title) onTitle(title);
+  }, [title, onTitle]);
+
+  useEffect(() => {
+    onPlace(href);
+  }, [href, onPlace]);
+
+  useEffect(() => {
+    onSnap(snap);
+  }, [snap, onSnap]);
+
+  const router = useMemo<AppRouterInstance>(() => {
+    const go = (to: string, replace = false) => {
+      const next = new URL(to, new URL(href, window.location.origin));
+      const target = `${next.pathname}${next.search}`;
+      const route = routeOf(next);
+      if (route.kind === "leave") return;
+      if (route.kind === "chat") return onLeave(route, false);
+      setTrail((t) =>
+        replace
+          ? { ...t, hrefs: t.hrefs.map((h, i) => (i === t.at ? target : h)) }
+          : { at: t.at + 1, hrefs: [...t.hrefs.slice(0, t.at + 1), target], reads: t.reads },
+      );
+    };
+    return {
+      push: (to) => go(to),
+      replace: (to) => go(to, true),
+      back: () => setTrail((t) => ({ ...t, at: Math.max(0, t.at - 1) })),
+      forward: () => setTrail((t) => ({ ...t, at: Math.min(t.hrefs.length - 1, t.at + 1) })),
+      refresh: () => setTrail((t) => ({ ...t, reads: t.reads + 1 })),
+      prefetch: () => {},
+      bfcacheId: href,
+    };
+  }, [href, onLeave]);
+
+  useEffect(() => {
+    if (!body.current) return;
+    return catchLinks(body.current, (route, fresh) => (route.kind === "window" && !fresh ? router.push(route.href) : onLeave(route, fresh)));
+  }, [router, onLeave]);
+
+  // The desktop sends a window it raises to the address a link named.
+  const sent = useRef(goTo?.n ?? 0);
+  useEffect(() => {
+    if (!goTo || goTo.n === sent.current) return;
+    sent.current = goTo.n;
+    router.push(goTo.href);
+  }, [goTo, router]);
+
+  // Alt ← → and Alt ↑, while this window has the focus and no field does.
+  useEffect(() => {
+    if (!focused) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (!event.altKey || (event.target as Element).closest?.("input, textarea, [contenteditable]")) return;
+      if (event.key === "ArrowLeft") router.back();
+      else if (event.key === "ArrowRight") router.forward();
+      else if (event.key === "ArrowUp") router.push(app.href);
+      else return;
+      event.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [focused, router, app.href]);
+
+  /** Where the window is, as steps: the app, then the page (a service, a record) when it is deeper. */
+  const opened = new URL(href, "http://desktop").searchParams.get("open");
+  const deeper = new URL(href, "http://desktop").pathname !== new URL(app.href, "http://desktop").pathname;
+  const steps = [{ label: app.label, to: app.href }, ...(opened ? [{ label: opened, to: href }] : deeper && title && title !== app.label ? [{ label: title, to: href }] : [])];
+
+  const url = new URL(href, "http://desktop");
+
+  /** The snap a drag ending at this point would take, by the desktop's edges. */
+  const snapAt = (x: number, y: number): Snap => {
+    const desk = box.current?.parentElement?.getBoundingClientRect();
+    if (!desk) return "free";
+    if (y <= desk.top + EDGE) return "max";
+    if (x <= desk.left + EDGE) return "left";
+    if (x >= desk.right - EDGE) return "right";
+    return "free";
+  };
+
+  const drag = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || (event.target as Element).closest("button, a")) return;
+    // On a phone every window fills the screen; there is nowhere to drag it.
+    if (window.matchMedia("(width < 48rem)").matches) return;
+    const bar = event.currentTarget;
+    const width = box.current?.offsetWidth ?? 0;
+    // A snapped window lifts off under the pointer at its free size.
+    const from =
+      snap === "free"
+        ? { x: event.clientX - spot.x, y: event.clientY - spot.y }
+        : { x: Math.min(event.clientX, width / 2), y: event.clientY - (box.current?.offsetTop ?? 0) };
+    let moved = false;
+    bar.setPointerCapture(event.pointerId);
+    const move = (e: globalThis.PointerEvent) => {
+      if (!moved) {
+        moved = true;
+        setSnap("free");
+      }
+      setSpot({ x: Math.max(0, e.clientX - from.x), y: Math.max(0, e.clientY - from.y) });
+      setAim(snapAt(e.clientX, e.clientY));
+    };
+    const up = (e: globalThis.PointerEvent) => {
+      bar.removeEventListener("pointermove", move);
+      setAim("free");
+      if (moved) setSnap(snapAt(e.clientX, e.clientY));
+    };
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", up, { once: true });
+  };
+
+  // The corner grows and shrinks a free window; its classes keep the floor.
+  const resize = (event: PointerEvent<HTMLSpanElement>) => {
+    if (event.button !== 0 || !box.current) return;
+    event.preventDefault();
+    const corner = event.currentTarget;
+    const from = { x: event.clientX - box.current.offsetWidth, y: event.clientY - box.current.offsetHeight };
+    corner.setPointerCapture(event.pointerId);
+    const move = (e: globalThis.PointerEvent) => setSize({ width: e.clientX - from.x, height: e.clientY - from.y });
+    corner.addEventListener("pointermove", move);
+    corner.addEventListener("pointerup", () => corner.removeEventListener("pointermove", move), { once: true });
+  };
+
+  // Where a page in this window opens an address from code: here, as its links do, or a fresh window.
+  const openHere = (to: string, fresh: boolean) => {
+    const route = routeOf(new URL(to, window.location.origin));
+    if (route.kind === "leave") return void window.open(to, "_blank", "noopener");
+    if (route.kind === "window" && !fresh) return router.push(route.href);
+    onLeave(route, fresh);
+  };
+
+  const places = (["max", "free", "left", "right"] as const).filter((place) => place !== snap);
+  const barMenu: MenuItem[] = [
+    { label: "Reload", primary: true, onSelect: router.refresh },
+    ...(trail.at > 0 ? [{ label: "Back", onSelect: router.back }] : []),
+    ...(trail.at < trail.hrefs.length - 1 ? [{ label: "Forward", onSelect: router.forward }] : []),
+    "rule",
+    ...places.map((place) => ({ label: SNAP_NAMES[place], onSelect: () => setSnap(place) })),
+    "rule",
+    copyItem("Copy address", linkTo(href)),
+    { label: "Open as full page", onSelect: () => void window.open(href, "_blank", "noopener") },
+    "rule",
+    { label: "Minimise", onSelect: onHide },
+    { label: "Close", danger: true, onSelect: onClose },
+  ];
+
+  return (
+    <>
+      {/* Where the window will land when the drag lets go at an edge. */}
+      {aim !== "free" ? (
+        <span aria-hidden style={{ zIndex: z }} className={cn("absolute m-2 grid place-items-center rounded-xl border border-foreground/20 bg-wash", SNAPPED[aim])}>
+          <span className="rounded-full bg-popover px-3 py-1 text-ui text-foreground shadow-raised">{SNAP_NAMES[aim]}</span>
+        </span>
+      ) : null}
+      <section
+        ref={box}
+        data-os-window
+        aria-label={title || "Window"}
+        hidden={hidden}
+        onPointerDownCapture={onFocus}
+        style={snap === "free" ? { zIndex: z, left: spot.x, top: spot.y, ...size } : { zIndex: z }}
+        className={cn(
+          "absolute flex flex-col overflow-hidden rounded-[14px] border bg-card shadow-raised",
+          "transition-[opacity,scale,translate] duration-300 ease-(--motion-ease) starting:translate-y-3 starting:scale-[0.94] starting:opacity-0 motion-reduce:transition-none",
+          focused ? "border-foreground/15" : "border-border",
+          snap === "free" ? "h-[min(640px,85%)] w-[min(880px,75%)] min-h-48 min-w-80" : cn("border-0", SNAPPED[snap]),
+          "max-md:inset-0! max-md:h-full! max-md:w-full! max-md:rounded-none max-md:border-0",
+        )}
+      >
+        <Menu items={barMenu} label="Window">
+        <div
+          data-os-titlebar
+          onPointerDown={drag}
+          onDoubleClick={() => setSnap(snap === "max" ? "free" : "max")}
+          className={cn(
+            "grid h-10 shrink-0 cursor-grab grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 shadow-bar select-none active:cursor-grabbing",
+            focused ? "bg-popover" : "bg-card",
+          )}
+        >
+          <span className="flex items-center gap-0.5">
+            <Button variant="ghost" size="icon-xs" aria-label="Back" disabled={trail.at === 0} onClick={router.back}>
+              <Icons.ArrowLeft />
+            </Button>
+            <Button variant="ghost" size="icon-xs" aria-label="Forward" disabled={trail.at === trail.hrefs.length - 1} onClick={router.forward}>
+              <Icons.ArrowRight />
+            </Button>
+            {loading ? <Working className="ml-1" /> : null}
+          </span>
+          <nav aria-label="Path" className={cn("flex min-w-0 items-center gap-0.5 text-ui", focused ? "text-foreground" : "text-muted-foreground")}>
+            <Icon className="mr-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            {steps.map((step, i) => (
+              <span key={i} className="flex min-w-0 items-center gap-0.5">
+                {i ? <Icons.ChevronRight className="size-3.5 shrink-0 text-faint" aria-hidden /> : null}
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => step.to !== href && router.push(step.to)}
+                  aria-current={i === steps.length - 1 ? "page" : undefined}
+                  className={cn("min-w-0 truncate rounded-md px-1.5", i === steps.length - 1 ? "font-semibold" : "text-muted-foreground")}
+                >
+                  <span className="truncate">{step.label}</span>
+                </Button>
+              </span>
+            ))}
+          </nav>
+          <span className="flex items-center justify-end gap-0.5">
+            <Button variant="ghost" size="icon-sm" aria-label="Reload" onClick={router.refresh} className="text-muted-foreground max-md:hidden">
+              <Icons.Retry />
+            </Button>
+            <Button variant="ghost" size="icon-sm" aria-label="Minimise" onClick={onHide} className="text-muted-foreground max-md:hidden">
+              <Icons.Minimise />
+            </Button>
+            <SnapLayouts snap={snap} onSnap={setSnap} />
+            <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={onClose} className="text-muted-foreground hover:bg-danger/15 hover:text-foreground">
+              <Icons.Close />
+            </Button>
+          </span>
+        </div>
+        </Menu>
+        <div ref={body} data-os-window-body className="flex min-h-0 flex-1 flex-col bg-background">
+          <DesktopOpen.Provider value={openHere}>
+          <AppRouterContext.Provider value={router}>
+            <PathnameContext.Provider value={url.pathname}>
+              <SearchParamsContext.Provider value={url.searchParams}>
+                <NavigationPromisesContext.Provider value={null}>
+                  <WindowFrame frame={frameFor(start, href)}>
+                  {shown === "error" ? (
+                    <ErrorState
+                      title="Couldn’t open this page"
+                      message="Vasishta isn’t reachable right now."
+                      hint=""
+                      action={
+                        <Button variant="outline" size="sm" onClick={router.refresh}>
+                          Try again
+                        </Button>
+                      }
+                    />
+                  ) : shown === null ? (
+                    <EmptyState
+                      title="This page doesn’t open in a window"
+                      action={
+                        <Button variant="outline" asChild>
+                          <a href={href} target="_blank" rel="noreferrer">
+                            Open in a new tab
+                          </a>
+                        </Button>
+                      }
+                    />
+                  ) : (
+                    shown && ("app" in shown ? <DesktopApp app={shown.app} /> : shown.page)
+                  )}
+                  </WindowFrame>
+                </NavigationPromisesContext.Provider>
+              </SearchParamsContext.Provider>
+            </PathnameContext.Provider>
+          </AppRouterContext.Provider>
+          </DesktopOpen.Provider>
+        </div>
+        {snap === "free" ? (
+          <span aria-hidden data-os-resize onPointerDown={resize} className="absolute right-0 bottom-0 z-10 size-4 touch-none max-md:hidden" />
+        ) : null}
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,70 @@
+/* ── Players ─────────────────────────────────────────────────────────────────
+   Plyr in the app's own ink, not its stock skin: white controls and track on
+   the card ground, mono times, no brand blue anywhere. Plyr reads all of
+   this from its own CSS variables, so the players need no markup of ours. */
+
+:root {
+  --plyr-color-main: var(--color-ink);
+  --plyr-font-family: var(--font-stack);
+  --plyr-font-size-time: 0.75rem;
+  --plyr-font-size-menu: 0.8125rem;
+  --plyr-font-size-badge: 0.6875rem;
+  --plyr-control-radius: 6px;
+  --plyr-control-icon-size: 16px;
+  --plyr-focus-visible-color: var(--color-ink);
+
+  /* the track: a hairline rail, the played part in ink, a white thumb */
+  --plyr-range-track-height: 4px;
+  --plyr-range-thumb-height: 12px;
+  --plyr-range-thumb-background: var(--color-ink);
+  --plyr-range-thumb-shadow: none;
+  --plyr-range-fill-background: var(--color-ink);
+  --plyr-audio-range-track-background: rgb(255 255 255 / 0.1);
+  --plyr-video-range-track-background: rgb(255 255 255 / 0.18);
+  --plyr-audio-progress-buffered-background: rgb(255 255 255 / 0.16);
+  --plyr-video-progress-buffered-background: rgb(255 255 255 / 0.24);
+  --plyr-audio-range-thumb-active-shadow-color: rgb(255 255 255 / 0.18);
+  --plyr-range-thumb-active-shadow-width: 4px;
+
+  /* audio: the controls sit on the card, dim until hovered */
+  --plyr-audio-controls-background: var(--card);
+  --plyr-audio-control-color: var(--color-dim);
+  --plyr-audio-control-color-hover: var(--color-ink);
+  --plyr-audio-control-background-hover: var(--wash);
+
+  /* video: a dark fade under white controls */
+  --plyr-video-background: var(--inset);
+  --plyr-video-controls-background: linear-gradient(transparent, rgb(12 13 17 / 0.88));
+  --plyr-video-control-color: var(--color-ink);
+  --plyr-video-control-color-hover: var(--color-ink);
+  --plyr-video-control-background-hover: rgb(255 255 255 / 0.12);
+  --plyr-control-toggle-checked-background: var(--color-ink);
+
+  /* menus and tooltips: the popover surface */
+  --plyr-menu-background: var(--popover);
+  --plyr-menu-color: var(--color-ink);
+  --plyr-menu-radius: 8px;
+  --plyr-menu-shadow: var(--shadow-raised);
+  --plyr-menu-arrow-color: var(--color-dim);
+  --plyr-menu-back-border-color: var(--border);
+  --plyr-menu-back-border-shadow-color: transparent;
+  --plyr-tooltip-background: var(--popover);
+  --plyr-tooltip-color: var(--color-ink);
+  --plyr-tooltip-radius: 6px;
+  --plyr-badge-background: var(--wash);
+  --plyr-badge-text-color: var(--color-ink);
+}
+
+/* The big play mark over a video: translucent white with the dark glyph —
+   Plyr paints it in the main colour with a white glyph, which would vanish. */
+.plyr .plyr__control--overlaid {
+  background: rgb(255 255 255 / 0.9);
+  color: var(--color-canvas);
+}
+.plyr .plyr__control--overlaid:hover,
+.plyr .plyr__control--overlaid:focus-visible {
+  background: var(--color-ink);
+}
+.plyr__time {
+  font-variant-numeric: tabular-nums;
+}

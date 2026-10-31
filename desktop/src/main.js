@@ -1,0 +1,318 @@
+// Vasishta on the desktop: the web face, unchanged, filling one window. On a
+// Mac the window has no title bar — the traffic lights float over the head of
+// the rail — and every page gets a thin layer of the desktop's own CSS: the
+// system's font (the mono face kept for code and data), room under the
+// traffic lights at the top of the rail, and the rail as the window's handle.
+// Nothing in the frontend knows it is here.
+//
+// The window holds the web face's origin and nothing else: a link elsewhere
+// opens in the system browser; a popup the page opens on its own origin (the
+// OAuth grant) becomes a child window that may roam the provider's pages and
+// land back home with the session's cookies.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { BrowserWindow, Menu, app, nativeImage, screen, session, shell } from "electron";
+import { startWeb } from "./server.js";
+
+const HERE = import.meta.dirname;
+const MAC = process.platform === "darwin";
+// The web face's canvas (frontend/src/app/globals.css), so no flash shows.
+const CANVAS = "#121317";
+// The band at the head of the rail the traffic lights sit in.
+const LIGHTS = 36;
+// The room at the left of the desktop's top bar the traffic lights sit in.
+const LIGHTS_WIDE = 76;
+// Paths not worth reopening on the next launch: one mints a fresh session.
+const TRANSIENT = ["/chat/new", "/login", "/setup"];
+const PERMITTED = new Set(["media", "clipboard-read", "clipboard-sanitized-write", "fullscreen", "notifications"]);
+
+// The web face reads every face through --font-stack; the desktop points it at
+// the system's font, and --font-mono at the system's mono face, so nothing the
+// web face loads (Geist Mono) shows here — code, ids and data stay mono, native.
+const FONT_CSS = `
+:root {
+  --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Ubuntu, Cantarell, sans-serif !important;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace !important;
+}
+code, pre, kbd, samp { font-family: var(--font-mono) !important; }
+`;
+
+// The rail, or the desktop's top bar, is the window's handle (its links and
+// buttons stay clickable), and a thin band along the top edge drags the pages
+// that have neither; it stands down under the top bar, whose buttons it would cover.
+const DRAG_CSS = `
+:is(nav[aria-label="Primary"], [data-os-bar]) { -webkit-app-region: drag; }
+:is(nav[aria-label="Primary"], [data-os-bar]) :is(a, button, input, select, textarea, [role="button"], [tabindex]) { -webkit-app-region: no-drag; }
+body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 12px; z-index: 2147483647; -webkit-app-region: drag; }
+body:has([data-os-bar])::before { display: none; }
+`;
+
+// Room for the traffic lights — withdrawn in fullscreen, where they leave.
+const LIGHTS_CSS = `
+nav[aria-label="Primary"] { padding-top: ${LIGHTS}px; }
+[data-os-bar] { padding-left: ${LIGHTS_WIDE}px; }
+`;
+
+app.setName("Vasishta");
+// An embedded browser is refused by some OAuth providers; drop the tokens
+// that give it away.
+app.userAgentFallback = app.userAgentFallback.replace(/ (Electron|Vasishta|vasishta-desktop)\/\S+/gi, "");
+
+let win = null;
+let web = null;
+let origin = null;
+let lightsKey = null;
+
+// --- remembered between launches: the window's frame and the last page -------
+
+const stateFile = () => join(app.getPath("userData"), "window.json");
+
+function readState() {
+  try {
+    return JSON.parse(readFileSync(stateFile(), "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+function writeState(patch) {
+  try {
+    writeFileSync(stateFile(), JSON.stringify({ ...readState(), ...patch }));
+  } catch {
+    /* unwritable — the next launch opens at the default frame */
+  }
+}
+
+/** A saved frame is reused only while some display still shows its middle. */
+function onScreen(b) {
+  if (!b) return false;
+  const x = b.x + b.width / 2;
+  const y = b.y + b.height / 2;
+  return screen.getAllDisplays().some(({ workArea: a }) => x >= a.x && x < a.x + a.width && y >= a.y && y < a.y + a.height);
+}
+
+// --- where the window may go --------------------------------------------------
+
+const ours = (url) => {
+  try {
+    return origin !== null && new URL(url).origin === origin;
+  } catch {
+    return false;
+  }
+};
+
+function outside(url) {
+  if (/^(https?|mailto):/i.test(url)) void shell.openExternal(url);
+}
+
+function go(path) {
+  if (win && origin) void win.webContents.loadURL(origin + path);
+}
+
+function splash(error) {
+  void win?.webContents.loadFile(join(HERE, "chrome", "splash.html"), error ? { query: { error } } : undefined);
+}
+
+function travel(where) {
+  const history = win?.webContents.navigationHistory;
+  if (where === "back" && history?.canGoBack()) history.goBack();
+  if (where === "forward" && history?.canGoForward()) history.goForward();
+}
+
+// --- the desktop's layer of CSS -------------------------------------------------
+
+async function lights(on) {
+  const wc = win?.webContents;
+  if (!MAC || !wc) return;
+  if (lightsKey) await wc.removeInsertedCSS(lightsKey).catch(() => {});
+  lightsKey = on && ours(wc.getURL()) ? await wc.insertCSS(LIGHTS_CSS) : null;
+}
+
+function dress(wc) {
+  wc.on("dom-ready", () => {
+    if (!ours(wc.getURL())) return;
+    void wc.insertCSS(FONT_CSS);
+    if (MAC) void wc.insertCSS(DRAG_CSS);
+    lightsKey = null; // a new document carries none of the old sheets
+    void lights(!win?.isFullScreen());
+  });
+}
+
+function wire(wc) {
+  wc.setWindowOpenHandler(({ url }) => {
+    if (!ours(url)) {
+      outside(url);
+      return { action: "deny" };
+    }
+    return {
+      action: "allow",
+      overrideBrowserWindowOptions: {
+        width: 560,
+        height: 720,
+        backgroundColor: CANVAS,
+        autoHideMenuBar: true,
+        webPreferences: { sandbox: true, contextIsolation: true },
+      },
+    };
+  });
+  // A child window roams freely (the provider's consent pages), but whatever
+  // it tries to open lands in the system browser.
+  wc.on("did-create-window", (child) => {
+    child.webContents.setWindowOpenHandler(({ url }) => {
+      outside(url);
+      return { action: "deny" };
+    });
+  });
+  wc.on("will-navigate", (event, url) => {
+    if (ours(url) || url.startsWith("file:")) return;
+    event.preventDefault();
+    outside(url);
+  });
+  wc.on("did-navigate", (_e, url) => {
+    if (!ours(url)) return;
+    const { pathname, search } = new URL(url);
+    if (!TRANSIENT.some((p) => pathname === p || pathname.startsWith(`${p}/`))) writeState({ path: pathname + search });
+  });
+}
+
+function createWindow() {
+  const saved = readState();
+  const frame = onScreen(saved.bounds) ? saved.bounds : { width: 1360, height: 880 };
+  win = new BrowserWindow({
+    ...frame,
+    minWidth: 720,
+    minHeight: 480,
+    show: false,
+    title: "Vasishta",
+    backgroundColor: CANVAS,
+    // On a Mac the traffic lights float over the rail; elsewhere the system's
+    // own frame stays, its menu bar tucked behind Alt.
+    ...(MAC ? { titleBarStyle: "hidden", trafficLightPosition: { x: 12, y: 12 } } : { autoHideMenuBar: true }),
+    webPreferences: { sandbox: true, contextIsolation: true },
+  });
+  wire(win.webContents);
+  dress(win.webContents);
+
+  win.on("enter-full-screen", () => void lights(false));
+  win.on("leave-full-screen", () => void lights(true));
+  win.once("ready-to-show", () => win.show());
+  win.on("close", () => writeState({ bounds: win.getNormalBounds() }));
+  win.on("closed", () => {
+    win = null;
+    lightsKey = null;
+  });
+
+  if (origin) go(saved.path ?? "/");
+  else splash();
+}
+
+// --- the menu ---------------------------------------------------------------
+
+function menu() {
+  const page = (label, accelerator, path) => ({ label, accelerator, click: () => go(path) });
+  const history = (label, accelerator, where) => ({ label, accelerator, click: () => travel(where) });
+  return Menu.buildFromTemplate([
+    ...(MAC
+      ? [
+          {
+            role: "appMenu",
+            submenu: [
+              { role: "about" },
+              { type: "separator" },
+              page("Settings…", "CmdOrCtrl+,", "/admin/settings"),
+              { type: "separator" },
+              { role: "services" },
+              { type: "separator" },
+              { role: "hide" },
+              { role: "hideOthers" },
+              { role: "unhide" },
+              { type: "separator" },
+              { role: "quit" },
+            ],
+          },
+        ]
+      : []),
+    {
+      label: "File",
+      submenu: [
+        page("New Chat", "CmdOrCtrl+N", "/chat/new"),
+        { type: "separator" },
+        {
+          label: "Open in Browser",
+          accelerator: "CmdOrCtrl+Shift+O",
+          click: () => win && outside(win.webContents.getURL()),
+        },
+        { type: "separator" },
+        MAC ? { role: "close" } : { role: "quit" },
+      ],
+    },
+    { role: "editMenu" },
+    {
+      label: "View",
+      submenu: [
+        history("Back", "CmdOrCtrl+[", "back"),
+        history("Forward", "CmdOrCtrl+]", "forward"),
+        page("Home", "CmdOrCtrl+Shift+H", "/"),
+        { type: "separator" },
+        { label: "Reload", accelerator: "CmdOrCtrl+R", click: () => win?.webContents.reload() },
+        { label: "Force Reload", accelerator: "CmdOrCtrl+Shift+R", click: () => win?.webContents.reloadIgnoringCache() },
+        { label: "Developer Tools", accelerator: "Alt+CmdOrCtrl+I", click: () => win?.webContents.toggleDevTools() },
+        { type: "separator" },
+        { role: "resetZoom" },
+        { role: "zoomIn" },
+        { role: "zoomOut" },
+        { type: "separator" },
+        { role: "togglefullscreen" },
+      ],
+    },
+    { role: "windowMenu" },
+  ]);
+}
+
+// --- the app ----------------------------------------------------------------
+
+if (!app.requestSingleInstanceLock()) app.quit();
+
+app.on("second-instance", () => {
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.focus();
+});
+
+app.whenReady().then(async () => {
+  const icon = join(HERE, "..", "build", "icon.png");
+  if (MAC && !app.isPackaged && existsSync(icon)) app.dock.setIcon(nativeImage.createFromPath(icon));
+
+  // The web face may ask for the microphone (talk), the clipboard and
+  // fullscreen; nothing else, and nothing from any other origin.
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, done, details) =>
+    done(PERMITTED.has(permission) && ours(details.requestingUrl ?? "")),
+  );
+  session.defaultSession.setPermissionCheckHandler((_wc, permission, requestingOrigin) =>
+    PERMITTED.has(permission) && ours(requestingOrigin),
+  );
+
+  Menu.setApplicationMenu(menu());
+  createWindow();
+
+  try {
+    web = await startWeb();
+    origin = new URL(web.url).origin;
+    go(readState().path ?? "/");
+  } catch (err) {
+    splash(err instanceof Error ? err.message : String(err));
+  }
+});
+
+app.on("activate", () => {
+  if (!win && app.isReady()) createWindow();
+});
+
+app.on("window-all-closed", () => {
+  if (!MAC) app.quit();
+});
+
+app.on("before-quit", () => web?.stop());
+
+// A terminal's Ctrl-C or a kill quits the way ⌘Q does, so the server goes too.
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => app.quit());

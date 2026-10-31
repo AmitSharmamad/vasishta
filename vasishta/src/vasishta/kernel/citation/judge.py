@@ -1,0 +1,181 @@
+"""One pinned decision over a call and what it cites, in one call; the questions never change.
+
+Documentation takes two questions; every other citation one by what it names, a memory two.
+"""
+
+from collections.abc import Mapping
+from typing import Literal
+
+from pydantic import BaseModel
+from typesafe_sdk import (
+    AsyncTypeSafeClient,
+    Choice,
+    ChoiceAnswer,
+    JSONValue,
+    Noul,
+    NoulAnswer,
+    Question,
+    SystemOneResponse,
+    TypeSafeError,
+)
+
+from vasishta.config import Judge
+from vasishta.kernel.citation.check import Cited, Document
+
+Support = Literal["supports", "partly", "does_not", "cannot_tell", "unjudged"]
+#: Described options, and a way out: the model answers with confidence even when the text is silent.
+SUPPORT = {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide",
+}
+ASKED = "Does the cited documentation describe an operation that accomplishes the reason?"
+ARGUMENTS = "The call's arguments follow from the cited documentation."
+QUESTIONS: dict[str, Question] = {
+    "support": Choice(instructions=ASKED, criteria=SUPPORT),
+    "arguments": Noul(instructions=ARGUMENTS),
+}
+#: The reason graded against the call, so saying one thing and doing another shows.
+REASON: dict[str, Question] = {"reason": Noul(instructions="The reason says what this call does.")}
+#: The question per citation, by the name its answer is read under.
+LINKED = {
+    "ask": "The user's words at {pointer} ask for this call, or for a task this call is a step "
+    "toward.",
+    "instructs": "The memory {pointer} stands for an instruction the user gave, and this call "
+    "carries it out.",
+    "needed": "The memory {pointer} is needed for this call.",
+    "result": "The call acts on what the result {pointer} says.",
+    "answer": "The call follows from what was written at {pointer}.",
+}
+#: Which questions each thing cited takes; documentation has its two above.
+BY_ROLE = {
+    "ask": ("ask",),
+    "memory": ("instructs", "needed"),
+    "result": ("result",),
+    "answer": ("answer",),
+    "documentation": (),
+}
+#: Below this a link fails; the judge gives the number, the code keeps the word.
+HOLDS = 0.5
+Word = Literal["holds", "fails", "unjudged"]
+#: The links that say the user asked for the call.
+ASKING = ("ask", "instructs")
+
+
+class Link(BaseModel):
+    """One citation's answer to one question."""
+
+    model_config = {"frozen": True}
+
+    pointer: str
+    question: str
+    answer: Word
+    strength: float | None
+
+
+class Judgment(BaseModel):
+    model_config = {"frozen": True}
+
+    support: Support
+    probability: float
+    arguments_follow: float
+    links: list[Link] = []
+    #: Whether the reason says what the call does, and the judge's number for it.
+    reason: Word = "unjudged"
+    reason_strength: float | None = None
+
+
+UNJUDGED = Judgment(support="unjudged", probability=0.0, arguments_follow=0.0)
+
+
+def questions(cited: list[Cited]) -> dict[str, Question]:
+    """One Noul per question each citation takes, under `question:pointer`."""
+    return {
+        f"{name}:{one.pointer}": Noul(instructions=LINKED[name].format(pointer=one.pointer))
+        for one in cited
+        for name in BY_ROLE[one.role]
+    }
+
+
+def unjudged(cited: list[Cited]) -> Judgment:
+    """Every question of these citations left unanswered."""
+    links = [
+        Link(pointer=one.pointer, question=name, answer="unjudged", strength=None)
+        for one in cited
+        for name in BY_ROLE[one.role]
+    ]
+    return UNJUDGED.model_copy(update={"links": links})
+
+
+def linked(link: Link, answers: Mapping[str, object]) -> Link:
+    """One link with its answer read; no number for it leaves it as it was, unjudged."""
+    answer = answers.get(f"{link.question}:{link.pointer}")
+    if not isinstance(answer, NoulAnswer):
+        return link
+    word: Word = "holds" if answer.noul >= HOLDS else "fails"
+    return Link(pointer=link.pointer, question=link.question, answer=word, strength=answer.noul)
+
+
+def read(answered: SystemOneResponse, cited: list[Cited]) -> Judgment:
+    """The answers as one judgment; an answer of another shape leaves that question unjudged."""
+    answers = dict(answered.answers)
+    links = [linked(one, answers) for one in unjudged(cited).links]
+    judgment = UNJUDGED.model_copy(update={"links": links})
+    said = answers.get("reason")
+    if isinstance(said, NoulAnswer):
+        word: Word = "holds" if said.noul >= HOLDS else "fails"
+        judgment = judgment.model_copy(update={"reason": word, "reason_strength": said.noul})
+    support, arguments = answers.get("support"), answers.get("arguments")
+    if not isinstance(support, ChoiceAnswer) or not isinstance(arguments, NoulAnswer):
+        return judgment
+    if support.choice not in SUPPORT:
+        return judgment
+    told = {
+        "support": support.choice,
+        "probability": support.confidence,
+        "arguments_follow": arguments.noul,
+    }
+    return judgment.model_copy(update=told)
+
+
+def denied(judgment: Judgment) -> str | None:
+    """Why a world change may not run: its reason does not say what it does, or every ask failed."""
+    if judgment.reason == "fails":
+        return "your reason does not say what this call does"
+    asking = [one for one in judgment.links if one.question in ASKING]
+    if not asking or any(one.answer != "fails" for one in asking):
+        return None
+    return f"{asking[0].pointer} does not ask for this call: ask the user"
+
+
+async def judged(
+    judge: Judge | None,
+    reason: str,
+    call: BaseModel,
+    documents: list[Document],
+    cited: list[Cited],
+) -> Judgment:
+    """One call to the judge for all that is cited; no judge, key or answer leaves it unjudged."""
+    asked = {**(QUESTIONS if documents else {}), **questions(cited)}
+    if not asked or judge is None or judge.key is None:
+        return unjudged(cited)
+    asked = {**asked, **REASON}
+    state: dict[str, JSONValue] = {
+        "reason": reason,
+        "call": call.model_dump(mode="json"),
+        "documents": [one.content for one in documents],
+        "cited": [{"pointer": c.pointer, "names": c.role, "text": c.text} for c in cited],
+    }
+    client = AsyncTypeSafeClient(
+        api_key=judge.key.get_secret_value(),
+        model=judge.model,
+        base_url=str(judge.url),
+        timeout=judge.timeout_s,
+    )
+    try:
+        async with client:
+            answered = await client.system_one(state, asked)
+    except TypeSafeError:
+        return unjudged(cited)
+    return read(answered, cited)

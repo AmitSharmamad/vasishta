@@ -1,0 +1,154 @@
+// The desktop's apps, in one list: the rail's own links (but the chat, which is
+// the desktop's ground), then the desktop's own apps, Terminal and System
+// Monitor; and the apps a chat's players, maps and files open in (Music,
+// Videos, YouTube, Maps, Preview, Text Editor, Spreadsheet, Excalidraw),
+// shown in the app grid the dock's Apps tile opens. The dock, the app grid,
+// the spotlight and every window's icon and path bar read them here.
+//
+// And each app's frame (frame.tsx), the one shape every window wears: its
+// places down the sidebar (each an address), the query its toolbar's filter
+// writes, the orders its sort offers, and whether its Grid/List switch applies
+// and where it starts. A window stays in its home app's frame while it is at
+// one of that app's places (Settings keeps its sections when it shows the
+// Services page); elsewhere it wears the frame of the app it is at.
+import { Icons, type IconType } from "@/lib/icons";
+import { LINKS, SETTINGS } from "@/components/vasishta/primary-nav";
+import { brandIcon } from "@/lib/marks";
+import { appOf } from "./links";
+
+export type App = { href: string; label: string; Icon: IconType };
+
+export const APPS: App[] = [
+  ...LINKS.filter((link) => !link.hidden && link.href !== "/chat/new"),
+  { href: "/terminal", label: "Terminal", Icon: Icons.Bash },
+  { href: "/monitor", label: "System Monitor", Icon: Icons.Chart },
+];
+
+/** The Library's places, down its sidebar, as a file manager lists its
+ *  locations: what the agent keeps, each a page of the app. What you set the
+ *  agent up with (Services, Tools) is Settings', never the Library's. */
+export const PLACES: App[] = [
+  { href: "/memories", label: "Memories", Icon: Icons.Memory },
+  { href: "/admin/subscriptions", label: "Subscriptions", Icon: Icons.Subscriptions },
+  { href: "/journey", label: "Timeline", Icon: Icons.Journey },
+];
+
+/** The pages that are part of Settings: wherever they are opened from, they open
+ *  in the Settings window and keep its sections down the sidebar. */
+const SETTING_PAGES = ["/admin/settings", "/appearance", "/services", "/tools"];
+export const inSettings = (href: string) => SETTING_PAGES.some((page) => appOf(page) === appOf(href));
+
+/** The dock: the primitives only. Library opens a window on the places; search is
+ *  the top bar's (Ctrl K); the rest of the apps sit in the app grid. */
+export const DOCK: App[] = [
+  { href: "/memories", label: "Library", Icon: Icons.Library },
+  { href: "/terminal", label: "Terminal", Icon: Icons.Bash },
+  { href: "/admin/settings", label: "Settings", Icon: Icons.Settings },
+];
+
+/** The apps beyond the places, listed in the app grid: those a chat plays or shows things in
+ *  (apps/media.ts DEFAULT_APPS),
+ *  and Slack and GitHub, which work through the agent's rest tool (apps/rest.ts). */
+export const TILE_APPS: App[] = [
+  { href: "/music", label: "Music", Icon: Icons.FileAudio },
+  { href: "/videos", label: "Videos", Icon: Icons.FileVideo },
+  { href: "/youtube", label: "YouTube", Icon: Icons.Video },
+  { href: "/maps", label: "Maps", Icon: Icons.Map },
+  { href: "/preview", label: "Preview", Icon: Icons.FileImage },
+  { href: "/text-editor", label: "Text Editor", Icon: Icons.FileCode },
+  { href: "/spreadsheet", label: "Spreadsheet", Icon: Icons.FileSheet },
+  { href: "/excalidraw", label: "Excalidraw", Icon: Icons.FileSketch },
+  { href: "/slack", label: "Slack", Icon: brandIcon("slack") },
+  { href: "/github", label: "GitHub", Icon: brandIcon("github") },
+  { href: "/help", label: "Help", Icon: Icons.Help },
+  { href: "/mario", label: "Mario", Icon: Icons.Game },
+  { href: "/chess", label: "Chess", Icon: Icons.Chess },
+  { href: "/tic-tac-toe", label: "Tic Tac Toe", Icon: Icons.TicTacToe },
+  { href: "/sudoku", label: "Sudoku", Icon: Icons.Sudoku },
+];
+
+/** The app an address belongs to, as the path bar names it; a chat's run review belongs to the chats. */
+export function appFor(href: string): App {
+  const app = appOf(href);
+  const known = [...APPS, ...TILE_APPS, ...LINKS].find((a) => appOf(a.href) === app);
+  if (known) return known;
+  if (app === "chat") return { href: "/chat/new", label: "Chats", Icon: Icons.Chat };
+  return { href: `/${app}`, label: app || "Window", Icon: Icons.File };
+}
+
+export type View = "grid" | "list";
+
+export type Frame = {
+  /** Down the sidebar, each an address the window goes to. */
+  places?: App[];
+  /** The query parameter the toolbar's filter writes, when the app reads one. */
+  filter?: string;
+  /** The orders the toolbar's sort offers, written to `sort`; the first is the default. */
+  sorts?: { value: string; label: string }[];
+  /** Where Grid/List starts, written to `view`; absent, the switch is off. */
+  view?: View;
+};
+
+export const FRAMES: Record<string, Frame> = {
+  journey: {},
+  memories: {
+    places: [
+      { href: "/memories", label: "All memories", Icon: Icons.Memory },
+      { href: "/memories?place=fact", label: "Facts", Icon: Icons.FileText },
+      { href: "/memories?place=procedure", label: "Procedures", Icon: Icons.Procedure },
+      { href: "/memories?place=pinned", label: "Pinned rule", Icon: Icons.Pointer },
+    ],
+    filter: "q",
+    sorts: [
+      { value: "used", label: "Most used" },
+      { value: "new", label: "Newest" },
+      { value: "az", label: "A to Z" },
+    ],
+    view: "grid",
+  },
+  services: {
+    places: [
+      { href: "/services", label: "All", Icon: Icons.Services },
+      { href: "/services?show=needs", label: "Needs you", Icon: Icons.NeedsYou },
+      { href: "/services?show=connected", label: "Connected", Icon: Icons.Check },
+    ],
+    filter: "q",
+    view: "list",
+  },
+  "admin/subscriptions": {
+    places: [
+      { href: "/admin/subscriptions", label: "Webhooks", Icon: Icons.Webhook },
+      { href: "/admin/subscriptions?kind=timers", label: "Timers", Icon: Icons.Timer },
+    ],
+    filter: "q",
+    view: "list",
+  },
+  "admin/notifications": {
+    places: [
+      { href: "/admin/notifications", label: "All", Icon: Icons.Notifications },
+      { href: "/admin/notifications?state=unread", label: "Unread", Icon: Icons.NeedsYou },
+      { href: "/admin/notifications?state=read", label: "Read", Icon: Icons.Check },
+    ],
+  },
+  tools: { view: "list" },
+  "admin/settings": {
+    places: SETTINGS.map(({ href, label, Icon }) => ({ href, label, Icon })),
+  },
+};
+
+/** Whether `href` is at `place`: the same path, and every query part the place names. */
+export function atPlace(href: string, place: string): boolean {
+  const here = new URL(href, "http://desktop");
+  const there = new URL(place, "http://desktop");
+  if (here.pathname !== there.pathname) return false;
+  return [...there.searchParams].every(([key, value]) => here.searchParams.get(key) === value);
+}
+
+/** The frame a window wears at `href`, having opened in `home`. */
+export function frameFor(home: string, href: string): Frame | null {
+  const homed = FRAMES[inSettings(home) ? "admin/settings" : appOf(home)];
+  if (homed?.places?.some((p) => atPlace(href, p.href) || new URL(href, "http://desktop").pathname.startsWith(`${new URL(p.href, "http://desktop").pathname}/`))) {
+    return homed;
+  }
+  return FRAMES[appOf(href)] ?? null;
+}

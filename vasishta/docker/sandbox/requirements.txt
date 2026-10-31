@@ -1,0 +1,11 @@
+# The sandbox package list. Pinned to the wheel-only resolve on
+# python:3.14-slim (2026-08-29); pip installs with --only-binary so a missing
+# wheel fails the build instead of compiling.
+pandas==3.0.5
+numpy==2.5.2
+openpyxl==3.1.5
+pypdf==6.16.2
+matplotlib==3.11.1
+pillow==12.3.0
+python-dateutil==2.9.0.post0
+pyyaml==6.0.3

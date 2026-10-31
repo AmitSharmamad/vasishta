@@ -1,0 +1,110 @@
+{
+  "atlassian": {
+    "webhook": {
+      "type": "hmac_sha256",
+      "header": "X-Hub-Signature",
+      "prefix": "sha256=",
+      "type_path": "/webhookEvent",
+      "url_paths": ["/url"],
+      "secret_paths": ["/secret"]
+    }
+  },
+  "calendly": {
+    "webhook": {
+      "type": "hmac_sha256",
+      "header": "Calendly-Webhook-Signature",
+      "format": "pairs",
+      "signed": "timestamp.body",
+      "tolerance_s": 180,
+      "type_path": "/event",
+      "url_paths": ["/url"],
+      "secret_paths": ["/signing_key"]
+    }
+  },
+  "docusign": {
+    "webhook": {
+      "type": "hmac_sha256",
+      "header": "X-DocuSign-Signature-1",
+      "encoding": "base64",
+      "type_path": "/event",
+      "issued_by": {"type": "user"}
+    }
+  },
+  "github": {
+    "webhook": {
+      "type": "hmac_sha256",
+      "header": "X-Hub-Signature-256",
+      "prefix": "sha256=",
+      "type_header": "X-GitHub-Event",
+      "id_header": "X-GitHub-Delivery",
+      "handshake": {"kind": "expect_test", "match": "ping"},
+      "url_paths": ["/config/url"],
+      "secret_paths": ["/config/secret"]
+    }
+  },
+  "gitlab": {
+    "webhook": {
+      "type": "token",
+      "header": "X-Gitlab-Token",
+      "type_header": "X-Gitlab-Event",
+      "id_header": "X-Gitlab-Event-UUID",
+      "url_paths": ["/url"],
+      "secret_paths": ["/token"]
+    }
+  },
+  "linear": {
+    "webhook": {
+      "type": "hmac_sha256",
+      "header": "Linear-Signature",
+      "type_header": "Linear-Event",
+      "id_header": "Linear-Delivery",
+      "issued_by": {"type": "user"}
+    }
+  },
+  "pagerduty": {
+    "webhook": {
+      "type": "hmac_sha256",
+      "header": "X-PagerDuty-Signature",
+      "prefix": "v1=",
+      "type_path": "/event/event_type",
+      "id_header": "X-PagerDuty-Webhook-Id",
+      "handshake": {"kind": "expect_test", "match": "pagey.ping"},
+      "issued_by": {"type": "user"}
+    }
+  },
+  "quickbooks": {
+    "webhook": {
+      "type": "hmac_sha256",
+      "header": "intuit-signature",
+      "encoding": "base64",
+      "type_path": "/eventNotifications/0/dataChangeEvent/entities/0/name",
+      "issued_by": {"type": "user"}
+    }
+  },
+  "slack": {
+    "webhook": {
+      "type": "hmac_sha256",
+      "header": "X-Slack-Signature",
+      "prefix": "v0=",
+      "signed": "tag:timestamp:body",
+      "tag": "v0",
+      "timestamp_header": "X-Slack-Request-Timestamp",
+      "type_path": "/type",
+      "handshake": {
+        "kind": "echo",
+        "match": "url_verification",
+        "challenge_path": "/challenge",
+        "reply_field": "challenge"
+      },
+      "issued_by": {"type": "user"}
+    }
+  },
+  "telegram": {
+    "webhook": {
+      "type": "token",
+      "header": "X-Telegram-Bot-Api-Secret-Token",
+      "url_paths": ["/url"],
+      "secret_paths": ["/secret_token"]
+    }
+  }
+}

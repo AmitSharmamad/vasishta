@@ -1,0 +1,168 @@
+[project]
+name = "vasishta"
+version = "0.1.0"
+description = "Unix Agents: fixed interfaces and the model as the only free variable."
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.9",
+    "psycopg[binary,pool]>=3.2",
+    "httpx>=0.27",
+    "cryptography>=43",
+    "pyyaml>=6",
+    "fastapi>=0.143.3",
+    "uvicorn>=0.54.0",
+    "langchain>=1.4.6",
+    "langgraph>=1.2.16",
+    "langgraph-checkpoint-postgres>=3.2.0",
+    "langchain-openrouter>=0.2.9",
+    "typesafe-sdk>=0.6",
+    "apscheduler>=3.11,<4",
+    "langchain-ollama>=1.1.0",
+]
+
+[project.scripts]
+vasishta = "vasishta.agent.http.server:main"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.7",
+    "mypy>=1.13",
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "import-linter>=2",
+    "types-pyyaml>=6",
+    "pytest-cov>=7.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vasishta"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "D1",      # a docstring is not required; where present it is at most three lines (lint/rules.py)
+    "D203",    # one blank line before a class docstring
+    "D213",    # a summary starts on the first line
+    "COM812",  # the formatter owns trailing commas
+    "S101",    # tests assert
+    "CPY",     # no copyright banners
+    "D401",    # a docstring names what a thing is, not a command
+    "N818",    # a refusal is Refused, not RefusedError
+    "S608",    # SQL text is built from constants only; every value travels as a parameter
+]
+[tool.ruff.lint.mccabe]
+max-complexity = 6
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 6
+max-returns = 3
+[tool.ruff.lint.per-file-ignores]
+"src/vasishta/*.py" = ["INP001"]  # vasishta is a namespace shared with vasishta-tools: no __init__ by design
+"tests/**" = ["PLR2004"]
+"src/vasishta/agent/http/chat.py" = ["BLE001"]  # whatever a turn raises, the user is told on the stream, never hung
+"src/vasishta/agent/tools/world/*.py" = ["ARG001"]  # every tool takes host, connection, user and call; not every tool needs each
+"src/vasishta/agent/tools/kernel/*.py" = ["ARG001"]  # the same shape for the memory tools
+"src/vasishta/agent/tools/presentation/*.py" = ["ARG001"]  # the same shape for the presentation tools
+"src/vasishta/kernel/memory/log.py" = ["PLR0913", "PLR0917"]  # a row: the chat, the turn, the reply, what was shown, named and judged
+"src/vasishta/kernel/memory/memory.py" = ["PLR0913", "PLR0917"]  # a lookup: the user, the vector, how many, which kind, what to skip
+"src/vasishta/world/protocols/webhook/register.py" = ["PLR0913", "PLR0917"]  # the host, the user, the service, the call, its scheme and the sender: six, each its own
+"src/vasishta/world/security/api/*.py" = ["ARG002"]  # attach takes what every scheme takes; only signed reads the request and the clock
+"src/vasishta/world/security/webhook/token.py" = ["ARG002"]  # verify takes what every scheme takes; a token needs no body or clock
+"src/vasishta/world/security/webhook/handshake.py" = ["ARG002"]  # answer takes what every handshake takes
+"src/vasishta/world/security/webhook/signing.py" = ["ARG002"]  # read takes the reply whoever issues the secret
+"src/vasishta/world/protocols/webhook/outcome.py" = ["ARG002"]  # run takes what every outcome takes
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "lint"]
+mypy_path = "src"
+explicit_package_bases = true  # vasishta is a namespace shared with vasishta-tools: no __init__ at its root
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "apscheduler.*"
+ignore_missing_imports = true
+
+[tool.importlinter]
+# vasishta is a namespace package; its portions are the roots the graph is built from.
+root_packages = ["vasishta.agent", "vasishta.kernel", "vasishta.presentation", "vasishta.world"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "protocols and databases never import each other"
+type = "independence"
+modules = [
+    "vasishta.world.protocols.rest",
+    "vasishta.world.protocols.webhook",
+    "vasishta.world.protocols.websocket",
+    "vasishta.world.databases.postgres",
+]
+ignore_imports = [
+    "vasishta.world.protocols.webhook.register -> vasishta.world.protocols.rest.call",
+    "vasishta.world.protocols.webhook.register -> vasishta.world.protocols.rest.result",
+    "vasishta.world.services.registry -> vasishta.world.protocols.rest.config",
+    "vasishta.world.services.registry -> vasishta.world.databases.postgres.config",
+]
+
+[[tool.importlinter.contracts]]
+name = "only tools know the tools"
+type = "forbidden"
+source_modules = [
+    "vasishta.world.protocols",
+    "vasishta.world.databases",
+    "vasishta.world.security",
+    "vasishta.world.services",
+    "vasishta.presentation",
+]
+forbidden_modules = ["vasishta.agent.tools"]
+
+[[tool.importlinter.contracts]]
+name = "a tool is a signature: no wire of its own"
+type = "forbidden"
+source_modules = ["vasishta.agent.tools"]
+forbidden_modules = ["httpx", "psycopg_pool"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "services depend on a tool's protocol or database, never the other way round"
+type = "forbidden"
+source_modules = ["vasishta.world.security", "vasishta.world.protocols", "vasishta.world.databases"]
+forbidden_modules = ["vasishta.world.services"]
+allow_indirect_imports = false
+
+[[tool.importlinter.contracts]]
+name = "search ranks rows; it knows no plug"
+type = "forbidden"
+source_modules = ["vasishta.world.services.search"]
+forbidden_modules = [
+    "vasishta.world.services.registry",
+    "vasishta.world.services.install",
+    "vasishta.world.services.publish",
+    "vasishta.world.services.uninstall",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "presentation knows no world, kernel or agent"
+type = "forbidden"
+source_modules = ["vasishta.presentation"]
+forbidden_modules = ["vasishta.world", "vasishta.kernel", "vasishta.agent"]
+
+[[tool.importlinter.contracts]]
+name = "security knows no protocol"
+type = "forbidden"
+source_modules = ["vasishta.world.security"]
+forbidden_modules = ["vasishta.world.protocols", "vasishta.world.databases", "vasishta.agent.tools"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

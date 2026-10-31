@@ -1,0 +1,398 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./motion.css";
+@import "./players.css";
+@import "./jarvis.css";
+@source "../../node_modules/@json-render/shadcn/dist";
+
+/* ── The theme ───────────────────────────────────────────────────────────────
+   One look, Vasishta's own: slate-tinted darks, borders as faint light rather
+   than grey lines, and one saffron — the sage's colour — living in links,
+   icons, active states and the focus ring. The system's own faces: its sans
+   for the interface, its mono for code and data. Elevation is one signal: a 1px inner light on a card's top
+   edge. Nothing glows, nothing is gradiented.
+   The eleven pigment tokens below are the only colours in the app; every
+   shadcn semantic (bg-card, text-muted-foreground, border-border, bg-primary…)
+   is drawn from them further down, so a primitive never knows the palette.
+   Since 2026-08-26 there is no other theme file. */
+
+/* shadcn components carry `dark:` classes; scope that variant to a .dark class
+   that never exists so a dark-mode browser can't flip a second palette on. */
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-canvas: #121317; /*     the content pane — slate-tinted near-black */
+  --color-accent: #e9b25c; /*     saffron: only what waits on you (WaitCard, needs-you) */
+  --color-line: #62666d; /*       tertiary ink — cursor, hairlines at low alpha */
+  --color-ink: #ffffff; /*        primary text — white */
+  --color-dim: #9fa4ad; /*        secondary text — meta, muted foreground */
+  --color-faint: #898d94; /*      hints, placeholders, disabled — 4.5:1 on every surface */
+  --color-moss: #4cb782; /*       success · live */
+  --color-ochre: #ff8c42; /*      warning · busy — orange, kept clear of the saffron */
+  --color-madder: #f25f64; /*     error */
+  --color-murrey: #b083f0; /*     parked · secondary accent — violet */
+  --color-verdigris: #4ea7fc; /*  info — sky */
+
+  /* What a state's colour means — the only colour names a component may use
+     for a state (lib/status.ts maps every state word to one). The pigments
+     above stay for code and method highlighting, where colour is a category,
+     not a verdict. One change here recolours every state in the app. */
+  --color-success: var(--color-moss); /*   healthy · live · done */
+  --color-warning: var(--color-ochre); /*  needs someone to act */
+  --color-danger: var(--color-madder); /*  failed · refused · error */
+  --color-paused: var(--color-murrey); /*  parked · waiting on a person */
+  --color-info: var(--color-verdigris); /* in flight · a note */
+
+  /* The system's faces, the same rule the desktop injects (desktop/src/main.js):
+     its sans for the interface, its mono for code and data. Nothing is loaded. */
+  --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, Ubuntu, Cantarell, sans-serif;
+  --font-display: var(--font-stack);
+  --font-display-sc: var(--font-stack);
+  --font-serif: var(--font-stack);
+  --font-sans: var(--font-stack);
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* The agent's answers (Prose size "answer") — the same face as the
+     interface since 2026-10-07; one line to give answers their own. */
+  --font-prose: var(--font-stack);
+
+  /* The type scale: Major Second (×1.125) off a 16px base, one scale for the
+     whole app (the rail's own steps are the same values). These replace
+     Tailwind's steps and are the only sizes a leaf sets; the named roles alias
+     into it. Never a bracketed px size. Body text is 14.22, never smaller than
+     the 14px floor; 12.64 is for captions, counts and time stamps only.
+       xs 12.64 · sm/ui 14.22 · base/read 16 · lg 18 · xl 20.25 · 2xl 22.78 · 3xl 25.63 */
+  --text-xs: 0.79rem; /*        12.64 — captions, counts, time stamps, footnotes */
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8889rem; /*      14.22 — the running interface text: cells, meta, help, body */
+  --text-sm--line-height: 1.25rem;
+  --text-prose: 0.8889rem; /*   14.22 — the conversation: answers and your messages */
+  --text-prose--line-height: 1.5rem; /* 24 */
+  --text-base: 1rem; /*         16 — reading surfaces, a group's heading */
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem; /*       18 — a section or a day's title */
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.2656rem; /*      20.25 */
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.4238rem; /*     22.78 — a page's title (PageHeader) */
+  --text-2xl--line-height: 2rem;
+  --text-2xl--font-weight: 600; /*  titles start here: heavy and tight */
+  --text-2xl--letter-spacing: -0.02em;
+  --text-3xl: 1.6018rem; /*     25.63 — the one hero title a door or a docs page wears */
+  --text-3xl--line-height: 2.25rem;
+  --text-3xl--font-weight: 700;
+  --text-3xl--letter-spacing: -0.025em;
+  --text-ui: var(--text-sm);
+  --text-ui--line-height: var(--text-sm--line-height);
+  --text-read: var(--text-base);
+  --text-read--line-height: var(--text-base--line-height);
+  --text-display: var(--text-3xl);
+  --text-display--line-height: var(--text-3xl--line-height);
+  --text-display--font-weight: var(--text-3xl--font-weight);
+  --text-display--letter-spacing: var(--text-3xl--letter-spacing);
+  /* The left nav's names for the same Major Second steps, at line height 1.6
+     so its rows and icons read as one size: nav = base, small = sm, title = lg. */
+  --text-nav: 1rem; /*            16 — a link, a chat, a menu item */
+  --text-nav--line-height: 1.6;
+  --text-nav-small: 0.8889rem; /* 14.22 — the account line under the name */
+  --text-nav-small--line-height: 1.6;
+  --text-nav-title: 1.125rem; /*  18 — the app's name at the rail's head */
+  --text-nav-title--line-height: 1.6;
+}
+
+/* ── shadcn semantics ────────────────────────────────────────────────────────
+   Surfaces step up from the rail: inset (the rail) → canvas (the page) →
+   card → popover, each a shade lighter, and every border is white at low
+   alpha so it reads as an edge catching light, not a drawn line. The primary
+   fill is saffron with near-black on it; the accent (the same saffron) is for
+   text, icons and the ring. The hover "wash" is white/5 — the brand is never
+   a hover fill. Radius 0.625rem → sm 6 · md 8 (controls, chips) · lg 10
+   (surfaces: cards, tables, lists, panels) · xl 14 (dialogs) · full (dots,
+   pills). Nothing else rounds. */
+:root {
+  --radius: 0.625rem;
+  --background: var(--color-canvas);
+  --foreground: var(--color-ink);
+  --card: #1a1b21;
+  --card-foreground: var(--color-ink);
+  --popover: #1e1f26;
+  --popover-foreground: var(--color-ink);
+  /* The main action is ink — white on dark. Saffron marks a person (the
+     focus ring, a link, what waits on you) and is never a button's fill. */
+  --primary: var(--color-ink);
+  --primary-foreground: var(--color-canvas);
+  --secondary: #23242b;
+  --secondary-foreground: var(--color-ink);
+  --muted: #1a1b21;
+  --muted-foreground: var(--color-dim);
+  --destructive: var(--color-madder);
+  --destructive-foreground: #ffffff;
+  --destructive-fill: #c8383d; /* the button red — madder is too light under white text */
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.35); /* a field's only edge: 3:1 */
+  --field: #0e0f13;
+  --ring: var(--color-ink); /* focus is neutral; saffron is kept for what waits on you */
+  --wash: rgb(255 255 255 / 0.05);
+  --wash-foreground: var(--color-ink);
+  /* The elevation system: the rail sits on the inset below the page; cards
+     lift with a 1px inner light on their top edge and a soft drop; raised
+     surfaces (menus, the composer) lift further; the header bar casts a
+     hairline of light. */
+  --inset: #0c0d11;
+  --border-muted: rgb(255 255 255 / 0.05);
+  --shadow-card: inset 0 1px 0 0 rgb(255 255 255 / 0.05);
+  --shadow-raised: inset 0 1px 0 0 rgb(255 255 255 / 0.07), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  --shadow-field: inset 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  --shadow-bar: 0 1px 0 0 var(--border-muted);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: #15110a;
+  --color-wash: var(--wash);
+  --color-wash-foreground: var(--wash-foreground);
+  --color-inset: var(--inset);
+  --color-field: var(--field);
+  --color-border-muted: var(--border-muted);
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-bar: var(--shadow-bar);
+  --shadow-field: var(--shadow-field);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-fill: var(--destructive-fill);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+::selection {
+  background: rgb(255 255 255 / 0.2);
+  color: var(--color-ink);
+}
+
+/* ── Light ───────────────────────────────────────────────────────────────────
+   Settings › Appearance › Mode (lib/appearance.tsx sets <html data-mode>).
+   The same eleven pigments and semantics, redrawn on crisp white: every ink
+   holds 4.5:1 on the page, the card and the secondary fill; saffron darkens to
+   a burnt amber so what waits on you still reads as text; borders are black at
+   low alpha, elevation a soft drop instead of a top light. */
+:root[data-mode="light"] {
+  color-scheme: light;
+  --color-canvas: #ffffff;
+  --color-accent: #9a5800;
+  --color-line: #a3a7ae;
+  --color-ink: #16171b;
+  --color-dim: #575c66;
+  --color-faint: #656a73;
+  --color-moss: #1a7f4b;
+  --color-ochre: #b04f00;
+  --color-madder: #cf222e;
+  --color-murrey: #8250df;
+  --color-verdigris: #0969da;
+  --color-accent-foreground: #ffffff;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --secondary: #f1f2f4;
+  --muted: #f6f7f8;
+  --destructive-fill: #cf222e;
+  --border: rgb(0 0 0 / 0.09);
+  --input: rgb(0 0 0 / 0.45);
+  --field: #ffffff;
+  --wash: rgb(0 0 0 / 0.045);
+  --inset: #f6f7f9;
+  --border-muted: rgb(0 0 0 / 0.06);
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.06), 0 12px 32px -8px rgb(0 0 0 / 0.18);
+  --shadow-field: inset 0 1px 2px 0 rgb(0 0 0 / 0.04);
+}
+:root[data-mode="light"] ::selection {
+  background: rgb(9 105 218 / 0.18);
+}
+/* The new chat's deck: on white, the cards behind step back by a touch of
+   shade, not the dark mode's dimming, which would turn them grey. */
+:root[data-mode="light"] [data-deck-behind] {
+  filter: brightness(0.97) !important;
+}
+
+/* ── Still ───────────────────────────────────────────────────────────────────
+   Settings › Appearance › Motion › Reduce (<html data-motion="reduce">): the
+   same stills as the system's reduced motion, whatever the system says. No
+   animation runs at all (not a very short one: an animation that ends drives
+   things on, as the new chat's reel steps on when its bar fills, and a 0.01ms
+   one would end, step and start again without rest), and nothing glides. */
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-stack);
+    /* Body is 16px regular at 1.5; labels and buttons step to 500. Every
+       digit is fixed-width so counts and table columns line up. */
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Thin scrollbars in the border ink — present when a surface scrolls,
+     never a bright strip. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Every glyph in the register (lib/icons.tsx) draws at one weight — 1.75
+     sits with the mono face's 400 where Lucide's default 2 reads heavier than
+     the text beside it. */
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+
+  /* In base so component utilities (e.g. a composer's outline-none) can
+     override it — unlayered, this would beat every layered utility. */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Display under 24px is a label, not a title: medium, untracked. Title
+   weight and tracking ride the 2xl/3xl/display sizes themselves. Layered so
+   a leaf's own weight or size utility still wins. */
+@layer components {
+  .font-display,
+  .font-display-sc {
+    font-weight: 500;
+  }
+}
+
+/* A phone's finger is wider than a cursor: `.tap` grows a small control's
+   hit area by 4px on every side (a 28px icon → 36px, flush with an 8px gap) without moving a pixel of what is drawn.
+   Below md only — a desk keeps its exact targets. Layered, so a control's
+   own `absolute`/`fixed` still wins over the `relative` here. */
+@layer components {
+  @media (width < 48rem) {
+    .tap {
+      position: relative;
+    }
+    .tap::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+    }
+  }
+}
+
+/* The one small label: 11px, medium, muted — table headers, definition
+   terms, section labels. Never an overline, never tracked, never uppercase. */
+.label-sm {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 500;
+  color: var(--color-dim);
+}
+
+/* Every motion — its timings, its keyframes, its reduced-motion stills — lives
+   in motion.css, imported at the head of this file. */
+
+/* ── Highlighted code ────────────────────────────────────────────────────────
+   Token colors for rehype-highlight spans (hljs-* classes it adds inside
+   fenced code blocks). The eleven pigments above are the only colours, so
+   each token maps to one of them; anything unlisted inherits the block ink. */
+.hljs-keyword {
+  color: var(--color-murrey);
+}
+.hljs-built_in {
+  color: var(--color-verdigris);
+}
+.hljs-title {
+  font-weight: 600;
+}
+/* JSON keys, SQL types, shell variables and attributes read in the info ink,
+   apart from the values (moss strings, ochre numbers) they name. */
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-type,
+.hljs-symbol {
+  color: var(--color-verdigris);
+}
+.hljs-params {
+  color: var(--color-ink);
+}
+.hljs-string {
+  color: var(--color-moss);
+}
+.hljs-number,
+.hljs-literal {
+  color: var(--color-ochre);
+}
+.hljs-comment,
+.hljs-quote {
+  color: var(--color-faint);
+  font-style: italic;
+}
+.hljs-meta {
+  color: var(--color-ochre);
+}
+.hljs-addition {
+  color: var(--color-moss);
+}
+.hljs-deletion {
+  color: var(--color-madder);
+}
+
+/* A scroll area whose bar shows only while the pointer or focus is in it
+   (the rail's chats): the list reads calm, the bar is there when reached for. */
+@layer utilities {
+  .scroll-quiet {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color var(--motion-2) var(--motion-ease);
+  }
+  .scroll-quiet:hover,
+  .scroll-quiet:focus-within {
+    scrollbar-color: var(--color-line) transparent;
+  }
+}

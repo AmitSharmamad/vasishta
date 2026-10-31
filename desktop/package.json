@@ -1,0 +1,60 @@
+{
+  "name": "vasishta-desktop",
+  "productName": "Vasishta",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vasishta on the desktop: the web face in a native window.",
+  "author": "Madgula Amit",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "icon": "electron scripts/icon.js",
+    "stage": "bun scripts/stage.js",
+    "dist": "bun run icon && bun run stage && electron-builder"
+  },
+  "build": {
+    "appId": "dev.vasishta.desktop",
+    "productName": "Vasishta",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "afterPack": "scripts/after-pack.js",
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "icon": "build/icon.png",
+      "target": [
+        "dmg",
+        "dir"
+      ],
+      "identity": null,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Vasishta listens when you hold the talk button."
+      }
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "target": [
+        "AppImage"
+      ]
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "nsis"
+      ]
+    }
+  },
+  "trustedDependencies": [
+    "electron"
+  ],
+  "devDependencies": {
+    "electron": "^44.5.1",
+    "electron-builder": "^26.15.3"
+  }
+}

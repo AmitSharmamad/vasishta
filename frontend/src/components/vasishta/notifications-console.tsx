@@ -1,0 +1,200 @@
+"use client";
+
+// The interactive half of the notifications leaf — one message per event,
+// unread until read. Reads are the server leaf's job; this owns the one
+// write (POST /api/agent/notifications/{id}/read) and calls router.refresh()
+// so the server re-reads. Decisions are not taken here any more — the agent
+// asks in the chat; a notification only tells.
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import type { NotificationRow } from "@/lib/agent";
+import { Icons } from "@/lib/icons";
+import { EmptyState, ErrorState } from "@/components/app/empty-state";
+import { PageSection } from "@/components/app/page";
+import { RowList } from "@/components/app/row-list";
+import { Button } from "@/components/ui/button";
+import { LocalTime } from "@/components/vasishta/local-time";
+
+/** The event's arrival as the unix seconds LocalTime reads. */
+export const seconds = (iso: string): number => Math.floor(Date.parse(iso) / 1000);
+
+export async function markRead(id: string): Promise<void> {
+  const res = await fetch(`/api/agent/notifications/${encodeURIComponent(id)}/read`, { method: "POST" });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof body?.error === "string" ? body.error : `HTTP ${res.status}`);
+}
+
+// --- the unread row ----------------------------------------------------------
+
+function UnreadRow({
+  n,
+  busy,
+  error,
+  onRead,
+}: {
+  n: NotificationRow;
+  busy: boolean;
+  error: string | null;
+  onRead: () => void;
+}) {
+  return (
+    <li className="px-4 py-3 transition-colors hover:bg-wash">
+      <div className="flex items-start gap-4 max-md:flex-col">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-foreground">{n.message}</p>
+          {error ? <p className="mt-0.5 text-ui break-words text-danger">{error}</p> : null}
+        </div>
+        <div className="flex shrink-0 items-center gap-2 max-md:w-full max-md:flex-wrap max-md:justify-end">
+          <LocalTime seconds={seconds(n.received_at)} relative className="text-ui text-muted-foreground" />
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            onClick={onRead}
+            disabled={busy}
+            aria-label="Mark as read"
+            title="Mark as read"
+          >
+            <Icons.Check className="size-4" aria-hidden />
+          </Button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+// --- the read log ------------------------------------------------------------
+
+function HistoryRow({ n }: { n: NotificationRow }) {
+  return (
+    <li className="flex items-center gap-4 px-4 py-2.5 transition-colors hover:bg-wash max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1">
+      <p className="min-w-0 flex-1 truncate text-sm text-foreground max-md:basis-full max-md:line-clamp-2 max-md:whitespace-normal">
+        {n.message}
+      </p>
+      <span className="flex items-center gap-1 text-ui text-success" title="Read">
+        <Icons.Check className="size-4" aria-hidden /> Read
+      </span>
+      <LocalTime
+        seconds={seconds(n.received_at)}
+        relative
+        className="w-20 shrink-0 text-right text-ui text-muted-foreground max-md:w-auto max-md:text-left"
+      />
+    </li>
+  );
+}
+
+// --- the console ------------------------------------------------------------
+
+type Filter = "all" | "unread" | "read";
+
+export function NotificationsConsole({
+  unread,
+  history,
+  historyTruncated,
+  filter,
+  note,
+}: {
+  unread: NotificationRow[];
+  history: NotificationRow[];
+  historyTruncated: boolean;
+  filter: Filter;
+  note?: string | null;
+}) {
+  const router = useRouter();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<{ id: string; message: string } | null>(null);
+
+  const read = async (n: NotificationRow) => {
+    if (busyId != null) return;
+    setBusyId(n.id);
+    setActionError(null);
+    try {
+      await markRead(n.id);
+      toast.success("Marked as read", { description: n.message });
+      router.refresh();
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "could not mark as read";
+      setActionError({ id: n.id, message });
+      toast.error("Couldn’t mark as read", { description: message });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const readAll = async () => {
+    if (busyId != null || unread.length === 0) return;
+    setBusyId("all");
+    setActionError(null);
+    let done = 0;
+    try {
+      for (const n of unread) {
+        await markRead(n.id);
+        done += 1;
+      }
+      toast.success(`Marked ${done} ${done === 1 ? "message" : "messages"} as read`);
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "could not mark as read";
+      toast.error(`Marked ${done} of ${unread.length} as read`, { description: message });
+    } finally {
+      setBusyId(null);
+      router.refresh();
+    }
+  };
+
+  if (note) {
+    return <ErrorState title="Couldn’t load your notifications." message={note} />;
+  }
+  const showUnread = filter !== "read";
+  const showHistory = filter !== "unread";
+
+  return (
+    <>
+      {showUnread ? (
+        <PageSection
+          title="Unread"
+          actions={
+            unread.length > 0 ? (
+              <Button type="button" size="sm" variant="outline" onClick={readAll} disabled={busyId != null}>
+                <Icons.Check aria-hidden /> Mark all read
+              </Button>
+            ) : undefined
+          }
+        >
+          {unread.length === 0 ? (
+            <EmptyState
+              title="Nothing unread"
+              description="New messages from the agent show up here."
+            />
+          ) : (
+            <RowList>
+              {unread.map((n) => (
+                <UnreadRow
+                  key={n.id}
+                  n={n}
+                  busy={busyId === n.id || busyId === "all"}
+                  error={actionError?.id === n.id ? actionError.message : null}
+                  onRead={() => read(n)}
+                />
+              ))}
+            </RowList>
+          )}
+        </PageSection>
+      ) : null}
+
+      {showHistory ? (
+        <PageSection title="Read" description={historyTruncated ? `Showing the latest ${history.length}.` : undefined}>
+          {history.length === 0 ? (
+            <EmptyState title="No read messages yet" />
+          ) : (
+            <RowList>
+              {history.map((n) => (
+                <HistoryRow key={n.id} n={n} />
+              ))}
+            </RowList>
+          )}
+        </PageSection>
+      ) : null}
+    </>
+  );
+}

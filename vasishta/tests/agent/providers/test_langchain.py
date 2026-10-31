@@ -1,0 +1,184 @@
+"""The provider: a signature bound and invoked, the pause by traits, a whole turn through chat."""
+
+import json
+from dataclasses import replace
+from uuid import UUID
+
+import pytest
+from langchain_core.messages import AIMessage
+
+from tests.conftest import Connection, Shop
+from tests.world.fakes import (
+    Outcomes,
+    Scripted,
+    Transaction,
+    bound_over,
+    graph_over,
+    host_for,
+    signed_in,
+)
+from vasishta.agent.http.server import application
+from vasishta.agent.http.users import USER
+from vasishta.agent.providers.langchain.agent import Middleware, prompt
+from vasishta.agent.providers.langchain.model import model
+from vasishta.agent.providers.langchain.pointers import Pointers
+from vasishta.agent.providers.langchain.tools import Tool, pauses
+from vasishta.agent.tools.signature import SIGNATURES
+from vasishta.host import Host
+from vasishta.world.security.encryption import Encryption
+from vasishta.world.services.service import Service
+
+
+@pytest.fixture
+def host(shop: Shop, encryption: Encryption) -> Host:
+    return host_for(shop.app, encryption, Outcomes())
+
+
+def uninstall_call(call_id: str) -> AIMessage:
+    args = {"reason": "retired", "citations": [], "names": ["shop"]}
+    call = {"id": call_id, "name": "uninstall", "args": args}
+    return AIMessage(content="", tool_calls=[call])
+
+
+def frames(body: str) -> list[tuple[str, dict[str, object]]]:
+    """The SSE stream as (event, data) pairs."""
+    out = []
+    for block in body.strip().split("\n\n"):
+        kind, data = block.split("\n", 1)
+        out.append((kind.removeprefix("event: "), json.loads(data.removeprefix("data: "))))
+    return out
+
+
+async def test_a_bound_signature_answers_json_and_a_refusal_as_json(
+    host: Host, connection: Connection, service_id: UUID
+) -> None:
+    del service_id
+    uninstall = next(one for one in SIGNATURES if one.name == "uninstall")
+    bound = Tool(host, Transaction(connection).connections, USER, uninstall)
+    rests: dict[str, object] = {"reason": "retired", "citations": []}
+    (removed,) = json.loads((await bound.invoke(**rests, names=["shop"]))[0])
+    assert (removed["name"], removed["removed"]) == ("shop", True)
+    (outcome,) = json.loads((await bound.invoke(**rests, names=["shop"]))[0])
+    assert (outcome["removed"], outcome["refusal"]) == (False, "unknown_service")
+    assert [tool.name for tool in bound_over(host, Transaction(connection).connections)] == [
+        "rest",
+        "install",
+        "uninstall",
+        "search",
+        "fetch",
+        "webhook",
+        "web",
+        "schedule",
+        "scheduled",
+        "unschedule",
+        "python",
+        "bash",
+        "remember",
+        "recall",
+        "revise",
+        "forget",
+        "components",
+        "render",
+        "fold",
+        "unfold",
+        "read",
+        "new",
+    ]
+
+
+def test_the_model_waits_the_configured_seconds_which_the_client_counts_in_milliseconds(
+    host: Host,
+) -> None:
+    assert model(host.config).request_timeout == host.config.model_timeout_s * 1000
+
+
+async def test_a_call_that_does_not_fit_its_shape_is_refused_as_malformed(
+    host: Host, connection: Connection, service_id: UUID
+) -> None:
+    del service_id
+    args = {"reason": "look", "citations": [], "service": "tinyfish"}
+    half = {"id": "w1", "name": "web", "args": args}
+    replies = [AIMessage(content="", tool_calls=[half]), AIMessage(content="could not")]
+    connections = Transaction(connection).connections
+    kept: list[Middleware] = [pauses(), Pointers(host.config.window_tokens)]
+    graph = graph_over(host, connections, Scripted(replies=replies), kept)
+    client = await signed_in(application(host, connections, graph))
+    seen = frames((await client.post("/chats", json={"text": "candles?"})).text)
+    assert [k for k, _ in seen] == ["tool_call", "tool_result", "text", "answer"]
+    refused = json.loads(str(seen[1][1]["result"]).split("\n", 1)[1])
+    assert refused["refusal"] == "malformed_call"
+    assert "method and an endpoint" in refused["message"]
+
+
+def test_the_pause_is_on_every_signature_that_confirms() -> None:
+    assert set(pauses().interrupt_on) == {
+        "install",
+        "uninstall",
+        "webhook",
+        "web",
+        "schedule",
+        "unschedule",
+    }
+
+
+async def test_a_turn_pauses_on_a_confirming_call_and_resumes_on_the_decision(
+    host: Host, connection: Connection, service_id: UUID
+) -> None:
+    del service_id
+    replies = [
+        uninstall_call("c1"),
+        AIMessage(content="gone"),
+        uninstall_call("c2"),
+        AIMessage(content="kept"),
+    ]
+    connections = Transaction(connection).connections
+    kept: list[Middleware] = [pauses(), Pointers(host.config.window_tokens)]
+    graph = graph_over(host, connections, Scripted(replies=replies), kept)
+    app = application(host, connections, graph)
+    client = await signed_in(app)
+    opened = await client.post("/chats", json={"text": "remove the shop"})
+    chat = opened.headers["x-chat"]
+    assert [(k, d.get("name")) for k, d in frames(opened.text)] == [
+        ("tool_call", "uninstall"),
+        ("ask", "uninstall"),
+    ]
+    resumed = await client.post(f"/chats/{chat}", json={"approve": True})
+    seen = frames(resumed.text)
+    assert [k for k, _ in seen] == ["tool_result", "text", "answer"]
+    pointer, result = str(seen[0][1]["result"]).split("\n", 1)
+    assert pointer.startswith("[result#")
+    assert len(pointer) == len("[result#]") + 12
+    assert [(o["name"], o["removed"]) for o in json.loads(result)] == [("shop", True)]
+    assert (seen[-1][1]["kind"], str(seen[-1][1]["content"]).split("\n", 1)[1]) == (
+        "answer",
+        "gone",
+    )
+    assert await Service.installed(connection) == []
+    again = await client.post("/chats", json={"text": "remove it again"})
+    refused = await client.post(f"/chats/{again.headers['x-chat']}", json={"approve": False})
+    seen = frames(refused.text)
+    assert [k for k, _ in seen] == ["tool_result", "text", "answer"]
+    assert "reject" in str(seen[0][1]["result"]).lower()
+    assert str(seen[-1][1]["content"]).split("\n", 1)[1] == "kept"
+
+
+async def test_without_the_window_no_pointer_tool_is_bound_and_no_section_is_told(
+    host: Host, connection: Connection
+) -> None:
+    quiet = replace(host, config=host.config.model_copy(update={"window": False}))
+    names = [tool.name for tool in bound_over(quiet, Transaction(connection).connections)]
+    assert "fold" not in names
+    assert "rest" in names
+    told = prompt(window=False)
+    assert "--- window ---" not in told
+    assert "fold" not in told
+    assert "--- memory ---" in told
+
+
+def test_without_injection_the_model_is_not_told_memories_are_shown_unasked() -> None:
+    told = prompt(window=True, inject=False)
+    assert "--- injected ---" not in told
+    assert "shown to you by pointer" not in told
+    assert "--- memory ---" in told
+    assert "recall finds them" in told
+    assert "--- injected ---" in prompt(window=True)

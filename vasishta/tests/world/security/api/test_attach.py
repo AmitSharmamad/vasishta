@@ -1,0 +1,67 @@
+"""Each scheme turns a secret into exactly the headers or query the vendor expects."""
+
+from datetime import UTC, datetime
+
+import pytest
+from pydantic import HttpUrl, SecretStr
+
+from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.security.api.basic import Basic
+from vasishta.world.security.api.calling import Request
+from vasishta.world.security.api.key import Key
+from vasishta.world.security.api.oauth import OAuth
+from vasishta.world.security.api.saml import Saml
+
+SECRET = SecretStr("ghp_abc")
+CALL = Request(method="GET", url="https://api.example.test/")
+NOW = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+def test_key_in_a_header_with_a_prefix() -> None:
+    key = Key(allowed_hosts=[], place="header", name="Authorization", prefix="token")
+    assert key.attach(SECRET, CALL, NOW).headers == {"Authorization": "token ghp_abc"}
+
+
+def test_key_in_a_header_without_a_prefix() -> None:
+    key = Key(allowed_hosts=[], place="header", name="X-Api-Key")
+    assert key.attach(SECRET, CALL, NOW).headers == {"X-Api-Key": "ghp_abc"}
+
+
+def test_key_in_the_query() -> None:
+    key = Key(allowed_hosts=[], place="query", name="api_key")
+    attachment = key.attach(SECRET, CALL, NOW)
+    assert attachment.query == {"api_key": "ghp_abc"}
+    assert attachment.headers == {}
+
+
+def test_basic_encodes_user_and_password() -> None:
+    attachment = Basic(allowed_hosts=[]).attach(SecretStr("amit:hunter2"), CALL, NOW)
+    assert attachment.headers == {"Authorization": "Basic YW1pdDpodW50ZXIy"}
+
+
+def test_basic_refuses_a_secret_without_a_colon() -> None:
+    with pytest.raises(Refused) as refused:
+        Basic(allowed_hosts=[]).attach(SecretStr("hunter2"), CALL, NOW)
+    assert refused.value.refusal is Refusal.CREDENTIAL_MISSING
+
+
+def test_oauth_is_a_bearer_by_default() -> None:
+    oauth = OAuth(
+        allowed_hosts=[],
+        grant="client_credentials",
+        token_url=HttpUrl("https://id.example.test/token"),
+        client_id="app",
+    )
+    assert oauth.attach(SECRET, CALL, NOW).headers == {"Authorization": "Bearer ghp_abc"}
+
+
+def test_saml_rides_the_exchanged_token_as_a_bearer() -> None:
+    saml = Saml(
+        allowed_hosts=[],
+        token_url=HttpUrl("https://api.example.test/token"),
+        issuer="https://idp.example.test",
+        certificate="-----BEGIN CERTIFICATE-----",
+        audience="api.example.test",
+        entity_id="vasishta",
+    )
+    assert saml.attach(SECRET, CALL, NOW).headers == {"Authorization": "Bearer ghp_abc"}

@@ -1,0 +1,1233 @@
+[
+  {
+    "name": "Card",
+    "position": 0,
+    "description": "Container card for content sections. Use for forms/content boxes, NOT for page headers.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "maxWidth": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "sm",
+                "md",
+                "lg",
+                "full"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "centered": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "className": {
+          "description": "Additional CSS classes",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "maxWidth",
+        "centered",
+        "className"
+      ]
+    },
+    "children": true,
+    "sha": "d354cd57dcb75806"
+  },
+  {
+    "name": "Stack",
+    "position": 1,
+    "description": "Flex container for layouts",
+    "props": {
+      "type": "object",
+      "properties": {
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "horizontal",
+                "vertical"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gap": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "align": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "justify": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "between",
+                "around"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "className": {
+          "description": "Additional CSS classes",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "direction",
+        "gap",
+        "align",
+        "justify",
+        "className"
+      ]
+    },
+    "children": true,
+    "sha": "27db3097ab48c462"
+  },
+  {
+    "name": "Grid",
+    "position": 2,
+    "description": "Grid layout (1-6 columns)",
+    "props": {
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "gap": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "className": {
+          "description": "Additional CSS classes",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "columns",
+        "gap",
+        "className"
+      ]
+    },
+    "children": true,
+    "sha": "4f3c5c775ad0c604"
+  },
+  {
+    "name": "Separator",
+    "position": 3,
+    "description": "Visual separator line",
+    "props": {
+      "type": "object",
+      "properties": {
+        "orientation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "horizontal",
+                "vertical"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "orientation"
+      ]
+    },
+    "children": false,
+    "sha": "09d2d7f427bb88e8"
+  },
+  {
+    "name": "Tabs",
+    "position": 4,
+    "description": "Tab navigation. Use { $bindState } on value for active tab binding.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "tabs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        },
+        "defaultValue": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tabs",
+        "defaultValue",
+        "value"
+      ]
+    },
+    "children": true,
+    "sha": "2871f81e58d7f003"
+  },
+  {
+    "name": "Accordion",
+    "position": 5,
+    "description": "Collapsible sections. Items as [{title, content}]. Type 'single' (default) or 'multiple'.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "content"
+            ]
+          }
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "single",
+                "multiple"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "type"
+      ]
+    },
+    "children": false,
+    "sha": "8c2f85fc26a2d67d"
+  },
+  {
+    "name": "Collapsible",
+    "position": 6,
+    "description": "Collapsible section with trigger. Children render inside.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "defaultOpen": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "defaultOpen"
+      ]
+    },
+    "children": true,
+    "sha": "2b2e494623e501ed"
+  },
+  {
+    "name": "Tooltip",
+    "position": 7,
+    "description": "Hover tooltip. Shows content on hover over text.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "content",
+        "text"
+      ]
+    },
+    "children": false,
+    "sha": "1159604d77a7ffdc"
+  },
+  {
+    "name": "Popover",
+    "position": 8,
+    "description": "Popover that appears on click of trigger.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "trigger": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "trigger",
+        "content"
+      ]
+    },
+    "children": false,
+    "sha": "8ecd84c50a501816"
+  },
+  {
+    "name": "Heading",
+    "position": 9,
+    "description": "Heading text (h1-h4)",
+    "props": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "h1",
+                "h2",
+                "h3",
+                "h4"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "text",
+        "level"
+      ]
+    },
+    "children": false,
+    "sha": "f9c45a63ce33d75d"
+  },
+  {
+    "name": "Text",
+    "position": 10,
+    "description": "Paragraph text",
+    "props": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "body",
+                "caption",
+                "muted",
+                "lead",
+                "code"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "text",
+        "variant"
+      ]
+    },
+    "children": false,
+    "sha": "1d9205cc6f5e431d"
+  },
+  {
+    "name": "Avatar",
+    "position": 11,
+    "description": "User avatar with fallback initials",
+    "props": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "sm",
+                "md",
+                "lg"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "src",
+        "name",
+        "size"
+      ]
+    },
+    "children": false,
+    "sha": "e84ed1f8be2b3344"
+  },
+  {
+    "name": "Badge",
+    "position": 12,
+    "description": "Status badge",
+    "props": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "default",
+                "secondary",
+                "destructive",
+                "outline"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "text",
+        "variant"
+      ]
+    },
+    "children": false,
+    "sha": "13f76567b8c37559"
+  },
+  {
+    "name": "Alert",
+    "position": 13,
+    "description": "Alert banner",
+    "props": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "info",
+                "success",
+                "warning",
+                "error"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "message",
+        "type"
+      ]
+    },
+    "children": false,
+    "sha": "ce5453836e3c3644"
+  },
+  {
+    "name": "Carousel",
+    "position": 14,
+    "description": "Horizontally scrollable carousel of cards.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "title",
+              "description"
+            ]
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    },
+    "children": false,
+    "sha": "63cac55c910ffddd"
+  },
+  {
+    "name": "Table",
+    "position": 15,
+    "description": "Data table. columns: header labels. rows: 2D array of cell strings, e.g. [[\"Alice\",\"admin\"],[\"Bob\",\"user\"]].",
+    "props": {
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "caption": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "columns",
+        "rows",
+        "caption"
+      ]
+    },
+    "children": false,
+    "sha": "edef8a441f3792b9"
+  },
+  {
+    "name": "Progress",
+    "position": 16,
+    "description": "Progress bar (value 0-100)",
+    "props": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "max": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "max",
+        "label"
+      ]
+    },
+    "children": false,
+    "sha": "624183f32bf6c6cc"
+  },
+  {
+    "name": "Link",
+    "position": 17,
+    "description": "Anchor link. Bind on.press for click handler.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "href"
+      ]
+    },
+    "children": false,
+    "sha": "6eb4e94c48464370"
+  },
+  {
+    "name": "BarGraph",
+    "position": 18,
+    "description": "Vertical bar chart: one series as [{label, value}], a value above each bar.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        }
+      },
+      "required": [
+        "title",
+        "data"
+      ]
+    },
+    "children": false,
+    "sha": "3f30540c9d461806"
+  },
+  {
+    "name": "LineGraph",
+    "position": 19,
+    "description": "Line chart with points: one series as [{label, value}], in order along the x axis.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        }
+      },
+      "required": [
+        "title",
+        "data"
+      ]
+    },
+    "children": false,
+    "sha": "be758331f9dd4e7c"
+  },
+  {
+    "name": "YouTube",
+    "position": 20,
+    "description": "Plays a YouTube video from its link (youtube.com/watch, youtu.be, shorts, embed); `start` in seconds.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "children": false,
+    "sha": "18fb4a18e2a64c56"
+  },
+  {
+    "name": "Vimeo",
+    "position": 21,
+    "description": "Plays a Vimeo video from its vimeo.com link.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "children": false,
+    "sha": "b93715eefc24a032"
+  },
+  {
+    "name": "Spotify",
+    "position": 22,
+    "description": "Plays a Spotify track, album, playlist, episode or show from its open.spotify.com link or spotify: URI.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "children": false,
+    "sha": "619c6a4cb76404d0"
+  },
+  {
+    "name": "GoogleMap",
+    "position": 23,
+    "description": "A Google map. `query` searches and pins places (\"ramen near Shibuya\", an address, a landmark); `origin` + `destination` draw a route (`travel`: driving, walking, bicycling, transit); `center` alone shows a point. `zoom` 1–21, `satellite` for imagery.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "travel": {
+          "type": "string",
+          "enum": [
+            "driving",
+            "walking",
+            "bicycling",
+            "transit"
+          ]
+        },
+        "center": {
+          "type": "object",
+          "properties": {
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "lat",
+            "lng"
+          ]
+        },
+        "zoom": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 21
+        },
+        "satellite": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "children": false,
+    "sha": "a771751eec9a2d53"
+  },
+  {
+    "name": "GoogleCalendar",
+    "position": 24,
+    "description": "Google Calendar: one or more calendars by id (team@example.com, …@group.calendar.google.com) or calendar link, overlaid; `view` week (default), month or agenda; `timezone` an IANA name. Shows only calendars public or shared with the viewer.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "calendars": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "week",
+            "month",
+            "agenda"
+          ]
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "calendars"
+      ]
+    },
+    "children": false,
+    "sha": "3476bda540c0e292"
+  },
+  {
+    "name": "GoogleDoc",
+    "position": 25,
+    "description": "A Google Doc, read-only, from its docs.google.com/document link (or published link). Shows only what the viewer may open.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "children": false,
+    "sha": "5b7fec077db35917"
+  },
+  {
+    "name": "GoogleSheet",
+    "position": 26,
+    "description": "A Google Sheet, read-only, from its docs.google.com/spreadsheets link (or published link), on the tab the link's gid names. Shows only what the viewer may open.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "children": false,
+    "sha": "c5df8d231165a26a"
+  },
+  {
+    "name": "GoogleSlides",
+    "position": 27,
+    "description": "A Google Slides deck in Google's slide player, from its docs.google.com/presentation link (or published link). Shows only what the viewer may open.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "children": false,
+    "sha": "ccc1ad3cbd747c05"
+  },
+  {
+    "name": "GoogleDrive",
+    "position": 28,
+    "description": "A Google Drive file (PDF, image, video, office file) in Drive's previewer, or a folder as its file list, from its drive.google.com link. Shows only what the viewer may open.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "children": false,
+    "sha": "d99f33c8f712d3af"
+  },
+  {
+    "name": "Pdf",
+    "position": 29,
+    "description": "A PDF, opened in the side viewer (pages, thumbnails, zoom, search, text selection) — a file of this chat by its path (/files/<name>), as a result named it; `name` is the label.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "format": "starts_with",
+          "pattern": "^\\/files\\/.*"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "children": false,
+    "sha": "bf6277b8f3206087"
+  },
+  {
+    "name": "Spreadsheet",
+    "position": 30,
+    "description": "A spreadsheet or table of any size (xlsx, xls, ods, csv, tsv), opened read-only in the side viewer as the workbook itself (cell styles, merges, number formats, formulas, every sheet as a tab) — a file of this chat by its path (/files/<name>), as a result named it; `name` is the label.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "format": "starts_with",
+          "pattern": "^\\/files\\/.*"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "children": false,
+    "sha": "cc815a0d2ffb91ad"
+  },
+  {
+    "name": "Image",
+    "position": 31,
+    "description": "An image, opened in the side viewer with zoom and pan — a file of this chat by its path (/files/<name>), as a result named it; `name` is the label.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "format": "starts_with",
+          "pattern": "^\\/files\\/.*"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "children": false,
+    "sha": "63536533e66302e0"
+  },
+  {
+    "name": "TextFile",
+    "position": 32,
+    "description": "A text file, opened in the side viewer (markdown formatted with its source a tab away; code, JSON, logs and other text in a read-only editor with highlighting) — a file of this chat by its path (/files/<name>), as a result named it; `name` is the label.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "format": "starts_with",
+          "pattern": "^\\/files\\/.*"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "children": false,
+    "sha": "745daa298b42bc4b"
+  },
+  {
+    "name": "Html",
+    "position": 33,
+    "description": "An HTML page you wrote (a .html file with its own CSS and scripts inline or from a CDN), opened live in the side viewer as a canvas — an app, a game, a visual, an interactive explainer. It runs sandboxed: no cookies, no storage, no access to this app — a file of this chat by its path (/files/<name>), as a result named it; `name` is the label. Edit the page by writing a new file and drawing it again.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "format": "starts_with",
+          "pattern": "^\\/files\\/.*"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "children": false,
+    "sha": "2846c4b9505bbd29"
+  },
+  {
+    "name": "Excalidraw",
+    "position": 34,
+    "description": "An Excalidraw drawing (a .excalidraw file: Excalidraw's own JSON scene, with \"type\": \"excalidraw\", \"version\": 2, \"elements\" and \"appState\"), opened on Excalidraw's canvas in the side viewer, where the user can draw on it — a file of this chat by its path (/files/<name>), as a result named it; `name` is the label. Edit the drawing by writing a new file and drawing it again.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "format": "starts_with",
+          "pattern": "^\\/files\\/.*"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "children": false,
+    "sha": "89c92d0b25b1c837"
+  },
+  {
+    "name": "Audio",
+    "position": 35,
+    "description": "An audio file, opened in the side viewer's player; `at` is the second to start from and `playing` starts it — a file of this chat by its path (/files/<name>), as a result named it; `name` is the label. The user owns pause and seek from there.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "format": "starts_with",
+          "pattern": "^\\/files\\/.*"
+        },
+        "name": {
+          "type": "string"
+        },
+        "at": {
+          "type": "number",
+          "minimum": 0
+        },
+        "playing": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "children": false,
+    "sha": "44a5dab4aa80ab51"
+  },
+  {
+    "name": "Video",
+    "position": 36,
+    "description": "A video file, opened in the side viewer's player; `at` is the second to start from and `playing` starts it — a file of this chat by its path (/files/<name>), as a result named it; `name` is the label. The user owns pause and seek from there.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "format": "starts_with",
+          "pattern": "^\\/files\\/.*"
+        },
+        "name": {
+          "type": "string"
+        },
+        "at": {
+          "type": "number",
+          "minimum": 0
+        },
+        "playing": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "children": false,
+    "sha": "55238dddef6b6a56"
+  }
+]

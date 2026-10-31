@@ -1,0 +1,60 @@
+"""Write a described service into the world: the row, its auth, its documents, their vectors."""
+
+from psycopg import AsyncConnection
+from pydantic import BaseModel
+
+from vasishta.host import Host
+from vasishta.world.core.described import Described
+from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.security.auth import Auth
+from vasishta.world.security.known import known
+from vasishta.world.services.document import Document, Embedding
+from vasishta.world.services.registry import PLUGS
+from vasishta.world.services.service import Service
+
+
+class Installed(BaseModel):
+    model_config = {"frozen": True}
+
+    name: str
+    auth: str
+    documents: int
+    written: bool
+
+
+def describe(tool: str, text: str) -> Described:
+    """The plug for this tool; a tool that cannot be installed from a spec refuses."""
+    plug = PLUGS.get(tool)
+    if plug is None:
+        raise Refused(Refusal.MALFORMED_CALL, f"{tool} is not installed from a spec")
+    return plug.describe(text)
+
+
+def summary(name: str, described: Described, *, written: bool) -> Installed:
+    return Installed(
+        name=name, auth=described.auth.type, documents=len(described.pieces), written=written
+    )
+
+
+async def publish[Row](
+    host: Host, connection: AsyncConnection[Row], name: str, tool: str, text: str
+) -> Installed:
+    """The row, its auth, its documents, and a vector for each document that has none."""
+    described = describe(tool, text)
+    service = await Service.install(connection, name, described.config, text)
+    await Auth.write(connection, service.id, "api", described.auth)
+    for kind, row in known(name).items():
+        if kind != "api":
+            await Auth.write(connection, service.id, kind, row)
+    await Document.replace(connection, service.id, described.pieces)
+    model = host.config.embedder.model
+    pending = await Document.unembedded(connection, service.id, model)
+    vectors = await host.embed([d.searchable for d in pending])
+    await Embedding.write(
+        connection,
+        [
+            Embedding(document_id=d.id, model=model, vector=v)
+            for d, v in zip(pending, vectors, strict=True)
+        ],
+    )
+    return summary(name, described, written=True)

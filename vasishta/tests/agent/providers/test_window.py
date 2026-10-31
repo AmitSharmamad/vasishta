@@ -1,0 +1,159 @@
+"""New: a fresh chat from a brief and pointers; read reaches back along the chats it came from."""
+
+import json
+from typing import TypedDict
+from uuid import UUID
+
+from langchain.agents.middleware.types import InputAgentState
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_core.runnables import RunnableConfig
+
+from tests.conftest import Connection, Shop
+from tests.world.fakes import Outcomes, Scripted, Transaction, graph_over, host_for, step
+from vasishta.agent.providers.langchain.agent import Graph
+from vasishta.agent.providers.langchain.pointers import Pointers, results, unstamp, words
+from vasishta.agent.providers.langchain.tools import pauses
+from vasishta.agent.providers.langchain.window import opened, opening
+from vasishta.pointers import bare, named
+from vasishta.world.security.encryption import Encryption
+
+
+class Begun(TypedDict):
+    """What a `new` reply opens, as the test reads it back."""
+
+    chat: str
+    brief: str
+    pointers: list[dict[str, str]]
+
+
+def replies(messages: list[object]) -> dict[str, str]:
+    return {
+        m.tool_call_id: unstamp(words(m.content))[1] for m in messages if isinstance(m, ToolMessage)
+    }
+
+
+def test_the_opening_reads_back_as_it_was_written() -> None:
+    rows = [{"pointer": "a" * 12, "tool": "rest", "reason": "ask the shop"}]
+    text = opening("c" * 12, {"brief": "the shop is asked; next, the bill", "pointers": rows})
+    assert opened(text) == (
+        "c" * 12,
+        "the shop is asked; next, the bill",
+        [("a" * 12, "rest", "ask the shop")],
+    )
+    assert opened(opening("c" * 12, {"brief": "nothing carried", "pointers": []})) == (
+        "c" * 12,
+        "nothing carried",
+        [],
+    )
+    assert opened("hello") is None
+
+
+async def handed_off(
+    shop: Shop, encryption: Encryption, connection: Connection
+) -> tuple[Graph, Scripted, str, Begun]:
+    """A chat that asked the shop and started a new one carrying that: what `new` opened."""
+    host = host_for(shop.app, encryption, Outcomes())
+    model = Scripted(replies=[])
+    kept = [pauses(), Pointers(host.config.window_tokens)]
+    graph = graph_over(host, Transaction(connection).connections, model, kept)
+    first = RunnableConfig(configurable={"thread_id": "1" * 12})
+    read = step("f0", "fetch", reason="read the shop", service="shop", keys=["GET /x"])
+    model.replies.extend([read, AIMessage(content="read")])
+    await graph.ainvoke(InputAgentState(messages=[HumanMessage("read")]), first)
+    kept = (await graph.aget_state(first)).values["messages"]
+    doc = next(n for n, m in results(kept) if isinstance(m, ToolMessage))
+    cited = {
+        "citations": [named("result", doc)],
+        "service": "shop",
+        "method": "GET",
+        "endpoint": "/x",
+    }
+    model.replies.extend([step("c1", "rest", reason="ask the shop", **cited), AIMessage("asked")])
+    await graph.ainvoke(InputAgentState(messages=[HumanMessage("ask")]), first)
+    kept = (await graph.aget_state(first)).values["messages"]
+    name = next(n for n, m in results(kept) if isinstance(m, ToolMessage) and m.name == "rest")
+    carried = [named("result", name)]
+    begin = step(
+        "n1", "new", reason="done here", brief="the shop answered; next, the bill", pointers=carried
+    )
+    model.replies.extend([begin, AIMessage(content="continued")])
+    await graph.ainvoke(InputAgentState(messages=[HumanMessage("move on")]), first)
+    begun: Begun = json.loads(replies((await graph.aget_state(first)).values["messages"])["n1"])
+    return graph, model, name, begun
+
+
+async def test_new_carries_a_pointer_the_next_chat_reads_as_its_own(
+    shop: Shop, encryption: Encryption, connection: Connection, service_id: UUID
+) -> None:
+    del service_id
+    graph, model, name, begun = await handed_off(shop, encryption, connection)
+    assert begun["brief"] == "the shop answered; next, the bill"
+    assert [(r["pointer"], r["tool"]) for r in begun["pointers"]] == [
+        (named("result", name), "rest")
+    ]
+    second = RunnableConfig(configurable={"thread_id": bare(begun["chat"])})
+    await graph.aupdate_state(second, {"messages": [HumanMessage(opening("1" * 12, dict(begun)))]})
+    look = step("r1", "read", reason="the shop's answer", pointer=named("result", name))
+    model.replies.extend([look, AIMessage(content="read")])
+    await graph.ainvoke(InputAgentState(messages=[HumanMessage("what did the shop say?")]), second)
+    assert replies((await graph.aget_state(second)).values["messages"])["r1"].startswith(
+        '{"status":201'
+    )
+
+
+async def test_new_with_a_pointer_this_chat_never_made_is_refused(
+    shop: Shop, encryption: Encryption, connection: Connection, service_id: UUID
+) -> None:
+    del service_id
+    graph, model, _, _ = await handed_off(shop, encryption, connection)
+    first = RunnableConfig(configurable={"thread_id": "1" * 12})
+    model.replies.extend(
+        [
+            step("n2", "new", reason="x", brief="b", pointers=[named("result", "0" * 12)]),
+            AIMessage(content="no"),
+        ]
+    )
+    await graph.ainvoke(InputAgentState(messages=[HumanMessage("again")]), first)
+    assert (
+        '"refusal": "malformed_call"'
+        in replies((await graph.aget_state(first)).values["messages"])["n2"]
+    )
+
+
+async def test_a_chat_just_opened_by_new_goes_on_and_does_not_move_again(
+    shop: Shop, encryption: Encryption, connection: Connection, service_id: UUID
+) -> None:
+    del service_id
+    graph, model, _, begun = await handed_off(shop, encryption, connection)
+    second = RunnableConfig(configurable={"thread_id": bare(begun["chat"])})
+    await graph.aupdate_state(second, {"messages": [HumanMessage(opening("1" * 12, dict(begun)))]})
+    again = step("n3", "new", reason="as asked", brief="find the repos", pointers=[])
+    model.replies.extend([again, AIMessage(content="going on here")])
+    moved = InputAgentState(messages=[HumanMessage("start a new chat for the repos")])
+    await graph.ainvoke(moved, second)
+    answered = replies((await graph.aget_state(second)).values["messages"])["n3"]
+    assert '"refusal": "not_live"' in answered
+    assert "go on here" in answered
+
+
+async def test_after_new_every_other_call_of_the_turn_is_refused(
+    shop: Shop, encryption: Encryption, connection: Connection, service_id: UUID
+) -> None:
+    del service_id
+    graph, model, name, _ = await handed_off(shop, encryption, connection)
+    first = RunnableConfig(configurable={"thread_id": "1" * 12})
+    begin = step("n4", "new", reason="done", brief="again", pointers=[named("result", name)])
+    ask = step(
+        "c9",
+        "rest",
+        reason="one more",
+        citations=[named("result", "0" * 12)],
+        service="shop",
+        method="GET",
+        endpoint="/x",
+    )
+    model.replies.extend([begin, ask, AIMessage(content="stopped")])
+    await graph.ainvoke(InputAgentState(messages=[HumanMessage("move on, then ask again")]), first)
+    answered = replies((await graph.aget_state(first)).values["messages"])
+    assert '"chat"' in answered["n4"]
+    assert "the work moved to chat" in answered["c9"]

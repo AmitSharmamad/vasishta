@@ -1,0 +1,81 @@
+-- The agent's schema. The provider's checkpointer makes its own tables here; ours come with users.
+
+CREATE SCHEMA agent;
+
+-- Who signs in: a name and a scrypt hash of the password, never the password.
+
+CREATE TABLE agent.users (
+    id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    name       text        NOT NULL UNIQUE,
+    salt       bytea       NOT NULL,
+    hash       bytea       NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- One row per sign-in: the bearer token's SHA-256, never the token, and when it lapses.
+
+CREATE TABLE agent.tokens (
+    token      bytea       PRIMARY KEY,
+    user_id    uuid        NOT NULL REFERENCES agent.users ON DELETE CASCADE,
+    expires_at timestamptz NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON COLUMN agent.tokens.token IS 'the SHA-256 of the bearer token; the token itself is shown once';
+CREATE INDEX tokens_by_user ON agent.tokens (user_id);
+
+-- What the agent keeps between chats: one row per memory, its vector beside it.
+
+CREATE TABLE agent.memories (
+    id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id    uuid        NOT NULL,
+    kind       text        NOT NULL CHECK (kind IN ('fact', 'procedure')),
+    body       text        NOT NULL,
+    pinned     boolean     NOT NULL DEFAULT false,
+    vector     vector      NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON COLUMN agent.memories.kind IS 'a fact is data; a procedure is how to do a thing';
+COMMENT ON COLUMN agent.memories.pinned IS 'the agent''s own rule for using memory: at most one row, shown at a turn''s first call without passing the judge';
+
+-- Which memories were shown to the model at each of its calls, and which it then named.
+
+CREATE TABLE agent.memory_log (
+    memory_id  uuid        NOT NULL REFERENCES agent.memories ON DELETE CASCADE,
+    chat_id    text        NOT NULL,
+    turn       text        NOT NULL,
+    message_id text        NOT NULL,
+    shown      boolean     NOT NULL,
+    used       boolean     NOT NULL,
+    answer     text        NOT NULL DEFAULT 'unjudged',
+    strength   real,
+    outcome    text,
+    at         timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (memory_id, message_id)
+);
+COMMENT ON COLUMN agent.memory_log.turn IS 'the pointer of the user message that opened the turn; what is in view is this turn''s shown rows';
+COMMENT ON COLUMN agent.memory_log.message_id IS 'the model message the block rode into; its calls say what was used';
+COMMENT ON COLUMN agent.memory_log.answer IS 'steers, held, or unjudged: what the code did with the judge''s number; shown false with an answer is a candidate the gate held back';
+COMMENT ON COLUMN agent.memory_log.strength IS 'the judge''s number, 0 to 1, how much the memory should shape the next step; null when unjudged';
+COMMENT ON COLUMN agent.memory_log.outcome IS 'what the first call that named this memory answered: a status, a refusal, an exit code; null until then';
+CREATE INDEX memory_log_by_memory ON agent.memory_log (memory_id);
+CREATE INDEX memory_log_by_turn ON agent.memory_log (chat_id, turn);
+
+-- The click log: each document a call cited, the judgment on the citation, and what the world answered.
+
+CREATE TABLE agent.click_log (
+    chat_id          text        NOT NULL,
+    call_id          text        NOT NULL,
+    tool             text        NOT NULL,
+    service          text        NOT NULL,
+    key              text        NOT NULL,
+    support          text        NOT NULL,
+    probability      real        NOT NULL,
+    arguments_follow real        NOT NULL,
+    status           integer,
+    at               timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON COLUMN agent.click_log.key IS 'the document by service and key, which survive a re-install; its uuid does not';
+COMMENT ON COLUMN agent.click_log.support IS 'supports, partly, does_not, cannot_tell, or unjudged when no judge answered';
+COMMENT ON COLUMN agent.click_log.status IS 'the HTTP status the world answered a rest call with; null for a read of documents';
+CREATE INDEX click_log_by_document ON agent.click_log (service, key);
