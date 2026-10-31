@@ -54,9 +54,11 @@ def load(path: Path = FILE) -> tuple[Component, ...]:
 
 
 def matching(catalog: tuple[Component, ...], query: str) -> list[Component]:
-    """Every component whose name or description carries each word of the query."""
+    """Every component whose name or description carries a word of the query, most words first."""
+    # Any word, not each: a miss on one of the model's own words must not hide what it was after.
     words = query.lower().split()
-    return [c for c in catalog if all(w in f"{c.name} {c.description}".lower() for w in words)]
+    carried = [(sum(w in f"{c.name} {c.description}".lower() for w in words), c) for c in catalog]
+    return [c for n, c in sorted(carried, key=lambda pair: -pair[0]) if n]
 
 
 def matched(catalog: tuple[Component, ...], query: str) -> Listing | Matches:
