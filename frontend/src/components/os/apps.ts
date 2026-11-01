@@ -59,6 +59,7 @@ export const TILE_APPS: App[] = [
   { href: "/text-editor", label: "Text Editor", Icon: Icons.FileCode },
   { href: "/spreadsheet", label: "Spreadsheet", Icon: Icons.FileSheet },
   { href: "/excalidraw", label: "Excalidraw", Icon: Icons.FileSketch },
+  { href: "/installer", label: "Installer", Icon: Icons.Add },
   { href: "/slack", label: "Slack", Icon: brandIcon("slack") },
   { href: "/github", label: "GitHub", Icon: brandIcon("github") },
   { href: "/help", label: "Help", Icon: Icons.Help },
@@ -74,6 +75,8 @@ export function appFor(href: string): App {
   const known = [...APPS, ...TILE_APPS, ...LINKS, ...PLACES].find((a) => appOf(a.href) === app);
   if (known) return known;
   if (app === "chat") return { href: "/chat/new", label: "Chats", Icon: Icons.Chat };
+  // An installed package's app: one window per package, named as its manifest names it.
+  if (app.startsWith("apps/")) return { href: `/${app}`, label: decodeURIComponent(app.slice("apps/".length)), Icon: Icons.AppGrid };
   return { href: `/${app}`, label: app || "Window", Icon: Icons.File };
 }
 

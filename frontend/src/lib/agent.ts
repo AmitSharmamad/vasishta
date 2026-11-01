@@ -460,6 +460,24 @@ export async function listMemories(): Promise<MemoryRow[]> {
 
 /** One file the sandbox keeps: the path the sandbox opens, its type, its size, the name it came with
  *  (null: the folder keeps only the bytes, named by their content). */
+export type AppRow = {
+  name: string;
+  description: string;
+  opens: string[];
+  default_for: string[];
+  control: Record<string, unknown> | null;
+  version: string | null;
+  /** The file a package's window loads, under /apps/<name>/; the desktop's own apps have none. */
+  entry: string | null;
+  origin: "desktop" | "package";
+  updated_at: string;
+};
+
+/** `GET /apps` — every app by name: the desktop's own, and the packages installed. */
+export async function listApps(): Promise<AppRow[]> {
+  return (await call("/apps")).json();
+}
+
 export type FileRow = { path: string; content_type: string; bytes: number; name: string | null };
 
 /** `GET /files` — every file the sandbox keeps, newest first. */

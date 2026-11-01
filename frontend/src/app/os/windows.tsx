@@ -8,7 +8,7 @@
 // own server modules import. So the desktop's page imports this module too
 // (app/os/page.tsx), and every client part these pages use is the desktop's.
 import type { ReactNode } from "react";
-import { AgentError, listChats, listFiles, listMemories, listServices, listTimers, listWebhooks } from "@/lib/agent";
+import { AgentError, listApps, listChats, listFiles, listMemories, listServices, listTimers, listWebhooks, type AppRow } from "@/lib/agent";
 import { gateFace, gateOfStanding } from "@/lib/gate";
 import { readHelp } from "@/lib/help";
 import type { DesktopAppData } from "@/components/os/apps/desktop-app";
@@ -29,12 +29,58 @@ import SubscriptionsPage from "@/app/admin/subscriptions/page";
 type Search = Promise<Record<string, string>>;
 type Part = Record<string, string>;
 
-/** Each page by its address, `:name` a part it takes as a param. */
-export type Shows = { page: ReactNode } | { app: DesktopAppData };
+/** Each page by its address, `:name` a part it takes as a param. A page may name its own title. */
+export type Shows = ({ page: ReactNode } | { app: DesktopAppData }) & { title?: string };
+
+/** The packages installed, as apps; none when the server is away. */
+async function packageApps(): Promise<AppRow[]> {
+  try {
+    return (await listApps()).filter((app) => app.origin === "package");
+  } catch (error) {
+    if (error instanceof AgentError) return [];
+    throw error;
+  }
+}
+
+/** The file a window was opened on, as apps/media.ts appHref writes it into `item`. */
+async function itemOf(search: Search): Promise<{ path: string; name: string; content_type: string } | null> {
+  const raw = (await search).item;
+  if (!raw) return null;
+  try {
+    const props = JSON.parse(raw) as Record<string, unknown>;
+    if (typeof props.path !== "string") return null;
+    const name = typeof props.name === "string" ? props.name : props.path.slice(props.path.lastIndexOf("/") + 1);
+    return { path: props.path, name, content_type: typeof props.content_type === "string" ? props.content_type : "" };
+  } catch {
+    return null;
+  }
+}
 
 const PAGES: { at: string; title: string; show: (part: Part, search: Search) => Shows | Promise<Shows> }[] = [
   { at: "memories", title: "Memories", show: async () => ({ app: { kind: "files", memories: await listMemories() } }) },
-  { at: "sandbox", title: "Sandbox", show: async () => ({ app: { kind: "sandbox", files: await listFiles() } }) },
+  {
+    at: "sandbox",
+    title: "Sandbox",
+    show: async () => {
+      const [files, apps] = await Promise.all([listFiles(), packageApps()]);
+      return { app: { kind: "sandbox", files, apps } };
+    },
+  },
+  {
+    at: "installer",
+    title: "Installer",
+    // A .agent file to install (`item`), or an installed package to uninstall by its name (`remove`).
+    show: async (_, search) => ({ app: { kind: "installer", file: await itemOf(search), remove: (await search).remove ?? null } }),
+  },
+  {
+    at: "apps/:name",
+    title: "App",
+    show: async (part, search) => {
+      const app = (await packageApps()).find((row) => row.name === part.name);
+      if (!app?.entry) return { page: <p className="p-4 text-ui text-muted-foreground">No app named {part.name} is installed.</p> };
+      return { title: app.name, app: { kind: "package", name: app.name, entry: app.entry, file: await itemOf(search) } };
+    },
+  },
   { at: "services", title: "Services", show: (_, search) => ({ page: <ServicesApp search={search} /> }) },
   { at: "monitor", title: "System Monitor", show: async () => ({ app: { kind: "monitor", running: await running() } }) },
   { at: "terminal", title: "Terminal", show: () => ({ app: { kind: "terminal" } }) },

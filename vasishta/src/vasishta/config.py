@@ -60,6 +60,8 @@ class Config(BaseModel):
     #: The files the host keeps for the agent, and where a sandbox run leaves its outputs.
     files: Path = Path("files")
     out: Path = Path("out")
+    #: Where an installed package's app files are unpacked, one folder per package, served at /apps.
+    apps: Path = Path("apps")
     #: Where the server listens.
     address: str = "127.0.0.1"
     port: int = 8000
@@ -80,6 +82,7 @@ class Config(BaseModel):
     handshake_wait_s: float = 15.0
     body_bytes: int = 64 * 1024 * 1024
     spec_bytes: int = 16 * 1024 * 1024
+    package_bytes: int = 64 * 1024 * 1024
     event_bytes: int = 1024 * 1024
 
 

@@ -50,10 +50,14 @@ CREATE TABLE world.apps (
     opens       text[]      NOT NULL DEFAULT '{}',
     default_for text[]      NOT NULL DEFAULT '{}',
     control     jsonb,
+    version     text,
+    origin      text        NOT NULL DEFAULT 'desktop' CHECK (origin IN ('desktop', 'package')),
+    entry       text,
     model       text        NOT NULL,
     vector      vector      NOT NULL,
     updated_at  timestamptz NOT NULL DEFAULT now()
 );
+COMMENT ON COLUMN world.apps.origin IS 'desktop: declared by the frontend and registered at boot; package: installed from a .agent file, with its version and the entry file its window loads';
 COMMENT ON COLUMN world.apps.opens IS 'types the app handles: a MIME type (application/pdf), an extension (chart.json), or a link''s host (youtube.com)';
 COMMENT ON COLUMN world.apps.default_for IS 'the types this app opens by default, one app per type; the user''s own choice overrides it';
 COMMENT ON COLUMN world.apps.control IS 'the commands an app accepts and the state it reports, for an app the agent drives; null when it only opens';

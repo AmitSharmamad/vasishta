@@ -7,10 +7,11 @@
 // one folder, named by its content (world/sandbox/files.py). A click shows a
 // file on the right: its kind, size, path and the app that opens it; a double
 // click, or Open, opens it in that app's window (apps/media.ts), as a chat's
-// own file opens; Download saves it.
+// own file opens; Open with offers every installed package whose app opens
+// the file's type; Download saves it. A .agent file opens in the installer.
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import type { FileRow } from "@/lib/agent";
+import type { AppRow, FileRow } from "@/lib/agent";
 import { fileUrl, sizeOf, viewOf } from "@/lib/files";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,18 @@ function shown(file: FileRow): Shown {
 
 const attachment = (f: Shown) => ({ staged_file: f.path, name: f.label, content_type: f.content_type, bytes: f.bytes });
 
-export function SandboxBrowser({ files }: { files: FileRow[] }) {
+/** Whether a package's app opens this file: by its extension, its type, or its type's family (image/*). */
+function opensIt(app: AppRow, f: Shown): boolean {
+  const ext = f.label.toLowerCase().split(".").pop() ?? "";
+  const type = f.content_type.toLowerCase();
+  return app.opens.some((t) => t === ext || t === type || (t.endsWith("/*") && type.startsWith(t.slice(0, -1))));
+}
+
+/** A package's window on this file: the file in the address, as apps/media.ts appHref writes it. */
+const packageHref = (app: AppRow, f: Shown) =>
+  `/apps/${encodeURIComponent(app.name)}?item=${encodeURIComponent(JSON.stringify({ path: f.path, name: f.label, content_type: f.content_type }))}`;
+
+export function SandboxBrowser({ files, apps = [] }: { files: FileRow[]; apps?: AppRow[] }) {
   const search = useSearchParams();
   const q = search?.get("q") ?? "";
   const view: View = (search?.get("view") as View | null) ?? FRAMES.sandbox!.view!;
@@ -63,6 +75,7 @@ export function SandboxBrowser({ files }: { files: FileRow[] }) {
   };
   const menu = (f: Shown): MenuItem[] => [
     f.app ? { label: `Open in ${f.app}`, primary: true, onSelect: () => open(f) } : { label: "Show", primary: true, onSelect: () => setChosen(f.path) },
+    ...apps.filter((a) => opensIt(a, f)).map((a): MenuItem => ({ label: `Open with ${a.name}`, onSelect: () => go(packageHref(a, f)) })),
     "rule",
     {
       label: "Download",

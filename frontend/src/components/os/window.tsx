@@ -34,7 +34,7 @@ import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
 import { DesktopApp, type DesktopAppData } from "./apps/desktop-app";
 import { appFor, frameFor } from "./apps";
 import { WindowFrame } from "./frame";
-import { catchLinks, routeOf, type Route } from "./links";
+import { appOf, catchLinks, routeOf, type Route } from "./links";
 import { DesktopOpen, linkTo } from "./open";
 import { SNAP_NAMES, SnapLayouts, type Snap } from "./snap-layouts";
 
@@ -314,6 +314,16 @@ export function OsWindow({
                 </Button>
               </span>
             ))}
+            {/* An installed package's page runs sandboxed (os/apps/package-app.tsx): said once, in the path. */}
+            {appOf(href).startsWith("apps/") ? (
+              <span
+                title="Sandboxed: this page reaches nothing but the file the desktop hands it"
+                className="ml-1 flex h-5.5 shrink-0 items-center gap-1 rounded-full bg-wash px-2 text-xs font-normal text-muted-foreground max-md:hidden"
+              >
+                <Icons.Permission className="size-3" aria-hidden />
+                Sandboxed
+              </span>
+            ) : null}
           </nav>
           <span className="flex items-center justify-end gap-0.5">
             <Button variant="ghost" size="icon-sm" aria-label="Reload" onClick={router.refresh} className="text-muted-foreground max-md:hidden">

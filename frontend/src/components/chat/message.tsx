@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Prose } from "@/components/vasishta/markdown";
 import { Menu, copyItem } from "@/components/app/menu";
 import { useOpenHref } from "@/components/os/open";
+import { usePackages } from "@/components/os/packages";
 import {
   fmtTokens,
   modelFace,
@@ -875,6 +876,7 @@ export function PermissionCard({
     const names = entry.calls.map((c) => c.tool).join(", ");
     const call = single ? entry.calls[0]! : null;
     const done = call && displayToolName(call.tool) === "install" ? installOf(call.args) : null;
+    const gone = call && displayToolName(call.tool) === "uninstall" ? uninstallOf(call.args) : null;
     const what = call ? plainSentence(displayToolName(call.tool), call.args) : "";
     const one = done && done.services.length === 1 && !done.dry ? done.services[0]!.name : null;
     return (
@@ -893,9 +895,13 @@ export function PermissionCard({
           ? "Left undecided"
           : done
             ? allowed
-              ? `You allowed ${done.dry ? "checking" : "installing"} ${done.services.map((s) => s.name).join(", ")}`
-              : `You didn't ${done.dry ? "check" : "install"} ${done.services.map((s) => s.name).join(", ")}`
-            : single
+              ? `You allowed ${done.dry ? "checking" : "installing"} ${installedNames(done)}`
+              : `You didn't ${done.dry ? "check" : "install"} ${installedNames(done)}`
+            : gone
+              ? allowed
+                ? `You allowed uninstalling ${gone.join(", ")}`
+                : `You didn't uninstall ${gone.join(", ")}`
+              : single
               ? allowed
                 ? `You allowed: ${what}`
                 : `You rejected: ${what}`
@@ -909,6 +915,7 @@ export function PermissionCard({
   const only = single ? entry.calls[0]! : null;
   const onlyName = only ? displayToolName(only.tool) : "";
   const install = onlyName === "install" ? installOf(only!.args) : null;
+  const uninstall = onlyName === "uninstall" ? uninstallOf(only!.args) : null;
   return (
     <WaitCard
       glyph={only ? <CallMark tool={onlyName} args={only.args} /> : <Icons.AskPermission className="size-3.5" aria-hidden />}
@@ -916,7 +923,11 @@ export function PermissionCard({
       sentence={
         install ? (
           <>
-            wants to {install.dry ? "check" : "install"} <span className="text-foreground">{install.services.map((s) => s.name).join(", ")}</span>
+            wants to {install.dry ? "check" : "install"} <span className="text-foreground">{installedNames(install)}</span>
+          </>
+        ) : uninstall ? (
+          <>
+            wants to uninstall <span className="text-foreground">{uninstall.join(", ")}</span>
           </>
         ) : only ? (
           <AskSentence tool={onlyName} args={only.args} />
@@ -928,10 +939,10 @@ export function PermissionCard({
         single ? (
           <>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => every("reject")}>
-              {install ? (install.dry ? "Don't check" : "Don't install") : "Reject"}
+              {install ? (install.dry ? "Don't check" : "Don't install") : uninstall ? "Don't uninstall" : "Reject"}
             </Button>
             <Button size="sm" disabled={busy} onClick={() => every("approve")}>
-              {install ? (install.dry ? "Check" : "Install") : "Allow"}
+              {install ? (install.dry ? "Check" : "Install") : uninstall ? "Uninstall" : "Allow"}
             </Button>
           </>
         ) : (
@@ -957,6 +968,8 @@ export function PermissionCard({
       {only ? (
         install ? (
           <InstallPreview install={install} review={only.review} checks={checks} />
+        ) : uninstall ? (
+          <UninstallPreview names={uninstall} review={only.review} />
         ) : (
           <div className="flex flex-col gap-2">
             {only.review ? <p className="text-ui leading-5 whitespace-pre-wrap text-muted-foreground">{only.review}</p> : null}
@@ -1022,14 +1035,55 @@ function AskSentence({ tool, args }: { tool: string; args: unknown }) {
   );
 }
 
-type Install = { services: { name: string; file: string }[]; kind: string; dry: boolean };
+type Install = { services: { name: string; file: string }[]; packages: string[]; kind: string; dry: boolean };
 
-/** An install's call, read for a person: which services, through which protocol, a check or for real. */
+/** An install's call, read for a person: which services, through which protocol, which .agent
+ *  packages (by their file names: a manifest's name is known only once it is opened), a check or for real. */
 function installOf(args: unknown): Install {
   const a = args !== null && typeof args === "object" ? (args as Record<string, unknown>) : {};
   const listed = specsOf(a.specs);
   const services = listed.length ? listed : typeof a.name === "string" ? [{ name: a.name, file: typeof a.file === "string" ? a.file : "" }] : [];
-  return { services, kind: typeof a.tool === "string" ? a.tool : "", dry: a.dry_run === true };
+  const packages = (Array.isArray(a.packages) ? a.packages : []).filter((p): p is string => typeof p === "string").map((p) => p.slice(p.lastIndexOf("/") + 1));
+  return { services, packages, kind: typeof a.tool === "string" ? a.tool : "", dry: a.dry_run === true };
+}
+
+/** What an install names: its services, then its packages by their file names. */
+const installedNames = (install: Install) => [...install.services.map((s) => s.name), ...install.packages].join(", ");
+
+/** An uninstall's call: the names it removes, services and packages alike. */
+function uninstallOf(args: unknown): string[] {
+  const a = args !== null && typeof args === "object" ? (args as Record<string, unknown>) : {};
+  return (Array.isArray(a.names) ? a.names : []).filter((n): n is string => typeof n === "string");
+}
+
+/** What allowing an uninstall does: each name as a tile — a package (its app goes too) or a
+ *  service, told apart by the packages installed — then the consequence in one line. */
+function UninstallPreview({ names, review }: { names: string[]; review?: string }) {
+  const packages = new Map(usePackages().map((row) => [row.name, row]));
+  return (
+    <div className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-1">
+        {names.map((name) => {
+          const app = packages.get(name);
+          return (
+            <li key={name} className="flex items-center gap-3 rounded-lg bg-inset/60 px-3 py-2.5">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-foreground [&_svg]:size-4" aria-hidden>
+                {app ? <Icons.Add /> : <Mark slug={name} className="size-4" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-read font-medium text-foreground">{name}</span>
+                <span className="block text-ui text-muted-foreground">{app ? `A package${app.version ? ` ${app.version}` : ""}: its app, and any service it brought` : "A service"}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {review ? <p className="text-ui leading-5 whitespace-pre-wrap text-muted-foreground">{review}</p> : null}
+      <p className="text-ui leading-5 text-muted-foreground">
+        Their documents, credentials and webhooks go with them, and a package&apos;s app leaves Apps. Reinstall to bring {names.length === 1 ? "it" : "them"} back.
+      </p>
+    </div>
+  );
 }
 
 /** The protocol in the words of the Services page. */
@@ -1056,12 +1110,25 @@ function InstallPreview({ install, review, checks }: { install: Install; review?
             </span>
           </li>
         ))}
+        {install.packages.map((file) => (
+          <li key={file} className="flex items-center gap-3 rounded-lg bg-inset/60 px-3 py-2.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-foreground [&_svg]:size-4" aria-hidden>
+              <Icons.Add />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-mono text-ui text-foreground">{file}</span>
+              <span className="block text-ui text-muted-foreground">A package: a service, an app, or both</span>
+            </span>
+          </li>
+        ))}
       </ul>
       {review ? <p className="text-ui leading-5 whitespace-pre-wrap text-muted-foreground">{review}</p> : null}
       <p className="text-ui leading-5 text-muted-foreground">
         {install.dry
-          ? "A dry run: it reads the spec and reports what it would add. Nothing is installed."
-          : `Its operations become tools Vasishta can call. You can remove ${install.services.length === 1 ? "it" : "them"} later in Services.`}
+          ? "A dry run: it reads what it is given and reports what it would add. Nothing is installed."
+          : install.packages.length
+            ? `Their apps go in Apps and their services in Services. You can remove ${install.services.length + install.packages.length === 1 ? "it" : "them"} later.`
+            : `Its operations become tools Vasishta can call. You can remove ${install.services.length === 1 ? "it" : "them"} later in Services.`}
       </p>
     </div>
   );

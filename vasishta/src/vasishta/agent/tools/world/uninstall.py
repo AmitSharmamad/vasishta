@@ -9,15 +9,16 @@ from vasishta.agent.tools.traits import Traits
 from vasishta.agent.tools.world.install import told
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.packages.install import removed
 from vasishta.world.security.auth import Auth
-from vasishta.world.services.service import Service
 from vasishta.world.services.uninstall import UninstallCall
 
 NAME = "uninstall"
 DESCRIPTION = (
-    "Uninstall services by name, every one of a batch in one call. Their documents, auth rows, "
-    "credentials, webhooks, events and notifications go with them. Asks the user once for the "
-    "batch. The reply is a row per service: removed, or refused with the reason."
+    "Uninstall services and packages by name, every one of a batch in one call. Their documents, "
+    "auth rows, credentials, webhooks, events, notifications and a package's app go with them. "
+    "Asks the user once for the batch. The reply is a row per name: removed, or refused with "
+    "the reason."
 )
 
 
@@ -54,7 +55,7 @@ async def uninstall[Row](
         told({**step, "state": "started"})
         try:
             async with connection.transaction():
-                await Service.remove(connection, name)
+                await removed(host.config, connection, name)
             outcomes.append(Outcome(name=name, removed=True))
             told({**step, "state": "removed"})
         except Refused as refused:

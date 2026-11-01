@@ -48,7 +48,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { APPS, DOCK, PLACES, TILE_APPS, appFor, inSettings } from "./apps";
+import { APPS, DOCK, PLACES, TILE_APPS, appFor, inSettings, type App } from "./apps";
 import { DEFAULT_APPS, appHref, remember, type AppView } from "./apps/media";
 import { appOf, catchLinks, chatHref, routeOf, type Route } from "./links";
 import { Banner, WorkingPill, useWaiting } from "./banner";
@@ -61,6 +61,7 @@ import { Switcher, type Choice } from "./switcher";
 import { DesktopOpen } from "./open";
 import { Menu, type MenuItem } from "@/components/app/menu";
 import { InstallPill, InstallWindow } from "./install-window";
+import { usePackages } from "./packages";
 import { PauseWindow } from "./pause-window";
 import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
@@ -138,6 +139,11 @@ export function Desktop({
       alive = false;
     };
   }, []);
+  // The packages installed, as apps of the grid and the spotlight (packages.ts reads them again when one changes).
+  const packages = usePackages();
+  const packaged: App[] = packages
+    .filter((row) => row.entry)
+    .map((row) => ({ href: `/apps/${encodeURIComponent(row.name)}`, label: row.name, Icon: Icons.AppGrid }));
 
   /** Follow a route: a chat swaps the ground; a page opens in its app's window
    *  (sent there when `follow`, raised as it stands when not), or in a fresh one. */
@@ -192,6 +198,17 @@ export function Desktop({
     // Handed over once the stage's own update has settled, not inside it.
     const handOver = setTimeout(() => {
       openWindow({ session, element, label: viewer.label ?? element.type, id: viewer.id ?? JSON.stringify(element.props) });
+      showFile(session, null);
+    });
+    return () => clearTimeout(handOver);
+  }, [viewer, openWindow]);
+  // A .agent file a chat shows is not viewed: it goes to the installer's window.
+  useEffect(() => {
+    if (!viewer?.file || viewer.view !== "Installer" || viewer.mini) return;
+    const { file, session } = viewer;
+    const handOver = setTimeout(() => {
+      const element = { type: "Installer", props: { path: file.staged_file, name: file.name } };
+      openWindow({ session, element, label: file.name, id: file.staged_file });
       showFile(session, null);
     });
     return () => clearTimeout(handOver);
@@ -571,6 +588,7 @@ export function Desktop({
         ) : null}
         {over === "apps" ? (
           <AppGrid
+            more={packaged}
             onOpen={open}
             onFresh={(href) => {
               openHref(href, true);
@@ -583,7 +601,7 @@ export function Desktop({
             onClose={() => setOver("none")}
           />
         ) : null}
-        {over === "spotlight" ? <Spotlight chats={chats} apps={[...APPS, ...TILE_APPS]} onOpen={open} onClose={() => setOver("none")} /> : null}
+        {over === "spotlight" ? <Spotlight chats={chats} apps={[...APPS, ...TILE_APPS, ...packaged]} onOpen={open} onClose={() => setOver("none")} /> : null}
         {switching !== null ? <Switcher choices={choices} at={switching % choices.length} /> : null}
       </div>
       </Menu>
@@ -830,13 +848,13 @@ function WindowCard({ title, Icon, faded = false, onClick }: { title: string; Ic
 /** The Library, as the grid names it: the window over the places. */
 const LIBRARY = { href: "/memories", label: "Library", Icon: Icons.Library };
 /** Apps that only show a file a chat made: they open from that file, not from the grid. */
-const VIEWERS = ["/preview", "/text-editor", "/spreadsheet", "/videos", "/music"];
+const VIEWERS = ["/preview", "/text-editor", "/spreadsheet", "/videos", "/music", "/installer"];
 
-function AppGrid({ onOpen, onFresh, onHome, onClose }: { onOpen: (href: string) => void; onFresh: (href: string) => void; onHome: () => void; onClose: () => void }) {
+function AppGrid({ more, onOpen, onFresh, onHome, onClose }: { more: App[]; onOpen: (href: string) => void; onFresh: (href: string) => void; onHome: () => void; onClose: () => void }) {
   const [typed, setTyped] = useState("");
   const words = typed.trim().toLowerCase();
   const fits = (label: string) => label.toLowerCase().includes(words);
-  const apps = [LIBRARY, ...APPS, ...TILE_APPS]
+  const apps = [LIBRARY, ...APPS, ...TILE_APPS, ...more]
     .filter((a) => !PLACES.some((p) => appOf(p.href) === appOf(a.href)) || a === LIBRARY)
     .filter((a) => !inSettings(a.href) || a.href === "/admin/settings")
     .filter((a) => !VIEWERS.includes(a.href))
@@ -876,6 +894,10 @@ function AppGrid({ onOpen, onFresh, onHome, onClose }: { onOpen: (href: string) 
               items={[
                 { label: "Open", primary: true, onSelect: () => onOpen(href) },
                 { label: "New window", onSelect: () => onFresh(href) },
+                // An installed package leaves from the installer's window, which shows what goes with it.
+                ...(appOf(href).startsWith("apps/")
+                  ? ["rule" as const, { label: "Uninstall…", danger: true, onSelect: () => onOpen(`/installer?remove=${encodeURIComponent(label)}`) }]
+                  : []),
               ]}
             >
               <AppIcon label={label} Icon={Icon} onClick={() => onOpen(href)} />

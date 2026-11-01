@@ -6,9 +6,11 @@
 // action's answer only when the calling page already ships it, and these
 // apps have no page of their own to ship them. Importing them here puts them
 // in the desktop's own bundle.
-import type { FileRow, MemoryRow } from "@/lib/agent";
+import type { AppRow, FileRow, MemoryRow } from "@/lib/agent";
 import type { Help } from "@/lib/help";
 import { FilesBrowser } from "./files";
+import { InstallerApp } from "./installer";
+import { PackageApp, type Opened } from "./package-app";
 import { SandboxBrowser } from "./sandbox";
 import { MonitorApp, type Running } from "./monitor";
 import { MediaApp } from "./media-app";
@@ -24,7 +26,9 @@ import { SudokuApp } from "./sudoku";
 /** Which desktop app a window shows, with what it was read with. */
 export type DesktopAppData =
   | { kind: "files"; memories: MemoryRow[] }
-  | { kind: "sandbox"; files: FileRow[] }
+  | { kind: "sandbox"; files: FileRow[]; apps: AppRow[] }
+  | { kind: "installer"; file: { path: string; name: string } | null; remove: string | null }
+  | { kind: "package"; name: string; entry: string; file: Opened | null }
   | { kind: "monitor"; running: Running }
   | { kind: "terminal" }
   | { kind: "music" }
@@ -45,7 +49,9 @@ export type DesktopAppData =
 
 export function DesktopApp({ app }: { app: DesktopAppData }) {
   if (app.kind === "files") return <FilesBrowser memories={app.memories} />;
-  if (app.kind === "sandbox") return <SandboxBrowser files={app.files} />;
+  if (app.kind === "sandbox") return <SandboxBrowser files={app.files} apps={app.apps} />;
+  if (app.kind === "installer") return <InstallerApp key={app.remove ?? app.file?.path ?? ""} file={app.file} remove={app.remove} />;
+  if (app.kind === "package") return <PackageApp name={app.name} entry={app.entry} file={app.file} />;
   if (app.kind === "monitor") return <MonitorApp running={app.running} />;
   if (app.kind === "music") return <MediaApp app="/music" />;
   if (app.kind === "videos") return <MediaApp app="/videos" />;

@@ -10,6 +10,8 @@ export type Install = {
   /** Which call this is: a new key is a new install, opened afresh. */
   key: string;
   tool: "install" | "uninstall";
+  /** The batch holds .agent packages (the call's `packages`), so the window speaks of packages. */
+  packages: boolean;
   steps: Installing[];
   /** The call's result has landed. */
   done: boolean;

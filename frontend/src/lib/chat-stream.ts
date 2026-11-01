@@ -699,9 +699,11 @@ export function sentenceOf(
       return { verb: verb("Bash", "Bash", "Run"), rest: [id(firstLine(str(a.script)))] };
     case "install": {
       const names = Array.isArray(a.specs) ? a.specs.map((s) => str(argsOf(s).name)).filter(Boolean) : [];
+      // A package by its file name: its manifest's name is known only once the call opens it.
+      const packages = Array.isArray(a.packages) ? a.packages.map((p) => str(p).slice(str(p).lastIndexOf("/") + 1)).filter(Boolean) : [];
       return {
         verb: verb(a.dry_run ? "Checking" : "Installing", a.dry_run ? "Checked" : "Installed", "Install"),
-        rest: [...listOf(names), plain(` as ${str(a.tool)}`)],
+        rest: [...listOf([...names, ...packages]), ...(a.tool ? [plain(` as ${str(a.tool)}`)] : [])],
       };
     }
     case "uninstall":

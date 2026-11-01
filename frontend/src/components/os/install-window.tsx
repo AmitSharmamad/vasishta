@@ -1,24 +1,35 @@
 "use client";
 
 // The install or uninstall the chat is running, as the desktop's own window:
-// it opens when the call's first service starts, a bar fills service by
-// service, Details opens the log, and it ends listing what was refused with
-// the reason, in the desktop's dialog frame (dialog-window.tsx). Neither can
-// be stopped halfway, so while it runs the only way out is Hide, which leaves
-// a bar with its count in the top bar (InstallPill).
+// it opens when the call's first service or package starts, a bar fills one
+// by one, Details opens the log, and it ends listing what was refused with the
+// reason, in the desktop's dialog frame (dialog-window.tsx). A batch that
+// holds .agent packages ends with a row per name instead: what an install
+// brought (a service, an app, or both, with Open and Connect), or what an
+// uninstall took away, told by the packages installed (packages.ts) as the
+// window opened. When it ends, the packages are read again, so the app grid
+// and the spotlight follow. Neither can be stopped halfway, so while it runs
+// the only way out is Hide, which leaves a bar with its count in the top bar
+// (InstallPill).
 import { useEffect, useRef, useState } from "react";
+import type { AppRow } from "@/lib/agent";
+import type { Installing } from "@/lib/chat-stream";
 import type { Install } from "@/lib/installs";
 import { Icons } from "@/lib/icons";
 import { Mark } from "@/lib/marks";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { DialogWindow } from "./dialog-window";
+import { useOpenHref } from "./open";
+import { packagesChanged, usePackages } from "./packages";
 
-/** The window's words, by the call it shows. */
-const WORDS = {
-  install: { title: "Install services", ing: "Installing", ed: "installed", Ed: "Installed" },
-  uninstall: { title: "Uninstall services", ing: "Uninstalling", ed: "uninstalled", Ed: "Uninstalled" },
-};
+/** The window's words, by the call it shows and whether its batch holds packages. */
+function wordsOf(install: Install, packages: boolean) {
+  const noun = packages ? "packages" : "services";
+  return install.tool === "install"
+    ? { noun, title: `Install ${noun}`, ing: "Installing", ed: "installed", Ed: "Installed" }
+    : { noun, title: `Uninstall ${noun}`, ing: "Uninstalling", ed: "uninstalled", Ed: "Uninstalled" };
+}
 
 /** What the steps add up to: how many ended, how each ended, which runs now. */
 function tally(install: Install) {
@@ -30,9 +41,32 @@ function tally(install: Install) {
   return { steps, total, refused, ended, ok: ended - refused.length, now, done: install.done || (total > 0 && ended === total) };
 }
 
+/** What an uninstall took with a name: a package's app and what it kept, or a service's. */
+function removedOf(app: AppRow | undefined): string {
+  return app ? "Its app left Apps, with everything Vasishta kept for it" : "Removed, with its documents, credential and webhooks";
+}
+
+/** What one installed package brought, in words. */
+function broughtOf(step: Installing, app: AppRow | undefined): string {
+  const service = (step.documents ?? 0) > 0;
+  if (service && app) return `A service with ${step.documents} documents, and an app`;
+  if (app) return app.opens.length ? `An app that opens ${app.opens.join(", ")}` : "An app";
+  if (service) return `A service with ${step.documents} documents`;
+  return "Installed";
+}
+
 export function InstallWindow({ install, onHide, onClose }: { install: Install; onHide: () => void; onClose: () => void }) {
-  const words = WORDS[install.tool];
+  const go = useOpenHref();
   const { steps, total, refused, ended, ok, now, done } = tally(install);
+  // The packages as they stand (an install's new ones once it ends), and as they stood when the window
+  // opened (an uninstall's, which are gone by its end).
+  const live = new Map(usePackages().map((row) => [row.name, row]));
+  const [before] = useState(() => live);
+  const rowsOf = install.tool === "install" ? install.packages : steps.some((s) => before.has(s.name));
+  const words = wordsOf(install, rowsOf);
+  useEffect(() => {
+    if (done) packagesChanged();
+  }, [done]);
   const [details, setDetails] = useState(false);
   const log = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -42,8 +76,8 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
   return (
     <DialogWindow
       title={words.title}
-      mark={<Mark slug={(now ?? steps[0])?.name ?? "service"} />}
-      head={done ? `${words.Ed} ${ok} of ${total} services` : `${words.ing} ${total} services`}
+      mark={rowsOf ? <Icons.Add /> : <Mark slug={(now ?? steps[0])?.name ?? "service"} />}
+      head={done ? `${words.Ed} ${ok} of ${total} ${words.noun}` : `${words.ing} ${total} ${words.noun}`}
       sub={
         <span className="block truncate">
           {done ? (
@@ -63,7 +97,7 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
       <div>
         <div
           role="progressbar"
-          aria-label={`Services ${words.ed}`}
+          aria-label={`${words.noun} ${words.ed}`}
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={ended}
@@ -84,7 +118,47 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
         </p>
       </div>
 
-      {done && refused.length ? (
+      {rowsOf && steps.length ? (
+        <ul className="flex flex-col gap-1.5">
+          {steps.map((s) => {
+            const removing = install.tool === "uninstall";
+            const app = removing ? before.get(s.name) : live.get(s.name);
+            const installed = s.state === "installed" || s.state === "removed";
+            const bad = s.state === "refused";
+            return (
+              <li key={s.name} className="flex min-h-14 min-w-0 items-center gap-3 rounded-md bg-wash px-3 py-2 text-ui">
+                <span
+                  className={cn(
+                    "grid size-8 shrink-0 place-items-center rounded-md [&_svg]:size-4",
+                    installed ? "bg-success/15 text-success" : bad ? "bg-danger/15 text-danger" : "bg-secondary text-muted-foreground",
+                  )}
+                >
+                  {installed ? <Icons.Check /> : bad ? <Icons.Close /> : removing ? <Icons.Delete /> : <Icons.Add />}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="flex items-baseline gap-1.5">
+                    <span className="truncate font-medium">{s.name}</span>
+                    {app?.version ? <span className="font-mono text-xs text-faint">{app.version}</span> : null}
+                  </span>
+                  <span className={cn("text-xs", bad ? "font-mono break-words text-danger" : "text-muted-foreground")}>
+                    {bad ? (s.message ?? s.refusal) : installed ? (removing ? removedOf(app) : broughtOf(s, app)) : `${words.ing}…`}
+                  </span>
+                </span>
+                {installed && !removing && app?.entry ? (
+                  <Button variant="outline" size="sm" onClick={() => go(`/apps/${encodeURIComponent(s.name)}`)}>
+                    Open
+                  </Button>
+                ) : null}
+                {installed && !removing && (s.documents ?? 0) > 0 ? (
+                  <Button variant="outline" size="sm" onClick={() => go(`/services?open=${encodeURIComponent(s.name)}`)}>
+                    Connect
+                  </Button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : done && refused.length ? (
         <ul className="flex flex-col gap-1.5">
           {refused.map((s) => (
             <li key={s.name} className="flex min-w-0 items-baseline gap-2.5 rounded-md bg-wash px-2.5 py-2 text-ui">
@@ -135,7 +209,7 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
 
 /** A hidden install in the top bar: its count and a small bar; a click shows the window again. */
 export function InstallPill({ install, onShow }: { install: Install; onShow: () => void }) {
-  const words = WORDS[install.tool];
+  const words = wordsOf(install, install.packages);
   const { total, ended, ok, done } = tally(install);
   return (
     <Button variant="ghost" size="xs" onClick={onShow} className="shrink-0 gap-2 rounded-full bg-wash px-2.5">

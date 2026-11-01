@@ -22,6 +22,8 @@ export const DEFAULT_APPS = {
   Excalidraw: "/excalidraw",
   YouTube: "/youtube",
   GoogleMap: "/maps",
+  // Not a catalog component: the view lib/files.ts gives a .agent file, so it opens in the installer.
+  Installer: "/installer",
 } as const;
 export type AppView = keyof typeof DEFAULT_APPS;
 export type AppHref = (typeof DEFAULT_APPS)[AppView];

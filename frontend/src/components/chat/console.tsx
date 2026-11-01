@@ -32,6 +32,7 @@ import {
 } from "@/lib/agent-stream";
 import {
   addUsage,
+  argsOf,
   NO_USAGE,
   pointerOf,
   StreamError,
@@ -390,7 +391,14 @@ function ChatConsole({
     const at = entries.findLastIndex((e) => e.kind === "tool" && (e.name === "install" || e.name === "uninstall") && !!e.installing?.length);
     const entry = entries[at];
     if (entry?.kind !== "tool" || !entry.installing) return;
-    showInstall({ key: `${view}:${at}`, tool: entry.name === "uninstall" ? "uninstall" : "install", steps: entry.installing, done: entry.result !== undefined });
+    const packages = argsOf(entry.args).packages;
+    showInstall({
+      key: `${view}:${at}`,
+      tool: entry.name === "uninstall" ? "uninstall" : "install",
+      packages: Array.isArray(packages) && packages.length > 0,
+      steps: entry.installing,
+      done: entry.result !== undefined,
+    });
   }, [entries, view]);
 
   useEffect(() => {
