@@ -6,9 +6,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse
 
 from vasishta.config import Config
-from vasishta.world.sandbox.files import MOUNT, File, located, stage
-
-UNKNOWN = "application/octet-stream"
+from vasishta.world.sandbox.files import MOUNT, UNKNOWN, File, listed, located, stage
 
 
 @dataclass(frozen=True)
@@ -19,9 +17,14 @@ class Files:
         """A file up and a file down, one line per route."""
         router = APIRouter()
         route = router.add_api_route
+        route("/files", self.listed, methods=["GET"])
         route("/files", self.up, methods=["POST"])
         route("/files/{name}", self.down, methods=["GET"])
         return router
+
+    async def listed(self) -> list[File]:
+        """GET /files: every file the sandbox keeps, newest first."""
+        return listed(self.config)
 
     async def up(self, request: Request, name: str = "") -> File:
         """POST /files?name=: the body's bytes kept, typed by the request, named by the caller."""

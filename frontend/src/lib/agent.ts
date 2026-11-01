@@ -458,6 +458,15 @@ export async function listMemories(): Promise<MemoryRow[]> {
   return (await call("/memories")).json();
 }
 
+/** One file the sandbox keeps: the path the sandbox opens, its type, its size, the name it came with
+ *  (null: the folder keeps only the bytes, named by their content). */
+export type FileRow = { path: string; content_type: string; bytes: number; name: string | null };
+
+/** `GET /files` — every file the sandbox keeps, newest first. */
+export async function listFiles(): Promise<FileRow[]> {
+  return (await call("/files")).json();
+}
+
 /** `DELETE /memories/<id>` — the agent forgets it; the answer names it by its short id. */
 export async function forgetMemory(id: string): Promise<{ id: string }> {
   return (await call(`/memories/${encodeURIComponent(id)}`, { method: "DELETE" })).json();

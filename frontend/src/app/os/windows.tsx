@@ -8,7 +8,7 @@
 // own server modules import. So the desktop's page imports this module too
 // (app/os/page.tsx), and every client part these pages use is the desktop's.
 import type { ReactNode } from "react";
-import { AgentError, listChats, listMemories, listServices, listTimers, listWebhooks } from "@/lib/agent";
+import { AgentError, listChats, listFiles, listMemories, listServices, listTimers, listWebhooks } from "@/lib/agent";
 import { gateFace, gateOfStanding } from "@/lib/gate";
 import { readHelp } from "@/lib/help";
 import type { DesktopAppData } from "@/components/os/apps/desktop-app";
@@ -34,6 +34,7 @@ export type Shows = { page: ReactNode } | { app: DesktopAppData };
 
 const PAGES: { at: string; title: string; show: (part: Part, search: Search) => Shows | Promise<Shows> }[] = [
   { at: "memories", title: "Memories", show: async () => ({ app: { kind: "files", memories: await listMemories() } }) },
+  { at: "sandbox", title: "Sandbox", show: async () => ({ app: { kind: "sandbox", files: await listFiles() } }) },
   { at: "services", title: "Services", show: (_, search) => ({ page: <ServicesApp search={search} /> }) },
   { at: "monitor", title: "System Monitor", show: async () => ({ app: { kind: "monitor", running: await running() } }) },
   { at: "terminal", title: "Terminal", show: () => ({ app: { kind: "terminal" } }) },

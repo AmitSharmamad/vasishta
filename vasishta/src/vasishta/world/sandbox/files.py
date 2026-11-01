@@ -1,6 +1,7 @@
 """The files the agent is given and leaves: under the sandbox's folder, named by their content."""
 
 import hashlib
+import mimetypes
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -11,6 +12,8 @@ from vasishta.world.core.refusals import Refusal, Refused
 #: Where compose mounts the files folder inside the container: the path the agent is given.
 MOUNT = "/files"
 DIGEST_CHARS = 16
+#: The type of a file whose suffix says nothing.
+UNKNOWN = "application/octet-stream"
 
 
 class File(BaseModel):
@@ -53,3 +56,22 @@ def located(config: Config, path: str) -> Path:
 
 def read(config: Config, path: str) -> bytes:
     return located(config, path).read_bytes()
+
+
+def listed(config: Config) -> list[File]:
+    """Every file the folder keeps, newest first: its sandbox path, type by suffix, and size."""
+    if not config.files.is_dir():
+        return []
+    kept = sorted(
+        (p for p in config.files.iterdir() if p.is_file()),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    return [
+        File(
+            path=f"{MOUNT}/{p.name}",
+            content_type=mimetypes.guess_type(p.name)[0] or UNKNOWN,
+            bytes=p.stat().st_size,
+        )
+        for p in kept
+    ]

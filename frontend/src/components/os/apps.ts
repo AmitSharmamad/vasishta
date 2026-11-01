@@ -31,6 +31,7 @@ export const PLACES: App[] = [
   { href: "/memories", label: "Memories", Icon: Icons.Memory },
   { href: "/admin/subscriptions", label: "Subscriptions", Icon: Icons.Subscriptions },
   { href: "/journey", label: "Timeline", Icon: Icons.Journey },
+  { href: "/sandbox", label: "Sandbox", Icon: Icons.Sandbox },
 ];
 
 /** The pages that are part of Settings: wherever they are opened from, they open
@@ -70,7 +71,7 @@ export const TILE_APPS: App[] = [
 /** The app an address belongs to, as the path bar names it; a chat's run review belongs to the chats. */
 export function appFor(href: string): App {
   const app = appOf(href);
-  const known = [...APPS, ...TILE_APPS, ...LINKS].find((a) => appOf(a.href) === app);
+  const known = [...APPS, ...TILE_APPS, ...LINKS, ...PLACES].find((a) => appOf(a.href) === app);
   if (known) return known;
   if (app === "chat") return { href: "/chat/new", label: "Chats", Icon: Icons.Chat };
   return { href: `/${app}`, label: app || "Window", Icon: Icons.File };
@@ -129,6 +130,15 @@ export const FRAMES: Record<string, Frame> = {
       { href: "/admin/notifications?state=unread", label: "Unread", Icon: Icons.NeedsYou },
       { href: "/admin/notifications?state=read", label: "Read", Icon: Icons.Check },
     ],
+  },
+  sandbox: {
+    filter: "q",
+    sorts: [
+      { value: "new", label: "Newest" },
+      { value: "az", label: "A to Z" },
+      { value: "size", label: "Largest" },
+    ],
+    view: "grid",
   },
   tools: { view: "list" },
   "admin/settings": {

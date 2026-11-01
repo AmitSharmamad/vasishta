@@ -330,6 +330,8 @@ export function Desktop({
   const front = frontWin?.id;
   const focus = (id: number) => setWins((all) => raise(all, id));
   const running = (href: string) => wins.some((w) => appOf(w.at) === appOf(href));
+  /** The apps open in a window that the dock has no tile for, one each, in the order they opened. */
+  const opened = [...new Map(wins.filter((w) => !inSettings(w.at) && !DOCKED.has(appOf(w.at))).map((w) => [appOf(w.at), appFor(w.at)])).values()];
   /** What a dock tile's right click offers for its app: the Library's tile stands for all its places. */
   const tileMenu = (href: string, label: string): MenuItem[] => {
     const mine = (w: Win) => (label === "Library" ? PLACES.some((p) => appOf(p.href) === appOf(w.at)) : appOf(w.at) === appOf(href));
@@ -466,6 +468,13 @@ export function Desktop({
           ))}
           {PINNED.map(({ href, label, Icon }) => (
             <DockTile key={label} label={label} running={running(href)} front={!!frontWin && appOf(frontWin.at) === appOf(href)} onClick={() => open(href)} menu={tileMenu(href, label)}>
+              <Icon />
+            </DockTile>
+          ))}
+          {/* An app open in a window that has no tile of its own (a file opened in Preview, Spreadsheet,
+              Text Editor…): a tile while it is open, gone when its last window closes. */}
+          {opened.map(({ href, label, Icon }) => (
+            <DockTile key={href} label={label} running front={!!frontWin && appOf(frontWin.at) === appOf(href)} onClick={() => open(href)} menu={tileMenu(href, label)}>
               <Icon />
             </DockTile>
           ))}
@@ -616,6 +625,8 @@ function Torch() {
 /** The services pinned to the dock, by their own marks. */
 // Read off the app list by address, not appFor: this runs on the server too, where there is no window.
 const PINNED = TILE_APPS.filter((app) => app.href === "/github" || app.href === "/slack");
+/** Every app the dock already shows a tile for: the chat, its own, the pinned, and the Library's places. */
+const DOCKED = new Set(["chat", ...[...DOCK, ...PINNED, ...PLACES].map((app) => appOf(app.href))]);
 
 /** The dock: a slim column floating at the left edge, so the bottom stays the
  *  composer's. Under the pointer its tiles grow a little, most where it is, as
