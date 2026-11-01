@@ -77,8 +77,8 @@ async def test_memories_are_shown_after_each_observation_and_logged(
     asked = nearness("when does the shop ship?", [1.0] * 8)
     today = kept.updated_at.date().isoformat()
     unseen = (
-        f"- {shown('memory', kept.id)} (fact, {asked}, shown 0, named 0, last used never, "
-        f"revised {today}): the shop ships on Mondays"
+        f"- {shown('memory', kept.id)} (fact, {asked}, shown 0, named 0, no calls yet, "
+        f"last used never, revised {today}): the shop ships on Mondays"
     )
     assert isinstance(first[1], HumanMessage)  # after the instructions
     assert first[2].content == f"{HEADER}\n{unseen}"

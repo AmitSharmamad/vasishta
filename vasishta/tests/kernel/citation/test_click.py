@@ -36,7 +36,7 @@ from vasishta.agent.tools.signature import SIGNATURES
 from vasishta.host import Host
 from vasishta.kernel.citation.check import Document
 from vasishta.kernel.citation.judge import UNJUDGED, Judgment
-from vasishta.kernel.citation.log import Click
+from vasishta.kernel.citation.log import Click, held_up
 from vasishta.pointers import SHORT, short
 from vasishta.world.security.encryption import Encryption
 
@@ -226,3 +226,14 @@ async def test_a_call_that_did_not_run_leaves_no_click(host: Host, connection: C
     ran = Crossing("k1", "c9", "", "rest", {"outcome": "200", "status": 200})
     await crossing.logged(ran, [], [document], UNJUDGED)
     assert [(r.key, r.status) for r in await Click.of(connection, "k1")] == [("GET /orders", 200)]
+
+
+def test_a_click_holds_up_when_the_judge_is_not_against_it_and_the_world_did_not_refuse() -> None:
+    assert held_up(UNJUDGED, "200", 200)
+    assert held_up(UNJUDGED, "exit 0", None)
+    assert held_up(UNJUDGED, "answered", None)
+    assert not held_up(UNJUDGED, "404", 404)
+    assert not held_up(UNJUDGED, "exit 1", None)
+    assert not held_up(UNJUDGED, "credential_missing", None)
+    assert not held_up(UNJUDGED.model_copy(update={"support": "does_not"}), "200", 200)
+    assert held_up(UNJUDGED.model_copy(update={"support": "partly"}), "200", 200)

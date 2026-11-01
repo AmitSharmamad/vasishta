@@ -27,12 +27,12 @@ async def test_the_block_shows_each_memory_with_its_nearness_and_counts(
     used_on = found[0].last_used_at
     assert used_on is not None
     first = (
-        f"- {shown('memory', kept.id)} (fact, 1.00, shown 1, named 1, "
+        f"- {shown('memory', kept.id)} (fact, 1.00, shown 1, named 1, no calls yet, "
         f"last used {used_on.date().isoformat()}, revised {today}): ships on Mondays"
     )
     nearness = f"{found[1].similarity:.2f}"
     last = (
-        f"- {shown('memory', steps.id)} (procedure, {nearness}, shown 0, named 0, "
+        f"- {shown('memory', steps.id)} (procedure, {nearness}, shown 0, named 0, no calls yet, "
         f"last used never, revised {today}): refund: open"
     )
     assert text == f"{HEADER}\n{first}\n{last}"
@@ -75,7 +75,17 @@ async def test_the_outcome_lands_on_the_rows_of_the_memories_a_call_named(
     kept = await Memory.write(connection, USER, "fact", "one", vector("one"))
     await Log.write(connection, "chat", "t1", "m1", {kept.id}, {kept.id})
     await Log.write(connection, "chat", "t1", "m2", {kept.id}, set())
-    await Log.answered(connection, "chat", [short(kept.id)], "200")
-    await Log.answered(connection, "chat", [short(kept.id)], "500")  # the first answer stands
+    await Log.answered(connection, "chat", [short(kept.id)], "200", held_up=True)
+    await Log.answered(connection, "chat", [short(kept.id)], "500", held_up=False)  # first stands
     rows = await Log.of(connection, kept.id)
-    assert [(r.message_id, r.outcome) for r in rows] == [("m1", "200"), ("m2", None)]
+    assert [(r.message_id, r.outcome, r.held_up) for r in rows] == [
+        ("m1", "200", True),
+        ("m2", None, None),
+    ]
+    # the judge finding the memory not needed fails the click; the naming itself stands
+    await Log.not_needed(connection, "chat", "m1", [short(kept.id)])
+    rows = await Log.of(connection, kept.id)
+    assert [(r.message_id, r.used, r.held_up) for r in rows] == [
+        ("m1", True, False),
+        ("m2", False, None),
+    ]

@@ -13,7 +13,9 @@ from vasishta.kernel.injection.judge import CUT, UNJUDGED, Judgment
 from vasishta.kernel.memory.memory import Memory
 from vasishta.pointers import prefixed, short, shown
 
-COLUMNS = "memory_id, chat_id, turn, message_id, shown, used, answer, strength, outcome, at"
+COLUMNS = (
+    "memory_id, chat_id, turn, message_id, shown, used, answer, strength, outcome, held_up, at"
+)
 WRITE = """
     INSERT INTO agent.memory_log
         (memory_id, chat_id, turn, message_id, shown, used, answer, strength)
@@ -26,23 +28,23 @@ PRESENT = """
 #: What the gate did at each reply of one chat, as the chat reads it back: every candidate with the
 #: memory as it reads now, injected ones first.
 WEIGHED = """
-    SELECT l.message_id, l.shown, l.used, l.answer, l.strength, l.at,
+    SELECT l.message_id, l.shown, l.used, l.answer, l.strength, l.held_up, l.at,
            m.id, m.kind, m.body, m.updated_at
     FROM agent.memory_log l JOIN agent.memories m ON m.id = l.memory_id
     WHERE l.chat_id = %s
     ORDER BY l.at, l.message_id, l.shown DESC, m.id
 """
-#: A memory the model named on a reply, whose link the judge found not needed: no use after all.
-UNUSED = f"""
-    UPDATE agent.memory_log SET used = false
+#: A memory the model named on a reply, whose link the judge found not needed: the click failed.
+NOT_NEEDED = f"""
+    UPDATE agent.memory_log SET held_up = false
     WHERE chat_id = %s AND message_id = %s
       AND memory_id IN (
           SELECT id FROM agent.memories WHERE {prefixed()} = ANY(%s)
       )
 """
-#: The first call that named a memory in this chat says how it went; a later one does not overwrite.
+#: The first call that named a memory in this chat says how it went and whether it held up.
 OUTCOME = f"""
-    UPDATE agent.memory_log SET outcome = %s
+    UPDATE agent.memory_log SET outcome = %s, held_up = %s
     WHERE chat_id = %s AND used AND outcome IS NULL
       AND memory_id IN (
           SELECT id FROM agent.memories WHERE {prefixed()} = ANY(%s)
@@ -60,7 +62,7 @@ TALLIES = """
 """
 HEADER = (
     "Memories near what just happened: id, kind, nearness, times shown to you, times you named, "
-    "last used, revised:"
+    "calls that held up, last used, revised:"
 )
 
 
@@ -81,6 +83,7 @@ class Log(BaseModel):
     answer: str
     strength: float | None
     outcome: str | None
+    held_up: bool | None
     at: datetime
 
     @classmethod
@@ -141,27 +144,34 @@ class Log(BaseModel):
                     "strength": row["strength"],
                     "injected": row["shown"],
                     "used": row["used"],
+                    "held_up": row["held_up"],
                 }
             )
         return out
 
     @classmethod
-    async def unused[Row](
+    async def not_needed[Row](
         cls, connection: AsyncConnection[Row], chat_id: str, message_id: str, named: list[str]
     ) -> None:
-        """The judge found these memories not needed by the call that named them."""
+        """The judge found these memories not needed by the call that named them: no click."""
         if not named:
             return
-        await connection.execute(UNUSED, (chat_id, message_id, named))
+        await connection.execute(NOT_NEEDED, (chat_id, message_id, named))
 
     @classmethod
     async def answered[Row](
-        cls, connection: AsyncConnection[Row], chat_id: str, named: list[str], answer: str
+        cls,
+        connection: AsyncConnection[Row],
+        chat_id: str,
+        named: list[str],
+        answer: str,
+        *,
+        held_up: bool,
     ) -> None:
-        """What the call that named these memories answered, on their rows of this chat."""
+        """What the call that named these memories answered, and whether it held up."""
         if not named:
             return
-        await connection.execute(OUTCOME, (answer, chat_id, named))
+        await connection.execute(OUTCOME, (answer, held_up, chat_id, named))
 
     @classmethod
     async def of[Row](cls, connection: AsyncConnection[Row], memory_id: UUID) -> list[Self]:
@@ -201,8 +211,10 @@ def line(memory: Memory) -> str:
     """One memory as the model reads it: id, kind, nearness, the log's counts and dates, body."""
     nearness = "in view" if memory.similarity is None else f"{memory.similarity:.2f}"
     last_used = "never" if memory.last_used_at is None else memory.last_used_at.date().isoformat()
+    clicks = memory.upheld + memory.failed
+    held = f"held up {memory.upheld} of {clicks}" if clicks else "no calls yet"
     standing = (
-        f"shown {memory.shown}, named {memory.used}, last used {last_used}, "
+        f"shown {memory.shown}, named {memory.used}, {held}, last used {last_used}, "
         f"revised {memory.updated_at.date().isoformat()}"
     )
     return f"- {shown('memory', memory.id)} ({memory.kind}, {nearness}, {standing}): {memory.body}"
