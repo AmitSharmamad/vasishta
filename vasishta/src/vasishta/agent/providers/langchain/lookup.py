@@ -118,17 +118,32 @@ def chosen(
     return [(index, [m for m in rows if words[m.id] == "steers"]) for index, rows in found], words
 
 
+def after(messages: list[AnyMessage], index: int) -> int:
+    """Where a block for the message at index goes: past the last result of the reply it answers.
+
+    A reply's results follow it unbroken, whatever the model, so the block waits for the last.
+    """
+    end = index
+    while (
+        isinstance(messages[end], ToolMessage)
+        and end + 1 < len(messages)
+        and isinstance(messages[end + 1], ToolMessage)
+    ):
+        end += 1
+    return end + 1
+
+
 def placed(
     messages: list[AnyMessage], found: list[Found], present: list[Memory]
 ) -> list[AnyMessage]:
-    """Each block after the observation it answers; the turn's earlier lines after its message."""
+    """Each block past the reply's results it answers; the turn's earlier lines after its ask."""
     shown = list(messages)
     opened = max((i for i, m in enumerate(messages) if isinstance(m, HumanMessage)), default=-1)
     blocks = [(opened, present), *found] if present and opened >= 0 else list(found)
     for index, rows in sorted(blocks, key=itemgetter(0), reverse=True):
         text = block(rows)
         if text:
-            shown.insert(index + 1, HumanMessage(text))
+            shown.insert(after(messages, index), HumanMessage(text))
     return shown
 
 
