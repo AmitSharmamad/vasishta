@@ -51,6 +51,9 @@ class Config(BaseModel):
     #: The model, as OpenRouter names it, and the key for it.
     model: str
     model_key: SecretStr
+    #: The key for the `anthropic:` models, called direct rather than through OpenRouter; None
+    #: leaves them listed, and a turn on one fails until it is set.
+    anthropic_key: SecretStr | None = None
     #: How long one request to the model may take before the turn fails; a stream that keeps
     #: sending tokens is alive, a quiet one is not.
     model_timeout_s: int = 300
@@ -116,6 +119,7 @@ def load() -> Config:
             "public_url": "VASISHTA_PUBLIC_URL",
             "model": "VASISHTA_MODEL",
             "model_key": "VASISHTA_MODEL_KEY",
+            "anthropic_key": "VASISHTA_ANTHROPIC_KEY",
             "model_timeout_s": "VASISHTA_MODEL_TIMEOUT_S",
             "window": "VASISHTA_WINDOW",
             "inject": "VASISHTA_MEMORY_INJECT",
