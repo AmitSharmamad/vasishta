@@ -39,6 +39,26 @@ CREATE TABLE world.embeddings (
 );
 
 
+-- The apps: what the chat opens things in, registered from the frontend's own list and indexed
+-- by meaning. A row is one app; `opens` are the types it handles (a MIME type, an extension or
+-- a link's host), `default_for` the types it opens unless the user has chosen another;
+-- `control` is the contract of an app the agent may drive, null for one it can only open.
+
+CREATE TABLE world.apps (
+    name        text        PRIMARY KEY,
+    description text        NOT NULL,
+    opens       text[]      NOT NULL DEFAULT '{}',
+    default_for text[]      NOT NULL DEFAULT '{}',
+    control     jsonb,
+    model       text        NOT NULL,
+    vector      vector      NOT NULL,
+    updated_at  timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON COLUMN world.apps.opens IS 'types the app handles: a MIME type (application/pdf), an extension (chart.json), or a link''s host (youtube.com)';
+COMMENT ON COLUMN world.apps.default_for IS 'the types this app opens by default, one app per type; the user''s own choice overrides it';
+COMMENT ON COLUMN world.apps.control IS 'the commands an app accepts and the state it reports, for an app the agent drives; null when it only opens';
+CREATE INDEX apps_by_type ON world.apps USING gin (opens);
+
 -- How each service is proven on each path, and the secrets.
 
 CREATE TABLE world.auth (

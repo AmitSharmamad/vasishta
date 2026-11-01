@@ -24,7 +24,7 @@ class ComponentsCall(BaseModel):
 
     query: str = Field(
         default="",
-        description="Words to match against names and descriptions; nothing lists every component.",
+        description="What you want to draw, in your own words; nothing lists every component.",
     )
 
 
@@ -61,12 +61,16 @@ def matching(catalog: tuple[Component, ...], query: str) -> list[Component]:
     return [c for n, c in sorted(carried, key=lambda pair: -pair[0]) if n]
 
 
+#: How many components a query answers, best first; no more, whatever the words.
+MOST = 5
+
+
 def matched(catalog: tuple[Component, ...], query: str) -> Listing | Matches:
-    """Words answer the matches whole; no words answer every name with its one line."""
+    """Words answer the best few whole; no words answer every name with its one line."""
     if not query.strip():
         lines = [Line(name=c.name, description=c.description) for c in catalog]
         return Listing(count=len(lines), components=lines)
-    hits = matching(catalog, query)
+    hits = matching(catalog, query)[:MOST]
     return Matches(count=len(hits), components=hits)
 
 

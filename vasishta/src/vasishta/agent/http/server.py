@@ -24,6 +24,7 @@ from vasishta.agent.http.webhooks import Webhooks
 from vasishta.agent.providers.langchain.agent import Graph, graphs, saver
 from vasishta.config import Config, load
 from vasishta.host import Connections, Host, build, close
+from vasishta.world.apps.registry import registered_at_boot
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.protocols.webhook.event import Event
 from vasishta.world.sandbox.run import PYTHON, run
@@ -118,6 +119,7 @@ async def served(built: FastAPI) -> AsyncIterator[None]:
             graph, named = graphs(host, checkpointer)
             fitted(built, host, host.pool.connection, graph, named)
             await armed(host, host.pool.connection)
+            await registered_at_boot(host, host.pool.connection)
             host.scheduler.start()
             yield
     finally:

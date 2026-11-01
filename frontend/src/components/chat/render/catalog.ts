@@ -74,7 +74,7 @@ export const catalog = defineCatalog(schema, {
         start: z.number().int().min(0).optional(),
       }),
       description:
-        "Plays a YouTube video from its link (youtube.com/watch, youtu.be, shorts, embed); `start` in seconds.",
+        "Plays a YouTube video, music or song from its link (youtube.com/watch, youtu.be, shorts, embed); `start` in seconds.",
     },
     Vimeo: {
       props: z.object({ url: z.string(), title: z.string().optional() }),
@@ -83,7 +83,7 @@ export const catalog = defineCatalog(schema, {
     Spotify: {
       props: z.object({ url: z.string(), title: z.string().optional() }),
       description:
-        "Plays a Spotify track, album, playlist, episode or show from its open.spotify.com link or spotify: URI.",
+        "Plays Spotify music: a song or track, album, playlist, episode or show from its open.spotify.com link or spotify: URI.",
     },
     GoogleMap: {
       props: z.object({
@@ -153,7 +153,7 @@ export const catalog = defineCatalog(schema, {
     },
     Excalidraw: {
       props: file,
-      description: `An Excalidraw drawing (a .excalidraw file: Excalidraw's own JSON scene, with "type": "excalidraw", "version": 2, "elements" and "appState"), opened on Excalidraw's canvas in the side viewer, where the user can draw on it — ${FILE} Edit the drawing by writing a new file and drawing it again.`,
+      description: `A diagram, flowchart, sketch or architecture drawing on an Excalidraw canvas (a .excalidraw file: Excalidraw's own JSON scene, with "type": "excalidraw", "version": 2, "elements" and "appState"), opened on Excalidraw's canvas in the side viewer, where the user can draw on it — ${FILE} Edit the drawing by writing a new file and drawing it again.`,
     },
     Audio: {
       props: media,

@@ -38,11 +38,14 @@ async def test_components_lists_and_matches_through_the_binding(
     assert shown == {"outcome": "answered", "status": None}
     assert listing["count"] == len(listing["components"]) > 20
     assert set(listing["components"][0]) == {"name", "description"}
+    # Words match names and descriptions; five at most, never the whole list.
     text, shown = await tool.invoke(reason="a chart", query="bar chart")
     hits = json.loads(text)
-    assert [c["name"] for c in hits["components"]] == ["BarGraph"]
+    assert hits["components"][0]["name"] == "BarGraph"
     assert hits["components"][0]["props"]["type"] == "object"
     assert hits["components"][0]["children"] is False
+    assert hits["count"] == len(hits["components"]) <= 5
+    assert "listing" not in hits
 
 
 async def test_render_acknowledges_the_tree(

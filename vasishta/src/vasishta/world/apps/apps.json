@@ -1,0 +1,165 @@
+[
+  {
+    "name": "Preview",
+    "description": "Opens a PDF or an image: pages, thumbnails, zoom, search and text selection for a PDF; zoom and pan for an image.",
+    "opens": [
+      "application/pdf",
+      "pdf",
+      "image/*",
+      "png",
+      "jpg",
+      "jpeg",
+      "gif",
+      "webp",
+      "svg",
+      "bmp"
+    ],
+    "default_for": [
+      "pdf",
+      "png",
+      "jpg",
+      "jpeg",
+      "gif",
+      "webp",
+      "svg",
+      "bmp"
+    ],
+    "control": null
+  },
+  {
+    "name": "Spreadsheet",
+    "description": "Opens a spreadsheet or a table of any size read-only, as the workbook itself: cell styles, merges, number formats, formulas, every sheet as a tab.",
+    "opens": [
+      "text/csv",
+      "csv",
+      "tsv",
+      "xlsx",
+      "xlsm",
+      "xls",
+      "xlsb",
+      "ods"
+    ],
+    "default_for": [
+      "csv",
+      "tsv",
+      "xlsx",
+      "xlsm",
+      "xls",
+      "xlsb",
+      "ods"
+    ],
+    "control": null
+  },
+  {
+    "name": "Text Editor",
+    "description": "Opens text: markdown formatted with its source a tab away; code, JSON, logs and other text in a read-only editor with highlighting.",
+    "opens": [
+      "text/*",
+      "md",
+      "txt",
+      "json",
+      "jsonl",
+      "log",
+      "yaml",
+      "yml",
+      "xml",
+      "toml",
+      "py",
+      "js",
+      "ts",
+      "sql",
+      "sh",
+      "html",
+      "css"
+    ],
+    "default_for": [
+      "md",
+      "txt",
+      "json",
+      "jsonl",
+      "log",
+      "yaml",
+      "yml",
+      "xml",
+      "toml",
+      "py",
+      "js",
+      "ts",
+      "sql",
+      "sh",
+      "css"
+    ],
+    "control": null
+  },
+  {
+    "name": "Music",
+    "description": "Plays an audio file; the user owns pause and seek.",
+    "opens": [
+      "audio/*",
+      "mp3",
+      "wav",
+      "ogg",
+      "m4a"
+    ],
+    "default_for": [
+      "mp3",
+      "wav",
+      "ogg",
+      "m4a"
+    ],
+    "control": null
+  },
+  {
+    "name": "Videos",
+    "description": "Plays a video file; the user owns pause and seek.",
+    "opens": [
+      "video/*",
+      "mp4",
+      "webm",
+      "mov"
+    ],
+    "default_for": [
+      "mp4",
+      "webm",
+      "mov"
+    ],
+    "control": null
+  },
+  {
+    "name": "Excalidraw",
+    "description": "A diagram, flowchart, sketch or architecture drawing on an Excalidraw canvas the user can draw on, from a .excalidraw scene file.",
+    "opens": [
+      "excalidraw"
+    ],
+    "default_for": [
+      "excalidraw"
+    ],
+    "control": null
+  },
+  {
+    "name": "YouTube",
+    "description": "Plays a YouTube video, music or song from its link.",
+    "opens": [
+      "youtube.com",
+      "youtu.be"
+    ],
+    "default_for": [
+      "youtube.com",
+      "youtu.be"
+    ],
+    "control": null
+  },
+  {
+    "name": "Maps",
+    "description": "A Google map: a place searched and pinned, a route between two points, or a point centered.",
+    "opens": [
+      "maps.google.com",
+      "google.com/maps"
+    ],
+    "default_for": [
+      "maps.google.com",
+      "google.com/maps"
+    ],
+    "control": null
+  }
+]
