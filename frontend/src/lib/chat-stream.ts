@@ -480,6 +480,11 @@ export function pointerOf(result: string): { hash: string | null; kind: string |
 }
 
 /** The hash out of a pointer as the model writes it, `kind#hash`; a bare hash is its own. */
+/** A row's hash, as its pointer names it: its id's first twelve hex characters (pointers.py prefixed). */
+export function hashOfId(id: string): string {
+  return id.replaceAll("-", "").slice(0, 12);
+}
+
 export function hashOf(pointer: string): string {
   return pointer.trim().toLowerCase().split("#").pop() ?? "";
 }

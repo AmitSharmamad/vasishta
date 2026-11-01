@@ -26,7 +26,7 @@ class Apps:
         return router
 
     def files(self) -> APIRouter:
-        """A package's files, open: its sandboxed page has no origin, so it carries no sign-in."""
+        """A package's files behind sign-in: the window's request for the page brings the cookie."""
         router = APIRouter()
         router.add_api_route("/apps/{name}/{path:path}", self.served, methods=["GET"])
         return router

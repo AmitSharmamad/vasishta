@@ -1,6 +1,6 @@
 "use client";
 
-// Slack, as a desktop app: the workspace's channels down the left, the open
+// Slack, the slack package's app (apps/build.ts bundles it): the workspace's channels down the left, the open
 // channel's messages (`?channel=` in the window's address), and a box to post
 // to it. Every read and every post is one call of the agent's own rest tool
 // (rest.ts), so the app never holds a token. A Slack
@@ -16,8 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Menu } from "@/components/app/menu";
 import { askHref, copyLink } from "@/components/app/link-menu";
-import { useOpenHref } from "../open";
-import { UNCONNECTED, rest } from "./rest";
+import { useOpenHref } from "@/components/os/open";
+import { UNCONNECTED, rest } from "@/components/os/apps/rest";
 
 const SERVICE = "slack";
 /** A channel's address in the app. */

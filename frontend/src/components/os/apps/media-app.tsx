@@ -17,7 +17,9 @@
 // Preview, Text Editor, Spreadsheet and Excalidraw open a chat's file with the
 // side pane's own view for its type.
 import { useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { MemoryRow } from "@/lib/agent";
+import { hashOfId } from "@/lib/chat-stream";
 import { fileUrl } from "@/lib/files";
 import { Icons, type IconType } from "@/lib/icons";
 import { cn } from "@/lib/utils";
@@ -28,6 +30,8 @@ import { GoogleMapEmbed, YouTubeEmbed } from "@/components/chat/render/embeds";
 import { FILES, VideoFile, type Props as FileProps } from "@/components/chat/render/files";
 import type { GoogleMapProps } from "@/components/chat/render/embeds/google-maps";
 import { RenderPlace, RenderSession } from "@/components/chat/render/session";
+import { TextView } from "@/components/chat/text-view";
+import { Failed, Loading } from "@/components/chat/viewer-status";
 import { appFor } from "../apps";
 import { chatHref } from "../links";
 import { DEFAULT_APPS, appHref, usePlayed, type AppHref, type Played } from "./media";
@@ -103,6 +107,13 @@ function FileApp({ app, view, raw, props }: { app: AppHref; view: string | null;
   const played = usePlayed(app);
   const { label, Icon } = appFor(app);
   const Draw = view ? FILES[view] : undefined;
+  if (props && view === "Memory" && typeof props.id === "string") {
+    return (
+      <Staged raw={raw!}>
+        <MemoryText id={props.id} />
+      </Staged>
+    );
+  }
   if (props && Draw) {
     return (
       <Staged raw={raw!}>
@@ -366,3 +377,33 @@ function parsed(raw: string | null): Record<string, unknown> | null {
     return null;
   }
 }
+
+/** A memory in Text Editor: its body as a markdown file, through the text view a file opens in
+ *  (formatted, with its source a tab away), read from the memories the agent keeps. */
+function MemoryText({ id }: { id: string }) {
+  // The body as a file the text view fetches: an object URL, let go when the window moves on.
+  const [read, setRead] = useState<{ url: string; bytes: number } | null | false>(null);
+  useEffect(() => {
+    let alive = true;
+    let made: string | null = null;
+    fetch("/api/agent/memories")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((rows: MemoryRow[]) => {
+        const body = rows.find((m) => m.id === id)?.body;
+        if (!alive) return;
+        if (body === undefined) return setRead(false);
+        made = URL.createObjectURL(new Blob([body], { type: "text/markdown" }));
+        setRead({ url: made, bytes: body.length });
+      })
+      .catch(() => alive && setRead(false));
+    return () => {
+      alive = false;
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [id]);
+  if (read === false) return <Failed label="This memory is gone: the agent forgot it, or it was never kept." />;
+  if (read === null) return <Loading label="Loading memory…" />;
+  const name = `memory-${hashOfId(id)}.md`;
+  return <TextView key={read.url} url={read.url} file={{ staged_file: name, name, content_type: "text/markdown", bytes: read.bytes }} />;
+}
+

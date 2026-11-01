@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { AgentError, listApps, listChats, listFiles, listMemories, listServices, listTimers, listWebhooks, type AppRow } from "@/lib/agent";
 import { gateFace, gateOfStanding } from "@/lib/gate";
 import { readHelp } from "@/lib/help";
+import { catalog } from "@/lib/store";
 import type { DesktopAppData } from "@/components/os/apps/desktop-app";
 import { ServicesApp } from "@/components/os/apps/services";
 import ReviewPage from "@/app/chat/[session]/review/page";
@@ -81,6 +82,7 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
       return { title: app.name, app: { kind: "package", name: app.name, entry: app.entry, file: await itemOf(search) } };
     },
   },
+  { at: "store", title: "Store", show: async () => ({ app: { kind: "store", catalog: await catalog() } }) },
   { at: "services", title: "Services", show: (_, search) => ({ page: <ServicesApp search={search} /> }) },
   { at: "monitor", title: "System Monitor", show: async () => ({ app: { kind: "monitor", running: await running() } }) },
   { at: "terminal", title: "Terminal", show: () => ({ app: { kind: "terminal" } }) },
@@ -92,8 +94,6 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
   { at: "text-editor", title: "Text Editor", show: () => ({ app: { kind: "text-editor" } }) },
   { at: "spreadsheet", title: "Spreadsheet", show: () => ({ app: { kind: "spreadsheet" } }) },
   { at: "excalidraw", title: "Excalidraw", show: () => ({ app: { kind: "excalidraw" } }) },
-  { at: "slack", title: "Slack", show: () => ({ app: { kind: "slack" } }) },
-  { at: "github", title: "GitHub", show: () => ({ app: { kind: "github" } }) },
   { at: "mario", title: "Mario", show: () => ({ app: { kind: "mario" } }) },
   { at: "chess", title: "Chess", show: () => ({ app: { kind: "chess" } }) },
   { at: "tic-tac-toe", title: "Tic Tac Toe", show: () => ({ app: { kind: "tic-tac-toe" } }) },

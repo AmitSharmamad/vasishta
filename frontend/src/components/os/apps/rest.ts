@@ -1,7 +1,7 @@
 // The agent's own tools, called directly as a desktop app's click: `tool` makes
 // any one call, and `rest` is the rest tool's (a service by name, a method, an
-// endpoint with its path and query parts, a body). Slack, GitHub and the
-// Terminal call through here.
+// endpoint with its path and query parts, a body). The Terminal calls through
+// here, and so do the packaged apps (apps/), their calls answered by their window.
 
 export type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 

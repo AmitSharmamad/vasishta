@@ -2,16 +2,21 @@
 //
 //   bun apps/build.ts
 //
-// For each folder holding a manifest.json: its app (src/main.tsx, which renders
-// the desktop's own app component from frontend/src) is bundled into app/app.js,
-// the frontend's stylesheet is compiled for it into app/app.css, and its page is
-// written as app/index.html. Then the manifest, its service/ file and its app/
+// For each folder holding a manifest.json: its app (src/main.tsx and src/App.tsx,
+// built on the frontend's own components) is bundled, the frontend's stylesheet
+// is compiled for it, and both go inside its page, written as app/index.html:
+// one file, since the server serves a package's files behind sign-in and the
+// sandboxed page's own requests carry none (os/apps/package-app.tsx), while the
+// window's request for the page does. Then the manifest, its service/ file and its app/
 // files are zipped as dist/<name>-<version>.agent, the manifest carrying each
 // file's sha256 so the installer checks every one. `next/navigation` becomes the
 // page's own (navigation.ts); everything else is the frontend's code as it is.
+// Last, dist/catalog.json lists every package as the Store shows it: its
+// manifest's words, what each half brings, and its file, size and digest. Run as
+// `make store`; a marketplace's catalog can take this file's place later.
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import type { BunPlugin } from "bun";
 
 const HERE = import.meta.dir;
@@ -19,13 +24,18 @@ const FRONTEND = join(HERE, "..", "frontend");
 const SRC = join(FRONTEND, "src");
 const DIST = join(HERE, "dist");
 
-/** The frontend's imports, resolved as the frontend resolves them: `@/` is its src, packages its node_modules. */
+/** The frontend's imports, resolved as the frontend resolves them: `@/` is its src, packages its node_modules.
+ *  Every bare import is answered here, from the importing file's own folder: left to Bun's default,
+ *  the ES-module packages imported from the frontend's files (the icons, the marks, the menus)
+ *  were left out of the bundle, and the page failed as it started. */
 const frontend: BunPlugin = {
   name: "frontend",
   setup(build) {
     build.onResolve({ filter: /^next\/navigation$/ }, () => ({ path: join(HERE, "navigation.ts") }));
     build.onResolve({ filter: /^@\// }, (args) => ({ path: Bun.resolveSync(`./${args.path.slice(2)}`, SRC) }));
-    build.onResolve({ filter: /^[^./]/ }, (args) => (args.importer.startsWith(HERE) ? { path: Bun.resolveSync(args.path, FRONTEND) } : undefined));
+    build.onResolve({ filter: /^(?!@\/)[^./]/ }, (args) => ({
+      path: Bun.resolveSync(args.path, args.importer.startsWith(HERE) ? FRONTEND : dirname(args.importer)),
+    }));
   },
 };
 
@@ -40,8 +50,10 @@ async function stylesheet(): Promise<string> {
   return compiler.build(scanner.scan());
 }
 
-/** The page: the desktop's faces, the stylesheet, the root the app renders into, the script. */
-function page(title: string): string {
+/** The page: the desktop's faces, the stylesheet, the root the app renders into, the script,
+ *  all inside it. A `</script` in the script's own text would end the tag early; escaped, it
+ *  reads the same wherever the script holds it (a string, a template, a regex). */
+function page(title: string, css: string, js: string): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -51,12 +63,12 @@ function page(title: string): string {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@400;500;600;700&family=Ubuntu+Sans+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="app.css">
+<style>${css.replaceAll("</style", "<\\/style")}</style>
 <style>:root{--font-stack:"Ubuntu Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--font-mono:"Ubuntu Sans Mono",ui-monospace,Menlo,monospace}body{font-family:var(--font-stack)}</style>
 </head>
 <body class="bg-background text-foreground antialiased">
 <div id="root" class="h-dvh"></div>
-<script src="app.js"></script>
+<script>${js.replaceAll("</script", "<\\/script")}</script>
 </body>
 </html>
 `;
@@ -78,16 +90,13 @@ async function built(folder: string, css: string): Promise<string> {
   if (manifest.app) {
     const out = await Bun.build({
       entrypoints: [join(folder, "src", "main.tsx")],
-      outdir: app,
-      naming: "app.js",
       target: "browser",
       minify: true,
       define: { "process.env.NODE_ENV": JSON.stringify("production") },
       plugins: [frontend],
     });
-    if (!out.success) throw new AggregateError(out.logs, `${manifest.name}: the app did not build`);
-    await writeFile(join(app, "app.css"), css);
-    await writeFile(join(app, "index.html"), page(manifest.name));
+    if (!out.success || out.outputs.length !== 1) throw new AggregateError(out.logs, `${manifest.name}: the app did not build to one file`);
+    await writeFile(join(app, "index.html"), page(manifest.name, css, await out.outputs[0].text()));
   }
   // The packed manifest names every file's digest; the source one stays as written.
   const paths = [...(await filesUnder(join(folder, "service"), folder)), ...(manifest.app ? await filesUnder(app, folder) : [])].sort();
@@ -109,10 +118,54 @@ async function built(folder: string, css: string): Promise<string> {
   return target;
 }
 
+/** One package as the Store lists it: its manifest's words, what each half brings, and its file. */
+type Listed = {
+  name: string;
+  version: string;
+  description: string;
+  service: { auth: string; documents: number } | null;
+  app: { opens: string[]; default_for: string[] } | null;
+  file: string;
+  bytes: number;
+  sha256: string;
+};
+
+async function listed(folder: string, target: string): Promise<Listed> {
+  const manifest = JSON.parse(await readFile(join(folder, "manifest.json"), "utf8")) as {
+    name: string;
+    version: string;
+    description: string;
+    service?: string;
+    app?: { opens: string[]; default_for?: string[] };
+  };
+  const service = manifest.service
+    ? (JSON.parse(await readFile(join(folder, manifest.service), "utf8")) as { auth: { type: string }; pieces: unknown[] })
+    : null;
+  const data = await readFile(target);
+  return {
+    name: manifest.name,
+    version: manifest.version,
+    description: manifest.description,
+    service: service ? { auth: service.auth.type, documents: service.pieces.length } : null,
+    app: manifest.app ? { opens: manifest.app.opens, default_for: manifest.app.default_for ?? [] } : null,
+    file: relative(DIST, target),
+    bytes: data.length,
+    sha256: sha(data),
+  };
+}
+
+// dist/ is the build's alone: made fresh, so a package removed or renamed leaves nothing behind.
+await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST, { recursive: true });
 const css = await stylesheet();
+const catalog: Listed[] = [];
 for (const entry of await readdir(HERE, { withFileTypes: true })) {
   if (!entry.isDirectory() || entry.name === "dist" || !(await Bun.file(join(HERE, entry.name, "manifest.json")).exists())) continue;
-  const target = await built(join(HERE, entry.name), css);
+  const folder = join(HERE, entry.name);
+  const target = await built(folder, css);
+  catalog.push(await listed(folder, target));
   console.log(`${relative(HERE, target)}  ${((await Bun.file(target).size) / 1024).toFixed(0)} KB`);
 }
+catalog.sort((a, b) => a.name.localeCompare(b.name));
+await writeFile(join(DIST, "catalog.json"), `${JSON.stringify({ packages: catalog }, null, 2)}\n`);
+console.log(`dist/catalog.json  ${catalog.length} packages`);

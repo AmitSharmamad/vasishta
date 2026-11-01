@@ -13,7 +13,6 @@
 // Services page); elsewhere it wears the frame of the app it is at.
 import { Icons, type IconType } from "@/lib/icons";
 import { LINKS, SETTINGS } from "@/components/vasishta/primary-nav";
-import { brandIcon } from "@/lib/marks";
 import { appOf } from "./links";
 
 export type App = { href: string; label: string; Icon: IconType };
@@ -39,6 +38,13 @@ export const PLACES: App[] = [
 const SETTING_PAGES = ["/admin/settings", "/appearance", "/services", "/tools"];
 export const inSettings = (href: string) => SETTING_PAGES.some((page) => appOf(page) === appOf(href));
 
+/** Which window an address belongs to: the Library's places share one, as a file manager's
+ *  locations do, and so do Settings' pages; every other app has its own. */
+export function windowOf(href: string): string {
+  const app = appOf(href);
+  return PLACES.some((p) => appOf(p.href) === app) ? "library" : inSettings(`/${app}`) ? "settings" : app;
+}
+
 /** The dock: the primitives only. Library opens a window on the places; search is
  *  the top bar's (Ctrl K); the rest of the apps sit in the app grid. */
 export const DOCK: App[] = [
@@ -48,8 +54,8 @@ export const DOCK: App[] = [
 ];
 
 /** The apps beyond the places, listed in the app grid: those a chat plays or shows things in
- *  (apps/media.ts DEFAULT_APPS),
- *  and Slack and GitHub, which work through the agent's rest tool (apps/rest.ts). */
+ *  (apps/media.ts DEFAULT_APPS), and the desktop's own. GitHub and Slack are packages (apps/),
+ *  listed with the packages installed. */
 export const TILE_APPS: App[] = [
   { href: "/music", label: "Music", Icon: Icons.FileAudio },
   { href: "/videos", label: "Videos", Icon: Icons.FileVideo },
@@ -60,8 +66,7 @@ export const TILE_APPS: App[] = [
   { href: "/spreadsheet", label: "Spreadsheet", Icon: Icons.FileSheet },
   { href: "/excalidraw", label: "Excalidraw", Icon: Icons.FileSketch },
   { href: "/installer", label: "Installer", Icon: Icons.Add },
-  { href: "/slack", label: "Slack", Icon: brandIcon("slack") },
-  { href: "/github", label: "GitHub", Icon: brandIcon("github") },
+  { href: "/store", label: "Store", Icon: Icons.Store },
   { href: "/help", label: "Help", Icon: Icons.Help },
   { href: "/mario", label: "Mario", Icon: Icons.Game },
   { href: "/chess", label: "Chess", Icon: Icons.Chess },
@@ -133,6 +138,15 @@ export const FRAMES: Record<string, Frame> = {
       { href: "/admin/notifications?state=unread", label: "Unread", Icon: Icons.NeedsYou },
       { href: "/admin/notifications?state=read", label: "Read", Icon: Icons.Check },
     ],
+  },
+  store: {
+    places: [
+      { href: "/store", label: "All packages", Icon: Icons.Store },
+      { href: "/store?show=installed", label: "Installed", Icon: Icons.Check },
+      { href: "/store?show=updates", label: "Updates", Icon: Icons.Retry },
+    ],
+    filter: "q",
+    view: "list",
   },
   sandbox: {
     filter: "q",

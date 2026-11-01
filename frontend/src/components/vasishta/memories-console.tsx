@@ -35,6 +35,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { LocalTime } from "@/components/vasishta/local-time";
 import { timelineHref } from "@/components/vasishta/journey";
 import { useOpenHref } from "@/components/os/open";
+import { hashOfId } from "@/lib/chat-stream";
 
 const seconds = (iso: string): number => Math.floor(Date.parse(iso) / 1000);
 
@@ -89,7 +90,7 @@ function MemorySheet({ m, onClose }: { m: MemoryRow; onClose: () => void }) {
     ["Shown to the agent", `${m.shown} ${m.shown === 1 ? "time" : "times"}`],
     ["Saved", <LocalTime key="kept" seconds={seconds(m.created_at)} relative />],
     ["Updated", <LocalTime key="changed" seconds={seconds(m.updated_at)} relative />],
-    ["ID", m.id.replaceAll("-", "").slice(0, 12), { mono: true }],
+    ["ID", hashOfId(m.id), { mono: true }],
   ];
 
   return (

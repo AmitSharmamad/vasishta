@@ -72,7 +72,7 @@ def fitted(
 ) -> None:
     """Each concern's routes included on the app behind sign-in, the world's inbound mounted.
 
-    Open: sign-in itself, the OAuth landing, a package's app files, and the vendors' inbound.
+    Open: sign-in itself, the OAuth landing, and the vendors' inbound; nothing else.
     """
     users = Users(host, connections)
     credentials = Credentials(host, connections)
@@ -81,8 +81,8 @@ def fitted(
     guard = [Depends(users.signed_in)]
     built.include_router(users.routes())
     built.include_router(credentials.landed())
-    built.include_router(apps.files())
     built.include_router(users.guarded(), dependencies=guard)
+    built.include_router(apps.files(), dependencies=guard)
     built.include_router(Services(host, connections).routes(), dependencies=guard)
     built.include_router(credentials.routes(), dependencies=guard)
     built.include_router(Files(host.config).routes(), dependencies=guard)

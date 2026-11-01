@@ -3,8 +3,9 @@
 // carries no sign-in, so it reaches nothing on the agent's server itself: its
 // calls of the agent's tools (os/apps/rest.ts fetches /api/agent/tools/<name>)
 // go to the window over postMessage as a `call`, and come back as an
-// `answer` the window got by making the same request. An address outside the
-// app (Services, a chat, a github.com page) goes to the window as an `open`.
+// `answer` the window got by making the same request; the window answers only
+// the rest tool on the package's own service. An address outside the app
+// (Services, a chat, a github.com page) goes to the window as a `go`.
 // The page says `ready` once it listens.
 
 type Answer = { kind: "answer"; id: number; status: number; body: string };
@@ -15,7 +16,7 @@ let last = 0;
 
 /** Ask the window to open an address: a desktop page, or a page on the web. */
 export function openOutside(href: string): void {
-  parent.postMessage({ kind: "open", href }, "*");
+  parent.postMessage({ kind: "go", href }, "*");
 }
 
 /** Route the page's tool calls through its window, then say the page is ready. */

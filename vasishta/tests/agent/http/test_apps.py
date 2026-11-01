@@ -68,12 +68,16 @@ async def test_every_app_is_listed_with_where_it_came_from(client: httpx.AsyncCl
 
 
 async def test_a_package_file_comes_down_sandboxed_and_nothing_else_does(
-    client: httpx.AsyncClient, app: FastAPI
+    client: httpx.AsyncClient, app: FastAPI, folder: Path
 ) -> None:
-    """The files are open: the page they make has no origin, so it carries no sign-in."""
+    """Behind sign-in like every route; a name climbs out of apps/ no more than a path does."""
     unsigned = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://agent")
-    assert (await unsigned.get("/apps/things/app.js")).status_code == 200
+    assert (await unsigned.get("/apps/things/app.js")).status_code == 401
     assert (await unsigned.get("/apps")).status_code == 401
+    (folder / "secret.txt").write_text("the deployment's")
+    for name in ("%2e%2e", ".%2e", "%2e."):
+        beside = await client.get(f"/apps/{name}/secret.txt")
+        assert (beside.status_code, beside.json()["refusal"]) == (422, "malformed_call"), name
     page = await client.get("/apps/things/index.html")
     assert (page.status_code, page.content) == (200, PAGE)
     assert page.headers["content-security-policy"] == "sandbox allow-scripts"

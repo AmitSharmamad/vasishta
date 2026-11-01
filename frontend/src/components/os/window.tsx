@@ -32,7 +32,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState } from "@/components/app/empty-state";
 import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
 import { DesktopApp, type DesktopAppData } from "./apps/desktop-app";
-import { appFor, frameFor } from "./apps";
+import { appFor, frameFor, windowOf } from "./apps";
 import { WindowFrame } from "./frame";
 import { appOf, catchLinks, routeOf, type Route } from "./links";
 import { DesktopOpen, linkTo } from "./open";
@@ -49,6 +49,13 @@ const SNAPPED: Record<Exclude<Snap, "free">, string> = {
   left: "inset-y-0 left-0 w-1/2 rounded-none",
   right: "inset-y-0 right-0 w-1/2 rounded-none",
 };
+
+
+/** Whether a window at `here` walks to `route` itself: its own app's address, or its group's
+ *  (apps.ts windowOf). Another app's address opens in that app's window instead. */
+function owns(here: string, route: Route): route is Extract<Route, { kind: "window" }> {
+  return route.kind === "window" && windowOf(route.href) === windowOf(here);
+}
 
 export function OsWindow({
   start,
@@ -148,8 +155,8 @@ export function OsWindow({
 
   useEffect(() => {
     if (!body.current) return;
-    return catchLinks(body.current, (route, fresh) => (route.kind === "window" && !fresh ? router.push(route.href) : onLeave(route, fresh)));
-  }, [router, onLeave]);
+    return catchLinks(body.current, (route, fresh) => (!fresh && owns(href, route) ? router.push(route.href) : onLeave(route, fresh)));
+  }, [router, onLeave, href]);
 
   // The desktop sends a window it raises to the address a link named.
   const sent = useRef(goTo?.n ?? 0);
@@ -233,11 +240,12 @@ export function OsWindow({
     corner.addEventListener("pointerup", () => corner.removeEventListener("pointermove", move), { once: true });
   };
 
-  // Where a page in this window opens an address from code: here, as its links do, or a fresh window.
+  // Where a page in this window opens an address from code: here when it is this window's own,
+  // as its links do; another app's opens in that app's window, and a fresh one when asked.
   const openHere = (to: string, fresh: boolean) => {
     const route = routeOf(new URL(to, window.location.origin));
     if (route.kind === "leave") return void window.open(to, "_blank", "noopener");
-    if (route.kind === "window" && !fresh) return router.push(route.href);
+    if (!fresh && owns(href, route)) return router.push(route.href);
     onLeave(route, fresh);
   };
 

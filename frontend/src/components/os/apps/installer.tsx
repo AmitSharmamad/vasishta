@@ -19,8 +19,8 @@ import { EmptyState } from "@/components/app/empty-state";
 import { useOpenHref } from "../open";
 import { packagesChanged, usePackages } from "../packages";
 
-type Installed = { name: string; auth: string; documents: number; written: boolean; version: string | null; app: boolean };
-type Outcome = { name: string; installed: Installed | null; refusal: string | null; message: string | null };
+export type Installed = { name: string; auth: string; documents: number; written: boolean; version: string | null; app: boolean };
+export type Outcome = { name: string; installed: Installed | null; refusal: string | null; message: string | null };
 type State =
   | { at: "checking" }
   | { at: "refused"; message: string }
@@ -29,7 +29,7 @@ type State =
 const JSON_BODY = { "content-type": "application/json" };
 
 /** How a service signs in, in words, by its auth type (world/security/api); `public` needs none. */
-const SIGNS_IN: Record<string, string> = {
+export const SIGNS_IN: Record<string, string> = {
   key: "an API key",
   oauth: "OAuth",
   basic: "a username and password",
@@ -49,7 +49,7 @@ async function outcome(res: Response): Promise<Outcome> {
 }
 
 /** A world tool as the user calls it: held for approval (202) when it asks, and this click is that approval. */
-async function called(tool: "install" | "uninstall", args: Record<string, unknown>): Promise<Response> {
+export async function called(tool: "install" | "uninstall", args: Record<string, unknown>): Promise<Response> {
   const res = await fetch(`/api/agent/tools/${tool}`, { method: "POST", headers: JSON_BODY, body: JSON.stringify(args) });
   if (res.status !== 202) return res;
   const { pending } = (await res.json()) as { pending: string };
@@ -57,7 +57,7 @@ async function called(tool: "install" | "uninstall", args: Record<string, unknow
 }
 
 /** The install tool on one package: a dry run answers at once; a real install is approved by the click. */
-async function run(path: string, dryRun: boolean): Promise<Outcome> {
+export async function run(path: string, dryRun: boolean): Promise<Outcome> {
   const reason = dryRun ? "Check a package before installing it" : "Install a package from the desktop";
   return outcome(await called("install", { reason, packages: [path], dry_run: dryRun }));
 }
@@ -71,7 +71,7 @@ async function appRow(name: string): Promise<AppRow | null> {
 }
 
 /** `csv, json` → ".csv and .json"; a MIME type stays as it is. */
-function typesOf(opens: string[]): string {
+export function typesOf(opens: string[]): string {
   const shown = opens.map((t) => (t.includes("/") ? t : `.${t}`));
   return shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}` : (shown[0] ?? "");
 }

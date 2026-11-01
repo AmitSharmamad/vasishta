@@ -1,6 +1,6 @@
 "use client";
 
-// GitHub, as a desktop app laid out as GitHub's own pages are, in the desktop's
+// GitHub, the github package's app (apps/build.ts bundles it), laid out as GitHub's own pages are, in the desktop's
 // style. A header with the mark and where you are (owner / repo); down the left
 // your repositories, newest pushed first, with a filter. A repository opens on
 // its issues: the Open / Closed switch across a bordered list, each row its
@@ -24,8 +24,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Menu, type MenuItem } from "@/components/app/menu";
 import { askHref, copyLink } from "@/components/app/link-menu";
-import { useOpenHref } from "../open";
-import { UNCONNECTED, rest } from "./rest";
+import { useOpenHref } from "@/components/os/open";
+import { UNCONNECTED, rest } from "@/components/os/apps/rest";
 
 const SERVICE = "github";
 const HOME = "/github";

@@ -9,7 +9,6 @@
 import Link from "next/link";
 import { AgentError, listServices, type ServiceRow } from "@/lib/agent";
 import { gateFace, gateOfStanding } from "@/lib/gate";
-import { Icons } from "@/lib/icons";
 import { Mark } from "@/lib/marks";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -17,8 +16,9 @@ import { EmptyState, ErrorState } from "@/components/app/empty-state";
 import { RecordList, RecordRow } from "@/components/app/record-list";
 import { LinkMenu } from "@/components/app/link-menu";
 import { GateBadge } from "@/components/vasishta/gate-badge";
-import { serviceMenu, ServicePanel, type ServiceParts } from "@/components/vasishta/service-panel";
+import { serviceMenu, ServicePanel } from "@/components/vasishta/service-panel";
 import type { View } from "../apps";
+import { Pane } from "../pane";
 
 type Show = "all" | "needs" | "connected";
 
@@ -130,26 +130,5 @@ export async function ServicesApp({ search }: { search: Promise<Record<string, s
       </div>
       {panel}
     </div>
-  );
-}
-
-/** The chosen service, as the right half of the window: its name and standing, the body, Uninstall at the foot. */
-function Pane({ title, meta, footer, body, close }: ServiceParts & { close: string }) {
-  return (
-    <section aria-label="Service" className="flex min-w-0 flex-1 flex-col bg-card shadow-[-1px_0_0_0_var(--border)]">
-      <header className="flex items-start gap-3 border-b border-border px-6 pt-5 pb-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h2 className="flex items-center gap-3 text-lg font-medium">{title}</h2>
-          {meta ? <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ui text-muted-foreground">{meta}</div> : null}
-        </div>
-        <Button variant="ghost" size="icon-sm" asChild>
-          <Link href={close} aria-label="Close" scroll={false}>
-            <Icons.Close />
-          </Link>
-        </Button>
-      </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{body}</div>
-      {footer ? <div className="flex items-center gap-2 border-t border-border px-6 py-3">{footer}</div> : null}
-    </section>
   );
 }

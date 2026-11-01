@@ -12,7 +12,7 @@ from vasishta.world.apps.registry import App
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.packages.manifest import APP, Manifest, Package
 from vasishta.world.services.publish import Installed, published
-from vasishta.world.services.service import Service
+from vasishta.world.services.service import Service, plain
 
 
 def as_app(manifest: Manifest) -> App:
@@ -53,7 +53,11 @@ def unpacked(config: Config, name: str, files: dict[str, bytes]) -> None:
 
 
 def located(config: Config, name: str, path: str) -> Path:
-    """The unpacked file a package's window asks for; a path outside its folder refuses."""
+    """The unpacked file a package's window asks for; a name or path outside apps/<name> refuses."""
+    try:
+        plain(name)
+    except ValueError as error:
+        raise Refused(Refusal.MALFORMED_CALL, f"no package named {name}: {error}") from error
     root = (config.apps / name).resolve()
     found = (root / path).resolve()
     if not found.is_relative_to(root) or not found.is_file():

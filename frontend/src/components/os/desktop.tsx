@@ -48,7 +48,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { APPS, DOCK, PLACES, TILE_APPS, appFor, inSettings, type App } from "./apps";
+import { APPS, DOCK, PLACES, TILE_APPS, appFor, inSettings, windowOf, type App } from "./apps";
 import { DEFAULT_APPS, appHref, remember, type AppView } from "./apps/media";
 import { appOf, catchLinks, chatHref, routeOf, type Route } from "./links";
 import { Banner, WorkingPill, useWaiting } from "./banner";
@@ -152,12 +152,10 @@ export function Desktop({
       setOver("none");
       // A fresh chat keeps the path (/os), so it is counted, never pushed: the console remounts on the count.
       if (route.kind === "chat") return route.chat ? router.push(chatHref(route.chat, route.hash)) : openNewChat(router, route.draft);
-      const app = appOf(route.href);
       setWins((all) => {
         // The Library's places are one window, as a file manager's are, and so are
-        // Settings' pages: each walks between them.
-        const group = (a: string) => (PLACES.some((p) => appOf(p.href) === a) ? "library" : inSettings(`/${a}`) ? "settings" : a);
-        const open = fresh ? undefined : all.find((w) => group(appOf(w.at)) === group(app));
+        // Settings' pages: each walks between them (apps.ts windowOf).
+        const open = fresh ? undefined : all.find((w) => windowOf(w.at) === windowOf(route.href));
         if (open) {
           const sent = follow && open.at !== route.href ? { href: route.href, n: (open.goTo?.n ?? 0) + 1 } : open.goTo;
           return raise(all.map((w) => (w.id === open.id ? { ...w, goTo: sent } : w)), open.id);
@@ -241,12 +239,10 @@ export function Desktop({
   useEffect(() => {
     // The desktop's shortcuts, from the one list (lib/shortcuts.ts), each asked at the press
     // whether it's on: the app's own (Settings, New chat, Help) open here, as windows or a
-    // fresh chat; the apps follow the dock's order (Alt 1…5, Alt 0 all of them).
+    // fresh chat; the apps follow the dock's order (Alt 1…3, Alt 0 all of them).
     const APP_KEYS: Record<string, string> = {
       "app-library": "/memories",
       "app-terminal": "/terminal",
-      "app-github": "/github",
-      "app-slack": "/slack",
       settings: "/admin/settings",
       help: "/help",
     };
@@ -483,11 +479,6 @@ export function Desktop({
               <Icon />
             </DockTile>
           ))}
-          {PINNED.map(({ href, label, Icon }) => (
-            <DockTile key={label} label={label} running={running(href)} front={!!frontWin && appOf(frontWin.at) === appOf(href)} onClick={() => open(href)} menu={tileMenu(href, label)}>
-              <Icon />
-            </DockTile>
-          ))}
           {/* An app open in a window that has no tile of its own (a file opened in Preview, Spreadsheet,
               Text Editor…): a tile while it is open, gone when its last window closes. */}
           {opened.map(({ href, label, Icon }) => (
@@ -642,9 +633,8 @@ function Torch() {
 
 /** The services pinned to the dock, by their own marks. */
 // Read off the app list by address, not appFor: this runs on the server too, where there is no window.
-const PINNED = TILE_APPS.filter((app) => app.href === "/github" || app.href === "/slack");
-/** Every app the dock already shows a tile for: the chat, its own, the pinned, and the Library's places. */
-const DOCKED = new Set(["chat", ...[...DOCK, ...PINNED, ...PLACES].map((app) => appOf(app.href))]);
+/** Every app the dock already shows a tile for: the chat, its own, and the Library's places. */
+const DOCKED = new Set(["chat", ...[...DOCK, ...PLACES].map((app) => appOf(app.href))]);
 
 /** The dock: a slim column floating at the left edge, so the bottom stays the
  *  composer's. Under the pointer its tiles grow a little, most where it is, as

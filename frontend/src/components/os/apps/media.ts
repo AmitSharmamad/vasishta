@@ -24,6 +24,8 @@ export const DEFAULT_APPS = {
   GoogleMap: "/maps",
   // Not a catalog component: the view lib/files.ts gives a .agent file, so it opens in the installer.
   Installer: "/installer",
+  // Not a catalog component either: a memory (`{ id }`), read in Text Editor as markdown.
+  Memory: "/text-editor",
 } as const;
 export type AppView = keyof typeof DEFAULT_APPS;
 export type AppHref = (typeof DEFAULT_APPS)[AppView];
