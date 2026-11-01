@@ -12,7 +12,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { BrowserWindow, Menu, app, nativeImage, screen, session, shell } from "electron";
-import { startWeb } from "./server.js";
+import { startWeb, stopWeb } from "./server.js";
 
 const HERE = import.meta.dirname;
 const MAC = process.platform === "darwin";
@@ -312,7 +312,10 @@ app.on("window-all-closed", () => {
   if (!MAC) app.quit();
 });
 
-app.on("before-quit", () => web?.stop());
+// stopWeb, not web.stop: web is unset until the server answers, and a quit
+// before then must still take the spawned one down.
+app.on("before-quit", () => stopWeb());
 
-// A terminal's Ctrl-C or a kill quits the way ⌘Q does, so the server goes too.
-for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => app.quit());
+// A terminal's Ctrl-C, its closing, or a kill quits the way ⌘Q does, so the
+// server goes too.
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => app.quit());

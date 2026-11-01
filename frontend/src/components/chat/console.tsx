@@ -62,7 +62,7 @@ import { RunReviewView } from "./review";
 import { TranscriptView } from "./transcript";
 import { isPause } from "./work";
 import { showInstall } from "@/lib/installs";
-import { showPause } from "@/lib/pauses";
+import { isGlobal, showPause } from "@/lib/pauses";
 import { chatHref } from "@/components/os/links";
 
 /** The models a composer may offer: the server's default and the ones a turn may name. */
@@ -625,17 +625,16 @@ function ChatConsole({
   };
 
   // What this chat waits on you for, for the desktop's own dialog (lib/pauses.ts):
-  // the last entry while it is undecided and nothing runs, answered the chat's own way.
-  const answers = useRef({ decideCalls, decideSignIn });
+  // the last entry while it is undecided and nothing runs, when a call of it reaches
+  // past the chat, answered the chat's own way. The rest is asked on its card alone.
+  const answers = useRef(decideCalls);
   useEffect(() => {
-    answers.current = { decideCalls, decideSignIn };
+    answers.current = decideCalls;
   });
   useEffect(() => {
     const tail = entries[entries.length - 1];
-    const key = `${view}:${entries.length}`;
-    if (busy || (tail?.kind !== "permission" && tail?.kind !== "signin") || tail.decided !== undefined) return showPause(null);
-    if (tail.kind === "permission") return showPause({ key, kind: "permission", entry: tail, decide: (d) => void answers.current.decideCalls(d) });
-    showPause({ key, kind: "signin", entry: tail, decide: (c) => void answers.current.decideSignIn(c) });
+    if (busy || tail?.kind !== "permission" || tail.decided !== undefined || !tail.calls.some(isGlobal)) return showPause(null);
+    showPause({ key: `${view}:${entries.length}`, entry: tail, decide: (d) => void answers.current(d) });
   }, [entries, busy, view]);
   useEffect(() => () => showPause(null), []);
 
