@@ -13,6 +13,7 @@ from typing import Annotated
 from fastapi import APIRouter, Cookie, Depends, Request, Response
 from psycopg import AsyncConnection
 
+from vasishta.agent.http.seeds import sown
 from vasishta.agent.http.users import (
     COOKIE,
     SALT_BYTES,
@@ -83,6 +84,7 @@ class Users:
         made = await asyncio.to_thread(hashed, account.password, salt)
         async with self.connections() as connection:
             user = await User.first(connection, account.email, account.name, salt, made)
+            await sown(self.host, connection, user.id)
             return await self.signed(connection, user, request, response)
 
     async def login(self, login: Login, request: Request, response: Response) -> Me:
@@ -108,6 +110,7 @@ class Users:
         made = await asyncio.to_thread(hashed, account.password, salt)
         async with self.connections() as connection:
             user = await User.add(connection, account.email, account.name, salt, made)
+            await sown(self.host, connection, user.id)
         return Named(id=user.id, email=user.email, name=user.name, created_at=user.created_at)
 
     async def signed[Row](

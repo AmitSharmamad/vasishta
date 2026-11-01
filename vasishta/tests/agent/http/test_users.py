@@ -8,10 +8,11 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from tests.conftest import Connection, Shop
+from tests.conftest import Connection
 from tests.world.fakes import (
     ACCOUNT,
     OTHERS,
+    Embedder,
     Scripted,
     Transaction,
     graph_over,
@@ -35,8 +36,8 @@ def past_the_lapse() -> float:
 
 
 @pytest.fixture
-def host(shop: Shop, encryption: Encryption) -> Host:
-    return host_for(shop.app, encryption)
+def host(encryption: Encryption) -> Host:
+    return host_for(Embedder().app, encryption)  # a sign-up embeds the seeds
 
 
 @pytest.fixture
