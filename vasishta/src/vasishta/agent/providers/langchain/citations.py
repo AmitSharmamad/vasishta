@@ -1,13 +1,16 @@
 """The one crossing for what a call cites: resolved, checked by shape, judged, and logged after."""
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
+from uuid import UUID
 
 from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.agents.middleware.types import ToolCallRequest
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 from langchain_core.messages.tool import ToolCall
 from langgraph.types import Command
+from psycopg import AsyncConnection
+from psycopg.rows import DictRow
 from pydantic import ValidationError
 
 from vasishta.agent.providers.langchain.owner import chat_of, user_of
@@ -18,10 +21,13 @@ from vasishta.agent.providers.langchain.pointers import (
     whole,
     words,
 )
+from vasishta.agent.providers.langchain.tools import ANSWERED
 from vasishta.agent.tools.signature import SIGNATURES, Asked, Signature
+from vasishta.agent.tools.world.search import NAME as SEARCH
 from vasishta.host import Connections, Host
 from vasishta.kernel.citation import check, judge
 from vasishta.kernel.citation.check import Cited, Document
+from vasishta.kernel.citation.impressions import Impression, Shown
 from vasishta.kernel.citation.log import Click
 from vasishta.kernel.injection.judge import CUT
 from vasishta.kernel.memory.log import Log
@@ -32,12 +38,15 @@ from vasishta.world.core.refusals import Refusal, Refused, envelope
 BY_NAME: dict[str, Signature] = {one.name: one for one in SIGNATURES}
 #: What the crossing keeps from before the call for after it: the documents, the judgment.
 Checked = tuple[list[Document], judge.Judgment | None]
+#: What stays on the result for the chat to read: how the call went, not what a search showed.
+KEPT = ("outcome", "status")
 
 
 @dataclass(frozen=True)
 class Crossing:
-    """One call as it crossed: where it ran, which call and reply it was, and how it went."""
+    """One call as it crossed: whose and where it ran, which call and reply it was, how it went."""
 
+    user_id: UUID
     chat_id: str
     call_id: str
     reply: str
@@ -65,6 +74,19 @@ def reply_of(messages: list[AnyMessage], call_id: str) -> str:
 
 def refusal(call: ToolCall, refused: Refused) -> ToolMessage:
     return ToolMessage(envelope(refused), tool_call_id=str(call["id"]), name=str(call["name"]))
+
+
+def ran(went: Mapping[str, object]) -> bool:
+    """Whether the call reached the world: it answered with a status, or answered without one."""
+    return isinstance(went.get("status"), int) or went.get("outcome") == ANSWERED
+
+
+def places(went: Mapping[str, object]) -> Shown:
+    """What a search showed, as the log takes it; nothing when the call showed nothing."""
+    listed = went.get("shown")
+    if not isinstance(listed, list):
+        return []
+    return [(str(s), str(k), int(p), float(score)) for s, k, p, score in listed]
 
 
 def in_window(pointers: list[str], messages: list[AnyMessage]) -> tuple[list[Cited], list[str]]:
@@ -166,16 +188,19 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
             return refusal(call, refused)
         answered = await handler(request)
         if isinstance(answered, ToolMessage):
+            went = answered.artifact if isinstance(answered.artifact, dict) else {}
             made = Crossing(
+                user_id=user_of(),
                 chat_id=chat_of(),
                 call_id=str(call["id"]),
                 reply=reply_of(messages, str(call["id"])),
                 tool=signature.name,
-                went=answered.artifact if isinstance(answered.artifact, dict) else {},
+                went=went,
             )
             self.host.later(self.logged(made, cited, documents, judged))
             shown = None if judged is None else judged.model_dump()
-            answered = answered.model_copy(update={"artifact": {**made.went, "judgment": shown}})
+            kept = {name: went.get(name) for name in KEPT}
+            answered = answered.model_copy(update={"artifact": {**kept, "judgment": shown}})
         return answered
 
     async def logged(
@@ -185,16 +210,29 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
         documents: list[Document],
         judged: judge.Judgment | None,
     ) -> None:
-        """What is left for later: a click per document, the outcome and the use on each memory."""
+        """Left for later: a search's showing, a click per document, a memory's outcome and use."""
         named = [bare(c.pointer) for c in cited if c.role == "memory"]
         links = judged.links if judged is not None else []
         unused = [one for one in links if (one.question, one.answer) == ("needed", "fails")]
         failed = [bare(one.pointer) for one in unused]
         status = made.went.get("status")
         async with self.connections() as connection:
-            if documents and judged is not None and isinstance(status, int):  # it ran
-                cited_as = (documents, judged, status)
-                await Click.write(connection, made.chat_id, made.call_id, made.tool, cited_as)
+            if made.tool == SEARCH:
+                await self.shown(connection, made)
+            if documents and judged is not None and ran(made.went):
+                named_as = [(one.service, one.key) for one in documents]
+                seen = await Impression.latest(connection, made.chat_id, named_as)
+                cited_as = (documents, judged, status if isinstance(status, int) else None)
+                await Click.write(
+                    connection, made.user_id, made.chat_id, made.call_id, made.tool, cited_as, seen
+                )
             await Log.answered(connection, made.chat_id, named, str(made.went.get("outcome", "")))
             if failed:
                 await Log.unused(connection, made.chat_id, made.reply, failed)
+
+    async def shown(self, connection: AsyncConnection[DictRow], made: Crossing) -> None:
+        """One impression per hit the search showed, all under the search's call."""
+        query, side = str(made.went.get("query", "")), str(made.went.get("side", ""))
+        await Impression.write(
+            connection, made.user_id, made.chat_id, made.call_id, query, side, places(made.went)
+        )

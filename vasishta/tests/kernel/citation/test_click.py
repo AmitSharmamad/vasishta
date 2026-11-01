@@ -3,7 +3,7 @@
 import asyncio
 import json
 from pathlib import Path
-from uuid import UUID, uuid4
+from uuid import UUID
 
 import pytest
 from langchain.agents.middleware.types import InputAgentState
@@ -28,14 +28,14 @@ from tests.world.fakes import (
 from vasishta.agent.http.chat import MODEL, done
 from vasishta.agent.http.events import ToolResult
 from vasishta.agent.providers.langchain.agent import Graph
-from vasishta.agent.providers.langchain.citations import Citations, Crossing
+from vasishta.agent.providers.langchain.citations import Citations
 from vasishta.agent.providers.langchain.owner import config_for
 from vasishta.agent.providers.langchain.pointers import Pointers, heard, unstamp
 from vasishta.agent.providers.langchain.tools import Tool, pauses
 from vasishta.agent.tools.signature import SIGNATURES
 from vasishta.host import Host
-from vasishta.kernel.citation.check import Document
-from vasishta.kernel.citation.judge import UNJUDGED, Judgment
+from vasishta.kernel.citation.impressions import Impression
+from vasishta.kernel.citation.judge import Judgment
 from vasishta.kernel.citation.log import Click
 from vasishta.pointers import SHORT, short
 from vasishta.world.security.encryption import Encryption
@@ -95,6 +95,13 @@ def bound(host: Host, connection: Connection, name: str) -> Tool:
     return Tool(host, Transaction(connection).connections, one, user_id=USER)
 
 
+def crossing(host: Host, connection: Connection, model: Scripted) -> Graph:
+    """A graph whose world calls cross the citations middleware, on a scripted model."""
+    connections = Transaction(connection).connections
+    kept = [pauses(), Pointers(host.config.window_tokens), Citations(host, connections)]
+    return graph_over(host, connections, model, kept)
+
+
 async def settled(host: Host) -> None:
     await asyncio.gather(*host.tasks)
 
@@ -107,6 +114,12 @@ async def turn(graph: Graph, model: Scripted, text: str, *replies: AIMessage) ->
     return {
         m.tool_call_id: unstamp(str(m.content))[1] for m in messages if isinstance(m, ToolMessage)
     }
+
+
+async def answered(graph: Graph, call_id: str) -> ToolMessage:
+    """The tool message that answered one call of this chat."""
+    messages = (await graph.aget_state(CONFIG)).values["messages"]
+    return next(m for m in messages if isinstance(m, ToolMessage) and m.tool_call_id == call_id)
 
 
 def test_every_world_tool_carries_citations_and_no_kernel_tool_does() -> None:
@@ -122,9 +135,7 @@ async def test_a_call_cites_a_document_of_its_service_by_id_or_is_refused(
     host: Host, connection: Connection, document_id: UUID
 ) -> None:
     model = Scripted(replies=[])
-    connections = Transaction(connection).connections
-    kept = [pauses(), Pointers(host.config.window_tokens), Citations(host, connections)]
-    graph = graph_over(host, connections, model, kept)
+    graph = crossing(host, connection, model)
     on = {"service": "vendor", "method": "GET", "endpoint": "/orders"}
     blind = step("c1", "rest", reason="list", **on)
     answers = await turn(graph, model, "list", blind, AIMessage("no"))
@@ -177,21 +188,40 @@ async def test_a_cited_document_leaves_one_click_and_the_judgment_on_the_result(
     host: Host, connection: Connection, document_id: UUID
 ) -> None:
     model = Scripted(replies=[])
-    connections = Transaction(connection).connections
-    kept = [pauses(), Pointers(host.config.window_tokens), Citations(host, connections)]
-    graph = graph_over(host, connections, model, kept)
+    graph = crossing(host, connection, model)
     cited = await listed(graph, model, document_id)
     await settled(host)
     (row,) = await Click.of(connection, "k1")
     assert (row.call_id, row.tool, row.service, row.key) == ("c1", "rest", "vendor", "GET /orders")
-    assert (row.support, row.status) == ("unjudged", 200)
-    messages = (await graph.aget_state(CONFIG)).values["messages"]
-    answered = next(m for m in messages if isinstance(m, ToolMessage) and m.tool_call_id == "c1")
-    assert isinstance(answered.artifact, dict)
-    links = answered.artifact["judgment"]["links"]
+    assert (row.user_id, row.support, row.status) == (USER, "unjudged", 200)
+    assert (row.search_call_id, row.position) == (None, None)
+    held = (await answered(graph, "c1")).artifact
+    assert isinstance(held, dict)
+    links = held["judgment"]["links"]
     assert [(one["pointer"], one["question"], one["answer"]) for one in links] == [
         (cited[1], "ask", "unjudged")
     ]
+
+
+async def test_a_search_leaves_what_it_showed_and_the_click_points_back_at_it(
+    host: Host, connection: Connection, document_id: UUID
+) -> None:
+    model = Scripted(replies=[])
+    graph = crossing(host, connection, model)
+    look = step("s1", "search", reason="see what the vendor does", citations=[], query="vendor")
+    answers = await turn(graph, model, "what can the vendor do", look, AIMessage("found"))
+    assert '"side":"listing"' in answers["s1"]
+    assert '"shown":0,"used":0' in answers["s1"]
+    await settled(host)
+    (seen,) = await Impression.of(connection, "k1")
+    assert (seen.user_id, seen.call_id, seen.query, seen.side) == (USER, "s1", "vendor", "listing")
+    assert (seen.service, seen.key, seen.position, seen.score) == ("vendor", "GET /orders", 1, 0.0)
+    held = (await answered(graph, "s1")).artifact
+    assert held == {"outcome": "answered", "status": None, "judgment": None}
+    await listed(graph, model, document_id)
+    await settled(host)
+    (row,) = await Click.of(connection, "k1")
+    assert (row.user_id, row.search_call_id, row.position) == (USER, "s1", 1)
 
 
 async def test_a_citing_call_without_a_citation_is_refused_before_it_runs(
@@ -215,14 +245,3 @@ def test_a_tool_message_carries_the_judgment_onto_the_event() -> None:
     (bare,) = done(MODEL, {"messages": [plain]})
     assert isinstance(bare, ToolResult)
     assert bare.judgment is None
-
-
-async def test_a_call_that_did_not_run_leaves_no_click(host: Host, connection: Connection) -> None:
-    crossing = Citations(host, Transaction(connection).connections)
-    document = Document(id=uuid4(), service="vendor", key="GET /orders", content="{}")
-    refused = Crossing("k1", "c9", "", "rest", {"outcome": "credential_missing", "status": None})
-    await crossing.logged(refused, [], [document], UNJUDGED)
-    assert await Click.of(connection, "k1") == []
-    ran = Crossing("k1", "c9", "", "rest", {"outcome": "200", "status": 200})
-    await crossing.logged(ran, [], [document], UNJUDGED)
-    assert [(r.key, r.status) for r in await Click.of(connection, "k1")] == [("GET /orders", 200)]

@@ -299,6 +299,14 @@ export function Step({
                       · {entry.judgment.support.replace("_", " ")} {entry.judgment.probability.toFixed(2)}
                     </span>
                   ) : null}
+                  {/* The judge's word on each document, when the call cited more than one. */}
+                  {entry.judgment && Object.keys(entry.judgment.documents ?? {}).length > 1
+                    ? Object.entries(entry.judgment.documents ?? {}).map(([pointer, told]) => (
+                        <span key={pointer} className={cn("shrink-0", told.support === "does_not" ? "text-danger" : "text-faint")} title={`${pointer}: the judge's word on this document`}>
+                          · {pointer} {told.support.replace("_", " ")} {told.probability.toFixed(2)}
+                        </span>
+                      ))
+                    : null}
                   {/* The reason graded against the call: saying one thing and doing another shows here. */}
                   {entry.judgment?.reason && entry.judgment.reason !== "unjudged" ? (
                     <span className={cn("shrink-0", entry.judgment.reason === "fails" ? "text-danger" : "text-faint")} title="the judge's word on the reason: does it say what the call does">

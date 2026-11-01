@@ -1,14 +1,16 @@
-"""The documents as the user reads them: a search across services, one document rendered."""
+"""The documents as the user reads them: a search across services, its measure, one document."""
 
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from psycopg.rows import dict_row
 from pydantic import BaseModel
 
+from vasishta.agent.http.users import Me, who
 from vasishta.host import Connections, Host
 from vasishta.kernel.citation.log import Click
+from vasishta.kernel.citation.measure import Measure
 from vasishta.pointers import DocumentId, bare, prefixed, shown
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.services.search.call import LIMIT_MOST, Found, SearchCall
@@ -16,9 +18,9 @@ from vasishta.world.services.search.search import rank
 
 
 class Results(Found):
-    """The page's search: the ranking as the tool reads it, and per hit how often it was used."""
+    """The page's search: the ranking as the tool reads it, and per hit the chats that used it."""
 
-    #: By hit id: cited calls the judge agreed with and the world did not refuse.
+    #: By hit id: the user's chats in which a cited call on the document held up.
     used: dict[str, int]
 
 
@@ -48,32 +50,35 @@ class Documents:
     connections: Connections
 
     def routes(self) -> APIRouter:
-        """The search and one document, one line per route."""
+        """The search, its measure, and one document, one line per route."""
         router = APIRouter()
         route = router.add_api_route
         route("/search", self.find, methods=["GET"])
+        route("/search/measure", self.measured, methods=["GET"])
         route("/documents/{document}", self.one, methods=["GET"])
         return router
 
     async def find(
         self,
+        me: Annotated[Me, Depends(who)],
         q: Annotated[str, Query(min_length=1)],
         services: str = "",
         offset: Annotated[int, Query(ge=0)] = 0,
         limit: Annotated[int, Query(ge=1, le=LIMIT_MOST)] = 5,
     ) -> Results:
-        """GET /search?q=&services=a,b&offset=&limit=: the tool's ranking, with each hit's uses."""
+        """GET /search?q=&services=a,b&offset=&limit=: the user's ranking, with each hit's uses."""
         names = [name.strip() for name in services.split(",") if name.strip()]
         call = SearchCall(query=q, services=names, offset=offset, limit=limit)
         async with self.connections() as connection:
-            found = await rank(self.host, connection, call)
-            uses = await Click.used(connection, [(hit.service, hit.key) for hit in found.hits])
-        used = {
-            shown("document", hit.id): uses[(hit.service, hit.key)]
-            for hit in found.hits
-            if (hit.service, hit.key) in uses
-        }
+            standings = await Click.standings(connection, me.id)
+            found = await rank(self.host, connection, call, standings)
+        used = {shown("document", hit.id): hit.used for hit in found.hits if hit.used}
         return Results(**found.model_dump(), used=used)
+
+    async def measured(self, me: Annotated[Me, Depends(who)]) -> Measure:
+        """GET /search/measure: how often what search showed the user was what their calls used."""
+        async with self.connections() as connection:
+            return await Measure.of(connection, me.id)
 
     async def one(self, document: str) -> Rendered:
         """GET /documents/{document}: the document's row, by the id search shows."""

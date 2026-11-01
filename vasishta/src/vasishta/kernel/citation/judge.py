@@ -1,6 +1,6 @@
 """One pinned decision over a call and what it cites, in one call; the questions never change.
 
-Documentation takes two questions; every other citation one by what it names, a memory two.
+Each cited document takes two questions of its own; every other citation one by what it names.
 """
 
 from collections.abc import Mapping
@@ -21,6 +21,7 @@ from typesafe_sdk import (
 
 from vasishta.config import Judge
 from vasishta.kernel.citation.check import Cited, Document
+from vasishta.pointers import shown
 
 Support = Literal["supports", "partly", "does_not", "cannot_tell", "unjudged"]
 #: Described options, and a way out: the model answers with confidence even when the text is silent.
@@ -30,12 +31,10 @@ SUPPORT = {
     "does_not": "it describes something else",
     "cannot_tell": "the documentation does not say enough to decide",
 }
-ASKED = "Does the cited documentation describe an operation that accomplishes the reason?"
-ARGUMENTS = "The call's arguments follow from the cited documentation."
-QUESTIONS: dict[str, Question] = {
-    "support": Choice(instructions=ASKED, criteria=SUPPORT),
-    "arguments": Noul(instructions=ARGUMENTS),
-}
+ASKED = "Does the cited documentation {pointer} describe an operation that accomplishes the reason?"
+ARGUMENTS = "The call's arguments follow from the cited documentation {pointer}."
+#: Weakest first: a call's one word on its documents is the weakest word among them.
+ORDER = ("does_not", "cannot_tell", "partly", "supports")
 #: The reason graded against the call, so saying one thing and doing another shows.
 REASON: dict[str, Question] = {"reason": Noul(instructions="The reason says what this call does.")}
 #: The question per citation, by the name its answer is read under.
@@ -48,7 +47,7 @@ LINKED = {
     "result": "The call acts on what the result {pointer} says.",
     "answer": "The call follows from what was written at {pointer}.",
 }
-#: Which questions each thing cited takes; documentation has its two above.
+#: Which questions each thing cited takes; documentation has its two of its own.
 BY_ROLE = {
     "ask": ("ask",),
     "memory": ("instructs", "needed"),
@@ -74,19 +73,56 @@ class Link(BaseModel):
     strength: float | None
 
 
+class Told(BaseModel):
+    """The judge's word on one cited document: whether it supports the reason, and how surely."""
+
+    model_config = {"frozen": True}
+
+    support: Support = "unjudged"
+    probability: float = 0.0
+    arguments_follow: float = 0.0
+
+
 class Judgment(BaseModel):
     model_config = {"frozen": True}
 
     support: Support
     probability: float
     arguments_follow: float
+    #: By pointer, the word on each cited document; the three above are the weakest of them.
+    documents: dict[str, Told] = {}
     links: list[Link] = []
     #: Whether the reason says what the call does, and the judge's number for it.
     reason: Word = "unjudged"
     reason_strength: float | None = None
 
+    def on(self, pointer: str) -> Told:
+        """The word on one document; one not asked about takes the call's word as a whole."""
+        whole = Told(
+            support=self.support,
+            probability=self.probability,
+            arguments_follow=self.arguments_follow,
+        )
+        return self.documents.get(pointer, whole)
+
 
 UNJUDGED = Judgment(support="unjudged", probability=0.0, arguments_follow=0.0)
+
+
+def pointers(cited: list[Cited]) -> list[str]:
+    """The cited documents' pointers, as the model wrote them, in their order."""
+    return [one.pointer for one in cited if one.role == "documentation"]
+
+
+def documented(cited: list[Cited]) -> dict[str, Question]:
+    """Two questions per cited document, under `support:pointer` and `arguments:pointer`."""
+    asked: dict[str, Question] = {}
+    for pointer in pointers(cited):
+        asked[f"support:{pointer}"] = Choice(
+            instructions=ASKED.format(pointer=pointer), criteria=SUPPORT
+        )
+        asked[f"arguments:{pointer}"] = Noul(instructions=ARGUMENTS.format(pointer=pointer))
+    return asked
 
 
 def questions(cited: list[Cited]) -> dict[str, Question]:
@@ -117,6 +153,28 @@ def linked(link: Link, answers: Mapping[str, object]) -> Link:
     return Link(pointer=link.pointer, question=link.question, answer=word, strength=answer.noul)
 
 
+def told(answers: Mapping[str, object], pointer: str) -> Told | None:
+    """One document's two answers as its word; an answer of another shape leaves it unasked."""
+    support, arguments = answers.get(f"support:{pointer}"), answers.get(f"arguments:{pointer}")
+    if not isinstance(support, ChoiceAnswer) or not isinstance(arguments, NoulAnswer):
+        return None
+    if support.choice not in SUPPORT:
+        return None
+    given = {
+        "support": support.choice,
+        "probability": support.confidence,
+        "arguments_follow": arguments.noul,
+    }
+    return Told.model_validate(given)
+
+
+def weakest(words: Mapping[str, Told]) -> Told:
+    """The call's word as a whole: the least supportive, least sure; the lowest arguments number."""
+    least = min(words.values(), key=lambda one: (ORDER.index(one.support), one.probability))
+    lowest = min(one.arguments_follow for one in words.values())
+    return least.model_copy(update={"arguments_follow": lowest})
+
+
 def read(answered: SystemOneResponse, cited: list[Cited]) -> Judgment:
     """The answers as one judgment; an answer of another shape leaves that question unjudged."""
     answers = dict(answered.answers)
@@ -126,17 +184,10 @@ def read(answered: SystemOneResponse, cited: list[Cited]) -> Judgment:
     if isinstance(said, NoulAnswer):
         word: Word = "holds" if said.noul >= HOLDS else "fails"
         judgment = judgment.model_copy(update={"reason": word, "reason_strength": said.noul})
-    support, arguments = answers.get("support"), answers.get("arguments")
-    if not isinstance(support, ChoiceAnswer) or not isinstance(arguments, NoulAnswer):
+    words = {p: w for p in pointers(cited) if (w := told(answers, p)) is not None}
+    if not words:
         return judgment
-    if support.choice not in SUPPORT:
-        return judgment
-    told = {
-        "support": support.choice,
-        "probability": support.confidence,
-        "arguments_follow": arguments.noul,
-    }
-    return judgment.model_copy(update=told)
+    return judgment.model_copy(update={**weakest(words).model_dump(), "documents": words})
 
 
 def denied(judgment: Judgment) -> str | None:
@@ -157,14 +208,16 @@ async def judged(
     cited: list[Cited],
 ) -> Judgment:
     """One call to the judge for all that is cited; no judge, key or answer leaves it unjudged."""
-    asked = {**(QUESTIONS if documents else {}), **questions(cited)}
+    asked = {**documented(cited), **questions(cited)}
     if not asked or judge is None or judge.key is None:
         return unjudged(cited)
     asked = {**asked, **REASON}
     state: dict[str, JSONValue] = {
         "reason": reason,
         "call": call.model_dump(mode="json"),
-        "documents": [one.content for one in documents],
+        "documents": [
+            {"pointer": shown("document", one.id), "text": one.content} for one in documents
+        ],
         "cited": [{"pointer": c.pointer, "names": c.role, "text": c.text} for c in cited],
     }
     client = AsyncTypeSafeClient(

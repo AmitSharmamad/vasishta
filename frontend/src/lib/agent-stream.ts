@@ -10,6 +10,8 @@ export type Judgment = {
   support: "supports" | "partly" | "does_not" | "cannot_tell" | "unjudged";
   probability: number;
   arguments_follow: number;
+  /** By pointer, the judge's word on each cited document; the three above are the weakest of them. */
+  documents?: Record<string, Told>;
   /** One answer per question each citation took: the user's words ask for the
    *  call, a memory instructs it or is needed for it, a result is acted on. */
   links?: Link[];
@@ -18,8 +20,11 @@ export type Judgment = {
   reason_strength?: number | null;
 };
 
+/** The judge's word on one cited document: whether it supports the reason, and how surely. */
+export type Told = { support: Judgment["support"]; probability: number; arguments_follow: number };
+
 /** One citation's answer to one of the judge's fixed questions. */
-export type Link = { pointer: string; question: string; answer: "holds" | "fails" | "unjudged"; strength: number | null };
+export type Link ={ pointer: string; question: string; answer: "holds" | "fails" | "unjudged"; strength: number | null };
 
 /** One event of a turn, as the agent's server sends it. */
 export type AgentEvent =

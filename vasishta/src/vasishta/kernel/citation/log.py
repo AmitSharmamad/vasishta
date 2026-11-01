@@ -1,33 +1,51 @@
-"""The click log: one row per cited document per call, with the judgment and the world's answer."""
+"""The click log: a row per cited document per call, the judge's word on it, the world's answer."""
 
 from datetime import datetime
 from typing import Self
+from uuid import UUID
 
 from psycopg import AsyncConnection
 from psycopg.rows import dict_row
 from pydantic import BaseModel
 
 from vasishta.kernel.citation.check import Document
+from vasishta.kernel.citation.impressions import Seen
 from vasishta.kernel.citation.judge import Judgment, Support
+from vasishta.pointers import shown
+from vasishta.world.services.search.call import Standing
 
-COLUMNS = "chat_id, call_id, tool, service, key, support, probability, arguments_follow, status, at"
-#: A use is a cited call the judge agreed with and the world did not refuse.
-USED = """
-    SELECT service, key, count(*) AS uses FROM agent.click_log
-    WHERE support = 'supports' AND (status IS NULL OR status < 400)
-      AND (service, key) IN (SELECT unnest(%(services)s::text[]), unnest(%(keys)s::text[]))
-    GROUP BY service, key
-"""
+COLUMNS = (
+    "user_id, chat_id, call_id, tool, service, key, support, probability, arguments_follow, "
+    "status, search_call_id, position, at"
+)
 WRITE = """
     INSERT INTO agent.click_log
-        (chat_id, call_id, tool, service, key, support, probability, arguments_follow, status)
-    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+        (user_id, chat_id, call_id, tool, service, key, support, probability, arguments_follow,
+         status, search_call_id, position)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+"""
+#: A use: the world did not refuse the call, and the judge did not say the document describes
+#: something else or too little. Unjudged counts: no judge is the default, and the call ran.
+USE = "(status IS NULL OR status < 400) AND support IN ('supports', 'partly', 'unjudged')"
+#: Per document for one user: the chats a search showed it in, and the chats a call used it in.
+#: Each counts a chat once, so a loop of retries is one use and a run of searches one showing.
+STANDINGS = f"""
+    WITH seen AS (
+        SELECT service, key, count(DISTINCT chat_id) AS shown
+        FROM agent.search_log WHERE user_id = %(user_id)s GROUP BY service, key
+    ), took AS (
+        SELECT service, key, count(DISTINCT chat_id) AS used
+        FROM agent.click_log WHERE user_id = %(user_id)s AND {USE} GROUP BY service, key
+    )
+    SELECT service, key, coalesce(seen.shown, 0) AS shown, coalesce(took.used, 0) AS used
+    FROM seen FULL JOIN took USING (service, key)
 """
 
 
 class Click(BaseModel):
     model_config = {"frozen": True}
 
+    user_id: UUID
     chat_id: str
     call_id: str
     tool: str
@@ -37,46 +55,63 @@ class Click(BaseModel):
     probability: float
     arguments_follow: float
     status: int | None
+    #: The search of the chat that last showed the document before the call, and its place there.
+    search_call_id: str | None = None
+    position: int | None = None
     at: datetime
 
     @classmethod
     async def write[Row](
         cls,
         connection: AsyncConnection[Row],
+        user_id: UUID,
         chat_id: str,
         call_id: str,
         tool: str,
         cited: tuple[list[Document], Judgment, int | None],
+        seen: Seen | None = None,
     ) -> None:
-        """One row per cited document of this call, all with the one judgment and status."""
+        """One row per cited document of this call: the judge's word on it, the one status."""
         documents, judged, status = cited
-        rows = [
-            (
-                chat_id,
-                call_id,
-                tool,
-                one.service,
-                one.key,
-                judged.support,
-                judged.probability,
-                judged.arguments_follow,
-                status,
+        found = seen or {}
+        rows = []
+        for one in documents:
+            told = judged.on(shown("document", one.id))
+            where = found.get((one.service, one.key))
+            search_call_id, position = (None, None) if where is None else where
+            rows.append(
+                (
+                    user_id,
+                    chat_id,
+                    call_id,
+                    tool,
+                    one.service,
+                    one.key,
+                    told.support,
+                    told.probability,
+                    told.arguments_follow,
+                    status,
+                    search_call_id,
+                    position,
+                )
             )
-            for one in documents
-        ]
         async with connection.cursor() as cursor:
             await cursor.executemany(WRITE, rows)
 
     @classmethod
-    async def used[Row](
-        cls, connection: AsyncConnection[Row], documents: list[tuple[str, str]]
-    ) -> dict[tuple[str, str], int]:
-        """How often each document, by service and key, was cited by a call that held up."""
-        values = {"services": [s for s, _ in documents], "keys": [k for _, k in documents]}
+    async def standings[Row](
+        cls, connection: AsyncConnection[Row], user_id: UUID
+    ) -> dict[tuple[str, str], Standing]:
+        """Every document this user's chats were shown or went on to use, with both counts."""
         async with connection.cursor(row_factory=dict_row) as cursor:
-            await cursor.execute(USED, values)
+            await cursor.execute(STANDINGS, {"user_id": user_id})
             rows = await cursor.fetchall()
-        return {(str(row["service"]), str(row["key"])): int(row["uses"]) for row in rows}
+        return {
+            (str(row["service"]), str(row["key"])): Standing(
+                shown=int(row["shown"]), used=int(row["used"])
+            )
+            for row in rows
+        }
 
     @classmethod
     async def within[Row](cls, connection: AsyncConnection[Row], chat_ids: list[str]) -> list[Self]:

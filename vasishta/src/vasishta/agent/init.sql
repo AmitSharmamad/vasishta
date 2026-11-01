@@ -70,9 +70,31 @@ COMMENT ON COLUMN agent.memory_log.outcome IS 'what the first call that named th
 CREATE INDEX memory_log_by_memory ON agent.memory_log (memory_id);
 CREATE INDEX memory_log_by_turn ON agent.memory_log (chat_id, turn);
 
--- The click log: each document a call cited, the judgment on the citation, and what the world answered.
+-- The search log: each document a search showed the model, by query and position. The click log
+-- is read against it, so a document shown often and used seldom stands apart from one seldom shown.
+
+CREATE TABLE agent.search_log (
+    user_id  uuid        NOT NULL REFERENCES agent.users ON DELETE CASCADE,
+    chat_id  text        NOT NULL,
+    call_id  text        NOT NULL,
+    query    text        NOT NULL,
+    side     text        NOT NULL CHECK (side IN ('dense', 'lexical', 'listing')),
+    service  text        NOT NULL,
+    key      text        NOT NULL,
+    position integer     NOT NULL,
+    score    real        NOT NULL,
+    at       timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON COLUMN agent.search_log.side IS 'which side ranked: meaning, words, or the listing a bare service name asks for';
+COMMENT ON COLUMN agent.search_log.position IS 'the hit''s place in the whole ranking, from 1, the page''s offset counted in';
+CREATE INDEX search_log_by_document ON agent.search_log (user_id, service, key);
+CREATE INDEX search_log_by_chat ON agent.search_log (chat_id, at DESC);
+
+-- The click log: each document a call cited, the judge's word on that document, what the world
+-- answered, and the search of the chat that last showed the document before the call.
 
 CREATE TABLE agent.click_log (
+    user_id          uuid        NOT NULL REFERENCES agent.users ON DELETE CASCADE,
     chat_id          text        NOT NULL,
     call_id          text        NOT NULL,
     tool             text        NOT NULL,
@@ -82,9 +104,13 @@ CREATE TABLE agent.click_log (
     probability      real        NOT NULL,
     arguments_follow real        NOT NULL,
     status           integer,
+    search_call_id   text,
+    position         integer,
     at               timestamptz NOT NULL DEFAULT now()
 );
 COMMENT ON COLUMN agent.click_log.key IS 'the document by service and key, which survive a re-install; its uuid does not';
-COMMENT ON COLUMN agent.click_log.support IS 'supports, partly, does_not, cannot_tell, or unjudged when no judge answered';
-COMMENT ON COLUMN agent.click_log.status IS 'the HTTP status the world answered a rest call with; null for a read of documents';
-CREATE INDEX click_log_by_document ON agent.click_log (service, key);
+COMMENT ON COLUMN agent.click_log.support IS 'the judge''s word on this document alone: supports, partly, does_not, cannot_tell, or unjudged when no judge answered';
+COMMENT ON COLUMN agent.click_log.status IS 'the HTTP status the world answered a rest call with; null for a call that answered without one, a webhook';
+COMMENT ON COLUMN agent.click_log.search_call_id IS 'the search of this chat that last showed the document before the call, with the position it held there; null when none did';
+CREATE INDEX click_log_by_document ON agent.click_log (user_id, service, key);
+CREATE INDEX click_log_by_chat ON agent.click_log (chat_id);

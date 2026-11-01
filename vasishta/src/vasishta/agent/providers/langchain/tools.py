@@ -18,9 +18,12 @@ from vasishta.host import Connections, Host
 from vasishta.world.core.refusals import Refused, envelope
 from vasishta.world.protocols.rest.result import Response
 from vasishta.world.sandbox.run import Run
+from vasishta.world.services.search.call import Found
 
 #: What a tool answers: the text the model reads, and for the crossing alone how the call went.
 Answered = tuple[str, dict[str, object]]
+#: How a call went that answered with neither a status nor an exit code.
+ANSWERED = "answered"
 
 
 def went(result: object) -> str:
@@ -29,7 +32,18 @@ def went(result: object) -> str:
         return str(result.status)
     if isinstance(result, Run):
         return f"exit {result.exit_code}"
-    return "answered"
+    return ANSWERED
+
+
+def seen(result: object) -> dict[str, object]:
+    """What a search showed, for the crossing to log: its query, its side, and each hit's place."""
+    if not isinstance(result, Found):
+        return {}
+    places = [
+        (one.service, one.key, result.offset + place, one.score)
+        for place, one in enumerate(result.hits, 1)
+    ]
+    return {"query": result.query, "side": result.side, "shown": places}
 
 
 @dataclass(frozen=True)
@@ -56,7 +70,8 @@ class Tool:
         except Refused as refused:
             return envelope(refused), {"outcome": str(refused.refusal), "status": None}
         status = result.status if isinstance(result, Response) else None
-        return to_json(result).decode(), {"outcome": went(result), "status": status}
+        how = {"outcome": went(result), "status": status, **seen(result)}
+        return to_json(result).decode(), how
 
 
 @dataclass(frozen=True)
