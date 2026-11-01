@@ -63,7 +63,7 @@ tools: python, bash
 --- sandbox ---
 
 --- presenting ---
-Show rather than say when a shape says it better: a table, a card, a chart, a file, a player, a map. components finds what the chat draws, in your own words, each with its props; the list does not change within a conversation. render draws one tree at once, where the call sits, and draws only values a result already said. The user controls what is drawn; you draw it once, then answer in words.
+Show rather than say when a shape says it better: a table, a card, a chart, a file, a player, a map. components finds what the chat draws, in your own words, the best few each with its props; the list does not change within a conversation. render draws one tree at once, where the call sits, and draws only values a result already said. The user controls what is drawn; you draw it once, then answer in words.
 
 tools: components, render
 --- presenting ---

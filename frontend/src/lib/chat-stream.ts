@@ -480,6 +480,11 @@ export function pointerOf(result: string): { hash: string | null; kind: string |
 }
 
 /** The hash out of a pointer as the model writes it, `kind#hash`; a bare hash is its own. */
+/** A row's hash, as its pointer names it: its id's first twelve hex characters (pointers.py prefixed). */
+export function hashOfId(id: string): string {
+  return id.replaceAll("-", "").slice(0, 12);
+}
+
 export function hashOf(pointer: string): string {
   return pointer.trim().toLowerCase().split("#").pop() ?? "";
 }
@@ -699,9 +704,11 @@ export function sentenceOf(
       return { verb: verb("Bash", "Bash", "Run"), rest: [id(firstLine(str(a.script)))] };
     case "install": {
       const names = Array.isArray(a.specs) ? a.specs.map((s) => str(argsOf(s).name)).filter(Boolean) : [];
+      // A package by its file name: its manifest's name is known only once the call opens it.
+      const packages = Array.isArray(a.packages) ? a.packages.map((p) => str(p).slice(str(p).lastIndexOf("/") + 1)).filter(Boolean) : [];
       return {
         verb: verb(a.dry_run ? "Checking" : "Installing", a.dry_run ? "Checked" : "Installed", "Install"),
-        rest: [...listOf(names), plain(` as ${str(a.tool)}`)],
+        rest: [...listOf([...names, ...packages]), ...(a.tool ? [plain(` as ${str(a.tool)}`)] : [])],
       };
     }
     case "uninstall":

@@ -5,7 +5,7 @@ import json
 from collections.abc import AsyncIterator, Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from uuid import UUID, uuid4
+from uuid import UUID
 
 import httpx
 import psycopg
@@ -14,6 +14,7 @@ from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 from pydantic import SecretStr, ValidationError
 
+from tests.conftest import someone
 from tests.world.fakes import Outcomes, host_with
 from vasishta.agent.tools.world.rest import rest
 from vasishta.host import Host
@@ -172,7 +173,7 @@ async def user(connection: Connection, encryption: Encryption, port: int) -> UUI
         "INSERT INTO world.service_auth (service_id, kind, auth_id) VALUES (%s, 'api', %s)",
         (row["id"], auth["id"]),
     )
-    user_id = uuid4()
+    user_id = await someone(connection)
     secret = Secret(value=SecretStr("k"))
     await Credential.store(connection, encryption, auth["id"], user_id, secret)
     return user_id

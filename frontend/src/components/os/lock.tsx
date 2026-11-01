@@ -13,13 +13,13 @@ import { Icons } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SignInForm } from "@/components/vasishta/sign-in";
+import { SignInFields } from "@/components/vasishta/sign-in";
 import { useDesktopLook } from "./look";
 
 const GROUND =
   "fixed inset-0 z-[45] flex flex-col items-center bg-inset text-foreground [background-image:radial-gradient(70%_60%_at_50%_30%,color-mix(in_oklab,var(--color-verdigris)_10%,transparent),transparent_70%)]";
 
-export function LockScreen({ who, onUnlock }: { who: string | null; onUnlock: () => void }) {
+export function LockScreen({ who, email, onUnlock }: { who: string | null; email: string | null; onUnlock: () => void }) {
   const [asking, setAsking] = useState(false);
   const [notes, setNotes] = useState<NotificationRow[]>([]);
   const [, startReading] = useTransition();
@@ -36,7 +36,7 @@ export function LockScreen({ who, onUnlock }: { who: string | null; onUnlock: ()
   return (
     <div className={GROUND} onClick={() => setAsking(true)} role="dialog" aria-label="Locked">
       {asking ? (
-        <Unlock who={who} onUnlock={onUnlock} />
+        <Unlock who={who} email={email} onUnlock={onUnlock} />
       ) : (
         <>
           <Time />
@@ -59,21 +59,21 @@ export function LockScreen({ who, onUnlock }: { who: string | null; onUnlock: ()
   );
 }
 
-/** The password, for the user who locked; a new sign-in through the agent's /login. */
-function Unlock({ who, onUnlock }: { who: string | null; onUnlock: () => void }) {
+/** The password, for the user who locked; a new sign-in through the agent's /login, by their email. */
+function Unlock({ who, email, onUnlock }: { who: string | null; email: string | null; onUnlock: () => void }) {
   const id = useId();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (busy || !who) return;
+    if (busy || !email) return;
     setBusy(true);
     setError(null);
     const res = await fetch("/api/agent/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: who, password }),
+      body: JSON.stringify({ email, password }),
     }).catch(() => null);
     setBusy(false);
     if (res?.ok) return onUnlock();
@@ -104,7 +104,7 @@ export function LoginScreen({ unreachable }: { unreachable: string | null }) {
     <div data-os-desktop className={GROUND}>
       <Door who={null}>
         <div className="w-80">
-          <SignInForm next="/os" unreachable={unreachable} />
+          <SignInFields next="/os" unreachable={unreachable} />
         </div>
       </Door>
     </div>

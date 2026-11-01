@@ -4,13 +4,15 @@
 
 import type { Attachment } from "./chat-stream";
 
-export type FileKind = "pdf" | "sheet" | "image" | "text" | "audio" | "video" | "diagram" | "board" | "excalidraw" | "other";
+export type FileKind = "pdf" | "sheet" | "image" | "text" | "audio" | "video" | "diagram" | "board" | "excalidraw" | "package" | "other";
 
 /** Route a staged file to its viewer: content type first, the file extension
  *  as fallback (uploads without a type still land on the right viewer). */
 export function kindOf(file: { content_type: string; name: string }): FileKind {
   const type = (file.content_type || "").toLowerCase();
   const ext = file.name.toLowerCase().split(".").pop() ?? "";
+  // A .agent package installs; it is opened by the installer, never shown.
+  if (ext === "agent") return "package";
   // The native boards go by their name alone: their files are text and JSON.
   if (ext === "mmd" || ext === "mermaid") return "diagram";
   if (ext === "flow") return "board";
@@ -54,6 +56,7 @@ const VIEWS: Partial<Record<FileKind, string>> = {
   diagram: "Diagram",
   board: "Board",
   excalidraw: "Excalidraw",
+  package: "Installer",
 };
 
 export function viewOf(file: { content_type: string; name: string }): string | null {

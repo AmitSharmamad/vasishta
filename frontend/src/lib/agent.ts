@@ -64,10 +64,35 @@ function json(body: unknown, method: string): RequestInit {
 
 // --- sign-in -----------------------------------------------------------------
 
-/** `GET /setup` — true until the first user is made. Open: no cookie needed. */
+/** `GET /setup` — true until the admin is made, and the reserved email the
+ *  admin signs up with. Open: no cookie needed. */
+export type Setup = { required: boolean; admin: string };
+
+export async function setupState(): Promise<Setup> {
+  return (await call("/setup")).json();
+}
+
 export async function setupRequired(): Promise<boolean> {
-  const body: { required: boolean } = await (await call("/setup")).json();
-  return body.required;
+  return (await setupState()).required;
+}
+
+// --- users -------------------------------------------------------------------
+
+/** Who is signed in, whether they are the admin, and until when. */
+export type Me = { id: string; email: string; name: string; admin: boolean; expires_at: string };
+
+/** `GET /me` — the signed-in user; 401 when signed out. */
+export async function whoAmI(): Promise<Me> {
+  return (await call("/me")).json();
+}
+
+/** One user as the list shows them: never a hash. */
+export type UserRow = { id: string; email: string; name: string; created_at: string };
+
+/** `GET /users` — everyone, the admin first; the admin's to read. The admin
+ *  alone adds the others (`POST /users`, from the page). */
+export async function listUsers(): Promise<UserRow[]> {
+  return (await call("/users")).json();
 }
 
 // --- services ----------------------------------------------------------------
@@ -81,7 +106,7 @@ export type ServiceConfig = {
   [key: string]: unknown;
 };
 
-/** The service's api scheme and the one user's credential for it, as the list
+/** The service's api scheme and the signed-in user's credential for it, as the list
  *  shows them. `auth` is the scheme's type (key, basic, oauth, signed, saml,
  *  public) or null when the service names none; `registered` is false only for
  *  an oauth scheme whose app is not on the row yet; `credential` is `expired`
@@ -176,7 +201,7 @@ export async function listCredentials(): Promise<CredentialRow[]> {
 }
 
 /** `PUT /credentials/<name>` — the one secret for the service's api scheme,
- *  sealed for the one user; a PUT replaces. `expiresAt` is an ISO instant. */
+ *  sealed for the signed-in user; a PUT replaces. `expiresAt` is an ISO instant. */
 export async function putCredential(
   name: string,
   value: string,
@@ -247,7 +272,7 @@ export type WebhookRow = {
   created_at: string;
 };
 
-/** `GET /webhooks` — every webhook the one user registered, no secret. */
+/** `GET /webhooks` — every webhook the signed-in user registered, no secret. */
 export async function listWebhooks(): Promise<WebhookRow[]> {
   return (await call("/webhooks")).json();
 }
@@ -428,9 +453,36 @@ export type MemoryRow = {
   last_used_at: string | null;
 };
 
-/** `GET /memories` — everything the one user keeps, most used first, then last changed. */
+/** `GET /memories` — everything the signed-in user keeps, most used first, then last changed. */
 export async function listMemories(): Promise<MemoryRow[]> {
   return (await call("/memories")).json();
+}
+
+/** One file the sandbox keeps: the path the sandbox opens, its type, its size, the name it came with
+ *  (null: the folder keeps only the bytes, named by their content). */
+export type AppRow = {
+  name: string;
+  description: string;
+  opens: string[];
+  default_for: string[];
+  control: Record<string, unknown> | null;
+  version: string | null;
+  /** The file a package's window loads, under /apps/<name>/; the desktop's own apps have none. */
+  entry: string | null;
+  origin: "desktop" | "package";
+  updated_at: string;
+};
+
+/** `GET /apps` — every app by name: the desktop's own, and the packages installed. */
+export async function listApps(): Promise<AppRow[]> {
+  return (await call("/apps")).json();
+}
+
+export type FileRow = { path: string; content_type: string; bytes: number; name: string | null };
+
+/** `GET /files` — every file the sandbox keeps, newest first. */
+export async function listFiles(): Promise<FileRow[]> {
+  return (await call("/files")).json();
 }
 
 /** `DELETE /memories/<id>` — the agent forgets it; the answer names it by its short id. */

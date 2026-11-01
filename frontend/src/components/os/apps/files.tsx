@@ -6,13 +6,15 @@
 // of documents, or a list with their columns), all in the window's address.
 // Here: the memories, narrowed and ordered as the address says, and on the
 // right the chosen one's preview: its whole text, how often it was used, its
-// pointer, and Forget, which refreshes the window. A memory's right-click menu
-// opens its preview, copies its text or id, shows its day on the Timeline, and
-// forgets it after asking.
+// pointer, and Forget, which refreshes the window. A double click, or Open in
+// Text Editor, reads the memory there as markdown. A memory's right-click menu
+// opens its preview or Text Editor, copies its text or id, shows its day on the
+// Timeline, and forgets it after asking.
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { MemoryRow } from "@/lib/agent";
+import { hashOfId } from "@/lib/chat-stream";
 import { cn } from "@/lib/utils";
 import { FRAMES } from "../apps";
 import { Button } from "@/components/ui/button";
@@ -22,6 +24,7 @@ import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
 import { timelineHref } from "@/components/vasishta/journey";
 import { useOpenHref } from "../open";
 import { SidePane } from "../side-pane";
+import { appHref } from "./media";
 
 type Place = "all" | "fact" | "procedure" | "pinned";
 
@@ -61,8 +64,11 @@ export function FilesBrowser({ memories }: { memories: MemoryRow[] }) {
     setChosen(null);
     router.refresh();
   };
+  /** The memory in Text Editor's window, read as markdown (media-app.tsx MemoryText). */
+  const read = (m: MemoryRow) => go(appHref("Memory", { type: "Memory", props: { id: m.id } }));
   const menu = (m: MemoryRow): MenuItem[] => [
     { label: "Open", primary: true, onSelect: () => setChosen(m.id) },
+    { label: "Open in Text Editor", onSelect: () => read(m) },
     "rule",
     copyItem("Copy text", m.body),
     copyItem("Copy id", m.id),
@@ -94,11 +100,14 @@ export function FilesBrowser({ memories }: { memories: MemoryRow[] }) {
               <dt className="text-faint">Last used</dt>
               <dd>{pick.last_used_at ? new Date(pick.last_used_at).toLocaleString() : "Never"}</dd>
               <dt className="text-faint">Pointer</dt>
-              <dd className="font-mono">memory#{pick.id}</dd>
+              <dd className="font-mono">memory#{hashOfId(pick.id)}</dd>
             </dl>
-            <Button variant="destructive" disabled={busy} onClick={() => forget(pick)} className="mt-auto self-end">
-              Forget
-            </Button>
+            <div className="mt-auto flex justify-end gap-2">
+              <Button variant="destructive" disabled={busy} onClick={() => forget(pick)}>
+                Forget
+              </Button>
+              <Button onClick={() => read(pick)}>Open in Text Editor</Button>
+            </div>
           </>
         ) : null
       }
@@ -117,7 +126,7 @@ export function FilesBrowser({ memories }: { memories: MemoryRow[] }) {
             <TableBody>
               {shown.map((m) => (
                 <Menu key={m.id} items={menu(m)}>
-                  <TableRow data-state={m.id === chosen ? "selected" : undefined} onClick={() => setChosen(m.id)} className="cursor-pointer">
+                  <TableRow data-state={m.id === chosen ? "selected" : undefined} onClick={() => setChosen(m.id)} onDoubleClick={() => read(m)} className="cursor-pointer">
                     <TableCell className="max-w-96 truncate">{m.body}</TableCell>
                     <TableCell className="text-muted-foreground">{m.kind === "procedure" ? "Procedure" : "Fact"}</TableCell>
                     <TableCell className="text-right tabular-nums">{m.used}</TableCell>
@@ -134,6 +143,7 @@ export function FilesBrowser({ memories }: { memories: MemoryRow[] }) {
                 <Button
                   variant="ghost"
                   onClick={() => setChosen(m.id)}
+                  onDoubleClick={() => read(m)}
                   aria-pressed={m.id === chosen}
                   className={cn(
                     "h-auto w-full min-w-0 flex-col justify-start gap-2 overflow-hidden rounded-lg px-1.5 py-2.5 font-normal whitespace-normal",

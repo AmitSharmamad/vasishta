@@ -7,7 +7,6 @@
 // way the switches set it. Pointing at a switch lights the part it governs
 // (or a dashed slot where it would be, when off); flipping it makes the part
 // arrive or leave, so each switch shows what it does.
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
@@ -24,6 +23,7 @@ function Row({
   checked,
   onChange,
   onPoint,
+  disabled = false,
 }: {
   id: string;
   label: string;
@@ -32,6 +32,7 @@ function Row({
   onChange: (on: boolean) => void;
   /** Pointing at the row (hover or focus) lights its part of the preview. */
   onPoint: (on: boolean) => void;
+  disabled?: boolean;
 }) {
   return (
     <div
@@ -47,7 +48,7 @@ function Row({
           {description}
         </p>
       </div>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} aria-describedby={`${id}-hint`} />
+      <Switch id={id} checked={checked} onCheckedChange={onChange} disabled={disabled} aria-describedby={`${id}-hint`} />
     </div>
   );
 }
@@ -131,7 +132,6 @@ function Preview({ prefs, lit }: { prefs: Prefs; lit: Part | null }) {
 
 export function ChatPrefs() {
   const prefs = usePrefs();
-  const router = useRouter();
   const [lit, setLit] = useState<Part | null>(null);
   const point = (part: Part) => (on: boolean) => setLit(on ? part : null);
   return (
@@ -174,13 +174,11 @@ export function ChatPrefs() {
         <Row
           id="pref-desktop"
           label="Desktop"
-          description="Open chats on the desktop, with the rest of the app as windows."
+          description="Chats open on the desktop, with the rest of the app as windows. Always on for now."
           checked={prefs.desktop}
-          onChange={(on) => {
-            setPref("desktop", on);
-            if (on) router.push("/os");
-          }}
+          onChange={() => {}}
           onPoint={() => setLit(null)}
+          disabled
         />
       </div>
     </div>

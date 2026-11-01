@@ -44,11 +44,16 @@ export function SheetView({ url, name }: { url: string; name: string }) {
   const [state, setState] = useState<"loading" | "shown" | "failed">("loading");
   useEffect(() => {
     let cancelled = false;
+    // Each sheet draws into a box of its own inside the host, so the one disposed late (below)
+    // takes only its own box with it, never the sheet that replaced it.
+    const box = document.createElement("div");
+    box.className = "absolute inset-0";
+    host.current!.appendChild(box);
     const { univer, univerAPI } = createUniver({
       locale: LocaleType.EN_US,
       locales: { [LocaleType.EN_US]: mergeLocales(sheetsCoreEnUS) },
       darkMode: true,
-      presets: [UniverSheetsCorePreset({ container: host.current!, header: false, toolbar: false, contextMenu: false })],
+      presets: [UniverSheetsCorePreset({ container: box, header: false, toolbar: false, contextMenu: false })],
     });
     univerAPI.setPermissionDialogVisible(false);
     // Univer paints on a canvas, so it can't read the app's CSS: its accent
@@ -76,7 +81,12 @@ export function SheetView({ url, name }: { url: string; name: string }) {
     })();
     return () => {
       cancelled = true;
-      univer.dispose();
+      // Univer renders through a React root of its own; unmounting it while React commits this
+      // one races it, so it is disposed a moment after, once this commit has finished, with its box.
+      setTimeout(() => {
+        univer.dispose();
+        box.remove();
+      });
     };
   }, [url, name]);
   return (

@@ -1,12 +1,15 @@
 -- The agent's schema. The provider's checkpointer makes its own tables here; ours come with users.
+-- A chat is the checkpointer's rows for one thread; the user it belongs to is in each row's metadata.
 
 CREATE SCHEMA agent;
 
--- Who signs in: a name and a scrypt hash of the password, never the password.
+-- Who signs in: the admin, at the email the config reserves, and the users they add; an email,
+-- a name to show, and a scrypt hash of the password, never the password.
 
 CREATE TABLE agent.users (
     id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
-    name       text        NOT NULL UNIQUE,
+    email      text        NOT NULL UNIQUE,
+    name       text        NOT NULL,
     salt       bytea       NOT NULL,
     hash       bytea       NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
@@ -23,11 +26,17 @@ CREATE TABLE agent.tokens (
 COMMENT ON COLUMN agent.tokens.token IS 'the SHA-256 of the bearer token; the token itself is shown once';
 CREATE INDEX tokens_by_user ON agent.tokens (user_id);
 
+-- The world's rows that are a user's: its schema loads before this one, so the constraints land here.
+
+ALTER TABLE world.credentials ADD FOREIGN KEY (user_id) REFERENCES agent.users ON DELETE CASCADE;
+ALTER TABLE world.webhooks ADD FOREIGN KEY (user_id) REFERENCES agent.users ON DELETE CASCADE;
+ALTER TABLE world.timers ADD FOREIGN KEY (user_id) REFERENCES agent.users ON DELETE CASCADE;
+
 -- What the agent keeps between chats: one row per memory, its vector beside it.
 
 CREATE TABLE agent.memories (
     id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id    uuid        NOT NULL,
+    user_id    uuid        NOT NULL REFERENCES agent.users ON DELETE CASCADE,
     kind       text        NOT NULL CHECK (kind IN ('fact', 'procedure')),
     body       text        NOT NULL,
     pinned     boolean     NOT NULL DEFAULT false,

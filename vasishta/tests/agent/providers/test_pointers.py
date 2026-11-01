@@ -8,11 +8,11 @@ from langchain.agents.middleware.types import InputAgentState
 from langchain_core.messages import AIMessage, AnyMessage, BaseMessage, HumanMessage, ToolMessage
 from langchain_core.messages.ai import UsageMetadata
 from langchain_core.messages.tool import ToolCall
-from langchain_core.runnables import RunnableConfig
 
 from tests.conftest import Connection, Shop
-from tests.world.fakes import Outcomes, Scripted, Transaction, graph_over, host_for, step
+from tests.world.fakes import USER, Outcomes, Scripted, Transaction, graph_over, host_for, step
 from vasishta.agent.providers.langchain.agent import Graph, Middleware
+from vasishta.agent.providers.langchain.owner import config_for
 from vasishta.agent.providers.langchain.pointers import (
     Pointers,
     answered,
@@ -32,7 +32,7 @@ from vasishta.pointers import named
 from vasishta.world.core.refusals import Refused
 from vasishta.world.security.encryption import Encryption
 
-CONFIG = RunnableConfig(configurable={"thread_id": "p1"})
+CONFIG = config_for("p1", USER)
 
 
 @pytest.fixture

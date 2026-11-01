@@ -11,6 +11,7 @@ from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 from pydantic import HttpUrl, SecretStr
 
+from tests.conftest import someone
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.security.api.basic import Basic
 from vasishta.world.security.api.connection import Connection
@@ -109,7 +110,7 @@ async def test_a_change_of_scheme_drops_the_credentials(
     key = await Auth.write(
         connection, service, "api", Key(allowed_hosts=HOSTS, place="header", name="A")
     )
-    user = uuid4()
+    user = await someone(connection)
     await Credential.store(connection, encryption, key.id, user, Secret(value=SecretStr("k")))
     same = await Auth.write(
         connection, service, "api", Key(allowed_hosts=HOSTS, place="query", name="k")
@@ -166,7 +167,7 @@ async def test_a_sign_in_begun_and_not_finished_is_sign_in_required(
 ) -> None:
     service = await service_id(connection)
     auth = await Auth.write(connection, service, "api", oauth(encryption, registered=True))
-    user = uuid4()
+    user = await someone(connection)
     signin = SignIn(state="s", verifier="v", expires_at=NOW + timedelta(minutes=10))
     await Credential.begin_signin(connection, encryption, auth.id, user, signin)
     with pytest.raises(Refused) as refused:
@@ -181,7 +182,7 @@ async def test_expired_with_no_way_to_renew_is_expired(
     auth = await Auth.write(
         connection, service, "api", Key(allowed_hosts=HOSTS, place="query", name="k")
     )
-    user = uuid4()
+    user = await someone(connection)
     await Credential.store(
         connection, encryption, auth.id, user, Secret(value=SecretStr("k"), expires_at=PAST)
     )
@@ -195,7 +196,7 @@ async def test_an_expired_token_is_renewed_and_the_fresh_one_kept(
 ) -> None:
     service = await service_id(connection)
     auth = await Auth.write(connection, service, "api", oauth(encryption, registered=True))
-    user = uuid4()
+    user = await someone(connection)
     gone = Secret(value=SecretStr("tok1"), expires_at=PAST, refresh=SecretStr("ref1"))
     await Credential.store(connection, encryption, auth.id, user, gone)
     http = identity(200, {"access_token": "tok2", "expires_in": 3600})
@@ -213,7 +214,7 @@ async def test_a_refused_refresh_grant_is_expired(
 ) -> None:
     service = await service_id(connection)
     auth = await Auth.write(connection, service, "api", oauth(encryption, registered=True))
-    user = uuid4()
+    user = await someone(connection)
     gone = Secret(value=SecretStr("tok1"), expires_at=PAST, refresh=SecretStr("ref1"))
     await Credential.store(connection, encryption, auth.id, user, gone)
     with pytest.raises(Refused) as refused:
@@ -229,7 +230,7 @@ async def test_two_services_proven_by_one_row_hold_one_credential(
     own = await Auth.write(
         connection, docs, "api", Key(allowed_hosts=HOSTS, place="query", name="k")
     )
-    user = uuid4()
+    user = await someone(connection)
     await Credential.store(connection, encryption, row.id, user, Secret(value=SecretStr("tok")))
     proven = await Auth.share(connection, docs, "api", drive)
     assert proven.id == row.id
@@ -254,7 +255,7 @@ async def test_a_scheme_change_on_a_row_two_services_use_drops_the_credential_fo
     drive, docs = await service_id(connection, "drive"), await service_id(connection, "docs")
     row = await Auth.write(connection, drive, "api", oauth(encryption, registered=True))
     await Auth.share(connection, docs, "api", drive)
-    user = uuid4()
+    user = await someone(connection)
     await Credential.store(connection, encryption, row.id, user, Secret(value=SecretStr("tok")))
     changed = await Auth.write(
         connection, docs, "api", Key(allowed_hosts=HOSTS, place="query", name="k")

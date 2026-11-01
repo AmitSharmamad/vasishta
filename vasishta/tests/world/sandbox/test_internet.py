@@ -8,8 +8,7 @@ import pytest
 from pydantic import HttpUrl
 
 from tests.conftest import Connection
-from tests.world.fakes import Outcomes, host_with
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, Outcomes, host_with
 from vasishta.agent.tools.world.python import python
 from vasishta.agent.tools.world.rest import rest
 from vasishta.host import Host

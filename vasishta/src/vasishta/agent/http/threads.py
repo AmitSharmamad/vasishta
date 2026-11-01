@@ -1,6 +1,7 @@
 """The chats the checkpointer keeps: one row per thread, named by its first message."""
 
 from dataclasses import dataclass
+from uuid import UUID
 
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -12,13 +13,15 @@ from vasishta.agent.http.events import ChatRow
 from vasishta.agent.providers.langchain.agent import Graph
 from vasishta.agent.providers.langchain.pointers import unstamp, words
 
-#: One row per chat, latest activity first, paged in SQL. Both stamps come from the checkpoint
+#: One row per chat of the user, latest activity first, paged in SQL. Whose a chat is rides each
+#: checkpoint's metadata, put there from the turn's config. Both stamps come from the checkpoint
 #: rows' own columns; the name comes from the messages blob of the chat's first checkpoint, the
-#: only thing not in a column; the total of all chats rides every row. A null limit is no limit.
+#: only thing not in a column; the total of their chats rides every row. A null limit is no limit.
 LISTED = """
 WITH chats AS (
     SELECT thread_id, min(checkpoint->>'ts') AS started, max(checkpoint->>'ts') AS at
     FROM agent.checkpoints
+    WHERE metadata->>'user_id' = %(user)s
     GROUP BY thread_id
 ), first_blob AS (
     SELECT DISTINCT ON (thread_id) thread_id, type, blob
@@ -29,7 +32,7 @@ WITH chats AS (
 SELECT c.thread_id AS id, c.started, c.at, b.type, b.blob, count(*) OVER () AS total
 FROM chats c LEFT JOIN first_blob b USING (thread_id)
 ORDER BY c.at DESC
-OFFSET %s LIMIT %s
+OFFSET %(offset)s LIMIT %(limit)s
 """
 
 
@@ -59,15 +62,16 @@ class Threads:
 async def threads[Row](
     connection: AsyncConnection[Row],
     serde: SerializerProtocol,
+    user_id: UUID,
     offset: int = 0,
     limit: int | None = None,
 ) -> Threads:
-    """A page of chats, latest activity first, in one query, one blob decoded per chat on it.
+    """A page of the user's chats, latest activity first, in one query, one blob decoded per chat.
 
     Each is named by its first message, begun at its first checkpoint, placed by its last.
     """
     async with connection.cursor(row_factory=dict_row) as cursor:
-        await cursor.execute(LISTED, (offset, limit))
+        await cursor.execute(LISTED, {"user": str(user_id), "offset": offset, "limit": limit})
         found = await cursor.fetchall()
     rows = [
         ChatRow(

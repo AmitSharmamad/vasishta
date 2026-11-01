@@ -7,6 +7,7 @@ import psycopg
 from psycopg.rows import DictRow
 from pydantic import HttpUrl, SecretStr
 
+from tests.conftest import someone
 from vasishta.world.protocols.rest.config import RestConfig
 from vasishta.world.security.api.key import Key
 from vasishta.world.security.api.oauth import OAuth
@@ -71,7 +72,7 @@ async def test_the_scheme_and_the_app_decide_where_a_service_stands(
 async def test_the_credential_held_decides_the_rest_and_only_for_its_user(
     connection: Connection, encryption: Encryption
 ) -> None:
-    user = uuid4()
+    user = await someone(connection)
     yesterday = NOW - timedelta(days=1)
     await keyed(connection, encryption, "keyed", Secret(value=SecretStr("k")), user)
     await keyed(connection, encryption, "none", None, user)

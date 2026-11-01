@@ -2,12 +2,12 @@
 
 from collections.abc import Awaitable, Callable, MutableMapping
 from dataclasses import dataclass
-from typing import cast
+from typing import Annotated, cast
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-from vasishta.agent.http.users import USER
+from vasishta.agent.http.users import Me, who
 from vasishta.host import Connections, Host
 from vasishta.world.protocols.webhook.endpoint import Inbound, Scope, Send, endpoint
 from vasishta.world.protocols.webhook.event import Event
@@ -54,18 +54,18 @@ class Webhooks:
                 self.host, connection, seen, cast("Inbound", receive), cast("Send", send)
             )
 
-    async def installed(self) -> list[Webhook]:
-        """GET /webhooks: the one user's webhooks, by label; the sealed secret is not shown."""
+    async def installed(self, me: Annotated[Me, Depends(who)]) -> list[Webhook]:
+        """GET /webhooks: the user's webhooks, by label; the sealed secret is not shown."""
         async with self.connections() as connection:
-            return await Webhook.installed(connection, USER)
+            return await Webhook.installed(connection, me.id)
 
-    async def stop(self, webhook_id: UUID) -> Webhook:
+    async def stop(self, webhook_id: UUID, me: Annotated[Me, Depends(who)]) -> Webhook:
         """POST /webhooks/{webhook_id}/stop."""
         async with self.connections() as connection:
-            return await (await Webhook.mine(connection, USER, webhook_id)).stop(connection)
+            return await (await Webhook.mine(connection, me.id, webhook_id)).stop(connection)
 
-    async def events(self, webhook_id: UUID) -> list[Event]:
+    async def events(self, webhook_id: UUID, me: Annotated[Me, Depends(who)]) -> list[Event]:
         """GET /webhooks/{webhook_id}/events: newest first."""
         async with self.connections() as connection:
-            webhook = await Webhook.mine(connection, USER, webhook_id)
+            webhook = await Webhook.mine(connection, me.id, webhook_id)
             return await Event.for_webhook(connection, webhook.id)

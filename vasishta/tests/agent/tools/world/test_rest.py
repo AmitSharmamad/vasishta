@@ -13,6 +13,7 @@ from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 from pydantic import SecretStr
 
+from tests.conftest import someone
 from tests.world.fakes import Receive, Scope, Send, body_of, host_for, reply
 from vasishta.agent.tools.world.rest import rest
 from vasishta.host import Host
@@ -117,7 +118,7 @@ async def installed(connection: Connection, scheme: Mapping[str, object]) -> UUI
 
 async def with_credential(connection: Connection, encryption: Encryption, value: str) -> UUID:
     auth_id = await installed(connection, KEY)
-    user_id = uuid4()
+    user_id = await someone(connection)
     secret = Secret(value=SecretStr(value))
     await Credential.store(connection, encryption, auth_id, user_id, secret)
     return user_id
@@ -246,7 +247,7 @@ async def test_a_signed_scheme_signs_the_built_request(
     host: Host, connection: Connection, encryption: Encryption, vendor: Vendor
 ) -> None:
     auth_id = await installed(connection, SIGNED)
-    user_id = uuid4()
+    user_id = await someone(connection)
     keys = Secret(value=SecretStr("AKIDEXAMPLE:wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY"))
     await Credential.store(connection, encryption, auth_id, user_id, keys)
     response = await rest(host, connection, user_id, call(method="POST", body={"a": 1}))

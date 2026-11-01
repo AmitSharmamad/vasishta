@@ -6,9 +6,8 @@ from langchain_core.messages import AIMessage
 
 from tests.agent.providers.test_langchain import frames
 from tests.conftest import Connection, Shop
-from tests.world.fakes import Scripted, Transaction, graph_over, host_for, signed_in
+from tests.world.fakes import USER, Scripted, Transaction, graph_over, host_for, signed_in
 from vasishta.agent.http.server import application
-from vasishta.agent.http.users import USER
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import Tool, pauses
 from vasishta.agent.tools.signature import SIGNATURES
@@ -26,7 +25,7 @@ TREE = {
 
 def bound(name: str, host: Host, connection: Connection) -> Tool:
     one = next(one for one in SIGNATURES if one.name == name)
-    return Tool(host, Transaction(connection).connections, USER, one)
+    return Tool(host, Transaction(connection).connections, one, user_id=USER)
 
 
 async def test_components_lists_and_matches_through_the_binding(
@@ -39,11 +38,14 @@ async def test_components_lists_and_matches_through_the_binding(
     assert shown == {"outcome": "answered", "status": None}
     assert listing["count"] == len(listing["components"]) > 20
     assert set(listing["components"][0]) == {"name", "description"}
+    # Words match names and descriptions; five at most, never the whole list.
     text, shown = await tool.invoke(reason="a chart", query="bar chart")
     hits = json.loads(text)
-    assert [c["name"] for c in hits["components"]] == ["BarGraph"]
+    assert hits["components"][0]["name"] == "BarGraph"
     assert hits["components"][0]["props"]["type"] == "object"
     assert hits["components"][0]["children"] is False
+    assert hits["count"] == len(hits["components"]) <= 5
+    assert "listing" not in hits
 
 
 async def test_render_acknowledges_the_tree(

@@ -10,8 +10,7 @@ from psycopg.rows import DictRow
 from pydantic import ValidationError
 from pydantic_core import to_json
 
-from tests.world.fakes import Embedder, host_for
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, Embedder, host_for
 from vasishta.agent.tools.world.fetch import fetch
 from vasishta.agent.tools.world.install import install
 from vasishta.agent.tools.world.search import search

@@ -13,6 +13,7 @@ import {
   type NotificationRow,
   type TimerRow,
 } from "@/lib/agent";
+import { kept } from "@/lib/store";
 import { pageAt, servicesStanding, type Shows } from "./windows";
 
 
@@ -57,3 +58,14 @@ export async function unread(): Promise<NotificationRow[]> {
     throw error;
   }
 }
+
+/** A Store package kept in the sandbox, for the install tool to take by its path (lib/store.ts). */
+export async function keepPackage(name: string): Promise<{ path: string } | { message: string }> {
+  try {
+    return { path: await kept(name) };
+  } catch (error) {
+    if (error instanceof AgentError) return { message: error.message };
+    throw error;
+  }
+}
+

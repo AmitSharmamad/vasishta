@@ -9,8 +9,7 @@ import pytest
 from pydantic import HttpUrl
 
 from tests.conftest import Connection
-from tests.world.fakes import Receive, Scope, Send, body_of, host_for, reply
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, Receive, Scope, Send, body_of, host_for, reply
 from vasishta.agent.tools.world.python import python
 from vasishta.agent.tools.world.rest import rest
 from vasishta.host import Host

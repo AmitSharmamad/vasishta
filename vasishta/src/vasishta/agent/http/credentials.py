@@ -3,12 +3,13 @@
 import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, SecretStr
 
-from vasishta.agent.http.users import USER
+from vasishta.agent.http.users import Me, who
 from vasishta.host import Connections, Host
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.security.api.oauth import OAuth
@@ -87,32 +88,32 @@ class Credentials:
     def landing(self) -> str:
         return str(self.host.config.public_url).rstrip("/") + LANDING
 
-    async def held(self) -> list[Listed]:
-        """GET /credentials: what the one user holds, by service: the scheme and the expiry."""
+    async def held(self, me: Annotated[Me, Depends(who)]) -> list[Listed]:
+        """GET /credentials: what the user holds, by service: the scheme and the expiry."""
         async with self.connections() as connection:
-            held = await Credential.held(connection, USER)
+            held = await Credential.held(connection, me.id)
             names = {one.id: one.name for one in await Service.installed(connection)}
         listed = [
             Listed(service=names[h.service_id], type=h.type, expires_at=h.expires_at) for h in held
         ]
         return sorted(listed, key=by_service)
 
-    async def remove(self, service: str) -> dict[str, str]:
-        """DELETE /credentials/{service}: the one user's credential for its api path."""
+    async def remove(self, service: str, me: Annotated[Me, Depends(who)]) -> dict[str, str]:
+        """DELETE /credentials/{service}: the user's credential for its api path."""
         async with self.connections() as connection:
             installed = await Service.get(connection, service)
             auth = await Auth.for_service(connection, installed.id, "api")
             none = Refused(Refusal.CREDENTIAL_MISSING, "no credential for this user")
-            held = await Credential.get(connection, auth.id, USER, none)
+            held = await Credential.get(connection, auth.id, me.id, none)
             await held.remove(connection)
         return {"removed": service}
 
-    async def store(self, service: str, secret: Secret) -> Stored:
-        """PUT /credentials/{service}: the secret for its api path, sealed for the one user."""
+    async def store(self, service: str, secret: Secret, me: Annotated[Me, Depends(who)]) -> Stored:
+        """PUT /credentials/{service}: the secret for its api path, sealed for the user."""
         async with self.connections() as connection:
             installed = await Service.get(connection, service)
             auth = await Auth.for_service(connection, installed.id, "api")
-            kept = await Credential.store(connection, self.host.encryption, auth.id, USER, secret)
+            kept = await Credential.store(connection, self.host.encryption, auth.id, me.id, secret)
         return Stored(service=service, expires_at=kept.expires_at, updated_at=kept.updated_at)
 
     async def register(self, service: str, app: App) -> dict[str, str]:
@@ -126,7 +127,7 @@ class Credentials:
             await Auth.write(connection, installed.id, "api", scheme)
         return {"service": service, "client_id": app.client_id}
 
-    async def begin(self, service: str) -> RedirectResponse:
+    async def begin(self, service: str, me: Annotated[Me, Depends(who)]) -> RedirectResponse:
         """GET /oauth/{service}: the browser is sent to the vendor to sign in."""
         async with self.connections() as connection:
             installed = await Service.get(connection, service)
@@ -137,7 +138,7 @@ class Credentials:
                 verifier=secrets.token_urlsafe(32),
                 expires_at=datetime.now(UTC) + timedelta(minutes=SIGNIN_MINUTES),
             )
-            await Credential.begin_signin(connection, self.host.encryption, auth.id, USER, signin)
+            await Credential.begin_signin(connection, self.host.encryption, auth.id, me.id, signin)
         where = scheme.begin(self.host.encryption, signin.state, signin.verifier, self.landing)
         return RedirectResponse(where, status_code=302)
 

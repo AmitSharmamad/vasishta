@@ -3,8 +3,7 @@
 import pytest
 
 from tests.conftest import Connection
-from tests.world.fakes import vector
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, vector
 from vasishta.kernel.memory.log import Log
 from vasishta.kernel.memory.memory import Memory
 from vasishta.pointers import short

@@ -5,20 +5,19 @@ import json
 import pytest
 from langchain.agents.middleware.types import InputAgentState
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
-from langchain_core.runnables import RunnableConfig
 
 from tests.conftest import Connection, Shop
-from tests.world.fakes import Outcomes, Scripted, Transaction, graph_over, host_for, step
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, Outcomes, Scripted, Transaction, graph_over, host_for, step
 from vasishta.agent.providers.langchain.agent import Graph
 from vasishta.agent.providers.langchain.citations import Citations
+from vasishta.agent.providers.langchain.owner import config_for
 from vasishta.agent.providers.langchain.pointers import Pointers, heard, unstamp
 from vasishta.host import Host
 from vasishta.kernel.memory.memory import Memory
 from vasishta.pointers import shown
 from vasishta.world.security.encryption import Encryption
 
-CONFIG = RunnableConfig(configurable={"thread_id": "ci1"})
+CONFIG = config_for("ci1", USER)
 RETIRE = {"reason": "retire the shop", "names": ["shop"]}
 
 
@@ -29,7 +28,7 @@ def host(shop: Shop, encryption: Encryption) -> Host:
 
 def built(host: Host, connection: Connection, model: Scripted) -> Graph:
     connections = Transaction(connection).connections
-    kept = [Pointers(host.config.window_tokens), Citations(host, connections, USER)]
+    kept = [Pointers(host.config.window_tokens), Citations(host, connections)]
     return graph_over(host, connections, model, kept)
 
 

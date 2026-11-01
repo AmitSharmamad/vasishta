@@ -35,6 +35,7 @@ import {
 import type { MemoryRow, Rendered } from "@/lib/agent";
 import type { Link as Judged } from "@/lib/agent-stream";
 import {
+  hashOfId,
   foldsOf,
   hashOf,
   hiddenBy,
@@ -382,7 +383,7 @@ function useStoreNamed(
         return [];
       });
       void memoriesOnce.then((rows) => {
-        const row = rows.find((m) => m.id.replaceAll("-", "").startsWith(hash));
+        const row = rows.find((m) => hashOfId(m.id) === hash);
         if (on && row)
           setFound({
             label: row.kind === "fact" ? "Memory · fact" : "Memory · procedure",

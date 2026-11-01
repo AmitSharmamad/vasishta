@@ -1,8 +1,7 @@
 """The log's row, what one result is looked up with, and the block."""
 
 from tests.conftest import Connection
-from tests.world.fakes import vector
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, vector
 from vasishta.kernel.injection.judge import CUT, Judgment
 from vasishta.kernel.memory.log import HEADER, Log, block, observation
 from vasishta.kernel.memory.memory import Memory
@@ -28,12 +27,12 @@ async def test_the_block_shows_each_memory_with_its_nearness_and_counts(
     used_on = found[0].last_used_at
     assert used_on is not None
     first = (
-        f"- {shown("memory", kept.id)} (fact, 1.00, shown 1, named 1, "
+        f"- {shown('memory', kept.id)} (fact, 1.00, shown 1, named 1, "
         f"last used {used_on.date().isoformat()}, revised {today}): ships on Mondays"
     )
     nearness = f"{found[1].similarity:.2f}"
     last = (
-        f"- {shown("memory", steps.id)} (procedure, {nearness}, shown 0, named 0, "
+        f"- {shown('memory', steps.id)} (procedure, {nearness}, shown 0, named 0, "
         f"last used never, revised {today}): refund: open"
     )
     assert text == f"{HEADER}\n{first}\n{last}"

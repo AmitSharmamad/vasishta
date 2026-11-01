@@ -38,8 +38,6 @@ export const SHORTCUTS: Shortcut[] = [
   { id: "app-chat", group: "Apps", label: "Chat", keys: [["Alt", "1"]], where: "desktop", test: (e) => alt(e, "1") },
   { id: "app-library", group: "Apps", label: "Library", keys: [["Alt", "2"]], where: "desktop", test: (e) => alt(e, "2") },
   { id: "app-terminal", group: "Apps", label: "Terminal", keys: [["Alt", "3"]], where: "desktop", test: (e) => alt(e, "3") },
-  { id: "app-github", group: "Apps", label: "GitHub", keys: [["Alt", "4"]], where: "desktop", test: (e) => alt(e, "4") },
-  { id: "app-slack", group: "Apps", label: "Slack", keys: [["Alt", "5"]], where: "desktop", test: (e) => alt(e, "5") },
   { id: "apps", group: "Apps", label: "All apps", keys: [["Alt", "0"]], where: "desktop", test: (e) => alt(e, "0") },
   { id: "switch", group: "Desktop", label: "Switch between windows", keys: [["Alt", "Tab"], ["Alt", "`"]], where: "desktop", test: (e) => e.altKey && (e.key === "Tab" || e.code === "Backquote") },
   { id: "close-layer", group: "Desktop", label: "Close a menu or the overview", keys: [["Esc"]], where: "desktop", fixed: true, test: (e) => e.key === "Escape" },

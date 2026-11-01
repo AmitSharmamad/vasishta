@@ -48,7 +48,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { APPS, DOCK, PLACES, TILE_APPS, appFor, inSettings } from "./apps";
+import { APPS, DOCK, PLACES, TILE_APPS, appFor, inSettings, windowOf, type App } from "./apps";
 import { DEFAULT_APPS, appHref, remember, type AppView } from "./apps/media";
 import { appOf, catchLinks, chatHref, routeOf, type Route } from "./links";
 import { Banner, WorkingPill, useWaiting } from "./banner";
@@ -61,6 +61,7 @@ import { Switcher, type Choice } from "./switcher";
 import { DesktopOpen } from "./open";
 import { Menu, type MenuItem } from "@/components/app/menu";
 import { InstallPill, InstallWindow } from "./install-window";
+import { usePackages } from "./packages";
 import { PauseWindow } from "./pause-window";
 import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
@@ -111,7 +112,7 @@ export function Desktop({
   const [locked, setLocked] = useState(false);
   /** About Vasishta, or its makers, open from the system menu. */
   const [about, setAbout] = useState<"none" | "about" | "makers">("none");
-  const [who, setWho] = useState<string | null>(null);
+  const [who, setWho] = useState<{ name: string; email: string } | null>(null);
   const [switching, setSwitching] = useState<number | null>(null);
   const switchAt = useRef<number | null>(null);
   const viewer = useViewer();
@@ -132,12 +133,17 @@ export function Desktop({
     let alive = true;
     fetch("/api/agent/me")
       .then((res) => (res.ok ? res.json() : null))
-      .then((me: { name?: string } | null) => alive && setWho(me?.name ?? null))
+      .then((me: { name: string; email: string } | null) => alive && setWho(me))
       .catch(() => {});
     return () => {
       alive = false;
     };
   }, []);
+  // The packages installed, as apps of the grid and the spotlight (packages.ts reads them again when one changes).
+  const packages = usePackages();
+  const packaged: App[] = packages
+    .filter((row) => row.entry)
+    .map((row) => ({ href: `/apps/${encodeURIComponent(row.name)}`, label: row.name, Icon: Icons.AppGrid }));
 
   /** Follow a route: a chat swaps the ground; a page opens in its app's window
    *  (sent there when `follow`, raised as it stands when not), or in a fresh one. */
@@ -146,12 +152,10 @@ export function Desktop({
       setOver("none");
       // A fresh chat keeps the path (/os), so it is counted, never pushed: the console remounts on the count.
       if (route.kind === "chat") return route.chat ? router.push(chatHref(route.chat, route.hash)) : openNewChat(router, route.draft);
-      const app = appOf(route.href);
       setWins((all) => {
         // The Library's places are one window, as a file manager's are, and so are
-        // Settings' pages: each walks between them.
-        const group = (a: string) => (PLACES.some((p) => appOf(p.href) === a) ? "library" : inSettings(`/${a}`) ? "settings" : a);
-        const open = fresh ? undefined : all.find((w) => group(appOf(w.at)) === group(app));
+        // Settings' pages: each walks between them (apps.ts windowOf).
+        const open = fresh ? undefined : all.find((w) => windowOf(w.at) === windowOf(route.href));
         if (open) {
           const sent = follow && open.at !== route.href ? { href: route.href, n: (open.goTo?.n ?? 0) + 1 } : open.goTo;
           return raise(all.map((w) => (w.id === open.id ? { ...w, goTo: sent } : w)), open.id);
@@ -196,6 +200,17 @@ export function Desktop({
     });
     return () => clearTimeout(handOver);
   }, [viewer, openWindow]);
+  // A .agent file a chat shows is not viewed: it goes to the installer's window.
+  useEffect(() => {
+    if (!viewer?.file || viewer.view !== "Installer" || viewer.mini) return;
+    const { file, session } = viewer;
+    const handOver = setTimeout(() => {
+      const element = { type: "Installer", props: { path: file.staged_file, name: file.name } };
+      openWindow({ session, element, label: file.name, id: file.staged_file });
+      showFile(session, null);
+    });
+    return () => clearTimeout(handOver);
+  }, [viewer, openWindow]);
   const home = () => setWins(minimised);
 
   const order = [...wins].sort((a, b) => b.z - a.z);
@@ -224,12 +239,10 @@ export function Desktop({
   useEffect(() => {
     // The desktop's shortcuts, from the one list (lib/shortcuts.ts), each asked at the press
     // whether it's on: the app's own (Settings, New chat, Help) open here, as windows or a
-    // fresh chat; the apps follow the dock's order (Alt 1…5, Alt 0 all of them).
+    // fresh chat; the apps follow the dock's order (Alt 1…3, Alt 0 all of them).
     const APP_KEYS: Record<string, string> = {
       "app-library": "/memories",
       "app-terminal": "/terminal",
-      "app-github": "/github",
-      "app-slack": "/slack",
       settings: "/admin/settings",
       help: "/help",
     };
@@ -330,6 +343,8 @@ export function Desktop({
   const front = frontWin?.id;
   const focus = (id: number) => setWins((all) => raise(all, id));
   const running = (href: string) => wins.some((w) => appOf(w.at) === appOf(href));
+  /** The apps open in a window that the dock has no tile for, one each, in the order they opened. */
+  const opened = [...new Map(wins.filter((w) => !inSettings(w.at) && !DOCKED.has(appOf(w.at))).map((w) => [appOf(w.at), appFor(w.at)])).values()];
   /** What a dock tile's right click offers for its app: the Library's tile stands for all its places. */
   const tileMenu = (href: string, label: string): MenuItem[] => {
     const mine = (w: Win) => (label === "Library" ? PLACES.some((p) => appOf(p.href) === appOf(w.at)) : appOf(w.at) === appOf(href));
@@ -368,7 +383,7 @@ export function Desktop({
       <header data-os-bar className="flex h-10 shrink-0 items-center gap-1 bg-inset px-2 shadow-bar">
         {/* The mark is the system menu, as the Apple menu is: About first, the overview inside. */}
         <SystemMenu
-          who={who}
+          who={who?.name ?? null}
           chats={chats}
           onAbout={() => setAbout("about")}
           onOpen={open}
@@ -431,7 +446,7 @@ export function Desktop({
           <Kbd className="ml-auto max-lg:hidden">Ctrl K</Kbd>
         </Button>
         <ClockMenu unread={unread} onOpen={open} />
-        <UserMenu who={who} onLock={() => setLocked(true)} onSettings={() => open("/admin/settings")} />
+        <UserMenu who={who?.name ?? null} onLock={() => setLocked(true)} onSettings={() => open("/admin/settings")} />
       </header>
 
       <Menu items={menuItems} label="Desktop" only={bare}>
@@ -464,8 +479,10 @@ export function Desktop({
               <Icon />
             </DockTile>
           ))}
-          {PINNED.map(({ href, label, Icon }) => (
-            <DockTile key={label} label={label} running={running(href)} front={!!frontWin && appOf(frontWin.at) === appOf(href)} onClick={() => open(href)} menu={tileMenu(href, label)}>
+          {/* An app open in a window that has no tile of its own (a file opened in Preview, Spreadsheet,
+              Text Editor…): a tile while it is open, gone when its last window closes. */}
+          {opened.map(({ href, label, Icon }) => (
+            <DockTile key={href} label={label} running front={!!frontWin && appOf(frontWin.at) === appOf(href)} onClick={() => open(href)} menu={tileMenu(href, label)}>
               <Icon />
             </DockTile>
           ))}
@@ -562,6 +579,7 @@ export function Desktop({
         ) : null}
         {over === "apps" ? (
           <AppGrid
+            more={packaged}
             onOpen={open}
             onFresh={(href) => {
               openHref(href, true);
@@ -574,7 +592,7 @@ export function Desktop({
             onClose={() => setOver("none")}
           />
         ) : null}
-        {over === "spotlight" ? <Spotlight chats={chats} apps={[...APPS, ...TILE_APPS]} onOpen={open} onClose={() => setOver("none")} /> : null}
+        {over === "spotlight" ? <Spotlight chats={chats} apps={[...APPS, ...TILE_APPS, ...packaged]} onOpen={open} onClose={() => setOver("none")} /> : null}
         {switching !== null ? <Switcher choices={choices} at={switching % choices.length} /> : null}
       </div>
       </Menu>
@@ -583,7 +601,7 @@ export function Desktop({
       {theme.palette !== "jarvis" && theme.look === "retro" ? <RetroEggs /> : null}
       <AboutDialog open={about === "about"} onOpenChange={(o) => setAbout(o ? "about" : "none")} onMakers={() => setAbout("makers")} />
       <MakersDialog open={about === "makers"} onOpenChange={(o) => setAbout(o ? "makers" : "none")} onBack={() => setAbout("about")} />
-      {locked ? <LockScreen who={who} onUnlock={() => setLocked(false)} /> : null}
+      {locked ? <LockScreen who={who?.name ?? null} email={who?.email ?? null} onUnlock={() => setLocked(false)} /> : null}
     </div>
     </DesktopOpen.Provider>
   );
@@ -615,7 +633,8 @@ function Torch() {
 
 /** The services pinned to the dock, by their own marks. */
 // Read off the app list by address, not appFor: this runs on the server too, where there is no window.
-const PINNED = TILE_APPS.filter((app) => app.href === "/github" || app.href === "/slack");
+/** Every app the dock already shows a tile for: the chat, its own, and the Library's places. */
+const DOCKED = new Set(["chat", ...[...DOCK, ...PLACES].map((app) => appOf(app.href))]);
 
 /** The dock: a slim column floating at the left edge, so the bottom stays the
  *  composer's. Under the pointer its tiles grow a little, most where it is, as
@@ -819,13 +838,13 @@ function WindowCard({ title, Icon, faded = false, onClick }: { title: string; Ic
 /** The Library, as the grid names it: the window over the places. */
 const LIBRARY = { href: "/memories", label: "Library", Icon: Icons.Library };
 /** Apps that only show a file a chat made: they open from that file, not from the grid. */
-const VIEWERS = ["/preview", "/text-editor", "/spreadsheet", "/videos", "/music"];
+const VIEWERS = ["/preview", "/text-editor", "/spreadsheet", "/videos", "/music", "/installer"];
 
-function AppGrid({ onOpen, onFresh, onHome, onClose }: { onOpen: (href: string) => void; onFresh: (href: string) => void; onHome: () => void; onClose: () => void }) {
+function AppGrid({ more, onOpen, onFresh, onHome, onClose }: { more: App[]; onOpen: (href: string) => void; onFresh: (href: string) => void; onHome: () => void; onClose: () => void }) {
   const [typed, setTyped] = useState("");
   const words = typed.trim().toLowerCase();
   const fits = (label: string) => label.toLowerCase().includes(words);
-  const apps = [LIBRARY, ...APPS, ...TILE_APPS]
+  const apps = [LIBRARY, ...APPS, ...TILE_APPS, ...more]
     .filter((a) => !PLACES.some((p) => appOf(p.href) === appOf(a.href)) || a === LIBRARY)
     .filter((a) => !inSettings(a.href) || a.href === "/admin/settings")
     .filter((a) => !VIEWERS.includes(a.href))
@@ -865,6 +884,10 @@ function AppGrid({ onOpen, onFresh, onHome, onClose }: { onOpen: (href: string) 
               items={[
                 { label: "Open", primary: true, onSelect: () => onOpen(href) },
                 { label: "New window", onSelect: () => onFresh(href) },
+                // An installed package leaves from the installer's window, which shows what goes with it.
+                ...(appOf(href).startsWith("apps/")
+                  ? ["rule" as const, { label: "Uninstall…", danger: true, onSelect: () => onOpen(`/installer?remove=${encodeURIComponent(label)}`) }]
+                  : []),
               ]}
             >
               <AppIcon label={label} Icon={Icon} onClick={() => onOpen(href)} />

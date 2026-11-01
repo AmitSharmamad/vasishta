@@ -3,7 +3,6 @@
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
-from uuid import UUID
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import AgentMiddleware
@@ -68,18 +67,16 @@ def agent(
     )
 
 
-def graphs(
-    host: Host, checkpointer: BaseCheckpointSaver[str], user: UUID
-) -> tuple[Graph, dict[str, Graph]]:
+def graphs(host: Host, checkpointer: BaseCheckpointSaver[str]) -> tuple[Graph, dict[str, Graph]]:
     """The agent on the configured model, and the same agent on each model a turn may name."""
     config = host.config
-    bound = tools(host, host.pool.connection, user, checkpointer)
+    bound = tools(host, host.pool.connection, checkpointer)
     connections = host.pool.connection
     kept: list[Middleware] = [
         pauses(),
-        Lookup(host, connections, user),
+        Lookup(host, connections),
         SignIn(),
-        Citations(host, connections, user),
+        Citations(host, connections),
     ]
     if config.window:
         kept.insert(2, Pointers(config.window_tokens))

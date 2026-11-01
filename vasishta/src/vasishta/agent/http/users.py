@@ -1,72 +1,96 @@
-"""Sign-in: the first user made once, a password checked, the token kept in a cookie we set.
+"""Who signs in: the users' rows, the tokens' rows, and who a guarded request is.
 
-One user's rows for now: every row the agent writes is USER's, whoever signs in.
+The admin is the user at the email the config reserves; accounts.py is the routes.
 """
 
-import asyncio
 import hashlib
-import hmac
-import secrets
-from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
-from typing import Annotated, Self
+from datetime import datetime
+from typing import Self
 from uuid import UUID
 
-from fastapi import APIRouter, Cookie, Request, Response
+from fastapi import Request
 from psycopg import AsyncConnection
 from psycopg.rows import dict_row
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, Field, SecretStr, field_validator
 
-from vasishta.host import Connections, Host
 from vasishta.world.core.refusals import Refusal, Refused
 
-USER = UUID(int=0)
 #: The cookie the token rides in; httpOnly, so no script on the page ever reads it.
 COOKIE = "vasishta"
-#: The shortest password the first user may choose.
+#: The shortest password a user may choose.
 PASSWORD_LEAST = 12
 SALT_BYTES = 16
 TOKEN_BYTES = 32
 #: scrypt's cost, by the names its paper gives them: the interactive setting.
 N, R, P = 2**14, 8, 1
 
+COLUMNS = "id, email, name, salt, hash, created_at"
 #: The first user, only while there is none, in one statement so two setups cannot both land.
-FIRST = """
-    INSERT INTO agent.users (name, salt, hash)
-    SELECT %s, %s, %s WHERE NOT EXISTS (SELECT FROM agent.users)
-    RETURNING id, name, salt, hash, created_at
+FIRST = f"""
+    INSERT INTO agent.users (email, name, salt, hash)
+    SELECT %s, %s, %s, %s WHERE NOT EXISTS (SELECT FROM agent.users)
+    RETURNING {COLUMNS}
 """
+#: One more user; a taken email lands no row, so the connection stays usable.
+ADD = f"""
+    INSERT INTO agent.users (email, name, salt, hash) VALUES (%s, %s, %s, %s)
+    ON CONFLICT (email) DO NOTHING RETURNING {COLUMNS}
+"""
+#: Every user, the first made first: the admin, then the users they added.
+LISTED = "SELECT id, email, name, created_at FROM agent.users ORDER BY created_at, id"
 #: Who a token is, while it has not lapsed.
 WHO = """
-    SELECT u.id, u.name, t.expires_at
+    SELECT u.id, u.email, u.name, t.expires_at
     FROM agent.tokens t JOIN agent.users u ON u.id = t.user_id
     WHERE t.token = %s AND t.expires_at > %s
 """
 
 
-class Account(BaseModel):
-    """What the user signs up and signs in with."""
+def plain(email: str) -> str:
+    """An email as a row keeps it: trimmed and lowercase; one with no @ inside is refused."""
+    kept = email.strip().lower()
+    if "@" not in kept[1:-1]:
+        message = "an email is a name, an @, and a host"
+        raise ValueError(message)
+    return kept
+
+
+class Login(BaseModel):
+    """What a user signs in with."""
 
     model_config = {"frozen": True, "extra": "forbid"}
 
-    name: str = Field(min_length=1)
+    email: str = Field(min_length=3)
     password: SecretStr = Field(min_length=PASSWORD_LEAST)
+
+    @field_validator("email")
+    @classmethod
+    def kept(cls, email: str) -> str:
+        return plain(email)
+
+
+class Account(Login):
+    """What a user is signed up with: their sign-in, and the name to show them by."""
+
+    name: str = Field(min_length=1)
 
 
 class Setup(BaseModel):
-    """GET /setup: whether the first user is still to be made."""
+    """GET /setup: whether the admin is still to be made, and the email they sign up with."""
 
     model_config = {"frozen": True}
 
     required: bool
+    admin: str
 
 
 class User(BaseModel):
-    """One row of agent.users: a name and the password's hash, never the password."""
+    """One row of agent.users: an email, a name and the password's hash, never the password."""
 
     model_config = {"frozen": True}
 
     id: UUID
+    email: str
     name: str
     salt: bytes
     hash: bytes
@@ -83,49 +107,85 @@ class User(BaseModel):
 
     @classmethod
     async def first[Row](
-        cls, connection: AsyncConnection[Row], name: str, salt: bytes, key: bytes
+        cls, connection: AsyncConnection[Row], email: str, name: str, salt: bytes, key: bytes
     ) -> Self:
         """The first user, the key scrypt derived from the password; refused once one exists."""
         async with connection.cursor(row_factory=dict_row) as cursor:
-            await cursor.execute(FIRST, (name, salt, key))
+            await cursor.execute(FIRST, (email, name, salt, key))
             row = await cursor.fetchone()
         if row is None:
-            raise Refused(Refusal.NOT_LIVE, "the first user is made; sign in instead")
+            raise Refused(Refusal.NOT_LIVE, "the admin is made; sign in instead")
         return cls.model_validate(row)
 
     @classmethod
-    async def named[Row](
-        cls, connection: AsyncConnection[Row], name: str, missing: Refused
+    async def add[Row](
+        cls, connection: AsyncConnection[Row], email: str, name: str, salt: bytes, key: bytes
     ) -> Self:
-        query = "SELECT id, name, salt, hash, created_at FROM agent.users WHERE name = %s"
+        """One more user; an email already signed up refuses."""
         async with connection.cursor(row_factory=dict_row) as cursor:
-            await cursor.execute(query, (name,))
+            await cursor.execute(ADD, (email, name, salt, key))
+            row = await cursor.fetchone()
+        if row is None:
+            raise Refused(Refusal.MALFORMED_CALL, f"{email} is signed up already")
+        return cls.model_validate(row)
+
+    @classmethod
+    async def by_email[Row](
+        cls, connection: AsyncConnection[Row], email: str, missing: Refused
+    ) -> Self:
+        query = f"SELECT {COLUMNS} FROM agent.users WHERE email = %s"
+        async with connection.cursor(row_factory=dict_row) as cursor:
+            await cursor.execute(query, (email,))
             row = await cursor.fetchone()
         if row is None:
             raise missing
         return cls.model_validate(row)
 
 
-class Me(BaseModel):
-    """Who is signed in, and until when."""
+class Named(BaseModel):
+    """One user as the list shows them: the email, the name, when they were made; no hash."""
 
     model_config = {"frozen": True}
 
     id: UUID
+    email: str
     name: str
+    created_at: datetime
+
+    @classmethod
+    async def listed[Row](cls, connection: AsyncConnection[Row]) -> list[Self]:
+        async with connection.cursor(row_factory=dict_row) as cursor:
+            await cursor.execute(LISTED)
+            return [cls.model_validate(row) for row in await cursor.fetchall()]
+
+
+class Me(BaseModel):
+    """Who is signed in, whether they are the admin, and until when."""
+
+    model_config = {"frozen": True}
+
+    id: UUID
+    email: str
+    name: str
+    admin: bool
     expires_at: datetime
 
     @classmethod
     async def read[Row](
-        cls, connection: AsyncConnection[Row], token: str, now: datetime, missing: Refused
+        cls,
+        connection: AsyncConnection[Row],
+        token: str,
+        now: datetime,
+        reserved: str,
+        missing: Refused,
     ) -> Self:
-        """Who the token is; none, or a lapsed one, refuses."""
+        """Who the token is, the admin when at the reserved email; none, or lapsed, refuses."""
         async with connection.cursor(row_factory=dict_row) as cursor:
             await cursor.execute(WHO, (digest(token), now))
             row = await cursor.fetchone()
         if row is None:
             raise missing
-        return cls.model_validate(row)
+        return cls.model_validate({**row, "admin": row["email"] == reserved})
 
 
 class Token(BaseModel):
@@ -159,81 +219,8 @@ def digest(token: str) -> bytes:
     return hashlib.sha256(token.encode()).digest()
 
 
-@dataclass(frozen=True)
-class Users:
-    host: Host
-    connections: Connections
-
-    def routes(self) -> APIRouter:
-        """Sign-up, sign-in and sign-out, one line per route; /me and /logout read the cookie."""
-        router = APIRouter()
-        route = router.add_api_route
-        route("/setup", self.required, methods=["GET"])
-        route("/setup", self.setup, methods=["POST"])
-        route("/login", self.login, methods=["POST"])
-        route("/logout", self.logout, methods=["POST"])
-        route("/me", self.me, methods=["GET"])
-        return router
-
-    def now(self) -> datetime:
-        return datetime.fromtimestamp(self.host.now(), UTC)
-
-    async def required(self) -> Setup:
-        """GET /setup: true until the first user is made."""
-        async with self.connections() as connection:
-            return Setup(required=not await User.made(connection))
-
-    async def setup(self, account: Account, request: Request, response: Response) -> Me:
-        """POST /setup: the first user, made and signed in; refused once one exists."""
-        salt = secrets.token_bytes(SALT_BYTES)
-        made = await asyncio.to_thread(hashed, account.password, salt)
-        async with self.connections() as connection:
-            user = await User.first(connection, account.name, salt, made)
-            return await self.signed(connection, user, request, response)
-
-    async def login(self, account: Account, request: Request, response: Response) -> Me:
-        """POST /login: the name and the password checked, a new token set in the cookie."""
-        rejected = Refused(Refusal.CREDENTIAL_REJECTED, "the name or the password is wrong")
-        async with self.connections() as connection:
-            user = await User.named(connection, account.name, rejected)
-            given = await asyncio.to_thread(hashed, account.password, user.salt)
-            if not hmac.compare_digest(given, user.hash):
-                raise rejected
-            return await self.signed(connection, user, request, response)
-
-    async def signed[Row](
-        self, connection: AsyncConnection[Row], user: User, request: Request, response: Response
-    ) -> Me:
-        """A new token, kept as its hash and set in the cookie; Secure when the request is https."""
-        token = secrets.token_urlsafe(TOKEN_BYTES)
-        lasts = timedelta(days=self.host.config.token_days)
-        kept = await Token.write(connection, token, user.id, self.now() + lasts)
-        response.set_cookie(
-            COOKIE,
-            token,
-            max_age=int(lasts.total_seconds()),
-            httponly=True,
-            samesite="lax",
-            secure=request.url.scheme == "https",
-        )
-        return Me(id=user.id, name=user.name, expires_at=kept.expires_at)
-
-    async def signed_in(self, token: Annotated[str, Cookie(alias=COOKIE)] = "") -> Me:
-        """Who the cookie's token is, on every guarded route; none, or a lapsed one, refuses."""
-        missing = Refused(Refusal.SIGN_IN_REQUIRED, "sign in first")
-        async with self.connections() as connection:
-            return await Me.read(connection, token, self.now(), missing)
-
-    async def me(self, token: Annotated[str, Cookie(alias=COOKIE)] = "") -> Me:
-        """GET /me: who is signed in, and until when."""
-        return await self.signed_in(token)
-
-    async def logout(
-        self, response: Response, token: Annotated[str, Cookie(alias=COOKIE)] = ""
-    ) -> Me:
-        """POST /logout: this token ends now and the cookie is cleared; other sign-ins stay."""
-        me = await self.signed_in(token)
-        async with self.connections() as connection:
-            await Token.remove(connection, token)
-        response.delete_cookie(COOKIE)
-        return me
+async def who(request: Request) -> Me:
+    """Who the guard found this request to be; a route that acts for them asks for this."""
+    found = request.state.me
+    assert isinstance(found, Me)
+    return found

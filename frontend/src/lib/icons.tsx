@@ -148,6 +148,8 @@ import {
   Bookmark,
   CircleUserRound,
   Keyboard,
+  Box,
+  ShoppingBag,
   Gamepad2,
   ChessKnight,
   Grid3x3,
@@ -238,6 +240,8 @@ export const Icons = {
   // ── tools and syscalls ────────────────────────────────────────────────
   Bash: SquareTerminal,
   Folder: FolderOpen,
+  Sandbox: Box, // the sandbox's files: what the tools gave the agent and its runs left
+  Store: ShoppingBag, // the Store: the packages it offers to install
   HostFolder: HardDrive, // a folder on the host, granted read-only
   Spawn: GitBranch,
   Fold: ChevronsDownUp,

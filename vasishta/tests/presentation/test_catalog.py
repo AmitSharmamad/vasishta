@@ -1,4 +1,4 @@
-"""The catalog as the model reads it: the shipped file loads, words match, nothing lists."""
+"""The catalog as the model reads it: the shipped file loads, and the words serve as a fallback."""
 
 import json
 from pathlib import Path
@@ -56,24 +56,30 @@ def test_load_reads_any_file_of_rows(folder: Path) -> None:
     assert load(path) == ROWS
 
 
-def test_every_word_must_match_the_name_or_the_description() -> None:
+def test_any_word_matches_the_name_or_the_description_most_words_first() -> None:
     assert [c.name for c in matching(ROWS, "bar chart")] == ["BarGraph"]
     assert [c.name for c in matching(ROWS, "table")] == ["Table"]
     assert [c.name for c in matching(ROWS, "CARD content")] == ["Card"]
-    assert matching(ROWS, "table card") == []
+    assert [c.name for c in matching(ROWS, "table card")] == ["Table", "Card"]
+    assert [c.name for c in matching(ROWS, "data table chart")] == ["Table", "BarGraph"]
+    assert matching(ROWS, "audio") == []
 
 
-def test_no_words_list_every_name_with_its_line_and_words_answer_whole_rows() -> None:
+def test_a_loose_query_still_finds_the_players() -> None:
+    names = [c.name for c in matching(CATALOG, "audio player music playback")]
+    assert names[0] == "Audio"
+    assert "Video" in names
+
+
+def test_no_words_list_every_name_and_words_answer_the_best_five_whole() -> None:
     listing = matched(ROWS, "  ")
     assert isinstance(listing, Listing)
-    assert listing.count == 3
     assert [line.name for line in listing.components] == ["Table", "Card", "BarGraph"]
     assert set(listing.components[0].model_dump()) == {"name", "description"}
     hits = matched(ROWS, "card")
     assert isinstance(hits, Matches)
     assert hits.count == 1
-    assert hits.components[0].props == {
-        "type": "object",
-        "properties": {"title": {"type": "string"}},
-    }
     assert hits.components[0].children is True
+    many = matched(CATALOG, "a file of this chat by its path")
+    assert isinstance(many, Matches)
+    assert many.count == len(many.components) == 5

@@ -72,7 +72,8 @@ export type Prefs = {
    *  beside a chat that has run a step. */
   showThoughts: boolean;
   /** Whether chats open on the desktop (/os): the chat as the ground, the
-   *  rest of the app as windows over it (components/os). */
+   *  rest of the app as windows over it (components/os). For now always on:
+   *  the desktop is the only page (proxy.ts), whatever was stored. */
   desktop: boolean;
   /** How the desktop looks. */
   theme: Theme;
@@ -87,7 +88,7 @@ export const PREF_DEFAULTS: Prefs = {
   showTools: true,
   showThinking: true,
   showThoughts: true,
-  desktop: false,
+  desktop: true,
   shortcuts: { on: true, off: [] },
   theme: { palette: "vasishta", mode: "dark", motion: "system", hue: "graphite", look: "slate", wallpaper: "plain", blur: "medium", contents: "glass", light: "torch", scanlines: "on", face: "ubuntu" },
 };
@@ -116,6 +117,7 @@ function read(): Prefs {
     // An older build stored null for "the server's mode"; that reads as Manual now.
     return {
       ...prefs,
+      desktop: PREF_DEFAULTS.desktop,
       permissionMode: permissionModeOf(prefs.permissionMode) ?? PREF_DEFAULTS.permissionMode,
       theme: themeOf(prefs.theme),
       shortcuts: { ...PREF_DEFAULTS.shortcuts, ...prefs.shortcuts },
@@ -141,6 +143,7 @@ function subscribe(fn: () => void): () => void {
 }
 
 export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]): void {
+  if (key === "desktop") return; // fixed on for now (see Prefs.desktop)
   resolved = { ...snapshot(), [key]: value };
   try {
     localStorage.setItem(KEY, JSON.stringify(resolved));

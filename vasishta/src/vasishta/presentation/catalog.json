@@ -791,7 +791,7 @@
   {
     "name": "YouTube",
     "position": 20,
-    "description": "Plays a YouTube video from its link (youtube.com/watch, youtu.be, shorts, embed); `start` in seconds.",
+    "description": "Plays a YouTube video, music or song from its link (youtube.com/watch, youtu.be, shorts, embed); `start` in seconds.",
     "props": {
       "type": "object",
       "properties": {
@@ -812,7 +812,7 @@
       ]
     },
     "children": false,
-    "sha": "18fb4a18e2a64c56"
+    "sha": "3e9a5ae01477b17b"
   },
   {
     "name": "Vimeo",
@@ -838,7 +838,7 @@
   {
     "name": "Spotify",
     "position": 22,
-    "description": "Plays a Spotify track, album, playlist, episode or show from its open.spotify.com link or spotify: URI.",
+    "description": "Plays Spotify music: a song or track, album, playlist, episode or show from its open.spotify.com link or spotify: URI.",
     "props": {
       "type": "object",
       "properties": {
@@ -854,7 +854,7 @@
       ]
     },
     "children": false,
-    "sha": "619c6a4cb76404d0"
+    "sha": "2d6b409668089962"
   },
   {
     "name": "GoogleMap",
@@ -1150,7 +1150,7 @@
   {
     "name": "Excalidraw",
     "position": 34,
-    "description": "An Excalidraw drawing (a .excalidraw file: Excalidraw's own JSON scene, with \"type\": \"excalidraw\", \"version\": 2, \"elements\" and \"appState\"), opened on Excalidraw's canvas in the side viewer, where the user can draw on it — a file of this chat by its path (/files/<name>), as a result named it; `name` is the label. Edit the drawing by writing a new file and drawing it again.",
+    "description": "A diagram, flowchart, sketch or architecture drawing on an Excalidraw canvas (a .excalidraw file: Excalidraw's own JSON scene, with \"type\": \"excalidraw\", \"version\": 2, \"elements\" and \"appState\"), opened on Excalidraw's canvas in the side viewer, where the user can draw on it — a file of this chat by its path (/files/<name>), as a result named it; `name` is the label. Edit the drawing by writing a new file and drawing it again.",
     "props": {
       "type": "object",
       "properties": {
@@ -1168,7 +1168,7 @@
       ]
     },
     "children": false,
-    "sha": "89c92d0b25b1c837"
+    "sha": "857f122d771afcdc"
   },
   {
     "name": "Audio",

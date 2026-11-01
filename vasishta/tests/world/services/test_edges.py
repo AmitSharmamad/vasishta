@@ -8,8 +8,7 @@ import pytest
 from psycopg.rows import DictRow
 from pydantic import ValidationError
 
-from tests.world.fakes import Receive, Scope, Send, body_of, host_for, reply
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, Receive, Scope, Send, body_of, host_for, reply
 from vasishta.agent.tools.world.install import install
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused

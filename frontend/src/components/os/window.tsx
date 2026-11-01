@@ -32,9 +32,9 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState } from "@/components/app/empty-state";
 import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
 import { DesktopApp, type DesktopAppData } from "./apps/desktop-app";
-import { appFor, frameFor } from "./apps";
+import { appFor, frameFor, windowOf } from "./apps";
 import { WindowFrame } from "./frame";
-import { catchLinks, routeOf, type Route } from "./links";
+import { appOf, catchLinks, routeOf, type Route } from "./links";
 import { DesktopOpen, linkTo } from "./open";
 import { SNAP_NAMES, SnapLayouts, type Snap } from "./snap-layouts";
 
@@ -49,6 +49,13 @@ const SNAPPED: Record<Exclude<Snap, "free">, string> = {
   left: "inset-y-0 left-0 w-1/2 rounded-none",
   right: "inset-y-0 right-0 w-1/2 rounded-none",
 };
+
+
+/** Whether a window at `here` walks to `route` itself: its own app's address, or its group's
+ *  (apps.ts windowOf). Another app's address opens in that app's window instead. */
+function owns(here: string, route: Route): route is Extract<Route, { kind: "window" }> {
+  return route.kind === "window" && windowOf(route.href) === windowOf(here);
+}
 
 export function OsWindow({
   start,
@@ -148,8 +155,8 @@ export function OsWindow({
 
   useEffect(() => {
     if (!body.current) return;
-    return catchLinks(body.current, (route, fresh) => (route.kind === "window" && !fresh ? router.push(route.href) : onLeave(route, fresh)));
-  }, [router, onLeave]);
+    return catchLinks(body.current, (route, fresh) => (!fresh && owns(href, route) ? router.push(route.href) : onLeave(route, fresh)));
+  }, [router, onLeave, href]);
 
   // The desktop sends a window it raises to the address a link named.
   const sent = useRef(goTo?.n ?? 0);
@@ -233,11 +240,12 @@ export function OsWindow({
     corner.addEventListener("pointerup", () => corner.removeEventListener("pointermove", move), { once: true });
   };
 
-  // Where a page in this window opens an address from code: here, as its links do, or a fresh window.
+  // Where a page in this window opens an address from code: here when it is this window's own,
+  // as its links do; another app's opens in that app's window, and a fresh one when asked.
   const openHere = (to: string, fresh: boolean) => {
     const route = routeOf(new URL(to, window.location.origin));
     if (route.kind === "leave") return void window.open(to, "_blank", "noopener");
-    if (route.kind === "window" && !fresh) return router.push(route.href);
+    if (!fresh && owns(href, route)) return router.push(route.href);
     onLeave(route, fresh);
   };
 
@@ -314,6 +322,16 @@ export function OsWindow({
                 </Button>
               </span>
             ))}
+            {/* An installed package's page runs sandboxed (os/apps/package-app.tsx): said once, in the path. */}
+            {appOf(href).startsWith("apps/") ? (
+              <span
+                title="Sandboxed: this page reaches nothing but the file the desktop hands it"
+                className="ml-1 flex h-5.5 shrink-0 items-center gap-1 rounded-full bg-wash px-2 text-xs font-normal text-muted-foreground max-md:hidden"
+              >
+                <Icons.Permission className="size-3" aria-hidden />
+                Sandboxed
+              </span>
+            ) : null}
           </nav>
           <span className="flex items-center justify-end gap-0.5">
             <Button variant="ghost" size="icon-sm" aria-label="Reload" onClick={router.refresh} className="text-muted-foreground max-md:hidden">

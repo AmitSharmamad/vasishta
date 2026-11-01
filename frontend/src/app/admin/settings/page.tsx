@@ -1,13 +1,15 @@
 // The settings leaf (General). One editable group, the console's own
 // preferences, which the web face owns (localStorage): the chat view, with a
-// live preview of what it changes (how the app looks is Appearance's); then what the agent's server was booted with, reported
+// live preview of what it changes (how the app looks is Appearance's); for the admin
+// alone, who can sign in, listed from GET /users, with a form to add one (POST /users,
+// add-user-form.tsx); then what the agent's server was booted with, reported
 // read-only from GET /settings: the model, the embedder, the judge, the
 // server, the database, the sandbox, the limits. Nothing here mutates the
 // server; a value changes by editing its .env and restarting, said once over
 // the group. Secrets arrive already masked (a …cdef tail, a present/absent
 // bit, a DSN without its password), so no key is ever in the clear here.
 import type { Metadata } from "next";
-import { AgentError, settings as readSettings, type Settings } from "@/lib/agent";
+import { AgentError, listUsers, settings as readSettings, whoAmI, type Me, type Settings, type UserRow } from "@/lib/agent";
 import { ErrorState } from "@/components/app/empty-state";
 import { RetryButton } from "@/components/app/retry-button";
 import { SettingsGroup, SettingsSection, ValueList, ValueRow } from "@/components/app/settings-section";
@@ -15,6 +17,8 @@ import { CopyButton } from "@/components/chat/tools/kit";
 import { RecordLeaf } from "@/components/vasishta/record-leaf";
 import { ChatPrefs } from "@/components/vasishta/chat-prefs";
 import { ShortcutPrefs } from "@/components/vasishta/shortcut-prefs";
+import { AddUserForm } from "@/components/vasishta/add-user-form";
+import { LocalTime } from "@/components/vasishta/local-time";
 
 export const metadata: Metadata = {
   title: "General · Settings · Vasishta",
@@ -44,6 +48,52 @@ function ChatGroup() {
       </SettingsSection>
       <SettingsSection level={3} id="shortcuts" title="Keyboard shortcuts" description="Turn them all on or off, or one at a time. Ctrl / shows them anywhere.">
         <ShortcutPrefs />
+      </SettingsSection>
+    </SettingsGroup>
+  );
+}
+
+/** Who can sign in, for the admin alone: everyone, the admin first, and the
+ *  form that adds one. An end user sees nothing here. */
+async function UsersGroup() {
+  let users: UserRow[];
+  let me: Me;
+  try {
+    me = await whoAmI();
+    if (!me.admin) return null;
+    users = await listUsers();
+  } catch (error) {
+    return (
+      <SettingsGroup title="Users">
+        <ErrorState
+          title="Couldn’t load the users."
+          message="The agent’s server didn’t answer. Try again in a moment."
+          hint={error instanceof AgentError ? error.message : "the users couldn’t be read"}
+          action={<RetryButton />}
+        />
+      </SettingsGroup>
+    );
+  }
+  return (
+    <SettingsGroup title="Users" note="You are the admin. You add each user with the password they sign in with; there is no changing it later.">
+      <SettingsSection
+        level={3}
+        id="users"
+        title="Who can sign in"
+        description="Each user has their own chats, memories, credentials, timers and webhooks. Services are the server’s, for everyone."
+      >
+        <ValueList>
+          {users.map((u) => (
+            <ValueRow key={u.id} label={u.name}>
+              <span className="font-mono text-xs">{u.email}</span>
+              <span className="text-muted-foreground"> · {u.email === me.email ? "Admin" : "User"} · </span>
+              <LocalTime seconds={Date.parse(u.created_at) / 1000} relative />
+            </ValueRow>
+          ))}
+        </ValueList>
+        <div className="mt-4">
+          <AddUserForm />
+        </div>
       </SettingsSection>
     </SettingsGroup>
   );
@@ -94,6 +144,7 @@ export default async function SettingsPage() {
   return (
     <Leaf>
       <ChatGroup />
+      <UsersGroup />
       <SettingsGroup title="Server" note="Set on the agent’s server. To change a value, edit its .env and restart.">
         <SettingsSection level={3} id="model" title="Model" description="The model the agent uses, by its OpenRouter name.">
           <ValueList>

@@ -4,8 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from tests.conftest import Connection
-from tests.world.fakes import Embedder, Outcomes, host_for
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, Embedder, Outcomes, host_for
 from vasishta.agent.tools.world.schedule import always, never, schedule
 from vasishta.agent.tools.world.scheduled import scheduled
 from vasishta.agent.tools.world.unschedule import unschedule

@@ -8,8 +8,7 @@ import psycopg
 import pytest
 from psycopg.rows import DictRow
 
-from tests.world.fakes import Embedder, host_for
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, Embedder, host_for
 from vasishta.agent.tools.world.install import install
 from vasishta.agent.tools.world.uninstall import uninstall
 from vasishta.host import Host

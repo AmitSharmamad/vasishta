@@ -24,7 +24,7 @@ class ComponentsCall(BaseModel):
 
     query: str = Field(
         default="",
-        description="Words to match against names and descriptions; nothing lists every component.",
+        description="What you want to draw, in your own words; nothing lists every component.",
     )
 
 
@@ -54,17 +54,23 @@ def load(path: Path = FILE) -> tuple[Component, ...]:
 
 
 def matching(catalog: tuple[Component, ...], query: str) -> list[Component]:
-    """Every component whose name or description carries each word of the query."""
+    """Every component whose name or description carries a word of the query, most words first."""
+    # Any word, not each: a miss on one of the model's own words must not hide what it was after.
     words = query.lower().split()
-    return [c for c in catalog if all(w in f"{c.name} {c.description}".lower() for w in words)]
+    carried = [(sum(w in f"{c.name} {c.description}".lower() for w in words), c) for c in catalog]
+    return [c for n, c in sorted(carried, key=lambda pair: -pair[0]) if n]
+
+
+#: How many components a query answers, best first; no more, whatever the words.
+MOST = 5
 
 
 def matched(catalog: tuple[Component, ...], query: str) -> Listing | Matches:
-    """Words answer the matches whole; no words answer every name with its one line."""
+    """Words answer the best few whole; no words answer every name with its one line."""
     if not query.strip():
         lines = [Line(name=c.name, description=c.description) for c in catalog]
         return Listing(count=len(lines), components=lines)
-    hits = matching(catalog, query)
+    hits = matching(catalog, query)[:MOST]
     return Matches(count=len(hits), components=hits)
 
 

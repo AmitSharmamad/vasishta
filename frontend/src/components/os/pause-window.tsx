@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import type { TimerRow } from "@/lib/agent";
 import { hashOf } from "@/lib/chat-stream";
 import { cronToEnglish } from "@/lib/cron";
+import { Icons } from "@/lib/icons";
 import { Mark } from "@/lib/marks";
 import type { PermissionDecision } from "@/lib/permission";
 import type { Pause } from "@/lib/pauses";
@@ -17,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { SignInCard } from "@/components/chat/signin-card";
 import { ToolGlyph } from "@/components/chat/tool-icons";
 import { DialogWindow } from "./dialog-window";
+import { usePackages } from "./packages";
 
 type Args = Record<string, unknown>;
 const text = (v: unknown) => (typeof v === "string" ? v : "");
@@ -28,6 +30,8 @@ type Plain = {
   sub?: string;
   /** The services it installs or removes, one row each. */
   names?: string[];
+  /** The packages it installs (their .agent file names) or removes (their names), one row each. */
+  packages?: string[];
   facts?: [string, string][];
   /** Its one line among several. */
   line: string;
@@ -50,27 +54,46 @@ function eachOf(outcome: unknown): string {
 
 const them = (n: number) => (n === 1 ? "it" : "them");
 
-function plainOf(tool: string, args: unknown, timers: TimerRow[]): Plain {
+function plainOf(tool: string, args: unknown, timers: TimerRow[], packages: Set<string>): Plain {
   const a = argsOf(args);
   const yesNo = { no: "Reject", yes: "Allow" };
   switch (tool) {
     case "install": {
       const names = (Array.isArray(a.specs) ? a.specs : []).map((s) => text(argsOf(s).name)).filter(Boolean);
-      const what = names.length === 1 ? names[0]! : `${names.length} services`;
+      // A package is named by its /files path; its manifest's name is only known once it is opened.
+      const packages = (Array.isArray(a.packages) ? a.packages : []).map((p) => text(p).slice(text(p).lastIndexOf("/") + 1)).filter(Boolean);
+      const count = names.length + packages.length;
+      const counted = [
+        names.length ? `${names.length} ${names.length === 1 ? "service" : "services"}` : "",
+        packages.length ? `${packages.length} ${packages.length === 1 ? "package" : "packages"}` : "",
+      ].filter(Boolean);
+      const what = count === 1 ? (names[0] ?? packages[0]!) : counted.join(" and ");
+      const where = packages.length ? "in Apps and Services" : "in Services";
       return {
         head: `Install ${what}?`,
-        sub: `Vasishta can use ${them(names.length)} once installed. You can remove ${them(names.length)} later in Services.`,
+        sub: `Vasishta can use ${them(count)} once installed. You can remove ${them(count)} later ${where}.`,
         names,
-        line: `Install ${names.join(", ")}`,
+        packages,
+        line: `Install ${[...names, ...packages].join(", ")}`,
         service: names[0] ?? "",
         no: "Don't install",
         yes: "Install",
       };
     }
     case "uninstall": {
-      const names = (Array.isArray(a.names) ? a.names : []).map(text).filter(Boolean);
-      const what = names.length === 1 ? names[0]! : `${names.length} services`;
-      return { head: `Uninstall ${what}?`, sub: `Everything Vasishta kept for ${them(names.length)} goes too.`, names, line: `Uninstall ${names.join(", ")}`, service: names[0] ?? "", ...yesNo };
+      const all = (Array.isArray(a.names) ? a.names : []).map(text).filter(Boolean);
+      // A package is uninstalled by its name too; the packages installed tell it from a service.
+      const gone = all.filter((name) => packages.has(name));
+      const names = all.filter((name) => !packages.has(name));
+      const counted = [
+        names.length ? `${names.length} ${names.length === 1 ? "service" : "services"}` : "",
+        gone.length ? `${gone.length} ${gone.length === 1 ? "package" : "packages"}` : "",
+      ].filter(Boolean);
+      const what = all.length === 1 ? all[0]! : counted.join(" and ");
+      const sub = gone.length
+        ? `Their apps leave Apps, and everything Vasishta kept for ${them(all.length)} goes too.`
+        : `Everything Vasishta kept for ${them(all.length)} goes too.`;
+      return { head: `Uninstall ${what}?`, sub, names, packages: gone, line: `Uninstall ${all.join(", ")}`, service: names[0] ?? "", ...yesNo };
     }
     case "schedule": {
       const label = text(a.label);
@@ -146,7 +169,10 @@ export function PauseWindow({ pause, onHide }: { pause: Pause; onHide: () => voi
 function CallsWindow({ pause, onHide }: { pause: Extract<Pause, { kind: "permission" }>; onHide: () => void }) {
   const calls = pause.entry.calls;
   const timers = useTimers(calls.some((c) => c.tool === "unschedule"));
-  const plains = calls.map((c) => plainOf(c.tool, c.args, timers));
+  // Which names are packages, for an uninstall: the packages installed as the dialog opened.
+  const installed = usePackages();
+  const packages = new Set(installed.map((row) => row.name));
+  const plains = calls.map((c) => plainOf(c.tool, c.args, timers, packages));
   const [picked, setPicked] = useState<(PermissionDecision | undefined)[]>(() => calls.map(() => undefined));
   const all = (decision: PermissionDecision) => pause.decide(calls.map(() => decision));
 
@@ -184,6 +210,18 @@ function CallsWindow({ pause, onHide }: { pause: Extract<Pause, { kind: "permiss
                   <Mark slug={name} />
                 </span>
                 <span className="min-w-0 truncate font-medium">{name}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {plain.packages?.length ? (
+          <ul className="flex flex-col gap-1.5">
+            {plain.packages.map((file) => (
+              <li key={file} className="flex items-center gap-3 rounded-md bg-wash px-3 py-2.5 text-ui">
+                <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary text-muted-foreground [&_svg]:size-4">
+                  <Icons.Add />
+                </span>
+                <span className={cn("min-w-0 truncate", file.endsWith(".agent") ? "font-mono text-xs" : "font-medium")}>{file}</span>
               </li>
             ))}
           </ul>

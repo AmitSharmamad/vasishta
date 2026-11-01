@@ -35,8 +35,9 @@ export function chatHref(chat: string | null, hash = "", draft = ""): string {
 /** Which app an address belongs to: its first part, so one app is one window. */
 export function appOf(href: string): string {
   const parts = new URL(href, "http://localhost").pathname.split("/").filter(Boolean);
-  // The settings pages live under /admin, one app each.
-  return (parts[0] === "admin" ? parts.slice(0, 2) : parts.slice(0, 1)).join("/");
+  // The settings pages live under /admin, one app each; so do the installed packages under /apps.
+  const two = parts[0] === "admin" || parts[0] === "apps";
+  return (two ? parts.slice(0, 2) : parts.slice(0, 1)).join("/");
 }
 
 /** Catch a click on an app link inside `root` before Next follows it, and

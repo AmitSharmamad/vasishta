@@ -3,8 +3,7 @@
 import pytest
 
 from tests.conftest import Connection
-from tests.world.fakes import Embedder, Outcomes, Transaction, host_for, vector
-from vasishta.agent.http.users import USER
+from tests.world.fakes import USER, Embedder, Outcomes, Transaction, host_for, vector
 from vasishta.host import Host
 from vasishta.world.protocols.webhook.event import Event
 from vasishta.world.protocols.webhook.notification import Notification
@@ -40,7 +39,7 @@ async def test_a_fire_is_one_event_and_the_user_is_told(host: Host, connection: 
     assert events[0].type == "tick"
     assert events[0].state == "done"
     assert events[0].payload["label"] == "hello"
-    told = await Notification.unread(connection)
+    told = await Notification.unread(connection, USER)
     assert [n.message for n in told] == ["hi"]
 
 

@@ -2,14 +2,14 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from vasishta.agent.http.events import ChatRow
 from vasishta.agent.http.threads import serde, threads
-from vasishta.agent.http.users import USER
+from vasishta.agent.http.users import Me, who
 from vasishta.agent.providers.langchain.agent import Graph
 from vasishta.host import Connections
 from vasishta.kernel.citation.log import Click
@@ -108,13 +108,13 @@ class Journey:
         router.add_api_route("/journey", self.read, methods=["GET"])
         return router
 
-    async def read(self) -> Story:
+    async def read(self, me: Annotated[Me, Depends(who)]) -> Story:
         """GET /journey: every chat, memory, tally and citation, and the chats' links."""
         async with self.connections() as connection:
-            chats = (await threads(connection, serde(self.graph))).rows
-            memories = await Memory.held(connection, USER)
-            tallies = await Tally.of(connection, USER)
-            clicks = await Click.every(connection)
+            chats = (await threads(connection, serde(self.graph), me.id)).rows
+            memories = await Memory.held(connection, me.id)
+            tallies = await Tally.of(connection, me.id)
+            clicks = await Click.within(connection, [chat.id for chat in chats])
         ids = {short(chat.id): chat.id for chat in chats}
         cited = {(c.chat_id, c.service, c.key) for c in clicks}
         return Story(

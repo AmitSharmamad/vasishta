@@ -14,12 +14,16 @@ from vasishta.world.services.service import Service
 
 
 class Installed(BaseModel):
+    """What an install ended as: a service's auth and documents, and a package's version and app."""
+
     model_config = {"frozen": True}
 
     name: str
     auth: str
     documents: int
     written: bool
+    version: str | None = None
+    app: bool = False
 
 
 def describe(tool: str, text: str) -> Described:
@@ -39,8 +43,14 @@ def summary(name: str, described: Described, *, written: bool) -> Installed:
 async def publish[Row](
     host: Host, connection: AsyncConnection[Row], name: str, tool: str, text: str
 ) -> Installed:
+    """A spec through its plug, then written as any described service is."""
+    return await published(host, connection, name, describe(tool, text), text)
+
+
+async def published[Row](
+    host: Host, connection: AsyncConnection[Row], name: str, described: Described, text: str
+) -> Installed:
     """The row, its auth, its documents, and a vector for each document that has none."""
-    described = describe(tool, text)
     service = await Service.install(connection, name, described.config, text)
     await Auth.write(connection, service.id, "api", described.auth)
     for kind, row in known(name).items():

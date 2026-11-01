@@ -6,10 +6,10 @@ import pytest
 from langchain.agents.middleware.types import InputAgentState
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 from langchain_core.messages.tool import ToolCall
-from langchain_core.runnables import RunnableConfig
 
 from tests.conftest import Connection
 from tests.world.fakes import (
+    USER,
     Embedder,
     Outcomes,
     Scripted,
@@ -18,8 +18,8 @@ from tests.world.fakes import (
     host_for,
     vector,
 )
-from vasishta.agent.http.users import USER
 from vasishta.agent.providers.langchain.lookup import Lookup
+from vasishta.agent.providers.langchain.owner import config_for
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import pauses
 from vasishta.kernel.memory.log import HEADER, Log
@@ -27,7 +27,7 @@ from vasishta.kernel.memory.memory import Memory
 from vasishta.pointers import shown
 from vasishta.world.security.encryption import Encryption
 
-CONFIG = RunnableConfig(configurable={"thread_id": "m1"})
+CONFIG = config_for("m1", USER)
 
 
 def nearness(text: str, kept: list[float]) -> str:
@@ -67,7 +67,7 @@ async def test_memories_are_shown_after_each_observation_and_logged(
     kept = await Memory.write(connection, USER, "fact", "the shop ships on Mondays", [1.0] * 8)
     connections = Transaction(connection).connections
     model = recalling(shown("memory", kept.id))
-    lookup = [pauses(), Lookup(host, connections, USER), Pointers(host.config.window_tokens)]
+    lookup = [pauses(), Lookup(host, connections), Pointers(host.config.window_tokens)]
     graph = graph_over(host, connections, model, lookup)
     await graph.ainvoke(
         InputAgentState(messages=[HumanMessage("when does the shop ship?")]), CONFIG
@@ -103,7 +103,7 @@ async def test_without_injection_nothing_is_shown_and_what_the_model_names_is_st
     kept = await Memory.write(connection, USER, "fact", "the shop ships on Mondays", [1.0] * 8)
     connections = Transaction(connection).connections
     model = recalling(shown("memory", kept.id))
-    lookup = [pauses(), Lookup(host, connections, USER), Pointers(host.config.window_tokens)]
+    lookup = [pauses(), Lookup(host, connections), Pointers(host.config.window_tokens)]
     graph = graph_over(host, connections, model, lookup)
     await graph.ainvoke(
         InputAgentState(messages=[HumanMessage("when does the shop ship?")]), CONFIG
@@ -127,7 +127,7 @@ async def test_the_pinned_rule_is_shown_at_the_turns_first_call_and_passes_no_ju
     )
     connections = Transaction(connection).connections
     model = recalling(shown("memory", far.id))
-    lookup = [pauses(), Lookup(host, connections, USER), Pointers(host.config.window_tokens)]
+    lookup = [pauses(), Lookup(host, connections), Pointers(host.config.window_tokens)]
     graph = graph_over(host, connections, model, lookup)
     await graph.ainvoke(
         InputAgentState(messages=[HumanMessage("when does the shop ship?")]), CONFIG

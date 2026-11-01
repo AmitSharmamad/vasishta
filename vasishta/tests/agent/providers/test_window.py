@@ -6,11 +6,20 @@ from uuid import UUID
 
 from langchain.agents.middleware.types import InputAgentState
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
-from langchain_core.runnables import RunnableConfig
 
 from tests.conftest import Connection, Shop
-from tests.world.fakes import Outcomes, Scripted, Transaction, graph_over, host_for, step
+from tests.world.fakes import (
+    OTHER,
+    USER,
+    Outcomes,
+    Scripted,
+    Transaction,
+    graph_over,
+    host_for,
+    step,
+)
 from vasishta.agent.providers.langchain.agent import Graph
+from vasishta.agent.providers.langchain.owner import config_for
 from vasishta.agent.providers.langchain.pointers import Pointers, results, unstamp, words
 from vasishta.agent.providers.langchain.tools import pauses
 from vasishta.agent.providers.langchain.window import opened, opening
@@ -56,7 +65,7 @@ async def handed_off(
     model = Scripted(replies=[])
     kept = [pauses(), Pointers(host.config.window_tokens)]
     graph = graph_over(host, Transaction(connection).connections, model, kept)
-    first = RunnableConfig(configurable={"thread_id": "1" * 12})
+    first = config_for("1" * 12, USER)
     read = step("f0", "fetch", reason="read the shop", service="shop", keys=["GET /x"])
     model.replies.extend([read, AIMessage(content="read")])
     await graph.ainvoke(InputAgentState(messages=[HumanMessage("read")]), first)
@@ -91,7 +100,7 @@ async def test_new_carries_a_pointer_the_next_chat_reads_as_its_own(
     assert [(r["pointer"], r["tool"]) for r in begun["pointers"]] == [
         (named("result", name), "rest")
     ]
-    second = RunnableConfig(configurable={"thread_id": bare(begun["chat"])})
+    second = config_for(bare(begun["chat"]), USER)
     await graph.aupdate_state(second, {"messages": [HumanMessage(opening("1" * 12, dict(begun)))]})
     look = step("r1", "read", reason="the shop's answer", pointer=named("result", name))
     model.replies.extend([look, AIMessage(content="read")])
@@ -106,7 +115,7 @@ async def test_new_with_a_pointer_this_chat_never_made_is_refused(
 ) -> None:
     del service_id
     graph, model, _, _ = await handed_off(shop, encryption, connection)
-    first = RunnableConfig(configurable={"thread_id": "1" * 12})
+    first = config_for("1" * 12, USER)
     model.replies.extend(
         [
             step("n2", "new", reason="x", brief="b", pointers=[named("result", "0" * 12)]),
@@ -125,7 +134,7 @@ async def test_a_chat_just_opened_by_new_goes_on_and_does_not_move_again(
 ) -> None:
     del service_id
     graph, model, _, begun = await handed_off(shop, encryption, connection)
-    second = RunnableConfig(configurable={"thread_id": bare(begun["chat"])})
+    second = config_for(bare(begun["chat"]), USER)
     await graph.aupdate_state(second, {"messages": [HumanMessage(opening("1" * 12, dict(begun)))]})
     again = step("n3", "new", reason="as asked", brief="find the repos", pointers=[])
     model.replies.extend([again, AIMessage(content="going on here")])
@@ -141,7 +150,7 @@ async def test_after_new_every_other_call_of_the_turn_is_refused(
 ) -> None:
     del service_id
     graph, model, name, _ = await handed_off(shop, encryption, connection)
-    first = RunnableConfig(configurable={"thread_id": "1" * 12})
+    first = config_for("1" * 12, USER)
     begin = step("n4", "new", reason="done", brief="again", pointers=[named("result", name)])
     ask = step(
         "c9",
@@ -157,3 +166,23 @@ async def test_after_new_every_other_call_of_the_turn_is_refused(
     answered = replies((await graph.aget_state(first)).values["messages"])
     assert '"chat"' in answered["n4"]
     assert "the work moved to chat" in answered["c9"]
+
+
+async def test_another_users_chat_reads_as_nothing_by_its_pointer_or_along_a_chain(
+    shop: Shop, encryption: Encryption, connection: Connection, service_id: UUID
+) -> None:
+    del service_id
+    graph, model, name, _ = await handed_off(shop, encryption, connection)
+    theirs = config_for("2" * 12, OTHER)
+    by_chat = step("r8", "read", reason="their table", chat=named("chat", "1" * 12))
+    model.replies.extend([by_chat, AIMessage(content="looked")])
+    await graph.ainvoke(InputAgentState(messages=[HumanMessage("what is in that chat?")]), theirs)
+    assert replies((await graph.aget_state(theirs)).values["messages"])["r8"] == "[]"
+    claimed = config_for("3" * 12, OTHER)
+    first = HumanMessage(opening("1" * 12, {"brief": "carried on", "pointers": []}))
+    await graph.aupdate_state(claimed, {"messages": [first]})
+    by_pointer = step("r9", "read", reason="their result", pointer=named("result", name))
+    model.replies.extend([by_pointer, AIMessage(content="looked")])
+    await graph.ainvoke(InputAgentState(messages=[HumanMessage("read it")]), claimed)
+    answered = replies((await graph.aget_state(claimed)).values["messages"])["r9"]
+    assert '"refusal": "malformed_call"' in answered

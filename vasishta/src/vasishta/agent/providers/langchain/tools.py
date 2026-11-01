@@ -12,6 +12,7 @@ from pydantic import BaseModel, ValidationError
 from pydantic_core import to_json
 
 from vasishta.agent.providers.langchain import window
+from vasishta.agent.providers.langchain.owner import user_of
 from vasishta.agent.tools.signature import SIGNATURES, Signature, malformed
 from vasishta.host import Connections, Host
 from vasishta.world.core.refusals import Refused, envelope
@@ -33,23 +34,25 @@ def went(result: object) -> str:
 
 @dataclass(frozen=True)
 class Tool:
-    """One signature bound to the host, the connection source and the user; it answers JSON."""
+    """One signature bound to the host and the connection source; it answers JSON."""
 
     host: Host
     connections: Connections
-    user_id: UUID
     signature: Signature
     #: For a tool whose traits say it offloads; off, a long answer comes back whole.
     offload: bool = True
+    #: Whom an app's call runs for; none in the graph, where the turn's config says whose it is.
+    user_id: UUID | None = None
 
     async def invoke(self, **fields: object) -> Answered:
         asked = self.signature.split(fields)
         traits = self.signature.traits
         given = {"offload": self.offload} if traits is not None and traits.offloads else {}
+        user = user_of() if self.user_id is None else self.user_id
         try:
             async with self.connections() as connection:
                 run = self.signature.run
-                result = await run(self.host, connection, self.user_id, asked.call, **given)
+                result = await run(self.host, connection, user, asked.call, **given)
         except Refused as refused:
             return envelope(refused), {"outcome": str(refused.refusal), "status": None}
         status = result.status if isinstance(result, Response) else None
@@ -73,12 +76,12 @@ class Pause:
 
 
 def tools(
-    host: Host, connections: Connections, user_id: UUID, saver: BaseCheckpointSaver[str]
+    host: Host, connections: Connections, saver: BaseCheckpointSaver[str]
 ) -> list[StructuredTool]:
     """Every signature as a tool over the host, then the window's tools over the chats."""
     bound = [
         StructuredTool.from_function(
-            coroutine=Tool(host, connections, user_id, one).invoke,
+            coroutine=Tool(host, connections, one).invoke,
             name=one.name,
             description=one.description,
             args_schema=one.shape,

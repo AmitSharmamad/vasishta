@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "catalog:export": "bun scripts/export-ui-catalog.ts"
+    "catalog:export": "bun scripts/export-ui-catalog.ts",
+    "apps:export": "bun scripts/export-apps.ts"
   },
   "dependencies": {
     "@codemirror/lang-markdown": "^6.5.2",

@@ -12,9 +12,14 @@
 import dynamic from "next/dynamic";
 import { useContext, useEffect, useMemo, type ComponentType, type ReactNode } from "react";
 import { Icons } from "@/lib/icons";
+import { Button } from "@/components/ui/button";
 import type { Attachment, MediaCommand } from "@/lib/chat-stream";
 import { fileUrl } from "@/lib/files";
 import { openId, shelve, showElement, showFile, useViewer } from "@/lib/viewer";
+import { DEFAULT_APPS, type AppView } from "@/components/os/apps/media";
+import { REGISTRY } from "@/components/os/apps/registry";
+import { cn } from "@/lib/utils";
+import { InlineImage, InlineSheet, InlineText } from "../inline-view";
 import { Loading } from "../viewer-status";
 import { RenderLive, RenderPlace, RenderSession, RenderWindow } from "./session";
 import { StageCard } from "./stage-card";
@@ -81,12 +86,16 @@ export function Placed({
   view,
   type,
   children,
+  inline,
 }: Props & {
   view: string;
   type: string;
   /** Kept for the callers; the glyph now comes from the stage's register. */
   icon?: ComponentType<{ className?: string }>;
   children: (placed: Placed) => ReactNode;
+  /** In the answer, the file drawn as the answer's own content (inline-view.tsx) instead of a
+   *  card; `open` takes it to its app's window on the desktop, or to the stage. */
+  inline?: (placed: Placed, open: () => void) => ReactNode;
 }) {
   const session = useContext(RenderSession);
   const live = useContext(RenderLive);
@@ -117,7 +126,8 @@ export function Placed({
     );
   }, [session, place, path, label]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!session || !live || place !== "answer") return;
+    // A file drawn inline is already in view; only a card's file opens on the stage by itself.
+    if (!session || !live || place !== "answer" || inline) return;
     const key = `${session}:${path}`;
     if (opened.has(key)) return;
     opened.add(key);
@@ -135,6 +145,12 @@ export function Placed({
       compact: mine ? viewer.mini : false,
     });
   }
+  const toWindow = openWindow && session ? () => openWindow({ session, element: { type: view, props: { path, name, at, playing } }, label, id: path }) : undefined;
+  if (inline) {
+    const placed = { file, url: fileUrl(file), label, fileName: /\.[a-z0-9]+$/i.test(label) ? label : own, command: null, compact: false };
+    const app = view in DEFAULT_APPS ? REGISTRY.find((r) => r.href === DEFAULT_APPS[view as AppView])?.name : undefined;
+    return <InlineFile label={label} app={toWindow ? app : undefined} onOpen={toWindow ?? open}>{inline(placed, toWindow ?? open)}</InlineFile>;
+  }
   return (
     <StageCard
       view={view}
@@ -142,8 +158,36 @@ export function Placed({
       kind={type}
       showing={openId(viewer) === path && !viewer?.mini && viewer?.session === session}
       onOpen={open}
-      onWindow={openWindow ? () => openWindow({ session, element: { type: view, props: { path, name, at, playing } }, label, id: path }) : undefined}
+      onWindow={toWindow}
     />
+  );
+}
+
+/** A file as part of the answer: itself, one round icon on its corner that opens it in its app —
+ *  shown on hover or focus, always on a touch screen — and its name under it. */
+function InlineFile({ label, app, onOpen, children }: { label: string; app?: string; onOpen: () => void; children: ReactNode }) {
+  const where = app ? `Open in ${app}` : "Open beside the chat";
+  return (
+    <figure className="group/file m-0 flex w-full max-w-xl flex-col gap-1.5">
+      <div className="relative">
+        {children}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          onClick={onOpen}
+          aria-label={`${where}: ${label}`}
+          title={where}
+          className={cn(
+            "absolute top-2 right-2 size-7 rounded-full bg-secondary/90 text-foreground shadow-raised hover:bg-secondary",
+            "opacity-0 transition-opacity group-hover/file:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100",
+          )}
+        >
+          <Icons.Open className="size-3.5" aria-hidden />
+        </Button>
+      </div>
+      <figcaption className="font-mono text-xs text-faint">{label}</figcaption>
+    </figure>
   );
 }
 
@@ -154,19 +198,19 @@ export const PdfFile = (props: Props) => (
 );
 
 export const SpreadsheetFile = (props: Props) => (
-  <Placed {...props} view="Spreadsheet" type="Spreadsheet" icon={Icons.FileSheet}>
+  <Placed {...props} view="Spreadsheet" type="Spreadsheet" icon={Icons.FileSheet} inline={(s) => <InlineSheet url={s.url} />}>
     {(s) => <SheetView key={s.url} url={s.url} name={s.fileName} />}
   </Placed>
 );
 
 export const ImageFile = (props: Props) => (
-  <Placed {...props} view="Image" type="Image" icon={Icons.FileImage}>
+  <Placed {...props} view="Image" type="Image" icon={Icons.FileImage} inline={(s, open) => <InlineImage url={s.url} alt={s.label} onOpen={open} />}>
     {(s) => <ImageView url={s.url} alt={s.label} />}
   </Placed>
 );
 
 export const TextFile = (props: Props) => (
-  <Placed {...props} view="TextFile" type="Text" icon={Icons.FileCode}>
+  <Placed {...props} view="TextFile" type="Text" icon={Icons.FileCode} inline={(s) => <InlineText url={s.url} name={s.fileName} />}>
     {(s) => <TextView key={s.url} url={s.url} file={{ ...s.file, name: s.fileName }} />}
   </Placed>
 );

@@ -27,6 +27,15 @@ INSTALL = f"""
         SET config = EXCLUDED.config, spec = EXCLUDED.spec, state = 'current', installed_at = now()
     RETURNING {COLUMNS}
 """
+LETTERS = set("abcdefghijklmnopqrstuvwxyz0123456789-_")
+
+
+def plain(name: str) -> str:
+    """The one rule for a name, a service's or a package's; a validator raises as it says."""
+    if not name or not name[0].isalpha() or set(name) - LETTERS:
+        message = "a name is lowercase letters, digits, - or _, starting with a letter"
+        raise ValueError(message)
+    return name
 
 
 class Service(BaseModel):

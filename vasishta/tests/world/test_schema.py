@@ -14,6 +14,7 @@ TABLES = {
     "timers",
     "events",
     "notifications",
+    "apps",
 }
 
 
