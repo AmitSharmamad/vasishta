@@ -62,6 +62,7 @@ import { usePackages } from "./packages";
 import { PauseWindow } from "./pause-window";
 import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
+import { HaloLights, haloAttrs, haloStyle } from "./halo";
 import { DesktopHome } from "./desktop-home";
 import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
 import { OsWindow } from "./window";
@@ -108,6 +109,7 @@ export function Desktop({
   useDesktopLook();
   const { theme } = usePrefs();
   const dock = theme.dock ?? "left";
+  const halo = theme.palette !== "jarvis" && theme.look === "halo";
   /** The dock slides away until it is reached for; the windows then take its band too. */
   const tuck = theme.dockHide === "auto";
   const ground = useRef<HTMLDivElement>(null);
@@ -395,8 +397,9 @@ export function Desktop({
     <RenderWindow.Provider value={openWindow}>
     <div
       data-os-desktop
-      data-look={theme.palette === "jarvis" ? "jarvis" : theme.look}
-      data-wallpaper={theme.wallpaper}
+      // Halo is Glass's frost over its own lit ground: it wears Glass's look and no wallpaper, and adds its own attributes.
+      data-look={theme.palette === "jarvis" ? "jarvis" : halo ? "glass" : theme.look}
+      data-wallpaper={halo ? "plain" : theme.wallpaper}
       data-hue={theme.hue}
       data-blur={theme.blur}
       data-contents={theme.contents}
@@ -404,11 +407,13 @@ export function Desktop({
       data-scanlines={theme.scanlines}
       data-face={theme.face}
       data-dock={dock}
-      {...photoOf(theme.wallpaper, "full")}
+      {...(halo ? haloAttrs(theme) : photoOf(theme.wallpaper, "full"))}
+      style={halo ? haloStyle(theme) : photoOf(theme.wallpaper, "full").style}
       data-waiting={waiting ? "" : undefined}
       className="fixed inset-0 z-40 flex flex-col bg-background text-foreground"
     >
-      <header data-os-bar className="flex h-10 shrink-0 items-center gap-1 bg-inset px-2 shadow-bar">
+      {halo ? <HaloLights /> : null}
+      <header data-os-bar className="relative z-[1] flex h-10 shrink-0 items-center gap-1 bg-inset px-2 shadow-bar">
         {/* The mark is the system menu, as the Apple menu is: About first, the overview inside. */}
         <SystemMenu
           who={who?.name ?? null}
@@ -600,10 +605,6 @@ export function Desktop({
               openHref(href, true);
               setOver("none");
             }}
-            onHome={() => {
-              home();
-              setOver("none");
-            }}
             onClose={() => setOver("none")}
           />
         ) : null}
@@ -789,6 +790,7 @@ function DockTile({
         >
           <span
             data-dock-tile
+            data-app={label.toLowerCase().replace(/\s+/g, "-")}
             className={cn(
               "grid size-11 place-items-center rounded-[13px] bg-secondary text-foreground transition-[scale,background-color] duration-200 ease-(--motion-ease) group-hover/tile:bg-wash motion-reduce:transition-none [&_svg]:size-5!",
               side === "bottom" ? "origin-bottom" : side === "right" ? "origin-right" : "origin-left",
@@ -801,6 +803,7 @@ function DockTile({
           {running || front ? (
             <span
               aria-hidden
+              data-dock-mark
               className={cn(
                 "absolute rounded-full bg-foreground transition-[height,width] duration-200 ease-(--motion-ease)",
                 side === "bottom"
@@ -923,7 +926,7 @@ const LIBRARY = { href: "/sandbox", label: "Library", Icon: Icons.Library };
  *  Preview and Videos have libraries of their own, so they stand in the grid. */
 const VIEWERS = ["/text-editor", "/spreadsheet", "/music", "/installer"];
 
-function AppGrid({ more, onOpen, onFresh, onHome, onClose }: { more: App[]; onOpen: (href: string) => void; onFresh: (href: string) => void; onHome: () => void; onClose: () => void }) {
+function AppGrid({ more, onOpen, onFresh, onClose }: { more: App[]; onOpen: (href: string) => void; onFresh: (href: string) => void; onClose: () => void }) {
   const [typed, setTyped] = useState("");
   const words = typed.trim().toLowerCase();
   const fits = (label: string) => label.toLowerCase().includes(words);
@@ -933,7 +936,6 @@ function AppGrid({ more, onOpen, onFresh, onHome, onClose }: { more: App[]; onOp
     .filter((a) => !VIEWERS.includes(a.href))
     .filter((a) => fits(a.label))
     .sort((a, b) => a.label.localeCompare(b.label));
-  const chat = fits("Chat");
   return (
     <div
       className="absolute inset-0 z-30 overflow-y-auto bg-background/70 px-6 py-6 backdrop-blur-xl transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
@@ -944,8 +946,7 @@ function AppGrid({ more, onOpen, onFresh, onHome, onClose }: { more: App[]; onOp
           className="relative w-full max-w-xl"
           onSubmit={(event) => {
             event.preventDefault();
-            if (chat) onHome();
-            else if (apps[0]) onOpen(apps[0].href);
+            if (apps[0]) onOpen(apps[0].href);
           }}
         >
           <Icons.Search className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-faint" aria-hidden />
@@ -959,7 +960,6 @@ function AppGrid({ more, onOpen, onFresh, onHome, onClose }: { more: App[]; onOp
           />
         </form>
         <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-6">
-          {chat ? <AppIcon label="Chat" Icon={Icons.Chat} onClick={onHome} /> : null}
           {apps.map(({ href, label, Icon }) => (
             <Menu
               key={href}
@@ -987,6 +987,8 @@ function AppIcon({ label, Icon, onClick, ...rest }: { label: string; Icon: IconT
   return (
     <Button {...rest} variant="ghost" onClick={onClick} className="group/app h-auto min-w-0 flex-col gap-3 rounded-2xl px-2 py-4 font-normal hover:bg-wash">
       <span
+        data-app-icon
+        data-app={label.toLowerCase().replace(/\s+/g, "-")}
         className={cn(
           "grid size-[4.5rem] place-items-center rounded-[1.25rem] bg-secondary text-foreground shadow-raised transition-transform duration-150 ease-(--motion-ease) group-hover/app:scale-105 motion-reduce:transition-none",
         )}

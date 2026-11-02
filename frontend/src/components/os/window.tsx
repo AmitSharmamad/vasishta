@@ -17,7 +17,8 @@
 // out to the desktop; a Ctrl or middle click opens a fresh window. On a phone
 // a window fills the screen. Inside, every page wears the app's frame
 // (frame.tsx): its places, its toolbar, its content.
-import { useEffect, useMemo, useRef, useState, useTransition, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type PointerEvent, type ReactNode } from "react";
+import { stillness } from "@/lib/appearance";
 import { AppRouterContext, type AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {
   NavigationPromisesContext,
@@ -32,7 +33,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState } from "@/components/app/empty-state";
 import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
 import { DesktopApp, type DesktopAppData } from "./apps/desktop-app";
-import { appFor, frameFor, windowOf } from "./apps";
+import { appFor, frameFor, inSettings, windowOf } from "./apps";
 import { WindowFrame } from "./frame";
 import { appOf, catchLinks, routeOf, type Route } from "./links";
 import { DesktopOpen, linkTo } from "./open";
@@ -45,11 +46,24 @@ type Shown = ({ title: string } & ({ page: ReactNode } | { app: DesktopAppData }
 const EDGE = 12;
 
 const SNAPPED: Record<Exclude<Snap, "free">, string> = {
-  max: "inset-0 rounded-none",
-  left: "inset-y-0 left-0 w-1/2 rounded-none",
-  right: "inset-y-0 right-0 w-1/2 rounded-none",
+  // A window filling the desktop, or half of it, keeps an 8px gap and its corners, so it still reads as a window.
+  max: "inset-2 rounded-[16px]",
+  left: "inset-y-2 left-2 w-[calc(50%-12px)] rounded-[16px]",
+  right: "inset-y-2 right-2 w-[calc(50%-12px)] rounded-[16px]",
 };
 
+
+/** The app an address shows, by the name its dock tile and icon wear (data-app): the Library's
+ *  places and Settings' pages are their app's; any other app is its label in kebab case. */
+function appKeyOf(href: string): string {
+  const win = windowOf(href);
+  if (win === "library") return "library";
+  if (inSettings(href)) return "settings";
+  return appFor(href).label.toLowerCase().replace(/\s+/g, "-");
+}
+
+/** The dock tile an app's window comes from and goes back to, when the dock shows one. */
+const tileOf = (key: string) => document.querySelector<HTMLElement>(`[data-os-dock] [data-dock-tile][data-app="${key}"]`);
 
 /** Whether a window at `here` walks to `route` itself: its own app's address, or its group's
  *  (apps.ts windowOf). Another app's address opens in that app's window instead. */
@@ -94,6 +108,41 @@ export function OsWindow({
 }) {
   const box = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
+  // A window grows out of its app's dock tile and goes back into it (causality: it comes from
+  // what was clicked). An app with no tile, or reduced motion, keeps the plain rise.
+  const tileKey = appKeyOf(start);
+  const [flies] = useState(() => typeof document !== "undefined" && !!tileOf(tileKey) && !stillness());
+  const fly = (back: boolean): Promise<unknown> => {
+    const el = box.current;
+    const tile = tileOf(tileKey);
+    if (!el || !tile || stillness()) return Promise.resolve();
+    // A flight already under way is stopped first, so the window is measured where it rests.
+    el.getAnimations().forEach((animation) => animation.cancel());
+    const from = tile.getBoundingClientRect();
+    const to = el.getBoundingClientRect();
+    const away = {
+      transform: `translate(${from.left + from.width / 2 - (to.left + to.width / 2)}px, ${from.top + from.height / 2 - (to.top + to.height / 2)}px) scale(0.12)`,
+      opacity: 0,
+    };
+    const here = { transform: "none", opacity: 1 };
+    return el
+      .animate(back ? [here, away] : [away, here], { duration: back ? 320 : 480, easing: back ? "cubic-bezier(0.65, 0, 0.35, 1)" : "cubic-bezier(0.22, 1, 0.36, 1)" })
+      .finished.catch(() => {});
+  };
+  const hide = () => void fly(true).then(onHide);
+  const wasHidden = useRef(hidden);
+  // Opening, and coming back from the dock: out of the tile.
+  useLayoutEffect(() => {
+    if (flies) void fly(false);
+    // Once, as the window opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useLayoutEffect(() => {
+    if (wasHidden.current && !hidden) void fly(false);
+    wasHidden.current = hidden;
+    // When the window is shown again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hidden]);
   const [trail, setTrail] = useState({ at: 0, hrefs: [start], reads: 0 });
   const [shown, setShown] = useState<Shown | undefined>(undefined);
   const [loading, startLoading] = useTransition();
@@ -261,7 +310,7 @@ export function OsWindow({
     copyItem("Copy address", linkTo(href)),
     { label: "Open as full page", onSelect: () => void window.open(href, "_blank", "noopener") },
     "rule",
-    { label: "Minimise", onSelect: onHide },
+    { label: "Minimise", onSelect: hide },
     { label: "Close", danger: true, onSelect: onClose },
   ];
 
@@ -269,22 +318,24 @@ export function OsWindow({
     <>
       {/* Where the window will land when the drag lets go at an edge. */}
       {aim !== "free" ? (
-        <span aria-hidden style={{ zIndex: z }} className={cn("absolute m-2 grid place-items-center rounded-xl border border-foreground/20 bg-wash", SNAPPED[aim])}>
+        <span aria-hidden style={{ zIndex: z }} className={cn("absolute grid place-items-center border border-foreground/20 bg-wash", SNAPPED[aim])}>
           <span className="rounded-full bg-popover px-3 py-1 text-ui text-foreground shadow-raised">{SNAP_NAMES[aim]}</span>
         </span>
       ) : null}
       <section
         ref={box}
         data-os-window
+        data-focused={focused ? "" : undefined}
         aria-label={title || "Window"}
         hidden={hidden}
         onPointerDownCapture={onFocus}
         style={snap === "free" ? { zIndex: z, left: spot.x, top: spot.y, ...size } : { zIndex: z }}
         className={cn(
           "absolute flex flex-col overflow-hidden rounded-[14px] border bg-card shadow-raised",
-          "transition-[opacity,scale,translate] duration-300 ease-(--motion-ease) starting:translate-y-3 starting:scale-[0.94] starting:opacity-0 motion-reduce:transition-none",
+          "transition-[opacity,scale,translate] duration-300 ease-(--motion-ease) motion-reduce:transition-none",
+          !flies && "starting:translate-y-3 starting:scale-[0.94] starting:opacity-0",
           focused ? "border-foreground/15" : "border-border",
-          snap === "free" ? "h-[min(640px,85%)] w-[min(880px,75%)] min-h-48 min-w-80" : cn("border-0", SNAPPED[snap]),
+          snap === "free" ? "h-[min(640px,85%)] w-[min(880px,75%)] min-h-48 min-w-80" : SNAPPED[snap],
           "max-md:inset-0! max-md:h-full! max-md:w-full! max-md:rounded-none max-md:border-0",
         )}
       >
@@ -308,7 +359,10 @@ export function OsWindow({
             {loading ? <Working className="ml-1" /> : null}
           </span>
           <nav aria-label="Path" className={cn("flex min-w-0 items-center gap-1 text-ui", focused ? "text-foreground" : "text-muted-foreground")}>
-            <Icon className="mr-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            {/* The app's icon: under Halo, in the app's own colour, as in the dock (os.css). */}
+            <span data-app-icon data-app={appKeyOf(href)} aria-hidden className="mr-1 grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground [&_svg]:size-3.5">
+              <Icon />
+            </span>
             {steps.map((step, i) => (
               <span key={i} className="flex min-w-0 items-center gap-1">
                 {i ? <Icons.ChevronRight className="size-3.5 shrink-0 text-faint" aria-hidden /> : null}
@@ -338,7 +392,7 @@ export function OsWindow({
             <Button variant="ghost" size="icon-sm" aria-label="Reload" onClick={router.refresh} className="text-muted-foreground max-md:hidden">
               <Icons.Retry />
             </Button>
-            <Button variant="ghost" size="icon-sm" aria-label="Minimise" onClick={onHide} className="text-muted-foreground max-md:hidden">
+            <Button variant="ghost" size="icon-sm" aria-label="Minimise" onClick={hide} className="text-muted-foreground max-md:hidden">
               <Icons.Minimise />
             </Button>
             <SnapLayouts snap={snap} onSnap={setSnap} />
