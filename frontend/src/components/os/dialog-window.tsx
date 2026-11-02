@@ -38,10 +38,10 @@ export function DialogWindow({
         data-os-glass
         className="rise pointer-events-auto absolute top-1/2 left-1/2 flex max-h-[calc(100%-4rem)] w-[min(34rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl bg-card shadow-raised ring-1 ring-border"
       >
-        <header className="grid h-10 shrink-0 grid-cols-[1fr_auto_1fr] items-center bg-wash/50 pr-2 pl-3.5 text-ui font-semibold shadow-[inset_0_-1px_0_0_var(--border)]">
+        <header className="grid h-10 shrink-0 grid-cols-[1fr_auto_1fr] items-center bg-wash/50 pr-2 pl-3 text-ui font-semibold shadow-[inset_0_-1px_0_0_var(--border)]">
           <span />
           <span id="dialog-window-title">{title}</span>
-          <span className="flex justify-end gap-1.5">
+          <span className="flex justify-end gap-2">
             <Button variant="ghost" size="icon-xs" aria-label="Hide" onClick={onHide} className="rounded-full bg-wash">
               <Icons.Minimise />
             </Button>
@@ -52,10 +52,10 @@ export function DialogWindow({
         </header>
 
         <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-5 pt-5 pb-4">
-          <div className="flex items-center gap-3.5">
+          <div className="flex items-center gap-3">
             <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary [&_svg]:size-6">{mark}</span>
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold text-balance">{head}</h2>
+              <h2 className="type-h2 text-balance">{head}</h2>
               {sub ? <p className="text-ui text-muted-foreground">{sub}</p> : null}
             </div>
           </div>

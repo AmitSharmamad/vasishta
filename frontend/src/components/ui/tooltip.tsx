@@ -44,7 +44,7 @@ function TooltipContent({
         className={cn(
           // The app's floating surface (as its menus and popovers): dark, a
           // hairline, the raised shadow, the interface's 13px; a quick fade, no arrow.
-          "z-50 w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) animate-in rounded-md border border-border bg-popover px-2.5 py-1.5 text-ui text-balance [overflow-wrap:anywhere] text-popover-foreground shadow-raised duration-150 fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+          "z-50 w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) animate-in rounded-md border border-border bg-popover px-2 py-2 text-ui text-balance [overflow-wrap:anywhere] text-popover-foreground shadow-raised duration-150 fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
           className
         )}
         {...props}

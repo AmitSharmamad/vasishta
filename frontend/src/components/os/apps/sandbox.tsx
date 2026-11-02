@@ -100,7 +100,7 @@ export function SandboxBrowser({ files, apps = [] }: { files: FileRow[]; apps?: 
               <img src={fileUrl(attachment(pick))} alt={pick.label} className="max-h-48 w-full rounded-lg bg-inset object-contain" />
             ) : null}
             <p className="font-medium break-words text-foreground">{pick.label}</p>
-            <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1.5 text-xs">
+            <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-2 text-xs">
               <dt className="text-faint">Kind</dt>
               <dd>{pick.content_type}</dd>
               <dt className="text-faint">Size</dt>
@@ -161,12 +161,12 @@ export function SandboxBrowser({ files, apps = [] }: { files: FileRow[]; apps?: 
                   onDoubleClick={() => open(f)}
                   aria-pressed={f.path === chosen}
                   className={cn(
-                    "h-auto w-full min-w-0 flex-col justify-start gap-2 overflow-hidden rounded-lg px-1.5 py-2.5 font-normal whitespace-normal",
+                    "h-auto w-full min-w-0 flex-col justify-start gap-2 overflow-hidden rounded-lg px-2 py-2 font-normal whitespace-normal",
                     f.path === chosen && "bg-info/15 ring-1 ring-info/40 hover:bg-info/15",
                   )}
                 >
                   <span
-                    className="relative grid h-13 w-10.5 shrink-0 place-items-end justify-center rounded-sm bg-foreground/85 pb-1.5 font-mono text-xs font-bold text-background"
+                    className="relative grid h-13 w-10.5 shrink-0 place-items-end justify-center rounded-sm bg-foreground/85 pb-2 font-mono text-xs font-bold text-background"
                     aria-hidden
                   >
                     {f.ext}

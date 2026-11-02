@@ -18,7 +18,7 @@ export function InstallTool() {
       </Panel>
       <Panel title="How the agent calls them">
         <div className="flex flex-wrap items-end gap-6">
-          <div className="grid gap-1.5">
+          <div className="grid gap-2">
             <Label htmlFor="install-tool">Tool</Label>
             <Select defaultValue="rest">
               <SelectTrigger id="install-tool" className="w-40">
@@ -29,7 +29,7 @@ export function InstallTool() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex items-center gap-2 pb-1.5">
+          <div className="flex items-center gap-2 pb-2">
             <Switch id="install-dry-run" />
             <Label htmlFor="install-dry-run">Dry run</Label>
           </div>

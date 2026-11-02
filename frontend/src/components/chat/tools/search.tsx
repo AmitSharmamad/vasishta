@@ -26,7 +26,7 @@ import {
 /** The query as it sat in the field: the words, the scope, how many asked for. */
 export function QueryField({ query, tags, k, icon: Icon = Icons.Search }: { query: string; tags?: string[]; k?: number | null; icon?: typeof Icons.Search }) {
   return (
-    <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-field px-2.5 shadow-field">
+    <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-field px-2 shadow-field">
       <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
       <span className="min-w-0 flex-1 truncate text-ui text-foreground">{query}</span>
       {tags?.map((t) => (
@@ -77,7 +77,7 @@ export function SearchResults({
       ) : result ? (
         <>
           {result.notes.length ? (
-            <div className="grid gap-0.5 border-t border-border px-3.5 py-2">
+            <div className="grid gap-1 border-t border-border px-3 py-2">
               {result.notes.map((n) => (
                 <Note key={n.kind + n.text} note={n} />
               ))}
@@ -92,7 +92,7 @@ export function SearchResults({
               {hits.map((h) => {
                 const read = opened.includes(h.id);
                 return (
-                  <li key={h.id} className={cn("group/hit relative px-3.5 py-3 hover:bg-wash", h.low && "opacity-70")}>
+                  <li key={h.id} className={cn("group/hit relative px-3 py-3 hover:bg-wash", h.low && "opacity-70")}>
                     <p className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
                       <span className="min-w-0 truncate font-mono">{h.id}</span>
                       <span className="flex-1" />
@@ -105,18 +105,18 @@ export function SearchResults({
                     </p>
                     <Link
                       href={docHref({ id: h.id, q: args.query })}
-                      className="mt-0.5 block text-sm leading-6 font-medium text-foreground after:absolute after:inset-0 after:content-[''] group-hover/hit:underline"
+                      className="mt-1 block text-sm leading-6 font-medium text-foreground after:absolute after:inset-0 after:content-[''] group-hover/hit:underline"
                     >
                       {h.title}
                     </Link>
-                    {h.snippet ? <p className="mt-0.5 text-ui leading-5 text-muted-foreground">{emphasize(h.snippet, terms)}</p> : null}
+                    {h.snippet ? <p className="mt-1 text-ui leading-5 text-muted-foreground">{emphasize(h.snippet, terms)}</p> : null}
                   </li>
                 );
               })}
             </ol>
           )}
           {result.facets.length ? (
-            <div className="flex flex-wrap items-center gap-1.5 border-t border-border px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center gap-2 border-t border-border px-3 py-2">
               <span className="mr-1 text-xs text-muted-foreground">Narrow by</span>
               {result.facets.map((f) => (
                 <Chip key={f}>{f}</Chip>
@@ -167,7 +167,7 @@ export function DocReader({ call }: { call: Call<GetDocsArgs, GetDocsResult> }) 
         <>
           {docs.length > 1 ? <Band title={<Tabs tabs={tabs} value={tab} onChange={setTab} />} /> : null}
           {doc ? (
-            <div className="border-t border-border px-3.5 py-3">
+            <div className="border-t border-border px-3 py-3">
               <p className="mb-2 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
                 <Link href={docHref({ id: doc.id })} className="min-w-0 truncate font-mono hover:text-foreground hover:underline">
                   {doc.id}

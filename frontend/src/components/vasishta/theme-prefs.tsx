@@ -74,7 +74,7 @@ function Option({
           {label}
         </p>
         {description ? (
-          <p className="mt-0.5 text-ui text-muted-foreground">{description}</p>
+          <p className="mt-1 text-ui text-muted-foreground">{description}</p>
         ) : null}
       </div>
       <div role="radiogroup" aria-labelledby={id}>
@@ -346,7 +346,7 @@ export function ThemePrefs() {
           {away ? (
             <div
               aria-hidden
-              className="rise fixed right-6 bottom-6 z-30 w-72 rounded-xl bg-popover p-1.5 shadow-raised ring-1 ring-border max-md:hidden"
+              className="rise fixed right-6 bottom-6 z-30 w-72 rounded-xl bg-popover p-2 shadow-raised ring-1 ring-border max-md:hidden"
             >
               <Scene
                 theme={theme}
@@ -526,6 +526,37 @@ export function ThemePrefs() {
           ) : null}
 
           <Option
+            id="theme-dock"
+            label="Dock position"
+            description="Where the dock sits on the desktop. On a phone it stays at the bottom."
+          >
+            <Words
+              value={theme.dock ?? "left"}
+              onPick={set("dock")}
+              choices={[
+                { value: "left", label: "Left" },
+                { value: "bottom", label: "Bottom" },
+                { value: "right", label: "Right" },
+              ]}
+            />
+          </Option>
+
+          <Option
+            id="theme-dock-hide"
+            label="Hide the dock"
+            description="Slide it away until the pointer reaches its edge, so windows get the whole width. Tab still reaches it."
+          >
+            <Words
+              value={theme.dockHide ?? "never"}
+              onPick={set("dockHide")}
+              choices={[
+                { value: "never", label: "Always show" },
+                { value: "auto", label: "Hide automatically" },
+              ]}
+            />
+          </Option>
+
+          <Option
             id="theme-face"
             label="Typeface"
             description="For menus, buttons and labels. Code keeps its mono."
@@ -549,7 +580,7 @@ export function ThemePrefs() {
                         >
                           <span
                             className={cn(
-                              "flex flex-col items-center gap-0.5 rounded-md border border-border py-2.5",
+                              "flex flex-col items-center gap-1 rounded-md border border-border py-2",
                               FACES[face].className,
                               theme.face === face &&
                                 "border-foreground bg-wash",

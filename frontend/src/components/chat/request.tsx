@@ -61,7 +61,7 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
           aside={
             <>
               {query ? (
-                <Link href={searchHref({ q: query, services })} className="inline-flex items-center gap-0.5 text-foreground hover:underline">
+                <Link href={searchHref({ q: query, services })} className="inline-flex items-center gap-1 text-foreground hover:underline">
                   Open in Search <Icons.Open className="size-3" aria-hidden />
                 </Link>
               ) : null}
@@ -93,7 +93,7 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
       const specs = specsOf(a.specs);
       return (
         <InputBand label={a.dry_run ? "Check" : "Install"} meta={`${text(a.tool)} · ${specs.length}`}>
-          <div className="flex min-w-0 flex-wrap gap-1.5">
+          <div className="flex min-w-0 flex-wrap gap-2">
             {specs.map((spec) => (
               <span key={spec.name} title={spec.file}>
                 <Token>
@@ -110,7 +110,7 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
       const names = stringsOf(a.names);
       return (
         <InputBand label="Uninstall" meta={String(names.length)}>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {names.map((name) => (
               <Token key={name}>
                 <Mark slug={name} className="size-3" />
@@ -125,7 +125,7 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
       const names = stringsOf(a.names);
       return (
         <InputBand label="Tools" meta={`${names.length} asked`}>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {names.map((n) => (
               <Token key={n}>
                 <Mark slug={n} className="size-3" />
@@ -144,7 +144,7 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
         <InputBand
           label="Statement"
           meta={
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-2">
               <Mark slug="postgres" className="size-3" />
               {text(a.source_id) || "database"}
             </span>
@@ -197,7 +197,7 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
     case "read":
       return (
         <InputBand label={name === "read" && !a.pointer ? "Table" : "Pointers"} meta={name === "read" && a.offset ? `from ${text(a.offset)}` : undefined}>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {targets.map((h) => (
               <PointerChip key={h} pointer={h} />
             ))}
@@ -284,7 +284,7 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
         <InputBand label="Question" meta={text(a.kind)}>
           <p className="text-read leading-6 text-foreground">{text(a.question)}</p>
           {options.length ? (
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-2">
               {options.map((o) => (
                 <Token key={o}>{o}</Token>
               ))}
@@ -298,7 +298,7 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
       return (
         <InputBand label="Components" meta={text(a.action) === "describe" ? "describe" : "the catalog"}>
           {types.length ? (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {types.map((t) => (
                 <Token key={t}>{t}</Token>
               ))}
@@ -332,7 +332,7 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
       const registration = argsOf(a.registration);
       return (
         <InputBand label="Webhook" meta={text(a.label) || undefined}>
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             {a.service ? (
               <Token>
                 <Mark slug={text(a.service)} className="size-3" />
@@ -410,14 +410,14 @@ export function InputBand({
 }) {
   return (
     <>
-      <div className="flex min-h-9 items-center gap-3 border-t border-border bg-inset/60 px-3.5 py-1 text-xs text-muted-foreground first:border-t-0">
+      <div className="flex min-h-9 items-center gap-3 border-t border-border bg-inset/60 px-3 py-1 text-xs text-muted-foreground first:border-t-0">
         <span className="min-w-0 truncate font-medium text-foreground">{label}</span>
         {meta ? <span className="min-w-0 truncate">{meta}</span> : null}
         <span className="flex-1" />
         {aside ? <span className="flex shrink-0 items-center gap-2">{aside}</span> : null}
       </div>
       {children ? (
-        <div className={cn("border-t border-border-muted", !flush && "px-3.5 py-3")}>{children}</div>
+        <div className={cn("border-t border-border-muted", !flush && "px-3 py-3")}>{children}</div>
       ) : null}
     </>
   );
@@ -425,7 +425,7 @@ export function InputBand({
 
 /** The terminal pane: the sandbox's and the database's own ground. */
 export function Terminal({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("overflow-x-auto bg-inset px-3.5 py-3 font-mono text-xs leading-5", className)}>{children}</div>;
+  return <div className={cn("overflow-x-auto bg-inset px-3 py-3 font-mono text-xs leading-5", className)}>{children}</div>;
 }
 
 /** Code with its line numbers in a quiet gutter; lines never wrap, so the
@@ -449,7 +449,7 @@ function Numbered({ code, lang }: { code: string; lang: string }) {
 /** A script as a shell session: each command after a faint `$`. */
 function Prompted({ script }: { script: string }) {
   return (
-    <div className="grid gap-0.5 text-ui leading-6">
+    <div className="grid gap-1 text-ui leading-6">
       {script.split("\n").map((line, i) => (
         <div key={i} className="flex min-w-0 gap-2 whitespace-pre">
           <span aria-hidden className="text-faint select-none">{line.trim() && !line.startsWith(" ") ? "$" : " "}</span>
@@ -466,14 +466,14 @@ export function TimerLine({ cron, outcome, struck = false }: { cron: string; out
   const kind = text(outcome.kind);
   const does = kind === "notify" ? text(outcome.message) : kind === "action" ? text(outcome.code) : "";
   return (
-    <div className={cn("grid gap-1.5", struck && "text-muted-foreground line-through decoration-danger/70")}>
+    <div className={cn("grid gap-2", struck && "text-muted-foreground line-through decoration-danger/70")}>
       <p className="flex flex-wrap items-baseline gap-x-2 text-ui">
         <span className={cn(!struck && "text-foreground", cron && cronToEnglish(cron) === cron && "font-mono text-xs")}>
           {cron ? cronToEnglish(cron) : "—"}
         </span>
         {cron && cronToEnglish(cron) !== cron ? <span className="font-mono text-xs text-faint">{cron}</span> : null}
       </p>
-      <p className="flex min-w-0 flex-wrap items-center gap-1.5 text-ui">
+      <p className="flex min-w-0 flex-wrap items-center gap-2 text-ui">
         {kind ? <Token>{kind}</Token> : null}
         {does ? (
           kind === "action" ? (
@@ -491,7 +491,7 @@ export function TimerLine({ cron, outcome, struck = false }: { cron: string; out
 
 function Field({ icon: Glyph, children }: { icon: IconType; children: ReactNode }) {
   return (
-    <div className="flex min-h-9 min-w-0 flex-wrap items-center gap-2 rounded-md border border-border bg-field px-3 py-1.5 text-ui shadow-field">
+    <div className="flex min-h-9 min-w-0 flex-wrap items-center gap-2 rounded-md border border-border bg-field px-3 py-2 text-ui shadow-field">
       <Glyph className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       {children}
     </div>
@@ -514,7 +514,7 @@ function AddressText({ url }: { url: string }) {
 /** A small mono token: a scope, a limit, a tag, a name. */
 function Token({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-sm border border-border px-1.5 py-px font-mono text-xs text-muted-foreground">
+    <span className="inline-flex items-center gap-1 rounded-sm border border-border px-2 py-px font-mono text-xs text-muted-foreground">
       {children}
     </span>
   );
@@ -539,7 +539,7 @@ export function Note({ kind, tags, body, struck = false }: { kind: string; tags:
   return (
     <div className="grid gap-2">
       {kind || tags.length ? (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           {kind ? (
             <Token>
               <Glyph className="size-3" aria-hidden />
@@ -596,10 +596,10 @@ function SearchRequest({ args }: { args: unknown }) {
 /** The operations asked for, each a service › key token; a page needs the id search showed. */
 function DocLines({ service, keys }: { service: string; keys: string[] }) {
   return (
-    <ul className="flex min-w-0 flex-wrap gap-1.5">
+    <ul className="flex min-w-0 flex-wrap gap-2">
       {keys.map((key) => (
         <li key={key} className="min-w-0">
-          <span className="inline-flex max-w-full items-center gap-1.5 rounded-sm border border-border px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+          <span className="inline-flex max-w-full items-center gap-2 rounded-sm border border-border px-2 py-1 font-mono text-xs text-muted-foreground">
             <Mark slug={service} className="size-3" />
             <span className="shrink-0">{service}</span>
             <span aria-hidden>›</span>
@@ -669,7 +669,7 @@ function RestRequest({ args, curl }: { args: unknown; curl?: string }) {
               size="xs"
               onClick={() => setShowCurl((v) => !v)}
               aria-expanded={open}
-              className={cn("h-6 px-1.5 font-mono text-xs text-muted-foreground", open && "bg-wash text-foreground")}
+              className={cn("h-6 px-2 font-mono text-xs text-muted-foreground", open && "bg-wash text-foreground")}
             >
               curl
             </Button>
@@ -678,10 +678,10 @@ function RestRequest({ args, curl }: { args: unknown; curl?: string }) {
         </>
       }
     >
-      <div className="flex min-w-0 items-center gap-2.5 text-ui">
+      <div className="flex min-w-0 items-center gap-2 text-ui">
         <span className={cn("shrink-0 font-mono font-semibold", METHOD_INK[r.method] ?? "text-muted-foreground")}>{r.method}</span>
         {r.service ? (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-border px-1.5 py-px font-mono text-xs text-muted-foreground">
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-sm border border-border px-2 py-px font-mono text-xs text-muted-foreground">
             <Mark slug={r.service} className="size-3" />
             {r.service}
           </span>
@@ -766,10 +766,10 @@ export function KeyValues({ rows, className }: { rows: KeyValue[]; className?: s
   return (
     <dl className={cn("grid grid-cols-[minmax(6rem,max-content)_minmax(0,1fr)] font-mono text-xs", className)}>
       {rows.map(([key, value, where], i) => (
-        <div key={i} className="col-span-2 grid grid-cols-subgrid border-t border-border-muted py-1.5 first:border-t-0">
+        <div key={i} className="col-span-2 grid grid-cols-subgrid border-t border-border-muted py-2 first:border-t-0">
           <dt className="pr-4 text-muted-foreground">
             {key}
-            {where ? <span className="ml-1.5 text-xs text-faint">{where}</span> : null}
+            {where ? <span className="ml-2 text-xs text-faint">{where}</span> : null}
           </dt>
           <dd className="min-w-0 break-all text-foreground">{value}</dd>
         </div>
@@ -789,7 +789,7 @@ export function Segments({
   options: Array<{ value: string; label: string; meta?: number | null }>;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-0.5" role="tablist">
+    <div className="flex flex-wrap items-center gap-1" role="tablist">
       {options.map((o) => (
         <Button
           key={o.value}
@@ -825,12 +825,12 @@ function Carries({ pointers }: { pointers: unknown }) {
   const list = Array.isArray(pointers) ? pointers : [];
   if (list.length === 0) return null;
   return (
-    <ul className="flex min-w-0 flex-col gap-1.5">
+    <ul className="flex min-w-0 flex-col gap-2">
       {list.map((p, i) => {
         const o = p && typeof p === "object" ? (p as { hash?: unknown; description?: unknown }) : {};
         const hash = text(o.hash).replace(/^#+/, "");
         return (
-          <li key={i} className="flex min-w-0 items-baseline gap-2.5 text-ui">
+          <li key={i} className="flex min-w-0 items-baseline gap-2 text-ui">
             {hash ? <PointerChip pointer={hash} /> : null}
             <span className="min-w-0 text-muted-foreground">{text(o.description)}</span>
           </li>

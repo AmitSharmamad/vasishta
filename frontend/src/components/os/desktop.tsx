@@ -30,8 +30,8 @@
 // right click on the ground opens the desktop menu (app/menu.tsx), and the
 // dock's Apps tile opens the app grid. Activities opens from the top bar only.
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ChatRow } from "@/lib/agent";
 import type { ModelChoices } from "@/components/chat/console";
 import { FILES } from "@/components/chat/render/files";
@@ -41,8 +41,6 @@ import { showFile, usePanelWidth, useViewer } from "@/lib/viewer";
 import { useInstall } from "@/lib/installs";
 import { usePrefs } from "@/lib/prefs";
 import { usePause } from "@/lib/pauses";
-import { openNewChat } from "@/lib/new-chat";
-import { NEW, useTranscriptName } from "@/lib/transcript";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,7 +51,6 @@ import { DEFAULT_APPS, appHref, remember, type AppView } from "./apps/media";
 import { appOf, catchLinks, chatHref, routeOf, type Route } from "./links";
 import { Banner, WorkingPill, useWaiting } from "./banner";
 import { ClockMenu } from "./clock-menu";
-import { HistoryMenu } from "./history-menu";
 import { LockScreen } from "./lock";
 import { useDesktopLook } from "./look";
 import { Spotlight } from "./spotlight";
@@ -65,6 +62,7 @@ import { usePackages } from "./packages";
 import { PauseWindow } from "./pause-window";
 import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
+import { DesktopHome } from "./desktop-home";
 import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
 import { OsWindow } from "./window";
 import { RetroEggs } from "./retro";
@@ -85,6 +83,14 @@ function raise(all: Win[], id: number): Win[] {
 /** Every window minimised: the chat alone. */
 const minimised = (all: Win[]) => all.map((w) => ({ ...w, hidden: true }));
 
+/** The Chats app's address for a chat to open or bring forward, or a new one (with `draft` in its box). */
+let commands = 0;
+function chatsCommand(chat: string | null, draft?: string, send = false): string {
+  const q = new URLSearchParams(chat ? { chat } : { new: "1", ...(draft ? { draft } : {}), ...(send && draft ? { send: "1" } : {}) });
+  q.set("n", String(++commands));
+  return `/chats?${q}`;
+}
+
 /** What covers the desktop, one at a time. */
 type Over = "none" | "activities" | "apps" | "spotlight";
 
@@ -92,21 +98,19 @@ export function Desktop({
   chat,
   chats,
   unread,
-  children,
 }: {
   chat: string | null;
   chats: ChatRow[];
   unread: number;
   models: ModelChoices | null;
-  children: ReactNode;
 }) {
   const router = useRouter();
-  // The chat on the ground as the address names it now: a new chat takes its id in place.
-  const live = useSearchParams().get("chat") ?? chat;
-  const named = useTranscriptName(live ?? NEW);
   useDesktopLook();
   const { theme } = usePrefs();
-  const ground = useRef<HTMLElement>(null);
+  const dock = theme.dock ?? "left";
+  /** The dock slides away until it is reached for; the windows then take its band too. */
+  const tuck = theme.dockHide === "auto";
+  const ground = useRef<HTMLDivElement>(null);
   const [wins, setWins] = useState<Win[]>([]);
   const [over, setOver] = useState<Over>("none");
   const [locked, setLocked] = useState(false);
@@ -148,14 +152,18 @@ export function Desktop({
   /** Follow a route: a chat swaps the ground; a page opens in its app's window
    *  (sent there when `follow`, raised as it stands when not), or in a fresh one. */
   const go = useCallback(
-    (route: Exclude<Route, { kind: "leave" }>, fresh = false, follow = true) => {
+    (asked: Exclude<Route, { kind: "leave" }>, fresh = false, follow = true) => {
       setOver("none");
-      // A fresh chat keeps the path (/os), so it is counted, never pushed: the console remounts on the count.
-      if (route.kind === "chat") return route.chat ? router.push(chatHref(route.chat, route.hash)) : openNewChat(router, route.draft);
+      // A chat opens in the Chats app: its window is told which, with a fresh count so the same
+      // chat asked twice still comes forward (apps/chats.tsx reads the command).
+      const route: Extract<Route, { kind: "window" }> =
+        asked.kind === "chat" ? { kind: "window", href: chatsCommand(asked.chat, asked.draft, asked.send) } : asked;
+      if (asked.kind === "chat") follow = true;
       setWins((all) => {
         // The Library's places are one window, as a file manager's are, and so are
-        // Settings' pages: each walks between them (apps.ts windowOf).
-        const open = fresh ? undefined : all.find((w) => windowOf(w.at) === windowOf(route.href));
+        // Settings' pages: each walks between them (apps.ts windowOf). With several
+        // windows of one app (two Chats windows), the one in front is told.
+        const open = fresh ? undefined : [...all].sort((a, b) => b.z - a.z).find((w) => windowOf(w.at) === windowOf(route.href));
         if (open) {
           const sent = follow && open.at !== route.href ? { href: route.href, n: (open.goTo?.n ?? 0) + 1 } : open.goTo;
           return raise(all.map((w) => (w.id === open.id ? { ...w, goTo: sent } : w)), open.id);
@@ -164,7 +172,7 @@ export function Desktop({
         return raise([...all, { id, start: route.href, at: route.href, z: 0, hidden: false, title: "" }], id);
       });
     },
-    [router],
+    [],
   );
   /** An app from the dock, the grid or a menu: its window as it stands, or a new one at `href`. */
   const open = (href: string) => {
@@ -212,11 +220,18 @@ export function Desktop({
     return () => clearTimeout(handOver);
   }, [viewer, openWindow]);
   const home = () => setWins(minimised);
+  /** Closing windows. Chats is the main app: its last window only hides, so its tabs and the
+   *  chats running in them survive and come back from the dock as they were. */
+  const closing = (all: Win[], gone: (w: Win) => boolean): Win[] => {
+    const keep = all.filter((w) => !gone(w));
+    if (keep.some((w) => appOf(w.at) === "chats")) return keep;
+    const last = all.find((w) => appOf(w.at) === "chats");
+    return last ? [...keep, { ...last, hidden: true }] : keep;
+  };
 
   const order = [...wins].sort((a, b) => b.z - a.z);
   const choices: Choice[] = [
     ...order.filter((w) => !w.hidden).map((w) => ({ key: String(w.id), title: w.title || "…", Icon: appFor(w.at).Icon })),
-    { key: "chat", title: "Chat", Icon: Icons.Chat },
     ...order.filter((w) => w.hidden).map((w) => ({ key: String(w.id), title: w.title || "…", Icon: appFor(w.at).Icon })),
   ];
   const choicesRef = useRef(choices);
@@ -225,23 +240,35 @@ export function Desktop({
   });
 
   useEffect(() => catchLinks(window, go), [go]);
-  // An app asked for in the address (/os?open=/help, F1 from another page) opens once, then leaves the address.
+  // How the desktop starts, read once from its address, which then clears: Chats, the main
+  // app, on the chat the address names (/os?chat=, /os?draft=) or on the tabs this browser had
+  // open; then over it the app the address asks for (/os?open=/help, F1 from another page).
+  const boot = useRef<{ chats: string; open: string | null } | null>(null);
   useEffect(() => {
-    const url = new URL(window.location.href);
-    const at = url.searchParams.get("open");
-    if (!at?.startsWith("/")) return;
-    url.searchParams.delete("open");
-    window.history.replaceState(null, "", `${url.pathname}${url.search}`);
-    const route = routeOf(new URL(at, window.location.origin));
-    // On the next tick: the window opens as an answer to the address, not inside the effect's own render.
-    if (route.kind === "window") setTimeout(() => go(route, false, true), 0);
+    if (!boot.current) {
+      const url = new URL(window.location.href);
+      const asked = url.searchParams.get("chat");
+      const draft = url.searchParams.get("draft");
+      const at = url.searchParams.get("open");
+      for (const key of ["chat", "draft", "open"]) url.searchParams.delete(key);
+      window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+      boot.current = { chats: asked || draft ? chatsCommand(asked, draft ?? undefined) : "/chats?restore=1", open: at?.startsWith("/") ? at : null };
+    }
+    const { chats: home, open: at } = boot.current;
+    // On the next tick: the windows open as an answer to the address, not inside the effect's own render.
+    const timer = setTimeout(() => {
+      go({ kind: "window", href: home });
+      const route = at ? routeOf(new URL(at, window.location.origin)) : null;
+      if (route && route.kind !== "leave") go(route, false, true);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [go]);
   useEffect(() => {
     // The desktop's shortcuts, from the one list (lib/shortcuts.ts), each asked at the press
     // whether it's on: the app's own (Settings, New chat, Help) open here, as windows or a
     // fresh chat; the apps follow the dock's order (Alt 1…3, Alt 0 all of them).
     const APP_KEYS: Record<string, string> = {
-      "app-library": "/memories",
+      "app-library": "/sandbox",
       "app-terminal": "/terminal",
       settings: "/admin/settings",
       help: "/help",
@@ -262,15 +289,15 @@ export function Desktop({
       } else if (shortcut.id === "switch") {
         event.preventDefault();
         const n = choicesRef.current.length;
+        if (!n) return;
         switchAt.current = ((switchAt.current ?? 0) + (event.shiftKey ? n - 1 : 1)) % n;
         setSwitching(switchAt.current);
       } else if (shortcut.id === "app-chat") {
         event.preventDefault();
-        home();
+        go({ kind: "window", href: "/chats" }, false, false);
       } else if (shortcut.id === "new-chat") {
         event.preventDefault();
-        home();
-        router.push(chatHref(null));
+        go({ kind: "chat", chat: null, hash: "" });
       } else if (shortcut.id === "apps") {
         event.preventDefault();
         setOver((o) => (o === "apps" ? "none" : "apps"));
@@ -286,8 +313,7 @@ export function Desktop({
         const pick = choicesRef.current[switchAt.current];
         switchAt.current = null;
         setSwitching(null);
-        if (pick?.key === "chat") setWins(minimised);
-        else if (pick) setWins((all) => raise(all, Number(pick.key)));
+        if (pick) setWins((all) => raise(all, Number(pick.key)));
       }
     };
     // ⌘K is the spotlight here: caught before the command palette's own listener hears it.
@@ -310,8 +336,8 @@ export function Desktop({
   /** A right click on the ground itself, never on what the chat holds. */
   const bare = (target: Element) => !target.closest("a, button, pre, code, [data-os-window], [data-os-dock]");
   const menuItems: MenuItem[] = [
-    { label: "New chat", Icon: Icons.NewChat, onSelect: () => openNewChat(router) },
-    { label: "Open Files", Icon: Icons.Folder, onSelect: () => open("/memories") },
+    { label: "New chat", Icon: Icons.NewChat, onSelect: () => go({ kind: "chat", chat: null, hash: "" }) },
+    { label: "Open Files", Icon: Icons.Folder, onSelect: () => open("/sandbox") },
     { label: "Open Terminal", Icon: Icons.Bash, onSelect: () => open("/terminal") },
     "rule",
     ...(chat ? [{ label: "Review this run", Icon: Icons.Spawn, onSelect: () => open(`/chat/${encodeURIComponent(chat)}/review`) } satisfies MenuItem] : []),
@@ -339,7 +365,7 @@ export function Desktop({
       : inSettings(frontWin.at)
         ? { app: "Settings", place: frontWin.title && frontWin.title !== "Settings" ? frontWin.title : "" }
         : { app: appFor(frontWin.at).label, place: frontWin.title && frontWin.title !== appFor(frontWin.at).label ? frontWin.title : "" }
-    : { app: "Chat", place: named || (live && chats.find((row) => row.id === live)?.name) || "New chat" };
+    : null;
   const front = frontWin?.id;
   const focus = (id: number) => setWins((all) => raise(all, id));
   const running = (href: string) => wins.some((w) => appOf(w.at) === appOf(href));
@@ -358,7 +384,7 @@ export function Desktop({
             { label: "Show all windows", onSelect: () => setWins((all) => all.map((w, i) => (mine(w) ? { ...w, hidden: false, z: Math.max(0, ...all.map((o) => o.z)) + 1 + i } : w))) },
             { label: "Minimise", onSelect: () => setWins((all) => all.map((w) => (mine(w) ? { ...w, hidden: true } : w))) },
             "rule",
-            { label: "Close all windows", danger: true, onSelect: () => setWins((all) => all.filter((w) => !mine(w))) },
+            { label: "Close all windows", danger: true, onSelect: () => setWins((all) => closing(all, mine)) },
           ] satisfies MenuItem[])
         : []),
     ];
@@ -366,6 +392,7 @@ export function Desktop({
 
   return (
     <DesktopOpen.Provider value={openHref}>
+    <RenderWindow.Provider value={openWindow}>
     <div
       data-os-desktop
       data-look={theme.palette === "jarvis" ? "jarvis" : theme.look}
@@ -376,6 +403,7 @@ export function Desktop({
       data-light={theme.light}
       data-scanlines={theme.scanlines}
       data-face={theme.face}
+      data-dock={dock}
       {...photoOf(theme.wallpaper, "full")}
       data-waiting={waiting ? "" : undefined}
       className="fixed inset-0 z-40 flex flex-col bg-background text-foreground"
@@ -387,34 +415,19 @@ export function Desktop({
           chats={chats}
           onAbout={() => setAbout("about")}
           onOpen={open}
-          onChat={(id) => {
-            home();
-            router.push(chatHref(id));
-          }}
+          onChat={(id) => go({ kind: "chat", chat: id, hash: "" })}
           onApps={() => toggle("apps")}
-          onOverview={() => toggle("activities")}
-          onCloseAll={() => setWins([])}
+          onCloseAll={() => setWins((all) => closing(all, () => true))}
           onLock={() => setLocked(true)}
         />
         {/* Where you are: the window in front, or the chat on the ground. The chat's name is
             its switcher: it opens your chats (history-menu.tsx), New chat first. */}
-        {frontWin ? (
+        {where ? (
           <p className="min-w-0 max-w-80 truncate px-1 text-ui font-medium text-foreground" title={where.place || undefined}>
             {where.app}
             {where.place ? <span className="font-normal text-muted-foreground"> · {where.place}</span> : null}
           </p>
-        ) : (
-          <HistoryMenu
-            chat={live}
-            chats={chats}
-            label={
-              <>
-                {where.app}
-                {where.place ? <span className="font-normal text-muted-foreground"> · {where.place}</span> : null}
-              </>
-            }
-          />
-        )}
+        ) : null}
         {waiting ? (
           <Button
             variant="ghost"
@@ -439,7 +452,7 @@ export function Desktop({
           size="sm"
           onClick={() => toggle("spotlight")}
           aria-label="Search or ask (Ctrl K)"
-          className="h-7 w-72 justify-start gap-2 rounded-lg border border-border px-2.5 font-normal text-faint max-lg:w-auto"
+          className="h-7 w-72 justify-start gap-2 rounded-lg border border-border px-2 font-normal text-faint max-lg:w-auto"
         >
           <Icons.Search />
           <span className="max-lg:hidden">Search or ask</span>
@@ -451,18 +464,17 @@ export function Desktop({
 
       <Menu items={menuItems} label="Desktop" only={bare}>
       <div className="relative min-h-0 flex-1">
-        <Dock>
+        <Dock side={dock} tuck={tuck}>
           <DockTile
-            label="New chat"
-            running
-            front={!frontWin}
-            onClick={() => {
-              home();
-              openNewChat(router);
-            }}
+            label="Chats"
+            running={running("/chats")}
+            front={!!frontWin && appOf(frontWin.at) === "chats"}
+            onClick={() => open("/chats")}
             menu={[
-              { label: "New chat", primary: true, onSelect: () => (home(), openNewChat(router)) },
-              { label: "Show desktop", onSelect: home },
+              { label: "Open", primary: true, onSelect: () => open("/chats") },
+              { label: "New chat", onSelect: () => go({ kind: "chat", chat: null, hash: "" }) },
+              { label: "New window", onSelect: () => openHref("/chats", true) },
+              ...tileMenu("/chats", "Chats").slice(2),
             ]}
           >
             <Icons.Chat />
@@ -486,7 +498,7 @@ export function Desktop({
               <Icon />
             </DockTile>
           ))}
-          <span className="mx-auto my-1 h-px w-7 bg-border max-md:hidden" aria-hidden />
+          <span className={cn("bg-border max-md:hidden", dock === "bottom" ? "mx-1 my-auto h-7 w-px" : "mx-auto my-1 h-px w-7")} aria-hidden />
           <DockTile
             label="Settings"
             running={wins.some((w) => inSettings(w.at))}
@@ -504,28 +516,31 @@ export function Desktop({
         {/* The console sizes itself to the viewport; on the desktop it fills this ground instead.
             Isolated, so its own sticky header stacks inside the ground, under every window. */}
         <main
-          ref={ground}
           data-os-ground
           // A click on the desktop itself brings it forward: every window minimises, none closes.
           onPointerDown={() => wins.some((w) => !w.hidden) && home()}
-          className="absolute inset-y-0 right-0 left-20 isolate transition-[left,right] duration-300 ease-(--motion-ease) motion-reduce:transition-none [&_.h-dvh]:h-full max-md:bottom-15 max-md:left-0! max-md:right-0!"
-          // The chat gives way to what sits beside it: the stage's panel, or a window snapped to a
-          // half (its column, past the dock, is the windows' layer's: 100% less the dock's 5rem).
-          style={
-            split
-              ? { right: panel }
-              : wins.some((w) => !w.hidden && w.snap === "right")
-                ? { right: "calc((100% - 5rem) / 2)" }
-                : wins.some((w) => !w.hidden && w.snap === "left")
-                  ? { left: "calc(5rem + (100% - 5rem) / 2)" }
-                  : undefined
-          }
+          className={cn("absolute isolate", tuck ? "inset-0 max-md:bottom-15" : BESIDE_DOCK[dock])}
         >
-          <RenderWindow.Provider value={openWindow}>{children}</RenderWindow.Provider>
+          {/* Nothing in front: the way back into a conversation. */}
+          {wins.some((w) => !w.hidden) ? null : (
+            <DesktopHome
+              chats={chats}
+              onAsk={(text) => go({ kind: "window", href: chatsCommand(null, text, true) })}
+              onChat={(id) => go({ kind: "chat", chat: id, hash: "" })}
+            />
+          )}
         </main>
 
         <span data-os-aura aria-hidden className="z-[5]" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 left-20 z-10 isolate max-md:bottom-15 max-md:left-0 [&>*]:pointer-events-auto">
+        <div
+          ref={ground}
+          className={cn(
+            "pointer-events-none absolute z-10 isolate transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none [&>*]:pointer-events-auto",
+            tuck ? "inset-0 max-md:bottom-15" : BESIDE_DOCK[dock],
+          )}
+          // The stage's panel, docked on the right, takes its width from the windows (and the dock's, when it sits there).
+          style={split ? { right: dock === "right" ? `calc(${panel}px + 5rem)` : panel } : undefined}
+        >
           {wins.map((w) => (
             <OsWindow
               key={w.id}
@@ -540,7 +555,7 @@ export function Desktop({
               onPlace={(at) => setWins((all) => (all.some((o) => o.id === w.id && o.at !== at) ? all.map((o) => (o.id === w.id ? { ...o, at } : o)) : all))}
               onSnap={(snap) => setWins((all) => (all.some((o) => o.id === w.id && (o.snap ?? "free") !== snap) ? all.map((o) => (o.id === w.id ? { ...o, snap } : o)) : all))}
               onHide={() => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, hidden: true } : o)))}
-              onClose={() => setWins((all) => all.filter((o) => o.id !== w.id))}
+              onClose={() => setWins((all) => closing(all, (o) => o.id === w.id))}
               onLeave={onLeave}
             />
           ))}
@@ -603,6 +618,7 @@ export function Desktop({
       <MakersDialog open={about === "makers"} onOpenChange={(o) => setAbout(o ? "makers" : "none")} onBack={() => setAbout("about")} />
       {locked ? <LockScreen who={who?.name ?? null} email={who?.email ?? null} onUnlock={() => setLocked(false)} /> : null}
     </div>
+    </RenderWindow.Provider>
     </DesktopOpen.Provider>
   );
 }
@@ -634,20 +650,73 @@ function Torch() {
 /** The services pinned to the dock, by their own marks. */
 // Read off the app list by address, not appFor: this runs on the server too, where there is no window.
 /** Every app the dock already shows a tile for: the chat, its own, and the Library's places. */
-const DOCKED = new Set(["chat", ...[...DOCK, ...PLACES].map((app) => appOf(app.href))]);
+const DOCKED = new Set(["chat", "chats", ...[...DOCK, ...PLACES].map((app) => appOf(app.href))]);
 
 /** The dock: a slim column floating at the left edge, so the bottom stays the
  *  composer's. Under the pointer its tiles grow a little, most where it is, as
  *  a dock's do; arrow keys walk it with one tab stop. On a phone it lies along
  *  the foot as the tab bar. Still under reduced motion. */
-function Dock({ children }: { children: ReactNode }) {
+/** Where the windows sit beside the dock: the dock's own band (5rem) is left clear on its side; on a phone the dock is the foot's tab bar. */
+const BESIDE_DOCK: Record<Dock, string> = {
+  left: "inset-y-0 right-0 left-20 max-md:bottom-15 max-md:left-0",
+  right: "inset-y-0 left-0 right-20 max-md:bottom-15 max-md:right-0",
+  bottom: "inset-x-0 top-0 bottom-20 max-md:bottom-15",
+};
+
+/** Where the dock floats, by the side Settings › Appearance gives it. */
+const DOCK_AT: Record<Dock, string> = {
+  left: "top-1/2 left-2.5 -translate-y-1/2 flex-col",
+  right: "top-1/2 right-2.5 -translate-y-1/2 flex-col",
+  bottom: "bottom-2.5 left-1/2 -translate-x-1/2 flex-row",
+};
+
+type Dock = "left" | "bottom" | "right";
+/** The dock's side, for its tiles: where their running mark sits and where their names show. */
+const DockSide = createContext<Dock>("left");
+
+/** Where a tucked dock waits: just past its edge, a pointer at that edge brings it back. */
+const TUCKED: Record<Dock, string> = {
+  left: "-translate-x-[calc(100%+1rem)]",
+  right: "translate-x-[calc(100%+1rem)]",
+  bottom: "translate-y-[calc(100%+1rem)]",
+};
+
+function Dock({ side, tuck, children }: { side: Dock; tuck: boolean; children: ReactNode }) {
   const nav = useRef<HTMLElement>(null);
+  // Tucked, the dock shows while the pointer is at its edge or on it, or the keyboard is in it;
+  // it leaves a moment after, never while one of its menus is open.
+  const [out, setOut] = useState(false);
+  const leave = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    if (!tuck) return;
+    const EDGE = 8;
+    const onMove = (event: PointerEvent) => {
+      const at =
+        side === "left" ? event.clientX <= EDGE : side === "right" ? event.clientX >= window.innerWidth - EDGE : event.clientY >= window.innerHeight - EDGE;
+      if (!at) return;
+      clearTimeout(leave.current);
+      setOut(true);
+    };
+    window.addEventListener("pointermove", onMove);
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [tuck, side]);
+  const stay = () => clearTimeout(leave.current);
+  const go = () => {
+    clearTimeout(leave.current);
+    leave.current = setTimeout(() => {
+      const el = nav.current;
+      if (el?.matches(":hover, :focus-within") || el?.querySelector('[data-state="open"]')) return;
+      setOut(false);
+    }, 600);
+  };
+  const shown = !tuck || out;
   const tiles = () => [...(nav.current?.querySelectorAll<HTMLElement>("[data-dock-tile]") ?? [])];
   const magnify = (event: React.PointerEvent) => {
     if (stillness() || window.matchMedia("(width < 48rem)").matches) return;
     for (const tile of tiles()) {
       const box = tile.getBoundingClientRect();
-      const near = Math.max(0, 1 - Math.abs(event.clientY - (box.top + box.height / 2)) / 120);
+      // Along the dock's own axis: down it on a side, across it at the bottom.
+      const near = Math.max(0, 1 - Math.abs(side === "bottom" ? event.clientX - (box.left + box.width / 2) : event.clientY - (box.top + box.height / 2)) / 120);
       tile.style.scale = String(1 + 0.28 * near);
     }
   };
@@ -667,14 +736,23 @@ function Dock({ children }: { children: ReactNode }) {
       data-os-dock
       aria-label="Dock"
       onPointerMove={magnify}
-      onPointerLeave={rest}
+      onPointerEnter={stay}
+      onPointerLeave={() => {
+        rest();
+        if (tuck) go();
+      }}
+      onFocus={() => tuck && (stay(), setOut(true))}
+      onBlur={() => tuck && go()}
       onKeyDown={walk}
       className={cn(
-        "absolute top-1/2 left-2.5 z-20 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-[22px] border border-border bg-popover/95 p-2 shadow-raised",
-        "max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:translate-y-0 max-md:flex-row max-md:justify-around max-md:rounded-none max-md:border-x-0 max-md:border-b-0 max-md:px-2 max-md:py-1.5",
+        "absolute z-20 flex items-center gap-2 rounded-[22px] border border-border bg-popover/95 p-2 shadow-raised",
+        DOCK_AT[side],
+        tuck && "transition-[translate] duration-300 ease-(--motion-ease) motion-reduce:transition-none",
+        !shown && TUCKED[side],
+        "max-md:translate-x-0 max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:translate-y-0 max-md:flex-row max-md:justify-around max-md:rounded-none max-md:border-x-0 max-md:border-b-0 max-md:px-2 max-md:py-2",
       )}
     >
-      {children}
+      <DockSide.Provider value={side}>{children}</DockSide.Provider>
     </nav>
   );
 }
@@ -696,6 +774,7 @@ function DockTile({
   menu?: MenuItem[];
   children: ReactNode;
 }) {
+  const side = useContext(DockSide);
   return (
     <Tooltip>
       <Menu items={menu} label={label}>
@@ -711,7 +790,8 @@ function DockTile({
           <span
             data-dock-tile
             className={cn(
-              "grid size-11 origin-left place-items-center rounded-[13px] bg-secondary text-foreground transition-[scale,background-color] duration-200 ease-(--motion-ease) group-hover/tile:bg-wash motion-reduce:transition-none [&_svg]:size-5!",
+              "grid size-11 place-items-center rounded-[13px] bg-secondary text-foreground transition-[scale,background-color] duration-200 ease-(--motion-ease) group-hover/tile:bg-wash motion-reduce:transition-none [&_svg]:size-5!",
+              side === "bottom" ? "origin-bottom" : side === "right" ? "origin-right" : "origin-left",
               "max-md:origin-bottom",
               running || front ? "text-foreground" : "text-muted-foreground",
             )}
@@ -722,8 +802,10 @@ function DockTile({
             <span
               aria-hidden
               className={cn(
-                "absolute top-1/2 -left-[7px] w-1 -translate-y-1/2 rounded-full bg-foreground transition-[height] duration-200 ease-(--motion-ease)",
-                front ? "h-4" : "h-1",
+                "absolute rounded-full bg-foreground transition-[height,width] duration-200 ease-(--motion-ease)",
+                side === "bottom"
+                  ? cn("-bottom-[7px] left-1/2 h-1 -translate-x-1/2", front ? "w-4" : "w-1")
+                  : cn("top-1/2 w-1 -translate-y-1/2", side === "right" ? "-right-[7px]" : "-left-[7px]", front ? "h-4" : "h-1"),
                 "max-md:top-auto max-md:-bottom-1 max-md:left-1/2 max-md:h-1 max-md:-translate-x-1/2 max-md:translate-y-0",
                 front && "max-md:w-4",
               )}
@@ -732,7 +814,7 @@ function DockTile({
         </Button>
       </TooltipTrigger>
       </Menu>
-      <TooltipContent side="right">{label}</TooltipContent>
+      <TooltipContent side={side === "bottom" ? "top" : side === "right" ? "left" : "right"}>{label}</TooltipContent>
     </Tooltip>
   );
 }
@@ -815,16 +897,16 @@ function Workspace({ current }: { current: boolean }) {
 
 function WindowCard({ title, Icon, faded = false, onClick }: { title: string; Icon: IconType; faded?: boolean; onClick: () => void }) {
   return (
-    <Button variant="ghost" onClick={onClick} className={cn("h-auto flex-col gap-2.5 p-2 font-normal hover:bg-transparent", faded && "text-muted-foreground")}>
+    <Button variant="ghost" onClick={onClick} className={cn("h-auto flex-col gap-2 p-2 font-normal hover:bg-transparent", faded && "text-muted-foreground")}>
       <span className="flex h-40 w-64 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-raised transition-transform duration-150 hover:scale-[1.03] motion-reduce:transition-none">
         <span className="h-4 bg-popover" />
-        <span className="flex flex-1 flex-col gap-1.5 p-3">
+        <span className="flex flex-1 flex-col gap-2 p-3">
           <span className="h-1.5 w-3/4 rounded-full bg-secondary" />
           <span className="h-1.5 w-11/12 rounded-full bg-secondary" />
           <span className="h-1.5 w-1/2 rounded-full bg-secondary" />
         </span>
       </span>
-      <span className="flex items-center gap-2 rounded-full bg-card px-2.5 py-1 text-ui">
+      <span className="flex items-center gap-2 rounded-full bg-card px-2 py-1 text-ui">
         <Icon className="size-4 text-muted-foreground" />
         {title}
       </span>
@@ -836,9 +918,10 @@ function WindowCard({ title, Icon, faded = false, onClick }: { title: string; Ic
  *  out: on top a filter over these apps alone (Enter opens the first left), then the chat and every app (the dock's, the
  *  desktop's own, Music, Videos, YouTube and Maps) in name order. A click on the ground closes it. */
 /** The Library, as the grid names it: the window over the places. */
-const LIBRARY = { href: "/memories", label: "Library", Icon: Icons.Library };
-/** Apps that only show a file a chat made: they open from that file, not from the grid. */
-const VIEWERS = ["/preview", "/text-editor", "/spreadsheet", "/videos", "/music", "/installer"];
+const LIBRARY = { href: "/sandbox", label: "Library", Icon: Icons.Library };
+/** Apps that only show a file a chat made: they open from that file, not from the grid.
+ *  Preview and Videos have libraries of their own, so they stand in the grid. */
+const VIEWERS = ["/text-editor", "/spreadsheet", "/music", "/installer"];
 
 function AppGrid({ more, onOpen, onFresh, onHome, onClose }: { more: App[]; onOpen: (href: string) => void; onFresh: (href: string) => void; onHome: () => void; onClose: () => void }) {
   const [typed, setTyped] = useState("");

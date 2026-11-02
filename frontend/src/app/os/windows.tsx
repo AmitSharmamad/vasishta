@@ -8,7 +8,8 @@
 // own server modules import. So the desktop's page imports this module too
 // (app/os/page.tsx), and every client part these pages use is the desktop's.
 import type { ReactNode } from "react";
-import { AgentError, listApps, listChats, listFiles, listMemories, listServices, listTimers, listWebhooks, type AppRow } from "@/lib/agent";
+import { AgentError, instructions, listApps, listChats, listFiles, listMemories, listServices, listTimers, listWebhooks, settings, type AppRow, type ChatRow, type FileRow } from "@/lib/agent";
+import type { ModelChoices } from "@/components/chat/console";
 import { gateFace, gateOfStanding } from "@/lib/gate";
 import { readHelp } from "@/lib/help";
 import { catalog } from "@/lib/store";
@@ -43,6 +44,16 @@ async function packageApps(): Promise<AppRow[]> {
   }
 }
 
+/** The sandbox's files, for the apps that keep a library of them; none when the server is away. */
+async function sandboxFiles(): Promise<FileRow[]> {
+  try {
+    return await listFiles();
+  } catch (error) {
+    if (error instanceof AgentError) return [];
+    throw error;
+  }
+}
+
 /** The file a window was opened on, as apps/media.ts appHref writes it into `item`. */
 async function itemOf(search: Search): Promise<{ path: string; name: string; content_type: string } | null> {
   const raw = (await search).item;
@@ -57,7 +68,19 @@ async function itemOf(search: Search): Promise<{ path: string; name: string; con
   }
 }
 
+/** What the Chats app opens with: the models a turn may name, what the model is told, and the latest chats. */
+async function chatsData(): Promise<{ models: ModelChoices | null; prompt: string | null; chats: ChatRow[] }> {
+  try {
+    const [shown, prompt, list] = await Promise.all([settings(), instructions(), listChats(0, 24)]);
+    return { models: { startup: shown.model, switchable: shown.models, window: shown.window_tokens }, prompt, chats: list.chats };
+  } catch (error) {
+    if (error instanceof AgentError) return { models: null, prompt: null, chats: [] };
+    throw error;
+  }
+}
+
 const PAGES: { at: string; title: string; show: (part: Part, search: Search) => Shows | Promise<Shows> }[] = [
+  { at: "chats", title: "Chats", show: async () => ({ app: { kind: "chats", ...(await chatsData()) } }) },
   { at: "memories", title: "Memories", show: async () => ({ app: { kind: "files", memories: await listMemories() } }) },
   {
     at: "sandbox",
@@ -87,10 +110,11 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
   { at: "monitor", title: "System Monitor", show: async () => ({ app: { kind: "monitor", running: await running() } }) },
   { at: "terminal", title: "Terminal", show: () => ({ app: { kind: "terminal" } }) },
   { at: "music", title: "Music", show: () => ({ app: { kind: "music" } }) },
-  { at: "videos", title: "Videos", show: () => ({ app: { kind: "videos" } }) },
+  { at: "videos", title: "Videos", show: async () => ({ app: { kind: "videos", files: await sandboxFiles() } }) },
   { at: "youtube", title: "YouTube", show: () => ({ app: { kind: "youtube" } }) },
   { at: "maps", title: "Maps", show: () => ({ app: { kind: "maps" } }) },
-  { at: "preview", title: "Preview", show: () => ({ app: { kind: "preview" } }) },
+  { at: "preview", title: "Preview", show: async () => ({ app: { kind: "preview", files: await sandboxFiles() } }) },
+  { at: "notepad", title: "Notepad", show: async () => ({ app: { kind: "notepad", files: await sandboxFiles() } }) },
   { at: "text-editor", title: "Text Editor", show: () => ({ app: { kind: "text-editor" } }) },
   { at: "spreadsheet", title: "Spreadsheet", show: () => ({ app: { kind: "spreadsheet" } }) },
   { at: "excalidraw", title: "Excalidraw", show: () => ({ app: { kind: "excalidraw" } }) },

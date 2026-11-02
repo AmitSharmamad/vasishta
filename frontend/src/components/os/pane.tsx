@@ -26,7 +26,7 @@ export function Pane({
     <section aria-label={label} className="flex min-w-0 flex-1 flex-col bg-card shadow-[-1px_0_0_0_var(--border)]">
       <header className="flex items-start gap-3 border-b border-border px-6 pt-5 pb-4">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h2 className="flex items-center gap-3 text-lg font-medium">{title}</h2>
+          <h2 className="type-h2 flex items-center gap-3">{title}</h2>
           {meta ? <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ui text-muted-foreground">{meta}</div> : null}
         </div>
         <Button variant="ghost" size="icon-sm" asChild>

@@ -58,7 +58,7 @@ export function QuickSettings({
           <Icons.ChevronDown />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="flex w-96 flex-col gap-3 rounded-xl p-3.5 shadow-raised max-md:w-[calc(100vw-1rem)]">
+      <PopoverContent align="end" sideOffset={8} className="flex w-96 flex-col gap-3 rounded-xl p-3 shadow-raised max-md:w-[calc(100vw-1rem)]">
         <header className="flex items-center gap-2">
           <span className="grid size-8 place-items-center rounded-full bg-secondary text-ui font-semibold" aria-hidden>
             {(who ?? "?").slice(0, 1).toUpperCase()}
@@ -83,7 +83,7 @@ export function QuickSettings({
             on={prefs.permissionMode !== "manual"}
             onClick={() => setPref("permissionMode", prefs.permissionMode === "manual" ? "auto" : "manual")}
           />
-          <div className="flex h-12 items-center gap-2 rounded-full bg-secondary pr-1 pl-3.5">
+          <div className="flex h-12 items-center gap-2 rounded-full bg-secondary pr-1 pl-3">
             <Icons.Model className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
               {models ? (
@@ -112,12 +112,12 @@ export function QuickSettings({
           </span>
           {services ? (
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-ui">
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-2">
                 <Icons.Check className="size-3.5 text-success" />
                 {services.ready} ready
               </span>
               {services.needs.length ? (
-                <a href="/services" target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-1.5 text-warning hover:underline">
+                <a href="/services" target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-2 text-warning hover:underline">
                   <Icons.NeedsYou className="size-3.5 shrink-0" />
                   <span className="truncate">{services.needs.join(", ")} {services.needs.length === 1 ? "needs" : "need"} you</span>
                 </a>
@@ -138,7 +138,7 @@ function Tile({ Icon, label, hint, on, onClick }: { Icon: IconType; label: strin
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "h-12 justify-start gap-2.5 rounded-full px-3.5 text-left",
+        "h-12 justify-start gap-2 rounded-full px-3 text-left",
         on ? "bg-foreground text-background hover:bg-foreground/90 hover:text-background" : "bg-secondary hover:bg-secondary/80",
       )}
     >
@@ -152,5 +152,5 @@ function Tile({ Icon, label, hint, on, onClick }: { Icon: IconType; label: strin
 }
 
 function Panel({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col gap-1.5 rounded-lg bg-card p-2.5 shadow-card">{children}</div>;
+  return <div className="flex flex-col gap-2 rounded-lg bg-card p-2 shadow-card">{children}</div>;
 }

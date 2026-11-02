@@ -6,14 +6,13 @@
 import { redirect } from "next/navigation";
 import {
   AgentError,
-  instructions,
   listChats,
   listNotifications,
   readChat,
   settings,
   type ChatRow,
 } from "@/lib/agent";
-import { Console, type ModelChoices } from "@/components/chat/console";
+import type { ModelChoices } from "@/components/chat/console";
 import { Desktop } from "@/components/os/desktop";
 import { LoginScreen } from "@/components/os/lock";
 // The windows' pages, imported here so this page registers their client parts (see windows.tsx).
@@ -29,7 +28,6 @@ export default async function DesktopPage({ searchParams }: Ctx) {
   const params = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
   const chat = one(params.chat) || null;
-  const draft = chat ? "" : one(params.draft);
   if (chat) {
     try {
       await readChat(chat);
@@ -40,22 +38,18 @@ export default async function DesktopPage({ searchParams }: Ctx) {
     }
   }
   let models: ModelChoices | null = null;
-  let prompt: string | null = null;
   let chats: ChatRow[] = [];
   let unread = 0;
   try {
     const shown = await settings();
     models = { startup: shown.model, switchable: shown.models, window: shown.window_tokens };
-    prompt = await instructions();
     chats = (await listChats(0, 24)).chats;
     unread = (await listNotifications("unread")).length;
   } catch (error) {
     if (!(error instanceof AgentError)) throw error;
     if (error.status === 401) return <LoginScreen unreachable={null} />;
   }
-  return (
-    <Desktop chat={chat} chats={chats} unread={unread} models={models}>
-      <Console key={`${chat ?? "new"}:${draft}`} chat={chat} models={models} prompt={prompt} initialDraft={draft} />
-    </Desktop>
-  );
+  // The chats live in the Chats app's windows (components/os/apps/chats.tsx), which the
+  // desktop opens on the chat or draft the address names.
+  return <Desktop chat={chat} chats={chats} unread={unread} models={models} />;
 }

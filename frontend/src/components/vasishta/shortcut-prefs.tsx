@@ -24,7 +24,7 @@ export function ShortcutPrefs() {
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <Label htmlFor="shortcuts-on">Keyboard shortcuts</Label>
-          <p id="shortcuts-on-hint" className="mt-0.5 text-ui text-muted-foreground">
+          <p id="shortcuts-on-hint" className="mt-1 text-ui text-muted-foreground">
             Open apps and pages from the keyboard. Esc always closes what’s open.
           </p>
         </div>
@@ -38,7 +38,7 @@ export function ShortcutPrefs() {
 
       {GROUPS.map((group) => (
         <section key={group} className="flex flex-col">
-          <h4 className="pb-1 text-ui font-medium text-foreground">{group}</h4>
+          <h4 className="type-h4 pb-1">{group}</h4>
           {SHORTCUTS.filter((s) => s.group === group).map((s) => {
             const id = `shortcut-${s.id}`;
             return (

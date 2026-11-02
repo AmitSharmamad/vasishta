@@ -144,7 +144,7 @@ function Installer({ file }: { file: { path: string; name: string } | null }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-6">
-        <div className="flex items-start gap-3.5">
+        <div className="flex items-start gap-3">
           <span
             className={cn(
               "grid size-12 shrink-0 place-items-center rounded-xl [&_svg]:size-6",
@@ -156,11 +156,11 @@ function Installer({ file }: { file: { path: string; name: string } | null }) {
           <div className="flex min-w-0 flex-col gap-1">
             {facts ? (
               <div className="flex flex-wrap items-baseline gap-2">
-                <h2 className="text-lg font-semibold text-balance">{facts.name}</h2>
-                {facts.version ? <span className="rounded-md bg-secondary px-1.5 font-mono text-xs leading-5 text-muted-foreground">{facts.version}</span> : null}
+                <h2 className="type-h2 text-balance">{facts.name}</h2>
+                {facts.version ? <span className="rounded-md bg-secondary px-2 font-mono text-xs leading-5 text-muted-foreground">{facts.version}</span> : null}
               </div>
             ) : (
-              <h2 className="text-lg font-semibold text-balance">{state.at === "checking" ? "Checking the package…" : "This package cannot be installed"}</h2>
+              <h2 className="type-h2 text-balance">{state.at === "checking" ? "Checking the package…" : "This package cannot be installed"}</h2>
             )}
             {row?.description ? <p className="text-ui text-muted-foreground">{row.description}</p> : null}
             <p className="truncate font-mono text-xs text-faint">{file.name}</p>
@@ -169,7 +169,7 @@ function Installer({ file }: { file: { path: string; name: string } | null }) {
 
         {state.at === "refused" ? (
           <>
-            <p role="alert" className="rounded-lg bg-danger/10 px-3.5 py-3 font-mono text-xs leading-5 break-words text-foreground">
+            <p role="alert" className="rounded-lg bg-danger/10 px-3 py-3 font-mono text-xs leading-5 break-words text-foreground">
               {state.message}
             </p>
             <p className="text-xs text-muted-foreground">Nothing was written. Ask the agent to fix the package, then open it again.</p>
@@ -191,11 +191,11 @@ function Installer({ file }: { file: { path: string; name: string } | null }) {
             </h3>
             <ul className="overflow-hidden rounded-lg border border-border bg-card">
               {halves.map((h) => (
-                <li key={h.key} className="flex items-center gap-3 border-border px-3.5 py-3 not-first:border-t">
+                <li key={h.key} className="flex items-center gap-3 border-border px-3 py-3 not-first:border-t">
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground [&_svg]:size-4.5">
                     <h.Icon />
                   </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="text-ui font-medium">{h.title}</span>
                     <span className="text-xs text-muted-foreground">{h.line}</span>
                     {h.note ? <span className="text-xs text-faint">{h.note}</span> : null}
@@ -209,7 +209,7 @@ function Installer({ file }: { file: { path: string; name: string } | null }) {
               ))}
             </ul>
             {state.at === "ready" ? (
-              <p className="flex items-center gap-1.5 text-xs text-faint">
+              <p className="flex items-center gap-2 text-xs text-faint">
                 <Icons.Check className="size-3.5" aria-hidden />
                 Checked. Its files are whole and nothing is written until you install.
               </p>
@@ -284,7 +284,7 @@ function Uninstaller({ name }: { name: string }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-6">
-        <div className="flex items-start gap-3.5">
+        <div className="flex items-start gap-3">
           <span
             className={cn(
               "grid size-12 shrink-0 place-items-center rounded-xl [&_svg]:size-6",
@@ -295,15 +295,15 @@ function Uninstaller({ name }: { name: string }) {
           </span>
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex flex-wrap items-baseline gap-2">
-              <h2 className="text-lg font-semibold text-balance">{done ? `${name} is uninstalled` : `Uninstall ${name}?`}</h2>
-              {row?.version ? <span className="rounded-md bg-secondary px-1.5 font-mono text-xs leading-5 text-muted-foreground">{row.version}</span> : null}
+              <h2 className="type-h2 text-balance">{done ? `${name} is uninstalled` : `Uninstall ${name}?`}</h2>
+              {row?.version ? <span className="rounded-md bg-secondary px-2 font-mono text-xs leading-5 text-muted-foreground">{row.version}</span> : null}
             </div>
             {row?.description ? <p className="text-ui text-muted-foreground">{row.description}</p> : null}
           </div>
         </div>
 
         {state.at === "refused" ? (
-          <p role="alert" className="rounded-lg bg-danger/10 px-3.5 py-3 font-mono text-xs leading-5 break-words text-foreground">
+          <p role="alert" className="rounded-lg bg-danger/10 px-3 py-3 font-mono text-xs leading-5 break-words text-foreground">
             {state.message}
           </p>
         ) : null}
@@ -317,11 +317,11 @@ function Uninstaller({ name }: { name: string }) {
             </h3>
             <ul className="overflow-hidden rounded-lg border border-border bg-card">
               {halves.map((h) => (
-                <li key={h.key} className="flex items-center gap-3 border-border px-3.5 py-3 not-first:border-t">
+                <li key={h.key} className="flex items-center gap-3 border-border px-3 py-3 not-first:border-t">
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground [&_svg]:size-4.5">
                     <h.Icon />
                   </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className="text-ui font-medium">{h.title}</span>
                     <span className="text-xs text-muted-foreground">{h.line}</span>
                   </span>

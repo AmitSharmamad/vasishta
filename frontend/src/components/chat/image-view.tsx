@@ -20,7 +20,7 @@ export function ImageView({ url, alt }: { url: string; alt: string }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url} alt={alt} className="max-h-full max-w-full rounded-lg object-contain shadow-field" />
           </TransformComponent>
-          <div className="absolute right-3 bottom-3 flex items-center gap-0.5 rounded-md border border-border bg-popover p-0.5 shadow-raised">
+          <div className="absolute right-3 bottom-3 flex items-center gap-1 rounded-md border border-border bg-popover p-1 shadow-raised">
             <Button variant="ghost" size="icon-xs" onClick={() => zoomOut()} aria-label="Zoom out">
               <Icons.ZoomOut />
             </Button>

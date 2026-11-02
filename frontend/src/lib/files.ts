@@ -71,7 +71,9 @@ export function fileUrl(file: Attachment): string {
   return `/api/agent/files/${encodeURIComponent(name)}`;
 }
 
-/** 412 → "412 B", 2_150 → "2.1 KB" — the composer chips read the same. */
+/** 412 → "412 B", 2_150 → "2.1 KB", 10_436_000 → "10.0 MB" — the composer chips read the same. */
 export function sizeOf(bytes: number): string {
+  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
+  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
   return bytes >= 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${bytes} B`;
 }

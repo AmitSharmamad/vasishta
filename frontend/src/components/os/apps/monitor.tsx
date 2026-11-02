@@ -42,7 +42,7 @@ export function MonitorApp({ running }: { running: Running }) {
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-3 gap-2">
         {stats.map((s) => (
           <div key={s.label} className="flex flex-col gap-1 rounded-lg bg-card p-3 shadow-card">
             <span className="text-xs text-faint">{s.label}</span>
@@ -52,7 +52,7 @@ export function MonitorApp({ running }: { running: Running }) {
         ))}
       </div>
 
-      <figure className="flex flex-col gap-1.5 rounded-lg bg-card p-3 shadow-card">
+      <figure className="flex flex-col gap-2 rounded-lg bg-card p-3 shadow-card">
         <figcaption className="flex items-center justify-between text-xs text-faint">
           Chat activity today, by hour
           <Button variant="ghost" size="xs" onClick={() => router.refresh()}>
@@ -60,7 +60,7 @@ export function MonitorApp({ running }: { running: Running }) {
             Refresh
           </Button>
         </figcaption>
-        <div className="flex h-24 items-end gap-0.5" role="img" aria-label={`Chat activity by hour; busiest hour has ${peak}`}>
+        <div className="flex h-24 items-end gap-1" role="img" aria-label={`Chat activity by hour; busiest hour has ${peak}`}>
           {hours.map((n, h) => (
             <span key={h} title={`${h}:00 · ${n}`} className="flex-1 rounded-t-sm bg-success/70" style={{ height: `${n ? Math.max(8, (n / peak) * 100) : 2}%`, opacity: n ? 1 : 0.25 }} />
           ))}

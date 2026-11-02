@@ -96,7 +96,7 @@ export function InlineText({ url, name }: { url: string; name: string }) {
   const body = text.slice(0, PEEK_CAP);
   return (
     <div className="flex flex-col gap-1">
-      <div className={cn("relative pr-10 pl-3.5 shadow-[inset_2px_0_0_0_var(--border)]", !all && "max-h-32 overflow-hidden")}>
+      <div className={cn("relative pr-10 pl-3 shadow-[inset_2px_0_0_0_var(--border)]", !all && "max-h-32 overflow-hidden")}>
         {markdown ? (
           <Prose source={body} size="answer" />
         ) : (

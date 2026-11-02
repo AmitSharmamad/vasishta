@@ -82,7 +82,7 @@ export function ShortcutsDialog() {
             if (!rows.length) return null;
             return (
               <section key={group} className="pb-4">
-                <h3 className="pb-1 text-ui font-medium text-foreground">{group}</h3>
+                <h3 className="type-h4 pb-1">{group}</h3>
                 <ul>
                   {rows.map((s) => {
                     const off = !shortcuts.on || shortcuts.off.includes(s.id);

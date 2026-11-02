@@ -124,7 +124,7 @@ export function RecordRow({
         >
           {title}
         </Link>
-        {meta ? <span className="mt-0.5 line-clamp-2 text-ui text-muted-foreground">{meta}</span> : null}
+        {meta ? <span className="mt-1 line-clamp-2 text-ui text-muted-foreground">{meta}</span> : null}
       </span>
       {/* Above the row's link, so a step it owes (Connect) stays its own click. */}
       {state ? <span className="relative z-10 shrink-0">{state}</span> : null}

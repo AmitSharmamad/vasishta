@@ -259,7 +259,7 @@ function Home({
         <span className="grid size-12 place-items-center rounded-2xl bg-secondary text-foreground">
           <Icons.Help className="size-6" />
         </span>
-        <h1 className="text-2xl text-foreground">
+        <h1 className="type-h1">
           {book.slug === help.books[0]!.slug ? "How can we help?" : book.title}
         </h1>
         {book.description ? (
@@ -276,14 +276,14 @@ function Home({
 
       {query.trim() ? null : start.length ? (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xs text-muted-foreground">Start here</h2>
+          <h2 className="label-sm">Start here</h2>
           <div className="grid gap-3 @2xl:grid-cols-3">
             {start.map((p, i) => (
               <Button
                 key={p.slug}
                 variant="outline"
                 onClick={() => open(p.slug)}
-                className="h-auto flex-col items-start gap-1.5 rounded-xl bg-card px-4 py-4 text-left font-normal whitespace-normal shadow-card"
+                className="h-auto flex-col items-start gap-2 rounded-xl bg-card px-4 py-4 text-left font-normal whitespace-normal shadow-card"
               >
                 <span className="text-xs text-muted-foreground">
                   Step {i + 1}
@@ -302,7 +302,7 @@ function Home({
 
       {query.trim() ? null : (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xs text-muted-foreground">
+          <h2 className="label-sm">
             {start.length ? "Topics" : "Chapters"}
           </h2>
           <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
@@ -374,7 +374,7 @@ function Topic({
           {glyph(topic.name, "size-6")}
         </span>
         <span className="flex flex-col gap-1">
-          <h1 className="text-2xl text-foreground">{topic.title}</h1>
+          <h1 className="type-h1">{topic.title}</h1>
           {topic.description ? (
             <p className="text-read text-muted-foreground">
               {topic.description}
@@ -393,7 +393,7 @@ function Topic({
               onClick={() => open(p.slug)}
               className="h-auto w-full justify-between gap-4 rounded-none px-4 py-3 text-left font-normal whitespace-normal"
             >
-              <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="flex min-w-0 flex-col gap-1">
                 <span className="text-ui font-medium text-foreground">
                   {p.slug === topic.slug
                     ? `About ${topic.title.toLowerCase()}`
@@ -460,13 +460,13 @@ function Article({
               onClick={() =>
                 openTopic(topic.slug ?? `${book.slug}/${topic.name}`)
               }
-              className="-ml-2 w-fit gap-1.5 text-muted-foreground"
+              className="-ml-2 w-fit gap-2 text-muted-foreground"
             >
               <Icons.ArrowLeft className="size-3.5" />
               {topic.title}
             </Button>
           ) : null}
-          <h1 className="text-2xl text-foreground">{page.title}</h1>
+          <h1 className="type-h1">{page.title}</h1>
           {page.description ? (
             <p className="text-read text-muted-foreground">
               {page.description}
@@ -505,7 +505,7 @@ function Article({
             onClick={() => open(next.slug)}
             className="mt-4 h-auto justify-between gap-4 rounded-xl bg-card px-4 py-3 text-left font-normal whitespace-normal shadow-card"
           >
-            <span className="flex flex-col gap-0.5">
+            <span className="flex flex-col gap-1">
               <span className="text-xs text-muted-foreground">
                 {topic ? `Next in ${topic.title}` : "Next"}
               </span>
@@ -598,7 +598,7 @@ function Results({
       </p>
       {groups.map((g) => (
         <section key={g.title} className="flex flex-col gap-2">
-          <h2 className="text-xs text-muted-foreground">{g.title}</h2>
+          <h2 className="label-sm">{g.title}</h2>
           <ul className="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card">
             {g.rows.map((p, i) => {
               const heading = headingsOf(p.body).find((h) =>
@@ -614,7 +614,7 @@ function Results({
                     onClick={() => open(p.slug)}
                     className="h-auto w-full justify-between gap-4 rounded-none px-4 py-3 text-left font-normal whitespace-normal"
                   >
-                    <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="flex min-w-0 flex-col gap-1">
                       <span className="text-ui font-medium text-foreground">
                         {p.title}
                       </span>

@@ -21,7 +21,7 @@ export function State({
   className?: string;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-ui text-foreground", className)}>
+    <span className={cn("inline-flex items-center gap-2 text-ui text-foreground", className)}>
       <StatusDot tone={tone ?? toneOf(state)} />
       {label ?? state}
     </span>

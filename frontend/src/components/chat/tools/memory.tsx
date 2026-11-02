@@ -38,7 +38,7 @@ export function Kind({ type }: { type: MemoryType }) {
 /** One note: its id, kind, trust, tags, then the body as written. */
 export function MemoryNote({ memory, struck = false }: { memory: Memory; struck?: boolean }) {
   return (
-    <article className="grid gap-1.5">
+    <article className="grid gap-2">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {memory.id ? <span className="font-mono text-xs text-foreground">#{memory.id}</span> : null}
         <Kind type={memory.type} />
@@ -143,7 +143,7 @@ export function RecallList({ call }: { call: Call<RecallArgs, RecallResult> }) {
         ) : (
           <ol className="divide-y divide-border-muted border-t border-border">
             {found.map((m) => (
-              <li key={m.id} className="px-3.5 py-3">
+              <li key={m.id} className="px-3 py-3">
                 <MemoryNote memory={m} />
               </li>
             ))}

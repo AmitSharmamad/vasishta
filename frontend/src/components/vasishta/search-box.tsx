@@ -26,7 +26,7 @@ export function SearchBox({
   className = "",
   action = "/search",
   name = "q",
-  placeholder = "Search what services can do",
+  placeholder = "Search what your services can do",
   ariaLabel = "Search service docs",
   linkParam,
 }: {

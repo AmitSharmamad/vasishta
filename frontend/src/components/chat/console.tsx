@@ -52,6 +52,7 @@ import {
   useTranscript,
 } from "@/lib/transcript";
 import { openShelved, showFile, useShelf, useViewer } from "@/lib/viewer";
+import { cn } from "@/lib/utils";
 import { Icons } from "@/lib/icons";
 import { CountBadge } from "@/components/app/count-badge";
 import { Composer } from "./composer";
@@ -330,15 +331,28 @@ export function Console(props: ConsoleProps) {
   );
 }
 
+/** A chat in a tab of the Chats app (components/os/apps/chats.tsx): the same console, sized
+ *  to its tab, with no stage preview beside a new chat, and its name told to the tab instead
+ *  of the address bar, which the tabs share. */
+export function EmbeddedChat({ onChat, ...props }: ConsoleProps & { onChat: (id: string) => void; send?: boolean }) {
+  return <ChatConsole {...props} embedded rename={(to) => { const id = chatAt(new URL(to, window.location.origin).pathname); if (id) onChat(id); }} />;
+}
+
 function ChatConsole({
   chat,
   models,
   prompt,
   initialDraft = "",
   rename,
+  embedded = false,
+  send: sendFirst = false,
 }: ConsoleProps & {
+  /** A new chat that sends its draft as soon as it opens (the desktop's Ask box). */
+  send?: boolean;
   /** Moves the address bar to `path` without leaving this console. */
   rename: (path: string) => void;
+  /** In a tab of the Chats app rather than a page of its own. */
+  embedded?: boolean;
 }) {
   const prefs = usePrefs();
   const [id, setId] = useState<string | null>(chat);
@@ -359,7 +373,7 @@ function ChatConsole({
   const uploadError = staged.view === view ? staged.error : null;
   const [uploading, setUploading] = useState(false);
   /** The new chat's stage preview; its close hides it until a new chat. */
-  const [preview, setPreview] = useState(true);
+  const [preview, setPreview] = useState(!embedded);
   const [atBottom, setAtBottom] = useState(true);
 
   const endRef = useRef<HTMLDivElement>(null);
@@ -448,7 +462,8 @@ function ChatConsole({
     viewRef.current = named;
     setId(named);
     setStaged((prev) => (prev.view === NEW ? { ...prev, view: named } : prev));
-    nameStartedChat(named, rename);
+    if (embedded) rename(`/chat/${encodeURIComponent(named)}`);
+    else nameStartedChat(named, rename);
   };
 
   /** The work went on in another chat: the view moves there and the address bar follows; the
@@ -663,6 +678,19 @@ function ChatConsole({
   }, [entries, busy, view]);
   useEffect(() => () => showPause(null), []);
 
+  // A new chat asked to send its draft does so once it has mounted. On the next tick, so a
+  // mount that is undone at once (React's development double run) sends nothing.
+  useEffect(() => {
+    if (!sendFirst || id || !initialDraft.trim()) return;
+    const timer = setTimeout(() => {
+      setDraft("");
+      void send(initialDraft.trim(), []);
+    }, 0);
+    return () => clearTimeout(timer);
+    // Once, as the chat opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const submit = () => {
     const text = draft.trim();
     if (!text || busy || uploading) return;
@@ -817,14 +845,14 @@ function ChatConsole({
           header's height. Clip makes it unscrollable by anyone. */}
       <Page
         width="wide"
-        className="h-dvh flex-none overflow-clip [--header-pad:12px]"
+        className={cn(embedded ? "h-full" : "h-dvh", "flex-none overflow-clip [--header-pad:12px]")}
       >
         <PageHeader
           compact
           title={name || "New chat"}
           actions={
             <>
-              {!entries.length && !preview ? (
+              {!embedded && !entries.length && !preview ? (
                 <Button variant="ghost" size="sm" onClick={() => setPreview(true)} className="tap rise hidden text-muted-foreground lg:inline-flex">
                   <Icons.Stage aria-hidden />
                   Stage

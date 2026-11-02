@@ -145,9 +145,9 @@ export default async function Home({
                   {claim.title}
                 </h3>
                 <p className="mt-2 text-ui leading-5 text-muted-foreground">{claim.body}</p>
-                <ul className="mt-auto flex flex-col gap-1.5 pt-5">
+                <ul className="mt-auto flex flex-col gap-2 pt-5">
                   {claim.mechanism.map((line) => (
-                    <li key={line} className="rounded-md bg-inset/60 px-2.5 py-1.5 font-mono text-xs leading-5 break-words text-muted-foreground">
+                    <li key={line} className="rounded-md bg-inset/60 px-2 py-2 font-mono text-xs leading-5 break-words text-muted-foreground">
                       {line}
                     </li>
                   ))}

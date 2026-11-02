@@ -98,7 +98,8 @@ export function OsWindow({
   const [shown, setShown] = useState<Shown | undefined>(undefined);
   const [loading, startLoading] = useTransition();
   const [spot, setSpot] = useState({ x: 96 + (place % 5) * 32, y: 24 + (place % 5) * 28 });
-  const [snap, setSnap] = useState<Snap>("free");
+  // Chats, the main app, opens filling the desktop; every other app opens as a window.
+  const [snap, setSnap] = useState<Snap>(appOf(start) === "chats" ? "max" : "free");
   const [aim, setAim] = useState<Snap>("free");
   /** Its free size once its corner has been dragged; until then its classes size it. */
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -297,7 +298,7 @@ export function OsWindow({
             focused ? "bg-popover" : "bg-card",
           )}
         >
-          <span className="flex items-center gap-0.5">
+          <span className="flex items-center gap-1">
             <Button variant="ghost" size="icon-xs" aria-label="Back" disabled={trail.at === 0} onClick={router.back}>
               <Icons.ArrowLeft />
             </Button>
@@ -306,17 +307,17 @@ export function OsWindow({
             </Button>
             {loading ? <Working className="ml-1" /> : null}
           </span>
-          <nav aria-label="Path" className={cn("flex min-w-0 items-center gap-0.5 text-ui", focused ? "text-foreground" : "text-muted-foreground")}>
+          <nav aria-label="Path" className={cn("flex min-w-0 items-center gap-1 text-ui", focused ? "text-foreground" : "text-muted-foreground")}>
             <Icon className="mr-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
             {steps.map((step, i) => (
-              <span key={i} className="flex min-w-0 items-center gap-0.5">
+              <span key={i} className="flex min-w-0 items-center gap-1">
                 {i ? <Icons.ChevronRight className="size-3.5 shrink-0 text-faint" aria-hidden /> : null}
                 <Button
                   variant="ghost"
                   size="xs"
                   onClick={() => step.to !== href && router.push(step.to)}
                   aria-current={i === steps.length - 1 ? "page" : undefined}
-                  className={cn("min-w-0 truncate rounded-md px-1.5", i === steps.length - 1 ? "font-semibold" : "text-muted-foreground")}
+                  className={cn("min-w-0 truncate rounded-md px-2", i === steps.length - 1 ? "font-semibold" : "text-muted-foreground")}
                 >
                   <span className="truncate">{step.label}</span>
                 </Button>
@@ -333,7 +334,7 @@ export function OsWindow({
               </span>
             ) : null}
           </nav>
-          <span className="flex items-center justify-end gap-0.5">
+          <span className="flex items-center justify-end gap-1">
             <Button variant="ghost" size="icon-sm" aria-label="Reload" onClick={router.refresh} className="text-muted-foreground max-md:hidden">
               <Icons.Retry />
             </Button>

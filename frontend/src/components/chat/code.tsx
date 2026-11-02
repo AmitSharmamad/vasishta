@@ -134,7 +134,7 @@ function Node({ name, value, depth, open: initial }: { name?: string; value: Jso
         {key}
         {key ? <span className="text-faint">: </span> : null}
         <span className="text-faint">{empty ? `${l}${r}` : open ? l : `${l} … ${r}`}</span>
-        {!empty && !open ? <span className="ml-1.5 text-xs text-faint">{count(value)}</span> : null}
+        {!empty && !open ? <span className="ml-2 text-xs text-faint">{count(value)}</span> : null}
       </Button>
       {open && !empty ? (
         <>

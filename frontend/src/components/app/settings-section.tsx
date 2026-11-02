@@ -53,7 +53,7 @@ export function SettingsGroup({
   return (
     <div className="mt-16 max-w-3xl first:mt-0">
       <div className="mb-8">
-        <h2 className="text-base font-medium text-foreground">{title}</h2>
+        <h2 className="type-h2">{title}</h2>
         {note ? <p className="mt-1 text-ui text-muted-foreground">{note}</p> : null}
       </div>
       <div className="grid gap-10">{children}</div>
@@ -80,7 +80,7 @@ export function ValueRow({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="group/value flex min-h-11 items-center gap-4 px-4 py-2 max-sm:flex-col max-sm:items-stretch max-sm:gap-0.5 max-sm:py-2.5">
+    <div className="group/value flex min-h-11 items-center gap-4 px-4 py-2 max-sm:flex-col max-sm:items-stretch max-sm:gap-1 max-sm:py-2">
       <dt className="w-32 shrink-0 text-ui text-muted-foreground max-sm:w-auto max-sm:text-xs">{label}</dt>
       <dd className="flex min-w-0 flex-1 items-center gap-4 text-ui text-foreground">
         <span className="min-w-0 flex-1 break-all">{children}</span>

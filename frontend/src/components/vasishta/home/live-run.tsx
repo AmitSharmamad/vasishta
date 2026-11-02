@@ -142,7 +142,7 @@ export function LiveRun() {
           />
         </div>
         <div inert className="live-run-body relative flex h-[400px] flex-col gap-4 overflow-hidden px-4 pt-5 pb-4 sm:px-5">
-          <div key={`${which}-ask`} className="rise ml-auto w-fit max-w-[85%] rounded-xl bg-secondary px-4 py-2.5 text-read text-foreground">
+          <div key={`${which}-ask`} className="rise ml-auto w-fit max-w-[85%] rounded-xl bg-secondary px-4 py-2 text-read text-foreground">
             {run.ask}
           </div>
           <div className="relative flex flex-col gap-1">
@@ -155,7 +155,7 @@ export function LiveRun() {
                 return (
                   <p key={`${which}-${i}`} className="mt-3 text-read leading-6 text-foreground">
                     {shown}
-                    {running ? <span className="caret-block ml-0.5 inline-block h-[1em] w-0.5 translate-y-[0.15em] bg-foreground" /> : null}
+                    {running ? <span className="caret-block ml-1 inline-block h-[1em] w-0.5 translate-y-[0.15em] bg-foreground" /> : null}
                   </p>
                 );
               }
@@ -178,7 +178,7 @@ export function LiveRun() {
                           </>
                         }
                       >
-                        <div className="flex min-h-10 items-center gap-2.5 rounded-lg bg-inset/60 px-3 py-1.5">
+                        <div className="flex min-h-10 items-center gap-2 rounded-lg bg-inset/60 px-3 py-2">
                           <ToolGlyph name={item.tool} className="size-3.5 shrink-0 text-muted-foreground" />
                           <span className="min-w-0 flex-1 truncate font-mono text-ui text-foreground">{item.text}</span>
                         </div>
@@ -192,13 +192,13 @@ export function LiveRun() {
                 );
               }
               return (
-                <div key={`${which}-${i}`} className="rise flex items-start gap-2.5 py-1.5">
+                <div key={`${which}-${i}`} className="rise flex items-start gap-2 py-2">
                   <Node state={running ? "running" : "idle"}>
                     <ToolGlyph name={item.tool} className={cn("size-3 shrink-0", running ? "text-foreground" : "text-muted-foreground")} />
                   </Node>
                   <div className="min-w-0 flex-1">
                     <p className={cn("truncate text-ui", running ? "shimmer-text" : "text-foreground")}>{item.text}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                       <span className="text-faint tabular-nums">Step {numbers[i]}</span>
                       <span className="text-faint">·</span>
                       {running ? (

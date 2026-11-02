@@ -18,19 +18,19 @@ import { appOf } from "./links";
 export type App = { href: string; label: string; Icon: IconType };
 
 export const APPS: App[] = [
+  { href: "/chats", label: "Chats", Icon: Icons.Chat },
   ...LINKS.filter((link) => !link.hidden && link.href !== "/chat/new"),
   { href: "/terminal", label: "Terminal", Icon: Icons.Bash },
   { href: "/monitor", label: "System Monitor", Icon: Icons.Chart },
 ];
 
 /** The Library's places, down its sidebar, as a file manager lists its
- *  locations: what the agent keeps, each a page of the app. What you set the
- *  agent up with (Services, Tools) is Settings', never the Library's. */
+ *  locations: the sandbox's files and the standing triggers. Memories and the
+ *  Timeline are apps of their own; what you set the agent up with (Services,
+ *  Tools) is Settings', never the Library's. */
 export const PLACES: App[] = [
-  { href: "/memories", label: "Memories", Icon: Icons.Memory },
-  { href: "/admin/subscriptions", label: "Subscriptions", Icon: Icons.Subscriptions },
-  { href: "/journey", label: "Timeline", Icon: Icons.Journey },
   { href: "/sandbox", label: "Sandbox", Icon: Icons.Sandbox },
+  { href: "/admin/subscriptions", label: "Subscriptions", Icon: Icons.Subscriptions },
 ];
 
 /** The pages that are part of Settings: wherever they are opened from, they open
@@ -48,7 +48,7 @@ export function windowOf(href: string): string {
 /** The dock: the primitives only. Library opens a window on the places; search is
  *  the top bar's (Ctrl K); the rest of the apps sit in the app grid. */
 export const DOCK: App[] = [
-  { href: "/memories", label: "Library", Icon: Icons.Library },
+  { href: "/sandbox", label: "Library", Icon: Icons.Library },
   { href: "/terminal", label: "Terminal", Icon: Icons.Bash },
   { href: "/admin/settings", label: "Settings", Icon: Icons.Settings },
 ];
@@ -62,6 +62,7 @@ export const TILE_APPS: App[] = [
   { href: "/youtube", label: "YouTube", Icon: Icons.Video },
   { href: "/maps", label: "Maps", Icon: Icons.Map },
   { href: "/preview", label: "Preview", Icon: Icons.FileImage },
+  { href: "/notepad", label: "Notepad", Icon: Icons.Notepad },
   { href: "/text-editor", label: "Text Editor", Icon: Icons.FileCode },
   { href: "/spreadsheet", label: "Spreadsheet", Icon: Icons.FileSheet },
   { href: "/excalidraw", label: "Excalidraw", Icon: Icons.FileSketch },
@@ -79,7 +80,7 @@ export function appFor(href: string): App {
   const app = appOf(href);
   const known = [...APPS, ...TILE_APPS, ...LINKS, ...PLACES].find((a) => appOf(a.href) === app);
   if (known) return known;
-  if (app === "chat") return { href: "/chat/new", label: "Chats", Icon: Icons.Chat };
+  if (app === "chat") return { href: "/chats", label: "Chats", Icon: Icons.Chat };
   // An installed package's app: one window per package, named as its manifest names it.
   if (app.startsWith("apps/")) return { href: `/${app}`, label: decodeURIComponent(app.slice("apps/".length)), Icon: Icons.AppGrid };
   return { href: `/${app}`, label: app || "Window", Icon: Icons.File };
@@ -96,10 +97,23 @@ export type Frame = {
   sorts?: { value: string; label: string }[];
   /** Where Grid/List starts, written to `view`; absent, the switch is off. */
   view?: View;
+  /** A query part that, when the address has it, shows one thing full-bleed: no sidebar, no toolbar. */
+  bare?: string;
 };
 
 export const FRAMES: Record<string, Frame> = {
   journey: {},
+  preview: {
+    places: [
+      { href: "/preview", label: "All", Icon: Icons.FileImage },
+      { href: "/preview?show=image", label: "Images", Icon: Icons.FileImage },
+      { href: "/preview?show=pdf", label: "PDFs", Icon: Icons.FileText },
+    ],
+    filter: "q",
+    view: "grid",
+    bare: "item",
+  },
+  videos: { filter: "q", view: "grid", bare: "item" },
   memories: {
     places: [
       { href: "/memories", label: "All memories", Icon: Icons.Memory },
@@ -141,12 +155,15 @@ export const FRAMES: Record<string, Frame> = {
   },
   store: {
     places: [
-      { href: "/store", label: "All packages", Icon: Icons.Store },
+      { href: "/store", label: "Discover", Icon: Icons.Store },
+      { href: "/store?show=apps", label: "Apps", Icon: Icons.AppGrid },
+      { href: "/store?show=integrations", label: "Integrations", Icon: Icons.Services },
+      { href: "/store?show=games", label: "Games", Icon: Icons.Game },
       { href: "/store?show=installed", label: "Installed", Icon: Icons.Check },
       { href: "/store?show=updates", label: "Updates", Icon: Icons.Retry },
     ],
     filter: "q",
-    view: "list",
+    bare: "open",
   },
   sandbox: {
     filter: "q",
