@@ -118,7 +118,11 @@ export function ChessApp() {
   for (let i = 0; i < played.length; i += 2) rows.push([i / 2 + 1, played[i], played[i + 1]]);
 
   return (
-    <div className="@container flex h-full w-full flex-col overflow-hidden bg-canvas @2xl:flex-row">
+    // A container query reads an ancestor's width, never the element's own: the window is the
+    // container, the row inside it switches. Stacked, the moves keep to half the height and
+    // scroll, so the board never shrinks as the game goes on.
+    <div className="@container h-full w-full overflow-hidden bg-canvas">
+      <div className="flex h-full w-full flex-col @2xl:flex-row">
       <div className="relative min-h-0 min-w-0 flex-1 p-4" style={{ containerType: "size" }}>
         <div className="absolute inset-4 flex items-center justify-center">
           <div
@@ -189,7 +193,7 @@ export function ChessApp() {
         </div>
       </div>
 
-      <aside className="flex min-h-0 shrink-0 flex-col gap-4 border-t border-border p-4 @2xl:w-72 @2xl:border-t-0 @2xl:border-l">
+      <aside className="flex max-h-1/2 min-h-0 shrink-0 flex-col gap-4 border-t border-border p-4 @2xl:max-h-none @2xl:w-72 @2xl:border-t-0 @2xl:border-l">
         <div className="flex flex-col gap-1">
           <p className={cn("text-read font-medium", !stands.over && stands.check ? "text-warning" : "text-ink")} aria-live="polite">
             {status}
@@ -239,6 +243,7 @@ export function ChessApp() {
           ))}
         </ol>
       </aside>
+      </div>
     </div>
   );
 }

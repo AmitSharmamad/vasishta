@@ -267,6 +267,8 @@ Reuse before inventing.
 
 **Search results** (the Search app): sticky bar with the pill search field and the tabs under it; a small result count; one column of results 32px apart (site line, mono path, title link); a numbered pager.
 
+**Music** (and audio anywhere): the library down the left (From chats, then In your sandbox; each row its tile, name and source, the one playing showing three moving bars), Add files or a drop on the window; on the right, Now playing: the artwork in Music's colour with a visualiser that follows the sound (Web Audio analyser, resting under reduced motion), the title (H2) and its source, the scrubber with time left, Previous / Play (the ink circle) / Next through the library, and volume. Empty: "Nothing playing" with the one action that fills it. A chat's audio card is the same player in small: the track's tile and name over the controls on one card, Play as the ink circle (Plyr underneath, so the agent's play, pause and seek still drive it).
+
 **Help** (the documentation): the guides down the left as every app keeps its places (Home, then the User guide's and the Developer guide's topics, the one in view lit); Home is "How can we help?", one search, Start here and the topics as cards; a topic is its articles as rows; an article is one reading column (68ch) with its topic above the title, On this page beside it when wide, and Next in the topic below. Its words are the docs' own source, `docs/content/docs` at the repo root (lib/help.ts), so the app and the docs site never drift.
 
 **Notes and reading** (Notepad): list on the left titled by each note's first line, the note on the right, read-only, with Download.
@@ -333,6 +335,7 @@ WCAG 2.2 AA on every background and theme, checked with axe, not by eye.
 - Targets at least 24px; small controls on phones get `.tap`.
 - A dense chart (24 hour bars, a sparkline) is a picture, not a row of tiny buttons: mark it `aria-hidden`, let a click on it still work, and make sure every item it points to is reachable in the list beside it (WCAG 2.5.8's equivalent control). The Timeline's day chart works this way.
 - Icon-only buttons have an `aria-label`. Decorative glyphs are `aria-hidden`.
+- A slider's name is on its thumb as well as the slider (`Slider` forwards `aria-label`): the thumb is what takes focus and what a screen reader announces.
 - Live changes use `aria-live="polite"`; errors use `role="alert"`.
 - A clickable card has one real link (the name) stretched over it, and its button sits above with `relative z-10`. Never a button inside a link.
 - Lists are `ul`/`ol`, sections have a heading or `aria-label`, the current tab or place has `aria-current`.
@@ -344,6 +347,8 @@ WCAG 2.2 AA on every background and theme, checked with axe, not by eye.
 - Never style a bare `span` inside a row that also holds an avatar or badge; scope it.
 - `min-w-0` on flex children that truncate; `truncate` or `line-clamp-*` on every user-supplied string.
 - Rounded wrappers with sticky children use `overflow-clip`, not `overflow-hidden`.
+- A container query (`@2xl:` and friends) reads the nearest ancestor with `@container`, never the element itself. Put `@container` on a wrapper and the responsive classes on its children.
+- A panel that grows with content (a move list, a log) beside a fixed-shape view gets a cap and its own scroll, so the view never shrinks as the content grows (Chess: the moves keep to half the height when stacked).
 - Put `backdrop-filter` on a `::before` layer, not the element, so its menus can blur too.
 
 ## 17. Halo, the house style

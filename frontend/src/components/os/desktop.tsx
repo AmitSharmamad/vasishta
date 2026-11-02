@@ -927,8 +927,8 @@ function WindowCard({ title, Icon, faded = false, onClick }: { title: string; Ic
 /** The Library, as the grid names it: the window over the places. */
 const LIBRARY = { href: "/sandbox", label: "Library", Icon: Icons.Library };
 /** Apps that only show a file a chat made: they open from that file, not from the grid.
- *  Preview and Videos have libraries of their own, so they stand in the grid. */
-const VIEWERS = ["/text-editor", "/spreadsheet", "/music", "/installer"];
+ *  Preview, Videos and Music have libraries of their own, so they stand in the grid. */
+const VIEWERS = ["/text-editor", "/spreadsheet", "/installer"];
 
 function AppGrid({ more, onOpen, onFresh, onClose }: { more: App[]; onOpen: (href: string) => void; onFresh: (href: string) => void; onClose: () => void }) {
   const [typed, setTyped] = useState("");
