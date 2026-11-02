@@ -9,6 +9,8 @@
 //   Article  one reading column, the topic it belongs to above the title, On
 //            this page beside it when the window is wide, Next in the topic below.
 //   Search   titles, lines, headings and text, grouped by topic, as you type.
+// Down the left, as every app keeps its places, the guides: Home, then each guide's topics, the
+// one in view (or holding the open article) lit.
 // Where you are is the window's address (?guide, ?topic, ?page), so the title
 // bar's Back and Forward walk your reading; the search stays in the app, so a
 // keystroke never reloads the window. Everything is drawn in the user's
@@ -117,9 +119,47 @@ export function HelpApp({ help }: { help: Help | null }) {
       )
     : undefined;
   const home = !page && !topic;
+  /** The topic in view: the one open, or the one the open page belongs to. */
+  const here = topic ?? (page ? topicOf(book, page.slug) : undefined);
+  const topicKey = (b: HelpBook, t: Folder) => t.slug ?? `${b.slug}/${t.name}`;
 
   return (
-    <div className="flex h-full min-h-0 flex-col @container">
+    <div className="flex h-full min-h-0">
+      {/* The guides down the left, as every app keeps its places: Home, then each guide's topics. */}
+      <nav aria-label="Guides" className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto bg-card p-2 shadow-[1px_0_0_0_var(--border)] max-md:hidden">
+        <Button
+          variant="ghost"
+          aria-current={home ? "page" : undefined}
+          onClick={() => go({})}
+          className={cn("h-8 justify-start gap-2 px-2 font-normal", home ? "bg-wash text-foreground" : "text-muted-foreground")}
+        >
+          <Icons.Help />
+          <span className="truncate">Home</span>
+        </Button>
+        {help.books.map((b) => (
+          <section key={b.slug} aria-labelledby={`guide-${b.slug}`} className="flex flex-col gap-1">
+            <h2 id={`guide-${b.slug}`} className="label-sm px-2">
+              {b.title}
+            </h2>
+            {shapeOf(b).topics.map((t) => {
+              const on = here === t;
+              return (
+                <Button
+                  key={topicKey(b, t)}
+                  variant="ghost"
+                  aria-current={on ? "page" : undefined}
+                  onClick={() => go({ topic: topicKey(b, t) })}
+                  className={cn("h-8 justify-start gap-2 px-2 font-normal", on ? "bg-wash text-foreground" : "text-muted-foreground")}
+                >
+                  {glyph(t.name, "size-4 shrink-0")}
+                  <span className="truncate">{t.title}</span>
+                </Button>
+              );
+            })}
+          </section>
+        ))}
+      </nav>
+    <div className="flex min-w-0 flex-1 flex-col @container">
       {home ? null : (
         <Bar
           book={book}
@@ -165,6 +205,7 @@ export function HelpApp({ help }: { help: Help | null }) {
           />
         )}
       </div>
+    </div>
     </div>
   );
 }

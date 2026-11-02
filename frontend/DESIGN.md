@@ -267,6 +267,8 @@ Reuse before inventing.
 
 **Search results** (the Search app): sticky bar with the pill search field and the tabs under it; a small result count; one column of results 32px apart (site line, mono path, title link); a numbered pager.
 
+**Help** (the documentation): the guides down the left as every app keeps its places (Home, then the User guide's and the Developer guide's topics, the one in view lit); Home is "How can we help?", one search, Start here and the topics as cards; a topic is its articles as rows; an article is one reading column (68ch) with its topic above the title, On this page beside it when wide, and Next in the topic below. Its words are the docs' own source, `docs/content/docs` at the repo root (lib/help.ts), so the app and the docs site never drift.
+
 **Notes and reading** (Notepad): list on the left titled by each note's first line, the note on the right, read-only, with Download.
 
 **Chats (tabs, like a browser):**

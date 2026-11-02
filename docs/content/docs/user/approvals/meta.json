@@ -1,0 +1,9 @@
+{
+  "title": "Approvals",
+  "icon": "Permission",
+  "pages": [
+    "permission-modes",
+    "approve",
+    "notifications"
+  ]
+}

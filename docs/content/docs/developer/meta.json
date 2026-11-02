@@ -1,0 +1,6 @@
+{
+  "title": "Developer docs",
+  "description": "How Vasishta works, read outside in: the presentation, the world, the kernel, the hardware.",
+  "root": true,
+  "pages": ["index", "introduction", "presentation", "world", "kernel", "hardware"]
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Inbound",
+  "icon": "Channel",
+  "pages": ["webhook", "timers", "subscriptions", "notifications", "event-loop"]
+}

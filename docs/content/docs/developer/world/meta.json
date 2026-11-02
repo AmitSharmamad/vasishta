@@ -1,0 +1,5 @@
+{
+  "title": "World",
+  "icon": "Architecture",
+  "pages": ["applications", "drivers"]
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Outbound",
+  "icon": "Rest",
+  "pages": ["rest", "postgres", "websocket", "credentials", "host-binding", "never-holds"]
+}

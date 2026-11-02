@@ -1,0 +1,5 @@
+{
+  "title": "Presentation",
+  "icon": "Render",
+  "pages": ["skin", "chat", "gen-ui"]
+}

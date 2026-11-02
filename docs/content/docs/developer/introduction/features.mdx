@@ -1,0 +1,93 @@
+---
+title: The features
+description: "The architecture in nine mechanisms, each placed in the box of the drawing that delivers it, read outside in."
+---
+
+The architecture is nine features. Each has its own section in this book:
+the mechanism, what it never does, its strengths and its limitations. They
+are listed here by the box in the drawing that delivers them, outside in:
+the applications, the drivers, then the kernel.
+
+## World: applications
+
+### Services as Searchable Documentation
+
+Every contract enters one corpus by a person's review and is served
+read-only. Specs are compiled offline into hashed documents; the agent
+searches, reads the contract, then calls, citing what it read. Serving never
+ingests, and every result is attributable to the corpus that produced it.
+[Read the section.](/docs/developer/world/applications/services)
+
+## World: drivers
+
+### Protocols as Fixed Tools
+
+One grammar per protocol, never per service. The agent names a service and
+arguments; a URL, a host or a token is not something it can say. The catalog
+row decides where the call goes and with what. Code is written once per
+protocol, and the nine refusals are decided before the wire.
+[Read the section.](/docs/developer/world/drivers)
+
+### Model Blind to Credentials
+
+Security is built into the protocol, and the model never holds what it could
+leak. The system acquires the credential, presents it in its wire form,
+places it where the service wants it, redacts it from everything that comes
+back, and refreshes it once, silently, when it is stale. No secret appears
+in a result, a record, a log or an error.
+[Read the section.](/docs/developer/world/drivers/outbound/credentials)
+
+### Egress and Ingress to the World, Human-Gated
+
+Every crossing is world-facing, so the checks live in the protocol, both
+ways. Out: taint, approval, the vault, the wire. In: identity, signature,
+freshness, and a subscription a person approved. A person stands at each
+door, and every approval and every park surfaces in one place.
+[Read the section.](/docs/developer/kernel/permissions)
+
+### Event Loop for Incoming Requests, Security Built In
+
+Webhooks are verified before anything runs. Events wait in a durable queue
+with four states; a router matches them by data alone; the model enters only
+by escalation, under a budget. Park never drops, and every park names why.
+[Read the section.](/docs/developer/world/drivers/inbound/event-loop)
+
+### Sandboxed Code Execution Only for Processing
+
+Python and bash run in a throwaway container with no network, over the
+session's files mounted read-only. A result too large for the window is
+staged whole as a file instead of cut. Code computes; it never reaches out.
+[Read the section.](/docs/developer/world/drivers/sandbox)
+
+## Kernel
+
+### Virtual Infinite Context Window
+
+Every result is named by its hash the moment it exists. The model pages its
+own window with pointer syscalls: fold to one line, unfold, offload, read
+back byte for byte. The kernel folds nothing on its own; it says how full the
+window is and checks that a call cites what it read.
+[Read the section.](/docs/developer/kernel/virtual-infinite-context-window)
+
+### Memory Architecture That Works Like Model Weights
+
+Facts and procedures are kept in one table with one trust bit. Before every
+model call the kernel finds the nearest trusted memories and rides them into
+the view, unasked, never into the transcript. What the agent learned behaves
+like weights rather than a lookup it must remember to make.
+[Read the section.](/docs/developer/kernel/memory)
+
+### One Brain
+
+Every turn, whether from the console, an escalated event, a spawned subtask
+or a timer, remembers into and recalls from the same memories table. Two
+kinds of memory, facts and procedures, and everything the agent does is
+linked through them. What one turn learns, every turn knows.
+[Read the section.](/docs/developer/kernel)
+
+## Reading them together
+
+The first five are about the boundary: how the agent reaches the world and
+how the world reaches it, with a person at every door. The sixth is what
+happens inside without a door. The last three are the agent's own mind: its
+window, its memory, and the fact that there is only one of each.
