@@ -80,7 +80,7 @@ export function NotificationsBell({ wide }: { wide: boolean }) {
       aria-label={`Notifications, ${label}`}
       className={cn(
         // Open, the row keeps a lighter wash than the current page's, so the two never read alike.
-        "h-9 w-full justify-start gap-2.5 px-3.5 text-nav-small font-normal hover:bg-wash/60 hover:text-foreground data-[state=open]:bg-wash/40 data-[state=open]:text-foreground",
+        "h-9 w-full justify-start gap-2 px-3 text-nav-small font-normal hover:bg-wash/60 hover:text-foreground data-[state=open]:bg-wash/40 data-[state=open]:text-foreground",
         count > 0 ? "text-foreground" : "text-muted-foreground",
       )}
     >
@@ -209,7 +209,7 @@ function Inbox({
       className="flex max-h-140 w-100 flex-col gap-0 overflow-hidden rounded-lg p-0 shadow-raised"
     >
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <h2 className="text-sm font-medium text-foreground">Notifications</h2>
+        <h2 className="type-h3">Notifications</h2>
         {left > 0 ? <CountBadge value={left} active /> : null}
         {left > 0 ? (
           <Button variant="ghost" size="sm" onClick={readAll} disabled={busy} className="ml-auto text-muted-foreground">
@@ -247,7 +247,7 @@ function Inbox({
         ) : (
           grouped(rows).map((group) => (
             <section key={group.label} aria-label={group.label} className="py-1">
-              <h3 className="px-4 pt-2 pb-1 text-xs font-medium text-faint">{group.label}</h3>
+              <h3 className="label-sm px-4 pt-2 pb-1">{group.label}</h3>
               <ul>
                 {group.rows.map((n, i) => (
                   <Menu
@@ -262,15 +262,15 @@ function Inbox({
                   >
                   <li
                     className={cn(
-                      "group/note rise relative grid grid-cols-[8px_minmax(0,1fr)_auto] items-start gap-3 px-4 py-2.5 transition-[opacity,transform] duration-200 hover:bg-wash/60",
+                      "group/note rise relative grid grid-cols-[8px_minmax(0,1fr)_auto] items-start gap-3 px-4 py-2 transition-[opacity,transform] duration-200 hover:bg-wash/60",
                       gone.has(n.id) && "pointer-events-none translate-x-2 opacity-0",
                     )}
                     style={{ animationDelay: `${Math.min(i * 30, 240)}ms` }}
                   >
-                    <span className="mt-1.5 size-2 rounded-full bg-foreground" aria-hidden />
+                    <span className="mt-2 size-2 rounded-full bg-foreground" aria-hidden />
                     <span className="min-w-0">
                       <span className="line-clamp-3 text-sm leading-5 text-foreground">{n.message}</span>
-                      <span className="mt-0.5 block text-xs text-muted-foreground">
+                      <span className="mt-1 block text-xs text-muted-foreground">
                         <LocalTime seconds={seconds(n.received_at)} relative />
                       </span>
                       {itemError?.id === n.id ? <span className="mt-1 block text-ui text-danger">{itemError.message}</span> : null}

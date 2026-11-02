@@ -90,7 +90,7 @@ export function FilesBrowser({ memories }: { memories: MemoryRow[] }) {
         pick ? (
           <>
             <p className="whitespace-pre-wrap text-foreground">{pick.body}</p>
-            <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1.5 text-xs">
+            <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-2 text-xs">
               <dt className="text-faint">Kind</dt>
               <dd>{pick.kind === "procedure" ? "Procedure" : "Fact"}</dd>
               <dt className="text-faint">Used</dt>
@@ -146,13 +146,13 @@ export function FilesBrowser({ memories }: { memories: MemoryRow[] }) {
                   onDoubleClick={() => read(m)}
                   aria-pressed={m.id === chosen}
                   className={cn(
-                    "h-auto w-full min-w-0 flex-col justify-start gap-2 overflow-hidden rounded-lg px-1.5 py-2.5 font-normal whitespace-normal",
+                    "h-auto w-full min-w-0 flex-col justify-start gap-2 overflow-hidden rounded-lg px-2 py-2 font-normal whitespace-normal",
                     m.id === chosen && "bg-info/15 ring-1 ring-info/40 hover:bg-info/15",
                   )}
                 >
                   <span
                     className={cn(
-                      "relative grid h-13 w-10.5 shrink-0 place-items-end justify-center rounded-sm pb-1.5 font-mono text-xs font-bold",
+                      "relative grid h-13 w-10.5 shrink-0 place-items-end justify-center rounded-sm pb-2 font-mono text-xs font-bold",
                       m.kind === "procedure" ? "bg-paused text-background" : "bg-foreground/85 text-background",
                     )}
                     aria-hidden

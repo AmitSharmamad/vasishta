@@ -205,7 +205,7 @@ export function UserMessage({
       {source ? (
         // The world wrote this one: the event that started the turn, named
         // by its service and type, for the subscription that asked.
-        <p className="label-sm mb-1 flex items-center justify-end gap-1.5 text-muted-foreground">
+        <p className="label-sm mb-1 flex items-center justify-end gap-2 text-muted-foreground">
           <Icons.Webhook className="size-3" aria-hidden />
           <span>
             {source.service} {source.event_type} · {source.subscription}
@@ -217,13 +217,13 @@ export function UserMessage({
         // and inline code set on the page ground so they read inside the bubble.
         // A right click copies it as typed.
         <Menu label="Your message" items={[Object.assign(copyItem("Copy", text, "message"), { primary: true })]}>
-          <div className="rounded-xl bg-secondary px-4 py-2.5 text-foreground [&_code]:bg-background [&_pre]:bg-background [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&>div>:first-child]:mt-0 [&>div>:last-child]:mb-0">
+          <div className="rounded-xl bg-secondary px-4 py-2 text-foreground [&_code]:bg-background [&_pre]:bg-background [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&>div>:first-child]:mt-0 [&>div>:last-child]:mb-0">
             <Prose source={text} size="answer" breaks chips />
           </div>
         </Menu>
       ) : null}
       {attachments?.length ? (
-        <ul className="mt-1.5 flex flex-wrap justify-end gap-1.5" aria-label="Attached files">
+        <ul className="mt-2 flex flex-wrap justify-end gap-2" aria-label="Attached files">
           {attachments.map((a, i) => (
             <li key={`${a.staged_file}-${i}`}>
               <Button
@@ -307,7 +307,7 @@ export function AssistantAnswer({
         {footed ? (
           <div
             className={cn(
-              "mt-1.5 flex items-center gap-3 transition-opacity",
+              "mt-2 flex items-center gap-3 transition-opacity",
               !latest && !revealed && "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100",
             )}
           >
@@ -354,7 +354,7 @@ export function Thinking({ entry, streaming }: { entry: Extract<Entry, { kind: "
         onClick={bare ? undefined : () => setOpen((o) => !o)}
         aria-expanded={bare ? undefined : show}
         className={cn(
-          "group/thought -mx-2 h-auto min-h-9 w-[calc(100%+1rem)] justify-start gap-2.5 rounded-lg px-2 py-1.5 text-left font-normal hover:bg-wash has-[>svg]:px-2",
+          "group/thought -mx-2 h-auto min-h-9 w-[calc(100%+1rem)] justify-start gap-2 rounded-lg px-2 py-2 text-left font-normal hover:bg-wash has-[>svg]:px-2",
           bare && "pointer-events-none",
         )}
       >
@@ -382,7 +382,7 @@ export function Thinking({ entry, streaming }: { entry: Extract<Entry, { kind: "
         // under a fade and the block never grows past a dozen lines.
         <div
           className={cn(
-            "mt-0.5 mb-2 ml-8 border-l border-border pl-4",
+            "mt-1 mb-2 ml-8 border-l border-border pl-4",
             streaming && "flex max-h-72 flex-col-reverse overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_3rem)]",
           )}
         >
@@ -442,7 +442,7 @@ export function InjectedMemories({
         variant="ghost"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="group/mem -mx-2 h-auto min-h-9 w-[calc(100%+1rem)] justify-start gap-2.5 rounded-lg px-2 py-1.5 text-left font-normal hover:bg-wash has-[>svg]:px-2"
+        className="group/mem -mx-2 h-auto min-h-9 w-[calc(100%+1rem)] justify-start gap-2 rounded-lg px-2 py-2 text-left font-normal hover:bg-wash has-[>svg]:px-2"
       >
         <span ref={glyph} className="relative z-10 grid size-5.5 shrink-0 place-items-center rounded-full bg-background" aria-hidden>
           <Icons.Memory className="size-3.5 text-faint" />
@@ -489,7 +489,7 @@ export function InjectedMemories({
             ) : null}
             {held.length ? (
               <>
-                <p className="label-sm border-t border-border px-3.5 pt-3 pb-1 text-faint">Held back</p>
+                <p className="label-sm border-t border-border px-3 pt-3 pb-1 text-faint">Held back</p>
                 <ol className="divide-y divide-border-muted">
                   {held.map((m) => (
                     <ShownMemory key={m.id} memory={m} />
@@ -532,7 +532,7 @@ function ShownMemory({ memory }: { memory: InjectedMemory }) {
     // it or forgetting it is the Memories page's: that page knows a memory by
     // its whole id, the window only by this short one.
     <Menu label="Memory" items={[copyItem("Copy text", memory.body), copyItem("Copy id", memory.id)]}>
-      <li className={cn("grid gap-1.5 px-3.5 py-3", !memory.injected && "opacity-70")}>
+      <li className={cn("grid gap-2 px-3 py-3", !memory.injected && "opacity-70")}>
         <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-mono text-xs text-foreground">#{memory.id}</span>
           <Kind type={memory.kind} />
@@ -567,7 +567,7 @@ function ShownMemory({ memory }: { memory: InjectedMemory }) {
  *  first thought or call arrives. */
 export function Pending() {
   return (
-    <p className="rise flex h-6 items-center gap-2.5 text-ui" aria-live="polite">
+    <p className="rise flex h-6 items-center gap-2 text-ui" aria-live="polite">
       <span className="grid size-6 shrink-0 place-items-center rounded-md border border-border bg-card shadow-card" aria-hidden>
         <Icons.Thinking className="size-3.5 text-foreground" />
       </span>
@@ -649,7 +649,7 @@ export function QuestionCard({
       <div className="flex flex-col gap-3">
         <Said text={entry.question} />
         {said ? (
-          <div className="ml-auto w-fit max-w-[85%] rounded-xl bg-secondary px-4 py-2.5 text-prose break-words whitespace-pre-wrap text-foreground md:max-w-[75%]">
+          <div className="ml-auto w-fit max-w-[85%] rounded-xl bg-secondary px-4 py-2 text-prose break-words whitespace-pre-wrap text-foreground md:max-w-[75%]">
             {answerFace(answered)}
           </div>
         ) : (
@@ -718,7 +718,7 @@ export function QuestionCard({
           </Button>
         </div>
       ) : entry.ask === "single" ? (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           {entry.options.map((option) => (
             <Button
               key={option}
@@ -733,11 +733,11 @@ export function QuestionCard({
           ))}
         </div>
       ) : entry.ask === "multi" ? (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           {entry.options.map((option) => (
             <Label
               key={option}
-              className="flex min-h-10 items-center gap-2.5 rounded-lg border border-border px-3 font-normal hover:bg-wash"
+              className="flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 font-normal hover:bg-wash"
             >
               <Checkbox
                 checked={picked.includes(option)}
@@ -751,7 +751,7 @@ export function QuestionCard({
           ))}
         </div>
       ) : null}
-      <form onSubmit={sendText} className="grid gap-1.5">
+      <form onSubmit={sendText} className="grid gap-2">
         {own ? <Label className="label-sm">Or in your own words</Label> : null}
         {own ? (
           <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="Type an answer" disabled={busy} />
@@ -828,9 +828,9 @@ export function AccessCard({
         </>
       }
     >
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-2">
         {entry.paths.map((path, i) => (
-          <li key={path} className="grid gap-0.5">
+          <li key={path} className="grid gap-1">
             <span className="font-mono text-ui break-all text-foreground">{path}</span>
             <span className="text-xs text-faint">
               read-only{entry.mounts[i] ? `, as ${entry.mounts[i]}` : ""}
@@ -988,7 +988,7 @@ export function PermissionCard({
           </div>
         )
       ) : (
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-2">
         {entry.calls.map((call, i) => (
           <CallRow
             key={i}
@@ -1075,7 +1075,7 @@ function UninstallPreview({ names, review }: { names: string[]; review?: string 
         {names.map((name) => {
           const app = packages.get(name);
           return (
-            <li key={name} className="flex items-center gap-3 rounded-lg bg-inset/60 px-3 py-2.5">
+            <li key={name} className="flex items-center gap-3 rounded-lg bg-inset/60 px-3 py-2">
               <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-foreground [&_svg]:size-4" aria-hidden>
                 {app ? <Icons.Add /> : <Mark slug={name} className="size-4" />}
               </span>
@@ -1107,7 +1107,7 @@ function InstallPreview({ install, review, checks }: { install: Install; review?
     <div className="flex flex-col gap-3">
       <ul className="flex flex-col gap-1">
         {install.services.map((s) => (
-          <li key={s.name} title={s.file || undefined} className="flex items-center gap-3 rounded-lg bg-inset/60 px-3 py-2.5">
+          <li key={s.name} title={s.file || undefined} className="flex items-center gap-3 rounded-lg bg-inset/60 px-3 py-2">
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-foreground" aria-hidden>
               <Mark slug={s.name} className="size-4" />
             </span>
@@ -1120,7 +1120,7 @@ function InstallPreview({ install, review, checks }: { install: Install; review?
           </li>
         ))}
         {install.packages.map((file) => (
-          <li key={file} className="flex items-center gap-3 rounded-lg bg-inset/60 px-3 py-2.5">
+          <li key={file} className="flex items-center gap-3 rounded-lg bg-inset/60 px-3 py-2">
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-foreground [&_svg]:size-4" aria-hidden>
               <Icons.Add />
             </span>
@@ -1169,7 +1169,7 @@ function CallRow({
   const sentence = sentenceOf(name, args, "ask");
   return (
     <li className="overflow-hidden rounded-lg bg-inset/60">
-      <div className="flex min-h-10 flex-wrap items-center gap-2.5 px-3 py-1.5">
+      <div className="flex min-h-10 flex-wrap items-center gap-2 px-3 py-2">
         {service ? (
           <Mark slug={service} className="size-3.5 text-muted-foreground" />
         ) : (
@@ -1197,13 +1197,13 @@ function CallRow({
           variant="ghost"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="h-6 px-1.5 font-normal text-muted-foreground max-sm:h-8"
+          className="h-6 px-2 font-normal text-muted-foreground max-sm:h-8"
         >
           Details
           <Icons.Disclose className={cn("size-3 transition-transform", open && "rotate-180")} aria-hidden />
         </Button>
         {onPick ? (
-          <span className="flex gap-0.5 rounded-md bg-wash p-0.5">
+          <span className="flex gap-1 rounded-md bg-wash p-1">
             <Button
               size="xs"
               variant="ghost"
@@ -1249,7 +1249,7 @@ export function displayToolName(tool: string): string {
 export function ErrorNotice({ text }: { text: string }) {
   return (
     <p className="flex items-start gap-2 text-sm text-danger">
-      <Icons.Warning className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <Icons.Warning className="mt-1 size-4 shrink-0" aria-hidden />
       <span className="min-w-0 break-words">{text}</span>
     </p>
   );
@@ -1259,7 +1259,7 @@ export function ErrorNotice({ text }: { text: string }) {
 function AuthNotice({ text }: { text: string }) {
   return (
     <p className="flex items-start gap-2 text-sm text-danger">
-      <Icons.Denied className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <Icons.Denied className="mt-1 size-4 shrink-0" aria-hidden />
       <span className="min-w-0 break-words">{text}</span>
       <Button variant="link" size="sm" asChild className="h-auto p-0 text-muted-foreground">
         <Link href="/login">Sign in</Link>

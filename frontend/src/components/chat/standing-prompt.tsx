@@ -54,7 +54,7 @@ export function EmptyTranscript({
   return (
     <div className="mx-auto w-full max-w-2xl">
       <div className="text-center">
-        <h2 className="text-xl font-semibold text-foreground">Vasishta</h2>
+        <h2 className="type-h2">Vasishta</h2>
         <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 text-ui text-muted-foreground">
           <span>{model}</span>
           {prompt ? (
@@ -74,12 +74,12 @@ export function EmptyTranscript({
           </p>
         )}
       </div>
-      <h3 className="mt-10 text-ui font-medium text-muted-foreground max-sm:mt-8">Things to try</h3>
+      <h3 className="type-h4 mt-10 max-sm:mt-8">Things to try</h3>
       <ul className="mt-3 grid gap-x-8 gap-y-4 sm:grid-cols-2">
         {SAMPLES.map((sample) => (
           <li
             key={sample.text}
-            className="flex items-start gap-3 text-ui text-foreground/85 [&>*:first-child]:mt-0.5"
+            className="flex items-start gap-3 text-ui text-foreground/85 [&>*:first-child]:mt-1"
           >
             <SampleGlyph sample={sample} />
             <span>{sample.text}</span>

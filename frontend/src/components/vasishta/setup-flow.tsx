@@ -65,21 +65,21 @@ function CreateAdmin({ unreachable, admin, onDone }: { unreachable: string | nul
         {/* suppressHydrationWarning (form and fields): a password manager
             stamps its own attributes here before React hydrates. */}
         <form onSubmit={submit} className="grid gap-4" suppressHydrationWarning>
-          <div className="grid gap-1.5">
+          <div className="grid gap-2">
             <Label htmlFor={`${id}-e`}>Email</Label>
             <Input id={`${id}-e`} suppressHydrationWarning type="email" autoComplete="username" value={admin} readOnly />
             <p className="text-xs text-muted-foreground">Reserved for the admin on the server.</p>
           </div>
-          <div className="grid gap-1.5">
+          <div className="grid gap-2">
             <Label htmlFor={`${id}-u`}>Name</Label>
             <Input id={`${id}-u`} suppressHydrationWarning autoComplete="name" autoFocus value={name} onChange={(e) => setName(e.target.value)} required pattern="[A-Za-z0-9_-]{1,64}" />
           </div>
-          <div className="grid gap-1.5">
+          <div className="grid gap-2">
             <Label htmlFor={`${id}-p`}>Password</Label>
             <Input id={`${id}-p`} suppressHydrationWarning type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={MIN_PASSWORD} aria-invalid={short || undefined} />
             <p className="text-xs text-muted-foreground">{MIN_PASSWORD} characters or more.</p>
           </div>
-          <div className="grid gap-1.5">
+          <div className="grid gap-2">
             <Label htmlFor={`${id}-c`}>Confirm</Label>
             <Input id={`${id}-c`} suppressHydrationWarning type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required aria-invalid={mismatch || undefined} />
           </div>

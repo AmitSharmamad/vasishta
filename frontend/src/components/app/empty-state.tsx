@@ -19,11 +19,11 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("flex items-start gap-3 py-6", className)}>
-      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <Icon className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
       <div className="min-w-0">
         <p className="text-sm font-medium text-foreground">{title}</p>
         {description ? (
-          <p className="mt-0.5 max-w-lg text-ui leading-5 text-muted-foreground">{description}</p>
+          <p className="mt-1 max-w-lg text-ui leading-5 text-muted-foreground">{description}</p>
         ) : null}
         {action ? <div className="mt-3 flex items-center gap-2">{action}</div> : null}
       </div>
@@ -50,7 +50,7 @@ export function ErrorState({
   return (
     <div data-slot="error-state" className={cn("border-l-2 border-danger py-1 pl-4", className)} role="alert">
       <div className="flex items-start gap-3">
-        <Icons.Disconnected className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
+        <Icons.Disconnected className="mt-1 size-4 shrink-0 text-danger" aria-hidden />
         <div className="min-w-0">
           <p className="text-sm font-medium text-foreground">{title}</p>
           <p className="mt-1 text-sm text-muted-foreground">{message}</p>
@@ -58,7 +58,7 @@ export function ErrorState({
             {hint ?? (
               <>
                 The agent&rsquo;s server should be at{" "}
-                <code className="rounded-sm bg-secondary px-1 py-0.5 text-foreground">
+                <code className="rounded-sm bg-secondary px-1 py-1 text-foreground">
                   {process.env.VASISHTA_AGENT_URL ?? "http://127.0.0.1:8000"}
                 </code>
                 . Set VASISHTA_AGENT_URL to change it.

@@ -33,7 +33,7 @@ export const TRUNCATE = "max-w-0 truncate";
 /** Mono identifier cell (id, slug, hash, model). */
 export const MONO = "font-mono text-xs";
 /** A prose cell: wraps, reads at the table's size, muted. */
-export const PROSE = "whitespace-normal py-2.5 leading-5 text-muted-foreground";
+export const PROSE = "whitespace-normal py-2 leading-5 text-muted-foreground";
 
 // Row rhythm, set once on the frame so every table breathes the same:
 // comfortable for record lists, compact for instrument grids.
@@ -81,7 +81,7 @@ export function DataTable({
     >
       {head ? (
         <div className="flex min-h-11 items-center gap-3 border-b border-border px-4 py-2">
-          {title ? <h3 className="font-display text-sm text-foreground">{title}</h3> : null}
+          {title ? <h3 className="type-h3">{title}</h3> : null}
           {meta ? <span className="font-mono text-xs text-muted-foreground tabular-nums">{meta}</span> : null}
           {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
         </div>

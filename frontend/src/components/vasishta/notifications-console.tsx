@@ -43,7 +43,7 @@ function UnreadRow({
       <div className="flex items-start gap-4 max-md:flex-col">
         <div className="min-w-0 flex-1">
           <p className="text-sm text-foreground">{n.message}</p>
-          {error ? <p className="mt-0.5 text-ui break-words text-danger">{error}</p> : null}
+          {error ? <p className="mt-1 text-ui break-words text-danger">{error}</p> : null}
         </div>
         <div className="flex shrink-0 items-center gap-2 max-md:w-full max-md:flex-wrap max-md:justify-end">
           <LocalTime seconds={seconds(n.received_at)} relative className="text-ui text-muted-foreground" />
@@ -68,7 +68,7 @@ function UnreadRow({
 
 function HistoryRow({ n }: { n: NotificationRow }) {
   return (
-    <li className="flex items-center gap-4 px-4 py-2.5 transition-colors hover:bg-wash max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1">
+    <li className="flex items-center gap-4 px-4 py-2 transition-colors hover:bg-wash max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1">
       <p className="min-w-0 flex-1 truncate text-sm text-foreground max-md:basis-full max-md:line-clamp-2 max-md:whitespace-normal">
         {n.message}
       </p>

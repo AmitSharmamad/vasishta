@@ -49,11 +49,27 @@ function brandOf(site: string): string {
   return labels.length > 1 ? labels[labels.length - 2]! : site;
 }
 
-/** One hit, the same row for the corpus and the live web, laid out the way a
- *  search engine's results are, so it reads at a glance: the site (its mark on
- *  a round tile, its name, then where in it the page lives), the title as the
- *  link in the link ink, and the snippet under it, clamped to two lines with
- *  the query's terms lit. The whole row is the link; it washes on hover. */
+/** A service's name as its brand spells it; anything else capitalised. */
+const BRANDS: Record<string, string> = { github: "GitHub", gitlab: "GitLab", posthog: "PostHog", hubspot: "HubSpot", tinyfish: "TinyFish", youtube: "YouTube", openai: "OpenAI" };
+export const serviceName = (slug: string) => BRANDS[slug.toLowerCase()] ?? slug.charAt(0).toUpperCase() + slug.slice(1);
+
+/** A hit's matched text, split as a results page shows it: the call it starts with is
+ *  already the site line, so it goes; the first sentence is the title; the rest is the snippet. */
+function splitHit(hit: Hit): { title: string; rest: string } {
+  let text = hitTitle(hit).trim();
+  if (hit.key && text.startsWith(hit.key)) text = text.slice(hit.key.length).trim();
+  const end = text.search(/[.!?](\s|$)/);
+  if (end > 0 && end < 120) return { title: text.slice(0, end), rest: text.slice(end + 1).trim() };
+  if (text.length <= 90) return { title: text || hit.key, rest: "" };
+  const cut = text.lastIndexOf(" ", 80);
+  return { title: `${text.slice(0, cut > 40 ? cut : 80)}…`, rest: text.slice(cut > 40 ? cut + 1 : 80) };
+}
+
+/** One hit, laid out the way a search engine's results are, so it reads at a
+ *  glance: the site line (its mark on a round tile, the service's name, and
+ *  under it where in the service the document lives, as a URL reads), then the
+ *  title as the link, with the query's terms lit. Only the title is the link,
+ *  as on a results page; the row itself stays quiet. */
 export function ResultItem({
   site,
   path,
@@ -73,29 +89,20 @@ export function ResultItem({
   /** How often the agent's cited calls on this document held up, from the click log. */
   used?: number;
 }) {
-  const cls =
-    "text-foreground after:absolute after:inset-0 after:rounded-lg after:content-[''] group-hover/result:underline focus-visible:outline-none";
+  const cls = "rounded-sm text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2";
   const name = site.replace(/^www\./, "");
   return (
-    <li className="group/result relative rounded-lg px-4 py-3.5 transition-colors hover:bg-wash has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring/60">
+    <li className="flex min-w-0 flex-col gap-2">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
           <Mark slug={brandOf(site)} className="size-3.5" />
         </span>
         <span className="min-w-0 flex-1 leading-tight">
-          <span className="block truncate text-ui text-foreground">{name}</span>
-          {path ? <span className="block truncate text-xs text-muted-foreground">{`${name} › ${path.replace(/^\//, "").split("/").join(" › ")}`}</span> : null}
+          <span className="block truncate text-ui text-foreground">{external ? name : serviceName(name)}</span>
+          {path ? <span className="block truncate font-mono text-xs text-muted-foreground">{path}</span> : null}
         </span>
-        {used ? (
-          <span
-            className="relative z-10 shrink-0 rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground"
-            title="Times the agent cited this doc, the citation held up and the service accepted the call"
-          >
-            Used by the agent {used}×
-          </span>
-        ) : null}
       </div>
-      <h3 className="mt-2 text-lg leading-snug font-normal">
+      <h3 className="text-lg leading-snug font-normal">
         {external ? (
           <a href={href} target="_blank" rel="noreferrer" className={cls}>
             {title}
@@ -106,7 +113,12 @@ export function ResultItem({
           </Link>
         )}
       </h3>
-      {snippet ? <p className="mt-1 line-clamp-2 text-ui leading-6 text-muted-foreground">{snippet}</p> : null}
+      {snippet ? <p className="line-clamp-2 text-ui leading-6 text-muted-foreground">{snippet}</p> : null}
+      {used ? (
+        <p className="text-xs text-muted-foreground" title="Times the agent cited this doc, the citation held up and the service accepted the call">
+          Used by the agent {used} {used === 1 ? "time" : "times"}
+        </p>
+      ) : null}
     </li>
   );
 }
@@ -114,6 +126,7 @@ export function ResultItem({
 function Result({ hit, q, page, used }: { hit: Hit; q: string; page: number; used?: number }) {
   const terms = q.split(/\s+/).filter(Boolean);
   const href = docHref({ id: hit.id, q, page });
+  const split = splitHit(hit);
   return (
     <LinkMenu
       label={hitTitle(hit)}
@@ -128,15 +141,14 @@ function Result({ hit, q, page, used }: { hit: Hit; q: string; page: number; use
         { label: "Ask in a new chat", ask: `About “${hitTitle(hit)}” in ${hit.service} (doc ${hit.id}): ` },
       ]}
     >
-      <ResultItem site={hit.service} path={hit.key} title={emphasize(hitTitle(hit), terms)} href={href} used={used} />
+      <ResultItem site={hit.service} path={hit.key} title={emphasize(split.title, terms)} snippet={split.rest ? emphasize(split.rest, terms) : undefined} href={href} used={used} />
     </LinkMenu>
   );
 }
 
-/** The results column, shared by Search and Web: on the page, not in a card,
- *  the way a search engine lays results out: the count above, the results in
- *  one readable column, the pager under them. The rows' own padding sits
- *  outside the column's edge, so their text lines up with the page title. */
+/** The results column, the way a search engine lays results out: on the
+ *  page, not in a card, one readable column with room between results, and
+ *  the pager under them. */
 export function ResultList({
   meta,
   footer,
@@ -148,9 +160,9 @@ export function ResultList({
 }) {
   return (
     <section aria-label="Results" className="max-w-2xl">
-      {meta ? <p className="mb-2 text-ui text-muted-foreground">{meta}</p> : null}
-      <ol className="-mx-4 grid grid-cols-[minmax(0,1fr)] gap-1">{children}</ol>
-      {footer ? <div className="mt-6 text-xs text-muted-foreground">{footer}</div> : null}
+      {meta ? <p className="mb-6 text-xs text-muted-foreground">{meta}</p> : null}
+      <ol className="flex flex-col gap-8">{children}</ol>
+      {footer ? <div className="mt-10">{footer}</div> : null}
     </section>
   );
 }

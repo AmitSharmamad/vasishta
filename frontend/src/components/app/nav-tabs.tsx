@@ -34,11 +34,11 @@ export function NavTabs({ tabs, label }: { tabs: NavTab[]; label: string }) {
         >
           {t.label}
           {typeof t.meta === "number" ? (
-            <span className="ml-1.5">
+            <span className="ml-2">
               <CountBadge value={t.meta} active={t.current} />
             </span>
           ) : t.meta ? (
-            <span className="ml-1.5 text-muted-foreground">{t.meta}</span>
+            <span className="ml-2 text-muted-foreground">{t.meta}</span>
           ) : null}
         </Link>
       ))}

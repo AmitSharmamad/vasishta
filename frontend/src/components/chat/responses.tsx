@@ -258,7 +258,7 @@ function failure(ctx: Ctx): { status: ReactNode; views: View[] } {
           long: message.length > LONG,
           flush: true,
           render: () => (
-            <pre className="overflow-x-auto bg-inset px-3.5 py-3 font-mono text-xs leading-5 whitespace-pre-wrap">
+            <pre className="overflow-x-auto bg-inset px-3 py-3 font-mono text-xs leading-5 whitespace-pre-wrap">
               {lines.length ? <span className="text-muted-foreground">{lines.join("\n")}{"\n"}</span> : null}
               <span className="text-danger">{last}</span>
             </pre>
@@ -383,7 +383,7 @@ function stagedOf(value: Json | undefined, name?: string): Attachment | null {
 
 function FileChips({ files, onOpenFile }: { files: Attachment[]; onOpenFile?: (file: Attachment) => void }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
       {files.map((f) => (
         <Button
           key={f.staged_file}
@@ -407,7 +407,7 @@ function FileChips({ files, onOpenFile }: { files: Attachment[]; onOpenFile?: (f
 function RecordGrid({ columns, rows }: { columns: string[]; rows: Array<Array<Json | undefined>> }) {
   const shown = rows.slice(0, ROW_CAP);
   return (
-    <div className="-mx-3.5 [&_td]:h-8 [&_th]:h-8">
+    <div className="-mx-3 [&_td]:h-8 [&_th]:h-8">
       <Table className="font-mono text-xs">
         <TableHeader>
           <TableRow>
@@ -435,7 +435,7 @@ function RecordGrid({ columns, rows }: { columns: string[]; rows: Array<Array<Js
         </TableBody>
       </Table>
       {rows.length > ROW_CAP ? (
-        <p className="px-3.5 pt-2 text-xs text-muted-foreground">
+        <p className="px-3 pt-2 text-xs text-muted-foreground">
           Showing {ROW_CAP} of {rows.length} rows — Raw holds them all.
         </p>
       ) : null}
@@ -627,7 +627,7 @@ function restResponse(ctx: Ctx, r: RestResponse): { status: ReactNode; views: Vi
           long: table.rows.length > 12,
           flush: true,
           render: () => (
-            <div className="px-3.5">
+            <div className="px-3">
               <RecordGrid columns={columns} rows={table.rows.map((row) => columns.map((c) => row[c]))} />
             </div>
           ),
@@ -733,7 +733,7 @@ function sandbox(ctx: Ctx): { status: ReactNode; views: View[] } {
         flush: true,
         render: () => (
           <div>
-            <pre className="overflow-x-auto bg-inset px-3.5 py-3 font-mono text-xs leading-5 whitespace-pre-wrap">
+            <pre className="overflow-x-auto bg-inset px-3 py-3 font-mono text-xs leading-5 whitespace-pre-wrap">
               {stdout ? <span className="text-foreground">{stdout}</span> : <span className="text-faint">No output.</span>}
               {stderr ? (
                 <>
@@ -743,7 +743,7 @@ function sandbox(ctx: Ctx): { status: ReactNode; views: View[] } {
               ) : null}
             </pre>
             {files.length ? (
-              <div className="grid gap-2 border-t border-border-muted px-3.5 py-3">
+              <div className="grid gap-2 border-t border-border-muted px-3 py-3">
                 <p className="label-sm">Made</p>
                 <FileTiles files={files} onOpenFile={ctx.onOpenFile} />
               </div>
@@ -802,17 +802,17 @@ function search(ctx: Ctx): { status: ReactNode; views: View[] } {
         flush: true,
         render: () => (
           <div>
-            {empty ? <p className="px-3.5 py-3 text-ui text-muted-foreground">Nothing matched in the installed services.</p> : null}
+            {empty ? <p className="px-3 py-3 text-ui text-muted-foreground">Nothing matched in the installed services.</p> : null}
             <ol className="divide-y divide-border-muted">
               {hits.map((h) => (
                 <SearchHit key={h.id} hit={h} />
               ))}
             </ol>
             {facets.length ? (
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-border-muted bg-inset/60 px-3.5 py-2">
+              <div className="flex flex-wrap items-center gap-2 border-t border-border-muted bg-inset/60 px-3 py-2">
                 <span className="mr-1 text-xs text-faint">Matches</span>
                 {facets.map(([name, n]) => (
-                  <span key={name} className="rounded-sm border border-border px-1.5 py-px font-mono text-xs text-muted-foreground">
+                  <span key={name} className="rounded-sm border border-border px-2 py-px font-mono text-xs text-muted-foreground">
                     {name} {n}
                   </span>
                 ))}
@@ -827,8 +827,8 @@ function search(ctx: Ctx): { status: ReactNode; views: View[] } {
 
 function SearchHit({ hit }: { hit: Hit }) {
   return (
-    <li className="grid min-w-0 gap-0.5 px-3.5 py-3">
-      <p className="flex min-w-0 items-center gap-1.5 text-xs text-faint">
+    <li className="grid min-w-0 gap-1 px-3 py-3">
+      <p className="flex min-w-0 items-center gap-2 text-xs text-faint">
         <Mark slug={hit.service} className="size-3" />
         <span className="shrink-0">{hit.service}</span>
         <span aria-hidden>›</span>
@@ -1065,7 +1065,7 @@ function ServiceOutcomes({ outcomes, word }: { outcomes: Outcome[]; word: string
           </span>{" "}
           {word}
         </p>
-        <span className="flex h-1.5 max-w-40 flex-1 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+        <span className="flex h-1.5 max-w-40 flex-1 gap-1 overflow-hidden rounded-full" aria-hidden>
           {outcomes.map((o, i) => (
             <span key={i} className={cn("bar-grow h-full flex-1", o.refusal ? "bg-danger" : "bg-success")} />
           ))}
@@ -1073,12 +1073,12 @@ function ServiceOutcomes({ outcomes, word }: { outcomes: Outcome[]; word: string
       </div>
       <ul className="flex flex-col gap-1">
         {outcomes.map((o) => (
-          <li key={o.name} className="flex items-start gap-3 rounded-lg bg-inset/60 px-3 py-2.5">
+          <li key={o.name} className="flex items-start gap-3 rounded-lg bg-inset/60 px-3 py-2">
             <span className="grid size-7 shrink-0 place-items-center rounded-md bg-secondary text-foreground" aria-hidden>
               <Mark slug={o.name} className="size-3.5" />
             </span>
             <div className="min-w-0 flex-1">
-              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="text-ui font-medium text-foreground">{o.name}</span>
                 {o.refusal ? (
                   <span className="inline-flex items-center gap-1 text-ui text-danger">
@@ -1092,7 +1092,7 @@ function ServiceOutcomes({ outcomes, word }: { outcomes: Outcome[]; word: string
                   </span>
                 )}
               </div>
-              {o.line ? <p className="mt-0.5 text-ui leading-5 break-words text-muted-foreground">{o.line}</p> : null}
+              {o.line ? <p className="mt-1 text-ui leading-5 break-words text-muted-foreground">{o.line}</p> : null}
             </div>
           </li>
         ))}
@@ -1123,15 +1123,15 @@ function textView(body: string): View {
  *  tool's object, so a new tool reads sensibly before it has its own card. */
 function Fields({ value }: { value: { [key: string]: Json } }) {
   return (
-    <dl className="grid grid-cols-[minmax(8rem,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-ui">
+    <dl className="grid grid-cols-[minmax(8rem,max-content)_minmax(0,1fr)] gap-x-4 gap-y-2 text-ui">
       {Object.entries(value).map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="font-mono text-xs leading-6 text-muted-foreground">{k}</dt>
           <dd className="min-w-0 leading-6 break-words text-foreground">
             {Array.isArray(v) && v.every((x) => x === null || typeof x !== "object") ? (
-              <span className="flex flex-wrap gap-1.5">
+              <span className="flex flex-wrap gap-2">
                 {v.map((x, i) => (
-                  <span key={i} className="rounded-sm border border-border px-1.5 py-px font-mono text-xs text-muted-foreground">
+                  <span key={i} className="rounded-sm border border-border px-2 py-px font-mono text-xs text-muted-foreground">
                     {String(x)}
                   </span>
                 ))}
@@ -1222,7 +1222,7 @@ function web(ctx: Ctx): { status: ReactNode; views: View[] } {
                 path = u.pathname === "/" ? "" : u.pathname;
               } catch {}
               return (
-                <li key={h.url} className="grid min-w-0 gap-0.5 px-3.5 py-3">
+                <li key={h.url} className="grid min-w-0 gap-1 px-3 py-3">
                   <p className="min-w-0 truncate text-xs text-faint">
                     {host}
                     {path ? <span> › {path}</span> : null}
@@ -1258,7 +1258,7 @@ function timers(ctx: Ctx): { status: ReactNode; views: View[] } {
               label: "Agenda",
               long: list.length > 10,
               render: () => (
-                <ol className="grid gap-2.5">
+                <ol className="grid gap-2">
                   {list.map((t) => (
                     <li key={String(t.id)} className="grid gap-1">
                       <Ticket at={t.fire_at} message={String(t.message ?? "")} />
@@ -1313,7 +1313,7 @@ function man(ctx: Ctx): { status: ReactNode; views: View[] } {
           label: "Topics",
           long: topics.length > 12,
           render: () => (
-            <dl className="grid grid-cols-[minmax(8rem,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-ui">
+            <dl className="grid grid-cols-[minmax(8rem,max-content)_minmax(0,1fr)] gap-x-4 gap-y-2 text-ui">
               {topics.map((t) => (
                 <div key={String(t.id)} className="contents">
                   <dt className="font-mono text-xs leading-6 text-foreground">{String(t.id)}</dt>
@@ -1408,14 +1408,14 @@ function toolkit(ctx: Ctx): { status: ReactNode; views: View[] } {
         label: "Tools",
         long: false,
         render: () => (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {loaded.map((t) => (
-              <span key={t} className="rounded-sm border border-border px-1.5 py-px font-mono text-xs text-muted-foreground">
+              <span key={t} className="rounded-sm border border-border px-2 py-px font-mono text-xs text-muted-foreground">
                 {t}
               </span>
             ))}
             {unknown.map((t) => (
-              <span key={t} className="rounded-sm border border-warning/30 px-1.5 py-px font-mono text-xs text-warning">
+              <span key={t} className="rounded-sm border border-warning/30 px-2 py-px font-mono text-xs text-warning">
                 {t}
               </span>
             ))}

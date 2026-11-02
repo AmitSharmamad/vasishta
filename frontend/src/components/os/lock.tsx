@@ -43,7 +43,7 @@ export function LockScreen({ who, email, onUnlock }: { who: string | null; email
           {notes.length ? (
             <ul className="mt-12 flex w-96 flex-col gap-2">
               {notes.map((note) => (
-                <li key={note.id} className="flex items-center gap-2.5 rounded-xl bg-card p-3 text-ui shadow-card">
+                <li key={note.id} className="flex items-center gap-2 rounded-xl bg-card p-3 text-ui shadow-card">
                   <span className="grid size-7 shrink-0 place-items-center rounded-md bg-secondary text-muted-foreground">
                     <Icons.Notifications />
                   </span>

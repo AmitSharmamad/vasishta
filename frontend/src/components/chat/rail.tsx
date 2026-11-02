@@ -191,7 +191,7 @@ export function FromStep({
           event.stopPropagation();
           jump(hash);
         }}
-        className="h-5 min-w-5 rounded-full bg-wash px-1.5 text-xs leading-none font-semibold text-foreground tabular-nums hover:bg-wash hover:text-foreground"
+        className="h-5 min-w-5 rounded-full bg-wash px-2 text-xs leading-none font-semibold text-foreground tabular-nums hover:bg-wash hover:text-foreground"
       >
         {n}
       </Button>

@@ -52,12 +52,12 @@ export function Banner({ onOpen }: { onOpen: (href: string) => void }) {
   return (
     <div
       role="status"
-      className="absolute top-3 left-1/2 z-50 flex w-[26rem] -translate-x-1/2 gap-3 rounded-xl border border-border bg-popover p-3.5 shadow-raised transition-[opacity,translate] duration-200 starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none"
+      className="absolute top-3 left-1/2 z-50 flex w-[26rem] -translate-x-1/2 gap-3 rounded-xl border border-border bg-popover p-3 shadow-raised transition-[opacity,translate] duration-200 starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none"
     >
       <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground">
         <Icons.Notifications />
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <p className="line-clamp-3 text-ui">{note.message}</p>
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" onClick={() => setNote(null)}>

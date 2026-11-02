@@ -103,7 +103,7 @@ export function TicTacToeApp() {
           ["Draws", tally.draws, false],
           [them, tally.O, turn === "O" && !over],
         ].map(([label, count, live]) => (
-          <div key={String(label)} className={cn("flex flex-1 flex-col items-center rounded-md px-3 py-1.5", live && "bg-wash")}>
+          <div key={String(label)} className={cn("flex flex-1 flex-col items-center rounded-md px-3 py-2", live && "bg-wash")}>
             <span className="text-xs text-dim">{label}</span>
             <span className="text-lg font-semibold text-ink tabular-nums">{count}</span>
           </div>

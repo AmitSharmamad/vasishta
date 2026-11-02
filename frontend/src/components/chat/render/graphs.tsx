@@ -20,7 +20,7 @@ export function BarGraph({ title, data }: { title?: string | null; data: Point[]
       {title ? <div className="text-sm font-medium text-foreground">{title}</div> : null}
       <div className="flex items-end gap-2" style={{ height: 160 }}>
         {data.map((d, i) => (
-          <div key={i} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+          <div key={i} className="group flex h-full flex-1 flex-col items-center justify-end gap-2">
             <div className="text-xs font-medium text-muted-foreground tabular-nums">{d.value}</div>
             <div className="flex w-full flex-1 items-end">
               <div

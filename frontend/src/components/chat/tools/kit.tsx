@@ -59,8 +59,8 @@ export function Frame({
         className,
       )}
     >
-      <header className="flex min-h-10 min-w-0 items-center gap-3 px-3.5 py-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">{head}</div>
+      <header className="flex min-h-10 min-w-0 items-center gap-3 px-3 py-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">{head}</div>
         {aside || phase === "running" ? (
           <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground tabular-nums">
             {phase === "running" ? (
@@ -92,20 +92,20 @@ export function Band({
   return (
     <div className="border-t border-border">
       {title || aside ? (
-        <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 bg-inset/50 px-3.5 py-1.5 text-xs text-muted-foreground">
-          {title ? <div className="flex min-w-0 items-center gap-2.5">{title}</div> : null}
+        <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 bg-inset/50 px-3 py-2 text-xs text-muted-foreground">
+          {title ? <div className="flex min-w-0 items-center gap-2">{title}</div> : null}
           <span className="flex-1" />
           {aside}
         </div>
       ) : null}
-      {children ? <div className={cn(!flush && "px-3.5 py-3", title || aside ? "border-t border-border-muted" : "")}>{children}</div> : null}
+      {children ? <div className={cn(!flush && "px-3 py-3", title || aside ? "border-t border-border-muted" : "")}>{children}</div> : null}
     </div>
   );
 }
 
 /** Quiet facts in a row — `200 OK`, `312 ms`, `4.2 KB` — spaced, not dotted. */
 export function Facts({ children }: { children: ReactNode }) {
-  return <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground tabular-nums">{children}</span>;
+  return <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">{children}</span>;
 }
 
 /** What happened, in the channel's words, as the house state atom. */
@@ -133,7 +133,7 @@ export function Tabs({ tabs, value, onChange }: { tabs: Tab[]; value: string; on
     );
   }
   return (
-    <div role="tablist" className="-mb-1.5 flex items-center gap-0.5">
+    <div role="tablist" className="-mb-2 flex items-center gap-1">
       {tabs.map((t) => {
         const on = t.value === value;
         return (
@@ -172,7 +172,7 @@ export function Chip({ children, tone, className }: { children: ReactNode; tone?
   return (
     <span
       className={cn(
-        "inline-flex max-w-full min-w-0 items-center gap-1 rounded-sm border px-1.5 py-px font-mono text-xs leading-4",
+        "inline-flex max-w-full min-w-0 items-center gap-1 rounded-sm border px-2 py-px font-mono text-xs leading-4",
         tone === "accent"
           ? "border-foreground/30 text-foreground"
           : tone === "paused"
@@ -234,7 +234,7 @@ export type Pair = { key: string; value: Json | undefined; where?: string };
 export function PairTable({ pairs }: { pairs: Pair[] }) {
   const located = pairs.some((p) => p.where);
   return (
-    <dl className={cn("grid gap-x-6 gap-y-1.5 font-mono text-ui leading-5", located ? "grid-cols-[auto_auto_1fr]" : "grid-cols-[auto_1fr]")}>
+    <dl className={cn("grid gap-x-6 gap-y-2 font-mono text-ui leading-5", located ? "grid-cols-[auto_auto_1fr]" : "grid-cols-[auto_1fr]")}>
       {pairs.map((p, i) => (
         <div key={`${p.where ?? ""}${p.key}${i}`} className="contents">
           <dt className="text-muted-foreground">{p.key}</dt>
@@ -290,7 +290,7 @@ export function DataGrid({ columns, rows, cap = GRID_CAP }: { columns: string[];
         </TableBody>
       </Table>
       {rows.length > cap ? (
-        <p className="border-t border-border-muted px-3.5 py-2 text-xs text-muted-foreground">
+        <p className="border-t border-border-muted px-3 py-2 text-xs text-muted-foreground">
           Showing {cap} of {rows.length.toLocaleString()} rows.
         </p>
       ) : null}
@@ -341,7 +341,7 @@ export function FileTiles({ files, onOpenFile }: { files: Attachment[]; onOpenFi
               variant="outline"
               onClick={() => onOpenFile?.(f)}
               disabled={!onOpenFile}
-              className="h-auto w-full justify-start gap-2.5 px-2.5 py-2 text-left font-normal disabled:opacity-100"
+              className="h-auto w-full justify-start gap-2 px-2 py-2 text-left font-normal disabled:opacity-100"
             >
               <Glyph className="size-4 text-muted-foreground" aria-hidden />
               <span className="grid min-w-0 flex-1">

@@ -17,9 +17,9 @@ export function SettingsNav() {
     <>
       <nav
         aria-labelledby="settings-nav-title"
-        className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-0.5 overflow-y-auto px-3 pt-8 md:flex"
+        className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-1 overflow-y-auto px-3 pt-8 md:flex"
       >
-        <h2 id="settings-nav-title" className="mb-3 px-2.5 text-ui font-medium text-faint">
+        <h2 id="settings-nav-title" className="label-sm mb-3 px-2">
           Settings
         </h2>
         {SETTINGS.map((link) => {
@@ -30,7 +30,7 @@ export function SettingsNav() {
               href={link.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors",
+                "flex h-9 items-center gap-2 rounded-md px-2 text-sm transition-colors",
                 active ? "bg-wash font-medium text-foreground" : "text-muted-foreground hover:bg-wash hover:text-foreground",
               )}
             >

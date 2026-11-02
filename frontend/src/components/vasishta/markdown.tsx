@@ -132,17 +132,17 @@ function ProseView({
         }
         components={{
           h1: ({ children }) => (
-            <h1 className="mt-6 mb-2 font-display text-lg leading-6 text-foreground first:mt-0">
+            <h1 className="type-h2 mt-6 mb-2 first:mt-0">
               {children}
             </h1>
           ),
           h2: ({ children }) => (
-            <h2 className="mt-5 mb-2 font-display text-read leading-6 text-foreground first:mt-0">
+            <h2 className="type-h3 mt-6 mb-2 first:mt-0">
               {children}
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 className="mt-4 mb-1.5 text-read leading-6 font-semibold text-foreground first:mt-0">
+            <h3 className="type-h4 mt-4 mb-2 first:mt-0">
               {children}
             </h3>
           ),
@@ -165,12 +165,12 @@ function ProseView({
             </a>
           ),
           ul: ({ children }) => (
-            <ul className="my-2.5 list-disc space-y-1 pl-5 text-foreground marker:text-muted-foreground">
+            <ul className="my-2 list-disc space-y-1 pl-5 text-foreground marker:text-muted-foreground">
               {children}
             </ul>
           ),
           ol: ({ children }) => (
-            <ol className="my-2.5 list-decimal space-y-1 pl-5 text-foreground marker:text-muted-foreground">
+            <ol className="my-2 list-decimal space-y-1 pl-5 text-foreground marker:text-muted-foreground">
               {children}
             </ol>
           ),
@@ -181,7 +181,7 @@ function ProseView({
           ),
           hr: () => <hr className="my-5 border-border" />,
           code: ({ children }) => (
-            <code className="rounded-sm bg-secondary px-1 py-0.5 font-mono text-ui text-foreground">
+            <code className="rounded-sm bg-secondary px-1 py-1 font-mono text-ui text-foreground">
               {children}
             </code>
           ),

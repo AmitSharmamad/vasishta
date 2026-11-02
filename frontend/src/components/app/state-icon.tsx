@@ -51,7 +51,7 @@ export function StateIcon({ state }: { state: string }) {
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap [&_svg]:size-3.5",
+          "inline-flex items-center gap-2 rounded-full px-2 py-1 text-xs font-medium whitespace-nowrap [&_svg]:size-3.5",
           TONE_TEXT[tone],
           tone === "danger" ? "bg-danger/10" : "bg-warning/10",
         )}

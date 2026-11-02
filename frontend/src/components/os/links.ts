@@ -7,7 +7,7 @@
 
 /** What a click on an address does on the desktop. */
 export type Route =
-  | { kind: "chat"; chat: string | null; hash: string; draft?: string }
+  | { kind: "chat"; chat: string | null; hash: string; draft?: string; send?: boolean }
   | { kind: "window"; href: string }
   | { kind: "leave" };
 
@@ -18,8 +18,11 @@ const under = (path: string, base: string) => path === base || path.startsWith(`
 export function routeOf(url: URL): Route {
   if (url.origin !== window.location.origin) return { kind: "leave" };
   const path = url.pathname;
+  // The desktop's own address for a chat opens it in the Chats app, as /chat/<id> does.
+  if (path === "/os" && url.searchParams.get("chat")) return { kind: "chat", chat: url.searchParams.get("chat"), hash: url.hash };
+  if (path === "/os" && url.searchParams.get("draft")) return { kind: "chat", chat: null, hash: "", draft: url.searchParams.get("draft") ?? undefined };
   if (LEFT.some((base) => under(path, base))) return { kind: "leave" };
-  if (path === "/chat/new" || path === "/chat") return { kind: "chat", chat: null, hash: "", draft: url.searchParams.get("draft") ?? undefined };
+  if (path === "/chat/new" || path === "/chat") return { kind: "chat", chat: null, hash: "", draft: url.searchParams.get("draft") ?? undefined, send: url.searchParams.get("send") === "1" };
   if (path.startsWith("/chat/") && !path.endsWith("/review")) {
     return { kind: "chat", chat: decodeURIComponent(path.slice("/chat/".length)), hash: url.hash };
   }

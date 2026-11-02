@@ -231,7 +231,7 @@ export function ChessApp() {
         <ol className="min-h-0 flex-1 overflow-y-auto rounded-md bg-field p-2 font-mono text-ui" aria-label="Moves">
           {rows.length === 0 && <li className="px-2 py-1 font-sans text-dim">No moves yet.</li>}
           {rows.map(([number, white, black]) => (
-            <li key={number} className="grid grid-cols-[2.5rem_1fr_1fr] rounded-sm px-2 py-0.5 odd:bg-wash/40">
+            <li key={number} className="grid grid-cols-[2.5rem_1fr_1fr] rounded-sm px-2 py-1 odd:bg-wash/40">
               <span className="text-faint">{number}.</span>
               <span className="text-ink">{white.words}</span>
               <span className="text-ink">{black?.words ?? ""}</span>

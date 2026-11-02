@@ -326,10 +326,49 @@
 /* The one small label: 11px, medium, muted — table headers, definition
    terms, section labels. Never an overline, never tracked, never uppercase. */
 .label-sm {
-  font-size: 0.6875rem;
-  line-height: 1rem;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
   font-weight: 500;
   color: var(--color-dim);
+}
+
+/* The heading roles (DESIGN.md › Typography). A heading takes its role by what it does on the
+   screen, whatever its level in the outline: the one title of a page or app (h1), a section
+   (h2), a block inside a section (h3), a group or a card's name (h4). Display is the hero of a
+   front page. Section labels in menus and dense panels are .label-sm above. */
+@layer components {
+  .type-display {
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+  }
+  .type-h1 {
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+  .type-h2 {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .type-h3 {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .type-h4 {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    color: var(--color-ink);
+  }
 }
 
 /* Every motion — its timings, its keyframes, its reduced-motion stills — lives

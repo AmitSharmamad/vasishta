@@ -75,7 +75,7 @@ function PauseRow({ entry }: { entry: Pause }) {
     said = entry.decided === "connected" ? `You connected ${entry.service}` : `${entry.service} — not connected`;
   }
   return (
-    <div className="-mx-2 flex min-h-9 items-center gap-2.5 rounded-lg px-2">
+    <div className="-mx-2 flex min-h-9 items-center gap-2 rounded-lg px-2">
       <Node state="idle" tone="you">
         <Icons.NeedsYou className="size-3 text-accent" aria-hidden />
       </Node>
@@ -132,7 +132,7 @@ function FoldedRun({ fold, rows, children }: { fold: Fold; rows: Work[]; childre
   };
   return (
     <div className="relative min-w-0">
-      <div className="group/step -mx-2 flex items-start gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-wash" onClick={toggle}>
+      <div className="group/step -mx-2 flex items-start gap-2 rounded-lg px-2 py-2 transition-colors hover:bg-wash" onClick={toggle}>
         <Node state="idle">
           <Icons.Fold className="size-3 shrink-0 text-muted-foreground" aria-hidden />
         </Node>
@@ -153,7 +153,7 @@ function FoldedRun({ fold, rows, children }: { fold: Fold; rows: Work[]; childre
               <PointerChip pointer={`fold#${fold.block}`} />
             </span>
           </div>
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-faint">
+          <p className="mt-1 flex items-center gap-2 text-xs text-faint">
             <Icons.Hide className="size-3 shrink-0" aria-hidden />
             {plural(steps, "step folded away", "steps folded away")}
           </p>
@@ -167,7 +167,7 @@ function FoldedRun({ fold, rows, children }: { fold: Fold; rows: Work[]; childre
           }}
           aria-label={shown ? "Hide the folded steps" : "Show the folded steps"}
           className={cn(
-            "mt-0.5 shrink-0 text-faint hover:bg-transparent hover:text-muted-foreground",
+            "mt-1 shrink-0 text-faint hover:bg-transparent hover:text-muted-foreground",
             !shown && "opacity-0 group-hover/step:opacity-100 focus-visible:opacity-100",
           )}
         >
@@ -175,7 +175,7 @@ function FoldedRun({ fold, rows, children }: { fold: Fold; rows: Work[]; childre
         </Button>
       </div>
       {/* The hidden steps hang a step in under their stub, so the fold reads as a level. */}
-      {shown ? <div className="unfold ml-6 flex flex-col gap-0.5 opacity-60">{children}</div> : null}
+      {shown ? <div className="unfold ml-6 flex flex-col gap-1 opacity-60">{children}</div> : null}
     </div>
   );
 }
@@ -339,7 +339,7 @@ export function WorkBlock({
             onClick={openable ? toggle : undefined}
             aria-expanded={openable ? shown : undefined}
             className={cn(
-              "-my-1 -ml-2 h-8 max-w-full justify-start gap-2.5 px-2 text-ui font-normal hover:bg-transparent has-[>svg]:px-2",
+              "-my-1 -ml-2 h-8 max-w-full justify-start gap-2 px-2 text-ui font-normal hover:bg-transparent has-[>svg]:px-2",
               !openable && "pointer-events-none",
             )}
           >
@@ -369,7 +369,7 @@ export function WorkBlock({
             onClick={openable ? toggle : undefined}
             aria-expanded={openable ? shown : undefined}
             className={cn(
-              "group/head -my-1 -ml-1 h-8 max-w-full justify-start gap-2.5 rounded-full py-0 pr-3 pl-1 text-ui font-normal text-muted-foreground hover:bg-wash hover:text-foreground",
+              "group/head -my-1 -ml-1 h-8 max-w-full justify-start gap-2 rounded-full py-0 pr-3 pl-1 text-ui font-normal text-muted-foreground hover:bg-wash hover:text-foreground",
               !openable && "pointer-events-none",
             )}
           >
@@ -381,7 +381,7 @@ export function WorkBlock({
                     key={name}
                     className={cn(
                       "grid size-6 place-items-center rounded-full border border-border bg-secondary ring-2 ring-background",
-                      i > 0 && "-ml-1.5",
+                      i > 0 && "-ml-2",
                     )}
                   >
                     <ToolGlyph name={name} className="size-3 text-muted-foreground" />
@@ -547,7 +547,7 @@ function MiniTree({ entries, onPick, onOpen }: { entries: Work[]; onPick: (entry
   );
   if (!onOpen) return <span className="shrink-0 max-md:hidden">{drawing}</span>;
   return (
-    <Button variant="ghost" size="sm" onClick={onOpen} aria-label="Open the Thought Process" className="h-8 shrink-0 px-1.5 max-lg:hidden">
+    <Button variant="ghost" size="sm" onClick={onOpen} aria-label="Open the Thought Process" className="h-8 shrink-0 px-2 max-lg:hidden">
       {drawing}
     </Button>
   );

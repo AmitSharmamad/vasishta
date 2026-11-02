@@ -46,7 +46,7 @@ function Finder() {
 function RequestLine() {
   return (
     <div className="grid gap-3 sm:grid-cols-[10rem_7rem_minmax(0,1fr)_auto] sm:items-end">
-      <div className="grid gap-1.5">
+      <div className="grid gap-2">
         <Label htmlFor="rest-service">Service</Label>
         <Select defaultValue="">
           <SelectTrigger id="rest-service" className="w-full">
@@ -59,7 +59,7 @@ function RequestLine() {
           </SelectContent>
         </Select>
       </div>
-      <div className="grid gap-1.5">
+      <div className="grid gap-2">
         <Label htmlFor="rest-method">Method</Label>
         <Select defaultValue="GET">
           <SelectTrigger id="rest-method" className="w-full font-mono text-xs">
@@ -74,7 +74,7 @@ function RequestLine() {
           </SelectContent>
         </Select>
       </div>
-      <div className="grid min-w-0 gap-1.5">
+      <div className="grid min-w-0 gap-2">
         <Label htmlFor="rest-endpoint">Endpoint</Label>
         <Input
           id="rest-endpoint"
@@ -123,7 +123,7 @@ function RequestParts() {
         </Hint>
       </TabsContent>
       <TabsContent value="body" className="pt-3">
-        <Label htmlFor="rest-body" className="mb-1.5">
+        <Label htmlFor="rest-body" className="mb-2">
           Body
         </Label>
         <Textarea

@@ -53,7 +53,7 @@ export function HistoryMenu({
         <Button
           variant="ghost"
           size="sm"
-          className="min-w-0 max-w-80 gap-1 rounded-lg px-1.5 font-medium text-foreground data-[state=open]:bg-wash"
+          className="min-w-0 max-w-80 gap-1 rounded-lg px-2 font-medium text-foreground data-[state=open]:bg-wash"
         >
           <span className="truncate">{label}</span>
           <Icons.ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
@@ -63,12 +63,14 @@ export function HistoryMenu({
       <PopoverContent
         align="start"
         sideOffset={8}
+        // A chat picked from the list opens in its tab and the list closes, as a menu's pick does.
+        onClick={(event) => (event.target as Element).closest("a") && setOpen(false)}
         className="flex max-h-[70vh] w-80 flex-col gap-3 overflow-y-auto rounded-xl p-2 shadow-raised scroll-quiet"
       >
         <Link
           href="/chat/new"
           onClick={() => setOpen(false)}
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-ui font-medium text-foreground hover:bg-wash"
+          className="flex items-center gap-2 rounded-md px-2 py-2 text-ui font-medium text-foreground hover:bg-wash"
         >
           <Icons.NewChat className="size-4" aria-hidden />
           New chat
@@ -80,7 +82,7 @@ export function HistoryMenu({
         )}
         {byDay(rows).map((group) => (
           <section key={group.key} className="flex flex-col">
-            <h2 className="px-2 pb-1 text-xs text-faint">{group.label}</h2>
+            <h2 className="label-sm px-2 pb-1">{group.label}</h2>
             {group.rows.map((row) => (
               <Menu key={row.id} items={chatItems(row.id, openHere)} label={row.name}>
                 <Link
@@ -89,7 +91,7 @@ export function HistoryMenu({
                   title={row.name}
                   aria-current={row.id === chat ? "page" : undefined}
                   className={cn(
-                    "truncate rounded-md px-2 py-1.5 text-ui hover:bg-wash hover:text-wash-foreground",
+                    "truncate rounded-md px-2 py-2 text-ui hover:bg-wash hover:text-wash-foreground",
                     row.id === chat
                       ? "bg-wash font-medium text-foreground"
                       : "text-muted-foreground",

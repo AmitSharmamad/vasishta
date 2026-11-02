@@ -50,6 +50,10 @@ export type Theme = {
   contents: "glass" | "solid";
   /** Parchment: a flickering torch, a steady lamp, or plain daylight. */
   light: "torch" | "lamp" | "daylight";
+  /** Where the dock sits: down the left edge, along the bottom, or down the right edge. A phone always has it at the foot. */
+  dock: "left" | "bottom" | "right";
+  /** Whether the dock stays, or slides away until the pointer reaches its edge (or the keyboard reaches it), giving windows the whole width. */
+  dockHide: "never" | "auto";
   /** The face for the desktop's interface. */
   face: "ubuntu" | "vasishta" | "instrument" | "manrope" | "onest" | "system" | "newsreader" | "garamond";
 };
@@ -90,7 +94,7 @@ export const PREF_DEFAULTS: Prefs = {
   showThoughts: true,
   desktop: true,
   shortcuts: { on: true, off: [] },
-  theme: { palette: "vasishta", mode: "dark", motion: "system", hue: "graphite", look: "slate", wallpaper: "plain", blur: "medium", contents: "glass", light: "torch", scanlines: "on", face: "ubuntu" },
+  theme: { palette: "vasishta", mode: "dark", motion: "system", hue: "graphite", look: "slate", wallpaper: "plain", blur: "medium", contents: "glass", light: "torch", scanlines: "on", dock: "left", dockHide: "never", face: "ubuntu" },
 };
 
 const KEY = "vasishta:prefs";

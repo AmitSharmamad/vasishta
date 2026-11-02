@@ -46,12 +46,12 @@ export function ComponentsList({ result }: { result: ComponentsResult }) {
           title={
             <span className="font-mono text-foreground">
               {c.name}
-              {c.children ? <span className="ml-1.5 text-xs text-faint">children</span> : null}
+              {c.children ? <span className="ml-2 text-xs text-faint">children</span> : null}
             </span>
           }
           aside={c.description ? <span className="truncate">{c.description}</span> : null}
         >
-          <dl className="grid grid-cols-[auto_auto_1fr] gap-x-4 gap-y-1.5 text-ui leading-5">
+          <dl className="grid grid-cols-[auto_auto_1fr] gap-x-4 gap-y-2 text-ui leading-5">
             {propsOf(c.props).map((p) => (
               <div key={p.name} className="contents">
                 <dt className="font-mono text-foreground">

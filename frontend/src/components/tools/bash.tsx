@@ -25,7 +25,7 @@ export function BashTool() {
             </Button>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-4 py-2">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
           <span className="text-xs text-muted-foreground">Can read</span>
           <span className="text-xs text-faint">no folders mounted</span>
         </div>

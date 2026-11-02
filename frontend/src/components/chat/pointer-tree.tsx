@@ -164,7 +164,7 @@ function RunNode({ data }: NodeProps<Node<RunData>>) {
         : n.failed || n.tags.some((t) => t.kind === "fault") ? "bg-background border-danger" : "bg-background border-line";
   const glyph = n.kind === "user" || n.kind === "answer" ? "text-background" : n.failed ? "text-danger" : "text-foreground";
   return (
-    <div className="rise group/node flex cursor-pointer flex-col items-center gap-0.5 text-center" style={{ width: SLOT, animationDelay: `${data.delay}ms` }}>
+    <div className="rise group/node flex cursor-pointer flex-col items-center gap-1 text-center" style={{ width: SLOT, animationDelay: `${data.delay}ms` }}>
       <Handle type="target" position={Position.Top} className="pointer-events-none! opacity-0!" />
       <span
         className={cn(
@@ -179,7 +179,7 @@ function RunNode({ data }: NodeProps<Node<RunData>>) {
           <NodeGlyph node={n} />
         </span>
       </span>
-      <span className={cn("mt-1.5 w-full truncate px-3 text-ui font-medium", dim ? "text-faint" : "text-foreground")}>{n.title.split("\n")[0]}</span>
+      <span className={cn("mt-2 w-full truncate px-3 text-ui font-medium", dim ? "text-faint" : "text-foreground")}>{n.title.split("\n")[0]}</span>
       {folded ? (
         <span className="text-xs text-faint">{folded} items folded</span>
       ) : n.kind === "step" ? (
@@ -187,7 +187,7 @@ function RunNode({ data }: NodeProps<Node<RunData>>) {
           Step {n.step!.n} · <span className={cn(n.failed && !dim && "text-danger")}>{n.step!.outcome}</span>
         </span>
       ) : n.pointer ? (
-        <span className="font-mono text-[11.5px] text-faint">{isEvent(n) ? "an event, not your words" : n.pointer}</span>
+        <span className="font-mono text-xs text-faint">{isEvent(n) ? "an event, not your words" : n.pointer}</span>
       ) : null}
       {n.tags.length && !folded ? (
         <span className="w-full truncate px-3 text-xs">
@@ -617,7 +617,7 @@ export function PointerTreeView({
 
 function Legend({ className, children }: { className: string; children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="inline-flex items-center gap-2">
       <i className={cn("inline-block w-4 border-t-[1.5px]", className)} aria-hidden />
       {children}
     </span>
@@ -646,7 +646,7 @@ function Isolated({ tree, node, onGo }: { tree: PointerTree; node: TreeNode; onG
   return (
     <>
       <div className="px-5 pt-5">
-        <h2 className="text-lg leading-snug font-semibold text-balance text-foreground">{node.title.split(/\r?\n/)[0]}</h2>
+        <h2 className="type-h2 text-balance">{node.title.split(/\r?\n/)[0]}</h2>
       </div>
       <section aria-label="As the chat draws it" className="px-5 py-4">
         {node.kind === "step" && node.step ? (
@@ -661,7 +661,7 @@ function Isolated({ tree, node, onGo }: { tree: PointerTree; node: TreeNode; onG
       </section>
       {back.length > 1 ? (
         <section className="border-t border-border-muted px-5 py-4">
-          <h3 className="mb-2.5 text-xs font-normal text-muted-foreground">
+          <h3 className="label-sm mb-2">
             Its line back to you · {back.length - 1} hop{back.length > 2 ? "s" : ""}
           </h3>
           <div className="flex flex-wrap items-center gap-1">
@@ -676,15 +676,15 @@ function Isolated({ tree, node, onGo }: { tree: PointerTree; node: TreeNode; onG
       ) : null}
       {node.ties.length ? (
         <section className="border-t border-border-muted px-5 py-4">
-          <h3 className="mb-2 text-xs font-normal text-muted-foreground">What it rests on, and the judge’s word</h3>
-          <ul className="grid gap-0.5">
+          <h3 className="label-sm mb-2">What it rests on, and the judge’s word</h3>
+          <ul className="grid gap-1">
             {node.ties.map((t, i) => {
               const m = tree.byId.get(t.to)!;
               return (
                 <li key={i}>
-                  <Button variant="ghost" className="-mx-2 grid h-auto w-[calc(100%+1rem)] grid-cols-[minmax(0,1fr)_auto] gap-3 px-2 py-1.5 font-normal" onClick={() => onGo(m.id)}>
+                  <Button variant="ghost" className="-mx-2 grid h-auto w-[calc(100%+1rem)] grid-cols-[minmax(0,1fr)_auto] gap-3 px-2 py-2 font-normal" onClick={() => onGo(m.id)}>
                     <span className="min-w-0 truncate text-left text-ui text-foreground">
-                      <span className="mr-1.5 font-mono text-xs text-faint">{name(m)}</span>
+                      <span className="mr-2 font-mono text-xs text-faint">{name(m)}</span>
                       {m.title.split(/\r?\n/)[0]}
                     </span>
                     <span className={cn("shrink-0 rounded-full bg-wash px-2 text-xs", t.weak ? "text-danger" : t.word === "retry" ? "text-warning" : t.strength !== null ? "text-success" : "text-muted-foreground")}>
@@ -701,12 +701,12 @@ function Isolated({ tree, node, onGo }: { tree: PointerTree; node: TreeNode; onG
       ) : null}
       {node.tags.length ? (
         <section className="border-t border-border-muted px-5 py-4">
-          <h3 className="mb-2 text-xs font-normal text-muted-foreground">What rides with it</h3>
+          <h3 className="label-sm mb-2">What rides with it</h3>
           <ul className="grid gap-1">
             {node.tags.map((t, i) => (
               <li key={i} className={cn("text-ui", t.kind === "document" ? "text-info" : t.kind === "memory" ? "text-paused" : "text-danger")}>
                 {t.text}
-                {t.pointer ? <span className="ml-1.5 font-mono text-xs text-faint">{t.pointer}</span> : null}
+                {t.pointer ? <span className="ml-2 font-mono text-xs text-faint">{t.pointer}</span> : null}
               </li>
             ))}
           </ul>
@@ -714,7 +714,7 @@ function Isolated({ tree, node, onGo }: { tree: PointerTree; node: TreeNode; onG
       ) : null}
       {citedBy.length ? (
         <section className="border-t border-border-muted px-5 py-4">
-          <h3 className="mb-2.5 text-xs font-normal text-muted-foreground">Depended on by {citedBy.length}</h3>
+          <h3 className="label-sm mb-2">Depended on by {citedBy.length}</h3>
           <div className="flex flex-wrap gap-1">
             {citedBy.map((m) => (
               <Hop key={m.id} id={m.id} />

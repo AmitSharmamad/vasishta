@@ -210,7 +210,7 @@ export function Step({
       <Menu label="Step" items={stepMenu}>
         <div
           className={cn(
-            "group/step -mx-2 flex items-start gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-wash",
+            "group/step -mx-2 flex items-start gap-2 rounded-lg px-2 py-2 transition-colors hover:bg-wash",
             // Resting on a step lights the steps it came from and the ones it led to.
             related && "bg-wash ring-1 ring-foreground/15 ring-inset",
           )}
@@ -281,7 +281,7 @@ export function Step({
                 </span>
               ) : null}
             </div>
-            <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+            <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
               {number !== null ? <span className="text-faint tabular-nums">Step {number}</span> : null}
               {number !== null ? <Dot /> : null}
               {running && entry.installing?.length ? (
@@ -357,7 +357,7 @@ export function Step({
               ) : null}
             </div>
           </div>
-          <span className="mt-2.5 flex shrink-0">
+          <span className="mt-2 flex shrink-0">
             <TimeBar startedAt={entry.startedAt} endedAt={entry.endedAt} tone={running ? "live" : failed ? "danger" : "dim"} />
           </span>
           {pending ? (
@@ -372,7 +372,7 @@ export function Step({
               }}
               aria-label={expanded ? "Hide the card" : "Show the card"}
               className={cn(
-                "mt-0.5 shrink-0 text-faint hover:bg-transparent hover:text-muted-foreground",
+                "mt-1 shrink-0 text-faint hover:bg-transparent hover:text-muted-foreground",
                 !expanded && "opacity-0 group-hover/step:opacity-100 focus-visible:opacity-100",
               )}
             >
@@ -392,7 +392,7 @@ export function Step({
               call as the model made it. */}
           {agent ? (
             <InputBand label="Call" flush>
-              <pre className="max-h-[26rem] overflow-auto bg-inset px-3.5 py-3 font-mono text-ui leading-5 break-words whitespace-pre-wrap text-foreground">
+              <pre className="max-h-[26rem] overflow-auto bg-inset px-3 py-3 font-mono text-ui leading-5 break-words whitespace-pre-wrap text-foreground">
                 {callOf(entry.name, entry.args, true)}
               </pre>
             </InputBand>
@@ -402,7 +402,7 @@ export function Step({
           {/* The output band: the verdict in the channel's words and its size;
               at the right the views it reads in, copy, and the result's
               pointer — the one place it is shown. */}
-          <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-inset/60 px-3.5 py-1 text-xs text-muted-foreground">
+          <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-inset/60 px-3 py-1 text-xs text-muted-foreground">
             {agent || !reading ? (
               <State state={failed ? "error" : "ok"} label={failed ? envelope?.error : "ok"} className="text-xs" />
             ) : (
@@ -425,11 +425,11 @@ export function Step({
           {/* Human: the result in the shape it came back in. Agent: the string
               the model received, verbatim — stamp line and all. */}
           {agent ? (
-            <pre className="max-h-[26rem] overflow-auto border-t border-border px-3.5 py-3 font-mono text-ui leading-5 break-words whitespace-pre-wrap text-muted-foreground">
+            <pre className="max-h-[26rem] overflow-auto border-t border-border px-3 py-3 font-mono text-ui leading-5 break-words whitespace-pre-wrap text-muted-foreground">
               {entry.result || "empty"}
             </pre>
           ) : current ? (
-            <div className={cn("border-t border-border", !current.flush && "px-3.5 py-3")}>
+            <div className={cn("border-t border-border", !current.flush && "px-3 py-3")}>
               <Clamp key={current.key} long={current.long}>
                 {current.render()}
               </Clamp>
@@ -450,7 +450,7 @@ function InstallProgress({ steps, removing }: { steps: Installing[]; removing?: 
   const now = steps.find((s) => s.state === "started");
   const refused = steps.filter((s) => s.state === "refused").length;
   return (
-    <span className="inline-flex min-w-0 items-center gap-1.5">
+    <span className="inline-flex min-w-0 items-center gap-2">
       <span
         className="relative h-1 w-16 shrink-0 overflow-hidden rounded-full bg-wash"
         role="progressbar"

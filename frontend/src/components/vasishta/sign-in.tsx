@@ -63,7 +63,7 @@ export function SignInFields({ next, unreachable }: { next: string; unreachable:
   // own attributes here before React hydrates.
   return (
     <form onSubmit={submit} className="grid gap-4" suppressHydrationWarning>
-      <div className="grid gap-1.5">
+      <div className="grid gap-2">
         <Label htmlFor={`${id}-u`}>Email</Label>
         <Input
           id={`${id}-u`}
@@ -76,7 +76,7 @@ export function SignInFields({ next, unreachable }: { next: string; unreachable:
           required
         />
       </div>
-      <div className="grid gap-1.5">
+      <div className="grid gap-2">
         <Label htmlFor={`${id}-p`}>Password</Label>
         <Input
           id={`${id}-p`}

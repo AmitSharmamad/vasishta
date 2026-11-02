@@ -43,6 +43,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
   const own = FRAMES[appOf(path)];
   const kept = !!own && own !== home;
   const frame: Frame = kept ? own : home;
+  if (frame.bare && search?.has(frame.bare)) return <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>;
 
   const view: View | null = frame.view ? (search?.get("view") === "grid" ? "grid" : search?.get("view") === "list" ? "list" : frame.view) : null;
   const sort = frame.sorts ? (frame.sorts.find((s) => s.value === search?.get("sort")) ?? frame.sorts[0]!) : null;
@@ -77,7 +78,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
   return (
     <div className="flex min-h-0 flex-1">
       {side.length ? (
-        <nav aria-label="Places" className="flex w-52 shrink-0 flex-col gap-0.5 overflow-y-auto bg-card p-2 shadow-[1px_0_0_0_var(--border)] max-md:hidden">
+        <nav aria-label="Places" className="flex w-52 shrink-0 flex-col gap-1 overflow-y-auto bg-card p-2 shadow-[1px_0_0_0_var(--border)] max-md:hidden">
           {side.map(({ href: to, label, Icon }) => {
             const on = sideAt(to);
             const follow = () => (placed || kept ? router.push(to) : goTo(to));
@@ -96,7 +97,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
                   variant="ghost"
                   aria-current={on ? "page" : undefined}
                   onClick={follow}
-                  className={cn("h-8 justify-start gap-2.5 px-2.5 font-normal", on ? "bg-wash text-foreground" : "text-muted-foreground")}
+                  className={cn("h-8 justify-start gap-2 px-2 font-normal", on ? "bg-wash text-foreground" : "text-muted-foreground")}
                 >
                   <Icon />
                   <span className="truncate">{label}</span>
@@ -117,7 +118,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
                 size="xs"
                 aria-current={appOf(to) === appOf(path) ? "page" : undefined}
                 onClick={() => router.push(to)}
-                className={cn("shrink-0 gap-1.5 rounded-full px-2.5", appOf(to) === appOf(path) ? "bg-wash text-foreground" : "text-muted-foreground")}
+                className={cn("shrink-0 gap-2 rounded-full px-2", appOf(to) === appOf(path) ? "bg-wash text-foreground" : "text-muted-foreground")}
               >
                 <Icon />
                 {label}
@@ -130,7 +131,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
             {frame.filter ? <Filter key={here?.href ?? path} value={search?.get(frame.filter) ?? ""} onSettle={(q) => router.replace(withParam(frame.filter!, q))} /> : null}
             <span className="flex-1" />
             {views ? (
-              <div role="group" aria-label="Show" className="flex shrink-0 rounded-md bg-secondary p-0.5">
+              <div role="group" aria-label="Show" className="flex shrink-0 rounded-md bg-secondary p-1">
                 {views.map(({ href: to, label }) => (
                   <Button
                     key={to}
@@ -138,7 +139,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
                     size="xs"
                     aria-pressed={to === here?.href}
                     onClick={() => goTo(to)}
-                    className={cn("px-2.5", to === here?.href ? "bg-background text-foreground shadow-card hover:bg-background" : "text-muted-foreground")}
+                    className={cn("px-2", to === here?.href ? "bg-background text-foreground shadow-card hover:bg-background" : "text-muted-foreground")}
                   >
                     {label}
                   </Button>
@@ -164,7 +165,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
               </DropdownMenu>
             ) : null}
             {view ? (
-              <div role="group" aria-label="View" className="flex rounded-md bg-secondary p-0.5">
+              <div role="group" aria-label="View" className="flex rounded-md bg-secondary p-1">
                 {(["grid", "list"] as const).map((v) => (
                   <Button
                     key={v}
@@ -172,7 +173,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
                     size="xs"
                     aria-pressed={v === view}
                     onClick={() => router.replace(withParam("view", v === frame.view ? "" : v))}
-                    className={cn("px-2.5", v === view ? "bg-background text-foreground shadow-card hover:bg-background" : "text-muted-foreground")}
+                    className={cn("px-2", v === view ? "bg-background text-foreground shadow-card hover:bg-background" : "text-muted-foreground")}
                   >
                     {v === "grid" ? "Grid" : "List"}
                   </Button>

@@ -21,7 +21,7 @@ export function Panel({
     <section className={cn("rounded-lg border border-border bg-card", className)}>
       {title || aside ? (
         <div className="flex min-h-10 items-center gap-3 border-b border-border px-4 py-2">
-          {title ? <h2 className="text-ui font-medium text-foreground">{title}</h2> : null}
+          {title ? <h2 className="type-h3">{title}</h2> : null}
           {aside ? <div className="ml-auto flex items-center gap-2">{aside}</div> : null}
         </div>
       ) : null}

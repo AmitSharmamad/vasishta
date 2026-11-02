@@ -18,7 +18,7 @@
 // side pane's own view for its type.
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { MemoryRow } from "@/lib/agent";
+import type { FileRow, MemoryRow } from "@/lib/agent";
 import { hashOfId } from "@/lib/chat-stream";
 import { fileUrl } from "@/lib/files";
 import { Icons, type IconType } from "@/lib/icons";
@@ -34,14 +34,16 @@ import { TextView } from "@/components/chat/text-view";
 import { Failed, Loading } from "@/components/chat/viewer-status";
 import { appFor } from "../apps";
 import { chatHref } from "../links";
+import { MediaLibrary } from "./library";
 import { DEFAULT_APPS, appHref, usePlayed, type AppHref, type Played } from "./media";
 
-export function MediaApp({ app }: { app: AppHref }) {
+export function MediaApp({ app, files = [] }: { app: AppHref; files?: FileRow[] }) {
   const search = useSearchParams();
   const raw = search?.get("item") ?? null;
   const props = parsed(raw);
   if (app === "/music") return <Music raw={raw} props={props} />;
-  if (app === "/videos") return <Videos raw={raw} props={props} />;
+  if (app === "/videos") return <Videos raw={raw} props={props} files={files} />;
+  if (app === "/preview") return <Previewer raw={raw} props={props} files={files} view={search?.get("view") ?? null} />;
   if (app === "/maps") return <Maps raw={raw} props={props} />;
   if (app !== "/youtube") return <FileApp app={app} view={search?.get("view") ?? null} raw={raw} props={props} />;
   return props ? (
@@ -66,36 +68,59 @@ function Staged({ raw, children }: { raw: string; children: ReactNode }) {
   );
 }
 
-function Videos({ raw, props }: { raw: string | null; props: Record<string, unknown> | null }) {
-  const router = useRouter();
+function Videos({ raw, props, files }: { raw: string | null; props: Record<string, unknown> | null; files: FileRow[] }) {
   const played = usePlayed("/videos");
-  // Known by its path: a replay from the list adds `playing` to the same file.
-  const source = played.find((p) => props && p.element.props.path === props.path);
+  if (!props) return <MediaLibrary app="/videos" files={files} played={played} />;
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {props ? (
-        <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex shrink-0 items-center gap-3 px-4 py-2.5 shadow-[inset_0_-1px_0_0_var(--border)]">
-            <span className="min-w-0 flex-1 truncate text-ui">{source?.label ?? String(props.name ?? props.path ?? "")}</span>
-            {source ? (
-              <Button variant="ghost" size="sm" onClick={() => router.push(chatHref(source.session))} className="text-muted-foreground">
-                <Icons.Chat />
-                Open chat
-              </Button>
-            ) : null}
-          </div>
-          <Staged raw={raw!}>
-            <VideoFile {...(props as FileProps)} />
-          </Staged>
-        </div>
+      <ViewerBar app="/videos" props={props} played={played} />
+      <Staged raw={raw!}>
+        <VideoFile {...(props as FileProps)} />
+      </Staged>
+    </div>
+  );
+}
+
+/** Preview: the library when nothing is open, else the image or PDF full-bleed under its bar. */
+function Previewer({ raw, props, files, view }: { raw: string | null; props: Record<string, unknown> | null; files: FileRow[]; view: string | null }) {
+  const played = usePlayed("/preview");
+  const Draw = view ? FILES[view] : undefined;
+  if (!props || !Draw) return <MediaLibrary app="/preview" files={files} played={played} />;
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <ViewerBar app="/preview" props={props} played={played} />
+      <Staged raw={raw!}>
+        <Draw {...(props as FileProps)} />
+      </Staged>
+    </div>
+  );
+}
+
+/** Over an open file: back to the library, the file's name, the chat it came from, and Download. */
+function ViewerBar({ app, props, played }: { app: AppHref; props: Record<string, unknown>; played: Played[] }) {
+  const router = useRouter();
+  const source = played.find((p) => p.element.props.path === props.path);
+  const path = String(props.path ?? "");
+  const name = source?.label ?? String(props.name ?? path.slice(path.lastIndexOf("/") + 1));
+  return (
+    <div className="flex h-12 shrink-0 items-center gap-2 px-2 shadow-[inset_0_-1px_0_0_var(--border)]">
+      <Button variant="ghost" size="sm" onClick={() => router.push(app)} className="text-muted-foreground">
+        <Icons.ChevronLeft />
+        Library
+      </Button>
+      <span className="min-w-0 flex-1 truncate text-center text-ui font-medium">{name}</span>
+      {source ? (
+        <Button variant="ghost" size="sm" onClick={() => router.push(chatHref(source.session))} className="text-muted-foreground">
+          <Icons.Chat />
+          Open chat
+        </Button>
       ) : null}
-      <div className={cn("flex min-h-0 flex-col gap-2 overflow-y-auto p-4", props ? "max-h-56 shrink-0" : "flex-1")}>
-        <p className="text-xs text-faint">Played on this desktop</p>
-        {played.length ? null : <p className="text-ui text-muted-foreground">A video a chat plays opens here.</p>}
-        {played.map((p) => (
-          <PlayedRow key={p.id} item={p} Glyph={Icons.FileVideo} current={p === source} />
-        ))}
-      </div>
+      <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
+        <a href={fileUrl({ staged_file: path, name, content_type: "", bytes: 0 })} download={name}>
+          <Icons.Download />
+          Download
+        </a>
+      </Button>
     </div>
   );
 }
@@ -207,7 +232,7 @@ function Track({ props, played, at }: { props: Record<string, unknown>; played: 
           </Button>
         ) : null}
       </div>
-      <div className="flex w-full flex-col gap-1.5">
+      <div className="flex w-full flex-col gap-2">
         <Slider
           aria-label="Position"
           min={0}
@@ -308,7 +333,7 @@ function Maps({ raw, props }: { raw: string | null; props: Record<string, unknow
   };
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-3 px-4 py-2.5 shadow-[inset_0_-1px_0_0_var(--border)]">
+      <div className="flex shrink-0 items-center gap-3 px-4 py-2 shadow-[inset_0_-1px_0_0_var(--border)]">
         <form
           className="flex w-full max-w-2xl items-center gap-2"
           onSubmit={(e) => {
