@@ -30,9 +30,7 @@ type LookChoice = Theme["look"] | "jarvis";
 
 const LOOKS: { value: LookChoice; label: string; hint: string }[] = [
   { value: "halo", label: "Halo", hint: "Light and depth" },
-  { value: "minimal", label: "Minimal", hint: "A page and its words" },
-  { value: "slate", label: "Slate", hint: "Solid and quiet" },
-  { value: "glass", label: "Glass", hint: "Frosted over the background" },
+  { value: "slate", label: "Slate", hint: "Solid, no transparency" },
   { value: "parchment", label: "Parchment", hint: "Paper by torchlight" },
   { value: "retro", label: "Retro", hint: "Old desktops in neon" },
   {
@@ -404,7 +402,7 @@ export function ThemePrefs() {
         </div>
       </SettingsSection>
 
-      {!jarvis && theme.look !== "minimal" ? (
+      {!jarvis ? (
         <SettingsSection level={3} id="colour" title="Colour and light" description="The colour of the desktop, and how it is lit.">
           <div className={STACK}>
             {theme.look === "halo" ? <HaloOptions theme={theme} set={set} /> : null}

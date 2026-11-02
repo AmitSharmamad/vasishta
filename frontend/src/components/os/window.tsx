@@ -109,15 +109,22 @@ export function OsWindow({
   const box = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
   // A window grows out of its app's dock tile and goes back into it (causality: it comes from
-  // what was clicked). An app with no tile, or reduced motion, keeps the plain rise.
+  // what was clicked). Every open app has a tile: the dock's own, or the one it adds while the app
+  // is open (desktop.tsx), which exists once this window's commit lands, so the flight is decided
+  // then. An app without one rises in place; reduced motion skips both.
   const tileKey = appKeyOf(start);
-  const [flies] = useState(() => typeof document !== "undefined" && !!tileOf(tileKey) && !stillness());
   const fly = (back: boolean): Promise<unknown> => {
     const el = box.current;
+    // A flight already under way, or a window held at its tile, is let go first, so the window is
+    // measured where it rests and never stays at the tile.
+    el?.getAnimations().forEach((animation) => animation.cancel());
+    // A page in the background does not animate (the browser pauses it): no flight there.
+    if (!el || stillness() || document.visibilityState !== "visible") return Promise.resolve();
     const tile = tileOf(tileKey);
-    if (!el || !tile || stillness()) return Promise.resolve();
-    // A flight already under way is stopped first, so the window is measured where it rests.
-    el.getAnimations().forEach((animation) => animation.cancel());
+    if (!tile) {
+      if (back) return Promise.resolve();
+      return el.animate([{ transform: "translateY(12px) scale(0.94)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }).finished.catch(() => {});
+    }
     const from = tile.getBoundingClientRect();
     const to = el.getBoundingClientRect();
     const away = {
@@ -125,15 +132,19 @@ export function OsWindow({
       opacity: 0,
     };
     const here = { transform: "none", opacity: 1 };
-    return el
-      .animate(back ? [here, away] : [away, here], { duration: back ? 320 : 480, easing: back ? "cubic-bezier(0.65, 0, 0.35, 1)" : "cubic-bezier(0.22, 1, 0.36, 1)" })
+    const duration = back ? 320 : 480;
+    const flight = el
+      // Going back, the window holds at the tile until it is hidden, so it never flashes back in between.
+      .animate(back ? [here, away] : [away, here], { duration, easing: back ? "cubic-bezier(0.65, 0, 0.35, 1)" : "cubic-bezier(0.22, 1, 0.36, 1)", fill: back ? "forwards" : "none" })
       .finished.catch(() => {});
+    // Never wait on a flight longer than it lasts: minimise must land even if the animation stalls.
+    return Promise.race([flight, new Promise((done) => setTimeout(done, duration + 120))]);
   };
   const hide = () => void fly(true).then(onHide);
   const wasHidden = useRef(hidden);
   // Opening, and coming back from the dock: out of the tile.
   useLayoutEffect(() => {
-    if (flies) void fly(false);
+    void fly(false);
     // Once, as the window opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -333,7 +344,6 @@ export function OsWindow({
         className={cn(
           "absolute flex flex-col overflow-hidden rounded-[14px] border bg-card shadow-raised",
           "transition-[opacity,scale,translate] duration-300 ease-(--motion-ease) motion-reduce:transition-none",
-          !flies && "starting:translate-y-3 starting:scale-[0.94] starting:opacity-0",
           focused ? "border-foreground/15" : "border-border",
           snap === "free" ? "h-[min(640px,85%)] w-[min(880px,75%)] min-h-48 min-w-80" : SNAPPED[snap],
           "max-md:inset-0! max-md:h-full! max-md:w-full! max-md:rounded-none max-md:border-0",

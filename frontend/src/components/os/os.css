@@ -1204,115 +1204,6 @@ body:has([data-os-desktop][data-look="retro"]) [data-slot="tooltip-content"] {
   display: none;
 }
 
-/* ── Minimal ─────────────────────────────────────────────────────────────────
-   Settings › Appearance › Look › Minimal: a page and its words, as Notion keeps
-   it, for whoever wants nothing else. No background, no colour, no glass, no
-   glow: the bar is the page, the dock is its glyphs, a window is a hairline and
-   a soft lift, the composer a hairline. Notion's own palette in either mode,
-   warm grey ink on white, soft white on #191919, every ink held at AA (Notion's
-   grey is nudged a shade darker to reach 4.5:1). The typeface stays the user's;
-   what waits on you keeps its saffron pill, and its glow goes. */
-body:has([data-os-desktop][data-look="minimal"]) {
-  --color-canvas: #191919;
-  --color-ink: #e3e3e1;
-  --color-dim: #9b9b9b;
-  --color-faint: #8f8f8f;
-  --color-line: #5a5a5a;
-  --background: #191919;
-  --foreground: #e3e3e1;
-  --card: #191919;
-  --card-foreground: #e3e3e1;
-  --popover: #252525;
-  --popover-foreground: #e3e3e1;
-  --primary: #e3e3e1;
-  --primary-foreground: #191919;
-  --secondary: #2a2a2a;
-  --secondary-foreground: #e3e3e1;
-  --muted: #202020;
-  --muted-foreground: #9b9b9b;
-  --border: rgb(255 255 255 / 0.094);
-  --border-muted: rgb(255 255 255 / 0.06);
-  --input: rgb(255 255 255 / 0.35);
-  --field: #202020;
-  --wash: rgb(255 255 255 / 0.055);
-  --wash-foreground: #e3e3e1;
-  --inset: #202020;
-  --ring: #e3e3e1;
-  --shadow-card: none;
-  --shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px rgb(0 0 0 / 0.35);
-  --shadow-field: none;
-  --shadow-bar: none;
-}
-:root[data-mode="light"] body:has([data-os-desktop][data-look="minimal"]) {
-  --color-canvas: #ffffff;
-  --color-ink: #37352f;
-  --color-dim: #6b6a66;
-  --color-faint: #6b6a66;
-  --color-line: #a3a29e;
-  --background: #ffffff;
-  --foreground: #37352f;
-  --card: #ffffff;
-  --card-foreground: #37352f;
-  --popover: #ffffff;
-  --popover-foreground: #37352f;
-  --primary: #37352f;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f1ef;
-  --secondary-foreground: #37352f;
-  --muted: #f7f7f5;
-  --muted-foreground: #6b6a66;
-  --border: rgb(55 53 47 / 0.09);
-  --border-muted: rgb(55 53 47 / 0.06);
-  --input: rgb(55 53 47 / 0.55);
-  --field: #ffffff;
-  --wash: rgb(55 53 47 / 0.06);
-  --wash-foreground: #37352f;
-  --inset: #f7f7f5;
-  --ring: #37352f;
-  --shadow-raised: 0 0 0 1px rgb(15 15 15 / 0.05), 0 6px 18px rgb(15 15 15 / 0.08);
-}
-:is([data-os-desktop], [data-os-swatch])[data-look="minimal"] {
-  background-color: var(--background);
-  background-image: none;
-}
-/* The bar is the page: no fill of its own, no rule under it. */
-[data-os-desktop][data-look="minimal"] [data-os-bar] {
-  background: var(--background);
-  box-shadow: none;
-}
-/* The dock is its glyphs: no shelf, no tiles until the pointer rests on one. */
-[data-os-desktop][data-look="minimal"] [data-os-dock] {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-}
-[data-os-desktop][data-look="minimal"] [data-dock-tile] {
-  background: transparent;
-  color: var(--muted-foreground);
-}
-[data-os-desktop][data-look="minimal"] [data-dock-button]:is(:hover, [aria-current="true"]) [data-dock-tile] {
-  background: var(--wash);
-  color: var(--foreground);
-}
-/* A window is a hairline and a soft lift, its title bar the page's own. */
-[data-os-desktop][data-look="minimal"] [data-os-window] {
-  border-color: var(--border);
-  border-radius: 10px;
-  box-shadow: var(--shadow-raised);
-}
-[data-os-desktop][data-look="minimal"] [data-os-titlebar] {
-  background: var(--card);
-  box-shadow: inset 0 -1px 0 var(--border-muted);
-}
-[data-os-desktop][data-look="minimal"] [data-os-ground] [data-slot="composer"] {
-  border-color: var(--border);
-  box-shadow: none;
-}
-/* What waits on you keeps its pill; the glow at the foot goes. */
-[data-os-desktop][data-look="minimal"] [data-os-aura] {
-  display: none;
-}
-
 /* ── Halo (Settings › Appearance › Look) ─────────────────────────────────────
    Glass's frost over a ground lit by the theme colour (components/os/halo.tsx).
    The desktop wears Glass's look with no wallpaper, plus data-halo and its
@@ -1561,4 +1452,51 @@ body:has([data-os-desktop][data-halo][data-halo-layout][data-contents="solid"]) 
 :root[data-mode="light"] [data-os-desktop][data-halo][data-halo-accents] [data-chat-tab="on"] {
   background: color-mix(in oklab, var(--la) 14%, white);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--la) 55%, transparent);
+}
+
+/* A tile arriving in the dock (an app opened that the dock does not keep) grows in, and the
+   window then flies out of it. Under reduced motion it is simply there. */
+[data-os-dock] [data-dock-tile] {
+  transition: scale 200ms var(--motion-ease), opacity 200ms var(--motion-ease), background-color 200ms var(--motion-ease);
+}
+@starting-style {
+  [data-os-dock] [data-dock-tile] {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+/* ── Slate, polished (2026-11-02) ────────────────────────────────────────────
+   The solid look, no transparency: the desktop sits a step lighter than the
+   windows, so stacked windows never blend into it or into each other; windows
+   carry a clear edge and a real shadow, and the one in front the strongest. */
+[data-os-desktop][data-look="slate"][data-wallpaper="plain"] {
+  background-color: oklch(from var(--color-canvas) calc(l + 0.08) c h);
+}
+:root[data-mode="light"] [data-os-desktop][data-look="slate"][data-wallpaper="plain"] {
+  background-color: oklch(from var(--color-canvas) calc(l - 0.06) c h);
+}
+[data-os-desktop][data-look="slate"] [data-os-window] {
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35), 0 24px 56px -12px rgb(0 0 0 / 0.75);
+}
+[data-os-desktop][data-look="slate"] [data-os-window][data-focused] {
+  border-color: rgb(255 255 255 / 0.22);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4), 0 32px 72px -12px rgb(0 0 0 / 0.85);
+}
+:root[data-mode="light"] [data-os-desktop][data-look="slate"] [data-os-window] {
+  border-color: rgb(0 0 0 / 0.1);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08), 0 20px 48px -12px rgb(0 0 0 / 0.18);
+}
+:root[data-mode="light"] [data-os-desktop][data-look="slate"] [data-os-window][data-focused] {
+  border-color: rgb(0 0 0 / 0.16);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.1), 0 28px 64px -12px rgb(0 0 0 / 0.26);
+}
+/* Over a patterned background (Mesh, Horizon, Grain, Lines, Grid) the same lift, as a veil of light
+   over the whole desktop; a photograph is the ground itself and stays as it is. */
+[data-os-desktop][data-look="slate"]:not([data-wallpaper="plain"], [data-os-photo]) {
+  box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / 0.05);
+}
+:root[data-mode="light"] [data-os-desktop][data-look="slate"]:not([data-wallpaper="plain"], [data-os-photo]) {
+  box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 0.04);
 }

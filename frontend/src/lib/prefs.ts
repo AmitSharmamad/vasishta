@@ -37,8 +37,10 @@ export type Theme = {
   /** The theme colour: the background draws in it and every surface takes a breath of it.
    *  Custom is Halo's own three lights (haloCustom). */
   hue: "graphite" | "ocean" | "forest" | "plum" | "ember" | "custom";
-  /** Halo: Glass's frost over a ground lit by the theme colour (components/os/halo.tsx).
-   *  Slate: today's solid desktop. Glass: frosted over a wallpaper. Parchment: paper by torchlight.
+  /** Halo: frosted surfaces over a ground lit by the theme colour (components/os/halo.tsx); it
+   *  wears Glass's frost under the hood, so "glass" stays a value the desktop draws, never one
+   *  offered (it and Minimal were retired on 2026-11-02 and move to Halo when read).
+   *  Slate: the solid desktop, no transparency. Parchment: paper by torchlight.
    *  Retro: the old desktops in neon, an arcade after dark, with a few things to find.
    *  Minimal: a page and its words, as Notion keeps it: no backgrounds, no shadows, no colour. */
   look: "halo" | "slate" | "glass" | "parchment" | "retro" | "minimal";
@@ -115,6 +117,8 @@ const WALLPAPERS: Theme["wallpaper"][] = ["plain", "mesh", "horizon", "grain", "
 
 function themeOf(saved: Partial<Theme> | undefined): Theme {
   const theme = { ...PREF_DEFAULTS.theme, ...saved };
+  // Minimal and Glass were retired on 2026-11-02 (Halo is Glass's frost done right): either moves to Halo.
+  if ((theme.look as string) === "minimal" || (theme.look as string) === "glass") theme.look = "halo";
   // Halo became the default on 2026-11-02: a theme saved before it, still on the old default, moves to it once.
   if (saved && !("haloLight" in saved) && (saved.look ?? "slate") === "slate") theme.look = "halo";
   const wall = String(theme.wallpaper);
