@@ -499,7 +499,7 @@ export function Desktop({
           {/* An app open in a window that has no tile of its own (a file opened in Preview, Spreadsheet,
               Text Editor…): a tile while it is open, gone when its last window closes. */}
           {opened.map(({ href, label, Icon }) => (
-            <DockTile key={href} label={label} running front={!!frontWin && appOf(frontWin.at) === appOf(href)} onClick={() => open(href)} menu={tileMenu(href, label)}>
+            <DockTile key={href} label={label} running temporary front={!!frontWin && appOf(frontWin.at) === appOf(href)} onClick={() => open(href)} menu={tileMenu(href, label)}>
               <Icon />
             </DockTile>
           ))}
@@ -763,6 +763,7 @@ function Dock({ side, tuck, children }: { side: Dock; tuck: boolean; children: R
 function DockTile({
   label,
   running,
+  temporary = false,
   front = false,
   onClick,
   menu = [],
@@ -770,6 +771,8 @@ function DockTile({
 }: {
   label: string;
   running: boolean;
+  /** A tile the dock shows only while its app is open: it leaves with the app's last window. */
+  temporary?: boolean;
   front?: boolean;
   onClick: () => void;
   menu?: MenuItem[];
@@ -790,6 +793,7 @@ function DockTile({
         >
           <span
             data-dock-tile
+            data-dock-temporary={temporary ? "" : undefined}
             data-app={label.toLowerCase().replace(/\s+/g, "-")}
             className={cn(
               "grid size-11 place-items-center rounded-[13px] bg-secondary text-foreground transition-[scale,background-color] duration-200 ease-(--motion-ease) group-hover/tile:bg-wash motion-reduce:transition-none [&_svg]:size-5!",

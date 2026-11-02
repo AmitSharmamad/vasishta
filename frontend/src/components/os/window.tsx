@@ -141,6 +141,24 @@ export function OsWindow({
     return Promise.race([flight, new Promise((done) => setTimeout(done, duration + 120))]);
   };
   const hide = () => void fly(true).then(onHide);
+  // Closing is not minimising: the window fades and shrinks where it is. When it was its app's
+  // last window, the app's temporary dock tile shrinks out with it, so it leaves rather than
+  // blinks away. Chats' last window only hides (desktop.tsx), so it goes into its tile, as a
+  // minimise does.
+  const close = () => {
+    const el = box.current;
+    const last = document.querySelectorAll(`[data-os-window][data-window-app="${tileKey}"]`).length <= 1;
+    if (tileKey === "chats" && last) return hide();
+    if (!el || stillness() || document.visibilityState !== "visible") return onClose();
+    el.getAnimations().forEach((animation) => animation.cancel());
+    const timing = { duration: 160, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" as const };
+    const out = [el.animate([{ transform: "none", opacity: 1 }, { transform: "scale(0.96)", opacity: 0 }], timing).finished];
+    const tile = tileOf(tileKey);
+    if (last && tile?.hasAttribute("data-dock-temporary")) {
+      out.push(tile.animate([{ transform: "none", opacity: 1 }, { transform: "scale(0.4)", opacity: 0 }], { ...timing, duration: 200 }).finished);
+    }
+    void Promise.race([Promise.all(out).catch(() => {}), new Promise((done) => setTimeout(done, 320))]).then(onClose);
+  };
   const wasHidden = useRef(hidden);
   // Opening, and coming back from the dock: out of the tile.
   useLayoutEffect(() => {
@@ -322,7 +340,7 @@ export function OsWindow({
     { label: "Open as full page", onSelect: () => void window.open(href, "_blank", "noopener") },
     "rule",
     { label: "Minimise", onSelect: hide },
-    { label: "Close", danger: true, onSelect: onClose },
+    { label: "Close", danger: true, onSelect: close },
   ];
 
   return (
@@ -336,6 +354,7 @@ export function OsWindow({
       <section
         ref={box}
         data-os-window
+        data-window-app={tileKey}
         data-focused={focused ? "" : undefined}
         aria-label={title || "Window"}
         hidden={hidden}
@@ -406,7 +425,7 @@ export function OsWindow({
               <Icons.Minimise />
             </Button>
             <SnapLayouts snap={snap} onSnap={setSnap} />
-            <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={onClose} className="text-muted-foreground hover:bg-danger/15 hover:text-foreground">
+            <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={close} className="text-muted-foreground hover:bg-danger/15 hover:text-foreground">
               <Icons.Close />
             </Button>
           </span>
