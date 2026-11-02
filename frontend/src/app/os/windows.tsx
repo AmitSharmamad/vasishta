@@ -109,7 +109,7 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
   { at: "services", title: "Services", show: (_, search) => ({ page: <ServicesApp search={search} /> }) },
   { at: "monitor", title: "System Monitor", show: async () => ({ app: { kind: "monitor", running: await running() } }) },
   { at: "terminal", title: "Terminal", show: () => ({ app: { kind: "terminal" } }) },
-  { at: "music", title: "Music", show: () => ({ app: { kind: "music" } }) },
+  { at: "music", title: "Music", show: async () => ({ app: { kind: "music", files: await sandboxFiles() } }) },
   { at: "videos", title: "Videos", show: async () => ({ app: { kind: "videos", files: await sandboxFiles() } }) },
   { at: "youtube", title: "YouTube", show: () => ({ app: { kind: "youtube" } }) },
   { at: "maps", title: "Maps", show: () => ({ app: { kind: "maps" } }) },

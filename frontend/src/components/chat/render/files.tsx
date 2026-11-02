@@ -229,7 +229,7 @@ export const ExcalidrawFile = (props: Props) => (
 
 export const AudioFile = (props: Props) => (
   <Placed {...props} view="Audio" type="Audio" icon={Icons.FileAudio}>
-    {(s) => <AudioView url={s.url} command={s.command} compact={s.compact} />}
+    {(s) => <AudioView url={s.url} command={s.command} compact={s.compact} name={s.file.name} />}
   </Placed>
 );
 

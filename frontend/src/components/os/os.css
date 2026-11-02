@@ -1204,111 +1204,299 @@ body:has([data-os-desktop][data-look="retro"]) [data-slot="tooltip-content"] {
   display: none;
 }
 
-/* ── Minimal ─────────────────────────────────────────────────────────────────
-   Settings › Appearance › Look › Minimal: a page and its words, as Notion keeps
-   it, for whoever wants nothing else. No background, no colour, no glass, no
-   glow: the bar is the page, the dock is its glyphs, a window is a hairline and
-   a soft lift, the composer a hairline. Notion's own palette in either mode,
-   warm grey ink on white, soft white on #191919, every ink held at AA (Notion's
-   grey is nudged a shade darker to reach 4.5:1). The typeface stays the user's;
-   what waits on you keeps its saffron pill, and its glow goes. */
-body:has([data-os-desktop][data-look="minimal"]) {
-  --color-canvas: #191919;
-  --color-ink: #e3e3e1;
-  --color-dim: #9b9b9b;
-  --color-faint: #8f8f8f;
-  --color-line: #5a5a5a;
-  --background: #191919;
-  --foreground: #e3e3e1;
-  --card: #191919;
-  --card-foreground: #e3e3e1;
-  --popover: #252525;
-  --popover-foreground: #e3e3e1;
-  --primary: #e3e3e1;
-  --primary-foreground: #191919;
-  --secondary: #2a2a2a;
-  --secondary-foreground: #e3e3e1;
-  --muted: #202020;
-  --muted-foreground: #9b9b9b;
-  --border: rgb(255 255 255 / 0.094);
-  --border-muted: rgb(255 255 255 / 0.06);
-  --input: rgb(255 255 255 / 0.35);
-  --field: #202020;
-  --wash: rgb(255 255 255 / 0.055);
-  --wash-foreground: #e3e3e1;
-  --inset: #202020;
-  --ring: #e3e3e1;
-  --shadow-card: none;
-  --shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px rgb(0 0 0 / 0.35);
-  --shadow-field: none;
-  --shadow-bar: none;
+/* ── Halo (Settings › Appearance › Look) ─────────────────────────────────────
+   Glass's frost over a ground lit by the theme colour (components/os/halo.tsx).
+   The desktop wears Glass's look with no wallpaper, plus data-halo and its
+   options, so every frosted surface is Glass's own; what is Halo's is here:
+   three lights (key high, warm counter, a bridge between), each theme with its
+   own composition (data-halo-layout), how strongly it is lit
+   (data-halo-light), the light through the windows (data-halo-windows), the
+   theme colour on the dock's marks and the window in front (data-halo-accents),
+   and each app's own colour on its dock tile. Prototype: design/halo/index.html. */
+@property --la { syntax: "<color>"; inherits: true; initial-value: #7c98ce; }
+@property --lb { syntax: "<color>"; inherits: true; initial-value: #e2ac60; }
+@property --lc { syntax: "<color>"; inherits: true; initial-value: #6c749c; }
+@property --ax { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --ay { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --aw { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --ah { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --bx { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --by { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --bw { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --bh { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --cx { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --cy { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --cw { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --ch { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+/* The lights in each preset colour: kept a step below full saturation. Custom sets them inline. */
+:is([data-os-desktop], [data-os-swatch])[data-halo] { --la: #7c98ce; --lb: #e2ac60; --lc: #6c749c; --glow: 1; }
+:is([data-os-desktop], [data-os-swatch])[data-halo][data-hue="ocean"] { --la: #3a80ec; --lb: #2cb6c4; --lc: #605cd6; }
+:is([data-os-desktop], [data-os-swatch])[data-halo][data-hue="forest"] { --la: #34a074; --lb: #b8b658; --lc: #267c8c; }
+:is([data-os-desktop], [data-os-swatch])[data-halo][data-hue="plum"] { --la: #9668e4; --lb: #de6c9c; --lc: #5c58cc; }
+:is([data-os-desktop], [data-os-swatch])[data-halo][data-hue="ember"] { --la: #e4623e; --lb: #eca652; --lc: #aa3e5c; }
+[data-os-desktop][data-halo][data-halo-light="subtle"] { --glow: 0.55; }
+[data-os-desktop][data-halo][data-halo-light="vivid"] { --glow: 1.45; }
+
+/* Where the lights sit: position (x, y) and size (w, h) of the key, counter and bridge. */
+[data-halo][data-halo-layout="corners"]  { --ax: -30vw; --ay: -60vh; --aw: 92vw;  --ah: 120vh; --bx: 48vw;  --by: 58vh;  --bw: 78vw; --bh: 100vh; --cx: 18vw;  --cy: 30vh;  --cw: 70vw; --ch: 80vh; }
+[data-halo][data-halo-layout="horizon"]  { --ax: -10vw; --ay: 52vh;  --aw: 120vw; --ah: 100vh; --bx: 52vw;  --by: -42vh; --bw: 70vw; --bh: 90vh;  --cx: -24vw; --cy: 8vh;   --cw: 64vw; --ch: 80vh; }
+[data-halo][data-halo-layout="diagonal"] { --ax: 44vw;  --ay: -52vh; --aw: 84vw;  --ah: 115vh; --bx: -32vw; --by: 46vh;  --bw: 82vw; --bh: 105vh; --cx: 14vw;  --cy: 8vh;   --cw: 70vw; --ch: 84vh; }
+[data-halo][data-halo-layout="centre"]   { --ax: 12vw;  --ay: -8vh;  --aw: 76vw;  --ah: 116vh; --bx: -36vw; --by: 58vh;  --bw: 72vw; --bh: 92vh;  --cx: 62vw;  --cy: 52vh;  --cw: 62vw; --ch: 84vh; }
+[data-halo][data-halo-layout="sunset"]   { --ax: -26vw; --ay: 42vh;  --aw: 104vw; --ah: 104vh; --bx: 38vw;  --by: 56vh;  --bw: 82vw; --bh: 92vh;  --cx: 46vw;  --cy: -54vh; --cw: 64vw; --ch: 84vh; }
+
+/* The ground: near-black with a breath of the key light at the top; colours and positions glide on a change. */
+[data-os-desktop][data-halo][data-halo-layout] {
+  background:
+    radial-gradient(140% 100% at 50% -20%, color-mix(in oklab, var(--la) 12%, #0d0e13), transparent 70%),
+    linear-gradient(180deg, #0d0e13, #0b0c10);
+  transition:
+    --la 1.6s var(--motion-ease), --lb 1.6s var(--motion-ease), --lc 1.6s var(--motion-ease),
+    --ax 1.8s var(--motion-ease), --ay 1.8s var(--motion-ease), --aw 1.8s var(--motion-ease), --ah 1.8s var(--motion-ease),
+    --bx 1.8s var(--motion-ease), --by 1.8s var(--motion-ease), --bw 1.8s var(--motion-ease), --bh 1.8s var(--motion-ease),
+    --cx 1.8s var(--motion-ease), --cy 1.8s var(--motion-ease), --cw 1.8s var(--motion-ease), --ch 1.8s var(--motion-ease);
 }
-:root[data-mode="light"] body:has([data-os-desktop][data-look="minimal"]) {
-  --color-canvas: #ffffff;
-  --color-ink: #37352f;
-  --color-dim: #6b6a66;
-  --color-faint: #6b6a66;
-  --color-line: #a3a29e;
-  --background: #ffffff;
-  --foreground: #37352f;
-  --card: #ffffff;
-  --card-foreground: #37352f;
-  --popover: #ffffff;
-  --popover-foreground: #37352f;
-  --primary: #37352f;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f1ef;
-  --secondary-foreground: #37352f;
-  --muted: #f7f7f5;
-  --muted-foreground: #6b6a66;
-  --border: rgb(55 53 47 / 0.09);
-  --border-muted: rgb(55 53 47 / 0.06);
-  --input: rgb(55 53 47 / 0.55);
-  --field: #ffffff;
-  --wash: rgb(55 53 47 / 0.06);
-  --wash-foreground: #37352f;
-  --inset: #f7f7f5;
-  --ring: #37352f;
-  --shadow-raised: 0 0 0 1px rgb(15 15 15 / 0.05), 0 6px 18px rgb(15 15 15 / 0.08);
+:root[data-mode="light"] [data-os-desktop][data-halo][data-halo-layout] {
+  background:
+    radial-gradient(140% 100% at 50% -20%, color-mix(in oklab, var(--la) 16%, #f7f8fb), transparent 70%),
+    linear-gradient(180deg, #f7f8fb, #eef0f4);
 }
-:is([data-os-desktop], [data-os-swatch])[data-look="minimal"] {
-  background-color: var(--background);
-  background-image: none;
-}
-/* The bar is the page: no fill of its own, no rule under it. */
-[data-os-desktop][data-look="minimal"] [data-os-bar] {
-  background: var(--background);
-  box-shadow: none;
-}
-/* The dock is its glyphs: no shelf, no tiles until the pointer rests on one. */
-[data-os-desktop][data-look="minimal"] [data-os-dock] {
+[data-os-desktop][data-halo] [data-os-ground] {
   background: transparent;
-  border-color: transparent;
+  text-shadow: none;
+}
+[data-halo-lights] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Each light fades out over eight eased steps, mixed in OKLab: no edge, no grey band where hues meet. */
+[data-halo-lights] > [data-light] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  filter: blur(64px);
+  will-change: transform;
+  transition: opacity 1.2s var(--motion-ease);
+  background: radial-gradient(closest-side in oklab,
+    color-mix(in oklab, var(--k) 100%, transparent) 0%,
+    color-mix(in oklab, var(--k) 82%, transparent) 14%,
+    color-mix(in oklab, var(--k) 60%, transparent) 30%,
+    color-mix(in oklab, var(--k) 40%, transparent) 46%,
+    color-mix(in oklab, var(--k) 22%, transparent) 62%,
+    color-mix(in oklab, var(--k) 10%, transparent) 76%,
+    color-mix(in oklab, var(--k) 3%, transparent) 89%,
+    transparent 100%);
+}
+[data-light="a"] { --k: var(--la); width: var(--aw); height: var(--ah); translate: var(--ax) var(--ay); opacity: calc(0.56 * var(--glow)); animation: halo-a 64s var(--motion-ease) infinite alternate; }
+[data-light="b"] { --k: var(--lb); width: var(--bw); height: var(--bh); translate: var(--bx) var(--by); opacity: calc(0.4 * var(--glow)); animation: halo-b 78s var(--motion-ease) infinite alternate; }
+[data-light="c"] { --k: var(--lc); width: var(--cw); height: var(--ch); translate: var(--cx) var(--cy); opacity: calc(0.26 * var(--glow)); filter: blur(96px) !important; animation: halo-c 92s var(--motion-ease) infinite alternate; }
+[data-light="p"] { --k: color-mix(in oklab, var(--la) 60%, white); width: 40vw; height: 40vw; translate: var(--px, 50vw) var(--py, 50vh); transform: translate(-50%, -50%); opacity: 0.1; }
+[data-halo-lights] > [data-light="vignette"] {
+  inset: 0; width: auto; height: auto; border-radius: 0; filter: none; translate: none;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.38) 100%);
+}
+[data-halo-lights] > [data-light="grain"] {
+  inset: 0; width: auto; height: auto; border-radius: 0; filter: none; translate: none; opacity: 0.12; mix-blend-mode: soft-light;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+/* In light the lights are daylight: softer, and the edges stay bright. */
+:root[data-mode="light"] [data-halo-lights] > :is([data-light="a"], [data-light="b"], [data-light="c"]) { filter: blur(80px) saturate(0.9); }
+:root[data-mode="light"] [data-light="a"] { opacity: calc(0.34 * var(--glow)); }
+:root[data-mode="light"] [data-light="b"] { opacity: calc(0.26 * var(--glow)); }
+:root[data-mode="light"] [data-light="c"] { opacity: calc(0.16 * var(--glow)); }
+:root[data-mode="light"] [data-halo-lights] > [data-light="vignette"] { display: none; }
+:root[data-mode="light"] [data-halo-lights] > [data-light="grain"] { opacity: 0.06; }
+@keyframes halo-a { to { transform: translate(10vw, 8vh) rotate(8deg) scale(1.08); } }
+@keyframes halo-b { to { transform: translate(-8vw, -6vh) rotate(-6deg) scale(1.06); } }
+@keyframes halo-c { to { transform: translate(-6vw, -10vh) rotate(10deg) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-halo-lights] > [data-light] { animation: none; }
+  [data-halo-lights] > [data-light="p"] { display: none; }
+}
+:root[data-motion="reduce"] [data-halo-lights] > [data-light="p"] { display: none; }
+
+/* The light shows faintly through the windows (Window gradient). */
+[data-os-desktop][data-halo][data-halo-windows] [data-os-window-body] {
+  background-image:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--la) 14%, transparent), transparent 62%),
+    radial-gradient(110% 90% at 100% 100%, color-mix(in oklab, var(--lb) 10%, transparent), transparent 60%);
+}
+/* The window in front: a brighter edge of light and a deeper shadow, in the key light. */
+[data-os-desktop][data-halo] [data-os-window][data-focused] {
+  border-color: rgb(255 255 255 / 0.18);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--la) 45%, rgb(255 255 255 / 0.3)),
+    0 40px 100px -24px rgb(0 0 0 / 0.85),
+    0 2px 8px rgb(0 0 0 / 0.25);
+}
+:root[data-mode="light"] [data-os-desktop][data-halo] [data-os-window][data-focused] {
+  border-color: rgb(0 0 0 / 0.14);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 40px 90px -16px rgb(0 0 0 / 0.24), 0 2px 8px rgb(0 0 0 / 0.08);
+}
+/* The dock floats as a pill. */
+[data-os-desktop][data-halo] [data-os-dock] {
+  border-radius: 999px;
+}
+/* Each app its own colour, flat: a soft tint behind the glyph, the glyph a lighter tone (never a gradient or a bevel). */
+[data-halo] :is([data-dock-tile], [data-app-icon]) { --app: #8c93a3; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="chats"] { --app: #3b7bea; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="library"] { --app: #d0742f; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="notepad"] { --app: #2f9e6a; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="memories"] { --app: #1f9a9a; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="store"] { --app: #8a63e6; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="timeline"] { --app: #c2477a; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="preview"] { --app: #3b9be0; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="videos"] { --app: #d65a5a; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="music"] { --app: #d65a9a; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="maps"] { --app: #2f9e6a; }
+[data-os-desktop][data-halo] :is([data-dock-tile], [data-app-icon]) {
+  background: color-mix(in oklab, var(--app) 22%, transparent);
+  color: color-mix(in oklab, var(--app) 45%, white);
+}
+[data-os-desktop][data-halo] [data-dock-button]:hover [data-dock-tile] {
+  background: color-mix(in oklab, var(--app) 32%, transparent);
+}
+:root[data-mode="light"] [data-os-desktop][data-halo] :is([data-dock-tile], [data-app-icon]) {
+  background: color-mix(in oklab, var(--app) 16%, white);
+  color: color-mix(in oklab, var(--app) 78%, black);
+}
+/* Theme accents (an option): the theme colour on the dock's marks, the window in front and the current tab.
+   Saffron stays for what waits on you. */
+[data-os-desktop][data-halo][data-halo-accents] [data-dock-mark] {
+  background: color-mix(in oklab, var(--la) 70%, white);
+}
+[data-os-desktop][data-halo][data-halo-accents] [data-os-window][data-focused] {
+  border-color: color-mix(in oklab, var(--la) 55%, transparent);
+}
+[data-os-desktop][data-halo][data-halo-accents] [data-chat-tab="on"] {
+  background: color-mix(in oklab, var(--la) 16%, var(--background));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--la) 50%, transparent);
+}
+
+/* A Halo swatch (Settings): the three lights in the theme's composition, small. */
+[data-os-swatch][data-halo] { --p1: 10% 0%; --p2: 92% 100%; --p3: 50% 62%; }
+[data-os-swatch][data-halo][data-halo-layout="horizon"] { --p1: 50% 108%; --p2: 88% 0%; --p3: 8% 40%; }
+[data-os-swatch][data-halo][data-halo-layout="diagonal"] { --p1: 96% 0%; --p2: 4% 100%; --p3: 50% 50%; }
+[data-os-swatch][data-halo][data-halo-layout="centre"] { --p1: 50% 36%; --p2: 4% 96%; --p3: 96% 92%; }
+[data-os-swatch][data-halo][data-halo-layout="sunset"] { --p1: 16% 100%; --p2: 80% 104%; --p3: 82% 0%; }
+[data-os-swatch][data-halo][data-halo-layout] {
+  background:
+    radial-gradient(70% 80% at var(--p1), color-mix(in oklab, var(--la) 70%, transparent), transparent 70%),
+    radial-gradient(70% 80% at var(--p2), color-mix(in oklab, var(--lb) 60%, transparent), transparent 70%),
+    radial-gradient(60% 70% at var(--p3), color-mix(in oklab, var(--lc) 45%, transparent), transparent 70%),
+    #0d0e13;
+}
+:root[data-mode="light"] [data-os-swatch][data-halo][data-halo-layout] {
+  background:
+    radial-gradient(70% 80% at var(--p1), color-mix(in oklab, var(--la) 40%, transparent), transparent 70%),
+    radial-gradient(70% 80% at var(--p2), color-mix(in oklab, var(--lb) 34%, transparent), transparent 70%),
+    radial-gradient(60% 70% at var(--p3), color-mix(in oklab, var(--lc) 26%, transparent), transparent 70%),
+    #f4f5f8;
+}
+
+/* Halo's windows hold their words: overlapping windows must never read through each other, so a
+   window's page is nearly opaque (a hint of the light stays), whatever Glass's blur says. Solid is
+   fully opaque. Bars, the dock and menus keep Glass's frost. */
+body:has([data-os-desktop][data-halo][data-halo-layout]) {
+  --os-body: 0.94;
+}
+body:has([data-os-desktop][data-halo][data-halo-layout][data-contents="solid"]) {
+  --os-body: 1;
+}
+
+/* More apps, for the app grid. */
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="search"] { --app: #5b8def; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="subscriptions"] { --app: #e0a43a; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="help"] { --app: #5b8def; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="system-monitor"] { --app: #2f9e6a; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="youtube"] { --app: #e05a4f; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="spreadsheet"] { --app: #2f9e6a; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="text-editor"] { --app: #5b8def; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="excalidraw"] { --app: #8a63e6; }
+[data-halo] :is([data-dock-tile], [data-app-icon]):is([data-app="chess"], [data-app="sudoku"], [data-app="mario"], [data-app="tic-tac-toe"]) { --app: #d0742f; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="github"] { --app: #8c93a3; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="slack"] { --app: #c2477a; }
+/* App icons are flat: no shadow under the tile (a tint plus a shadow reads as 3D). Floating things keep theirs. */
+[data-os-desktop][data-halo] [data-app-icon] {
   box-shadow: none;
 }
-[data-os-desktop][data-look="minimal"] [data-dock-tile] {
-  background: transparent;
-  color: var(--muted-foreground);
+[data-os-desktop][data-halo] .group\/app:hover [data-app-icon] {
+  background: color-mix(in oklab, var(--app) 32%, transparent);
 }
-[data-os-desktop][data-look="minimal"] [data-dock-button]:is(:hover, [aria-current="true"]) [data-dock-tile] {
-  background: var(--wash);
-  color: var(--foreground);
-}
-/* A window is a hairline and a soft lift, its title bar the page's own. */
-[data-os-desktop][data-look="minimal"] [data-os-window] {
-  border-color: var(--border);
-  border-radius: 10px;
-  box-shadow: var(--shadow-raised);
-}
-[data-os-desktop][data-look="minimal"] [data-os-titlebar] {
-  background: var(--card);
-  box-shadow: inset 0 -1px 0 var(--border-muted);
-}
-[data-os-desktop][data-look="minimal"] [data-os-ground] [data-slot="composer"] {
-  border-color: var(--border);
+
+/* The top bar: no hairline under it, a soft gradient of the frost that fades into the desktop. */
+[data-os-desktop][data-halo] [data-os-bar] {
   box-shadow: none;
+  background-color: transparent;
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--os-frost) 78%, transparent), color-mix(in oklab, var(--os-frost) 22%, transparent));
 }
-/* What waits on you keeps its pill; the glow at the foot goes. */
-[data-os-desktop][data-look="minimal"] [data-os-aura] {
-  display: none;
+:root[data-mode="light"] [data-os-desktop][data-halo] [data-os-bar] {
+  box-shadow: none;
+  background-color: transparent;
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--os-frost) 86%, transparent), color-mix(in oklab, var(--os-frost) 30%, transparent));
+}
+
+/* Theme accents in light mode: the same three places, in a deeper mix so they read on white
+   (and above light mode's own window edge). */
+:root[data-mode="light"] [data-os-desktop][data-halo][data-halo-accents] [data-dock-mark] {
+  background: color-mix(in oklab, var(--la) 80%, black);
+}
+:root[data-mode="light"] [data-os-desktop][data-halo][data-halo-accents] [data-os-window][data-focused] {
+  border-color: color-mix(in oklab, var(--la) 70%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 0 0 1px color-mix(in oklab, var(--la) 30%, transparent), 0 40px 90px -16px rgb(0 0 0 / 0.24), 0 2px 8px rgb(0 0 0 / 0.08);
+}
+:root[data-mode="light"] [data-os-desktop][data-halo][data-halo-accents] [data-chat-tab="on"] {
+  background: color-mix(in oklab, var(--la) 14%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--la) 55%, transparent);
+}
+
+/* A tile arriving in the dock (an app opened that the dock does not keep) grows in, and the
+   window then flies out of it. Under reduced motion it is simply there. */
+[data-os-dock] [data-dock-tile] {
+  transition: scale 200ms var(--motion-ease), opacity 200ms var(--motion-ease), background-color 200ms var(--motion-ease);
+}
+@starting-style {
+  [data-os-dock] [data-dock-tile] {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+/* ── Slate, polished (2026-11-02) ────────────────────────────────────────────
+   The solid look, no transparency: the desktop sits a step lighter than the
+   windows, so stacked windows never blend into it or into each other; windows
+   carry a clear edge and a real shadow, and the one in front the strongest. */
+[data-os-desktop][data-look="slate"][data-wallpaper="plain"] {
+  background-color: oklch(from var(--color-canvas) calc(l + 0.08) c h);
+}
+:root[data-mode="light"] [data-os-desktop][data-look="slate"][data-wallpaper="plain"] {
+  background-color: oklch(from var(--color-canvas) calc(l - 0.06) c h);
+}
+[data-os-desktop][data-look="slate"] [data-os-window] {
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35), 0 24px 56px -12px rgb(0 0 0 / 0.75);
+}
+[data-os-desktop][data-look="slate"] [data-os-window][data-focused] {
+  border-color: rgb(255 255 255 / 0.22);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4), 0 32px 72px -12px rgb(0 0 0 / 0.85);
+}
+:root[data-mode="light"] [data-os-desktop][data-look="slate"] [data-os-window] {
+  border-color: rgb(0 0 0 / 0.1);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08), 0 20px 48px -12px rgb(0 0 0 / 0.18);
+}
+:root[data-mode="light"] [data-os-desktop][data-look="slate"] [data-os-window][data-focused] {
+  border-color: rgb(0 0 0 / 0.16);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.1), 0 28px 64px -12px rgb(0 0 0 / 0.26);
+}
+/* Over a patterned background (Mesh, Horizon, Grain, Lines, Grid) the same lift, as a veil of light
+   over the whole desktop; a photograph is the ground itself and stays as it is. */
+[data-os-desktop][data-look="slate"]:not([data-wallpaper="plain"], [data-os-photo]) {
+  box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / 0.05);
+}
+:root[data-mode="light"] [data-os-desktop][data-look="slate"]:not([data-wallpaper="plain"], [data-os-photo]) {
+  box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 0.04);
 }

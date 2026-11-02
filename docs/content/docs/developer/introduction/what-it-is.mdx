@@ -1,0 +1,74 @@
+---
+title: What Vasishta is, and is not
+description: "An operator agent over a governed integration runtime; not a tool protocol, not an SDK, not a framework of connectors."
+---
+
+## What it is
+
+**An operator's agent.** One person runs it, over the services that person
+has written into its catalog and signed into. It answers in a console, on the
+web or in a terminal, and it keeps working when nobody is watching: webhooks,
+timers and schedules reach it through a durable queue, and it acts within a
+budget the person set.
+
+**A governed integration runtime.** Four parts, each knowing only what is
+below it.
+
+- **The world** is the finite action space. It knows the services, speaks
+  their protocols, holds and places their credentials, serves their
+  documentation, validates inbound events, and runs code in a sealed box. It
+  never reasons and does not know a model exists.
+- **The kernel** is the agent's memory manager. It names every result,
+  projects the window, checks that a call cites what it read, keeps facts and
+  procedures, and surfaces them before each call. It does not know a harness
+  exists.
+- **The harness** is the runtime. It puts the model in front of the world,
+  guards the loop, holds every gate, pauses for a person, serves the console,
+  and runs the event loop. Everything that knows a model exists lives here.
+- **The agent** is the model in a loop: think, call a tool, read the outcome
+  as fact, decide.
+
+One Postgres sits under all of it: the queue, the ledger, every
+conversation's checkpoint, the kernel's index, the memories, the catalog and
+corpus, the credentials, the subscriptions and budgets.
+
+**A thesis with a benchmark.** The thesis, that fixing the interface at the
+protocol beats fixing it per tool, is measurable, and the runtime is built so
+it can be measured: a pinned corpus, hashed results, a window that replays
+byte for byte, a ledger of every settled turn.
+
+## What it is not
+
+**Not a tool protocol.** It does not define a list of tools with per-tool
+schemas for a model to call. It defines one grammar per protocol and leaves
+the list of what exists to search over documentation.
+
+**Not an SDK or a connector framework.** There is no per-service code. A
+service enters as a row and a reviewed contract. There are no plugins to
+install for a new API and nothing to trust but the catalog row.
+
+**Not autonomous in the sense of unattended authority.** Every door to the
+world has a person at it. A tainted write waits for approval. A subscription
+is live only after a person approves it. A service's contract is served only
+after a person promotes it. A missing credential pauses the turn for a
+person; the model never works around it.
+
+**Not a service of itself.** The agent has no route into the runtime's own
+API, no read role on the store, and no generated contract describing itself.
+The runtime's API belongs to the operator.
+
+**Not a memory product.** Memory is one table beside the queue, with two
+kinds of row and one trust bit. The agent reaches it only through kernel
+syscalls.
+
+**Not finished where it says it is not.** Search is the hardest open problem
+in the design and the book says so. The kernel's capabilities are opt-in and
+off by default. Where a feature is a design and not yet a measured result, the
+section's limitations page says which.
+
+## Names
+
+The application and the agent are both called Vasishta. The research framing
+is the Finite Action Space: the set of everything the agent can do, which is
+exactly the set of catalog rows reachable through the fixed protocols, and
+nothing else.

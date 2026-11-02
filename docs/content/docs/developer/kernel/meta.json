@@ -1,0 +1,5 @@
+{
+  "title": "Kernel",
+  "icon": "Kernel",
+  "pages": ["pointers", "virtual-infinite-context-window", "permissions", "memory", "spawn", "man", "strengths-and-limitations"]
+}

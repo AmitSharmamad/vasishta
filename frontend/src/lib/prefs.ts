@@ -34,12 +34,24 @@ export type Theme = {
   mode: "dark" | "light" | "system";
   /** Whatever the system asks, or always still. */
   motion: "system" | "reduce";
-  /** The theme colour: the background draws in it and every surface takes a breath of it. */
-  hue: "graphite" | "ocean" | "forest" | "plum" | "ember";
-  /** Slate: today's solid desktop. Glass: frosted over a wallpaper. Parchment: paper by torchlight.
+  /** The theme colour: the background draws in it and every surface takes a breath of it.
+   *  Custom is Halo's own three lights (haloCustom). */
+  hue: "graphite" | "ocean" | "forest" | "plum" | "ember" | "custom";
+  /** Halo: frosted surfaces over a ground lit by the theme colour (components/os/halo.tsx); it
+   *  wears Glass's frost under the hood, so "glass" stays a value the desktop draws, never one
+   *  offered (it and Minimal were retired on 2026-11-02 and move to Halo when read).
+   *  Slate: the solid desktop, no transparency. Parchment: paper by torchlight.
    *  Retro: the old desktops in neon, an arcade after dark, with a few things to find.
    *  Minimal: a page and its words, as Notion keeps it: no backgrounds, no shadows, no colour. */
-  look: "slate" | "glass" | "parchment" | "retro" | "minimal";
+  look: "halo" | "slate" | "glass" | "parchment" | "retro" | "minimal";
+  /** Halo: how strongly the desktop is lit. */
+  haloLight: "subtle" | "balanced" | "vivid";
+  /** Halo: whether the light shows faintly through the windows. */
+  haloWindows: "on" | "off";
+  /** Halo: the theme colour on the dock's open-app marks, the window in front and the current tab. */
+  haloAccents: "on" | "off";
+  /** Halo's custom theme: its key, counter and bridge lights, and where they sit. */
+  haloCustom: { a: string; b: string; c: string; layout: "corners" | "horizon" | "diagonal" | "centre" | "sunset" };
   /** Retro: the screen's scanlines, or a clean glass. */
   scanlines: "on" | "off";
   /** What sits behind the chat and the windows (Slate and Glass): drawn in the colour, or a photograph (lib/wallpapers.ts). */
@@ -94,7 +106,7 @@ export const PREF_DEFAULTS: Prefs = {
   showThoughts: true,
   desktop: true,
   shortcuts: { on: true, off: [] },
-  theme: { palette: "vasishta", mode: "dark", motion: "system", hue: "graphite", look: "slate", wallpaper: "plain", blur: "medium", contents: "glass", light: "torch", scanlines: "on", dock: "left", dockHide: "never", face: "ubuntu" },
+  theme: { palette: "vasishta", mode: "dark", motion: "system", hue: "graphite", look: "halo", haloLight: "balanced", haloWindows: "on", haloAccents: "off", haloCustom: { a: "#7c98ce", b: "#e2ac60", c: "#6c749c", layout: "corners" }, wallpaper: "plain", blur: "medium", contents: "glass", light: "torch", scanlines: "on", dock: "left", dockHide: "never", face: "ubuntu" },
 };
 
 const KEY = "vasishta:prefs";
@@ -105,6 +117,10 @@ const WALLPAPERS: Theme["wallpaper"][] = ["plain", "mesh", "horizon", "grain", "
 
 function themeOf(saved: Partial<Theme> | undefined): Theme {
   const theme = { ...PREF_DEFAULTS.theme, ...saved };
+  // Minimal and Glass were retired on 2026-11-02 (Halo is Glass's frost done right): either moves to Halo.
+  if ((theme.look as string) === "minimal" || (theme.look as string) === "glass") theme.look = "halo";
+  // Halo became the default on 2026-11-02: a theme saved before it, still on the old default, moves to it once.
+  if (saved && !("haloLight" in saved) && (saved.look ?? "slate") === "slate") theme.look = "halo";
   const wall = String(theme.wallpaper);
   return { ...theme, wallpaper: WALLPAPERS.includes(wall as Theme["wallpaper"]) ? theme.wallpaper : (WALLPAPER_WAS[wall] ?? "plain") };
 }

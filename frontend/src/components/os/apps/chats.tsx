@@ -241,6 +241,7 @@ function TabButton({
       ]}
     >
       <div
+        data-chat-tab={on ? "on" : undefined}
         className={cn(
           "group/tab flex h-8 max-w-56 min-w-32 shrink-0 items-center gap-2 rounded-md pr-1 pl-3 transition-colors duration-(--motion-1) motion-reduce:transition-none",
           on ? "bg-background text-foreground shadow-card" : "text-muted-foreground hover:bg-wash hover:text-foreground",

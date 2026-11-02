@@ -1,0 +1,66 @@
+---
+title: Unix, with one difference
+description: "A CPU whose instruction stream comes from what it reads; everything else is finite and fixed, and everything in the design follows from that one difference."
+---
+
+Every part of Vasishta but one is a closed set. The model is the open one.
+
+## What is finite
+
+- **The protocols.** One grammar each. A call to a REST service is always
+  a service, a method, an endpoint and its parameters. A call to a database
+  is always a service, a statement and its bindings. Nothing a caller passes
+  can widen the call: no URL, no host, no token, no timeout.
+- **The refusals.** A call that cannot be right is refused before the wire
+  with one of nine fixed words. A reader acts on the word without parsing
+  prose.
+- **The verdicts.** What comes back is the protocol's own signal, verbatim:
+  an HTTP status, a SQLSTATE, a refusal name. No interpretation, no retry
+  advice.
+- **The syscalls.** The kernel offers a fixed set: fold, unfold, offload,
+  read; remember, recall, revise, forget; spawn; the timer calls; man. Each
+  behind its own flag, each off by default.
+- **The doors.** Egress and ingress, each with the same checks every time,
+  each with a person at it.
+- **The queue.** Four states. An event is queued, in flight, done or parked,
+  and nothing else.
+- **The identity.** Seven scopes and one grant. The agent holds no token and
+  has no route into the runtime's own API.
+
+## What is free
+
+The model. It reads the window, chooses a tool, reads the outcome as fact,
+and decides what to do next. It decides what to search for, which contract to
+read, which call to make, what to fold away and what to read back, what to
+remember and what to recall. Nothing in the system tells it how to do any of
+this. Its prompt states who it is, that authorization is not its concern, how
+to read the situation line on each turn, and what a staged file is. Everything
+else it works out.
+
+This is the shell's bargain. A shell has a few dozen commands and infinite
+pipelines. The commands never change; the compositions never repeat.
+
+## Why this matters
+
+Because the model is the only free variable, the model is the only thing
+under test. Swap the model and nothing else moves: the same protocols, the
+same corpus pinned by the same hash, the same records, the same window
+rendered byte for byte from the same saved state. A benchmark that varies the
+model and holds everything else fixed is measuring the model, and only the
+model.
+
+It also means the system's failures are the model's failures. If a turn
+thrashes, the step cap ends it. If a window fills, the kernel says so and
+folds nothing. If a contract is misread, the evidence law records which
+result was cited and whether it was whole in the window at the time. The
+machine parts are deterministic so that the free part can be judged.
+
+## The cost, stated plainly
+
+Freedom is paid for in tokens and in judgment. Pagination, backoff and
+idempotency are reasoning every time, where a hand-written client would be
+code once. Paging the window is a decision the model makes, and a weak model
+makes it badly. There is no algorithmic floor under the free variable, by
+design, because any floor would be a second decision-maker whose decisions
+could not be attributed. The trade is attribution for autonomy, and the book
+states it wherever it bites.

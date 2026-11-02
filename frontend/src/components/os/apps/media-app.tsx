@@ -17,7 +17,7 @@
 // Preview, Text Editor, Spreadsheet and Excalidraw open a chat's file with the
 // side pane's own view for its type.
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { FileRow, MemoryRow } from "@/lib/agent";
 import { hashOfId } from "@/lib/chat-stream";
 import { fileUrl } from "@/lib/files";
@@ -25,7 +25,6 @@ import { Icons, type IconType } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Slider } from "@/components/ui/slider";
 import { GoogleMapEmbed, YouTubeEmbed } from "@/components/chat/render/embeds";
 import { FILES, VideoFile, type Props as FileProps } from "@/components/chat/render/files";
 import type { GoogleMapProps } from "@/components/chat/render/embeds/google-maps";
@@ -35,13 +34,14 @@ import { Failed, Loading } from "@/components/chat/viewer-status";
 import { appFor } from "../apps";
 import { chatHref } from "../links";
 import { MediaLibrary } from "./library";
+import { MusicApp } from "./music";
 import { DEFAULT_APPS, appHref, usePlayed, type AppHref, type Played } from "./media";
 
 export function MediaApp({ app, files = [] }: { app: AppHref; files?: FileRow[] }) {
   const search = useSearchParams();
   const raw = search?.get("item") ?? null;
   const props = parsed(raw);
-  if (app === "/music") return <Music raw={raw} props={props} />;
+  if (app === "/music") return <MusicApp raw={raw} props={props} files={files} />;
   if (app === "/videos") return <Videos raw={raw} props={props} files={files} />;
   if (app === "/preview") return <Previewer raw={raw} props={props} files={files} view={search?.get("view") ?? null} />;
   if (app === "/maps") return <Maps raw={raw} props={props} />;
@@ -157,144 +157,6 @@ function FileApp({ app, view, raw, props }: { app: AppHref; view: string | null;
   );
 }
 
-function Music({ raw, props }: { raw: string | null; props: Record<string, unknown> | null }) {
-  const played = usePlayed("/music");
-  const at = played.findIndex((p) => props && p.element.props.path === props.path);
-  return (
-    <div className="flex h-full min-h-0 flex-col md:flex-row">
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-6">
-        {props ? (
-          <Track key={raw} props={props} played={played} at={at} />
-        ) : (
-          <p className="text-ui text-muted-foreground">Nothing playing. Audio a chat plays opens here.</p>
-        )}
-      </div>
-      <div className="flex min-h-0 flex-col gap-1 overflow-y-auto border-border p-4 max-md:max-h-56 max-md:border-t md:w-80 md:border-l">
-        <p className="px-2 pb-1 text-xs text-faint">Played on this desktop</p>
-        {played.length ? null : <p className="px-2 text-ui text-muted-foreground">Nothing yet.</p>}
-        {played.map((p, n) => (
-          <PlayedRow key={p.id} item={p} Glyph={n === at ? Icons.Play : Icons.FileAudio} current={n === at} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** One track playing: its tile, its name and chat, the scrubber, the transport and volume.
- *  Keyed on the window's address, so a new track starts fresh; it starts where the
- *  drawing asked (`at`) and plays when it asked to. */
-function Track({ props, played, at }: { props: Record<string, unknown>; played: Played[]; at: number }) {
-  const router = useRouter();
-  const audio = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [time, setTime] = useState(0);
-  const [length, setLength] = useState(0);
-  const [volume, setVolume] = useState(1);
-  const [muted, setMuted] = useState(false);
-  const source = played[at];
-  const path = String(props.path ?? "");
-  const url = fileUrl({ staged_file: path, name: "", content_type: "", bytes: 0 });
-  const title = source?.label ?? String(props.name ?? path.split("/").pop() ?? "");
-  const play = (p: Played | undefined) => p && router.push(appHref("Audio", { ...p.element, props: { ...p.element.props, playing: true, at: undefined } }));
-  const toggle = () => {
-    const el = audio.current;
-    if (!el) return;
-    if (el.paused) Promise.resolve(el.play()).catch(() => {});
-    else el.pause();
-  };
-  const measure = (el: HTMLAudioElement) => setLength(Number.isFinite(el.duration) ? el.duration : 0);
-  return (
-    <div className="flex w-full max-w-sm flex-col items-center gap-6">
-      <audio
-        ref={audio}
-        src={url}
-        preload="metadata"
-        onLoadedMetadata={(e) => {
-          const el = e.currentTarget;
-          measure(el);
-          if (typeof props.at === "number") el.currentTime = props.at;
-          if (props.playing === true || props.at !== undefined) Promise.resolve(el.play()).catch(() => {});
-        }}
-        onDurationChange={(e) => measure(e.currentTarget)}
-        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => play(played[at + 1])}
-      />
-      <div className="grid aspect-square w-full max-w-64 place-items-center rounded-3xl bg-linear-to-br from-secondary to-wash shadow-raised">
-        <Icons.FileAudio className={cn("size-20 text-muted-foreground transition-transform duration-500 ease-(--motion-ease) motion-reduce:transition-none", playing && "scale-110 text-foreground")} />
-      </div>
-      <div className="flex w-full flex-col items-center gap-1 text-center">
-        <p className="line-clamp-2 text-lg font-medium">{title}</p>
-        {source ? (
-          <Button variant="link" size="sm" onClick={() => router.push(chatHref(source.session))} className="h-auto p-0 text-muted-foreground">
-            From a chat
-          </Button>
-        ) : null}
-      </div>
-      <div className="flex w-full flex-col gap-2">
-        <Slider
-          aria-label="Position"
-          min={0}
-          max={length || 1}
-          step={0.1}
-          value={[Math.min(time, length || 1)]}
-          disabled={!length}
-          onValueChange={([v]) => {
-            if (audio.current) audio.current.currentTime = v;
-          }}
-          className="h-4 cursor-pointer data-[disabled]:cursor-default"
-        />
-        <div className="flex justify-between font-mono text-xs text-faint tabular-nums">
-          <span>{clock(time)}</span>
-          <span>{length ? clock(length) : "--:--"}</span>
-        </div>
-      </div>
-      <div className="flex items-center gap-6">
-        <Button variant="ghost" size="icon" aria-label="Previous" disabled={at <= 0} onClick={() => play(played[at - 1])} className="size-11 rounded-full [&_svg]:size-5">
-          <Icons.Previous />
-        </Button>
-        <Button aria-label={playing ? "Pause" : "Play"} onClick={toggle} className="size-16 rounded-full bg-foreground text-background hover:bg-foreground/90 [&_svg]:size-7">
-          {playing ? <Icons.Pause /> : <Icons.Play className="translate-x-0.5" />}
-        </Button>
-        <Button variant="ghost" size="icon" aria-label="Next" disabled={at < 0 || at >= played.length - 1} onClick={() => play(played[at + 1])} className="size-11 rounded-full [&_svg]:size-5">
-          <Icons.Next />
-        </Button>
-      </div>
-      <div className="flex w-full max-w-56 items-center gap-3">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={muted ? "Unmute" : "Mute"}
-          onClick={() => {
-            if (!audio.current) return;
-            audio.current.muted = !muted;
-            setMuted(!muted);
-          }}
-          className="size-8 rounded-full text-muted-foreground"
-        >
-          {muted || volume === 0 ? <Icons.Muted /> : <Icons.Volume />}
-        </Button>
-        <Slider
-          aria-label="Volume"
-          min={0}
-          max={1}
-          step={0.01}
-          value={[muted ? 0 : volume]}
-          onValueChange={([v]) => {
-            if (!audio.current) return;
-            audio.current.volume = v;
-            audio.current.muted = false;
-            setVolume(v);
-            setMuted(false);
-          }}
-          className="h-4 flex-1 cursor-pointer"
-        />
-      </div>
-    </div>
-  );
-}
-
 /** One thing played on this desktop, a click that plays it again. */
 function PlayedRow({ item, Glyph, current }: { item: Played; Glyph: IconType; current: boolean }) {
   const router = useRouter();
@@ -310,12 +172,6 @@ function PlayedRow({ item, Glyph, current }: { item: Played; Glyph: IconType; cu
       <span className="line-clamp-2 text-ui">{item.label}</span>
     </Button>
   );
-}
-
-/** Seconds as m:ss. */
-function clock(seconds: number): string {
-  const s = Math.floor(seconds);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
 function Maps({ raw, props }: { raw: string | null; props: Record<string, unknown> | null }) {

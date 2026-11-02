@@ -68,3 +68,28 @@
 .plyr__time {
   font-variant-numeric: tabular-nums;
 }
+
+/* The audio card, as Music draws its player (components/chat/audio-view.tsx): the controls sit on
+   the card itself, not a box of their own, and Play is the ink circle the Music app uses. */
+[data-audio-player] .plyr--audio .plyr__controls {
+  background: transparent;
+  padding: 0;
+  gap: 4px;
+}
+[data-audio-player] .plyr--audio .plyr__control[data-plyr="play"] {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+[data-audio-player] .plyr--audio .plyr__control[data-plyr="play"]:hover,
+[data-audio-player] .plyr--audio .plyr__control[data-plyr="play"]:focus-visible {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  filter: brightness(1.08);
+}
+[data-audio-player] .plyr--audio .plyr__control:not([data-plyr="play"]) {
+  border-radius: 999px;
+}

@@ -143,33 +143,3 @@
   background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
 }
 
-/* Minimal: Notion's page in either mode, the parts flat and hairlined, no ground. */
-[data-os-scene][data-look="minimal"] {
-  --background: #191919;
-  --foreground: #e3e3e1;
-  --muted-foreground: #9b9b9b;
-  --card: #191919;
-  --popover: #191919;
-  --secondary: #2a2a2a;
-  --border: rgb(255 255 255 / 0.094);
-  background: var(--background);
-}
-:root[data-mode="light"] [data-os-scene][data-look="minimal"] {
-  --background: #ffffff;
-  --foreground: #37352f;
-  --muted-foreground: #6b6a66;
-  --card: #ffffff;
-  --popover: #ffffff;
-  --secondary: #f1f1ef;
-  --border: rgb(55 53 47 / 0.09);
-}
-[data-os-scene][data-look="minimal"] [data-part] {
-  box-shadow: none;
-}
-[data-os-scene][data-look="minimal"] [data-part="bar"] {
-  border-color: transparent;
-}
-[data-os-scene][data-look="minimal"] [data-part="dock"] {
-  background: transparent;
-  border-color: transparent;
-}
