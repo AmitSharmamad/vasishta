@@ -46,8 +46,9 @@ type Shown = ({ title: string } & ({ page: ReactNode } | { app: DesktopAppData }
 const EDGE = 12;
 
 const SNAPPED: Record<Exclude<Snap, "free">, string> = {
-  // A window filling the desktop, or half of it, keeps an 8px gap and its corners, so it still reads as a window.
-  max: "inset-2 rounded-[16px]",
+  // Full screen fills the desktop edge to edge (square, no edge): the whole space is the work.
+  // Half of it keeps an 8px gap and its corners, so two halves still read as two windows.
+  max: "inset-0 rounded-none border-0",
   left: "inset-y-2 left-2 w-[calc(50%-12px)] rounded-[16px]",
   right: "inset-y-2 right-2 w-[calc(50%-12px)] rounded-[16px]",
 };

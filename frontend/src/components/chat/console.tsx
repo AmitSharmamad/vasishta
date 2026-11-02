@@ -865,7 +865,10 @@ function ChatConsole({
                   size="sm"
                   onClick={() => setPref("showThoughts", !thinking)}
                   aria-pressed={thinking}
-                  className="tap rise hidden text-muted-foreground lg:inline-flex"
+                  title={thinking ? "Hide the Thought Process" : "Show the Thought Process"}
+                  // A toggle: pressed while the pane is open (filled, in ink), so it reads as on and a
+                  // second click closes it. The name stays the same; aria-pressed says which.
+                  className={cn("tap rise hidden lg:inline-flex", thinking ? "bg-wash text-foreground hover:bg-wash" : "text-muted-foreground")}
                 >
                   <Icons.Journey aria-hidden />
                   Thought Process
