@@ -10,7 +10,8 @@
 // window opened. When it ends, the packages are read again, so the app grid
 // and the spotlight follow. Neither can be stopped halfway, so while it runs
 // the only way out is Hide, which leaves a bar with its count in the top bar
-// (InstallPill).
+// (InstallPill). A clean end, with nothing refused and no package rows, closes
+// itself after a beat.
 import { useEffect, useRef, useState } from "react";
 import type { AppRow } from "@/lib/agent";
 import type { Installing } from "@/lib/chat-stream";
@@ -69,6 +70,19 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
   }, [done]);
   const [details, setDetails] = useState(false);
   const log = useRef<HTMLDivElement>(null);
+  // A clean end has nothing left to read or act on, so it closes itself after a
+  // beat: nothing refused, no package rows, and the log not opened. The latest
+  // onClose through a ref, so the desktop re-rendering does not restart the wait.
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  const clean = done && refused.length === 0 && !rowsOf && !details;
+  useEffect(() => {
+    if (!clean) return;
+    const timer = setTimeout(() => close.current(), 2000);
+    return () => clearTimeout(timer);
+  }, [clean]);
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
   }, [steps.length, ended, details]);

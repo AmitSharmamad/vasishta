@@ -9,6 +9,7 @@
 // step larger than the chat transcript. Inside a chat, a link to a kept file
 // resolves to the agent's file route.
 import type { Element, Root, RootContent } from "hast";
+import { memo } from "react";
 import Markdown, { defaultUrlTransform } from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import remarkGfm from "remark-gfm";
@@ -81,7 +82,7 @@ function hardBreaks(source: string): string {
     .join("\n");
 }
 
-export function Prose({
+function ProseView({
   source,
   size = "chat",
   live = false,
@@ -204,3 +205,7 @@ export function Prose({
     </div>
   );
 }
+
+/** Memoized: its props are plain values, so a settled message is not parsed
+ *  again each time a streaming one grows a token. */
+export const Prose = memo(ProseView);

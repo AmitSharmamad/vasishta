@@ -303,6 +303,9 @@ export function WorkBlock({
   } else if (live && tail?.kind === "thinking" && gist(tail.text)) {
     nowText = gist(tail.text);
   }
+  // The line swaps in when what runs changes, not as a thought's first line
+  // grows a token at a time: one key for the whole thought.
+  const nowKey = live && tail?.kind === "thinking" ? `thought:${entries.length}` : nowText;
 
   const openable = rows.length > 0;
   // A right click on the folded line: open or close it as a click does, open
@@ -353,7 +356,7 @@ export function WorkBlock({
             </span>
             {/* Swap: a new status line comes up from below; the sweep of
                 light runs inside it for as long as the work does. */}
-            <span key={nowText} className="swap-in min-w-0 truncate" aria-live="polite">
+            <span key={nowKey} className="swap-in min-w-0 truncate" aria-live="polite">
               <span className="shimmer-text">{nowText}</span>
             </span>
             {clock ? <span className="shrink-0 text-faint tabular-nums">{clock}</span> : null}
