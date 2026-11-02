@@ -21,6 +21,7 @@ The code holds the values: tokens in `src/app/globals.css`, motion in `src/app/m
 14. Accessibility
 15. Engineering rules that protect the look
 16. Before you ship a screen
+17. Halo, the house style
 
 ---
 
@@ -68,19 +69,19 @@ Each law, what it means here, and how to apply it.
 
 ## 3. Brand
 
-> **Open decision (2026-11-02):** colour and contrast on the desktop. Today's desktop and windows share one near-black, so stacked windows blend. Three directions are compared in `design/desktop-directions.html` (repo root): A Lifted (lighter desktop, windows with a real edge), B Identity (A plus one colour per app icon, recommended), C Focus stage (B plus a tinted desktop and the front window edged in its app colour), D Halo (minimal and futuristic: a deep desktop lit by two soft lights, frosted windows with no title band, a pill dock, flat app icons in a soft tint of their colour). Until one is picked, the rules below describe today.
+> **The house style is Halo** (decided 2026-11-02, the default look for everyone: a browser that still wore the old default, Slate, moved to Halo once). The desktop is a deep ground lit by soft light in the theme colour, with frosted surfaces over it, flat app colours, and calm chrome. It is the default look (Settings › Appearance › Look) and the reference for every new screen. The directions it was chosen from are in `design/desktop-directions.html`; the clickable prototype that defined its motion and interactions is `design/halo/index.html`. Section 17 holds its rules.
 
 Vasishta is a calm workspace where an agent works beside you.
 
-- **Personality:** focused, precise, unhurried. Never playful chrome, never "AI magic" styling (no sparkles, gradients or glow).
+- **Personality:** focused, precise, unhurried. Never playful chrome, never "AI magic" styling (no sparkles, no gradient text or buttons, no glow on controls).
 - **Name:** always "Vasishta". The mark is the ring glyph in the top bar.
 - **One accent, saffron.** It means one thing: *something waits on you* (a question, an approval, a connection to finish). Never a button fill, a decoration or a hover.
 - **The main action is ink:** white on dark, near-black on light.
-- **Nothing glows, nothing is gradiented.** Elevation is a 1px top light (dark) or a soft drop (light).
+- **Light lives on the ground only.** The Halo desktop is lit by soft gradients of the theme colour (section 17); surfaces, cards, buttons and text never glow or carry a gradient. Elevation is a 1px top light (dark) or a soft drop (light).
 
 ## 4. Colour
 
-Eleven pigments are the only colours. Components use the semantic tokens, never a pigment by name for meaning.
+Eleven pigments are the only colours of the interface. Two families sit outside them, each for one job only: the **theme lights** of the Halo ground, and the **app colours** on app icons (both in section 17). Components use the semantic tokens, never a pigment by name for meaning.
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
@@ -238,6 +239,12 @@ Reuse before inventing.
 - Labels always on top of the field, never beside or inside it.
 - A filter is `Input h-8` with the search glyph inside on the left. A main search field is `h-11 rounded-full`.
 
+**On and off settings: always a switch.** Every yes-or-no setting is a row: the label and what it does on the left, a `Switch` on the right (`SwitchRow` in `theme-prefs.tsx`). Never a two-word segmented control for on and off, so "on" is always the same place and the same gesture. A segmented control is for choosing between named options (Dark, Light, System; Subtle, Balanced, Vivid).
+
+**Reset with Undo, not a confirm.** A harmless reset (Appearance › Reset to defaults) acts at once and offers Undo in its toast; a confirmation dialog is only for what can't be undone.
+
+**Settings pages: one section per subject.** Short sections with an H2 and one line of what they govern, in the order people look for them (Appearance: Mode, Look, Colour and light, Windows, Dock, Typeface, Motion, Reset). A section only shows when it has something for the current choice (no Windows section for Slate).
+
 **Tabs and switches**
 - Tabs over results (like Google): text links with a 2px ink underline on the active one, counts muted beside the label.
 - Segmented control for view switches: a `bg-secondary p-0.5 rounded-md` track, the active segment `bg-background shadow-card`. One per toolbar, never two side by side.
@@ -259,6 +266,10 @@ Reuse before inventing.
 **Store:** Discover leads with one featured card, then one scrolling shelf per category with "See all". A category page is a grid of app cards. Every card offers exactly one step.
 
 **Search results** (the Search app): sticky bar with the pill search field and the tabs under it; a small result count; one column of results 32px apart (site line, mono path, title link); a numbered pager.
+
+**Music** (and audio anywhere): the library down the left (From chats, then In your sandbox; each row its tile, name and source, the one playing showing three moving bars), Add files or a drop on the window; on the right, Now playing: the artwork in Music's colour with a visualiser that follows the sound (Web Audio analyser, resting under reduced motion), the title (H2) and its source, the scrubber with time left, Previous / Play (the ink circle) / Next through the library, and volume. Empty: "Nothing playing" with the one action that fills it. A chat's audio card is the same player in small: the track's tile and name over the controls on one card, Play as the ink circle (Plyr underneath, so the agent's play, pause and seek still drive it).
+
+**Help** (the documentation): the guides down the left as every app keeps its places (Home, then the User guide's and the Developer guide's topics, the one in view lit); Home is "How can we help?", one search, Start here and the topics as cards; a topic is its articles as rows; an article is one reading column (68ch) with its topic above the title, On this page beside it when wide, and Next in the topic below. Its words are the docs' own source, `docs/content/docs` at the repo root (lib/help.ts), so the app and the docs site never drift.
 
 **Notes and reading** (Notepad): list on the left titled by each note's first line, the note on the right, read-only, with Download.
 
@@ -286,10 +297,16 @@ The product is a desktop (`/os`). **Chats is the main app**: it opens on start, 
 - **Hide the dock** (same section): Always show (default) or Hide automatically. Tucked, the dock waits just past its edge and the windows take its band too; it slides in when the pointer reaches that edge (within 8px) or the keyboard tabs into it, and leaves 600ms after, never while one of its menus is open. On a phone it never hides.
 - **Opening a chat** from anywhere (a link, the spotlight, the Vasishta menu, Ctrl or middle click for a new window) goes through the desktop to the Chats app, never to a page of its own.
 - **Windows** open free, except Chats, which opens maximised. Apps opened by address (`/os?open=/help`) open over Chats.
+- **A window filling the desktop or half of it keeps an 8px gap and 16px corners**, so it still reads as a window over the light (square edges only on a phone, where a window is the whole screen).
+- **One app per job in the app grid:** Chats is the only way into chats (no separate "Chat" tile).
+- **Windows come from their dock tile and go back to it.** Opening, minimising and restoring fly between the window and its app's tile (480ms out, ease-out; 320ms back, ease-in-out; from 12% scale), so a window visibly belongs to its app. Every open app has a tile: the dock's own, or one the dock adds while the app is open (Store, Search, Notepad…), which grows in (200ms) as its window flies out of it, and goes when the last window closes. The flight is decided once the tile exists; an app with no tile rises in place, and reduced motion or a page in the background skips the flight. Minimising holds the window at the tile until it hides (no flash back), and never waits on an animation longer than it lasts.
+- **Closing is not minimising.** Flying into the dock means "still there", so a closed window fades and shrinks where it is (160ms, to 96%). If it was its app's last window, the app's temporary dock tile shrinks out with it (200ms, to 40%) instead of blinking away. Chats is the exception: its last window only hides, so closing it flies into its tile like a minimise, which is where it went.
 - **Adding an app:** an entry in `TILE_APPS` (or `APPS`) in `src/components/os/apps.ts`, a page in `src/app/os/windows.tsx`, a kind in `components/os/apps/desktop-app.tsx`, a frame in `FRAMES` if it has places or a toolbar, and a listing in the Store.
 - **Naming:** an app is named for what it holds (Notepad, Memories, Timeline). Keep names short and distinct from system features like the global search (Ctrl K).
 - **Glass** only for what floats over content: top bar, dock, menus, spotlight. Never on cards.
-- **Themes:** Slate, Glass, Parchment, Retro, each dark and light. Semantic tokens make every theme work; check at least Slate dark and light.
+- **Looks:** Halo (the default), Slate (the solid option), Parchment and Retro, and the Jarvis palette, each dark and light. Build with semantic tokens and every look works. Check at least Halo dark and light, and Slate dark.
+- **Retired looks (2026-11-02):** Minimal (its windows had no background and read through each other, and its flat idea opposed Halo) and Glass (Halo is Glass's frost done right). A browser still on either moves to Halo. Halo still wears `data-look="glass"` under the hood, so Glass's frost rules in os.css stay; they are Halo's now.
+- **Slate** is the solid look, no transparency: the desktop sits a step lighter than the windows (+0.08 lightness in dark, -0.06 in light, or a 5% veil over a patterned background; a photo stays as it is), and windows carry a clear edge and a real shadow, the one in front strongest. It is the choice for older machines and for anyone who dislikes see-through surfaces.
 
 ## 12. Motion
 
@@ -318,6 +335,7 @@ WCAG 2.2 AA on every background and theme, checked with axe, not by eye.
 - Targets at least 24px; small controls on phones get `.tap`.
 - A dense chart (24 hour bars, a sparkline) is a picture, not a row of tiny buttons: mark it `aria-hidden`, let a click on it still work, and make sure every item it points to is reachable in the list beside it (WCAG 2.5.8's equivalent control). The Timeline's day chart works this way.
 - Icon-only buttons have an `aria-label`. Decorative glyphs are `aria-hidden`.
+- A slider's name is on its thumb as well as the slider (`Slider` forwards `aria-label`): the thumb is what takes focus and what a screen reader announces.
 - Live changes use `aria-live="polite"`; errors use `role="alert"`.
 - A clickable card has one real link (the name) stretched over it, and its button sits above with `relative z-10`. Never a button inside a link.
 - Lists are `ul`/`ol`, sections have a heading or `aria-label`, the current tab or place has `aria-current`.
@@ -329,7 +347,67 @@ WCAG 2.2 AA on every background and theme, checked with axe, not by eye.
 - Never style a bare `span` inside a row that also holds an avatar or badge; scope it.
 - `min-w-0` on flex children that truncate; `truncate` or `line-clamp-*` on every user-supplied string.
 - Rounded wrappers with sticky children use `overflow-clip`, not `overflow-hidden`.
+- A container query (`@2xl:` and friends) reads the nearest ancestor with `@container`, never the element itself. Put `@container` on a wrapper and the responsive classes on its children.
+- A panel that grows with content (a move list, a log) beside a fixed-shape view gets a cap and its own scroll, so the view never shrinks as the content grows (Chess: the moves keep to half the height when stacked).
 - Put `backdrop-filter` on a `::before` layer, not the element, so its menus can blur too.
+
+## 17. Halo, the house style
+
+Halo is Glass's frosted surfaces over a ground lit by the theme colour. Its code: `src/components/os/halo.tsx` (presets, the lights) and the Halo section of `src/components/os/os.css`. The desktop wears Glass's look plus `data-halo` and its options, so every frosted surface is Glass's own and only the light is Halo's.
+
+**The ground**
+- Near-black (`#0d0e13` to `#0b0c10`) with a breath of the key light at the top; in light mode, pale (`#f7f8fb` to `#eef0f4`) with daylight-soft lights.
+- Three lights per theme: **key** (the theme's main hue), **counter** (a warm neighbour), **bridge** (a hue between them, through the middle). They blend into one field, never two spots.
+- Each light fades over eight eased steps mixed in OKLab, blurred 64px (the bridge 96px), with a soft vignette at the edges and fine grain to dither banding.
+- The lights drift slowly (64s, 78s and 92s, alternating, with a slight turn), and a faint fourth light follows the pointer. Under reduced motion they hold still and the pointer light goes.
+
+**Theme colours and compositions.** A theme differs in where its light falls, as well as in colour:
+
+| Colour | Key | Counter | Bridge | Light position |
+|---|---|---|---|---|
+| Graphite | `#7c98ce` | `#e2ac60` | `#6c749c` | Corners |
+| Ocean | `#3a80ec` | `#2cb6c4` | `#605cd6` | Horizon |
+| Forest | `#34a074` | `#b8b658` | `#267c8c` | Diagonal |
+| Plum | `#9668e4` | `#de6c9c` | `#5c58cc` | Centre |
+| Ember | `#e4623e` | `#eca652` | `#aa3e5c` | Sunset |
+| Custom | your three | | | your choice of the five |
+
+Changing theme glides the colours (1.6s) and the positions (1.8s) instead of jumping.
+
+**Appearance options (Halo)**
+- **Colour:** the five presets or Custom. Custom has three colour fields (a swatch that opens the picker, and an editable hex), **Surprise me** (a harmonious set and a random position), and **Light position** with a live preview of each.
+- **Light:** Subtle (×0.55), Balanced (×1), Vivid (×1.45) on every light's opacity.
+- **Window gradient** (on by default): the key and counter lights show faintly in window pages.
+- **Theme accents** (off by default): the theme colour on the dock's open-app marks, the edge of the window in front, and the current chat tab, in dark and light alike (light mixes the colour deeper, toward black, so it reads on white). Saffron stays reserved for what waits on you.
+- Blur and Window contents work as in Glass.
+
+**Surfaces**
+- Bars, the dock, menus and dialogs: Glass's frost in the theme colour.
+- **Window pages are nearly opaque** (94%, or 100% with Window contents: Solid). Overlapping windows must never read through each other; only a hint of the light shows.
+- The window in front: a brighter top edge tinted by the key light and a deeper shadow. Never dim the windows behind (their text must keep its contrast).
+- The dock is a floating pill.
+- **The top bar has no hairline.** It is the frost as a soft vertical gradient (78% at the top to 22%), fading into the desktop.
+- **Shadows go on what floats, never on icons.** Windows, menus, dialogs and the dock keep their shadow, since depth is what separates them. App icons are flat tints with no shadow; a tint plus a shadow reads as 3D.
+
+**App colours.** Every app owns one colour, used only on its icon, flat: the tile is the colour at 22% (16% on white), the glyph the colour mixed 45% toward white (78% toward black in light mode). Never a gradient, bevel or 3D icon.
+
+| App | Colour | App | Colour |
+|---|---|---|---|
+| Chats | `#3b7bea` | Store | `#8a63e6` |
+| Library | `#d0742f` | Timeline | `#c2477a` |
+| Notepad | `#2f9e6a` | Preview | `#3b9be0` |
+| Memories | `#1f9a9a` | Videos | `#d65a5a` |
+| Music | `#d65a9a` | Maps | `#2f9e6a` |
+| Terminal, Settings, Apps, others | `#8c93a3` | | |
+
+The colours apply wherever an app's icon shows: the dock, the app grid and a window's title bar (`:is([data-dock-tile], [data-app-icon])[data-app="…"]` in os.css, the name being the app's label in kebab case). A new app gets a colour here and in os.css, distinct from its neighbours. Games share Library's orange; GitHub is neutral, Slack is `#c2477a`.
+
+**Motion.** 120ms for a control, 200ms for things arriving, 320ms for regions, 1.2 to 1.8s for the light. Light only ever moves slowly; nothing in the chrome pulses for decoration.
+
+**Don't**
+- Don't put the light inside cards, buttons or text: it lives on the ground.
+- Don't use the theme colour for actions or status; actions are ink, status uses the state colours, waiting is saffron.
+- Don't lower window opacity to show more light.
 
 ## 16. Before you ship a screen
 
@@ -339,7 +417,8 @@ WCAG 2.2 AA on every background and theme, checked with axe, not by eye.
 - [ ] DESIGN.md updated with any new app, pattern, rule or lesson from this change.
 - [ ] Content padding `p-6` desktop, `p-4` phone; nothing touches an edge or overlaps.
 - [ ] Empty, loading, error, filled and long-content states all designed.
-- [ ] Works in Slate dark and light, and at 375px with no horizontal scroll.
+- [ ] Works in Halo dark and light (and Slate dark), and at 375px with no horizontal scroll.
+- [ ] Under Halo, overlapping windows never read through each other.
 - [ ] axe passes; keyboard, focus and reduced motion checked.
 - [ ] Copy follows section 13.
 - [ ] `tsc` and `eslint` pass.

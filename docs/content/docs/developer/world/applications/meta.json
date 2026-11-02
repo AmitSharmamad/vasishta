@@ -1,0 +1,5 @@
+{
+  "title": "Applications",
+  "icon": "Services",
+  "pages": ["services", "package-manager"]
+}

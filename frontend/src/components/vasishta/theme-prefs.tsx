@@ -16,17 +16,21 @@ import { FACES, PIXEL_VARIABLE } from "@/components/os/look";
 import { JARVIS_FACE } from "./jarvis-hud";
 import { Icons } from "@/lib/icons";
 import "./appearance-scene.css";
-import { setPref, usePrefs, type Theme } from "@/lib/prefs";
+import { toast } from "sonner";
+import { PREF_DEFAULTS, setPref, usePrefs, type Theme } from "@/lib/prefs";
 import { PHOTOS, photoOf } from "@/lib/wallpapers";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { HALO_LAYOUTS, haloAttrs, haloStyle, type HaloLayout } from "@/components/os/halo";
 
 /** A look to pick: the desktop's own, or Jarvis, which is the palette of the whole app
  *  (theme.palette) and so draws the desktop too. */
 type LookChoice = Theme["look"] | "jarvis";
 
 const LOOKS: { value: LookChoice; label: string; hint: string }[] = [
-  { value: "minimal", label: "Minimal", hint: "A page and its words" },
-  { value: "slate", label: "Slate", hint: "Solid and quiet" },
-  { value: "glass", label: "Glass", hint: "Frosted over the background" },
+  { value: "halo", label: "Halo", hint: "Light and depth" },
+  { value: "slate", label: "Slate", hint: "Solid, no transparency" },
   { value: "parchment", label: "Parchment", hint: "Paper by torchlight" },
   { value: "retro", label: "Retro", hint: "Old desktops in neon" },
   {
@@ -51,6 +55,7 @@ const HUES: { value: Theme["hue"]; label: string }[] = [
   { value: "forest", label: "Forest" },
   { value: "plum", label: "Plum" },
   { value: "ember", label: "Ember" },
+  { value: "custom", label: "Custom" },
 ];
 
 /** A row of the card: what it sets, then its choices. */
@@ -170,12 +175,13 @@ function Scene({
       aria-hidden
       data-os-swatch
       data-os-scene
-      data-look={look}
-      data-wallpaper={theme.wallpaper}
+      data-look={look === "halo" ? "glass" : look}
+      data-wallpaper={look === "halo" ? "plain" : theme.wallpaper}
       data-hue={theme.hue}
       data-blur={theme.blur}
       data-scanlines={theme.scanlines}
-      {...photoOf(theme.wallpaper, "small")}
+      {...(look === "halo" ? haloAttrs(theme) : photoOf(theme.wallpaper, "small"))}
+      style={look === "halo" ? haloStyle(theme) : undefined}
       className={cn(
         "relative w-full overflow-hidden [container-type:inline-size]",
         FACES[theme.face].className,
@@ -331,9 +337,9 @@ export function ThemePrefs() {
 
       <SettingsSection
         level={3}
-        id="desktop"
-        title="Desktop"
-        description="How the desktop is drawn behind your chats and windows. Jarvis restyles the whole app."
+        id="look"
+        title="Look"
+        description="How the desktop is drawn behind your windows. Jarvis restyles the whole app."
       >
         <div className={STACK}>
           <div ref={previewRef}>
@@ -355,7 +361,8 @@ export function ThemePrefs() {
               />
             </div>
           ) : null}
-          <Option id="theme-look" label="Look">
+
+          <div role="radiogroup" aria-label="Look">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {LOOKS.map((look) => (
                 <Tile
@@ -390,8 +397,15 @@ export function ThemePrefs() {
                 </Tile>
               ))}
             </div>
-          </Option>
 
+          </div>
+        </div>
+      </SettingsSection>
+
+      {!jarvis ? (
+        <SettingsSection level={3} id="colour" title="Colour and light" description="The colour of the desktop, and how it is lit.">
+          <div className={STACK}>
+            {theme.look === "halo" ? <HaloOptions theme={theme} set={set} /> : null}
           {!jarvis && (theme.look === "slate" || theme.look === "glass") ? (
             <Option id="theme-background" label="Background">
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
@@ -421,7 +435,6 @@ export function ThemePrefs() {
               </div>
             </Option>
           ) : null}
-
           {!jarvis && (theme.look === "slate" || theme.look === "glass") ? (
             <Option
               id="theme-hue"
@@ -429,7 +442,7 @@ export function ThemePrefs() {
               description="The background draws in it, and windows, dialogs and menus take a touch of it."
             >
               <div className="flex flex-wrap gap-3">
-                {HUES.map((hue) => (
+                {HUES.filter((hue) => hue.value !== "custom").map((hue) => (
                   <Tile
                     key={hue.value}
                     on={theme.hue === hue.value}
@@ -455,9 +468,39 @@ export function ThemePrefs() {
               </div>
             </Option>
           ) : null}
+          {!jarvis && theme.look === "parchment" ? (
+            <Option
+              id="theme-light"
+              label="Light"
+              description="A torch on the wall, a steady lamp, or plain daylight."
+            >
+              <Words
+                value={theme.light}
+                onPick={set("light")}
+                choices={[
+                  { value: "torch", label: "Torch" },
+                  { value: "lamp", label: "Lamp" },
+                  { value: "daylight", label: "Daylight" },
+                ]}
+              />
+            </Option>
+          ) : null}
+            {theme.look === "retro" ? (
+              <SwitchRow
+                id="theme-scanlines"
+                label="Scanlines"
+                description="The faint lines of an old screen over everything."
+                checked={theme.scanlines === "on"}
+                onChange={(on) => set("scanlines")(on ? "on" : "off")}
+              />
+            ) : null}
+          </div>
+        </SettingsSection>
+      ) : null}
 
-          {!jarvis && theme.look === "glass" ? (
-            <>
+      {!jarvis && (theme.look === "glass" || theme.look === "halo") ? (
+        <SettingsSection level={3} id="windows" title="Windows" description="How windows sit over the desktop.">
+          <div className={STACK}>
               <Option
                 id="theme-blur"
                 label="Blur"
@@ -487,49 +530,23 @@ export function ThemePrefs() {
                   ]}
                 />
               </Option>
-            </>
-          ) : null}
 
-          {!jarvis && theme.look === "parchment" ? (
-            <Option
-              id="theme-light"
-              label="Light"
-              description="A torch on the wall, a steady lamp, or plain daylight."
-            >
-              <Words
-                value={theme.light}
-                onPick={set("light")}
-                choices={[
-                  { value: "torch", label: "Torch" },
-                  { value: "lamp", label: "Lamp" },
-                  { value: "daylight", label: "Daylight" },
-                ]}
+            {theme.look === "halo" ? (
+              <SwitchRow
+                id="theme-halo-windows"
+                label="Window gradient"
+                description="Blend the theme's light into window backgrounds."
+                checked={theme.haloWindows === "on"}
+                onChange={(on) => set("haloWindows")(on ? "on" : "off")}
               />
-            </Option>
-          ) : null}
+            ) : null}
+          </div>
+        </SettingsSection>
+      ) : null}
 
-          {!jarvis && theme.look === "retro" ? (
-            <Option
-              id="theme-scanlines"
-              label="Scanlines"
-              description="The faint lines of an old screen over everything."
-            >
-              <Words
-                value={theme.scanlines}
-                onPick={set("scanlines")}
-                choices={[
-                  { value: "on", label: "On" },
-                  { value: "off", label: "Off" },
-                ]}
-              />
-            </Option>
-          ) : null}
-
-          <Option
-            id="theme-dock"
-            label="Dock position"
-            description="Where the dock sits on the desktop. On a phone it stays at the bottom."
-          >
+      <SettingsSection level={3} id="dock" title="Dock" description="Where your apps wait. On a phone the dock is always at the bottom.">
+        <div className={STACK}>
+          <Option id="theme-dock" label="Position">
             <Words
               value={theme.dock ?? "left"}
               onPick={set("dock")}
@@ -540,27 +557,18 @@ export function ThemePrefs() {
               ]}
             />
           </Option>
-
-          <Option
+          <SwitchRow
             id="theme-dock-hide"
-            label="Hide the dock"
-            description="Slide it away until the pointer reaches its edge, so windows get the whole width. Tab still reaches it."
-          >
-            <Words
-              value={theme.dockHide ?? "never"}
-              onPick={set("dockHide")}
-              choices={[
-                { value: "never", label: "Always show" },
-                { value: "auto", label: "Hide automatically" },
-              ]}
-            />
-          </Option>
+            label="Hide automatically"
+            description="The dock slides away until the pointer reaches its edge, so windows get the whole width. Tab still reaches it."
+            checked={theme.dockHide === "auto"}
+            onChange={(on) => set("dockHide")(on ? "auto" : "never")}
+          />
+        </div>
+      </SettingsSection>
 
-          <Option
-            id="theme-face"
-            label="Typeface"
-            description="For menus, buttons and labels. Code keeps its mono."
-          >
+      <SettingsSection level={3} id="typeface" title="Typeface" description="For menus, buttons and labels. Code keeps its mono.">
+        <div role="radiogroup" aria-label="Typeface">
             {/* Sans first, then the serifs; each face is shown, and named, in itself. */}
             <div className="flex flex-col gap-4">
               {(["sans", "serif"] as const).map((kind) => (
@@ -599,29 +607,231 @@ export function ThemePrefs() {
                 </div>
               ))}
             </div>
-          </Option>
         </div>
       </SettingsSection>
 
-      <SettingsSection
-        level={3}
-        id="motion"
-        title="Motion"
-        description="Reduce stills every animation, whatever the system says."
-      >
-        <div className={STACK}>
-          <Option id="theme-motion" label="Motion" quiet>
-            <Words
-              value={theme.motion}
-              onPick={set("motion")}
-              choices={[
-                { value: "system", label: "Follow the system" },
-                { value: "reduce", label: "Reduce" },
-              ]}
-            />
-          </Option>
-        </div>
+      <SettingsSection level={3} id="motion" title="Motion">
+        <SwitchRow
+          id="theme-motion"
+          label="Reduce motion"
+          description="Still every animation and the desktop's drifting light, whatever the system says. Off follows the system."
+          checked={theme.motion === "reduce"}
+          onChange={(on) => set("motion")(on ? "reduce" : "system")}
+        />
+      </SettingsSection>
+
+      <SettingsSection level={3} id="reset" title="Reset" description="Back to Halo in Graphite and every other default on this page.">
+        <Button
+          variant="outline"
+          className="self-start"
+          onClick={() => {
+            const before = theme;
+            setPref("theme", { ...PREF_DEFAULTS.theme });
+            // Undo, not a confirm: the reset is harmless and one click puts everything back.
+            toast("Appearance is back to its defaults.", { action: { label: "Undo", onClick: () => setPref("theme", before) } });
+          }}
+        >
+          Reset to defaults
+        </Button>
       </SettingsSection>
     </>
+  );
+}
+
+/** Halo's own settings: the colour (each preset with its own composition, or Custom), the custom
+ *  theme's three lights and their position, how strongly the desktop is lit, and the theme colour
+ *  as an accent. Each preview is drawn by os.css, as the desktop is. */
+function HaloOptions({
+  theme,
+  set,
+}: {
+  theme: Theme;
+  set: <K extends keyof Theme>(key: K) => (value: Theme[K]) => void;
+}) {
+  const custom = theme.haloCustom;
+  const setCustom = (next: Partial<Theme["haloCustom"]>) =>
+    setPref("theme", { ...theme, hue: "custom", haloCustom: { ...custom, ...next } });
+  const surprise = () => {
+    const h = Math.floor(Math.random() * 360);
+    const layouts = Object.keys(HALO_LAYOUTS) as HaloLayout[];
+    setCustom({
+      a: hsl(h, 62, 58),
+      b: hsl((h + 40 + Math.random() * 40) % 360, 66, 62),
+      c: hsl((h + 300 - Math.random() * 30) % 360, 48, 48),
+      layout: layouts[Math.floor(Math.random() * layouts.length)]!,
+    });
+  };
+  return (
+    <>
+      <Option
+        id="theme-halo-colour"
+        label="Colour"
+        description="The desktop's light. Each colour has its own composition; Custom is yours."
+      >
+        <div className="flex flex-wrap gap-3">
+          {HUES.map((hue) => {
+            const look = { ...theme, hue: hue.value };
+            return (
+              <Tile key={hue.value} on={theme.hue === hue.value} label={hue.label} onPick={() => set("hue")(hue.value)}>
+                <span className="flex items-center gap-2 pr-1">
+                  <span
+                    data-os-swatch
+                    data-hue={hue.value}
+                    {...haloAttrs(look)}
+                    style={haloStyle(look)}
+                    className={cn("block size-8 rounded-full border border-border", theme.hue === hue.value && RING)}
+                  />
+                  <span className="text-ui text-muted-foreground">{hue.label}</span>
+                </span>
+              </Tile>
+            );
+          })}
+        </div>
+      </Option>
+
+      {theme.hue === "custom" ? (
+        <>
+          <Option id="theme-halo-lights" label="Theme colours" description="The key light, the warm counter light, and the bridge between them.">
+            <div className="flex flex-col gap-4">
+              <div className="grid gap-4 sm:grid-cols-3">
+                {(
+                  [
+                    ["a", "Key light"],
+                    ["b", "Counter light"],
+                    ["c", "Bridge"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <HaloColour key={key} id={`halo-${key}`} label={label} value={custom[key]} onChange={(v) => setCustom({ [key]: v })} />
+                ))}
+              </div>
+              <Button variant="outline" size="sm" onClick={surprise} className="self-start">
+                <Icons.Thinking />
+                Surprise me
+              </Button>
+            </div>
+          </Option>
+          <Option id="theme-halo-layout" label="Light position">
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+              {(Object.keys(HALO_LAYOUTS) as HaloLayout[]).map((layout) => {
+                const look: Theme = { ...theme, haloCustom: { ...custom, layout } };
+                return (
+                  <Tile key={layout} on={custom.layout === layout} label={HALO_LAYOUTS[layout].label} onPick={() => setCustom({ layout })}>
+                    <span data-os-swatch data-hue="custom" {...haloAttrs(look)} style={haloStyle(look)} className={cn(SWATCH, custom.layout === layout && RING)} />
+                    <span className="text-left text-ui text-muted-foreground">{HALO_LAYOUTS[layout].label}</span>
+                  </Tile>
+                );
+              })}
+            </div>
+          </Option>
+        </>
+      ) : null}
+
+      <Option id="theme-halo-light" label="Light" description="How strongly the desktop is lit.">
+        <Words
+          value={theme.haloLight}
+          onPick={set("haloLight")}
+          choices={[
+            { value: "subtle", label: "Subtle" },
+            { value: "balanced", label: "Balanced" },
+            { value: "vivid", label: "Vivid" },
+          ]}
+        />
+      </Option>
+      <SwitchRow
+        id="theme-halo-accents"
+        label="Theme accents"
+        description="Tint the dock's open-app marks, the window in front and the current chat tab with the theme colour."
+        checked={theme.haloAccents === "on"}
+        onChange={(on) => set("haloAccents")(on ? "on" : "off")}
+      />
+    </>
+  );
+}
+
+/** One of the custom theme's lights: its swatch (the system's colour picker) and its hex to type. */
+function HaloColour({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (v: string) => void }) {
+  const [typed, setTyped] = useState(value.toUpperCase());
+  // A new value from outside (the picker, Surprise me) replaces what was typed.
+  const [seen, setSeen] = useState(value);
+  if (seen !== value) {
+    setSeen(value);
+    setTyped(value.toUpperCase());
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={`${id}-hex`} className="text-ui font-medium text-foreground">
+        {label}
+      </Label>
+      <span className="flex h-10 items-center gap-2 rounded-full border border-input bg-field pr-3 pl-1">
+        <Input
+          type="color"
+          aria-label={`${label} colour`}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="size-8 shrink-0 cursor-pointer rounded-full border-0 bg-transparent p-0 shadow-none [&::-moz-color-swatch]:rounded-full [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+        />
+        <Input
+          id={`${id}-hex`}
+          value={typed}
+          maxLength={7}
+          spellCheck={false}
+          autoComplete="off"
+          onChange={(e) => {
+            const next = e.target.value.trim();
+            setTyped(next.toUpperCase());
+            const hex = next.startsWith("#") ? next : `#${next}`;
+            if (/^#[0-9a-f]{6}$/i.test(hex)) onChange(hex.toLowerCase());
+          }}
+          onBlur={() => setTyped(value.toUpperCase())}
+          className="h-8 min-w-0 flex-1 border-0 bg-transparent px-0 font-mono text-ui uppercase shadow-none focus-visible:ring-0 dark:bg-transparent"
+        />
+      </span>
+    </div>
+  );
+}
+
+/** A hue, saturation and lightness as a hex colour, for Surprise me. */
+function hsl(h: number, s: number, l: number): string {
+  const sat = s / 100;
+  const light = l / 100;
+  const part = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const a = sat * Math.min(light, 1 - light);
+    return Math.round(255 * (light - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))))
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return `#${part(0)}${part(8)}${part(4)}`;
+}
+
+/** An on or off setting, as settings lay them out everywhere: what it is and what it does on the
+ *  left, the switch on the right. One pattern for every yes-or-no choice, so on is always the same side. */
+function SwitchRow({
+  id,
+  label,
+  description,
+  checked,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  description?: string;
+  checked: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-6">
+      <div className="min-w-0">
+        <Label htmlFor={id} className="text-ui font-medium text-foreground">
+          {label}
+        </Label>
+        {description ? (
+          <p id={`${id}-about`} className="mt-1 text-ui text-muted-foreground">
+            {description}
+          </p>
+        ) : null}
+      </div>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} aria-describedby={description ? `${id}-about` : undefined} className="mt-1" />
+    </div>
   );
 }

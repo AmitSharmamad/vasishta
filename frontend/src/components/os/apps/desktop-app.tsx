@@ -36,7 +36,7 @@ export type DesktopAppData =
   | { kind: "package"; name: string; entry: string; file: Opened | null }
   | { kind: "monitor"; running: Running }
   | { kind: "terminal" }
-  | { kind: "music" }
+  | { kind: "music"; files: FileRow[] }
   | { kind: "videos"; files: FileRow[] }
   | { kind: "youtube" }
   | { kind: "maps" }
@@ -59,7 +59,7 @@ export function DesktopApp({ app }: { app: DesktopAppData }) {
   if (app.kind === "installer") return <InstallerApp key={app.remove ?? app.file?.path ?? ""} file={app.file} remove={app.remove} />;
   if (app.kind === "package") return <PackageApp name={app.name} entry={app.entry} file={app.file} />;
   if (app.kind === "monitor") return <MonitorApp running={app.running} />;
-  if (app.kind === "music") return <MediaApp app="/music" />;
+  if (app.kind === "music") return <MediaApp app="/music" files={app.files} />;
   if (app.kind === "videos") return <MediaApp app="/videos" files={app.files} />;
   if (app.kind === "youtube") return <MediaApp app="/youtube" />;
   if (app.kind === "maps") return <MediaApp app="/maps" />;
