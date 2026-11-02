@@ -8,6 +8,7 @@ from uuid import UUID
 from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.agents.middleware.types import ModelRequest, ModelResponse
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
+from langchain_core.messages.tool import ToolCall
 from langgraph.config import get_stream_writer
 
 from vasishta.agent.providers.langchain.owner import chat_of, user_of
@@ -52,21 +53,22 @@ def observations(messages: list[AnyMessage]) -> list[Observed]:
             found.append((index, text, text, ""))
             break
         if isinstance(message, ToolMessage):
-            reason = str(by_id[message.tool_call_id]["args"]["reason"])
+            # A call refused as malformed may carry no reason; its refusal is still observed.
+            reason = str(by_id[message.tool_call_id]["args"].get("reason", ""))
             text = unstamp(words(message.content))[1]
             found.append((index, observation(reason, text), text[:CUT], reason))
     return found[::-1]
 
 
+def cited(call: ToolCall) -> list[object]:
+    """A call's citations as the model wrote them; none when a malformed call gave no list."""
+    given = call["args"].get("citations", [])
+    return given if isinstance(given, list) else []
+
+
 def named(message: AIMessage) -> list[str]:
     """The hashes the model's calls cited; those that are memories are the ones it relied on."""
-    return sorted(
-        {
-            bare(str(prefix))
-            for call in message.tool_calls
-            for prefix in call["args"].get("citations", [])
-        }
-    )
+    return sorted({bare(str(prefix)) for call in message.tool_calls for prefix in cited(call)})
 
 
 def holding(messages: list[AnyMessage]) -> list[str]:

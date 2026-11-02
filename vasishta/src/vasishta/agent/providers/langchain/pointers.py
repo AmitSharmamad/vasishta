@@ -114,7 +114,7 @@ def about(message: AnyMessage, by_id: dict[str, ToolCall]) -> tuple[str, str]:
     """A message's source and the line standing for it: tool and reason, or the first line."""
     if isinstance(message, ToolMessage):
         call = by_id[message.tool_call_id]
-        return str(call["name"]), str(call["args"]["reason"])
+        return str(call["name"]), str(call["args"].get("reason", ""))
     return kind_of(message), unstamp(words(message.content))[1].partition("\n")[0]
 
 

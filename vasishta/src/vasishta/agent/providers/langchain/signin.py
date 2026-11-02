@@ -73,7 +73,7 @@ class SignIn(AgentMiddleware[AgentState[None], None, None]):
         short = refused(result)
         if short is None or short.refusal not in HELD:
             return result
-        service = request.tool_call["args"]["service"]
+        service = str(request.tool_call["args"].get("service", ""))
         held = Held(service=service, refusal=short.refusal, message=short.message)
         reply = Reply.model_validate(interrupt(held.model_dump(mode="json")))
         # On resume the node ran again from the top, so the call above was the retry. Each

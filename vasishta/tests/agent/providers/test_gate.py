@@ -1,12 +1,21 @@
 """What the gate keeps: steers only once judged, the best of each kind when nothing was."""
 
+import json
+
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 from langchain_core.messages.tool import ToolCall
 
 from tests.conftest import Connection
 from tests.world.fakes import USER, vector
-from vasishta.agent.providers.langchain.lookup import chosen, holding, observations, placed, turn_of
-from vasishta.agent.providers.langchain.pointers import stamp
+from vasishta.agent.providers.langchain.lookup import (
+    chosen,
+    holding,
+    named,
+    observations,
+    placed,
+    turn_of,
+)
+from vasishta.agent.providers.langchain.pointers import stamp, table
 from vasishta.kernel.injection.judge import UNJUDGED, Judgment
 from vasishta.kernel.memory.log import HEADER
 from vasishta.kernel.memory.memory import Memory
@@ -50,6 +59,25 @@ def test_the_turn_is_the_stamped_user_message_and_the_observations_follow_it() -
         (2, 'find the charge\n{"status": 200}', '{"status": 200}', "find the charge")
     ]
     assert observations(messages[:1]) == [(0, "refund order 4417", "refund order 4417", "")]
+
+
+def test_a_call_refused_for_missing_its_reason_is_observed_and_listed_not_raised() -> None:
+    args = {"code": "print(1)", "citations": "x"}
+    call = AIMessage(content="", tool_calls=[ToolCall(id="c1", name="python", args=args)])
+    messages: list[AnyMessage] = [
+        HumanMessage(stamp("user", "aaaaaaaaaaaa", "draw it")),
+        call,
+        ToolMessage(
+            stamp("result", "b" * 12, '{"refusal": "malformed_call"}'),
+            tool_call_id="c1",
+            name="python",
+        ),
+    ]
+    refused = '{"refusal": "malformed_call"}'
+    assert observations(messages) == [(2, f"\n{refused}", refused, "")]
+    assert named(call) == []
+    rows = {row["tool"]: row["reason"] for row in json.loads(table(messages, []))}
+    assert rows["python"] == ""
 
 
 def test_holding_reads_memory_ids_out_of_recall_and_remember_answers_in_view() -> None:
