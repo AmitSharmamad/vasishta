@@ -1,6 +1,7 @@
 """What a tool is handed to reach outside: a pool, an http client, the embedder, the seal."""
 
 import asyncio
+import logging
 import time
 from collections.abc import Awaitable, Callable, Coroutine
 from contextlib import AbstractAsyncContextManager
@@ -22,6 +23,7 @@ from vasishta.world.security.encryption import Encryption
 Connections = Callable[[], AbstractAsyncContextManager[AsyncConnection[DictRow]]]
 #: The host's way of running an outcome's code on an event; what the code printed comes back.
 Run = Callable[[Config, str, Event], Awaitable[str]]
+LOG = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -34,14 +36,21 @@ class Host:
     now: Callable[[], float]
     #: Every live timer is a job on it; started once the routes are fitted, shut with the host.
     scheduler: AsyncIOScheduler
-    #: What runs after an answer has gone back, a cited call's click; closed with the host.
+    #: What runs after an answer has gone back, a search's showing or a cited call's click; closed
+    #: with the host.
     tasks: set[asyncio.Task[None]] = field(default_factory=set)
 
     def later(self, work: Coroutine[object, object, None]) -> None:
         """Run the work after the caller has answered; the set keeps it alive until it is done."""
         task = asyncio.create_task(work)
         self.tasks.add(task)
-        task.add_done_callback(self.tasks.discard)
+        task.add_done_callback(self.finished)
+
+    def finished(self, task: asyncio.Task[None]) -> None:
+        """Let a done task go; one that failed says so in the log, since no caller waits on it."""
+        self.tasks.discard(task)
+        if not task.cancelled() and task.exception() is not None:
+            LOG.error("work left for later failed", exc_info=task.exception())
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
         """One vector per text, in order; refuses `unreachable` when nothing answers."""
