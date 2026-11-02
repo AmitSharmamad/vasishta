@@ -1,10 +1,11 @@
 "use client";
 
 // What the chat waits on you for, as a desktop dialog in plain words
-// (lib/pauses.ts): the calls held for your say, one at a time or several with a
-// say each, or the service a call waits to be signed in to. The answer goes
-// back the chat's own way, so the chat's card settles with it. Hide tucks the
-// dialog away; Waiting on you in the top bar brings it back.
+// (lib/pauses.ts): the calls held for your say that reach past the chat, one at
+// a time or several with a say each. The answer goes back the chat's own way, so
+// the chat's card settles with it; while the dialog is up the card points here.
+// Hide tucks the dialog away and the card asks again; Waiting on you in the top
+// bar brings the dialog back.
 import { useEffect, useState } from "react";
 import type { TimerRow } from "@/lib/agent";
 import { hashOf } from "@/lib/chat-stream";
@@ -12,10 +13,9 @@ import { cronToEnglish } from "@/lib/cron";
 import { Icons } from "@/lib/icons";
 import { Mark } from "@/lib/marks";
 import type { PermissionDecision } from "@/lib/permission";
-import type { Pause } from "@/lib/pauses";
+import { drawPause, type Pause } from "@/lib/pauses";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { SignInCard } from "@/components/chat/signin-card";
 import { ToolGlyph } from "@/components/chat/tool-icons";
 import { DialogWindow } from "./dialog-window";
 import { usePackages } from "./packages";
@@ -163,10 +163,11 @@ function useTimers(wanted: boolean): TimerRow[] {
 }
 
 export function PauseWindow({ pause, onHide }: { pause: Pause; onHide: () => void }) {
-  return pause.kind === "signin" ? <SignInWindow pause={pause} onHide={onHide} /> : <CallsWindow pause={pause} onHide={onHide} />;
-}
-
-function CallsWindow({ pause, onHide }: { pause: Extract<Pause, { kind: "permission" }>; onHide: () => void }) {
+  // Drawn, the dialog is where you answer; the chat's card waits on it until it is hidden.
+  useEffect(() => {
+    drawPause(pause.key);
+    return () => drawPause(null);
+  }, [pause.key]);
   const calls = pause.entry.calls;
   const timers = useTimers(calls.some((c) => c.tool === "unschedule"));
   // Which names are packages, for an uninstall: the packages installed as the dialog opened.
@@ -290,33 +291,5 @@ function CallsWindow({ pause, onHide }: { pause: Extract<Pause, { kind: "permiss
         ))}
       </ul>
     </DialogWindow>
-  );
-}
-
-/** Why a sign-in is held, as the dialog's question. */
-const SIGN_IN: Record<string, (service: string) => { head: string; sub: string }> = {
-  auth_missing: (s) => ({ head: `Set up ${s}`, sub: `Vasishta doesn't know how to sign in to ${s} yet.` }),
-  credential_missing: (s) => ({ head: `Connect ${s}`, sub: `Vasishta needs your ${s} credential to carry on.` }),
-  credential_rejected: (s) => ({ head: `Connect ${s} again`, sub: `${s} didn't accept the credential it has.` }),
-  sign_in_required: (s) => ({ head: `Sign in to ${s}`, sub: `Vasishta needs you signed in to ${s} to carry on.` }),
-  credential_expired: (s) => ({ head: `Sign in to ${s} again`, sub: "Your sign-in has expired." }),
-};
-
-function SignInWindow({ pause, onHide }: { pause: Extract<Pause, { kind: "signin" }>; onHide: () => void }) {
-  const service = pause.entry.service;
-  const said = (SIGN_IN[pause.entry.refusal] ?? SIGN_IN.credential_missing!)(service);
-  return (
-    <SignInCard
-      entry={pause.entry}
-      isLast
-      busy={false}
-      onDecide={pause.decide}
-      frame={({ actions, body }) => (
-        <DialogWindow title="Sign in" mark={<Mark slug={service} />} head={said.head} sub={said.sub} onHide={onHide} foot={actions}>
-          {body}
-          <p className="text-xs text-muted-foreground">It stays on this computer, and Vasishta never sees it. The task carries on once you&apos;re in.</p>
-        </DialogWindow>
-      )}
-    />
   );
 }

@@ -35,8 +35,8 @@ from vasishta.agent.providers.langchain.tools import Tool, pauses
 from vasishta.agent.tools.signature import SIGNATURES
 from vasishta.host import Host
 from vasishta.kernel.citation.impressions import Impression
-from vasishta.kernel.citation.judge import Judgment
-from vasishta.kernel.citation.log import Click
+from vasishta.kernel.citation.judge import UNJUDGED, Judgment
+from vasishta.kernel.citation.log import Click, held_up
 from vasishta.pointers import SHORT, short
 from vasishta.world.security.encryption import Encryption
 
@@ -245,3 +245,14 @@ def test_a_tool_message_carries_the_judgment_onto_the_event() -> None:
     (bare,) = done(MODEL, {"messages": [plain]})
     assert isinstance(bare, ToolResult)
     assert bare.judgment is None
+
+
+def test_a_click_holds_up_when_the_judge_is_not_against_it_and_the_world_did_not_refuse() -> None:
+    assert held_up(UNJUDGED, "200", 200)
+    assert held_up(UNJUDGED, "exit 0", None)
+    assert held_up(UNJUDGED, "answered", None)
+    assert not held_up(UNJUDGED, "404", 404)
+    assert not held_up(UNJUDGED, "exit 1", None)
+    assert not held_up(UNJUDGED, "credential_missing", None)
+    assert not held_up(UNJUDGED.model_copy(update={"support": "does_not"}), "200", 200)
+    assert held_up(UNJUDGED.model_copy(update={"support": "partly"}), "200", 200)

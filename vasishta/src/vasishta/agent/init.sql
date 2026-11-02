@@ -59,6 +59,7 @@ CREATE TABLE agent.memory_log (
     answer     text        NOT NULL DEFAULT 'unjudged',
     strength   real,
     outcome    text,
+    held_up    boolean,
     at         timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (memory_id, message_id)
 );
@@ -67,6 +68,7 @@ COMMENT ON COLUMN agent.memory_log.message_id IS 'the model message the block ro
 COMMENT ON COLUMN agent.memory_log.answer IS 'steers, held, or unjudged: what the code did with the judge''s number; shown false with an answer is a candidate the gate held back';
 COMMENT ON COLUMN agent.memory_log.strength IS 'the judge''s number, 0 to 1, how much the memory should shape the next step; null when unjudged';
 COMMENT ON COLUMN agent.memory_log.outcome IS 'what the first call that named this memory answered: a status, a refusal, an exit code; null until then';
+COMMENT ON COLUMN agent.memory_log.held_up IS 'the click: whether that call held up, the world not refusing and the judge not against it nor finding the memory unneeded; null until it answered';
 CREATE INDEX memory_log_by_memory ON agent.memory_log (memory_id);
 CREATE INDEX memory_log_by_turn ON agent.memory_log (chat_id, turn);
 

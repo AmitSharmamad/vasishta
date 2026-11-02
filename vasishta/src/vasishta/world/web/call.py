@@ -35,8 +35,11 @@ class WebCall(BaseModel):
         if self.pin and (self.service is None or self.endpoint is not None):
             message = "a pin names the service and nothing else"
             raise ValueError(message)
-        if not self.pin and (self.method is None or self.endpoint is None or self.service):
-            message = "a call has a method and an endpoint; the engine is already pinned"
+        if not self.pin and (self.method is None or self.endpoint is None):
+            message = "a call has a method and an endpoint"
+            raise ValueError(message)
+        if not self.pin and self.service:
+            message = "drop service: the engine is already pinned, a call names no service"
             raise ValueError(message)
         return self
 

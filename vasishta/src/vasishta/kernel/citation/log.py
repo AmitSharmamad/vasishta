@@ -40,6 +40,17 @@ STANDINGS = f"""
     SELECT service, key, coalesce(seen.shown, 0) AS shown, coalesce(took.used, 0) AS used
     FROM seen FULL JOIN took USING (service, key)
 """
+#: The first status the world refuses with.
+REFUSED = 400
+#: What a tool answers when the world did not refuse and there is no status: a read, a clean run.
+CLEAN = ("answered", "exit 0")
+
+
+def held_up(judged: Judgment | None, outcome: str, status: int | None) -> bool:
+    """Whether a click held up: the judge not against it, and the world not refusing."""
+    against = judged is not None and judged.support == "does_not"
+    refused = status >= REFUSED if status is not None else outcome not in CLEAN
+    return not against and not refused
 
 
 class Click(BaseModel):

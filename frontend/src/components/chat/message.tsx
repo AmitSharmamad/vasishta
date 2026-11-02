@@ -9,7 +9,7 @@
 // error / auth / note rows.
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import { Icons } from "@/lib/icons";
 import { handOff } from "@/lib/hand-off";
@@ -35,6 +35,7 @@ import {
   type InjectedMemory,
   type Usage,
 } from "@/lib/chat-stream";
+import { useDrawn } from "@/lib/pauses";
 import type { PermissionDecision } from "@/lib/permission";
 import { usePrefs } from "@/lib/prefs";
 import { ContinuedLine, OpeningCard } from "./continued";
@@ -340,6 +341,9 @@ export function Thinking({ entry, streaming }: { entry: Extract<Entry, { kind: "
   const took = startedAt !== undefined && endedAt !== undefined ? seconds(endedAt - startedAt) : null;
   // A step that streamed no reasoning: the stamped line alone, nothing to open.
   const bare = text === "" && !streaming;
+  // The markdown follows the text at a lower priority: parsing a long thought
+  // again on each token yields to input and paint instead of blocking them.
+  const written = useDeferredValue(text);
   return (
     <div>
       {/* Narration between the steps: no number, no node — the thinking
@@ -383,7 +387,7 @@ export function Thinking({ entry, streaming }: { entry: Extract<Entry, { kind: "
           )}
         >
           <div className="text-muted-foreground [&_:is(p,li,h1,h2,h3,strong)]:text-muted-foreground [&>div>*:first-child]:mt-0 [&>div>*:last-child]:mb-0">
-            <Prose source={text} live={Boolean(streaming)} />
+            <Prose source={written} live={Boolean(streaming)} />
           </div>
         </div>
       ) : null}
@@ -846,8 +850,10 @@ export function AccessCard({
 /** A model step's tool calls waiting on the user under the permission mode.
  *  Each call reads as the model made it; one call takes Approve / Reject, several
  *  take a say each (or all at once) and go back together, in call order — a
- *  rejected call reaches the model as refused and is not retried. Decided, or
- *  left behind by a newer message, it settles into the calls and what was said. */
+ *  rejected call reaches the model as refused and is not retried. While the
+ *  desktop's dialog asks for it (lib/pauses.ts), it shows the calls and points
+ *  there. Decided, or left behind by a newer message, it settles into the calls
+ *  and what was said. */
 export function PermissionCard({
   entry,
   isLast,
@@ -860,6 +866,7 @@ export function PermissionCard({
   onDecide: (decisions: PermissionDecision[]) => void;
 }) {
   const live = isLast && entry.decided === undefined;
+  const drawn = useDrawn(entry);
   const { checks } = usePointers();
   const [picked, setPicked] = useState<(PermissionDecision | undefined)[]>(() => entry.calls.map(() => undefined));
   const send = (decisions: PermissionDecision[]) => {
@@ -936,7 +943,9 @@ export function PermissionCard({
         )
       }
       actions={
-        single ? (
+        drawn ? (
+          <span className="text-ui text-muted-foreground">Waiting for you in the dialog</span>
+        ) : single ? (
           <>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => every("reject")}>
               {install ? (install.dry ? "Don't check" : "Don't install") : uninstall ? "Don't uninstall" : "Reject"}
@@ -988,7 +997,7 @@ export function PermissionCard({
             review={call.review}
             said={single ? undefined : picked[i]}
             busy={busy}
-            onPick={single ? undefined : (decision) => pick(i, decision)}
+            onPick={single || drawn ? undefined : (decision) => pick(i, decision)}
           />
         ))}
       </ul>

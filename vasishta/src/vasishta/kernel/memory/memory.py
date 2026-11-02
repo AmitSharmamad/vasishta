@@ -26,59 +26,70 @@ REVISE = f"""
 """
 #: Pinning one memory unpins the user's other, so the rule is one row at most.
 UNPIN = "UPDATE agent.memories SET pinned = false WHERE user_id = %s AND pinned AND id <> %s"
-#: The agent's pinned rule, with its standing.
-PINNED = """
-    SELECT m.id, m.user_id, m.kind, m.body, m.pinned, m.created_at, m.updated_at,
-           count(*) FILTER (WHERE l.shown) AS shown,
+#: Added to both sides of each rate, so a memory with little history keeps its nearness.
+PRIOR = 3
+#: A log row's weight in the score halves every this many days; the counts shown stay whole.
+HALF_LIFE_DAYS = 30
+#: What the log says of a memory: shown, named, the calls that held up and did not, last named.
+STANDING = """count(*) FILTER (WHERE l.shown) AS shown,
            count(*) FILTER (WHERE l.used) AS used,
-           max(l.at) FILTER (WHERE l.used) AS last_used_at
+           count(*) FILTER (WHERE l.held_up) AS upheld,
+           count(*) FILTER (WHERE l.held_up = false) AS failed,
+           max(l.at) FILTER (WHERE l.used) AS last_used_at"""
+#: One log row's weight today.
+RECENT = f"power(0.5::float, extract(epoch from now() - l.at)::float / 86400 / {HALF_LIFE_DAYS})"
+#: Nearness, times the rate the memory was named when shown, times the rate its calls held up:
+#: the first rate is the agent's, the second the world's, both weighted by recency.
+SCORE = (
+    "similarity"
+    f" * (used_lately + {PRIOR}) / (shown_lately + {PRIOR})"
+    f" * (upheld_lately + {PRIOR}) / (upheld_lately + failed_lately + {PRIOR})"
+)
+#: The agent's pinned rule, with its standing.
+PINNED = f"""
+    SELECT m.id, m.user_id, m.kind, m.body, m.pinned, m.created_at, m.updated_at,
+           {STANDING}
     FROM agent.memories m LEFT JOIN agent.memory_log l ON l.memory_id = m.id
     WHERE m.user_id = %s AND m.pinned
     GROUP BY m.id LIMIT 1
 """
-#: Added to both sides of the use rate, so a new memory keeps its nearness.
-PRIOR = 3
-#: The n best of each kind: nearness weighed by how often the memory was named when shown.
+#: The n best of each kind by the score.
 NEAREST = f"""
     WITH scored AS (
         SELECT m.id, m.kind, 1 - (m.vector <=> %(vector)s::vector) AS similarity,
-               count(*) FILTER (WHERE l.shown) AS shown,
-               count(*) FILTER (WHERE l.used) AS used,
-               max(l.at) FILTER (WHERE l.used) AS last_used_at
+               {STANDING},
+               coalesce(sum({RECENT}) FILTER (WHERE l.shown), 0) AS shown_lately,
+               coalesce(sum({RECENT}) FILTER (WHERE l.used), 0) AS used_lately,
+               coalesce(sum({RECENT}) FILTER (WHERE l.held_up), 0) AS upheld_lately,
+               coalesce(sum({RECENT}) FILTER (WHERE l.held_up = false), 0) AS failed_lately
         FROM agent.memories m LEFT JOIN agent.memory_log l ON l.memory_id = m.id
         WHERE m.user_id = %(user_id)s AND (%(kind)s::text IS NULL OR m.kind = %(kind)s)
           AND NOT (m.id = ANY(%(skip)s::uuid[]))
         GROUP BY m.id
+    ), weighed AS (
+        SELECT *, {SCORE} AS score FROM scored
     ), ranked AS (
-        SELECT id, similarity, shown, used, last_used_at,
-               similarity * (used + {PRIOR})::float / (shown + {PRIOR}) AS score,
-               row_number() OVER (
-                   PARTITION BY kind
-                   ORDER BY similarity * (used + {PRIOR})::float / (shown + {PRIOR}) DESC, id
-               ) AS place
-        FROM scored
+        SELECT id, similarity, shown, used, upheld, failed, last_used_at, score,
+               row_number() OVER (PARTITION BY kind ORDER BY score DESC, id) AS place
+        FROM weighed
     )
-    SELECT {COLUMNS}, similarity, shown, used, last_used_at
+    SELECT {COLUMNS}, similarity, shown, used, upheld, failed, last_used_at
     FROM agent.memories JOIN ranked USING (id)
     WHERE place <= %(n)s
     ORDER BY score DESC, id
 """
 #: Named rows with their standing from the log, oldest revised first.
-AMONG = """
+AMONG = f"""
     SELECT m.id, m.user_id, m.kind, m.body, m.pinned, m.created_at, m.updated_at,
-           count(*) FILTER (WHERE l.shown) AS shown,
-           count(*) FILTER (WHERE l.used) AS used,
-           max(l.at) FILTER (WHERE l.used) AS last_used_at
+           {STANDING}
     FROM agent.memories m LEFT JOIN agent.memory_log l ON l.memory_id = m.id
     WHERE m.user_id = %s AND m.id = ANY(%s)
     GROUP BY m.id ORDER BY m.updated_at, m.id
 """
 #: The user's list: each memory with what the log says of it.
-HELD = """
+HELD = f"""
     SELECT m.id, m.user_id, m.kind, m.body, m.pinned, m.created_at, m.updated_at,
-           count(*) FILTER (WHERE l.shown) AS shown,
-           count(*) FILTER (WHERE l.used) AS used,
-           max(l.at) FILTER (WHERE l.used) AS last_used_at
+           {STANDING}
     FROM agent.memories m LEFT JOIN agent.memory_log l ON l.memory_id = m.id
     WHERE m.user_id = %s
     GROUP BY m.id ORDER BY used DESC, m.updated_at DESC
@@ -99,6 +110,9 @@ class Memory(BaseModel):
     #: From the log: times shown to the model, times it named it, and on the user's list the last.
     shown: int = 0
     used: int = 0
+    #: Of the calls that named it: how many held up, how many did not.
+    upheld: int = 0
+    failed: int = 0
     last_used_at: datetime | None = None
     #: On a lookup only: cosine similarity to what was looked up.
     similarity: float | None = None

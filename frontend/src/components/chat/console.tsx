@@ -62,7 +62,7 @@ import { RunReviewView } from "./review";
 import { TranscriptView } from "./transcript";
 import { isPause } from "./work";
 import { showInstall } from "@/lib/installs";
-import { showPause } from "@/lib/pauses";
+import { isGlobal, showPause } from "@/lib/pauses";
 import { chatHref } from "@/components/os/links";
 
 /** The models a composer may offer: the server's default and the ones a turn may name. */
@@ -387,8 +387,11 @@ function ChatConsole({
   };
 
   // The install or uninstall running in this chat, for the desktop's own window (lib/installs.ts).
+  // A dry run writes nothing, so it stays in the chat.
   useEffect(() => {
-    const at = entries.findLastIndex((e) => e.kind === "tool" && (e.name === "install" || e.name === "uninstall") && !!e.installing?.length);
+    const at = entries.findLastIndex(
+      (e) => e.kind === "tool" && (e.name === "install" || e.name === "uninstall") && !!e.installing?.length && argsOf(e.args).dry_run !== true,
+    );
     const entry = entries[at];
     if (entry?.kind !== "tool" || !entry.installing) return;
     const packages = argsOf(entry.args).packages;
@@ -464,41 +467,62 @@ function ChatConsole({
     follow(true);
     const controller = new AbortController();
     abortRef.current = controller;
+    // Events fold in batches, one store write a frame: a token at a time, each
+    // its own synchronous render, would hold the main thread for the whole turn.
+    // A timer rather than requestAnimationFrame, so a hidden window still folds.
+    const queue: AgentEvent[] = [];
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const flush = () => {
+      clearTimeout(timer);
+      timer = undefined;
+      const batch = queue.splice(0);
+      if (batch.length)
+        updateTranscript(viewRef.current, (t) => {
+          let next = { ...t, entries: batch.reduce(fold, t.entries) };
+          for (const event of batch)
+            if (event.kind === "usage")
+              next = {
+                ...next,
+                usage: tally(next.usage, event),
+                window: event.input + event.output,
+              };
+          return next;
+        });
+    };
     try {
       const { id: named, events } = open(controller.signal);
       void named.then(adopt).catch(() => {});
       for await (const event of events) {
-        setEntries((prev) => fold(prev, event));
-        if (event.kind === "usage")
-          updateTranscript(viewRef.current, (t) => ({
-            ...t,
-            usage: tally(t.usage, event),
-            window: event.input + event.output,
-          }));
-        if (event.kind === "continued") {
-          // The new chat as the server opened it, built here so no replay races the frames
-          // that follow: the opening card, then the message that moved, then its turn.
-          const from = viewRef.current;
-          const opened: Entry[] = [
-            {
-              kind: "opening",
-              chat: from,
-              brief: event.brief,
-              pointers: event.pointers,
-            },
-          ];
-          if (event.text) opened.push({ kind: "user", text: event.text });
-          updateTranscript(event.chat, () => ({
-            entries: opened,
-            usage: NO_USAGE,
-            window: 0,
-            versions: [],
-            loaded: true,
-          }));
-          moveTo(event.chat);
+        queue.push(event);
+        if (event.kind !== "continued") {
+          timer ??= setTimeout(flush, 16);
+          continue;
         }
+        // Everything up to here, this event too, belongs to the chat being left.
+        flush();
+        // The new chat as the server opened it, built here so no replay races the frames
+        // that follow: the opening card, then the message that moved, then its turn.
+        const from = viewRef.current;
+        const opened: Entry[] = [
+          {
+            kind: "opening",
+            chat: from,
+            brief: event.brief,
+            pointers: event.pointers,
+          },
+        ];
+        if (event.text) opened.push({ kind: "user", text: event.text });
+        updateTranscript(event.chat, () => ({
+          entries: opened,
+          usage: NO_USAGE,
+          window: 0,
+          versions: [],
+          loaded: true,
+        }));
+        moveTo(event.chat);
       }
     } catch (error) {
+      flush();
       if ((error as Error).name === "AbortError")
         push({
           kind: "note",
@@ -512,6 +536,7 @@ function ChatConsole({
           text: String((error as Error).message ?? error),
         });
     } finally {
+      flush();
       abortRef.current = null;
       setEntries(settle);
       setSpan((prev) => ({ ...prev, doneAt: Date.now() }));
@@ -625,17 +650,16 @@ function ChatConsole({
   };
 
   // What this chat waits on you for, for the desktop's own dialog (lib/pauses.ts):
-  // the last entry while it is undecided and nothing runs, answered the chat's own way.
-  const answers = useRef({ decideCalls, decideSignIn });
+  // the last entry while it is undecided and nothing runs, when a call of it reaches
+  // past the chat, answered the chat's own way. The rest is asked on its card alone.
+  const answers = useRef(decideCalls);
   useEffect(() => {
-    answers.current = { decideCalls, decideSignIn };
+    answers.current = decideCalls;
   });
   useEffect(() => {
     const tail = entries[entries.length - 1];
-    const key = `${view}:${entries.length}`;
-    if (busy || (tail?.kind !== "permission" && tail?.kind !== "signin") || tail.decided !== undefined) return showPause(null);
-    if (tail.kind === "permission") return showPause({ key, kind: "permission", entry: tail, decide: (d) => void answers.current.decideCalls(d) });
-    showPause({ key, kind: "signin", entry: tail, decide: (c) => void answers.current.decideSignIn(c) });
+    if (busy || tail?.kind !== "permission" || tail.decided !== undefined || !tail.calls.some(isGlobal)) return showPause(null);
+    showPause({ key: `${view}:${entries.length}`, entry: tail, decide: (d) => void answers.current(d) });
   }, [entries, busy, view]);
   useEffect(() => () => showPause(null), []);
 

@@ -58,6 +58,16 @@ export function useTranscript(id: string): Transcript {
   );
 }
 
+/** Just the chat's name, for a view that shows nothing else: a string compares
+ *  equal across folds, so a streaming turn does not re-render it. */
+export function useTranscriptName(id: string): string {
+  return useSyncExternalStore(
+    subscribe,
+    () => nameOf(transcriptOf(id).entries),
+    () => "",
+  );
+}
+
 /** Fold one change into a session's transcript. The write is a fresh snapshot
  *  (never a mutation), so subscribers re-render. */
 export function updateTranscript(id: string, fn: (t: Transcript) => Transcript): void {

@@ -42,7 +42,7 @@ import { useInstall } from "@/lib/installs";
 import { usePrefs } from "@/lib/prefs";
 import { usePause } from "@/lib/pauses";
 import { openNewChat } from "@/lib/new-chat";
-import { NEW, nameOf, useTranscript } from "@/lib/transcript";
+import { NEW, useTranscriptName } from "@/lib/transcript";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -103,7 +103,7 @@ export function Desktop({
   const router = useRouter();
   // The chat on the ground as the address names it now: a new chat takes its id in place.
   const live = useSearchParams().get("chat") ?? chat;
-  const named = nameOf(useTranscript(live ?? NEW).entries);
+  const named = useTranscriptName(live ?? NEW);
   useDesktopLook();
   const { theme } = usePrefs();
   const ground = useRef<HTMLElement>(null);
