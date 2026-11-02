@@ -87,7 +87,7 @@ export function Spotlight({
         <CommandInput autoFocus value={q} onValueChange={setQ} placeholder="Ask, open an app, find a chat or what a service can do" />
         {/* The list is always there (the field names it): before a word, the latest chats and the apps. */}
         {!words ? (
-          <CommandList className="max-h-[min(60vh,32rem)] p-1.5">
+          <CommandList className="max-h-[min(60vh,32rem)] p-2">
             {chats.length ? (
               <CommandGroup heading="Recent chats">
                 {chats.slice(0, 4).map((row) => (
@@ -112,9 +112,9 @@ export function Spotlight({
             </CommandGroup>
           </CommandList>
         ) : (
-          <CommandList className="max-h-[min(60vh,32rem)] p-1.5">
+          <CommandList className="max-h-[min(60vh,32rem)] p-2">
             <CommandGroup heading="Ask">
-              <CommandItem value="ask" onSelect={() => go(askHref(words))}>
+              <CommandItem value="ask" onSelect={() => go(`${askHref(words)}&send=1`)}>
                 <Icons.Chat />
                 <span className="truncate">Ask Vasishta “{words}”</span>
               </CommandItem>
@@ -152,7 +152,7 @@ export function Spotlight({
               {hits.map((hit) => (
                 <Menu key={hit.id} items={menuOf(docHref({ id: hit.id, q: words }))}>
 <CommandItem value={`doc ${hit.id}`} onSelect={() => go(docHref({ id: hit.id, q: words }))} className="items-start">
-                  <Mark slug={hit.service} className="mt-0.5" />
+                  <Mark slug={hit.service} className="mt-1" />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate font-mono text-xs text-foreground">{hit.key}</span>
                     <span className="truncate text-xs text-muted-foreground">{hit.searchable}</span>

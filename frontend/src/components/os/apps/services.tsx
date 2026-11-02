@@ -74,7 +74,7 @@ export async function ServicesApp({ search }: { search: Promise<Record<string, s
         {!services.length ? (
           <EmptyState title="No services here" description={show === "all" ? "Nothing is installed. Ask the agent to install a service." : "Try another filter."} />
         ) : view === "grid" && !open ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2.5">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2">
             {services.map((service) => {
               const gate = gateOfStanding(service);
               return (
@@ -82,7 +82,7 @@ export async function ServicesApp({ search }: { search: Promise<Record<string, s
                   <Link
                     href={to({ open: service.name })}
                     scroll={false}
-                    className="flex flex-col items-center gap-2.5 rounded-lg bg-card p-4 text-center shadow-card hover:bg-secondary"
+                    className="flex flex-col items-center gap-2 rounded-lg bg-card p-4 text-center shadow-card hover:bg-secondary"
                   >
                     <span className="grid size-12 place-items-center rounded-xl bg-secondary [&_svg]:size-6">
                       <Mark slug={service.name} />

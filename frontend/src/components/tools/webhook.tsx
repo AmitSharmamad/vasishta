@@ -26,7 +26,7 @@ function Who() {
   return (
     <Panel title="Listen to">
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1.5">
+        <div className="grid gap-2">
           <Label htmlFor="webhook-service">Service</Label>
           <Select defaultValue="">
             <SelectTrigger id="webhook-service" className="w-full">
@@ -39,7 +39,7 @@ function Who() {
             </SelectContent>
           </Select>
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid gap-2">
           <Label htmlFor="webhook-label">Label</Label>
           <Input id="webhook-label" placeholder="new issues on my repo" />
           <Hint>One webhook per label.</Hint>
@@ -57,7 +57,7 @@ function Outcome() {
           <TabsTrigger value="notify">Notify me</TabsTrigger>
           <TabsTrigger value="action">Run code</TabsTrigger>
         </TabsList>
-        <TabsContent value="notify" className="grid gap-1.5 pt-3">
+        <TabsContent value="notify" className="grid gap-2 pt-3">
           <Label htmlFor="webhook-message">Message</Label>
           <Textarea
             id="webhook-message"
@@ -66,7 +66,7 @@ function Outcome() {
           />
         </TabsContent>
         <TabsContent value="action" className="grid gap-4 pt-3">
-          <div className="grid gap-1.5">
+          <div className="grid gap-2">
             <Label htmlFor="webhook-code">Code</Label>
             <Textarea
               id="webhook-code"
@@ -82,7 +82,7 @@ function Outcome() {
               decides what happens next: done, or notify.
             </Hint>
           </div>
-          <div className="grid gap-1.5 sm:max-w-sm">
+          <div className="grid gap-2 sm:max-w-sm">
             <Label htmlFor="webhook-mode">Permission</Label>
             <Select defaultValue="manual">
               <SelectTrigger id="webhook-mode">
@@ -107,7 +107,7 @@ function Registration() {
   return (
     <Panel title="Register with the service">
       <div className="grid gap-3 sm:grid-cols-[7rem_minmax(0,1fr)]">
-        <div className="grid gap-1.5">
+        <div className="grid gap-2">
           <Label htmlFor="webhook-method">Method</Label>
           <Select defaultValue="POST">
             <SelectTrigger
@@ -125,7 +125,7 @@ function Registration() {
             </SelectContent>
           </Select>
         </div>
-        <div className="grid min-w-0 gap-1.5">
+        <div className="grid min-w-0 gap-2">
           <Label htmlFor="webhook-endpoint">Endpoint</Label>
           <Input
             id="webhook-endpoint"
@@ -164,7 +164,7 @@ function Registration() {
             valueHolder="application/json"
           />
         </TabsContent>
-        <TabsContent value="body" className="grid gap-1.5 pt-3">
+        <TabsContent value="body" className="grid gap-2 pt-3">
           <Label htmlFor="webhook-body">Body</Label>
           <Textarea
             id="webhook-body"

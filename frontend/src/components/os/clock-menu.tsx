@@ -36,7 +36,7 @@ export function ClockMenu({ unread, onOpen }: { unread: number; onOpen: (href: s
           variant="ghost"
           size="sm"
           aria-label={`Notifications${unread ? `, ${unread} unread` : ""}, and today`}
-          className="gap-2 rounded-lg px-2.5 font-normal text-muted-foreground tabular-nums data-[state=open]:bg-wash data-[state=open]:text-foreground"
+          className="gap-2 rounded-lg px-2 font-normal text-muted-foreground tabular-nums data-[state=open]:bg-wash data-[state=open]:text-foreground"
         >
           <span className="relative" aria-hidden>
             <Icons.Notifications className="text-foreground" />
@@ -47,9 +47,9 @@ export function ClockMenu({ unread, onOpen }: { unread: number; onOpen: (href: s
           </span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="grid w-[37.5rem] grid-cols-[1fr_15.5rem] gap-4 rounded-xl p-3.5 shadow-raised max-md:w-[calc(100vw-1rem)] max-md:grid-cols-1">
+      <PopoverContent align="end" sideOffset={8} className="grid w-[37.5rem] grid-cols-[1fr_15.5rem] gap-4 rounded-xl p-3 shadow-raised max-md:w-[calc(100vw-1rem)] max-md:grid-cols-1">
         <section className="flex min-w-0 flex-col gap-2">
-          <h2 className="flex items-center justify-between px-1 text-xs text-faint">
+          <h2 className="label-sm flex items-center justify-between px-1">
             Notifications
             {reading ? <Working /> : null}
           </h2>
@@ -59,12 +59,12 @@ export function ClockMenu({ unread, onOpen }: { unread: number; onOpen: (href: s
               key={note.id}
               variant="ghost"
               onClick={() => openNote(note)}
-              className="h-auto items-start justify-start gap-2.5 rounded-lg bg-card p-2.5 text-left whitespace-normal shadow-card hover:bg-secondary"
+              className="h-auto items-start justify-start gap-2 rounded-lg bg-card p-2 text-left whitespace-normal shadow-card hover:bg-secondary"
             >
               <span className="grid size-7 shrink-0 place-items-center rounded-md bg-secondary text-muted-foreground">
                 <Icons.Notifications />
               </span>
-              <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="flex min-w-0 flex-col gap-1">
                 <span className={cn("line-clamp-2 text-ui", note.read_at ? "text-muted-foreground" : "text-foreground")}>{note.message}</span>
                 <span className="text-xs text-faint tabular-nums">{ago(note.received_at)}</span>
               </span>
@@ -76,15 +76,15 @@ export function ClockMenu({ unread, onOpen }: { unread: number; onOpen: (href: s
         </section>
         <section className="flex flex-col gap-3">
           <Month />
-          <div className="flex flex-col gap-1.5 rounded-lg bg-card p-2.5 shadow-card">
-            <h2 className="text-xs text-faint">Timers</h2>
+          <div className="flex flex-col gap-2 rounded-lg bg-card p-2 shadow-card">
+            <h2 className="label-sm">Timers</h2>
             {day && !day.timers.length ? <p className="text-ui text-muted-foreground">None set</p> : null}
             {day?.timers.map((timer) => (
               <Button
                 key={timer.id}
                 variant="ghost"
                 onClick={() => onOpen("/admin/subscriptions?kind=timers")}
-                className="h-auto flex-col items-start gap-0 px-1.5 py-1 text-left whitespace-normal"
+                className="h-auto flex-col items-start gap-0 px-2 py-1 text-left whitespace-normal"
               >
                 <span className="text-ui text-foreground">{timer.label}</span>
                 <span className="text-xs text-faint">{cronToEnglish(timer.config.cron)}</span>
@@ -109,7 +109,7 @@ function Month() {
         <div className="text-xs text-muted-foreground">{now.toLocaleDateString(undefined, { weekday: "long" })}</div>
         <div className="text-lg font-semibold">{now.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}</div>
       </div>
-      <div className="grid grid-cols-7 gap-0.5 text-center text-xs tabular-nums">
+      <div className="grid grid-cols-7 gap-1 text-center text-xs tabular-nums">
         {WEEK.map((d, i) => (
           <span key={i} className="grid h-7 place-items-center text-faint">
             {d}

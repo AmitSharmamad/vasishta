@@ -57,15 +57,15 @@ export function AddUserForm() {
   return (
     <form onSubmit={submit} className="grid gap-4 rounded-lg border border-border bg-card p-4 shadow-card" autoComplete="off">
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="grid gap-1.5">
+        <div className="grid gap-2">
           <Label htmlFor={`${id}-e`}>Email</Label>
           <Input id={`${id}-e`} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid gap-2">
           <Label htmlFor={`${id}-n`}>Name</Label>
           <Input id={`${id}-n`} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} required />
         </div>
-        <div className="grid gap-1.5">
+        <div className="grid gap-2">
           <Label htmlFor={`${id}-p`}>Password</Label>
           <Input
             id={`${id}-p`}

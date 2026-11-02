@@ -72,7 +72,7 @@ export function NewChatStart({
   return (
     <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
       <div className="m-auto w-full max-w-2xl px-4 py-10 sm:px-8">
-        <h2 key={part ?? "ask"} className="text-2xl font-semibold text-foreground" aria-label={hello.join(" ")}>
+        <h2 key={part ?? "ask"} className="type-h1" aria-label={hello.join(" ")}>
           {hello.map((word, i) => (
             <span key={i} aria-hidden>
               <span className="word-in" style={{ animationDelay: `${i * 70}ms` }}>
@@ -95,7 +95,7 @@ export function NewChatStart({
           ) : null}
         </p>
         <div className="rise mt-6 [animation-delay:400ms] [&>form]:max-w-none [&>form]:pb-0">{composer}</div>
-        <ul aria-label="Ideas" className="mt-6 grid gap-0.5">
+        <ul aria-label="Ideas" className="mt-6 grid gap-1">
           {IDEAS.map((idea, i) => (
             <li key={idea.id} className="rise" style={{ animationDelay: `${480 + i * 50}ms` }}>
               <IdeaRow idea={idea} onPick={onPick} />
@@ -113,7 +113,7 @@ function IdeaRow({ idea, onPick }: { idea: Idea; onPick: (idea: Idea) => void })
       type="button"
       variant="ghost"
       onClick={() => onPick(idea)}
-      className="group/idea h-auto w-full justify-start gap-3 rounded-lg px-3 py-2.5 text-left font-normal whitespace-normal hover:bg-wash"
+      className="group/idea h-auto w-full justify-start gap-3 rounded-lg px-3 py-2 text-left font-normal whitespace-normal hover:bg-wash"
     >
       <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary text-muted-foreground transition-[color,background-color,transform] duration-200 ease-(--motion-ease) group-hover/idea:scale-105 group-hover/idea:bg-foreground/10 group-hover/idea:text-foreground group-focus-visible/idea:text-foreground motion-reduce:transition-none [&_svg]:size-4">
         {idea.glyph}
@@ -325,7 +325,7 @@ function PlayerExample({ live }: { live: boolean }) {
           <p className="truncate text-sm font-medium text-foreground">lofi hip hop radio, beats to relax and study to</p>
           <p className="text-xs text-muted-foreground">Lofi Girl</p>
         </div>
-        <span className="flex items-center gap-1.5 rounded-full bg-background/70 px-2 py-0.5 text-xs text-foreground">
+        <span className="flex items-center gap-2 rounded-full bg-background/70 px-2 py-1 text-xs text-foreground">
           {live ? (
             <span className="flex h-2.5 items-end gap-px">
               <span className="eq-bar w-0.5 bg-danger" />
@@ -339,7 +339,7 @@ function PlayerExample({ live }: { live: boolean }) {
         </span>
       </div>
       <span className="absolute inset-0 m-auto grid size-14 place-items-center rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur-sm">
-        <Icons.Play className="ml-0.5 size-5 fill-current text-foreground" />
+        <Icons.Play className="ml-1 size-5 fill-current text-foreground" />
       </span>
       <div className="absolute inset-x-6 bottom-5 flex items-center gap-3 text-xs text-muted-foreground tabular-nums">
         <span className="relative h-1 flex-1 overflow-hidden rounded-full bg-white/15">
@@ -433,7 +433,7 @@ function ListenerExample({ live }: { live: boolean }) {
           <p className="truncate text-sm font-medium text-foreground">Pull requests on acme/web</p>
           <p className="text-xs text-muted-foreground">Webhook</p>
         </div>
-        <span className="flex items-center gap-1.5 text-xs text-foreground">
+        <span className="flex items-center gap-2 text-xs text-foreground">
           <span className="pulse-live size-1.5 rounded-full bg-success" />
           Listening
         </span>
@@ -444,7 +444,7 @@ function ListenerExample({ live }: { live: boolean }) {
         <dt className="text-muted-foreground">Then</dt>
         <dd className="text-foreground">Message you in this chat</dd>
       </dl>
-      <div key={n} className="rise mt-auto rounded-lg border border-border bg-background/60 px-3 py-2.5">
+      <div key={n} className="rise mt-auto rounded-lg border border-border bg-background/60 px-3 py-2">
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <Icons.Webhook className="size-3.5" aria-hidden />
           Just now

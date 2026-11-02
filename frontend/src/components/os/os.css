@@ -155,7 +155,7 @@ body:has([data-os-desktop]):has([data-separator="hover"][aria-orientation="horiz
 [data-os-view="grid"] [data-slot="record-list"] {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 0.625rem;
+  gap: 1rem;
 }
 [data-os-view="grid"] [data-slot="record-row"] {
   flex-direction: column;

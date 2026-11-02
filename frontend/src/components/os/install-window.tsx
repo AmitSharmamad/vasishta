@@ -122,7 +122,7 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
             style={{ width: `${total ? (ended / total) * 100 : 0}%` }}
           />
         </div>
-        <p className="mt-1.5 flex justify-between gap-3 text-xs text-muted-foreground tabular-nums">
+        <p className="mt-2 flex justify-between gap-3 text-xs text-muted-foreground tabular-nums">
           <span>
             {ended} of {total}
           </span>
@@ -133,7 +133,7 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
       </div>
 
       {rowsOf && steps.length ? (
-        <ul className="flex flex-col gap-1.5">
+        <ul className="flex flex-col gap-2">
           {steps.map((s) => {
             const removing = install.tool === "uninstall";
             const app = removing ? before.get(s.name) : live.get(s.name);
@@ -150,7 +150,7 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
                   {installed ? <Icons.Check /> : bad ? <Icons.Close /> : removing ? <Icons.Delete /> : <Icons.Add />}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="flex items-baseline gap-1.5">
+                  <span className="flex items-baseline gap-2">
                     <span className="truncate font-medium">{s.name}</span>
                     {app?.version ? <span className="font-mono text-xs text-faint">{app.version}</span> : null}
                   </span>
@@ -173,9 +173,9 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
           })}
         </ul>
       ) : done && refused.length ? (
-        <ul className="flex flex-col gap-1.5">
+        <ul className="flex flex-col gap-2">
           {refused.map((s) => (
-            <li key={s.name} className="flex min-w-0 items-baseline gap-2.5 rounded-md bg-wash px-2.5 py-2 text-ui">
+            <li key={s.name} className="flex min-w-0 items-baseline gap-2 rounded-md bg-wash px-2 py-2 text-ui">
               <span className="shrink-0 font-medium">{s.name}</span>
               <span className="min-w-0 text-muted-foreground">{s.message ?? s.refusal}</span>
             </li>
@@ -198,7 +198,7 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
         <div
           ref={log}
           id="install-window-log"
-          className="h-44 shrink-0 overflow-auto rounded-md bg-field px-3 py-2.5 font-mono text-xs leading-6 whitespace-pre text-muted-foreground ring-1 ring-border"
+          className="h-44 shrink-0 overflow-auto rounded-md bg-field px-3 py-2 font-mono text-xs leading-6 whitespace-pre text-muted-foreground ring-1 ring-border"
         >
           {steps.map((s) =>
             s.state === "started" ? (
@@ -226,7 +226,7 @@ export function InstallPill({ install, onShow }: { install: Install; onShow: () 
   const words = wordsOf(install, install.packages);
   const { total, ended, ok, done } = tally(install);
   return (
-    <Button variant="ghost" size="xs" onClick={onShow} className="shrink-0 gap-2 rounded-full bg-wash px-2.5">
+    <Button variant="ghost" size="xs" onClick={onShow} className="shrink-0 gap-2 rounded-full bg-wash px-2">
       <Icons.Services />
       <span className="tabular-nums">{done ? `${words.Ed} ${ok} of ${total}` : `${words.ing} ${ended} of ${total}`}</span>
       <span className="h-1 w-12 overflow-hidden rounded-full bg-wash">

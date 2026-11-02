@@ -28,6 +28,7 @@ import {
   BookmarkX,
   Bot,
   Brain,
+  BrainCircuit,
   CalendarClock,
   Check,
   ChevronDown,
@@ -132,7 +133,7 @@ import {
   Webhook,
   Wrench,
   Zap,
-  NotebookText,
+  NotebookPen,
   Route,
   Blocks,
   SlidersHorizontal,
@@ -195,7 +196,8 @@ export const Icons = {
   Agent: Bot, // the operator agent (named Brain)
   Model: Cpu,
   Thinking: Brain,
-  Memory: NotebookText, // what the agent keeps across chats
+  Memory: BrainCircuit, // what the agent keeps across chats: its thoughts
+  Notepad: NotebookPen, // the desktop's Notepad: the notes the agent wrote, read-only
   Chats: History,
   Journey: Route, // the timeline of chats and what links them
   Procedure: ListChecks, // a memory of kind procedure

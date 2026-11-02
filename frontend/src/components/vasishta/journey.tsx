@@ -489,10 +489,10 @@ function DayList({
             aria-label={said(`${month}-15`, { month: "long", year: "numeric" })}
             className="contents lg:block"
           >
-            <h2 className="sticky top-0 z-[1] hidden bg-background px-3 pt-4 pb-2 text-xs font-medium text-faint first:pt-0 lg:block">
+            <h2 className="label-sm sticky top-0 z-[1] hidden bg-background px-3 pt-4 pb-2 first:pt-0 lg:block">
               {said(`${month}-15`, { month: "long", year: "numeric" })}
             </h2>
-            <ul className="contents lg:grid lg:gap-0.5">
+            <ul className="contents lg:grid lg:gap-1">
               {list.map((d) => {
                 const chats = ix.onDay.get(d)?.length ?? 0;
                 const wrote = ix.memories.filter((m) => m.day === d).length;
@@ -524,7 +524,7 @@ function DayList({
                             aria-current={on ? "date" : undefined}
                             onClick={() => onDay(d)}
                             className={cn(
-                              "grid h-auto w-48 grid-cols-[36px_minmax(0,1fr)] items-center gap-3 rounded-lg px-3 py-2.5 text-left font-normal whitespace-normal transition-colors lg:w-full",
+                              "grid h-auto w-48 grid-cols-[36px_minmax(0,1fr)] items-center gap-3 rounded-lg px-3 py-2 text-left font-normal whitespace-normal transition-colors lg:w-full",
                               on ? "bg-wash" : "hover:bg-wash/60",
                             )}
                           >
@@ -543,7 +543,7 @@ function DayList({
                                 {said(d, { weekday: "short" })}
                               </span>
                             </span>
-                            <span className="grid min-w-0 gap-1.5">
+                            <span className="grid min-w-0 gap-2">
                               <span className="flex items-center justify-between gap-2">
                                 <span
                                   className={cn(
@@ -562,11 +562,11 @@ function DayList({
                                       : said(d, { weekday: "long" })}
                                 </span>
                                 {links ? (
-                                  <span className="settle shrink-0 rounded-full bg-foreground/15 px-1.5 text-xs text-foreground tabular-nums">
+                                  <span className="settle shrink-0 rounded-full bg-foreground/15 px-2 text-xs text-foreground tabular-nums">
                                     {plural(links, "link", "links")}
                                   </span>
                                 ) : hits ? (
-                                  <span className="settle shrink-0 rounded-full bg-foreground/15 px-1.5 text-xs text-foreground tabular-nums">
+                                  <span className="settle shrink-0 rounded-full bg-foreground/15 px-2 text-xs text-foreground tabular-nums">
                                     {plural(hits, "match", "matches")}
                                   </span>
                                 ) : (
@@ -614,7 +614,7 @@ function DayList({
                           align="start"
                           // One column that can't grow past the card, so a long name
                           // (a URL, a path) truncates instead of breaking out.
-                          className="grid w-72 max-w-72 grid-cols-[minmax(0,1fr)] gap-1.5 overflow-hidden py-2.5 text-left"
+                          className="grid w-72 max-w-72 grid-cols-[minmax(0,1fr)] gap-2 overflow-hidden py-2 text-left"
                         >
                           <span className="text-xs text-muted-foreground">
                             {said(d, {
@@ -654,7 +654,7 @@ function DayList({
             <Button
               variant="ghost"
               onClick={hidden.onMore}
-              className="h-auto w-48 justify-start gap-2 rounded-lg px-3 py-2.5 text-left font-normal text-muted-foreground hover:text-foreground lg:w-full"
+              className="h-auto w-48 justify-start gap-2 rounded-lg px-3 py-2 text-left font-normal text-muted-foreground hover:text-foreground lg:w-full"
             >
               <Icons.ChevronDown className="size-4 shrink-0" aria-hidden />
               <span className="min-w-0">
@@ -680,7 +680,7 @@ function Marked({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <mark className="rounded-xs bg-foreground/20 px-0.5 text-foreground">
+      <mark className="rounded-xs bg-foreground/20 px-1 text-foreground">
         {text.slice(at, at + query.length)}
       </mark>
       {text.slice(at + query.length)}
@@ -756,7 +756,7 @@ function Day({
           <div className="min-w-0">
             <h2
               id="day-title"
-              className="text-lg font-semibold text-foreground"
+              className="type-h2"
             >
               {said(day, { weekday: "long", day: "numeric", month: "long" })}
             </h2>
@@ -792,12 +792,26 @@ function Day({
           </div>
         </div>
 
-        {/* The day at a glance: a bar per hour; an hour with something in it jumps there. */}
+        {/* The day at a glance: a bar per hour; a click on an hour with something in it jumps there.
+            The bars are a picture, not 24 buttons too narrow to hit (WCAG 2.5.8): every hour with
+            something in it is in the list below, which the keyboard and screen readers use. */}
         {entries.length ? (
-          <div className="mt-4" aria-label="Activity by hour" role="group">
-            <div className="flex h-10 items-end gap-0.5">
-              {counts.map((c, h) => {
-                const bar = (
+          <div className="mt-4">
+            <div
+              aria-hidden
+              className="flex h-10 items-end gap-1"
+              onClick={(event) => {
+                const hour = (event.target as Element).closest<HTMLElement>("[data-hour]")?.dataset.hour;
+                if (hour !== undefined && counts[Number(hour)]) toHour(Number(hour));
+              }}
+            >
+              {counts.map((c, h) => (
+                <span
+                  key={h}
+                  data-hour={h}
+                  title={c ? `${pad(h)}:00 · ${plural(c, "item", "items")}` : undefined}
+                  className={cn("group/hour flex h-full min-w-0 flex-1 items-end", c && "cursor-pointer max-sm:cursor-default")}
+                >
                   <span
                     className={cn(
                       "bar-grow block w-full rounded-t-sm transition-colors",
@@ -808,27 +822,8 @@ function Day({
                       animationDelay: `${h * 12}ms`,
                     }}
                   />
-                );
-                return (
-                  <span key={h} className="flex h-full min-w-0 flex-1">
-                    {/* On a desk an hour with something in it jumps there; on a
-                        phone the bars are a picture only (13px is too small to tap). */}
-                    <Button
-                      variant="ghost"
-                      disabled={!c}
-                      onClick={() => toHour(h)}
-                      aria-label={`${pad(h)}:00, ${plural(c, "item", "items")}`}
-                      title={c ? `${pad(h)}:00 · ${plural(c, "item", "items")}` : undefined}
-                      className="group/hour flex h-full min-w-0 flex-1 items-end rounded-sm p-0 hover:bg-transparent disabled:opacity-100 max-sm:hidden"
-                    >
-                      {bar}
-                    </Button>
-                    <span aria-hidden className="flex h-full min-w-0 flex-1 items-end sm:hidden">
-                      {bar}
-                    </span>
-                  </span>
-                );
-              })}
+                </span>
+              ))}
             </div>
             <div
               className="mt-1 flex justify-between text-xs text-faint tabular-nums"
@@ -863,7 +858,7 @@ function Day({
               <span className="pt-2 text-xs text-faint tabular-nums max-sm:hidden">
                 {pad(h)}:00
               </span>
-              <ul className="relative grid gap-0.5 border-l border-border pl-4">
+              <ul className="relative grid gap-1 border-l border-border pl-4">
                 {list.map((e) => {
                   const i = n++;
                   const delay = {
@@ -896,7 +891,7 @@ function Day({
                             {m.time}
                           </time>
                           <span className="min-w-0">
-                            <span className="flex items-center gap-1.5 text-ui text-muted-foreground">
+                            <span className="flex items-center gap-2 text-ui text-muted-foreground">
                               {m.kind === "procedure" ? (
                                 <Icons.Procedure
                                   className="size-3.5"
@@ -1243,12 +1238,12 @@ function Group({
   const items = children.filter(Boolean);
   if (!items.length) return null;
   return (
-    <div className="grid min-w-0 content-start gap-1.5">
-      <h4 className="text-ui font-medium text-muted-foreground">
+    <div className="grid min-w-0 content-start gap-2">
+      <h4 className="type-h4">
         {title}
-        <span className="ml-1.5 text-faint tabular-nums">{items.length}</span>
+        <span className="ml-2 text-faint tabular-nums">{items.length}</span>
       </h4>
-      <ul className="grid gap-0.5">{items}</ul>
+      <ul className="grid gap-1">{items}</ul>
     </div>
   );
 }
@@ -1270,10 +1265,10 @@ function Ref({
     <li>
       <Button
         variant="ghost"
-        className="-mx-1.5 grid h-auto w-[calc(100%+12px)] grid-cols-[16px_1fr_auto] items-start gap-2 px-1.5 py-1.5 text-left font-normal whitespace-normal hover:bg-background/60"
+        className="-mx-2 grid h-auto w-[calc(100%+12px)] grid-cols-[16px_1fr_auto] items-start gap-2 px-2 py-2 text-left font-normal whitespace-normal hover:bg-background/60"
         onClick={onClick}
       >
-        <Icon className="mt-0.5 size-3.5 text-muted-foreground" aria-hidden />
+        <Icon className="mt-1 size-3.5 text-muted-foreground" aria-hidden />
         <span className="min-w-0">
           <span
             className="line-clamp-2 text-foreground [overflow-wrap:anywhere]"

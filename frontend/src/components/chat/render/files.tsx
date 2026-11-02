@@ -168,7 +168,7 @@ export function Placed({
 function InlineFile({ label, app, onOpen, children }: { label: string; app?: string; onOpen: () => void; children: ReactNode }) {
   const where = app ? `Open in ${app}` : "Open beside the chat";
   return (
-    <figure className="group/file m-0 flex w-full max-w-xl flex-col gap-1.5">
+    <figure className="group/file m-0 flex w-full max-w-xl flex-col gap-2">
       <div className="relative">
         {children}
         <Button

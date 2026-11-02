@@ -386,7 +386,7 @@ function StageTabs({ session }: { session: string }) {
     <div
       role="group"
       aria-label="Made in this chat"
-      className="scroll-quiet mr-1 flex max-w-[50%] shrink-0 items-center gap-0.5 overflow-x-auto rounded-md bg-secondary p-0.5"
+      className="scroll-quiet mr-1 flex max-w-[50%] shrink-0 items-center gap-1 overflow-x-auto rounded-md bg-secondary p-1"
     >
       {shelf.map((item) => (
         <StageTab key={item.id} item={item} selected={item.id === current} />

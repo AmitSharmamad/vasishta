@@ -198,15 +198,15 @@ export function PauseWindow({ pause, onHide }: { pause: Pause; onHide: () => voi
         }
       >
         {reason ? (
-          <p className="rounded-md bg-wash px-3 py-2.5 text-ui">
+          <p className="rounded-md bg-wash px-3 py-2 text-ui">
             <span className="block text-xs text-faint">Vasishta&apos;s reason</span>
             {reason}
           </p>
         ) : null}
         {plain.names?.length ? (
-          <ul className="flex flex-col gap-1.5">
+          <ul className="flex flex-col gap-2">
             {plain.names.map((name) => (
-              <li key={name} className="flex items-center gap-3 rounded-md bg-wash px-3 py-2.5 text-ui">
+              <li key={name} className="flex items-center gap-3 rounded-md bg-wash px-3 py-2 text-ui">
                 <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary">
                   <Mark slug={name} />
                 </span>
@@ -216,9 +216,9 @@ export function PauseWindow({ pause, onHide }: { pause: Pause; onHide: () => voi
           </ul>
         ) : null}
         {plain.packages?.length ? (
-          <ul className="flex flex-col gap-1.5">
+          <ul className="flex flex-col gap-2">
             {plain.packages.map((file) => (
-              <li key={file} className="flex items-center gap-3 rounded-md bg-wash px-3 py-2.5 text-ui">
+              <li key={file} className="flex items-center gap-3 rounded-md bg-wash px-3 py-2 text-ui">
                 <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary text-muted-foreground [&_svg]:size-4">
                   <Icons.Add />
                 </span>
@@ -266,14 +266,14 @@ export function PauseWindow({ pause, onHide }: { pause: Pause; onHide: () => voi
         </>
       }
     >
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-2">
         {calls.map((call, i) => (
-          <li key={i} className="flex items-center gap-3 rounded-md bg-wash px-3 py-2.5 text-ui">
+          <li key={i} className="flex items-center gap-3 rounded-md bg-wash px-3 py-2 text-ui">
             <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary [&_svg]:size-4">
               <MarkOf plain={plains[i]!} tool={call.tool} />
             </span>
             <span className="min-w-0 flex-1 truncate">{plains[i]!.line}</span>
-            <span className="flex shrink-0 gap-0.5 rounded-md bg-field p-0.5">
+            <span className="flex shrink-0 gap-1 rounded-md bg-field p-1">
               {(["reject", "approve"] as const).map((d) => (
                 <Button
                   key={d}

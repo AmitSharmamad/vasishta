@@ -100,7 +100,7 @@ export function CodeView({ text, filename, contentType }: { text: string; filena
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {json !== undefined && json !== null && typeof json === "object" ? (
-        <div className="shrink-0 border-b border-border px-3 py-1.5">
+        <div className="shrink-0 border-b border-border px-3 py-2">
           <Segments
             value={view}
             onChange={(v) => setView(v as "code" | "tree")}

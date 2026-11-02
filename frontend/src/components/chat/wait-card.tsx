@@ -40,7 +40,7 @@ export function WaitCard({
       )}
     >
       {/* One mark, not two: what is asking, in the saffron of a person's turn. */}
-      <header className="flex min-h-7 items-center gap-2.5">
+      <header className="flex min-h-7 items-center gap-2">
         <span
           className={cn(
             "grid size-7 shrink-0 place-items-center rounded-full [&_svg]:size-3.5",
@@ -75,7 +75,7 @@ export function Settled({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex min-h-7 items-center gap-2.5 text-ui">
+    <div className="flex min-h-7 items-center gap-2 text-ui">
       {tone === "done" ? (
         <Icons.Check className="size-3.5 shrink-0 text-success" aria-hidden />
       ) : tone === "declined" ? (

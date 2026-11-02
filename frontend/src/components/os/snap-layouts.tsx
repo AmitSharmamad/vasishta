@@ -114,7 +114,7 @@ export function SnapLayouts({ snap, onSnap }: { snap: Snap; onSnap: (place: Snap
                 setOpen(false);
                 onSnap(place);
               }}
-              className={cn("h-auto flex-col gap-1.5 px-2 py-2 font-normal", snap === place && "bg-wash")}
+              className={cn("h-auto flex-col gap-2 px-2 py-2 font-normal", snap === place && "bg-wash")}
             >
               <Picture place={place} />
               <span className="text-xs text-muted-foreground">{SNAP_NAMES[place]}</span>

@@ -288,7 +288,7 @@ export function PointerChip({
           href={there}
           title="Open in the chat it came from"
           className={cn(
-            "inline-flex h-5 items-center px-0.5 font-mono text-xs leading-4 tabular-nums text-muted-foreground hover:text-foreground",
+            "inline-flex h-5 items-center px-1 font-mono text-xs leading-4 tabular-nums text-muted-foreground hover:text-foreground",
             className,
           )}
         >
@@ -342,7 +342,7 @@ export function PointerChip({
               : "Not in this transcript"
         }
         className={cn(
-          "h-5 shrink-0 px-0.5 font-mono text-xs leading-4 font-normal tabular-nums text-muted-foreground hover:bg-transparent disabled:opacity-100",
+          "h-5 shrink-0 px-1 font-mono text-xs leading-4 font-normal tabular-nums text-muted-foreground hover:bg-transparent disabled:opacity-100",
           (own || linked) && "hover:text-foreground",
           links && lit?.hash === hash && "text-foreground",
           !own && !linked && "text-muted-foreground/50 line-through",
@@ -451,7 +451,7 @@ export function Citation({
           </p>
         ) : null}
         {asked.length > 0 ? (
-          <ul className="space-y-0.5 border-t border-border pt-2 text-xs">
+          <ul className="space-y-1 border-t border-border pt-2 text-xs">
             {asked.map((l) => (
               <li
                 key={l.question}

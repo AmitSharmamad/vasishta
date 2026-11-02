@@ -112,7 +112,7 @@ export function HandOffLayer() {
       ref={chip}
       aria-hidden
       className={cn(
-        "pointer-events-none fixed top-0 left-0 z-[60] flex h-7 max-w-72 items-center gap-1.5 rounded-full border border-foreground/50 bg-card py-0 pr-3 pl-2 text-xs whitespace-nowrap text-foreground opacity-0 shadow-raised",
+        "pointer-events-none fixed top-0 left-0 z-[60] flex h-7 max-w-72 items-center gap-2 rounded-full border border-foreground/50 bg-card py-0 pr-3 pl-2 text-xs whitespace-nowrap text-foreground opacity-0 shadow-raised",
         n > 1 &&
           "shadow-[4px_4px_0_-1px_var(--card),4px_4px_0_0_rgb(255_255_255/0.18),8px_8px_0_-1px_var(--card),8px_8px_0_0_rgb(255_255_255/0.1)]",
       )}

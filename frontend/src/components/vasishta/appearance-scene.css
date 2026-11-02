@@ -121,7 +121,7 @@
 }
 [data-os-scene][data-look="retro"] [data-part="titlebar"] > span {
   background-color: var(--popover);
-  padding-inline: 6px;
+  padding-inline: 8px;
 }
 [data-os-scene][data-look="retro"] [data-pixel] {
   font-family: var(--os-pixel, ui-monospace), ui-monospace, monospace;

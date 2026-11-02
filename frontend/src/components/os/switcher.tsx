@@ -17,7 +17,7 @@ export function Switcher({ choices, at }: { choices: Choice[]; at: number }) {
           key={key}
           role="option"
           aria-selected={i === at}
-          className={cn("flex w-36 flex-col items-center gap-2.5 rounded-xl p-3 text-ui", i === at ? "bg-wash text-foreground" : "text-muted-foreground")}
+          className={cn("flex w-36 flex-col items-center gap-2 rounded-xl p-3 text-ui", i === at ? "bg-wash text-foreground" : "text-muted-foreground")}
         >
           <span className="relative h-20 w-full overflow-hidden rounded-lg border border-border bg-card shadow-card">
             <span className="absolute inset-x-0 top-0 h-2.5 bg-popover" />

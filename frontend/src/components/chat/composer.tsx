@@ -79,7 +79,7 @@ function WindowMeter({
           </span>
         </span>
       </TooltipTrigger>
-      <TooltipContent className="flex flex-col gap-0.5 tabular-nums">
+      <TooltipContent className="flex flex-col gap-1 tabular-nums">
         <span className={cn("font-medium", ink)}>
           Context <Count value={used} format={fmtTokens} />/
           {fmtTokens(capacity)}
@@ -240,7 +240,7 @@ export function Composer({
         {/* One row: add a file, the field, send. The field starts one line
             tall and grows as the text does (field-sizing), up to its cap; the
             buttons stay on its last line. */}
-        <div className="flex items-end gap-1.5 px-2 py-2">
+        <div className="flex items-end gap-2 px-2 py-2">
           <Button
             type="button"
             variant="ghost"
@@ -339,7 +339,7 @@ export function Composer({
                 ]}
               >
                 <li
-                  className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-wash py-0.5 pr-1 pl-3 text-xs"
+                  className="inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-wash py-1 pr-1 pl-3 text-xs"
                 >
                   <span className="max-w-48 truncate font-mono" title={a.name}>
                     {a.name}
@@ -371,7 +371,7 @@ export function Composer({
       {/* Under the box, in the composer's own flow — never over the transcript:
           the permission mode on the left; the model, how full the window is and
           how long the turn has run on the right. */}
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 pt-1.5">
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 pt-2">
         <span className="flex items-center gap-3">
           <PermissionPicker
             value={permissionMode}

@@ -38,7 +38,6 @@ export function SystemMenu({
   onOpen,
   onChat,
   onApps,
-  onOverview,
   onCloseAll,
   onLock,
 }: {
@@ -50,7 +49,6 @@ export function SystemMenu({
   /** Open a chat on the ground; null for a new one. */
   onChat: (id: string | null) => void;
   onApps: () => void;
-  onOverview: () => void;
   onCloseAll: () => void;
   onLock: () => void;
 }) {
@@ -106,10 +104,6 @@ export function SystemMenu({
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onOverview}>
-          <Icons.Window />
-          Overview
-        </DropdownMenuItem>
         <DropdownMenuItem onSelect={onCloseAll}>
           <Icons.Close />
           Close all windows

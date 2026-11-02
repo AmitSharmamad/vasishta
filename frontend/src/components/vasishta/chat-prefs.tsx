@@ -44,7 +44,7 @@ function Row({
     >
       <div className="min-w-0">
         <Label htmlFor={id}>{label}</Label>
-        <p id={`${id}-hint`} className="mt-0.5 text-ui text-muted-foreground">
+        <p id={`${id}-hint`} className="mt-1 text-ui text-muted-foreground">
           {description}
         </p>
       </div>
@@ -58,7 +58,7 @@ function Row({
 function Slot({ lit, shown, children, className }: { lit: boolean; shown: boolean; children: React.ReactNode; className?: string }) {
   if (!shown) {
     return lit ? (
-      <span className="rise rounded-md border border-dashed border-line/60 px-3 py-1.5 text-xs text-faint">Hidden in your chats</span>
+      <span className="rise rounded-md border border-dashed border-line/60 px-3 py-2 text-xs text-faint">Hidden in your chats</span>
     ) : null;
   }
   return (
@@ -80,7 +80,7 @@ function Preview({ prefs, lit }: { prefs: Prefs; lit: Part | null }) {
       </div>
       <div className="flex gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-2 text-ui">
-          <span className="self-end rounded-xl bg-secondary px-3 py-1.5 text-foreground">Refund order 4417</span>
+          <span className="self-end rounded-xl bg-secondary px-3 py-2 text-foreground">Refund order 4417</span>
           <Slot lit={lit === "thinking"} shown={prefs.showThinking} className="-mx-2 px-2 py-1">
             <p key="thinking" className="rise text-muted-foreground">
               Thought for 2s: the charge for 4417 is on Stripe.

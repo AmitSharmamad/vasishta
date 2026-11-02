@@ -94,7 +94,7 @@ export function Menu({
         >
           {children}
         </ContextMenuTrigger>
-        <ContextMenuContent aria-label={label} className="w-60 rounded-xl p-1.5 shadow-raised">
+        <ContextMenuContent aria-label={label} className="w-60 rounded-xl p-2 shadow-raised">
           {shown.map((item, i) =>
             item === "rule" ? (
               <ContextMenuSeparator key={`rule-${i}`} />
@@ -103,7 +103,7 @@ export function Menu({
                 key={item.label}
                 variant={item.danger ? "destructive" : "default"}
                 onSelect={() => (item.confirm ? setAsking(item) : item.onSelect())}
-                className={cn("h-8 gap-2.5 px-2.5 text-ui", item.primary && "font-semibold")}
+                className={cn("h-8 gap-2 px-2 text-ui", item.primary && "font-semibold")}
               >
                 {item.Icon ? <item.Icon /> : null}
                 <span className="flex-1 truncate">{item.label}</span>

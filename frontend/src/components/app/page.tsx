@@ -97,7 +97,7 @@ export function PageHeader({
           <Link
             data-slot="page-back"
             href={back.href}
-            className="group/back mb-2 -ml-1 inline-flex items-center gap-1.5 rounded-sm px-1 text-ui text-muted-foreground transition-colors hover:text-foreground"
+            className="group/back mb-2 -ml-1 inline-flex items-center gap-2 rounded-sm px-1 text-ui text-muted-foreground transition-colors hover:text-foreground"
           >
             <Icons.ArrowLeft className="size-4 transition-transform group-hover/back:-translate-x-0.5" aria-hidden />
             {back.label}
@@ -109,7 +109,7 @@ export function PageHeader({
           <NavToggle />
           <div data-slot="page-title" className="min-w-0">
             {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-            <h1 className={cn("truncate font-display text-foreground", compact ? "text-read font-medium" : "text-2xl")}>{title}</h1>
+            <h1 className={cn("truncate font-display text-foreground", compact ? "type-h4" : "type-h1")}>{title}</h1>
             {meta ? (
               <p data-slot="page-meta" className="truncate text-ui leading-5 text-muted-foreground max-md:line-clamp-2 max-md:whitespace-normal">{meta}</p>
             ) : null}
@@ -167,10 +167,10 @@ export function PageSection({
         <div className="mb-3 flex items-end justify-between gap-4">
           <div className="min-w-0">
             {title ? (
-              <h2 className="font-display text-sm leading-6 text-foreground">{title}</h2>
+              <h2 className="type-h2">{title}</h2>
             ) : null}
             {description ? (
-              <p className="mt-0.5 text-ui text-muted-foreground">{description}</p>
+              <p className="mt-1 text-ui text-muted-foreground">{description}</p>
             ) : null}
           </div>
           {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}

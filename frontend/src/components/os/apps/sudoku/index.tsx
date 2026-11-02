@@ -137,7 +137,7 @@ export function SudokuApp() {
           <div
             role="grid"
             aria-label="Sudoku grid"
-            className="relative grid grid-cols-3 grid-rows-3 gap-0.5 overflow-hidden rounded-md border-2 border-dim bg-dim"
+            className="relative grid grid-cols-3 grid-rows-3 gap-1 overflow-hidden rounded-md border-2 border-dim bg-dim"
             style={{ width: "min(100cqw, 100cqh)", aspectRatio: "1" }}
           >
             {DIGITS.map((b) => (
@@ -209,7 +209,7 @@ export function SudokuApp() {
           </span>
         </div>
 
-        <div className="grid grid-cols-9 gap-1.5 @2xl:grid-cols-3">
+        <div className="grid grid-cols-9 gap-2 @2xl:grid-cols-3">
           {DIGITS.map((digit) => {
             const done = placed(digit) >= 9;
             return (

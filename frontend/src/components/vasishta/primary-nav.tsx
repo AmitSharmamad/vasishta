@@ -117,7 +117,7 @@ export function PrimaryNav({
           variant="ghost"
           onClick={onToggle}
           aria-label="Show recent chats"
-          className="h-9 w-full justify-start px-3.5 text-muted-foreground hover:bg-wash hover:text-foreground"
+          className="h-9 w-full justify-start px-3 text-muted-foreground hover:bg-wash hover:text-foreground"
         >
           <span className="flex w-5 shrink-0 justify-center">
             <Icons.History className="size-4.5" aria-hidden />
@@ -139,9 +139,9 @@ export function PrimaryNav({
       {/* Wide: the brand where the labels start, the collapse button at the
           right edge, shown on the rail's hover or focus. Collapsed: the
           button alone on the icons' axis, always shown (it is the way back). */}
-      <div className={cn("flex h-16 shrink-0 items-center", open ? "gap-1 pr-2 pl-2" : "px-3.5")}>
+      <div className={cn("flex h-16 shrink-0 items-center", open ? "gap-1 pr-2 pl-2" : "px-3")}>
         {open ? (
-          <Link href="/" aria-label="Vasishta home" className="min-w-0 flex-1 rounded-md px-3.5">
+          <Link href="/" aria-label="Vasishta home" className="min-w-0 flex-1 rounded-md px-3">
             <span className="block truncate font-display text-nav font-semibold text-foreground">Vasishta</span>
           </Link>
         ) : null}
@@ -166,7 +166,7 @@ export function PrimaryNav({
         </Tooltip>
       </div>
 
-          <ul className="flex shrink-0 flex-col gap-0.5 px-2">
+          <ul className="flex shrink-0 flex-col gap-1 px-2">
             {RAIL.map((link) => (
               <li key={link.href}>
                 <RailLink
@@ -201,7 +201,7 @@ export function PrimaryNav({
 
       {/* The foot: Settings (set and forget, the one way in), then who is
           signed in and the way out. Notifications sit up with the pages. */}
-      <div className="mt-auto flex shrink-0 flex-col gap-0.5 px-2 py-3">
+      <div className="mt-auto flex shrink-0 flex-col gap-1 px-2 py-3">
         <SettingsLink open={open} active={setup} />
         <Profile open={open} />
       </div>
@@ -243,7 +243,7 @@ function RailLink({
       }
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex h-9 items-center gap-2.5 rounded-md px-3.5 text-nav-small transition-colors",
+        "relative flex h-9 items-center gap-2 rounded-md px-3 text-nav-small transition-colors",
         active ? "bg-wash font-medium text-foreground" : "text-muted-foreground hover:bg-wash hover:text-foreground",
       )}
     >
@@ -346,9 +346,9 @@ function Chats({ path }: { path: string }) {
   // Nothing held yet: the first page still on its way, or it never came, or there are none.
   if (!rows.length) {
     return (
-      <div className="flex flex-col gap-0.5 px-2" aria-busy={!failed && total === null}>
+      <div className="flex flex-col gap-1 px-2" aria-busy={!failed && total === null}>
         {failed ? (
-          <p className="flex h-9 items-center gap-2 px-3.5 text-nav-small text-muted-foreground">
+          <p className="flex h-9 items-center gap-2 px-3 text-nav-small text-muted-foreground">
             Couldn&rsquo;t load chats
             <Button variant="link" size="sm" className="h-auto p-0 text-nav-small" onClick={() => setAttempt((n) => n + 1)}>
               Try again
@@ -356,12 +356,12 @@ function Chats({ path }: { path: string }) {
           </p>
         ) : total === null ? (
           SHIMMER.map((width) => (
-            <span key={width} className="flex h-9 items-center px-3.5" aria-hidden>
+            <span key={width} className="flex h-9 items-center px-3" aria-hidden>
               <span className={cn("placeholder-breathe h-3 rounded-sm bg-wash", width)} />
             </span>
           ))
         ) : (
-          <p className="flex h-9 items-center px-3.5 text-nav-small text-muted-foreground">No chats yet</p>
+          <p className="flex h-9 items-center px-3 text-nav-small text-muted-foreground">No chats yet</p>
         )}
       </div>
     );
@@ -371,10 +371,10 @@ function Chats({ path }: { path: string }) {
     <div ref={list} className="scroll-quiet flex min-h-0 flex-1 flex-col overflow-y-auto px-2">
       {byDay(rows).map((group) => (
         <section key={group.label} aria-labelledby={`recents-${group.key}`} className="mt-3 first:mt-0">
-          <h3 id={`recents-${group.key}`} className="flex h-8 items-center px-3.5 text-ui font-medium text-faint">
+          <h3 id={`recents-${group.key}`} className="flex h-8 items-center px-3 text-ui font-medium text-faint">
             {group.label}
           </h3>
-          <ul className="flex flex-col gap-0.5">
+          <ul className="flex flex-col gap-1">
             {group.rows.map((row) => {
               const href = `/chat/${encodeURIComponent(row.id)}`;
               const active = path === href;
@@ -387,7 +387,7 @@ function Chats({ path }: { path: string }) {
                       title={name}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex h-9 items-center rounded-md px-3.5 text-nav-small transition-colors",
+                        "flex h-9 items-center rounded-md px-3 text-nav-small transition-colors",
                         active ? "bg-wash font-medium text-foreground" : "text-muted-foreground hover:bg-wash hover:text-foreground",
                       )}
                     >
@@ -401,7 +401,7 @@ function Chats({ path }: { path: string }) {
         </section>
       ))}
       {left ? (
-        <div ref={end} className="flex h-9 shrink-0 items-center px-3.5">
+        <div ref={end} className="flex h-9 shrink-0 items-center px-3">
           {reading ? <Working label="Loading chats" /> : null}
         </div>
       ) : null}
@@ -518,7 +518,7 @@ function Profile({ open }: { open: boolean }) {
           variant="ghost"
           aria-label={open ? undefined : `Account, ${name}`}
           // One height in both widths, so the foot never moves when the rail folds.
-          className="h-11 w-full justify-start gap-2.5 px-2 py-0 text-left has-[>svg]:px-2"
+          className="h-11 w-full justify-start gap-2 px-2 py-0 text-left has-[>svg]:px-2"
         >
           {avatar}
           {open ? (
@@ -535,13 +535,13 @@ function Profile({ open }: { open: boolean }) {
         // Expanded, exactly the row's width, so it never spills past the rail's edge.
         className={open ? "w-(--radix-dropdown-menu-trigger-width)" : "w-56"}
       >
-        <DropdownMenuItem asChild className="gap-2.5 text-nav-small">
+        <DropdownMenuItem asChild className="gap-2 text-nav-small">
           <Link href="/about">
             <Icons.Rings className="size-4.5" aria-hidden />
             About Vasishta
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={signOut} className="gap-2.5 text-nav-small">
+        <DropdownMenuItem onSelect={signOut} className="gap-2 text-nav-small">
           <Icons.SignOut className="size-4.5" aria-hidden />
           Log out
         </DropdownMenuItem>
@@ -593,7 +593,7 @@ function SearchRow({ open }: { open: boolean }) {
       onClick={() => setSpotlight(true)}
       aria-label={open ? undefined : "Search"}
       aria-keyshortcuts={onMac ? "Meta+K" : "Control+K"}
-      className="h-9 w-full justify-start gap-2.5 px-3.5 text-nav-small font-normal text-muted-foreground hover:bg-wash hover:text-foreground"
+      className="h-9 w-full justify-start gap-2 px-3 text-nav-small font-normal text-muted-foreground hover:bg-wash hover:text-foreground"
     >
       <span className="flex w-5 shrink-0 justify-center">
         <Icons.Search className="size-4.5" aria-hidden />
@@ -647,7 +647,7 @@ function SettingsLink({ open, active }: { open: boolean; active: boolean }) {
       href={SETTINGS_HOME}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex h-9 items-center gap-2.5 rounded-md px-3.5 text-nav-small transition-colors",
+        "relative flex h-9 items-center gap-2 rounded-md px-3 text-nav-small transition-colors",
         active ? "bg-wash font-medium text-foreground" : "text-muted-foreground hover:bg-wash hover:text-foreground",
       )}
     >

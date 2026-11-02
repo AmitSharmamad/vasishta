@@ -127,7 +127,7 @@ function DetailShape() {
           <Skeleton className="h-3.5 w-28" />
           <Frame className="grid gap-4 px-4 py-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: rows * 2 }, (_, i) => (
-              <div key={i} className="grid gap-1.5">
+              <div key={i} className="grid gap-2">
                 <Skeleton className="h-2.5 w-16" />
                 <Skeleton className={cn("h-3", WIDTHS[i % WIDTHS.length])} />
               </div>

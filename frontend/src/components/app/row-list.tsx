@@ -33,7 +33,7 @@ export function RowList({
     >
       {head ? (
         <div className="flex min-h-11 items-center gap-3 border-b border-border bg-inset/60 px-4 py-2">
-          {title ? <h3 className="font-display text-sm text-foreground">{title}</h3> : null}
+          {title ? <h3 className="type-h3">{title}</h3> : null}
           {meta ? <span className="font-mono text-xs text-muted-foreground tabular-nums">{meta}</span> : null}
           {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
         </div>

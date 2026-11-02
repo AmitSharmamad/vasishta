@@ -10,7 +10,7 @@ export function MetaList({ items, className }: { items: MetaItem[]; className?: 
   return (
     <dl className={cn("grid gap-3", className)}>
       {items.map(([label, value, opts], i) => (
-        <div key={i} className="grid gap-0.5">
+        <div key={i} className="grid gap-1">
           <dt className="label-sm">{label}</dt>
           <dd
             className={cn(

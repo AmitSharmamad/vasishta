@@ -63,7 +63,7 @@ function AboutBody({ facts, onMakers, titleId }: { facts: AboutFacts | null; onM
           <span aria-hidden className="absolute inset-3 rounded-full bg-foreground/5 blur-xl" />
           <Icons.Rings className="draw relative size-14" aria-hidden />
         </span>
-        <h2 id={titleId} className="mt-2 text-3xl text-foreground">
+        <h2 id={titleId} className="type-display mt-2">
           Vasishta
         </h2>
         <p className="text-ui text-muted-foreground">{facts ? `Version ${facts.version}` : <Working />}</p>
@@ -112,7 +112,7 @@ export function About({ facts }: { facts: AboutFacts }) {
         <AboutBody facts={facts} titleId="about-title" />
       </section>
       <section aria-labelledby="makers-title" className="w-full max-w-lg">
-        <h2 id="makers-title" className="pb-3 text-center text-xs text-muted-foreground">
+        <h2 id="makers-title" className="label-sm pb-3 text-center">
           The makers
         </h2>
         <Makers />
@@ -155,7 +155,7 @@ function Makers() {
             <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-foreground text-read font-semibold text-background">
               {m.initials}
             </span>
-            <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="flex min-w-0 flex-col gap-1">
               <span className="text-lg font-semibold text-foreground">{m.name}</span>
               <span className="text-ui text-muted-foreground">{[m.role, m.place].filter(Boolean).join(" · ")}</span>
             </span>
@@ -163,9 +163,9 @@ function Makers() {
           <p className="text-ui text-foreground">{m.bio}</p>
           <div className="flex flex-col gap-2">
             <p className="text-xs text-muted-foreground">On Vasishta</p>
-            <ul className="flex flex-wrap gap-1.5">
+            <ul className="flex flex-wrap gap-2">
               {m.built.map((b) => (
-                <li key={b} className="rounded-full bg-secondary px-2.5 py-1 text-ui text-foreground">
+                <li key={b} className="rounded-full bg-secondary px-2 py-1 text-ui text-foreground">
                   {b}
                 </li>
               ))}
@@ -173,7 +173,7 @@ function Makers() {
           </div>
           <div className="flex flex-wrap gap-2">
             {m.links.map((l) => (
-              <Button key={l.href} asChild variant="outline" size="sm" className="gap-1.5">
+              <Button key={l.href} asChild variant="outline" size="sm" className="gap-2">
                 <a href={l.href} target="_blank" rel="noreferrer" aria-label={`${m.name}: ${l.label} (opens in a new tab)`}>
                   {l.label}
                   <Icons.External className="size-3.5" />

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop directions · Vasishta</title>
+<style>
+  /* The real tokens (frontend/src/app/globals.css), dark mode. */
+  :root {
+    --canvas: #121317; --card: #1a1b21; --popover: #1e1f26; --secondary: #23242b; --inset: #0c0d11;
+    --ink: #ffffff; --dim: #9fa4ad; --accent: #e9b25c; --moss: #4cb782;
+    --border: rgb(255 255 255 / 0.08); --border-strong: rgb(255 255 255 / 0.16); --wash: rgb(255 255 255 / 0.05);
+    --stack: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    /* The app colours of directions B and C: one hue per app, each holding 4.5:1 under a white glyph. */
+    --app-chats: #2563c9; --app-store: #7148d0; --app-notepad: #18794e; --app-library: #b4531b;
+    --app-terminal: #3a3f4b; --app-settings: #4d535f; --app-memories: #0f7a7a; --app-apps: #4d535f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--canvas); color: var(--ink); font: 400 14.22px/1.5 var(--stack); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* Page frame */
+  .index { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; align-items: center; padding: 12px 24px; background: rgb(18 19 23 / 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .index b { font-weight: 600; margin-right: 8px; white-space: nowrap; }
+  .index a { text-decoration: none; color: var(--dim); padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+  .index a:hover { color: var(--ink); background: var(--wash); }
+  .index a.rec { color: var(--ink); background: var(--secondary); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+  .intro h1 { font-size: 22.78px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .intro p { color: var(--dim); max-width: 72ch; margin: 0 0 8px; }
+  section.option { margin-top: 64px; scroll-margin-top: 72px; }
+  .head { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 16px; align-items: end; }
+  .head h2 { font-size: 18px; line-height: 28px; font-weight: 600; margin: 0; display: flex; gap: 8px; align-items: center; }
+  .pill { font-size: 12.64px; font-weight: 500; padding: 0 8px; border-radius: 999px; background: var(--secondary); color: var(--ink); line-height: 22px; }
+  .pill.rec { background: var(--ink); color: var(--canvas); }
+  .head .idea { color: var(--dim); margin: 4px 0 0; }
+  .head dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; color: var(--dim); }
+  .head dt { color: var(--ink); font-weight: 500; }
+  .head dd { margin: 0; }
+  @media (max-width: 760px) { .head { grid-template-columns: 1fr; } }
+
+  /* The mock desktop: real size proportions, scrolls sideways on a phone instead of squashing. */
+  .scroller { overflow-x: auto; border-radius: 14px; }
+  .desk { position: relative; width: 100%; min-width: 960px; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); font-size: 13px; user-select: none; }
+  .bar { position: absolute; inset: 0 0 auto 0; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--inset); box-shadow: 0 1px 0 var(--border); z-index: 40; }
+  .bar .mark { width: 16px; height: 16px; border-radius: 5px; background: var(--ink); display: grid; place-items: center; }
+  .bar .mark::after { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 2px solid var(--inset); }
+  .bar .where { font-weight: 500; }
+  .bar .where span { color: var(--dim); font-weight: 400; }
+  .bar .search { margin-left: auto; width: 220px; height: 24px; border-radius: 8px; border: 1px solid var(--border); color: var(--dim); display: flex; align-items: center; padding: 0 8px; font-size: 12.64px; }
+  .bar .clock { color: var(--dim); font-size: 12.64px; }
+
+  .dock { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 20px; background: rgb(30 31 38 / 0.95); border: 1px solid var(--border); box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.6); }
+  .tile { position: relative; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--secondary); color: var(--dim); }
+  .tile svg { width: 20px; height: 20px; }
+  .tile.on { color: var(--ink); }
+  .tile.on::before { content: ""; position: absolute; left: -9px; top: 50%; width: 4px; height: 4px; border-radius: 2px; background: var(--ink); transform: translateY(-50%); }
+  .tile.front::before { height: 16px; }
+  .rule { height: 1px; background: var(--border); margin: 0 6px; }
+
+  .win { position: absolute; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: var(--canvas); border: 1px solid var(--border); box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.6); cursor: default; transition: box-shadow 200ms var(--ease), opacity 200ms var(--ease), transform 200ms var(--ease), border-color 200ms var(--ease); }
+  .win:focus-visible { outline-offset: -2px; }
+  .titlebar { height: 32px; flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--card); box-shadow: 0 1px 0 var(--border); color: var(--dim); font-weight: 500; position: relative; }
+  .titlebar .ico { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; }
+  .titlebar .ico svg { width: 12px; height: 12px; }
+  .titlebar .ctl { position: absolute; right: 10px; display: flex; gap: 10px; color: var(--dim); }
+  .win.focus .titlebar { color: var(--ink); }
+  .body { flex: 1; min-height: 0; display: flex; }
+
+  /* Window contents: the same in every option. */
+  .tabs { height: 36px; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: var(--inset); box-shadow: 0 1px 0 var(--border); }
+  .tab { height: 26px; padding: 0 12px; border-radius: 7px; display: flex; align-items: center; gap: 8px; color: var(--dim); max-width: 180px; white-space: nowrap; overflow: hidden; }
+  .tab.on { background: var(--canvas); color: var(--ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .chat { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .talk { flex: 1; padding: 20px 32px; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+  .you { align-self: flex-end; background: var(--secondary); padding: 8px 12px; border-radius: 12px; max-width: 60%; }
+  .ans { color: var(--ink); max-width: 64ch; line-height: 1.6; }
+  .ans .muted { color: var(--dim); }
+  .ans code { font-family: var(--mono); font-size: 12.64px; background: var(--secondary); padding: 0 4px; border-radius: 4px; }
+  .composer { margin: 0 32px 16px; height: 44px; border-radius: 12px; border: 1px solid rgb(255 255 255 / 0.35); background: #0e0f13; display: flex; align-items: center; padding: 0 12px; color: var(--dim); }
+  .store { padding: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: start; width: 100%; }
+  .store h3 { grid-column: 1 / -1; margin: 0; font-size: 16px; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .card .big { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--secondary); color: var(--ink); }
+  .card .big svg { width: 22px; height: 22px; }
+  .card span { color: var(--dim); font-size: 12.64px; }
+  .card .get { background: var(--secondary); border-radius: 999px; padding: 2px 12px; font-weight: 500; font-size: 12.64px; color: var(--ink); }
+  .notes { width: 40%; background: var(--card); box-shadow: 1px 0 0 var(--border); padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .note { padding: 8px; border-radius: 6px; }
+  .note b { display: block; font-weight: 500; }
+  .note span { color: var(--dim); font-size: 12.64px; }
+  .note.on { background: var(--wash); }
+  .page { padding: 16px; line-height: 1.6; }
+  .page b { font-size: 16px; display: block; margin-bottom: 8px; }
+  .page p { margin: 0 0 8px; color: var(--ink); }
+
+  /* Option 0: today. The desktop and the windows are the same near-black. */
+  .o0 .desk { background: var(--canvas); }
+
+  /* A, Lifted: a lighter desktop, windows that stand off it, a clear front window. */
+  .lift .desk { background: #2b2e37; }
+  .lift .win { border-color: rgb(255 255 255 / 0.12); box-shadow: 0 2px 6px rgb(0 0 0 / 0.35), 0 24px 56px -12px rgb(0 0 0 / 0.75); }
+  .lift .win:not(.focus) .titlebar { background: #16171c; }
+  .lift .win.focus { border-color: rgb(255 255 255 / 0.24); box-shadow: 0 2px 6px rgb(0 0 0 / 0.4), 0 32px 72px -12px rgb(0 0 0 / 0.85); }
+
+  /* B, Identity: A plus one colour per app, on its icon tile only. */
+  .ident .tile, .ident .titlebar .ico, .ident .card .big { color: #fff; }
+  .ident :is(.tile, .ico, .big)[data-app="chats"] { background: var(--app-chats); }
+  .ident :is(.tile, .ico, .big)[data-app="store"] { background: var(--app-store); }
+  .ident :is(.tile, .ico, .big)[data-app="notepad"] { background: var(--app-notepad); }
+  .ident :is(.tile, .ico, .big)[data-app="library"] { background: var(--app-library); }
+  .ident :is(.tile, .ico, .big)[data-app="terminal"] { background: var(--app-terminal); }
+  .ident :is(.tile, .ico, .big)[data-app="settings"] { background: var(--app-settings); }
+  .ident :is(.tile, .ico, .big)[data-app="memories"] { background: var(--app-memories); }
+  .ident :is(.tile, .ico, .big)[data-app="apps"] { background: var(--app-apps); }
+
+  /* C, Focus stage: the theme colour on the desktop, the front window edged in its app's colour,
+     the others step back (a touch smaller, their bars quiet) until clicked. */
+  .stage .desk { background: #1b2a3d; background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px); background-size: 24px 24px; }
+  .stage .win:not(.focus) { transform: scale(0.985); opacity: 0.86; box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.6); }
+  .stage .win.focus { box-shadow: 0 0 0 2px var(--edge), 0 32px 72px -12px rgb(0 0 0 / 0.85); border-color: transparent; }
+  .stage .win[data-app="chats"] { --edge: var(--app-chats); }
+  .stage .win[data-app="store"] { --edge: var(--app-store); }
+  .stage .win[data-app="notepad"] { --edge: var(--app-notepad); }
+  @media (prefers-reduced-motion: reduce) { .win { transition: none; } .stage .win:not(.focus) { transform: none; } }
+
+  /* D, Halo: minimal and futuristic. One deep ground lit by two soft lights (a cool one high left,
+     a breath of saffron low right, the brand's own colour), frosted windows that float with no bar
+     band, a pill dock, and app icons as soft two-tone tiles. Light, not decoration: no glows, no
+     purple-blue wash, no borders beyond one hairline of light. */
+  .halo .desk {
+    background:
+      radial-gradient(70% 80% at 10% -10%, rgb(126 168 230 / 0.42), transparent 70%),
+      radial-gradient(55% 65% at 105% 105%, rgb(233 178 92 / 0.30), transparent 70%),
+      radial-gradient(40% 50% at 70% 20%, rgb(150 140 220 / 0.12), transparent 70%),
+      linear-gradient(180deg, #12141b, #0b0c10);
+    border-color: rgb(255 255 255 / 0.06);
+  }
+  .halo .bar { background: rgb(12 13 17 / 0.35); box-shadow: none; backdrop-filter: blur(16px); }
+  .halo .bar .search { border-radius: 999px; background: rgb(255 255 255 / 0.04); }
+  .halo .dock { border-radius: 999px; padding: 8px 6px; gap: 10px; background: rgb(24 26 33 / 0.55); border-color: rgb(255 255 255 / 0.08); backdrop-filter: blur(20px) saturate(1.2); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 16px 40px -12px rgb(0 0 0 / 0.6); }
+  .halo .rule { opacity: 0.6; }
+  .halo .win {
+    border-radius: 18px;
+    background: rgb(20 22 28 / 0.72);
+    backdrop-filter: blur(28px) saturate(1.2);
+    border-color: rgb(255 255 255 / 0.07);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 28px 80px -20px rgb(0 0 0 / 0.75);
+  }
+  .halo .win.focus { border-color: rgb(255 255 255 / 0.16); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 36px 96px -20px rgb(0 0 0 / 0.85); }
+  .halo .titlebar { background: transparent; box-shadow: none; height: 36px; }
+  .halo .titlebar .ctl { gap: 8px; }
+  .halo .tabs { background: transparent; box-shadow: none; padding: 0 12px; }
+  .halo .tab { border-radius: 999px; }
+  .halo .tab.on { background: rgb(255 255 255 / 0.07); box-shadow: none; }
+  .halo .you { border-radius: 16px 16px 4px 16px; background: rgb(255 255 255 / 0.07); }
+  .halo .composer { border-radius: 999px; background: rgb(8 9 12 / 0.6); border-color: rgb(255 255 255 / 0.3); }
+  .halo .notes { background: rgb(255 255 255 / 0.02); box-shadow: none; }
+  .halo .card { background: rgb(255 255 255 / 0.03); border-color: rgb(255 255 255 / 0.06); border-radius: 16px; }
+  .halo .card .get { background: rgb(255 255 255 / 0.08); }
+  /* Flat icons: a soft tint of the app's colour and the glyph in a lighter tone of it. No gradient, no bevel. */
+  .halo .tile { border-radius: 14px; }
+  .halo :is(.tile, .ico, .big)[data-app] { background: color-mix(in srgb, var(--tint) 22%, transparent); color: color-mix(in srgb, var(--tint) 45%, white); box-shadow: none; }
+  .halo [data-app="chats"] { --tint: var(--app-chats); }
+  .halo [data-app="store"] { --tint: var(--app-store); }
+  .halo [data-app="notepad"] { --tint: var(--app-notepad); }
+  .halo [data-app="library"] { --tint: var(--app-library); }
+  .halo [data-app="terminal"] { --tint: var(--app-terminal); }
+  .halo [data-app="settings"] { --tint: var(--app-settings); }
+  .halo [data-app="memories"] { --tint: var(--app-memories); }
+  .halo [data-app="apps"] { --tint: var(--app-apps); }
+  .halo .tile.on::before { background: rgb(255 255 255 / 0.7); }
+
+  .note-under { color: var(--dim); margin-top: 8px; font-size: 12.64px; }
+  .rec-box { margin-top: 64px; padding: 24px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); }
+  .rec-box h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+  .rec-box p { margin: 0 0 8px; color: var(--dim); max-width: 80ch; }
+  .rec-box p b { color: var(--ink); font-weight: 500; }
+  .palette { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .swatch { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--secondary); font-size: 12.64px; }
+  .swatch i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; color: #fff; font-style: normal; font-weight: 600; }
+</style>
+</head>
+<body>
+<nav class="index" aria-label="Options">
+  <b>Desktop directions</b>
+  <a href="#o0">0 · Today</a>
+  <a href="#lift">A · Lifted</a>
+  <a href="#ident" class="rec">B · Identity (recommended)</a>
+  <a href="#stage">C · Focus stage</a>
+  <a href="#halo">D · Halo</a>
+  <a href="#pick">Recommendation</a>
+</nav>
+<main class="wrap">
+  <div class="intro">
+    <h1>Colour and contrast on the desktop</h1>
+    <p>The same three windows (Chats in front, Store and Notepad behind) in today's desktop and three directions. Only the desktop's ground, the windows' edges and the app colours change. Click a window to bring it forward.</p>
+    <p>Built from the real tokens in <code>frontend/src/app/globals.css</code>, dark mode, the Slate look.</p>
+  </div>
+
+  <template id="desk">
+    <div class="scroller">
+      <div class="desk" role="group" aria-label="Mock desktop">
+        <div class="bar"><span class="mark" aria-hidden="true"></span><span class="where">Chats <span>· Plan the Lisbon trip</span></span><span class="search">Search or ask</span><span class="clock">Mon 2 Nov 18:55</span></div>
+        <div class="dock">
+          <span class="tile on front" data-app="chats" role="img" aria-label="Chats">{chats}</span>
+          <span class="tile on" data-app="library" role="img" aria-label="Library">{library}</span>
+          <span class="tile" data-app="terminal" role="img" aria-label="Terminal">{terminal}</span>
+          <span class="tile on" data-app="store" role="img" aria-label="Store">{store}</span>
+          <span class="tile on" data-app="notepad" role="img" aria-label="Notepad">{notepad}</span>
+          <span class="rule"></span>
+          <span class="tile" data-app="settings" role="img" aria-label="Settings">{settings}</span>
+          <span class="tile" data-app="apps" role="img" aria-label="Apps">{apps}</span>
+        </div>
+
+        <div class="win" data-app="notepad" tabindex="0" role="group" aria-label="Notepad window" style="left: 58%; top: 12%; width: 38%; height: 52%; z-index: 1">
+          <div class="titlebar"><span class="ico" data-app="notepad">{notepad}</span>Notepad<span class="ctl">– ▢ ✕</span></div>
+          <div class="body">
+            <div class="notes"><div class="note on"><b>Lisbon, what we decided</b><span>Flights on the 14th, back on…</span></div><div class="note"><b>Repo cleanup</b><span>Archive pie-tool-sftp and…</span></div></div>
+            <div class="page"><b>Lisbon, what we decided</b><p>Flights on the 14th, back on the 19th.</p><p>Stay in Alfama, near the tram.</p></div>
+          </div>
+        </div>
+
+        <div class="win" data-app="store" tabindex="0" role="group" aria-label="Store window" style="left: 40%; top: 38%; width: 40%; height: 54%; z-index: 2">
+          <div class="titlebar"><span class="ico" data-app="store">{store}</span>Store<span class="ctl">– ▢ ✕</span></div>
+          <div class="body"><div class="store"><h3>Apps</h3>
+            <div class="card"><span class="big" data-app="notepad">{notepad}</span><b>Notepad</b><span>Notes the agent writes.</span><span class="get">Open</span></div>
+            <div class="card"><span class="big" data-app="memories">{memories}</span><b>Memories</b><span>What it remembers.</span><span class="get">Open</span></div>
+            <div class="card"><span class="big" data-app="library">{library}</span><b>Library</b><span>Your sandbox files.</span><span class="get">Open</span></div>
+          </div></div>
+        </div>
+
+        <div class="win focus" data-app="chats" tabindex="0" role="group" aria-label="Chats window" style="left: 9%; top: 10%; width: 52%; height: 84%; z-index: 3">
+          <div class="titlebar"><span class="ico" data-app="chats">{chats}</span>Chats<span class="ctl">– ▢ ✕</span></div>
+          <div class="tabs"><span class="tab on"><span class="dot" style="background: var(--ink)"></span>Plan the Lisbon trip</span><span class="tab"><span class="dot" style="background: var(--accent)"></span>Ping me on new PRs</span><span class="tab">List my GitHub repos</span></div>
+          <div class="body"><div class="chat">
+            <div class="talk">
+              <div class="you">Find flights to Lisbon for the 14th and keep a note of what we pick.</div>
+              <div class="ans">Three direct options on the 14th. The 09:40 TAP flight is the cheapest that lands before noon. <span class="muted">I saved the plan to Notepad as </span><code>lisbon-what-we-decided.md</code>.</div>
+            </div>
+            <div class="composer">Message Vasishta</div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <section class="option o0" id="o0" aria-labelledby="h0">
+    <div class="head">
+      <div><h2 id="h0">0 · Today</h2><p class="idea">The desktop and the windows share one near-black. Windows separate by a faint hairline only.</p></div>
+      <dl><dt>Keeps</dt><dd>Calm, one colour, very quiet.</dd><dt>Problem</dt><dd>With several windows open the edges disappear; apps only differ by glyph.</dd></dl>
+    </div>
+    <div data-desk></div>
+  </section>
+
+  <section class="option lift" id="lift" aria-labelledby="hA">
+    <div class="head">
+      <div><h2 id="hA">A · Lifted</h2><p class="idea">A lighter slate desktop, windows with a clear edge and a real shadow, the front window strongest.</p></div>
+      <dl><dt>Follows</dt><dd>macOS and Windows 11: windows float on a mid-tone ground.</dd><dt>Trade-off</dt><dd>Fixes contrast, but apps still look alike in the dock.</dd><dt>Serves</dt><dd>Anyone with many windows open.</dd></dl>
+    </div>
+    <div data-desk></div>
+  </section>
+
+  <section class="option lift ident" id="ident" aria-labelledby="hB">
+    <div class="head">
+      <div><h2 id="hB">B · Identity <span class="pill rec">Recommended</span></h2><p class="idea">A, plus one colour per app on its icon tile only: dock, window title, Store. Window insides stay neutral.</p></div>
+      <dl><dt>Follows</dt><dd>Apple: neutral chrome, colourful app icons. Recognition over recall.</dd><dt>Trade-off</dt><dd>Adds a small palette to maintain; saffron stays reserved for "waits on you".</dd><dt>Serves</dt><dd>Everyone switching apps quickly.</dd></dl>
+    </div>
+    <div data-desk></div>
+  </section>
+
+  <section class="option lift ident stage" id="stage" aria-labelledby="hC">
+    <div class="head">
+      <div><h2 id="hC">C · Focus stage <span class="pill">Bold</span></h2><p class="idea">B, plus the theme colour on the desktop, the front window edged in its app's colour, and the others stepping back until you click them.</p></div>
+      <dl><dt>Breaks</dt><dd>Desktops keep background windows at full strength; here focus is the main signal.</dd><dt>Trade-off</dt><dd>Strongest sense of "where am I", but background windows read slightly softer.</dd><dt>Serves</dt><dd>Deep work in one window with others for reference.</dd></dl>
+    </div>
+    <div data-desk></div>
+    <p class="note-under">Click Store or Notepad: the front window moves and its edge takes the app's colour.</p>
+  </section>
+
+  <section class="option halo" id="halo" aria-labelledby="hD">
+    <div class="head">
+      <div><h2 id="hD">D · Halo <span class="pill">New</span></h2><p class="idea">Minimal and futuristic: a deep desktop lit by two soft lights, frosted windows with no title band, a pill dock, and flat app icons in a soft tint of their colour.</p></div>
+      <dl><dt>Follows</dt><dd>visionOS and macOS Tahoe: light and depth instead of lines; colour only on app icons.</dd><dt>Trade-off</dt><dd>Most atmosphere and depth; frosted glass costs some performance and needs a solid fallback for "Reduce transparency".</dd><dt>Serves</dt><dd>A premium, calm feel, the desktop as a place rather than a tool panel.</dd></dl>
+    </div>
+    <div data-desk></div>
+    <p class="note-under">The light comes from the desktop, never from the windows: the front window is told by a brighter edge of light and a deeper shadow.</p>
+  </section>
+
+  <section class="rec-box" id="pick" aria-labelledby="hR">
+    <h2 id="hR">Recommendation</h2>
+    <p><b>I'd go with B · Identity:</b> it fixes the contrast you feel (A's lifted desktop and window edges) and makes every app findable at a glance, the way Apple does, without colouring the work surface.</p>
+    <p><b>Trade-off:</b> a small app palette to maintain, and every new app needs a colour.</p>
+    <p><b>Alternative:</b> C · Focus stage, when you mostly work in one window and want the strongest sense of focus. Its desktop tint can follow the theme colour you pick in Appearance.</p>
+    <div class="palette" aria-label="The app colours">
+      <span class="swatch"><i style="background: var(--app-chats)">C</i>Chats</span>
+      <span class="swatch"><i style="background: var(--app-store)">S</i>Store</span>
+      <span class="swatch"><i style="background: var(--app-notepad)">N</i>Notepad</span>
+      <span class="swatch"><i style="background: var(--app-memories)">M</i>Memories</span>
+      <span class="swatch"><i style="background: var(--app-library)">L</i>Library</span>
+      <span class="swatch"><i style="background: var(--app-terminal)">T</i>Terminal</span>
+      <span class="swatch"><i style="background: var(--app-settings)">G</i>Settings</span>
+    </div>
+  </section>
+</main>
+<script>
+  // Lucide glyphs (the app's own register), inline.
+  const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const G = {
+    chats: svg('<path d="M22 17a2 2 0 0 1-2 2H6.83a2 2 0 0 0-1.41.59l-2.2 2.2A.71.71 0 0 1 2 21.29V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>'),
+    library: svg('<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>'),
+    terminal: svg('<path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2"/>'),
+    store: svg('<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>'),
+    notepad: svg('<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>'),
+    settings: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'),
+    apps: svg('<circle cx="5" cy="5" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="19" cy="5" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="19" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="19" cy="19" r="1"/>'),
+    memories: svg('<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 13h4"/><path d="M12 18h6a2 2 0 0 1 2 2v1"/><path d="M12 8h8"/><path d="M16 8V5a2 2 0 0 1 2-2"/>'),
+  };
+  const html = document.getElementById('desk').innerHTML.replace(/\{(\w+)\}/g, (_, k) => G[k] || '');
+  document.querySelectorAll('[data-desk]').forEach((slot) => {
+    slot.innerHTML = html;
+    const desk = slot.querySelector('.desk');
+    let z = 3;
+    // One working click per option: a window clicked (or focused by keyboard) comes forward.
+    desk.querySelectorAll('.win').forEach((win) => {
+      const raise = () => {
+        desk.querySelectorAll('.win').forEach((w) => w.classList.remove('focus'));
+        win.classList.add('focus');
+        win.style.zIndex = ++z;
+        const name = win.dataset.app[0].toUpperCase() + win.dataset.app.slice(1);
+        desk.querySelector('.where').firstChild.textContent = name + ' ';
+        desk.querySelector('.where span').textContent = win.dataset.app === 'chats' ? '· Plan the Lisbon trip' : '';
+        desk.querySelectorAll('.tile').forEach((t) => t.classList.toggle('front', t.dataset.app === win.dataset.app));
+      };
+      win.addEventListener('pointerdown', raise);
+      win.addEventListener('focus', raise);
+    });
+  });
+</script>
+</body>
+</html>
