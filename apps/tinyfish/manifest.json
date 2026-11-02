@@ -1,0 +1,6 @@
+{
+  "name": "tinyfish",
+  "version": "1.0.0",
+  "description": "TinyFish: web search with ranked results, pages fetched as clean extracted text, and browser automation runs, as a service the agent can search and call, or pin as its engine for the web.",
+  "service": "service/service.json"
+}

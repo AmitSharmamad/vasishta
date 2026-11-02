@@ -202,7 +202,11 @@ export function readTree(entries: Entry[]): PointerTree {
     // A step whose only parents are in an earlier turn still hangs from its own turn's start.
     const home = onSteps.some((t) => byId.get(t.to)!.turn === n.turn);
     const start = asked ?? (root ? { to: root.id, word: "asked" as const, strength: null, weak: false } : null);
-    const mine = home ? onSteps : [...(start ? [start] : []), ...onSteps];
+    const all = home ? onSteps : [...(start ? [start] : []), ...onSteps];
+    // One line per pair: when a node ties to the same step twice (depends on it and retries it), the strongest word draws.
+    const one = new Map<string, Tie>();
+    for (const t of all) if (!one.has(t.to) || RANK[t.word] < RANK[one.get(t.to)!.word]) one.set(t.to, t);
+    const mine = all.filter((t) => one.get(t.to) === t);
     drawn.set(n.id, mine);
     const best = [...mine].sort((a, b) => RANK[a.word] - RANK[b.word] || order.get(b.to)! - order.get(a.to)!)[0];
     if (best) parent.set(n.id, best);

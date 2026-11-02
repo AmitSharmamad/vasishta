@@ -1,10 +1,12 @@
 """Memories in the real loop: shown after what just happened, logged as shown and as used."""
 
 import math
+from datetime import UTC, datetime
+from uuid import uuid4
 
 import pytest
 from langchain.agents.middleware.types import InputAgentState
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, AnyMessage, BaseMessage, HumanMessage, ToolMessage
 from langchain_core.messages.tool import ToolCall
 
 from tests.conftest import Connection
@@ -18,7 +20,7 @@ from tests.world.fakes import (
     host_for,
     vector,
 )
-from vasishta.agent.providers.langchain.lookup import Lookup
+from vasishta.agent.providers.langchain.lookup import Lookup, placed
 from vasishta.agent.providers.langchain.owner import config_for
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import pauses
@@ -77,8 +79,8 @@ async def test_memories_are_shown_after_each_observation_and_logged(
     asked = nearness("when does the shop ship?", [1.0] * 8)
     today = kept.updated_at.date().isoformat()
     unseen = (
-        f"- {shown('memory', kept.id)} (fact, {asked}, shown 0, named 0, last used never, "
-        f"revised {today}): the shop ships on Mondays"
+        f"- {shown('memory', kept.id)} (fact, {asked}, shown 0, named 0, no calls yet, "
+        f"last used never, revised {today}): the shop ships on Mondays"
     )
     assert isinstance(first[1], HumanMessage)  # after the instructions
     assert first[2].content == f"{HEADER}\n{unseen}"
@@ -149,3 +151,36 @@ async def test_the_pinned_rule_is_shown_at_the_turns_first_call_and_passes_no_ju
     )
     rows = await Log.of(connection, rule.id)
     assert [(r.shown, r.used, r.answer) for r in rows] == [(True, False, "unjudged")]
+
+
+def test_a_block_goes_past_the_last_result_of_a_reply_that_made_several_calls() -> None:
+    now = datetime.now(UTC)
+    one, two = (
+        Memory(id=uuid4(), user_id=USER, kind="fact", body=body, created_at=now, updated_at=now)
+        for body in ("the shop ships on Mondays", "the shop is closed on Sundays")
+    )
+    reply = AIMessage(
+        "",
+        tool_calls=[
+            ToolCall(name="search", args={}, id="c1"),
+            ToolCall(name="components", args={}, id="c2"),
+        ],
+    )
+    messages: list[AnyMessage] = [
+        HumanMessage("play it"),
+        reply,
+        ToolMessage("[result#a]\n{}", tool_call_id="c1"),
+        ToolMessage("[result#b]\n{}", tool_call_id="c2"),
+    ]
+    told = placed(messages, [(2, [one]), (3, [two])], [])
+    # both results still follow the reply unbroken; the blocks come after them, in order
+    assert [type(m).__name__ for m in told] == [
+        "HumanMessage",
+        "AIMessage",
+        "ToolMessage",
+        "ToolMessage",
+        "HumanMessage",
+        "HumanMessage",
+    ]
+    assert str(told[4].content).endswith(one.body)
+    assert str(told[5].content).endswith(two.body)

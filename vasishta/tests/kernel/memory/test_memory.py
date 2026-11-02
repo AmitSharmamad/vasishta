@@ -82,6 +82,37 @@ async def test_nearest_weighs_by_use_and_gives_n_of_each_kind(connection: Connec
     ]
 
 
+async def test_nearest_weighs_the_calls_that_held_up_against_those_that_did_not(
+    connection: Connection,
+) -> None:
+    sound = await Memory.write(connection, USER, "fact", "refund", vector("refund"))
+    shaky = await Memory.write(connection, USER, "fact", "refunds", vector("refund"))
+    for step in range(3):
+        await Log.write(connection, f"c{step}", "", f"a{step}", {sound.id}, {sound.id})
+        await Log.answered(connection, f"c{step}", [short(sound.id)], "200", held_up=True)
+        await Log.write(connection, f"c{step}", "", f"b{step}", {shaky.id}, {shaky.id})
+        await Log.answered(connection, f"c{step}", [short(shaky.id)], "404", held_up=False)
+    found = await Memory.nearest(connection, USER, vector("refund"), 2)
+    assert [m.id for m in found] == [sound.id, shaky.id]
+    assert [(m.shown, m.used) for m in found] == [(3, 3), (3, 3)]
+    assert [(m.upheld, m.failed) for m in found] == [(3, 0), (0, 3)]
+
+
+async def test_nearest_weighs_old_rows_less_than_recent_ones(connection: Connection) -> None:
+    long_ago = await Memory.write(connection, USER, "fact", "refund", vector("refund"))
+    lately = await Memory.write(connection, USER, "fact", "refunds", vector("refund"))
+    for step in range(5):
+        await Log.write(connection, "c1", "", f"a{step}", {long_ago.id}, set())
+        await Log.write(connection, "c1", "", f"b{step}", {lately.id}, set())
+    await connection.execute(
+        "UPDATE agent.memory_log SET at = now() - interval '2 years' WHERE memory_id = %s",
+        (long_ago.id,),
+    )
+    found = await Memory.nearest(connection, USER, vector("refund"), 2)
+    assert [m.id for m in found] == [long_ago.id, lately.id]
+    assert [(m.shown, m.used) for m in found] == [(5, 0), (5, 0)]  # the counts shown stay whole
+
+
 async def test_held_carries_the_log_and_lists_the_most_used_first(connection: Connection) -> None:
     quiet = await Memory.write(connection, USER, "fact", "quiet", vector("quiet"))
     busy = await Memory.write(connection, USER, "fact", "busy", vector("busy"))

@@ -8,7 +8,7 @@
 // registration that still needs the sign-in keeps the card open on that step.
 // Cancel answers the call as not run and the model goes on. Decided, or behind
 // a newer turn, it settles to one line.
-import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { Mark } from "@/lib/marks";
 import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
@@ -71,15 +71,12 @@ export function SignInCard({
   isLast,
   busy,
   onDecide,
-  frame,
 }: {
   entry: Held;
   isLast: boolean;
   busy: boolean;
   /** Connected, so the server runs the call again; or not, so it is answered as not run. */
   onDecide: (connected: boolean) => void;
-  /** Draws the parts in another frame (the desktop's dialog); the chat's WaitCard by default. */
-  frame?: (parts: { sentence: string; actions: ReactNode; body: ReactNode }) => ReactNode;
 }) {
   const live = isLast && entry.decided === undefined && !busy;
   const formId = useId();
@@ -211,7 +208,6 @@ export function SignInCard({
       )}
     </>
   );
-  if (frame) return frame({ sentence: SENTENCE[entry.refusal], actions, body });
   return (
     <WaitCard
       glyph={<Mark slug={entry.service} className="size-3.5" />}

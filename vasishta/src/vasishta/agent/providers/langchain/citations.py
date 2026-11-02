@@ -22,7 +22,7 @@ from vasishta.agent.tools.signature import SIGNATURES, Asked, Signature
 from vasishta.host import Connections, Host
 from vasishta.kernel.citation import check, judge
 from vasishta.kernel.citation.check import Cited, Document
-from vasishta.kernel.citation.log import Click
+from vasishta.kernel.citation.log import Click, held_up
 from vasishta.kernel.injection.judge import CUT
 from vasishta.kernel.memory.log import Log
 from vasishta.kernel.memory.memory import Memory
@@ -189,12 +189,14 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
         named = [bare(c.pointer) for c in cited if c.role == "memory"]
         links = judged.links if judged is not None else []
         unused = [one for one in links if (one.question, one.answer) == ("needed", "fails")]
-        failed = [bare(one.pointer) for one in unused]
+        unneeded = [bare(one.pointer) for one in unused]
         status = made.went.get("status")
+        outcome = str(made.went.get("outcome", ""))
+        upheld = held_up(judged, outcome, status if isinstance(status, int) else None)
         async with self.connections() as connection:
             if documents and judged is not None and isinstance(status, int):  # it ran
                 cited_as = (documents, judged, status)
                 await Click.write(connection, made.chat_id, made.call_id, made.tool, cited_as)
-            await Log.answered(connection, made.chat_id, named, str(made.went.get("outcome", "")))
-            if failed:
-                await Log.unused(connection, made.chat_id, made.reply, failed)
+            await Log.answered(connection, made.chat_id, named, outcome, held_up=upheld)
+            if unneeded:
+                await Log.not_needed(connection, made.chat_id, made.reply, unneeded)
