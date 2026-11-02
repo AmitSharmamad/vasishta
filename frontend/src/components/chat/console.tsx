@@ -845,7 +845,9 @@ function ChatConsole({
           header's height. Clip makes it unscrollable by anyone. */}
       <Page
         width="wide"
-        className={cn(embedded ? "h-full" : "h-dvh", "flex-none overflow-clip [--header-pad:12px]")}
+        // In a Chats window the tab names the chat, so the header is only its actions: a 48px bar
+        // (8px around a 32px button) with the talk straight under it, no window-body gap.
+        className={cn(embedded ? "h-full [&>header>div]:py-2 [&>header+*]:pt-0!" : "h-dvh", "flex-none overflow-clip [--header-pad:12px]")}
       >
         <PageHeader
           compact

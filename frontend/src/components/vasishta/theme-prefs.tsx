@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { SettingsSection } from "@/components/app/settings-section";
-import { FACES, PIXEL_VARIABLE } from "@/components/os/look";
+import { FACES, HAND_VARIABLE, PIXEL_VARIABLE } from "@/components/os/look";
 import { JARVIS_FACE } from "./jarvis-hud";
 import { Icons } from "@/lib/icons";
 import "./appearance-scene.css";
@@ -33,6 +33,8 @@ const LOOKS: { value: LookChoice; label: string; hint: string }[] = [
   { value: "slate", label: "Slate", hint: "Solid, no transparency" },
   { value: "parchment", label: "Parchment", hint: "Paper by torchlight" },
   { value: "retro", label: "Retro", hint: "Old desktops in neon" },
+  { value: "notebook", label: "Notebook", hint: "Handwritten on ruled paper" },
+  { value: "zen", label: "Zen", hint: "A sand garden you can rake" },
   {
     value: "jarvis",
     label: "Jarvis",
@@ -186,6 +188,7 @@ function Scene({
         "relative w-full overflow-hidden [container-type:inline-size]",
         FACES[theme.face].className,
         PIXEL_VARIABLE,
+        HAND_VARIABLE,
         JARVIS_FACE,
         className,
       )}
@@ -402,7 +405,8 @@ export function ThemePrefs() {
         </div>
       </SettingsSection>
 
-      {!jarvis ? (
+      {/* Notebook is one paper and one pen, Zen one garden: nothing to colour. Notebook's hand is its typeface. */}
+      {!jarvis && theme.look !== "notebook" && theme.look !== "zen" ? (
         <SettingsSection level={3} id="colour" title="Colour and light" description="The colour of the desktop, and how it is lit.">
           <div className={STACK}>
             {theme.look === "halo" ? <HaloOptions theme={theme} set={set} /> : null}
@@ -567,6 +571,7 @@ export function ThemePrefs() {
         </div>
       </SettingsSection>
 
+      {theme.look === "notebook" && !jarvis ? null : (
       <SettingsSection level={3} id="typeface" title="Typeface" description="For menus, buttons and labels. Code keeps its mono.">
         <div role="radiogroup" aria-label="Typeface">
             {/* Sans first, then the serifs; each face is shown, and named, in itself. */}
@@ -609,6 +614,7 @@ export function ThemePrefs() {
             </div>
         </div>
       </SettingsSection>
+      )}
 
       <SettingsSection level={3} id="motion" title="Motion">
         <SwitchRow

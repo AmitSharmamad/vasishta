@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, copyItem } from "@/components/app/menu";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { TONE_FILL, TONE_TEXT, windowTone } from "@/lib/status";
+import { TONE_TEXT, windowTone } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import {
   NO_USAGE,
@@ -40,9 +40,11 @@ function sizeOf(bytes: number): string {
   return bytes >= 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${bytes} B`;
 }
 
-/** How full the window is, as a hairline track alone: green under four
- *  fifths, orange to nine tenths, red past it. Hovering it says the number in
- *  the model's own words (`Context 42k/128k`), with the chat's totals under it. */
+/** How full the window is: a 14px ring and the share beside it (`3%`), as
+ *  editors show context. Quiet while there is room; the ring and the number
+ *  turn warning past four fifths and danger past nine tenths (status only for
+ *  the exception). Hovering says it in full: the window, then the chat's
+ *  totals as label and value rows. */
 function WindowMeter({
   used,
   capacity,
@@ -54,41 +56,54 @@ function WindowMeter({
 }) {
   const share = capacity > 0 ? Math.min(1, used / capacity) : 0;
   const tone = windowTone(share);
-  const bar = TONE_FILL[tone];
-  const ink = tone === "success" ? "text-background" : TONE_TEXT[tone];
+  const ink = tone === "success" ? "text-muted-foreground" : TONE_TEXT[tone];
+  const percent = share > 0 && share < 0.01 ? "<1%" : `${Math.round(share * 100)}%`;
+  // r 5.5 in a 14 box: the arc runs clockwise from the top.
+  const round = 2 * Math.PI * 5.5;
+  const rows: [string, number][] = [
+    ["Input", usage.input],
+    ["Output", usage.output],
+    ...(usage.cached > 0 ? [["Cached", usage.cached] as [string, number]] : []),
+  ];
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        {/* The track is a hairline; the row's height around it is the hover target. */}
         <span
-          className="inline-flex h-7 items-center"
+          className={cn("inline-flex h-7 items-center gap-1 text-xs tabular-nums", ink)}
           role="img"
-          aria-label={`Context window ${fmtTokens(used)} of ${fmtTokens(capacity)} tokens`}
+          aria-label={`Context window ${percent} used, ${fmtTokens(used)} of ${fmtTokens(capacity)} tokens`}
         >
-          <span
-            className="relative h-1 w-20 shrink-0 rounded-full bg-wash"
-            aria-hidden
-          >
-            <span
-              className={cn(
-                "absolute inset-y-0 left-0 rounded-full transition-[width] duration-200",
-                bar,
-              )}
-              style={{ width: `${Math.max(2, share * 100)}%` }}
+          <svg viewBox="0 0 14 14" className="size-3.5 -rotate-90" aria-hidden>
+            <circle cx="7" cy="7" r="5.5" fill="none" strokeWidth="2" className="stroke-border" />
+            <circle
+              cx="7"
+              cy="7"
+              r="5.5"
+              fill="none"
+              strokeWidth="2"
+              strokeLinecap="round"
+              stroke="currentColor"
+              strokeDasharray={round}
+              strokeDashoffset={round * (1 - Math.max(0.03, share))}
+              className="transition-[stroke-dashoffset] duration-200 motion-reduce:transition-none"
             />
-          </span>
+          </svg>
+          {percent}
         </span>
       </TooltipTrigger>
-      <TooltipContent className="flex flex-col gap-1 tabular-nums">
-        <span className={cn("font-medium", ink)}>
-          Context <Count value={used} format={fmtTokens} />/
-          {fmtTokens(capacity)}
+      <TooltipContent className="flex min-w-44 flex-col gap-2 tabular-nums">
+        <span className="font-medium text-popover-foreground">
+          Context <Count value={used} format={fmtTokens} /> of {fmtTokens(capacity)}
         </span>
-        <span>
-          Input {fmtTokens(usage.input)} · Output {fmtTokens(usage.output)}
-          {usage.cached > 0 ? ` · Cached ${fmtTokens(usage.cached)}` : ""} this
-          chat
-        </span>
+        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-xs">
+          {rows.map(([label, value]) => (
+            <div key={label} className="contents">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="text-right text-popover-foreground">{fmtTokens(value)}</dd>
+            </div>
+          ))}
+        </dl>
+        <span className="text-xs text-muted-foreground">Totals for this chat</span>
       </TooltipContent>
     </Tooltip>
   );
