@@ -63,6 +63,7 @@ import { PauseWindow } from "./pause-window";
 import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
 import { HaloLights, haloAttrs, haloStyle } from "./halo";
+import { ZenGarden } from "./zen";
 import { DesktopHome } from "./desktop-home";
 import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
 import { OsWindow } from "./window";
@@ -413,6 +414,7 @@ export function Desktop({
       className="fixed inset-0 z-40 flex flex-col bg-background text-foreground"
     >
       {halo ? <HaloLights /> : null}
+      {theme.palette !== "jarvis" && theme.look === "zen" ? <ZenGarden /> : null}
       <header data-os-bar className="relative z-[1] flex h-10 shrink-0 items-center gap-1 bg-inset px-2 shadow-bar">
         {/* The mark is the system menu, as the Apple menu is: About first, the overview inside. */}
         <SystemMenu

@@ -7,13 +7,13 @@
    each change at once. */
 
 /* The theme colour on the scene's surfaces, as the desktop takes it. */
-[data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-hue="graphite"]) {
+[data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-look="notebook"]):not([data-look="zen"]):not([data-hue="graphite"]) {
   --background: oklch(0.18 calc(var(--os-chroma) * 0.4) var(--os-hue));
   --card: oklch(0.21 calc(var(--os-chroma) * 0.42) var(--os-hue));
   --popover: oklch(0.23 calc(var(--os-chroma) * 0.44) var(--os-hue));
   --secondary: oklch(0.255 calc(var(--os-chroma) * 0.46) var(--os-hue));
 }
-:root[data-mode="light"] [data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-hue="graphite"]) {
+:root[data-mode="light"] [data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-look="notebook"]):not([data-look="zen"]):not([data-hue="graphite"]) {
   --background: oklch(0.985 calc(var(--os-chroma) * 0.12) var(--os-hue));
   --card: oklch(0.993 calc(var(--os-chroma) * 0.08) var(--os-hue));
   --popover: oklch(0.995 calc(var(--os-chroma) * 0.06) var(--os-hue));
@@ -21,7 +21,7 @@
 }
 
 /* Plain: the page itself. */
-[data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"])[data-wallpaper="plain"] {
+[data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-look="notebook"]):not([data-look="zen"])[data-wallpaper="plain"] {
   background-color: var(--background);
 }
 
@@ -143,3 +143,36 @@
   background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
 }
 
+
+/* Notebook: ruled paper in ballpoint ink and a hand, whatever the mode. */
+[data-os-scene][data-look="notebook"] {
+  --background: #f7f4ea;
+  --foreground: #1f2a44;
+  --muted-foreground: #47506a;
+  --card: #fffdf6;
+  --popover: #fffef9;
+  --secondary: #eee9da;
+  --border: rgb(31 42 68 / 0.3);
+  font-family: var(--os-hand), "Segoe Print", cursive;
+}
+[data-os-scene][data-look="notebook"] [data-face-prose] {
+  font-family: var(--os-hand), "Segoe Print", cursive;
+}
+[data-os-scene][data-look="notebook"] [data-part="window"] {
+  border: 1px solid rgb(31 42 68 / 0.55);
+  border-radius: 1cqw 1.4cqw 0.8cqw 1.2cqw;
+}
+
+/* Zen: sand and washi paper in charcoal ink, whatever the mode. */
+[data-os-scene][data-look="zen"] {
+  --background: #e7dfcf;
+  --foreground: #2d2a24;
+  --muted-foreground: #5a5447;
+  --card: #f8f4ec;
+  --popover: #faf7f0;
+  --secondary: #e9e2d4;
+  --border: rgb(60 50 34 / 0.18);
+}
+[data-os-scene][data-look="zen"] [data-face-prose] {
+  font-family: var(--scene-newsreader, Georgia), Georgia, "Times New Roman", serif;
+}

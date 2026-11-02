@@ -171,7 +171,8 @@ export function RunReviewView({ chat, entries, onClose }: { chat: string; entrie
       }
       meta={`Thought Process · ${run.turns} turn${run.turns === 1 ? "" : "s"} · ${run.steps.length} step${run.steps.length === 1 ? "" : "s"}${failed ? ` · ${failed} failed` : ""}`}
     >
-      <PageBody className="@container">
+      {/* In the pane the body starts close under its title (24px), as a panel does. */}
+      <PageBody className={cn("@container", onClose && "pt-6")}>
         {!run.steps.length ? (
           <EmptyState title="Nothing ran in this chat yet" description="A run review shows the steps the agent took. Ask for something that needs a tool." />
         ) : (
@@ -211,7 +212,7 @@ export function RunReviewView({ chat, entries, onClose }: { chat: string; entrie
             {/* The tree takes the whole width and opens its own stage; the story and
                 the services keep the detail beside them once the review itself is
                 wide enough (a container query, so a narrow pane stacks it). */}
-            <div className={cn("mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-8", view !== "tree" && "@3xl:grid-cols-[minmax(0,1fr)_340px]")}>
+            <div className={cn("grid grid-cols-[minmax(0,1fr)] items-start gap-8", run.services.length && "mt-8", view !== "tree" && "@3xl:grid-cols-[minmax(0,1fr)_340px]")}>
               <Tabs value={view} onValueChange={(v) => { setView(v); setPick(null); }} className="min-w-0">
                 <div className="flex flex-wrap items-center gap-3">
                   <TabsList>
@@ -219,7 +220,8 @@ export function RunReviewView({ chat, entries, onClose }: { chat: string; entrie
                     <TabsTrigger value="story">Story</TabsTrigger>
                     {run.services.length ? <TabsTrigger value="services">Services</TabsTrigger> : null}
                   </TabsList>
-                  <span className="ml-auto text-xs text-muted-foreground max-sm:hidden">
+                  {/* A tip, so only where it fits on the tabs' line; narrow, the tabs stand alone. */}
+                  <span className="ml-auto hidden text-xs text-muted-foreground @2xl:inline">
                     {view === "tree" ? "Pick anything to see it on its own. Esc closes." : "Pick a step to see what led to it. Esc clears."}
                   </span>
                 </div>

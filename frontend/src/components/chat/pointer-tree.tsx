@@ -538,13 +538,8 @@ export function PointerTreeView({
             Weak citations
             <CountBadge value={weak} active={filter === "weak"} />
           </Button>
-          <span className="ml-auto flex flex-wrap gap-x-4 gap-y-1 text-xs text-faint max-md:hidden" aria-label="How to read the ties">
-            <Legend className="border-solid border-line">depends on</Legend>
-            <Legend className="border-dashed border-warning">retry</Legend>
-            <Legend className="border-solid border-danger">the judge said no</Legend>
-          </span>
           {full ? (
-            <Button variant="ghost" size="icon-sm" aria-label="Exit full screen" title="Exit full screen (Esc)" onClick={() => onFull(false)} className="text-muted-foreground">
+            <Button variant="ghost" size="icon-sm" aria-label="Exit full screen" title="Exit full screen (Esc)" onClick={() => onFull(false)} className="ml-auto text-muted-foreground">
               <Icons.Shrink />
             </Button>
           ) : null}
@@ -554,6 +549,12 @@ export function PointerTreeView({
             <Canvas nodes={flowNodes} edges={flowEdges} focus={focus} ready={laid !== null} onPick={(id) => pick(picked === id ? null : id)} onHover={setHovered} />
           </ReactFlowProvider>
         </div>
+        {/* How to read the ties: a key under the map, as a chart's legend sits, so the bar above holds only what filters it. */}
+        <span className="flex flex-wrap gap-x-4 gap-y-1 pt-3 text-xs text-faint" aria-label="How to read the ties">
+          <Legend className="border-solid border-line">depends on</Legend>
+          <Legend className="border-dashed border-warning">retry</Legend>
+          <Legend className="border-solid border-danger">the judge said no</Legend>
+        </span>
       </div>
   );
 

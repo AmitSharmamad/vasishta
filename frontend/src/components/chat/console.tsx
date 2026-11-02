@@ -845,7 +845,9 @@ function ChatConsole({
           header's height. Clip makes it unscrollable by anyone. */}
       <Page
         width="wide"
-        className={cn(embedded ? "h-full" : "h-dvh", "flex-none overflow-clip [--header-pad:12px]")}
+        // In a Chats window the tab names the chat, so the header is only its actions: a 48px bar
+        // (8px around a 32px button) with the talk straight under it, no window-body gap.
+        className={cn(embedded ? "h-full [&>header>div]:py-2 [&>header+*]:pt-0!" : "h-dvh", "flex-none overflow-clip [--header-pad:12px]")}
       >
         <PageHeader
           compact
@@ -865,7 +867,10 @@ function ChatConsole({
                   size="sm"
                   onClick={() => setPref("showThoughts", !thinking)}
                   aria-pressed={thinking}
-                  className="tap rise hidden text-muted-foreground lg:inline-flex"
+                  title={thinking ? "Hide the Thought Process" : "Show the Thought Process"}
+                  // A toggle: pressed while the pane is open (filled, in ink), so it reads as on and a
+                  // second click closes it. The name stays the same; aria-pressed says which.
+                  className={cn("tap rise hidden lg:inline-flex", thinking ? "bg-wash text-foreground hover:bg-wash" : "text-muted-foreground")}
                 >
                   <Icons.Journey aria-hidden />
                   Thought Process
