@@ -2,23 +2,27 @@
 ERRNO(3)                          Agent Standards                          ERRNO(3)
 
 NAME
-    errno — the ways the boundary says no
+    errno — the ways the boundary says no; the whole list
 
 LIST
-    ENOENT      no such noun, or no such piece
-    EINVAL      the call does not fit the piece's shape
-    EACCES      no authority: no credential, expired, rejected, or not the
-                presenter's to use
-    EFAULT      the call cites nothing where the gate requires authority
-    EINTR       held, then refused by the human
-    EPIPE       outside allowed_hosts or allowed_headers; or the host hung up
+    ENOENT      no such thing: the noun is not installed, the piece is
+                not declared, the control is not in the head frame
+    EINVAL      the input does not fit the thing
+    EACCES      no authority: no credential, expired, rejected, or not
+                the user's to use; or the verdict is deny
+    EFAULT      the action cites no authority where the runtime
+                requires one
+    EINTR       held, then refused
+    EAGAIN      held, and the frame moved before it was resolved
+    EPIPE       the action would leave the noun's declared hosts or
+                headers; or the host hung up
     ETIMEDOUT   the noun did not answer in time
 
 SEMANTICS
-    Every errno is returned to the agent as the call's result, as data.  A
-    refusal is never silent and never executed in part.  The list is closed:
-    a conformant runtime returns no other.
+    Every errno is the action's result, returned to the agent as data.
+    A refusal is never silent and never executed in part.  The list is
+    closed: a conformant runtime returns no other.
 
 SEE ALSO
-    gate(7)
+    verdict(7), hold(7)
 ```

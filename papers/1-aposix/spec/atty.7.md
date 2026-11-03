@@ -2,79 +2,52 @@
 ATTY(7)                           Agent Standards                           ATTY(7)
 
 NAME
-    atty — the agent's terminal: what an app is built on so that an agent
-    can use it as a human does
+    atty — the agent's terminal: the two edges between agent and world
 
 SYNOPSIS
-    in()      the app paints: a stream of frames, each the whole surface
-    out()     an action lands on a control; the control's verdict decides
-    verdict   := allow | wait(resolutions) | deny
+    thing    := piece | control              what an action lands on
+    frame    := text values controls         the whole surface, once
+    action   := out(thing, input) → result   agent→world
+    executor := protocol | client            what carries an action
+    push     := in(): a stream of frames     world→agent
 
 DESCRIPTION
-    An app built on atty has two sides and nothing else.  Through in() it
-    paints its state for whoever is looking: a frame is the whole surface —
-    text, values, and every control.  Through out() it receives actions —
-    a click, a keystroke, a drop — on a control, from a human or an agent,
-    indistinguishably.  Each control carries a verdict that says what
-    happens when an agent's action lands on it.
+    out() is the only way the agent acts on the world.  An action lands
+    on exactly one thing, a piece of a noun or a control of a surface,
+    with an input that fits it, and returns a result.  Every action is
+    judged before its executor runs (verdict(7)).  A protocol carries an
+    action to a noun; the client carries one to a surface (protocol(7)).
 
-    in() is a stream.  The app appends a full frame on every change.  The
-    agent's look returns the head of the stream — the latest frame — and
-    nothing older; what happened between two looks is gone, as on a screen.
-    wait blocks until the head advances.
+    in() is the only way the world shows the agent anything unasked.  A
+    surface appends a frame on every change.  A frame is the whole
+    surface, never a delta.  The agent reads the head of the stream, the
+    latest frame and nothing older, with look.  The head advancing is an
+    interrupt (interrupt(7)); the agent never blocks on it.
+
+    A noun has no in().  It never paints: a read of it is an action whose
+    executor says reads (aposix(7)).
 
     The agent's tools are look, mouse and keyboard.  They are not atty:
-    look reads in(), mouse and keyboard land on out().
-
-VERDICT
-    allow     the action proceeds; the next frame follows
-
-    wait      the agent is stopped on the action until a human resolves it
-              by one of the resolutions the control allows:
-                continue   the frozen action proceeds
-                refuse     it does not; the agent gets EINTR
-                perform    the human does it themselves; the agent resumes
-                           on the frame that results
-              A control only a human may operate — a password field, a
-              payment — allows perform alone.
-
-    deny      never by an agent; EACCES; the agent tells the human
-
-    Absent means wait.  Verdicts are static in the declaration; a runtime
-    may raise one, never lower it.
-
-HOLD
-    A held action is frozen against the frame it was made on: that frame,
-    that control, those values.  If the head has advanced when the human
-    resolves it, the action is stale: EAGAIN, and the agent must look again.
+    look reads in(); mouse and keyboard are actions on controls.
 
 INVARIANTS
-    Nothing the app shows bypasses in(); nothing it accepts bypasses out().
-
-    The app cannot tell whether a human or an agent acted.
-
-    A frame is the whole surface: the agent never scrolls and never
-    reconstructs from deltas.
-
-CONFORMING TO
-    An app conforms if it paints only through in(), accepts only through
-    out(), and declares a verdict — or accepts wait — on every control.
-
-    A runtime conforms if it keeps the head of every stream, wakes a waiting
-    agent when it advances, stops the agent on wait uncatchably, runs a
-    continued action frozen, and refuses a stale one.
+    Nothing shown bypasses in().  Nothing accepted bypasses out().
+    A surface cannot tell a human from an agent.
+    out() on a surface returns nothing; the consequence is painted.
+    out() on a noun returns the result; nothing is ever repainted.
 
 NOT ATTY
-    Instances, windows, open and close; delivery of "the head advanced";
-    whether a control that leaves the app may do so (the gate's egress);
-    the human present at the same surface — terminal mode, later.
+    Instances, windows, opening and closing a surface.
+    Delivery of "the head advanced": the runtime's.
+    Whether an action that leaves the surface may: control(5), runtime(7).
+    The human present at the same surface: later.
 
 ERRORS
-    ENOENT    no such control in the current frame
-    EACCES    denied
-    EINTR     held, then refused
-    EAGAIN    held, and the frame moved; look again
+    ENOENT    no such thing in the head frame or in the declaration
+    EINVAL    the input does not fit the thing
+    EAGAIN    the head advanced while the action was held; look again
 
 SEE ALSO
-    control(5), aposix(7), gate(7), errno(3)
+    spec(7), actor(7), piece(5), control(5), verdict(7), interrupt(7),
+    protocol(7), aposix(7)
 ```
