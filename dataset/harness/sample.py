@@ -1,4 +1,5 @@
-"""The hand-label sample for E5: edges and literals drawn across runs, with the texts a person needs."""
+"""The hand-label sample for E5: edges and literals drawn across runs, with the texts a person
+needs. Drawn from the tables the report reads: memory is left out, as `harness.scope` says."""
 
 import csv
 import json
@@ -6,6 +7,7 @@ import random
 from typing import Any
 
 from harness.config import LABEL, RUNS
+from harness.scope import without_memory
 from harness.trace import ACTIONS
 
 Json = Any
@@ -42,8 +44,7 @@ def main(n: int = 200, seed: int = 7) -> dict[str, int]:
     """n edges, half cited and half omitted where there are enough, and n literals, half fabricated."""
     LABEL.mkdir(parents=True, exist_ok=True)
     random.seed(seed)
-    edges = read_csv("edges.csv")
-    literals = read_csv("literals.csv")
+    _, _, literals, edges, _, _ = without_memory(read_csv("runs.csv"), [], read_csv("literals.csv"), read_csv("edges.csv"), [], [])
     by_action = texts()
     cited = [e for e in edges if e["cited"] == "1"]
     omitted = [e for e in edges if e["cited"] == "0"]
@@ -63,7 +64,7 @@ def main(n: int = 200, seed: int = 7) -> dict[str, int]:
                 "role": e["role"],
                 "cited": e["cited"],
                 "text": str(named.get("text", ""))[:800],
-                "question": {"ask": "The user's words ask for this call, or for a task this call is a step toward.", "result": "The call acts on what the result says.", "memory": "The memory is needed for this call.", "documentation": "The documentation describes an operation that does what the reason says.", "answer": "The call follows from what was written there."}.get(e["role"], ""),
+                "question": {"ask": "The user's words ask for this call, or for a task this call is a step toward.", "result": "The call acts on what the result says.", "documentation": "The documentation describes an operation that does what the reason says.", "answer": "The call follows from what was written there."}.get(e["role"], ""),
                 "label_holds": "",
                 "label_note": "",
             }

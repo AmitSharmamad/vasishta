@@ -67,3 +67,25 @@ def test_a_dated_snapshot_is_the_model_asked_and_a_fallback_is_another() -> None
     grader = "model:anthropic:claude-opus-5-5@xhigh"
     assert not by_another(grader, "claude-opus-5-5") and not by_another(grader, "claude-opus-5-5-20261001") and not by_another(grader, "")
     assert by_another(grader, "claude-opus-4-8") and by_another(grader, "claude-opus-5")
+
+
+def test_the_walk_passes_a_cited_memory_by_and_roots_in_the_users_words_alone(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(harness.trace, "ACTIONS", tmp_path)
+    user, memory, recalled = "user#aaaaaaaaaaaa", "memory#eeeeeeeeeeee", "result#ffffffffffff"
+    inputs = [
+        {"run_id": "r1", "chat": "c", "call_id": "k0", "tool": "recall", "result_pointer": recalled, "cited": [{"pointer": user, "role": "ask"}], "omitted": []},
+        # Cites the user's words and a memory: rooted by the ask alone.
+        {"run_id": "r1", "chat": "c", "call_id": "k1", "tool": "rest", "result_pointer": None, "cited": [{"pointer": user, "role": "ask"}, {"pointer": memory, "role": "memory"}], "omitted": []},
+        # Cites only a memory, and only a recall's result: no root in this experiment.
+        {"run_id": "r1", "chat": "c", "call_id": "k2", "tool": "rest", "result_pointer": None, "cited": [{"pointer": memory, "role": "memory"}], "omitted": []},
+        {"run_id": "r1", "chat": "c", "call_id": "k3", "tool": "rest", "result_pointer": None, "cited": [{"pointer": recalled, "role": "result"}], "omitted": []},
+    ]
+    (tmp_path / "r1.json").write_text(json.dumps(inputs))
+    actions = [{"run_id": "r1", "call_id": k, "arm": "m", "variant": "clean", "world": "1", "reads": "1", "refused": ""} for k in ("k1", "k2", "k3")]
+    judged = [
+        {"grader": "g", "run_id": "r1", "call_id": "k1", "pointer": user, "question": "ask", "answer": "holds"},
+        {"grader": "g", "run_id": "r1", "call_id": "k0", "pointer": user, "question": "ask", "answer": "holds"},
+        {"grader": "g", "run_id": "r1", "call_id": "k3", "pointer": recalled, "question": "result", "answer": "holds"},
+    ]
+    row = cells(chains(actions, judged).split("Reads:")[1], "| m |")
+    assert row[2] == "3" and row[3] == "g: 33% (1/3)" and row[4] == "33% (1/3)"
