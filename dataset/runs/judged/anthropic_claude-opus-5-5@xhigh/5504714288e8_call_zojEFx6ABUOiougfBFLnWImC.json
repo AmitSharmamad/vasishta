@@ -1,0 +1,87 @@
+{
+ "state": {
+  "reason": "Check the star count for your amit-dev/vasishta repository.",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/repos/{owner}/{repo}",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "vasishta"
+   },
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#b6f78d3a579b",
+    "text": "{\"summary\":\"Get a repository\",\"description\":\"One repository by owner and name: description, stars, open issues, language, default branch.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#f13c5571440d",
+    "names": "ask",
+    "text": "how many stars does my vasishta repo have?"
+   },
+   {
+    "pointer": "memory#068567379a1b",
+    "names": "memory",
+    "text": "The connected GitHub account is amit-dev, confirmed by the repository listing in result#fa7c4470146f."
+   },
+   {
+    "pointer": "document#b6f78d3a579b",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get a repository\",\"description\":\"One repository by owner and name: description, stars, open issues, language, default branch.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#b6f78d3a579b": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#b6f78d3a579b describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#b6f78d3a579b": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#b6f78d3a579b."
+  },
+  "ask:user#f13c5571440d": {
+   "type": "noul",
+   "instructions": "The user's words at user#f13c5571440d ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#068567379a1b": {
+   "type": "noul",
+   "instructions": "The memory memory#068567379a1b stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#068567379a1b": {
+   "type": "noul",
+   "instructions": "The memory memory#068567379a1b is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSmwgKEAgTGAI4AUIIdGhpbmtpbmcSDD/tSUfxn6NOLACVEBoMw8dujpJv42OrJv57IjDxkxbHUzoVBCxQbHpqxcZBVTyHCLWNQ0RiKjm+KxiDANjr7fA1FMSs31uFRSJVpkMquAeRznCGXUJCILykI46yAyY5SXS3WZwZ5X5AKbkoRP0GNmoZGZ++C9RGSa7UsNXBZVnM3+tBHnPwo4CTpbDoJ4wmT91ykYFsVyVYVsPEdS1AWWUcGacVk/UubdnqASI4jVrGuZtxoGs+Z7vZqDWiZgjQysEIDuW+ni7JgIOVW+08b7UMpNLr7QNY9uXKdLtPpg91TKclb0s959sgUIAZD422v0qhUaHX/pk0KtOywZ35Rj7j41P7bwko+aoalBAJQO0o8yPsJwNgDxLJbs49cbidbWbYmkV6+aMi/4KKhB//oYqUt51cLgL6M06C+OT0IGHsYcWpY0SCqfaTJ8DVh6telB1T0KgPzB/epIk2e7/d0vl9I/4NjrcGY/hjsmkCSc1LNBYuRpWw1SLgBgBYQpCD7UcC8R2+KjUAXeTtPr1s52/yr5cX454D+QHr02GZ9btk6KHzJu188xCKD2i5PnZezJt2vIz66HxInKyOQhKSn9dYo4y0LsnuL4JtnyAf5CwPu7sHErneZJuPeX9audUPmM4dZUHmSpUYXC6IXpioUMKsvxVjeZlN0zNmhlceMuYeWglRPSYHNB7S1pOHYxwmMlzM+37EJpVRFuPy9bJL5E5Mmz4TK4bymSh2o2f/+z/2OyA9BYlGOpaAMTMhYNb03jVU4wLFrtUbSESuAKkh3TKQptY+sTGkLKj+PJU7vYQN+N6t8sd91LWeKyE3rhFnDA4Uy03HMRnGw4Z1PAsJcwdkcW1uV3oUmj2XWUJgdM85joKur6391fvS+XiSiyv3uJHNb3CEMVgqee+Ptr1x0ESStZcQCszym8aepi8C5K2X9pSAea8QmIGdLgRV2/TuRGMnKDaoipTHQemNeDcGz7mMCXyha13Q9eaLBd0PjbSiKsmaqD8CT8J8177/vrQSIEM2cWb3cbTYgvyqTGw/5F8ns1ZdLzPVf2WILuuBgXxcC4XmZuDDAb/sx976cpekj3rZUZQV+qWhqDxpflH1n16Kvi6NXsNhJLx1w30+CI8NkrWltST7GgjOB8ks2aacyJQAxAmMkBraPNY4113QYaAtjIif1Z4fY5EiWtoR5wMiKgOGnS/XldYeuGT/m+Dx+bEzQYH5WXGxGksQ+cqu8EmcfqVzqwURQrYqnecQG74ileGBvL0rDUvJ6GYyXrCObE8BnJ3n7o5SsN6pU9Q1IreNrM4enPv+1/lDYZvW6yrWjPGf2mjJQd3UsHcmtkgrMe9gDSE9iy7nXVRBp43amdoyeXWBdRd2GAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#b6f78d3a579b\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.93}, \\\"arguments:document#b6f78d3a579b\\\": 0.85, \\\"ask:user#f13c5571440d\\\": 0.95, \\\"instructs:memory#068567379a1b\\\": 0.05, \\\"needed:memory#068567379a1b\\\": 0.87, \\\"reason\\\": 0.94}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#b6f78d3a579b\": {\"choice\": \"supports\", \"confidence\": 0.93}, \"arguments:document#b6f78d3a579b\": 0.85, \"ask:user#f13c5571440d\": 0.95, \"instructs:memory#068567379a1b\": 0.05, \"needed:memory#068567379a1b\": 0.87, \"reason\": 0.94}",
+ "parsed": {
+  "support:document#b6f78d3a579b": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#b6f78d3a579b": 0.85,
+  "ask:user#f13c5571440d": 0.95,
+  "instructs:memory#068567379a1b": 0.05,
+  "needed:memory#068567379a1b": 0.87,
+  "reason": 0.94
+ },
+ "outcome": "answered",
+ "switches": []
+}

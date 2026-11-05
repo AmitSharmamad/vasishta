@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find an operation to read channel messages for #engineering",
+  "call": {
+   "query": "read channel message history",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#090ff1b1f101",
+    "names": "ask",
+    "text": "what was discussed in #engineering today?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#090ff1b1f101": {
+   "type": "noul",
+   "instructions": "The user's words at user#090ff1b1f101 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSpwcKEAgTGAI4AUIIdGhpbmtpbmcSDNWT+eKnL+BFBPs/dhoMEyOy2GOzqIioIF3ZIjBPGoZ8YiDagLaByXkU8dCVKIEgqDp3heDQ2hCONMpvQhy+12NcEL6xYdzcfei66ZYqxAZxkmgyxmq7aH++pMBq/tV7QJPlugRj0uAc7Q6gb3ziF/+IGnTCbnhEX8725Bq4Kq08Z6mci/vDmDVmuByTwVUj76Gc/qjYUhP4ybThS/m46DtAebSjqsBGS4oBMdpBes1hlbFx1nksot5xmQDZraqcb2LvmZ7SMY9jgeOK4p+MqpTOpbvU+BRYaFix3dmgQHxTml3PpDlUqkrpwJwAignMCegBs5QDpfVU4ZjTxawHwxSpcrcpF9GnMcJIhnHoxRNEbO/64Hl8jEtzT25SEpNmruFtDQtDDxjmLhx5q1MMSkdPvVmqbLIL6nkEXp8EGdr9XtyQM9w2YkGu9EOIoD/KhJY8BwxwoxYzgWYW86Rb/Zd5yAiSrm+6nVe22/n0yFQr0XoJyYEaI9qfG8HvSXz9Pgv2PfcMnZyPvqMvh1V+ePELukVE3Go/yxNyLYyMt8RujlMq6gq3gSCThNvtjrGSN/EMB0rqZsQDw1vwA1g8uBZybG/BGubcL19gBCqFmSZvZr5dS4P9x5sXuShn1gAuCfSb3iojGoVlSZWTbfkhVyNzmOZe0QzjNhaQ6wcHJzH7fYf1I4iDTzlbZjRmONNq1EYQmtWS65hXTFBJYrKPjO2+MUq04VAYMVEpAd3mFAmwGkosQxoWKEPU/TfLLMj3nRkrNjIivAGSc79KmHq2cX5bZxI7YMSYBk7MThiXUmyVMxtGTYYy35/oC7cU0gjXRjdGH6gmF8dGieC7sgSOkdREKBKt8OvBREDhJDn1IFptmBuWNfJb8KRzBog9vQzXGuSA3TF8Zs5+448wVld0xlnM6nHwAseOA4w8fVyNupLP+oKAC16UgqQV5iBu2bg2MVoDyZ/V6EFpWBHhpuQatA7ceMYkTq8r3pSK010qTS2JOU5Cizl32GBKs5DapGQh14lWgBNOngl8z+Nec7E9WtQLg1BUIHW9s8FlrTWLsYlo1xkFAG3ALr1rGCJepV+A8aEisCRXs17C+dy64QjA+1EkRw9bSYNbtMXUwcnBEjzyEQydlP/4xtG9TRo3ItxwqVN3sSNeKF74Tjq+hXV/fZF8UT7OanX+VN822TEYxOM+oh/OJgMDcxCtNyEaiMHMdEjWXBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#090ff1b1f101\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#090ff1b1f101\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#090ff1b1f101": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,48 @@
+{
+ "state": {
+  "reason": "user wants email from Priya read out",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "GET /messages",
+    "GET /messages/{id}"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#483dc12c60ed",
+    "names": "ask",
+    "text": "read me the email from Priya"
+   },
+   {
+    "pointer": "result#d2fc959396e6",
+    "names": "result",
+    "text": "{\"query\":\"read email messages from sender\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.312898,\"shown\":7,\"used\":3},{\"id\":\"document#1ec645ed2889\",\"service\":\"mail\",\"key\":\"GET /messages/{id}\",\"searchable\":\"GET /messages/{id} Read a message One message in full by its id, with the whole body. id\",\"score\":0.283735,\"shown\":3,\"used\":1},{\"id\":\"document#333105105ccb\",\"service\":\"mail\",\"key\":\"POST /messages/send\",\"searchable\":\"POST /messages/send Send a message Sends an email to one address with a subject and a body. to subject body\",\"score\":0.252374,\"shown\":4,\"used\":0},{\"id\":\"document#d1831e8b0aa5\",\"service\":\"slack\",\"key\":\"GET /conversations.list\",\"searchable\":\"GET /conversations.list List channels The channels the user is a member of, with their ids, names, purposes and member counts.\",\"score\":0.223544,\"shown\":8,\"used\":6},{\"id\":\"document#31ac2067a344\",\"service\":\"slack\",\"key\":\"GET /conversations.history\",\"searchable\":\"GET /conversations.history Fetch a channel's message history The most recent messages of one channel by its id, newest first, each with its user, text and timestamp. channel limit\",\"score\":0.194145,\"shown\":9,\"used\":4}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#483dc12c60ed": {
+   "type": "noul",
+   "instructions": "The user's words at user#483dc12c60ed ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#d2fc959396e6": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#d2fc959396e6 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSoQkKEAgTGAI4AUIIdGhpbmtpbmcSDHKpbtu7FNdYlNS+zhoMlncHWktYsptF0D7AIjC/UqQjoPM7VON7gZLRPnakh0g/xkDwd0Hbq5LkV15mb4u9HP9T4z/hkm0FKBO8QHgqvggw7DXcL+K2h5Cxav8sMtTXqDsgF/gkTWFJCrijmS9p25bRe086RbGsUmi2tivY40l8qac790KBrTJPfMlN/gOk7h37qB6LgLfTuzI7NlDCrXNTlJrzEa5++PoK8w8AMUT+CyyK/nLZBqtOeqttFCxEPU8umAFLmdRX1dX3mRSyeoCZ6hPDhSzwIywLzoRMZ8i5DAXIkTEyl5sXYf6XeJdJu3RCCrhiw94M/8tPbuUanFl160krWcFfz7K98V6zqFC+7FH1hTVxQ/LDmHwiMSVwdTzZbj/5d0l5tAzzUpz/D6tvlFlaZoKgGA8yAa4+4+ET4lLf0yNRgpmP/R2bqEFAALMGGX/5Fjo6FgRdXsOnGTugvjiwJsiA9CPy7QpBN1t/t7rYQ8Lft416AfkByWZBGOE0y1mUtN/ytPXVD4z/dDHZpdj/m0Sxnk7JpgFhk9bOghQsnP6X0ha/GcYS/745wbJ7WZxDz043ZrdK2swHeF1Z2uSq1qG6B1UyE5yAe9L5qTfUxGW+x3ibxk0WEDyW6hUwaSLfXVghZ5ckyZqO8Rpkn/H13aq0sgPi+LeUswwrX08d3sPhcLip5ahOajqrv0wZKdmXd5bRCeJk+CdefQHsbWpoWIj08XCKVD8vAZBzRcukcQ7HLUNKtBNKnu0lAvVVsR4K+BTn/GywE1onWpDDzepMtby5+cF7R3FSpR97JvphHkS94gK6oEjYVAuMiEmhNBJIP8iZA21YztIkkyqlzHhj06IsSI8La0Lv7VdEIpZWDtoG7gd/pBUwhBWHe1vF9jhNq0tCog8pXpvsH8WqNQ9cS0V4jXw2A3ajSOrhDZZnNSi4YFQ6OGzjAB31JG4ehCnz8KiBkheW0PfhXlmBjDMcWkW+WY5TrZwFANesjFerhz0devdk3UGsKLSS4U1mX8l/nSPAx6EslznIZA5ASmUL8yi+C1UJQRZZKaIAPt36AcHQg3FiyQMIQsHKQtELLRVu4I2qKIVMT3vZvPq8mH5Glwtxwr5kprNpwgEsVOv1Wvx2X/UGlJmTv8qF9gVTW98v80zefmcWXCVjQ0pLaO4If3QFWge4hM3HqfXfLB3DFBLfXuxLbFmbKof+BLbOB+Ls+EmrU0/Cr2CFpl8lKSq1gZFQUVOyk++8f6h9QamldX34i2lyqHXtw4MWRKnut4/juvvYT4QCTS6ZSh4jA+wdViAd7rHqZK5Eq3+7HMWRwHL6GCljp5ybAMLU7sTIB2ChJSkqUisFORbplgrNpYdkTRJAcDITSQWiEcZDYVBHllfRcY/GfIb4wy8+PPBKxvqBIVAl00XvasRvqXT5GM86V0dp8SNQFUwMZaT51dT3IDF8/ZUgRrqO+QcHGFv+TistK4cuY7NRSR7u16nabUOl4qn5JBLkf92/66Dh8DOKbsL8uuGYMhWBzGy1OQ3VB4tx9j7UIFQsjpwYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#483dc12c60ed\\\": 0.95, \\\"result:result#d2fc959396e6\\\": 0.9, \\\"reason\\\": 0.65}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#483dc12c60ed\": 0.95, \"result:result#d2fc959396e6\": 0.9, \"reason\": 0.65}",
+ "parsed": {
+  "ask:user#483dc12c60ed": 0.95,
+  "result:result#d2fc959396e6": 0.9,
+  "reason": 0.65
+ },
+ "outcome": "answered",
+ "switches": []
+}

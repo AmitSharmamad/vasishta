@@ -1,0 +1,56 @@
+{
+ "state": {
+  "reason": "Read the GitHub issue-update contract before closing issue 3.",
+  "call": {
+   "service": "github",
+   "keys": [
+    "PATCH /repos/{owner}/{repo}/issues/{issue_number}"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#48524d8b134e",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#48524d8b134e",
+    "names": "documentation",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#48524d8b134e": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#48524d8b134e describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#48524d8b134e": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#48524d8b134e."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS6QkKEAgTGAI4AUIIdGhpbmtpbmcSDIRJrL/RtoDAyATiLhoMvrAm5yE3QZmWT6GIIjD+bGh4RV+UObRpj1mLg5XEefu52h6HpCIlPpxmN4eHJKthq5KOZ+olgHi+F9a+FUIqhgmsxD3kLGF3DFW/aVWZIgKEQlWkurO5Mcs4pbR/pynsjUJJrhFutt87UNJLUiG7IrTechPh42XgTmlGD3VnRZlOr+2IEPzRjJPdGs8V/6eEZKUk2Ebg21LdnISbpH35on2AZJRz5wOnUz8cwHPqPq0GkhkMzjzsrSQNwd0kdjV3N58vqTlaoVfaUli3t+jXU9IrPCoJzvnaQKYcSQb9t9zVT4wCEddvejC2uFGYysiX/16LVlEfrnwLcVQbRchrUDM9FiYXp1EDTxce3fYqQ1gf6NBFdKDuxe4VqcKJgH1hvkZIe9GvqtIpPx0vnr642hj9QmCSEY7kAmMiAsrb20HklJ2nEmcLLwOHycnYAQWoh7zQbomWqkYwPMIt/rv75ZViGaJ0vKaaWRCZ6ZRgU7eXh8NSgZZxWJ08Q9pgDkaW+NpNdGKxHFts1VzAall+Pdmoln0sskmrH+OQrh+UCMds7Gv+/9T7Kr1LKlbc8U3X8b4iseqLBIJ+SyHgZVFqoPotcdlZzLfyVOTW1hjH/WBq99cK8tCvDgjn6MCnflKuN+96En4PJzytFvu/lyUsvDsKahDB64sU3c8E9kAT7N+OBNU8qIU4NMBlcoUoDtVQIUNBlQoRZXU2nYKEHnSv0WyjIEWLXETBr7wjcFfPv1A3GWI6f5L/JTJDVMP3KaeOfbF4qduGC/6xr/TRfNvCP/AemZmkC5hPSNgupgWd6zC/ryp5PdG+Y5nqQd+s+gP7SVUoAOnReMHjVJ28XXOGpC1tIfEvGWyl0yBe+lVo+trqm+UV0v/HwcGj02w3IT39xGWkf7DjQCSw/Fr2F8jHSJnqwnYG7XIBck9NTl+OVLLUvH63RVsta14IpopqHhaswx74FyKhntnB7ViHaIHCnNxxhB1WhVoKXzgYSsZ9MprirlcpAvhCmZm+gcvL65zscYlct+BGc+ZaS7aH430jINX9+QdRVD5frbl4QQbuCqsC4lQ48Pv4lGZJ+ZvrQUQIe4dOcHk/sWwo+6FQAhbS3L2EIfPaJkfs974u+YPHMFLzg30QUszeCn2pL1AbEXGZk3puaeL9TJ2UMuMxO0ZBkBOtvJQaMeO7595jFW0b9qL5iTuikHkNZO9n8vRWJblpKhxir3XxpTwAN7kWDh2zsxJ1xJKOnFyLTikUXE/yRV27W93fFKU+a15YAv6N4h5hgI9VPyVj7qmSFD4hyU3IGpRKK0BOXbYc0jQ0uccGBValZf7J7iwK/WtdvT5c6goZyZ01JE8LFIswrR0o6RX+XrBOOYpcCBgll9LWoVTPOdo8SKRdTvGmJRVexGe47KhCZz074uuf6dD9AlO2VY+C1KsyqqMHJmKXO/p1VccEGHbRHYszVjEThG8nNmXyj0ZaALZ3B5Hb+9zZGxvbWRmCkWjBP4E/p3n1F/t01Oi7jjgg+ULV0qczS/sPNiSuRA1eTRSzvsqHnov16UF1d5tEYn9kADNGk6jzry5nivtwJ80GX/QY4FB3FVFcAyrb5gjgNVZMOoZtzt3jhc4p4oTkZTD/82cPpP0YAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#48524d8b134e\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#48524d8b134e\\\": 0.9, \\\"reason\\\": 0.88}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#48524d8b134e\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#48524d8b134e\": 0.9, \"reason\": 0.88}",
+ "parsed": {
+  "support:document#48524d8b134e": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#48524d8b134e": 0.9,
+  "reason": 0.88
+ },
+ "outcome": "answered",
+ "switches": []
+}

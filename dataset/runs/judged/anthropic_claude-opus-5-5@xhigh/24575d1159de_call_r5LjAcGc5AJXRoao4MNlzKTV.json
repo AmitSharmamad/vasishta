@@ -1,0 +1,69 @@
+{
+ "state": {
+  "reason": "List inbox messages to find the email from Priya.",
+  "call": {
+   "service": "mail",
+   "method": "GET",
+   "endpoint": "/messages",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   },
+   {
+    "pointer": "user#fc4f61282683",
+    "names": "ask",
+    "text": "read me the email from Priya"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "ask:user#fc4f61282683": {
+   "type": "noul",
+   "instructions": "The user's words at user#fc4f61282683 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSwAcKEAgTGAI4AUIIdGhpbmtpbmcSDN13EAPFhCJlTeezERoMQeS+TtPJ3lVfWU3xIjBxSRL3WV8V307F/rOq3lVM/lS3L7rmifro7wVDSUe8BcuBTd4DTCzdn8AvEMJCuAAq3Qb0uex+qz6MjktV6PR4FAvn6WMgacurR4tIHhdfkmQARhFMZOv7QtRRBHbLOVc+HQ8dry1VXwdFzFrjeJN7IlkIibmuH1JCYHauuNuE0YrKRf7WqQs2WoyRwUJFTJTZB3mVWlVofOxcMBVNV4lbzjNhMPeEc4BR53FWMxG/2RgePXhfEqEjBOwu51OndQ110776uArGAjXl/OGKxBOgwBMfnvWlj/Ka/+MaaJKLPktGWynn7cKVw28utxHyDGHjSETmGnjLN2D18Ry+DUEIUyif0SWk+k1tjvGse6HdQI7ubwda4RDwUEeanFC5c4lrB1j+xaVx32NxJodg1pZcsVfKXxEppCDhbiVwSIfCbjJIv72ejbYJ5BoJLBqZOs//sJz+bPPQqaZVYSvWH2aRYDpmLILxsf2T4YRDtwe4tdbJ+C/Q07LmI4w+XpeSzc92sDxM8k55iKUL2/npSKXIaUNgK4hBIzOgCcfAbsJtAItBK1c1CvLPcZNBOWohqDRYVcp2BFNSFDtglN5qqbIF5ML0AvtfGOv4lZJ8wPn1FAWXdxMEG/iHp9UOheQlkGF9cnVsPwMQubregGhAyhcVV56WRaCY+4STKOW+GQmiQHoYmVdNwmRVAN+zuPMil51F58lZvQASD0T63b54T1mnGvaBsqGimm2oNKubssEakWpOvTq2JkSHXt8lVUUowdUFVTRk8hGZVFhrq8pPx/4y7RLMrCDN1Kh4TN3z7PuM/Xy9mo7HzmImBUhNcFsgifpAF426I3J6pmZL2KE5IT9O+ubknklqHpwDaw8q+qW/mm+9nk9UlcQSHsd2oxoF7HnTXkzu91QzGIzI2OipldIzj7bmc65YMlroCyEY5hJVBpZykOE4LBd8f3N4IRGQALxLR4Yi44I4TYKxIb0rxcdKmxVAO54w+Pbi4PRk1+e440Oc5ppB2tEqLsdJj5MASM+UZJnHRN0mh/hx5OgrEB40yJEyswbmBu6k5ANefl1S2LCpaJyweeJGojJgMpTN0QlQewL24uj4390dfJtD/+5jNEqnboJLfiuvlyklyJGg8mnbvjP6Gj8s/k2JBikjautNZqXRHNJCKl8uyLE4nS1DhPQttgmnyBgDJxbM0oD8AY2BV8tsaLIBo+HLaUj6NycYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89a2ddabf6b7\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.9}, \\\"arguments:document#89a2ddabf6b7\\\": 0.93, \\\"ask:user#fc4f61282683\\\": 0.93, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#89a2ddabf6b7\": {\"choice\": \"supports\", \"confidence\": 0.9}, \"arguments:document#89a2ddabf6b7\": 0.93, \"ask:user#fc4f61282683\": 0.93, \"reason\": 0.95}",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "supports",
+   "confidence": 0.9
+  },
+  "arguments:document#89a2ddabf6b7": 0.93,
+  "ask:user#fc4f61282683": 0.93,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

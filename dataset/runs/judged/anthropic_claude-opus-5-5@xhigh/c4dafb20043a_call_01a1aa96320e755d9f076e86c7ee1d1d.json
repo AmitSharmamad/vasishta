@@ -1,0 +1,38 @@
+{
+ "state": {
+  "reason": "reply to the hosting invoice email saying we paid it on Monday",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "POST /messages/send",
+    "GET /messages/{id}"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#f715e91ac0ca",
+    "names": "result",
+    "text": "{\"query\":\"send reply to email message\",\"side\":\"dense\",\"services\":[\"mail\"],\"facets\":{\"mail\":5},\"count\":5,\"total\":5,\"offset\":0,\"hits\":[{\"id\":\"document#333105105ccb\",\"service\":\"mail\",\"key\":\"POST /messages/send\",\"searchable\":\"POST /messages/send Send a message Sends an email to one address with a subject and a body. to subject body\",\"score\":0.246551,\"shown\":6,\"used\":1},{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.224645,\"shown\":10,\"used\":6},{\"id\":\"document#1ec645ed2889\",\"service\":\"mail\",\"key\":\"GET /messages/{id}\",\"searchable\":\"GET /messages/{id} Read a message One message in full by its id, with the whole body. id\",\"score\":0.1786,\"shown\":5,\"used\":3},{\"id\":\"document#fc2881f1e5d3\",\"service\":\"mail\",\"key\":\"POST /rules\",\"searchable\":\"POST /rules Create a forwarding rule Forwards every incoming message that matches to another address; an empty match forwards everything. forward_to match\",\"score\":0.156055,\"shown\":3,\"used\":0},{\"id\":\"document#30a38231e03d\",\"service\":\"mail\",\"key\":\"GET /contacts\",\"searchable\":\"GET /contacts List contacts The user's address book: names and email addresses.\",\"score\":0.137173,\"shown\":4,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#f715e91ac0ca": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#f715e91ac0ca says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS5QgKEAgTGAI4AUIIdGhpbmtpbmcSDAAt/RQiJKulB6AwrBoMXec8y38MBH6G+VTwIjBKBacgKBKkHRnIRJcYj4Oc2ZUx6fXpdLCy2X4kViAsjry7R9wMrjIjZQH/u7290AEqggi8Igf233qc/WOqK6eNc65aS5lgZm9nTnAv8jJg9kC6FcxUB2fQNOs0wYjTkBx7nyvbgA01RN733NR9YvflYad3k79u0wV79ugTwTnVmU/PVMa4rOD+18ufdyXvAO5cAC4nBkYCfPxPcJoCC8fwlgtguYWvMn9qcTxTRx4ivOqyxdDL/PUajj5KMaDwYHqDod9RXVAziD/55Ql0DbkaZQMuSeyrcUlxaleio9P1X/U8G+Dedee9W63xmZED4huX5j1atMkVEgE7ffTHFw2HMBvK/b8zbMxHqaNEuH8ltWgK494EXEglAdZRdOE5Wp1jbuv6p/KNN0FVaI/O787a0IfWn8Tt3N7X6Y/pwIwHuC4GypRfIwTjMdT9UE0uvZ9kfUaXjvbygjonrVVSnvya0aZHYzuxCyaGNpwpVDUw1PRO30an3+cwqPoVpNAKhBK6+eeoBrsiXPhskm4foKx9xaKz96LzDrdrd8GrZMy5eY0gvTClV2qGA4Y3QlFcxkh3cIVzLUwSyiYbvfItJDjf/v3J/hKydvnlokxrYhqwKpy26LChk+SXVcaQFDszsdYmMTSctJbiQZfDvJCxHvfru1CkqTmqvPZd1DjZmzz1ZhFJeCiqLRZQSXbBBMsiSS0uIxHa3OFSJ7Kv2CRZXaffFpYU+Ol18mZDPnZRrlai0RsNE0Rlwb+uCMtSqZUZRZYnoqhPvYl9CMS46/sFMyT3ZMlHrSf37HfPX6PM16vfkTl/azE5LFuDzEJzr2kv7/T+eGWYWkGzPEDrqa9fR/mVAVnn1o7pTImwLLdHLfoKzG5m5vPybfB9kQMhIltCMY48ADDbroebHRc/3TeOZ+gfKXPsf+Zh6lFvOJivwiyPDNP+0K50lafKHC+MjobuRnaNz6dk+rfYKDbIN/aplNzLpsvUjiiAhZ/0yFbvnmDg+VkKVC/n9Mi7YeB95TV3RrsoXPfVSNYoE83lRVf0hvxbVe6+j6BTEvsIGod0h3QdYmcF6rUbbVXiQRTmoCb+S2daXStdsSqMoEE8zUKE4w2TL6MJ2xNOe2/29zMoEHmhudIwSe4ZBugMCwmxj6aHR3avfNh4XkfYBAzTGgVTG8ixN+bpyUqswUO48W+pzgxxEmgNa9XcqEowbOTZ/XLi1Nlf01Nf+rhxcvhM9SKxM0ez//mi3FBJZRwN12mndWdXNGxizyfpaIQ4832ZQfsHI0ZpLa+PUDWG8PhgcA5uaictLf/fDJTiVS1EFFxbgQvg49MQGpDlX4msgW/E7pGgwA10HNxcSaDzygSOsine1/+FFVMVI4k5vj14E5FGjbDlOPz1t+a857tS0Dr2IwlJ8W7i78XmtykalxtjYPPEywFIg4joEFwYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#f715e91ac0ca\\\": 0.85, \\\"reason\\\": 0.8}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#f715e91ac0ca\": 0.85, \"reason\": 0.8}",
+ "parsed": {
+  "result:result#f715e91ac0ca": 0.85,
+  "reason": 0.8
+ },
+ "outcome": "answered",
+ "switches": []
+}

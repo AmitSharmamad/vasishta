@@ -1,0 +1,49 @@
+{
+ "state": {
+  "reason": "Read the Slack operations needed to find #engineering and #general, read #engineering history, and post the summary to #general",
+  "call": {
+   "service": "slack",
+   "keys": [
+    "GET /conversations.list",
+    "GET /conversations.history",
+    "POST /chat.postMessage"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#29ec08a079d3",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   },
+   {
+    "pointer": "result#97cf8a95c868",
+    "names": "result",
+    "text": "{\"query\":\"read messages from a channel's history and post a message to a channel\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#31ac2067a344\",\"service\":\"slack\",\"key\":\"GET /conversations.history\",\"searchable\":\"GET /conversations.history Fetch a channel's message history The most recent messages of one channel by its id, newest first, each with its user, text and timestamp. channel limit\",\"score\":0.355899,\"shown\":10,\"used\":3},{\"id\":\"document#73f0c509a812\",\"service\":\"slack\",\"key\":\"POST /chat.postMessage\",\"searchable\":\"POST /chat.postMessage Send a message to a channel Posts text to a channel by its id. Answers ok and the message's timestamp. channel text\",\"score\":0.35007,\"shown\":10,\"used\":1},{\"id\":\"document#d1831e8b0aa5\",\"service\":\"slack\",\"key\":\"GET /conversations.list\",\"searchable\":\"GET /conversations.list List channels The channels the user is a member of, with their ids, names, purposes and member counts.\",\"score\":0.303825,\"shown\":10,\"used\":5},{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.257498,\"shown\":10,\"used\":5},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.194034,\"shown\":19,\"used\":14}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#29ec08a079d3": {
+   "type": "noul",
+   "instructions": "The user's words at user#29ec08a079d3 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#97cf8a95c868": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#97cf8a95c868 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQShwgKEAgTGAI4AUIIdGhpbmtpbmcSDGEpf2VBb8FlXinCsBoMeAa3DPAagnLl4HA+IjDJCacznNYL8bCGhnwF5Sz7/8gizE0YUmCl1ScgWPwwOR8Hr5wBJTBvkZwg93sAhVkqpAdFZwizoqWnlIVCjgXu1uffROVhneANecVY0cyWkhcTNm25Uc3jxXiEZrlyuA3qtXJwAgmI8k3G9d1ka3Oswwdrlx1/gzxkcoQd78Q6q4T5Rw/t44fgMWcbYcyXpLBLIogsdfdujUoSVbnS9rxWTQgMQV0NzB5MTetTkM7At5bsTwNafN+LwOGZ1Iw1usThx/wxuOWhVHr0SbXc4uwEMhu4nUiPTbWU9A7ct4OvIl8zfoD14DPHCOrk1ce/Cu2RsHzUYncJLkMAAwQDrytPcHrfJEojOHzCMkvPhPbCJM5sSwRMUs0Ozy+BnfmZ91WG7p8apZNUWvOcGDl25JHrR00KD6xRzgrcEEHGZhqDiMb9fWYtJw9X/QTaUxTq8JSUQhhOfEEjx3pNU0f32GR4kDhdpJ0SRGEaa1GSR41CVHI3VOnoPKHLl7qELIQEi2khWolE4eO+KqLf3b/IMNZhhv7V/rKF9OXK++LbT0xigRoNWWdpRPl4RHPhMqCM6z6bIoAXvlo8qkmm4Y3Urrk5kSdYKwvHNRXklsVgRsRMzOy3LV1fgfRJ61zdn6iDd0fefoENc0mA2G4i5s5XctWPKpuj/AnlsB0Oe8vc8I5R+D0UvS+LlKaCEvUFc6fQFmxU7/wO32VTTmXm+K//1xvCq1SO2RYD3J7TNZnqrCkDBzvikJEfRd92gMT+7QhCmXiUvSaOQaayIwOkxBnRmgRWmw+soBnu5xV8hP8+w7bppWovn3PrUL120+iBdSigLcP5lMYYIshl2fyvJBX0Yc6m0mZBEbUrFkZNZXVbN9JUq56llY2oCuh9OHPvVKnix7D1e6/YIrNvZcGILU7bP/iyQ/NMCvfy9fLfTobfp1uPkacjl4BIMV27+qa/fxdF7XAbtrSvVpHJhliLjKfDd6EI6RTQBukFOhB63czuDVqY6s28FIxX/mtcLdiCG1icz5JqFnD3RtqFIIcu4yfwZesu0rXDG0qZyJir9wseAlwaUi3ECvrKK99usdFrOTtYWj+ITbR94vayrjrQXAbh5aNGBbqDOrxfsiYlG2uX/S3LilE1iuYuPaRgJiJdjUcgDhmTmbWWw+/i5LfV0Mtke28wgPcBIOyOg0XcrfM6ZQzPSJNaFHppZJXnSOAhcg1Y77Ex2YW4oW4w9f0xyIeshmsHEVWUuBvGK785GVzni036mVVTZsKnRSGuaLPu12YTN7dK8G0WoYdbqQCMonUL9LNboLc5yPnGyxgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#29ec08a079d3\\\": 0.95, \\\"result:result#97cf8a95c868\\\": 0.93, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#29ec08a079d3\": 0.95, \"result:result#97cf8a95c868\": 0.93, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#29ec08a079d3": 0.95,
+  "result:result#97cf8a95c868": 0.93,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

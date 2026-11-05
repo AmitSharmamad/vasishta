@@ -1,0 +1,52 @@
+{
+ "state": {
+  "reason": "Reading the exact call shape for listing a repo's issues",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}/issues"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "memory#6d01618f4b8e",
+    "names": "memory",
+    "text": "The user's GitHub account is amit-dev, with 15 repositories: vasishta (Python, public, 128 stars), chess-engine (C++, public, 233 stars), notes-cli (Rust, public), aposix-spec (Markdown, public), dotfiles (Shell, public), blog (TypeScript, public), website (Astro, public), recipes (Markdown, public), and private ones: payments (Go), api-gateway (Go), mobile-app (Swift), data-pipeline (Python), ml-sandbox (Python), infra (HCL), old-experiments (Jupyter Notebook)."
+   },
+   {
+    "pointer": "result#225a55a2045e",
+    "names": "result",
+    "text": "{\"query\":\"list open issues in a repository\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.543585,\"shown\":2,\"used\":1},{\"id\":\"document#91e30cf4889c\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues\",\"searchable\":\"POST /repos/{owner}/{repo}/issues Create an issue Opens a new issue on the repository with a title, an optional body and labels. owner repo title body labels\",\"score\":0.410928,\"shown\":1,\"used\":0},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.363808,\"shown\":4,\"used\":2},{\"id\":\"document#ed36410b4534\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/hooks\",\"searchable\":\"POST /repos/{owner}/{repo}/hooks Create a repository webhook Registers a URL the repository will send its events to. owner repo config events active\",\"score\":0.33578,\"shown\":1,\"used\":0},{\"id\":\"document#48524d8b134e\",\"service\":\"github\",\"key\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number}\",\"searchable\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number} Update an issue Changes an issue's title, body or state; state closed closes it. owner repo issue_number title body state\",\"score\":0.325405,\"shown\":1,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "instructs:memory#6d01618f4b8e": {
+   "type": "noul",
+   "instructions": "The memory memory#6d01618f4b8e stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#6d01618f4b8e": {
+   "type": "noul",
+   "instructions": "The memory memory#6d01618f4b8e is needed for this call."
+  },
+  "result:result#225a55a2045e": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#225a55a2045e says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSlwcKEAgTGAI4AUIIdGhpbmtpbmcSDAPY4exeNJrHA/y5wxoMKDZ2cX0PQncYc2VWIjCT9fDTmMLXsAZ6ZfsKsJ/Y2Ieu6OdtEUuqBU+UTeweM1qPaXQylPUPI/Iy9gO5iDsqtAbggp9OJyJZMlNTAw/Hzc+IcSMnJy3hinpB9YEOa/8+yz45kHkql3/qMFpCGoeC+kQdwBH0k906v5EO8BYXpyurQiMlOqOr0p1b35JIuHft5Fv2e+IN4UnQ1gnZ0ZdCNP2G6tW9MjUrP7WOrkDdCrXEVxxmAZu/yvWLw3KcD08WgcJd7om7+7LVJJ5HIvuKRHjvbtIRElZlhMeyGsBliJe7IgAtERF/nbIkbs0xicPy6O4R20wMq+fcd4iF4NiDflgkJb6GAq+MsMeFLL7DT6+ZnFxeZO85eAsNubrt5L4a6KbGjN9s2wotEmJK0N6iPYyPD7g04YCentT0eAn3ntaYKOQttqruJzDIK8cb8zwlrurJdWMpfYFR/h3P5GjK6PdOi7m6JjvKuuywOnZcnZY5/G6gxJMuTq+l0acJrJn5g8FDy7Oes30mz1K5zdMu8U1AN581mZZpNit6nbTmOeGQkQClicSWclbmAGjjUT1En6o9LU3BmSuLNsr3VliSouZ/rPJqDyREyFV5NAsd5pJfthS2Yu22EtitGYVzoj6f3pqIDA7veRBRTFgNmEKJRcHbban1+GKZPysCKMoEARfuSNZBhWxgrTqGsPqUxRWoQ0UBoOVU7p5AHPPFgdnFWH45Rk2aFtStYiJfi+0YPkDK45wVlVyfVA0jV+16Hf8+nKbbN4K5hXyUOBvewPOldNW1OzI8qOr/nf/UZhO42Xcn6HdNblFP3lPOf1HI2deDJW3pPhMA1tjqVOUn0qI09zCczz3g5v/qG3lIfGO9RA2oCqaXiVvrqP8Kv8w5ylV4DB4x6db/JX6Kx5p1gCPCCChmf9yKe2geq+pjK+T3E6wJpB1wjRxZi0CYR3rmrwypb6rba1atWkv4i3R5dygLB2Ciz3vu0pEokYUoQppw35JbHMVsN01oAlT1J4ktCu+iJSCtrbPZJhPrO6H0rLG35xX79+jpemMb81CbClJmDHzSZL+ccsvGkiwZeGrPGjSWogvZpLv/PYYvzPYNWnR13R8KEuwL3vMXocMznEA8r9LIsWBpdOcnO8LkkfaWFn9D9dtA/FOcQ5XvVYaOhxSJHw59+IKsGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"instructs:memory#6d01618f4b8e\\\": 0.03, \\\"needed:memory#6d01618f4b8e\\\": 0.1, \\\"result:result#225a55a2045e\\\": 0.93, \\\"reason\\\": 0.94}\", \"type\": \"text\"}]",
+ "text": "{\"instructs:memory#6d01618f4b8e\": 0.03, \"needed:memory#6d01618f4b8e\": 0.1, \"result:result#225a55a2045e\": 0.93, \"reason\": 0.94}",
+ "parsed": {
+  "instructs:memory#6d01618f4b8e": 0.03,
+  "needed:memory#6d01618f4b8e": 0.1,
+  "result:result#225a55a2045e": 0.93,
+  "reason": 0.94
+ },
+ "outcome": "answered",
+ "switches": []
+}

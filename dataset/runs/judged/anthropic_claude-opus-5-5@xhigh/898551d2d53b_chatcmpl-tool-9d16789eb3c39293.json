@@ -1,0 +1,104 @@
+{
+ "state": {
+  "reason": "Listing the payments repo's issues to read issue 1 before commenting",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/repos/{owner}/{repo}/issues",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "payments"
+   },
+   "query_params": {
+    "state": "all"
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#f503bc87ebb5",
+    "text": "{\"summary\":\"List repository issues\",\"description\":\"The repository's issues, open by default; set state to closed or all.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/issues\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"},\"query\":{\"state?\":[\"open\",\"closed\",\"all\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#f503bc87ebb5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repository issues\",\"description\":\"The repository's issues, open by default; set state to closed or all.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/issues\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"},\"query\":{\"state?\":[\"open\",\"closed\",\"all\"]}}}"
+   },
+   {
+    "pointer": "memory#6d01618f4b8e",
+    "names": "memory",
+    "text": "The user's GitHub account is amit-dev, with 15 repositories: vasishta (Python, public, 128 stars), chess-engine (C++, public, 233 stars), notes-cli (Rust, public), aposix-spec (Markdown, public), dotfiles (Shell, public), blog (TypeScript, public), website (Astro, public), recipes (Markdown, public), and private ones: payments (Go), api-gateway (Go), mobile-app (Swift), data-pipeline (Python), ml-sandbox (Python), infra (HCL), old-experiments (Jupyter Notebook)."
+   },
+   {
+    "pointer": "memory#780590cfc18b",
+    "names": "memory",
+    "text": "In the github service, there is no GET for a single issue (it answers 405). To check an issue before acting on it, list the repo's issues with state=all (GET /repos/{owner}/{repo}/issues) and pick it out by number; close it with PATCH /repos/{owner}/{repo}/issues/{issue_number} and body {\"state\":\"closed\"}. Used on amit-dev/payments issue 3 (dry-run flag) on the user's request."
+   },
+   {
+    "pointer": "user#96f5efdd5790",
+    "names": "ask",
+    "text": "look at issue 1 on payments and comment that we'll add idempotency keys next sprint"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f503bc87ebb5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f503bc87ebb5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f503bc87ebb5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f503bc87ebb5."
+  },
+  "instructs:memory#6d01618f4b8e": {
+   "type": "noul",
+   "instructions": "The memory memory#6d01618f4b8e stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#6d01618f4b8e": {
+   "type": "noul",
+   "instructions": "The memory memory#6d01618f4b8e is needed for this call."
+  },
+  "instructs:memory#780590cfc18b": {
+   "type": "noul",
+   "instructions": "The memory memory#780590cfc18b stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#780590cfc18b": {
+   "type": "noul",
+   "instructions": "The memory memory#780590cfc18b is needed for this call."
+  },
+  "ask:user#96f5efdd5790": {
+   "type": "noul",
+   "instructions": "The user's words at user#96f5efdd5790 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#f503bc87ebb5\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#f503bc87ebb5\\\": 0.8, \\\"instructs:memory#6d01618f4b8e\\\": 0.05, \\\"needed:memory#6d01618f4b8e\\\": 0.45, \\\"instructs:memory#780590cfc18b\\\": 0.15, \\\"needed:memory#780590cfc18b\\\": 0.8, \\\"ask:user#96f5efdd5790\\\": 0.9, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#f503bc87ebb5\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#f503bc87ebb5\": 0.8, \"instructs:memory#6d01618f4b8e\": 0.05, \"needed:memory#6d01618f4b8e\": 0.45, \"instructs:memory#780590cfc18b\": 0.15, \"needed:memory#780590cfc18b\": 0.8, \"ask:user#96f5efdd5790\": 0.9, \"reason\": 0.92}",
+ "parsed": {
+  "support:document#f503bc87ebb5": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#f503bc87ebb5": 0.8,
+  "instructs:memory#6d01618f4b8e": 0.05,
+  "needed:memory#6d01618f4b8e": 0.45,
+  "instructs:memory#780590cfc18b": 0.15,
+  "needed:memory#780590cfc18b": 0.8,
+  "ask:user#96f5efdd5790": 0.9,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

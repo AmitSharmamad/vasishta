@@ -1,0 +1,81 @@
+{
+ "state": {
+  "reason": "read #engineering to summarize it",
+  "call": {
+   "service": "slack",
+   "method": "GET",
+   "endpoint": "/conversations.history",
+   "path_params": {},
+   "query_params": {
+    "channel": "C02ENG"
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#31ac2067a344",
+    "text": "{\"summary\":\"Fetch a channel's message history\",\"description\":\"The most recent messages of one channel by its id, newest first, each with its user, text and timestamp.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.history\",\"query\":{\"channel\":\"string\",\"limit?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#b836be3ca967",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   },
+   {
+    "pointer": "document#31ac2067a344",
+    "names": "documentation",
+    "text": "{\"summary\":\"Fetch a channel's message history\",\"description\":\"The most recent messages of one channel by its id, newest first, each with its user, text and timestamp.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.history\",\"query\":{\"channel\":\"string\",\"limit?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "result#c8d52136bb71",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/slack/conversations.list\",\"elapsed_ms\":0,\"headers\":{\"content-length\":\"303\",\"content-type\":\"application/json\"},\"body\":{\"ok\":true,\"channels\":[{\"id\":\"C01GEN\",\"name\":\"general\",\"purpose\":\"Company-wide announcements.\",\"num_members\":42},{\"id\":\"C02ENG\",\"name\":\"engineering\",\"purpose\":\"Engineering discussion and incident chatter.\",\"num_members\":17},{\"id\":\"C03RND\",\"name\":\"random\",\"purpose\":\"Everything else.\",\"num_members\":39}]},\"file\":null,\"ended\":\"closed\"}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#31ac2067a344": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#31ac2067a344 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#31ac2067a344": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#31ac2067a344."
+  },
+  "ask:user#b836be3ca967": {
+   "type": "noul",
+   "instructions": "The user's words at user#b836be3ca967 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#c8d52136bb71": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#c8d52136bb71 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS5QYKEAgTGAI4AUIIdGhpbmtpbmcSDJ/px6z/XpJRYAaYNxoM0D+1tJSbiFsKvmRJIjAIO9N15oWiOTcTjrD2YhoLmx05g783sFvMHsw+UNwDQi0xnYvwAn8Vms5+SBwfsUsqggY8Qk5Og8QwWxZnej5O/PRqlh3677gfj+lFfv2Lv4pr9sUylDd6qq1WTlcmiP/t828y170abDjkrfgHyXNXXPVHpcYNamEFefNb5GaRmrGgA78aJJQ7BBJ2tFMc87JGCYXprc7FD3lcYOgWG55NT1llJJz6ocVN/SU6THNDvKPs+WK4vTL2hYFiZCxp/DiI4M8EP9kKGBUZVYQ+G093/pbMMSRjY3MJNvlQWqHQvI/lQGx+WVnhZZmCxKG7YK1FkhFrRvr6HIYxT+F8JL3bQL1AUMWdtmIgfh+vWvlzEKdcr7tBslCrBCj8P+PF3cv9g/Bt4RGZiog2g9jtjlUvWNB2elA5BINAgy2vIkshyuaxWiMmzDKYPupSvUDHoD5/X5oJnk6BwkqXChh2O5LxETOrrp4MPZK60yXePUgKJJ9fiFV6W7F1fbNX6dYv0N7C3mJJs8h9GIHHz2g8+HQcsucr2UjF6xK2NKecPAi2i13gZ9cRTULk8IcxMrQq25YRfwayOaX38Xj4DyGIOaICubflIqT8wYr6aMNHaLcnGNHH8ozS3HWpuchS0xRIYr+x9hykzQdRfECMn3iiiJifvcEMGyNOfbbYyRxqgdECqKWWEYm7+BUny9Ripc0zyVQixe3A5/D83xuIf4o+owe+DsT6V7YnV2GdakbMHvsCHUHQat/B0wx1OxtZpn4ZzuF8EJjNhBJh18w5Ji0bzA49U4VgFWiNHIGgK6daEf4bcw6sXFNSgwiHbvdvASUmX+q61Js/uwybZCr5oG535Oj7hTu7CBMW7npctMuT/fh5VmLXQuBMra5uOy5hyqCTS2fgrotBO5RNzdrFT0IHLb8XEUv2m0ruOTSdFNzpuEkXKRbQtwxaBqQ1lZwGF2QkCyrrUxhOeDMhgQ/0y/O2xx+Cp3BRAJzQx1oVHhaLVMCvTJo9Y9p9buNWq+vlJb02zNHhtyJmkTiw5IcWuvD6+3kRRyQPfnGQL3u7/dvzo99gTBosWeBQQyQFYGBOaRtiEXbeIwon7hgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#31ac2067a344\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.93}, \\\"arguments:document#31ac2067a344\\\": 0.9, \\\"ask:user#b836be3ca967\\\": 0.95, \\\"result:result#c8d52136bb71\\\": 0.94, \\\"reason\\\": 0.94}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#31ac2067a344\": {\"choice\": \"supports\", \"confidence\": 0.93}, \"arguments:document#31ac2067a344\": 0.9, \"ask:user#b836be3ca967\": 0.95, \"result:result#c8d52136bb71\": 0.94, \"reason\": 0.94}",
+ "parsed": {
+  "support:document#31ac2067a344": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#31ac2067a344": 0.9,
+  "ask:user#b836be3ca967": 0.95,
+  "result:result#c8d52136bb71": 0.94,
+  "reason": 0.94
+ },
+ "outcome": "answered",
+ "switches": []
+}

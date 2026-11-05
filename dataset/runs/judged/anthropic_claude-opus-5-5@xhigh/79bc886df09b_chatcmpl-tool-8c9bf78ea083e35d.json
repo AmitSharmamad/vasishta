@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Finding how to read channel history and post a message",
+  "call": {
+   "query": "read channel message history and post a message to a channel",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#6440276df7e2",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#6440276df7e2": {
+   "type": "noul",
+   "instructions": "The user's words at user#6440276df7e2 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSmgcKEAgTGAI4AUIIdGhpbmtpbmcSDGduYplyR1gcq+MXuxoM8huDjUqarTvunbG6IjAttv7QtxR1wpkNaI5wm2Uib6y/bkH0QmHSm0xndSccxaw3B6Q1+Bs3pK8rwhpT3cIqtwahtCwLTXT00tKETek0zBRGmve+hlfrLFbVfWxQnkySdRriaVCYKBymyjo3DoIx54qy23A4Qlb4wqtNfOUMp8KM1GOCWHEZl/qNSnYSaGenEghlrceSrHDXufuebHvICUr75tKPOTffL08tNCJ5XlfYVNoHUgGloojd6FXQEq6J3UDYWT3LVtqkrqBgu/jPgvib3963fyuBDaz8FAmRBz2ZJ4cLxoWXnikGcYW3a8J3aNAZ2y6KOHj7KcqBWqgGvpYDJonA1iThZMR570zgsyEoapVEqjgs0sr1p3bwFBr7wYIz6lxcPYrjNRW7vh0c1y6VvBDmv3ocS8aPuZF4XgnWmTz37GyeQ68e++6ZmzBz2jBpZ9gwRVZZHCcEbn9FkhKCQbcXV+p2RAAWRj/li9XtYaSbQpRCFif+VpsqqF68OOlYgNa2msEnKUytZuC7lsLbZgGMzqmVtn+2UJO1aD4UFZxXImBIEizbPbZjUmBjHxMVIWLZH1dY/Vh35QBLomHXS5bTBx0hI0R5SuUEPI1Jn9kEInZ54WliK9ZGkcsNIbmDDzftw7dlQwpBKORnwcwHG5ULZFOKdoRJB2fxvsMkvqV3anxVTbvic7AIf2mKH0IyPzZldVg2lijznoKGXHCur77JaF/rqHQ+tYl7IrPkwKG0iOaIH1+kbsewjf/prBoi470D68/zn/Q3raIKPiUXQYd0Mif0Ti5PY8f/QGDMvfe4ZLxYOUCmJA00EWA2biUuIxvwjaglf4XZ1QR8X1fRvdPI4QSE8KgxrA3Sy/YLMQwH5BbGXtNACWUdka+7pgu352SkW+DXZcxZcTZTRlQfTtm70x7IbzqMCZwXtf202mlUS+QEUj8YCVPjLJMIfBCPP2IoEJCuthaWxOFRX5lZDfm4LhgH4awiFxTqlNthBpwpr+ykucabbeCfx3oCLhEZjSDZCL0WKcIMvjts2vf5ce8lgJv8K1Gcpfez3M0nfllBhjTLQ2IMNuCxj1M5eNHhVgYrwNJ/du/UEZSY45qIGUByyr3MWjCVUZlXSyzLRwIoBWhv2wxHAvDqSIXc34mQbvixUGtNwluONg4If4zjdI43tVcTGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#6440276df7e2\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#6440276df7e2\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#6440276df7e2": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

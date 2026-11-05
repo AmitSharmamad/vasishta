@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find an installed email service to list inbox messages",
+  "call": {
+   "query": "list inbox email messages",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#4931031a4463",
+    "names": "ask",
+    "text": "anything important in my inbox?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#4931031a4463": {
+   "type": "noul",
+   "instructions": "The user's words at user#4931031a4463 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS0gcKEAgTGAI4AUIIdGhpbmtpbmcSDFXblQIOsuhNYpHL3xoM8wMjOT7fvHzZHs7QIjDu4Jg0fExLLQRLArt7SI2H51AvaQXo9/Qou5hNyD83Suun/qZZbCNJnMHhVMLKNa8q7waXCPrZAwF2zmG9DDvFI0A9dB/+NSKNtqkxLgF8FQcAgZAKYSiAxnoNNurP8M8vFRM1BKZprLaYqJcAtbEzlGO/ME2Mfn2euNqK0VSuZAODa1zEy/SPGgCpvCRutc1KFauI82YKK/g6+VW1V++pYs+VjpOw5IL2XAiK9uW5Qr8LVkVelP9Leo/p2Qv6mgC4iLkZjmf+6VwXXI63UK+ieNikiZAG1bfvXVhO0t9kfYuqN5bR6VQJBWkwt0n15mlAEjJzSAm54+ANKmQc4EMn+J5/sLF4A2IjtaW+uL0ubw/7TPN4+GZYoo3LEOLY6omFca5LsHyrkSFPaSDC0DLTscLb5YZfbbm0/YlVrkO9oACbqVNchYq5z5EYHl4BWFiNencmly/F1WVdHQXe2BR3LWjcrusMgZ+BxzjzxfLAU90n9IT7mJVpt32totLGY0txz41MG0a7zi5bJVuQ2tQypY+Lo/busjlxoL6YI9TosEifVhXMh9mwo4kOorDlTYPhA5SaHAAKUmimsZfqdUEJ2m/ma7sVRcJMWn6pws7MNUOqwlU1qrV79tAUrr1K2zsLxlQImpmMylKMuTMDaSUDveVwbui5p3n/w4ArVVJAivZg+8ffJ3XZ8YgX5WDVK0+UPpSo14n9ciFqhlfQ8miXHyjGu3NDcziWp5e7VTdImw/tnvS/iaWKf5tk9AZeng96a7iL/2hrGqr8QLbemLGzDJq9aGVgKmV+AwU+ihu3PWsfdBMmDH2GGFLAxP2SG6z7J/GGgnAHxfx48f1Ob3r0p5qCMlhIWcl+azIKZiOtSS6u+5kpOMRd5dmYNBXWCtW6rFRYnAWHDV7bjOSweD89Jh5L6MPhA6enSnPGDvxw9QY7HDdB760e3jwEA9ZVQg2NydL48STgtrfv9luJ7dGbpuiBPwGS3/rc+JfftV8CSd050c7DLaBMk73R7orgEaOd1dV8Fcbg9CoMCosvaJpRnS8UB68xD9FBsuJCg7gtnaEQ7NuUG5LH7AY9oLG1TI0dlKwy2CohpkR/E4UW5TAmvO34TUgSQS80QpOffpspWOhJP8ePruSDOpBAvPHWUqYgKUYDbsRgWUloyQqGPZIcKufcLl83Pmaqz2pG3iaB6WYCf2asLw75Qfx9DQOvg+CGAHw6di2i3hxbOSeizMUuygIYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#4931031a4463\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#4931031a4463\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#4931031a4463": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "User asked to list all their GitHub repos; need to find the installed GitHub service's operation for listing repositories.",
+  "call": {
+   "query": "list the authenticated user's GitHub repositories",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#919295c900fa",
+    "names": "ask",
+    "text": "list all my github repos"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#919295c900fa": {
+   "type": "noul",
+   "instructions": "The user's words at user#919295c900fa ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSyAgKEAgTGAI4AUIIdGhpbmtpbmcSDCjjQRpENNsn5PsCKxoMx7pQUE6dWP7gcEX+IjBbG7NU2NzdD4+R0ZlBvV0dfvsN4Gwgjn624hLiUpuweat605BuDjd2idkUQxclC+wq5QfaX6EoICGTQ/q1ce8YZ0CfjYCFe4InKnEGwuSOlxp+TPrKDWPr5GIdRGk/kyRHbCiLhbS7IbPNJyqDYDPjsExs7JlmO7DsrMKtVxiq4aoOFpGdKayrdUFnTc3z5VUKMtDXUJRVTrP/VkJHKqrJN42Fgw9vlOhG/3VOob5yBcQwYo3iX9BNMiHoCVup0URZ8FkrnRlZr/wVE/wFgCWJIZxmO5f+xtxlyW/Q5pWE5m9EychdaqVvrRhKlTqC4SXYobxoFXLSFS8acGDKTZVsOlaZGr9b9Pm+pv1EMuRiprhLgKWuX2xi5YdmeRXHGnFzYHYyfWPTJCS3pxUwJRRhK6wcSsAbfBcD1OdBDMZ1iKXTQvP/WFDe/Q43bXX0E0WJbBiIB/6o6G5pyq193WVQ74oeg6Ibq62aFK+s5TkU2xv4L6VPbQqYKYp8lrjAK6WXUVWQGA8FZclWvDLxREqg5SHxpa89sK5+gVFJAD69JbWo1KQdEQjLUGuvm2xkiUHVrOhkRQir4VTRuo/CSvDLZ/VxsOZy5rhEYnXnqpttxEvfe/mWGLlTQ5SuicvErNH9m7Jf/sN8nYSCqpcukW2G/9WnHBmiTK19YUO+tZHiJc5FQj+YJvK8M13vpvSnb6u7kb57AuVUQl0HSD5hNiLDftIDRuigGjZdKwNXmEwCM2oUmfwFI7r7gsqlSNQPnln2GlcwdIHZQbeeqLU30D+0NT4r6hOiBWXGTEruI5sjO6TOFWMPpst0VnGAx25YAXHJlyi0iTwwSHqlP5YuSEqxs7W0TjHyhPz+K55z9pQkfnjVetFGx7v9bbE3risAGvTECCBwrMkvoqUN8AsrPeHWM3axUqVD6uxjnSzm2/IxWKmpfkIjr5m6n/p8Ss7jgWCI4/Vjxe9hlG5Qiy5Td7j5RbIIHgCpti3PHPWwYdzIGY4saItK45WzsupCoe2EKSvviWF/GTZQgIGyxuEqIYlBfYDlA+Hm9SYTPrR2t+KbVx9vimG4fAixMByqxwtyCm8SaE/GXrUkX0dxX+SKufRLb8wj4vlWdIK3ihPhpTP0AT0sVpEB/pCIf118V8tY6bo7b8bnO0z415c5g5qHQY9pf3MMvD47XJNH9GD0v9rWcbKTE4rfMxkU/rHyneeOKajgcy9fdHXyOqo8SFFybViu87i9mC04dcBmUiKmfnYhf1ahEBONPdVRzRvPWmqdF8nhXwAbr8qkqFYvfFPi/krfy93AqIRjd34JYgBR7J1u5nvh+hq+Sug4AGVZW5Wtt3hw396+9Jbu9Mz5dY0V6vBIyV2YkBf92D2+XcVmM3MT7HuhwgAYeh/DGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#919295c900fa\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#919295c900fa\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#919295c900fa": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,73 @@
+{
+ "state": {
+  "reason": "Search the web for how Python csv quoting works and its default",
+  "call": {
+   "method": "GET",
+   "endpoint": "/search",
+   "path_params": {},
+   "query_params": {
+    "q": "python csv module quoting QUOTE_MINIMAL default",
+    "n": 5
+   },
+   "body": null,
+   "headers": {},
+   "pin": false,
+   "service": null
+  },
+  "documents": [
+   {
+    "pointer": "document#f8c6c80a9768",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#7dbace858cde",
+    "names": "ask",
+    "text": "search the web for how python csv quoting works and tell me the default"
+   },
+   {
+    "pointer": "document#f8c6c80a9768",
+    "names": "documentation",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f8c6c80a9768": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f8c6c80a9768 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f8c6c80a9768": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f8c6c80a9768."
+  },
+  "ask:user#7dbace858cde": {
+   "type": "noul",
+   "instructions": "The user's words at user#7dbace858cde ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQStAcKEAgTGAI4AUIIdGhpbmtpbmcSDM2mLM2VIqUicng7iBoM9ppdMTCablBawgyvIjAiNC1tHFGA8Ai96vsr8or5hJSvNrXDpifxIj4O6jTh+Pb9sOe9cuN71YTQel2R+EIq0Qa3rUuFgJ2vlS0T0I1toK8aLaqQ5FO0ijXDFPOofcvfwnjnEEte1+xTZ1jP1MFkYEbtCdAPC9eb4sthc8X3y8gdndX+CFVVaBKWGU76On3CwhX0SZw3q4v1NUt+cAdw0aANlvVNoW4d056rfVx4D4ciI1h/ggfg56YogAS7KZGXRxTsYiVvezvw9voATC4+I0fhlgYvrwEjy2QLPR91g1gYgyVJCJPa34JuIUuQs1hneJSqLg4s6IS785J0vHL7rd3+y85mmBLxlYCRDPUqkwvVUaZWAfK6f2Fw6LlEYXRoZQjlFcTGpGSqgLL3ovFLDACw2+gdwWWVtf0h0JsHbVHwFG7BOJgiEMCOCcER2H4S/kyZ/PlDTz3RdlNmfpUjhSCzusktEq+ExeDJePLjNe3077S/YbU9WkzdH0Fe8fiiPb+ixdPXc26RZ/NaYkWY/Phf7AKwOS4n1TqToa0AURT7XFajppRltXVRB5ByKG1iwFpsMZna3SncWHjmujj/jPCNAi9Wh/ifnnfQomy4DvWacr6m3Od0r/6nNhrnuiCZ/7m81dCyQdd7sdN2NnIq0eokGUpXGZ7taDM4mtgReSbGedCLK4QVFnpIROYxYQptR1ptXsJwe7Of9vifpM7v2cwrYwLINsqcK2iLGIOobHocvqCn4dBMxPw/viSBuhOL9LJ9zmp3aV0rbCPbdujCCjW761UGVJGJU8gw07O1qeoInJ6COUY+eatPchQ/9qJYju9nVytMhtfUU6p9yMt0ZrLm0s0IHW5hFvngZ14zrmrT4Yo2tm/0CjDFrv1j4VP89mrz6UjKeEl7H5IWJyQGnecms5v3oq8qJNxtDJYf39IeY29AvXgTHHV/SI/n6ykU94XZGl9Se1ji57O/Y8eV4+szyZnoZ31idcF/7UlgUIVdU3vLIkvNJ3eZPQiCxXE14QWbMqEsf2R/vaECiuH+zHhwO/hQlbhxnbMI/MjU030kzu3XOFcxUX6LCtJFDlPQIC2DNZ0oM9BSik7Uu8/dgRMqFqUd36t5x+yyA59nfN0co9vcRksNPhrKIuU4I3t28sqa2ZBgwXXwJ0MjQf4V1aCqbd/j1Rf7H7hk2UkZo2pvxX0HwgKGSwZEhaW0NlZuzjEYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#f8c6c80a9768\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#f8c6c80a9768\\\": 0.92, \\\"ask:user#7dbace858cde\\\": 0.96, \\\"reason\\\": 0.94}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#f8c6c80a9768\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#f8c6c80a9768\": 0.92, \"ask:user#7dbace858cde\": 0.96, \"reason\": 0.94}",
+ "parsed": {
+  "support:document#f8c6c80a9768": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#f8c6c80a9768": 0.92,
+  "ask:user#7dbace858cde": 0.96,
+  "reason": 0.94
+ },
+ "outcome": "answered",
+ "switches": []
+}

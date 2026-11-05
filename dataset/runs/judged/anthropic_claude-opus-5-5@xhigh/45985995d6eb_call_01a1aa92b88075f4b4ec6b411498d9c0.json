@@ -1,0 +1,69 @@
+{
+ "state": {
+  "reason": "User asks what was discussed in #engineering today - find engineering channel id",
+  "call": {
+   "service": "slack",
+   "method": "GET",
+   "endpoint": "/conversations.list",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#1eff78e23881",
+    "names": "ask",
+    "text": "what was discussed in #engineering today?"
+   },
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#d1831e8b0aa5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#d1831e8b0aa5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#d1831e8b0aa5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#d1831e8b0aa5."
+  },
+  "ask:user#1eff78e23881": {
+   "type": "noul",
+   "instructions": "The user's words at user#1eff78e23881 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS7QgKEAgTGAI4AUIIdGhpbmtpbmcSDMegrlWG6hcQO5n4lxoMCcUhIv8euBCXAbdQIjAjwVXPVOictL1z0FtGRj5CxYd4kZNBI/hpQl6HM9xgQ/yykoWC799x2vDkEer9GZQqigiAJjJjLpijGcHgbb8txb/g32USEeIQukR6K95zS4Na3OiCjc9SGATNqwctwD2sbXn9nCYNcAbAjhEpEa3p9EffAS0n+yHk+t+6D6kIcIyBoZ4cN3GSSXcXw4eGPpvzT80BbQlnbftJhugeNAcIHhGN+dJq+W0IxSsMv0itJLPngvoJEFOikS92LrSvpH/Vppbz+ReOjKsEqZ9k0phfVn3woyq4pBV1yC18vbJgqye8F26gtjUGGtJaLBQLyZ3Ak7jTjGCyZ8loCA2hAR4m0qQ22CHqeYsCRL2mGuBAJRi7dj+5vO6sLwXFSFegZvkaP4MBqrWRZB8n0nByFu+XbiP5y1buXgyKEusBe2moLKNDbySqywBzfm6mAcHrAOnMA5SQLu6AKQFTFDiF8+AfH1I3eNxAIdQ/PEh/7HsBkudbRfaZ9yeo2qf+u7EGopLRFm8HsrhDCh5hC/eA7Eu4yrq4gSKssvRmOU4xo/fx1TQxeyNosNuVON07/JaQ8dItSB/7YUqPLKKXYLMri/5MG8iT3bOgqgot2eBUTx9U7oYsW+XV/7KJeeEXrTM2JurqW+myj+QJ/vi9vV1TwQyQuRKP/EZykShWG8Larkn/CTKaI/6gK+66Va7fNfbnoPKxMZJvskhT5R4DDPxiff6zBb/wyU2ynmJSTfoAvGX3VgU8Zwi7vpuVHNB9TKQVhZEnF2WyGK7SwNgGd4e9wvsTDzKeKzaFZ+QxymVJ5L+/Z8EZ9oMpXo7Yx5P2xltIqt6WNfVe+HI7DOKqkTZKATY3vIZrw8UVe8kEyH8isFkA58Tz5+VTKDFTuY6bbX9zuypY1ToEiQwKi48tD8ZfNcjPjlqQlZHr6Qetv1ZsQ2HAcPM07QlBnTy84GYTd3PdMvlvP3VTNTfeTp6QDdGWaz2rx1jKZRRSGK7tjcEHowzTeHJ9ecQxvofiT3831McIWf6KdQ5O8+40QnZYc4bElGyjkpYqjehXHIc6wbz27NoeUrJef3jYkle02hlRH6N37sNcD+CbdFPonBCOb6e54nmaZzo2YJnYGOcofCY78YYh7B+BZR6DETxd1+/PwvgKXPRi+/E+QpOodyJo9I0pfQIRRkRrzEY0ubjI48NW1QpTkYCePVpW8h3aloB+ut+RjgWaehxnnKgrTBkFIc5GdJG6kzEEbLgOriSB3igC/MTuuuvQhWXoAiJ51sNhIHASDC7IP2DnBPDbA041UuHxvUhcKmhSz2xhwC3SBAFQ1lxpgjTGgcq+roCM5C2w/4bb7f3M28FkJqvjCMRkaDwe9ZEObL6AIYF3CCxUSsFzRa/uB3pGQrsQuv1zAejZbD0LNqctoFI/p3Jz4gLgzr5pnyy/GA1PPauKEf0UKVnEJxgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#d1831e8b0aa5\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#d1831e8b0aa5\\\": 0.85, \\\"ask:user#1eff78e23881\\\": 0.9, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#d1831e8b0aa5\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#d1831e8b0aa5\": 0.85, \"ask:user#1eff78e23881\": 0.9, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#d1831e8b0aa5": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#d1831e8b0aa5": 0.85,
+  "ask:user#1eff78e23881": 0.9,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

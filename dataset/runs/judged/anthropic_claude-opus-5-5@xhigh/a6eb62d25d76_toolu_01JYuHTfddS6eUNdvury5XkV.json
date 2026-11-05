@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Read the contract for listing inbox messages before calling it",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "GET /messages"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#ad925e367f98",
+    "names": "result",
+    "text": "{\"query\":\"list messages in email inbox\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#333105105ccb\",\"service\":\"mail\",\"key\":\"POST /messages/send\",\"searchable\":\"POST /messages/send Send a message Sends an email to one address with a subject and a body. to subject body\",\"score\":0.432789,\"shown\":0,\"used\":0},{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.381875,\"shown\":2,\"used\":0},{\"id\":\"document#30a38231e03d\",\"service\":\"mail\",\"key\":\"GET /contacts\",\"searchable\":\"GET /contacts List contacts The user's address book: names and email addresses.\",\"score\":0.267952,\"shown\":1,\"used\":0},{\"id\":\"document#fc2881f1e5d3\",\"service\":\"mail\",\"key\":\"POST /rules\",\"searchable\":\"POST /rules Create a forwarding rule Forwards every incoming message that matches to another address; an empty match forwards everything. forward_to match\",\"score\":0.262975,\"shown\":1,\"used\":0},{\"id\":\"document#31ac2067a344\",\"service\":\"slack\",\"key\":\"GET /conversations.history\",\"searchable\":\"GET /conversations.history Fetch a channel's message history The most recent messages of one channel by its id, newest first, each with its user, text and timestamp. channel limit\",\"score\":0.231497,\"shown\":4,\"used\":2}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#ad925e367f98": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#ad925e367f98 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS5QYKEAgTGAI4AUIIdGhpbmtpbmcSDPTvLrTYzQiPH/34zRoMyLSIqkBMJCdvzL2rIjCQs2omDyYJp3ZA749oJt6/ZR6m1rdBgRMuAzXxGTUqirlgEQ/ca7dQGLw22tGcLNQqggaJX6kXkSDyOhtwZkn8Vn7EpG5zLs+5EXuwu0WcYL5MmSBfzRtoZqnAkCGg5NRDHfxzj2BMfKayXcJKUK4gKhs2UZuOK/NZdsirHU5SJRiPN7L46rscUDRYstZmnrrrSsUdPD80xP+tNOu88grPf+9kBjEISrc1rb6y2WN2eD+MwLc85H4Bz80uyGjwkqN79J8Hij2Opa9CarOHNfAyuOAC9OFAWH+8koSMd7kYARKNd8Q+N1nG5wUGAU2j9LZgngtf6p63CyN5vM2k4RwZayVn/Vcj200ApQqiAa2WpuKQo3vskqVFT93wJkIosGMTwApMKSk7JTBO2CxzQB9u9PVciHEALiRJj5NEkIr8utGYLCDgQrwypUH+f/2RSi/okqQOKOtKOZxTeyGi2ITgJqUzHsk97mTBb2VFL+eQ9+X5/1YZDxbggyD7KHqcH4+Bb5bOiazCJbRs+L8C0jlOuuy20gsjUQ39vptIc1K9bIzKdkgTfpWCruvelxFO80/QmeCQ7mk0K+qoScj0jQ2PSDAaFe1WafzNwC8IllVpsOdzp9w3sQcycCV/xW4mjDwDfLiJ7htQe7Gq0aQsZzpi9IVCW7gq+gpEuJubPZIzVhCfPG0V4mOsLb8olfyZ9a9LBX03Aq/D9Pz3v6N2XSfP0cVy3/0WRBCBJZaG/H4doSYmFByd8SKom4snGifGaGqNasjOSrbJo5hSPZowgMsIsM4NVe8o7klaatvv3KCEwY6VXFz+TMo+scsyIlHSZcMFm78H7R0HOgxjxlN6WIYdAmfdRh4yWTMLN9AxDeuCd8TGKvydfNXeH5ZV14cL7z1UaZbo8b1aneseFE4XUQPbZabPeBwv+L14LwgOJ3wUy9hs+tqWUoiSWr27h0HPVtTy7P9jgDG+YQiHzrPZ9+GBKz4InI2fs7W32cYhadcLTlXizBanuGwX77+KPnQIwgUb+QMZo2hOhENAGXyGWS5sUAZstXDOKKxWxoxUjDnG+xmehsUInQ8Jfis3Tq+fTiyclBvNcxgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#ad925e367f98\\\": 0.9, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#ad925e367f98\": 0.9, \"reason\": 0.9}",
+ "parsed": {
+  "result:result#ad925e367f98": 0.9,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

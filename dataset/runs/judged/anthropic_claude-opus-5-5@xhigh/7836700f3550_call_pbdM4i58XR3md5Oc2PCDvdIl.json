@@ -1,0 +1,56 @@
+{
+ "state": {
+  "reason": "Read the GitHub repository-listing operation and its pagination options.",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /user/repos"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.68}, \\\"arguments:document#5a614d2cf678\\\": 0.93, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.68}, \"arguments:document#5a614d2cf678\": 0.93, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.68
+  },
+  "arguments:document#5a614d2cf678": 0.93,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

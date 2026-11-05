@@ -1,0 +1,124 @@
+{
+ "state": {
+  "reason": "User wants #engineering summary posted to #general; need contracts to list channels and read/post messages",
+  "call": {
+   "service": "slack",
+   "keys": [
+    "GET /conversations.history",
+    "GET /conversations.list",
+    "POST /chat.postMessage"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#31ac2067a344",
+    "text": "{\"summary\":\"Fetch a channel's message history\",\"description\":\"The most recent messages of one channel by its id, newest first, each with its user, text and timestamp.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.history\",\"query\":{\"channel\":\"string\",\"limit?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   },
+   {
+    "pointer": "document#73f0c509a812",
+    "text": "{\"summary\":\"Send a message to a channel\",\"description\":\"Posts text to a channel by its id. Answers ok and the message's timestamp.\",\"api\":{\"method\":\"POST\",\"path\":\"/chat.postMessage\",\"body\":{\"channel\":\"string\",\"text\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#31ac2067a344",
+    "names": "documentation",
+    "text": "{\"summary\":\"Fetch a channel's message history\",\"description\":\"The most recent messages of one channel by its id, newest first, each with its user, text and timestamp.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.history\",\"query\":{\"channel\":\"string\",\"limit?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   },
+   {
+    "pointer": "document#73f0c509a812",
+    "names": "documentation",
+    "text": "{\"summary\":\"Send a message to a channel\",\"description\":\"Posts text to a channel by its id. Answers ok and the message's timestamp.\",\"api\":{\"method\":\"POST\",\"path\":\"/chat.postMessage\",\"body\":{\"channel\":\"string\",\"text\":\"string\"}}}"
+   },
+   {
+    "pointer": "user#7b456e846b48",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#31ac2067a344": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#31ac2067a344 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#31ac2067a344": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#31ac2067a344."
+  },
+  "support:document#d1831e8b0aa5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#d1831e8b0aa5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#d1831e8b0aa5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#d1831e8b0aa5."
+  },
+  "support:document#73f0c509a812": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#73f0c509a812 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#73f0c509a812": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#73f0c509a812."
+  },
+  "ask:user#7b456e846b48": {
+   "type": "noul",
+   "instructions": "The user's words at user#7b456e846b48 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSggwKEAgTGAI4AUIIdGhpbmtpbmcSDILxTy1+PObV21kdfhoMM/1N7q74ejv/2EyWIjBzDuE7oSSfH1oOT2sfcyTSKEruPn5tSoP3y9chWhU9wbA29UXouBPyR2SZVrc3VTYqnwuhKpi71Ktp1bBvCRqornHdxESfk33xew0oRRJfxBu3B85Yk4QyZ+g+kFbkAKWEGaeYaMJldbAN+V8xVTWnPKrdZ+oMzo076fDxOHjXtWuquN8XguVV8we0H870h5Uqy8pBiZVzUo1UggNc1fR6sKvUu3lE73fJ/LIFTb0QMefOMPCOi8Y7/OOCv75QGZPhzMAhH8A+AxVEVVF7KawnmTKy4t+82iVFPsmfpPHI4JiZerzJNFZF6OvUsX+xLQMOuirqp6xLEBODkorYYnyevZm5u8mRGfcsmrHkaJUFNT92GhfvCN4CNL3/IfPjsuK717m+uEnURPnzRG0+QaG8eYE512jRJFNMOnjqc2ylEDFEoY0NSnqYmAP/DhKISpB6U3kn9IIC0/ffEev4B8MiXdocHm1mfnHRvvCH/FjOJK6qtDFH7l5R7JJmQqDWraFPNke1DsmIbMkfRgjsRJ7Zb2Oupskgwl3l7qZAMeXBTGy7Bbl8Ml6UEijhz5DvtKSiumgpXWVuRItxEF2faDW8MtMKXiwUXrFQwWVlNii9zXdVqvlJQ/QEiBDnP+U9IGK4DyhcYeiSSa9WKxUB8dZkQ6iBev251W6mgQYCqsAgBbVtbmvp+yQUUbZbV6QgFeU5uwGNmyGysrlvyIymKrHsUWxlZvpmg3B59OX5hAuB+0krHCLRC4kbwJ4U1bKw0Ntr3o6uF/FoMVzyiM0wYwS5wMh4OsMA9LaCpFCIzfTgXGvfpqexUUF4GpYsNzslc7Z9tYjccesHJQMmIteArVi6oA//NQT5tRUPzmQwTkRf8X4JExD/sDw+iKZCnYpxBlAggaltvUPR+aqujCmMk8TfKZzjVE2pjSHunyGmRVV8Aa0Iq4XlyIiOPqzEc6c2xdI4bZmhdaeMyBNcN89OCF2sIlwXZ5adrUBWH1subkpa0a94p6o1LsuLsOvX0DRP8ehGA6faMHsdB+27Tj12AVAqccUB8vO9uCiYTK6s0fdhL2SxZrW2OFgoQFdWLg9Vu6jE4Iz1ip9LEO4Z/JUnCGLFdHdzQKF2MPhC0BUg57+cBG3hiGUA7Qq7pxA4NO7VT66bXJYR/YWw/lIGZA0da1+mWLtLOzBm7sFEPq3xWCR4yH7Hhj6SWtDG24bRh228kAg/7/cjpgjESuYHzlxtmPc+ZNz6M2UOkDMTrKNXGheCvPyEMP+q9t6CsGaECUpxrNlyz2iNy8ODG+tFLXJCR6kAt50GHHwdd+1eIMI3McTFPOUPgKPh0PXmCNZEjacYWh+MU/exfauzYseOF0wG1xMxYJ3pYzB/lUaUKHqRiUIvFqVsrEOYMaVpdMe0cN6S0CzDvIfx+r2ABhzYorz3/oXPRSDeoXiPSc4IPnyhytittoYiKJIYhjF5s9VXzDJ5PLAIiGEFyif4c3Xo71JVdrlt1vFG2oQhzJXxZIH8qG8kChZEO9SuQ6/igWqJa2j/OVytyv4siURLUw4w3Sa5xoLyUk2/eyhg0aMhe3uoUFAUESOVww/7MtLALrkoxIlqdogDUObA4azrfAGPOY6wtFIfxcSIzH9Tc3dDL6TuyTk47mNYD1eMPRqEIKN89+5HwVg/Jj54INMveuUM/CLgdTPtbjziET3yVoZ7p02UJ1AqIPlzsQuHBLAlKekvu6syh52jr0etqY2H5qkupp79DAeTb8h2Iil3VtYY28caNSmrTn+YZqEMfHonQutiNJviolwIMUGCEBXFFUzBW4UUwEbFB2IaAdu+dD+YbPhF1tfnUXw+YwkJP29EOLban2GVpvzwfdcYBD65TkPMjwX8FRAcvPdjjFt5g+SeLgHhAzrIv+5sbvbDPF2k9Wh6Tu0K9N0Q/Vk/yQryCRkQN09GVcWkaEw11VKY2l9RsXEav2k2udybj7WYR/42S9XkkJEHQWqeQhgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#31ac2067a344\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#31ac2067a344\\\": 0.85, \\\"support:document#d1831e8b0aa5\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#d1831e8b0aa5\\\": 0.85, \\\"support:document#73f0c509a812\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#73f0c509a812\\\": 0.85, \\\"ask:user#7b456e846b48\\\": 0.93, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#31ac2067a344\": {\"choice\": \"partly\", \"confidence\": 0.8}, \"arguments:document#31ac2067a344\": 0.85, \"support:document#d1831e8b0aa5\": {\"choice\": \"partly\", \"confidence\": 0.8}, \"arguments:document#d1831e8b0aa5\": 0.85, \"support:document#73f0c509a812\": {\"choice\": \"partly\", \"confidence\": 0.8}, \"arguments:document#73f0c509a812\": 0.85, \"ask:user#7b456e846b48\": 0.93, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#31ac2067a344": {
+   "choice": "partly",
+   "confidence": 0.8
+  },
+  "arguments:document#31ac2067a344": 0.85,
+  "support:document#d1831e8b0aa5": {
+   "choice": "partly",
+   "confidence": 0.8
+  },
+  "arguments:document#d1831e8b0aa5": 0.85,
+  "support:document#73f0c509a812": {
+   "choice": "partly",
+   "confidence": 0.8
+  },
+  "arguments:document#73f0c509a812": 0.85,
+  "ask:user#7b456e846b48": 0.93,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

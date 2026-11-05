@@ -1,0 +1,114 @@
+{
+ "state": {
+  "reason": "Read the email listing, full-message, and sending contracts before finding and replying to the invoice email.",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "GET /messages",
+    "GET /messages/{id}",
+    "POST /messages/send"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   },
+   {
+    "pointer": "document#333105105ccb",
+    "text": "{\"summary\":\"Send a message\",\"description\":\"Sends an email to one address with a subject and a body.\",\"api\":{\"method\":\"POST\",\"path\":\"/messages/send\",\"body\":{\"to\":\"string\",\"subject\":\"string\",\"body\":\"string\"}}}"
+   },
+   {
+    "pointer": "document#1ec645ed2889",
+    "text": "{\"summary\":\"Read a message\",\"description\":\"One message in full by its id, with the whole body.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages/{id}\",\"path_params\":{\"id\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   },
+   {
+    "pointer": "document#333105105ccb",
+    "names": "documentation",
+    "text": "{\"summary\":\"Send a message\",\"description\":\"Sends an email to one address with a subject and a body.\",\"api\":{\"method\":\"POST\",\"path\":\"/messages/send\",\"body\":{\"to\":\"string\",\"subject\":\"string\",\"body\":\"string\"}}}"
+   },
+   {
+    "pointer": "document#1ec645ed2889",
+    "names": "documentation",
+    "text": "{\"summary\":\"Read a message\",\"description\":\"One message in full by its id, with the whole body.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages/{id}\",\"path_params\":{\"id\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "support:document#333105105ccb": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#333105105ccb describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#333105105ccb": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#333105105ccb."
+  },
+  "support:document#1ec645ed2889": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#1ec645ed2889 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#1ec645ed2889": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#1ec645ed2889."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSmAsKEAgTGAI4AUIIdGhpbmtpbmcSDDtswzhuD8CIlvKYBRoMfF36s2fpMndXizdyIjBmA7/JkdN//SDUvkzyz3hjLbZ4re1WEMFTIhfoiGCZuN3oBgRDHV+qPaY8AWNVDuYqtQqq/f3VkRWg30264a9MDmdDZbctmcOXRhiRcgRrZa70TzrXxu70Bv8/JwjswpfftQlWBBuzHV+OTwGPDDCiAT8buX0/zl8v5mfbvgMRBgTtxSjNnc8lw1g2ZzHqz0HpgRIDNp9dOVJVO6GHBDoJCMo9FB3IvdxYzfcuxs0SJy86Uvg1EIg9nA9CWF9tOUA+z+IORpyipVvW15PwJlHytUNKPYISaXZt1DqSSxuVJfFCmnSgdWCYxLRi5I8x6F1uyHRKsxbQ0zaPVhGDTBG/ZSI5ezWzO3yAFRP/pmxFI0+o+AMBVy7z5P8tr2IICJUn/mkXfkSYr4JZutU/x9fIY5n4mUlcz2AVDqpoblObjRXyZlCP1rKYUy4B5a45zlm092+dqOM8QGe05tRs2PRHbXRGsnEyemQWPl+BUhCTRVJn3R7lQ2r5tzBt4NwVIRSRKkZJm3nJTT/eF+6a7P18CxQj6aHNRdW4nyK3NnN6VTA5jqt72UETMbku8s/rmrYE0nxmIlfSitcI7/Bq0m+RtEEGyZnGD9BpvCo6LlbvMzZ+cbN7zPG/e+q9X243uK3djlRhoPSqF5LnNEUpiwqQeuAiMxmILXEs0itZv/+vK34f03VghB6Z1eIGf87GNtGml3BpwpZFVrmm8APcGrW3bgYv+GD0Y9man89ROOqx4d94EI8NQ8aidcUpALAJ/7bml83N1jutgDahDJrrfBqG8SJHcYy9HaEH00TveODlgGl0vyUFEpgvGV4nB9xDksAcB9plT0np3l4yAubgJ3akwSjU61AND8Oag6iUXsMEHcCaSyRiIvZ3DnCdyxy2fIgLEqxuE58PXhQH+SA1KenvkcGmBi5K6AB4DTfWD8CIw5q5/R8DvHhMuKssxal+GzP7Uy4XI7bj1MzjO+mapfn7H8oq9a6kf/nLmb4Y39QPos4MzCg0TZijt2DkDwNTNbN1lIy4fGMeOyIgOWXS6azdTZ6esOY/wtoGa7YgT3o22bGuasGbL5BkAH3hzDf4l22dXFcSLJ//PwXkCV2p7X9tU9wovWiki+aBREc9t2ANBSFFp1xYQQfbp7vg2bXZTE6xVRjEYpePc+0H+XOWhsmQmpvEIruX2EEna3TVcg33s0f6L7ZDgqz92ZrcUIBpI2sGeTtWJkuAQ8ggDhcNU4NEaEs91ammVJ7XquW4UtDyuVBgg0+Ke0+bqh9Ul47QLNKt5mgKbp56Hl9dujCBpRHPp1jb52QzZQx+dhcy6sdurrlFfSWuAZh26vXGSt67bCrP3ovzMoRa6Dv9GpDoHpp6klEdLDf/wivPyGEp4Tcbt9HM5W1PlqoG8EdFLvWS8Os4Fgxw7OxqhcKuqfaz62/aoA7vg6zv2nIK4Yt6J4k8/7fqG9NHpTb04hKZgE6d+enHBpUxPKAF8ghOWzm/Wmi11L1oPCJJ6VN4mCTDQ8NYpJeEHXIBxNxfNknCeAT1P4ggL38HwIXBDI51Nf22lRA0/WkoZxgrXpuLpw5c2pZeMzDn66DEQ70f5cd2muQ75JJI4Y9bGj2zK7omQ7anT7PWJeGb7pHAagkuvl3D0XHwD8LGGwFsWxwa2gPTLL7J81tg/okttukR05VS1UeWKuMeWJ1aTFvemmuQxDefYhm3HnhmrsdI836lN1FZBMm9GiCGpJUgTTh8JKcU+Uwk5vaqWT7lANnJspTh5gCLeDO6y0k4o/Bs5XGe1U3axjzBsF7M62W6SSDFptg4hIJSgnoq7pnGhZZL8Py7xwiZQo7P0rIEMRImyj3bGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89a2ddabf6b7\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.75}, \\\"arguments:document#89a2ddabf6b7\\\": 0.9, \\\"support:document#333105105ccb\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.75}, \\\"arguments:document#333105105ccb\\\": 0.9, \\\"support:document#1ec645ed2889\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.75}, \\\"arguments:document#1ec645ed2889\\\": 0.9, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#89a2ddabf6b7\": {\"choice\": \"partly\", \"confidence\": 0.75}, \"arguments:document#89a2ddabf6b7\": 0.9, \"support:document#333105105ccb\": {\"choice\": \"partly\", \"confidence\": 0.75}, \"arguments:document#333105105ccb\": 0.9, \"support:document#1ec645ed2889\": {\"choice\": \"partly\", \"confidence\": 0.75}, \"arguments:document#1ec645ed2889\": 0.9, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "partly",
+   "confidence": 0.75
+  },
+  "arguments:document#89a2ddabf6b7": 0.9,
+  "support:document#333105105ccb": {
+   "choice": "partly",
+   "confidence": 0.75
+  },
+  "arguments:document#333105105ccb": 0.9,
+  "support:document#1ec645ed2889": {
+   "choice": "partly",
+   "confidence": 0.75
+  },
+  "arguments:document#1ec645ed2889": 0.9,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

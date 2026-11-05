@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Finding the operation to read an email from Priya",
+  "call": {
+   "query": "search and read email messages in inbox from a sender",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#c914d31cf106",
+    "names": "ask",
+    "text": "read me the email from Priya"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#c914d31cf106": {
+   "type": "noul",
+   "instructions": "The user's words at user#c914d31cf106 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS6AYKEAgTGAI4AUIIdGhpbmtpbmcSDNaUsln4smaNVSAQwhoMtSuClRTIviyfkeJ8IjDHpbHTtLl01PiWIJjpc1tKeTyiFqibBX2vnAbFYKVWHrdY3n24kg21tS28y6HAj1UqhQZgMn0eakFOVjxMOZ41EkOu7+pl5AYGjfROw3ZLkq8k850Q/ZyAbY/039awHupYG4TvnqTr0WAX5XW5yNwWJetT1FtS3EhLpKT5hZHl01XR+fgri3IdpL97u37ds1cmKWrB0Nf5IoDoVsb9+PB19rBCaKZNLG7+xoZIVFIWjRoj0Ep+fHLzn+QxhXFeUDlI1LAbbTGFC+c98IfFCGDebUhcA6gPXzby7GiexV0CLWUAkRolAj8SdqCpxFUhHUSr29fYq1Gzvc80KSd0/Px5jKTD2ZLug/VHJ6M5sZex3i0xE6eS20Wpy9h0nsEWXxedvjA7HnM85D41L5lVFba3lh5te+NaYfGzqKCi5IDdxQ1ON392r8WgHZ8of5PUMNNKfv42xoab/PjykH8YMV8eVKt4MOIHXsHmDKRhYo7ACu0qDDo/spJRU2Xx6PoM4MWHCHDy1+vrQplI7t/Irehg6uVZ8piaP40+PcIYYWa8EDJdBhwPZYmGAyPUsw5Ccey2yEMevIEKSvHIsz7fQ3HOxwAxOZI3sblh+JyedaYUUOaUpbne+JF+5n0zUIP3N2VXU99gegN4oo/sqnqU9RAl5AMxQ7O43r8q+XTebgcd7Mnlt0Ka7Ru83k9JPaFeR+AeyD2Yb0sKptPfgkJnV+lmEi6l+eY8yHef0koMsLQFWPsyz1wYKB8aKgB4vx+PzKmsxHQe8BiMJo6enOAC2ftY3GP2SDaWVL+DR/Pya74NHq4nZOLCJgBY9/wF9JPzF9Jce00148uHRftMW5E4Yzx93hU+pPXNDR04cTxhjTfg4EMSs7fQXO3jXjcH8ZdWkrqcNWjUlUO1WyMIhz1hULAUTd3UH8TNDa8H7bjDTD0LQa4cHcs6suze7bYu03cpL4x+SbSYm9M1ZEl9xpHOzfYuhy2gwYBuqBKfKflLzsUwoCrYRUqMToYaU2q1S85RTueGzk7+rm5HwKYRBCgMLq62dOZretnTNGi/EAJJ0iQGoaJNDz2I2+YF4HnCNxAEX9xII5ycp6p/0hgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#c914d31cf106\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#c914d31cf106\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#c914d31cf106": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

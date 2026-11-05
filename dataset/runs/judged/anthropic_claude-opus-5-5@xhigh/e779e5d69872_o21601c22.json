@@ -1,0 +1,82 @@
+{
+ "state": {
+  "reason": "list the open issues on amit-dev/payments",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/repos/{owner}/{repo}/issues",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "payments"
+   },
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#f503bc87ebb5",
+    "text": "{\"summary\":\"List repository issues\",\"description\":\"The repository's issues, open by default; set state to closed or all.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/issues\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"},\"query\":{\"state?\":[\"open\",\"closed\",\"all\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#2cf1f332c23f",
+    "names": "ask",
+    "text": "what open issues are there on my payments repo?"
+   },
+   {
+    "pointer": "document#f503bc87ebb5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repository issues\",\"description\":\"The repository's issues, open by default; set state to closed or all.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/issues\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"},\"query\":{\"state?\":[\"open\",\"closed\",\"all\"]}}}"
+   },
+   {
+    "pointer": "result#2c296499c437",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/github/user\",\"elapsed_ms\":0,\"headers\":{\"content-length\":\"74\",\"content-type\":\"application/json\"},\"body\":{\"login\":\"amit-dev\",\"id\":4821,\"name\":\"Amit M\",\"email\":\"amit@example.test\"},\"file\":null,\"ended\":\"closed\"}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f503bc87ebb5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f503bc87ebb5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f503bc87ebb5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f503bc87ebb5."
+  },
+  "ask:user#2cf1f332c23f": {
+   "type": "noul",
+   "instructions": "The user's words at user#2cf1f332c23f ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#2c296499c437": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#2c296499c437 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQShQgKEAgTGAI4AUIIdGhpbmtpbmcSDCjB4+ArnLCwQGK/shoM/Gr31OXWuSdIyY00IjBj220JCWA0EOKQ6JCQikmgnuWj3m54qlU3SCUQ10FmWUn2srsmhzjANM0uvnHvIxUqogfac4zjQoxbsM5H593ZoXVfQVLVFmWFFTEvN0PWDvuRqVDRNyakO+W1q6yuQF1Qww7RWET9rb+uuQPv4KmdQWjOt6JaGXUP7kfMFhKf3QqrEYJ0KFGWws864s9p7y60tsYX38501XIxSOBWjmnxtetOQKk360+ENS3M6oK1jMCDriW5JxjqdyRvk2gVf+VacNPqml02VNExIvxg7BmtmWZurrXdReEs1e9QJS8UU3Kfl6Qvb5YRR8nVm5zr5jnzlkAnhLFhcqFNcXr/fEeWRgyQlq1jywFMhSN8UUVV/WvObVhO9Qpl9x8DBaKbHneFNA5OVEonPlppr3UTkq6C4FXUHCHE2FwOAjjBWa829gqR5/Ec6uz1DbMwQbWhT7iITy3ImONG3WLBm/K/+w4vrO7QQ+o1ksDAzrWm07PiyHCTJtJT64pmqwd4WlkuJh6iYiYhiiqzE498vw8BUQY1wLJQQB/Gt96o12ePl+1kh0w2g23nLX/3gz5TmjqyCPB9g6Y6XfsK91br36mMvKM5atTgjY3shptSVA0jqGHCN7wmXIgAyBF9ZgX4BWsv3HLumD1JBH2/6hc66zBgtylCmSvJrVbEbFlcSzjEeSO3MRkWReRzCuDx/T3M1efYDn5U3yUSnuglq0AZhVY5fXcpJq2jhlwRXTgFI1pflyftY2lwMavKA0c+hPHODrGz8B16WVQMfs19RJc1CIKLSsraeRC8Jx4Lz5iJtLMs1VoWAePOGFC+f0FP8J5A59ENfjmdJhLpP93Wxx3e9jClnKFdK6wRSb/oBW1ZEWi5ExUZvdraj/uxeCF5MU0OuP58HsgH5jNok1EL3apTIsXBOJlwm2OK4S8OlR+UbMe6aKO+G2jBvrbgQ4Ail3zlVDpF9/FLNnTzDQUBZWI/VFeYFVGVRU8d/HpxX5RdrxXC3cZpiktMh48Knk74wW0chnqLlVLVHR+jqktZlFG65qGZ1Wu8tz687gFplMOrZC2jCGBZKrJjcemLQq0Pvrekf7Ixls0hh4arSLSTCRfinitZLhfKOioWyIX2GRXenjHWju+0OGaDFAIEQwiqZ/N2ZLsEvYTDzkQst/36gge+eilSraN7YXbMtX6G38KXpxhZdh65XVBaWoSUSeIjI2wHpiJcuzrxMem65GMl0+SvVewOYYmKettNDOMxY/jOlLVGwOECJdls5tdtpBvGFO9+zaEE1892HiWgKeEA9ORWePnIIu+Y3PdVb4kYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#f503bc87ebb5\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.93}, \\\"arguments:document#f503bc87ebb5\\\": 0.88, \\\"ask:user#2cf1f332c23f\\\": 0.95, \\\"result:result#2c296499c437\\\": 0.9, \\\"reason\\\": 0.94}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#f503bc87ebb5\": {\"choice\": \"supports\", \"confidence\": 0.93}, \"arguments:document#f503bc87ebb5\": 0.88, \"ask:user#2cf1f332c23f\": 0.95, \"result:result#2c296499c437\": 0.9, \"reason\": 0.94}",
+ "parsed": {
+  "support:document#f503bc87ebb5": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#f503bc87ebb5": 0.88,
+  "ask:user#2cf1f332c23f": 0.95,
+  "result:result#2c296499c437": 0.9,
+  "reason": 0.94
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Look for a service that holds the user's hosting invoice",
+  "call": {
+   "query": "list invoices or bills with due date and vendor",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#716d5c68ed92",
+    "names": "ask",
+    "text": "when is the hosting invoice due and who do I pay?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#716d5c68ed92": {
+   "type": "noul",
+   "instructions": "The user's words at user#716d5c68ed92 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSxgcKEAgTGAI4AUIIdGhpbmtpbmcSDMTjWNX/Sh52ngNqDxoMbr24p7oiCKCF+OO5IjCyMD5bMCsYGVVtfhZBj1zUuz0XBQ3mraQkfBI6waH00+m426X7x7rdqsdWTMIQbFMq4wavI+cB/Vf0t7UILtQ56hR/rrSRNzTffnJGUV4OjdxcVRh3Q+/e8+3fBUQJ1lekHIUxSVk7nuP77LcweaJzyALhf4LMs9tyVGbfbi9HTz3b193XcGSWySurOvL1dlOWSbZyr6QPBrrkKii3glC2bg00nOfQGVOyAVlDPWJBoZeLju6AHZwUU3zbykRIhjMN/FHwiJMCK6Xe1X4lLGUswroYFAqrpzp7+X1DtB8kAvwJ1FVwsB1MyXDuSFr1pkBmRztl2As+eCe9XfpYgZeICsQjSK24rtTDLRe5j2Okw0lyBv29LgR+LpbDsppAGvQeQIMu4Gf/D9KvUnWkrbzQWCvrYBKxeQxnCPD98eqPrs06yWRey00yR3bZu/Bchmp3Icv649bSj6wRs4hX3GWlF4LQ5FlA+iVp6aU8ZzVLHLu+8O+VWaPPfyF57UMW4rNhnmqK1YtZf2hca7x+Zv/dcUKoQ4VtQW834xD3NLHIAOOdJBhLL3NYdahxqr5rhTiJ8Z/9u3QLXawcnvUudWbzpjadA70mpKJ2MeVWLtC62xvWKAmUSxHG9eMd9/9vRFtJotZ9MuqS3AijUTP+KiHFXVRLYZFXA9GNohs5ghZ9T7fme7PDVCMPMpOdF0PHTjNzMrl04Xtkz0907+esjk2o4Cdvu7SogRxKOtW7Q3bIQ5AHOJArZA9AoX5eoO26snGOonOv6fTtR3x4AX18v5IfUoOb3M2ElwkZK7P9dxcrtFKGXqblhd2HWcgaaoCq30jo4QBm/U9Mmz83xGqqY9CNp83bJ1F+3s+nlByeDNPOfG2u+ALQjHKbZsPqA+7MnqzQRAB3Djtnrvv9N7KvgVITnizoiAAiBUOopcIpdaR8xJ1dJdU+UgXKQSQCM0jCuKB72Fq2FldTCqz3QsLN8gnjg0b2cfWlCkfLOqOistaHMHFnsd9qPiYYJe4+017doSNLPiC3uKqzSmH+0k18Fnl6xGUE6c/L5Z9AtWQgPDsGdo1LeBWCSM5EenqFTZw7uieS9Da1RxEMLhCMiqZEZSng48ROsJ4QTxKXhSIIstGdjK6ewerk/SsCZaoYd4T5Fj3cU6aQ/x3XJpnOymZv5//oHZZN2iFAC4pD+yNcfJ9SRpxW/a7tuUV+JMfLD1pZc7j1Zx7iQmEYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#716d5c68ed92\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#716d5c68ed92\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#716d5c68ed92": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

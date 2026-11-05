@@ -1,0 +1,56 @@
+{
+ "state": {
+  "reason": "Read the contract for adding an issue comment",
+  "call": {
+   "service": "github",
+   "keys": [
+    "POST /repos/{owner}/{repo}/issues/{issue_number}/comments"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#6189f9de63d0",
+    "text": "{\"summary\":\"Create an issue comment\",\"description\":\"Adds a comment to an issue.\",\"api\":{\"method\":\"POST\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}/comments\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"body\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#6189f9de63d0",
+    "names": "documentation",
+    "text": "{\"summary\":\"Create an issue comment\",\"description\":\"Adds a comment to an issue.\",\"api\":{\"method\":\"POST\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}/comments\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"body\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#6189f9de63d0": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#6189f9de63d0 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#6189f9de63d0": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#6189f9de63d0."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSzQgKEAgTGAI4AUIIdGhpbmtpbmcSDNS3DM4kCgcj7Syf3BoMckfiFtBKmPVGJKdiIjDkP/gh7+jv78JNdbxZ2f9QYx3sJfO6pjyeBa7bZ0cQawr3L1Rq3ikZY4pODGzTsA8q6gcXoiHoicsUWuVi4VbLDgWoCMALHdfm0b/CXqwGJm5g+9EMTQOQQ12VKXgBpqfh1BUopO1iwmxumaK8SkDU3wk2p2Oq04YUf1df4AKXcTLOHxBSxwshZYQQJR4IqV3y/Dz28Tl4HsQHs1/nlCvDa/9f7e9H3Rv0lBB3dyR+GDe3rdNNTSokG0YsDzU/0rRMvfvUDqJUF89D863c9mgvrtiT8KZwmvHDK/kWH2AiNQxCb9efKlYBYg/2Cagf0/Ak8/JzfW/Vyo64Dt1HNcHctuIBJbW07WvEoMXAVvtukmRQR42lhulJJYOi1uZGx+nbYeUJ/7zZY7RA8kO83RU22QMhH1KN/t+rmLYSWRW1muZt4+hJkELqU3SbuluYQy8azF5z9PPQVEJ/EheGxAPfP5nYot5GEPpTZT/M1h3ZQ+fTaHk8qz7M5I9NhE8bqhn91SU6pGup4DVNsBlGJATMHPsi9BmKd6DT8/dAtv1y3L+7M3fPn727akzCq2VJYEG/sYH7GydEmDJrV/s9GUPvyrsixVrIoZXbL6zlEWLsLluqxze3yZna7TzzBFnKlD13w4viUsA5oI7synKMMbp+YDiT/Ni09pG3AY2C0Y/nVdobGix/juyNMF7jKFi8bm5+Hub5i2Yd8583EG6phJwxRXVCGUb105AxFjY+oIjm/xz/gNEQ2sGyQvHUF1Pel8I1FpF5YVMuQHLKC36nIkYT7J9l3r4quj68Bk4G3Ee5YK9TyX0X4PTBmKTOwfGpaPhrttmSI6Q4Pr7giS9b5izNBkmcL2aPb2TuABz0WJxDCp5MD7TkCYyvURFSBM97QmFLoyIZNMya29Q9duc7l9m9ooE2X32ZlDq/opkkTgx6q5tyKjc878LkrL4Igdcbg1mbKK9ew13KODm9NrNb4SOhRqweJnU1Na2PLlQpiwcpa9QIOKs8aaJL7HPw4xLs1alTDoqW+wCSxbL8rLRZizHSJJ1V9XzXHMo2usVLJBYMnm/yz8jj3ArhXfMnbd0jMnDEFznNzwqtvBHC/GakdmSKyst3vS+ZxB8wYIRv4C1Jltc6RKFRxdcxkzfTHI/dXNNOJtuA6eV2z1PKCGwsBFs1QGOaUUzqvWGDm92EfLvFsSr5a2S602pizW/tYy9cTMqdh0aqeSBBr2AVEicn/pHpBIoVSHBM8NhFTmLW6kQ9GMRtwyEpwpTUVvpiPvp5J0iTAcD19Roh+5cEoODLZglQ5gzL0bo4jHOxWoOppcKneMwQmSP80fuff+onb1+7tpNHHAuHMRytSl79QMgZ8dg6no6z+YyVl5WQrGDLlPgW1nzyzR09xTWnIkHbn/MYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#6189f9de63d0\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.9}, \\\"arguments:document#6189f9de63d0\\\": 0.93, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#6189f9de63d0\": {\"choice\": \"supports\", \"confidence\": 0.9}, \"arguments:document#6189f9de63d0\": 0.93, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#6189f9de63d0": {
+   "choice": "supports",
+   "confidence": 0.9
+  },
+  "arguments:document#6189f9de63d0": 0.93,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

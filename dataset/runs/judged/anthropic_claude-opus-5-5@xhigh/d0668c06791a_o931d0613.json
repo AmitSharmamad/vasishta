@@ -1,0 +1,69 @@
+{
+ "state": {
+  "reason": "find the user's own GitHub login",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/user",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#541363d6209b",
+    "text": "{\"summary\":\"Get the authenticated user\",\"description\":\"The signed-in user's login, id, name and email.\",\"api\":{\"method\":\"GET\",\"path\":\"/user\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#1251c9ec9dce",
+    "names": "ask",
+    "text": "close issue 3 on payments, the dry-run flag is done"
+   },
+   {
+    "pointer": "document#541363d6209b",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get the authenticated user\",\"description\":\"The signed-in user's login, id, name and email.\",\"api\":{\"method\":\"GET\",\"path\":\"/user\"}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#541363d6209b": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#541363d6209b describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#541363d6209b": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#541363d6209b."
+  },
+  "ask:user#1251c9ec9dce": {
+   "type": "noul",
+   "instructions": "The user's words at user#1251c9ec9dce ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSoQgKEAgTGAI4AUIIdGhpbmtpbmcSDLQf6aJUCQEbKbYsyRoMJSiHMhfBAXnPyT4JIjC/Mc+6nHBKUAWe7lVaLEV0lco+w71Uwl/KYZOxBQv2mdsWB7dyn/q7eQui0oGPHeUqvgdnwdiv4pC77gMNqX6VJzhpsXPHNN1L4IGzgKkkNWYoNMx80LBE9zhkD3UcvkbOg53kbJHqQBeHLlfxqXmZGHWKAk3EFxpzBBrUVBWImyl2WyfMfHx2tEY9iCgdEgSWTNNEKnUCccJ0StM8veHi0yqJTWJ78fUGjcPPIIBBxiRfY4b1zZ0l6may2JqZKNJQcOxzOkXz5gkqLKPZb8St3bnXmHwwbVpCmtiVNV2hhsFtLq7ZAW9W8tJIsOc7AJRAzDHMk2H6C9vhKsnoIqvEb6X6hov5javL2rsxsoS3OEO3p1p5U+Voc8Qo4gPnXtmVzx1weyxCy1DJ9JtMZxEcZA6kFyN9R5ruae2IECYofjuGkLpvOoiAsaaG5oXjoOfvsyJyDg21tzkUfMcu3q/uYP34Jl8lREFc0a4q6/Sio42eXYlOHfX3vpuPd3OPi4ZHdahJLg2sykE4hx+6bGJ07TwzFetBf2H7+QkX02Ovfa//V0XLaYhxqpS4z4RQYYEhsUHwB0XopdqBTkyQu5YCGf7kthN31vxEj961qFfQUYaH1H1QUhPJKOmboa7PlNCIBuklcgYtlzJ29B4pHNFh8sMTqakia6z7B/GdNFMiRldawXfz7Q8a0ibS80CDbcd4IDebz9QTRtU5r19DWrWZimsgj09maAMBoWuPZUD4VbAc0XF6qooVaPInFjF/Vkdw3Z10eh62VMSiLAQJKZmY8oX/gN8iKGWaZh7ZIPFYeUsws6VMd7D9HMBxzIs5eleJAF7mOkEVgY9mc+AvOrctIbzncBqG1e3fsyFwVeDEumpdzVS2tBJe8tMYASHtUHnxktPhw+jHZnA1RyufBZbGt3+iSmCLhlGNz+DwgfHhHq9ujDO4OS8HTCzCip9cad4PnY5JUSzVg/Um2UKP4t36Qjhun7T0Fy9IXF2XRb1JdW9VeXi2V6AnffsnktxkXCyFcPpPmtbwWEALUDT/nhIMxobK0S8wFKGflxfudPrDbpwtjKLeoS5oQ2g5UEVEN362AgASODWWhu2gjwnb/iQ8esWIqvpWNT3mpOv7Pry0CU/qTFW8iKll6pZrRgyyId50Ox88cSOiO2GBzFXisrNlaOTU7Ckn0TAZvjLCFy5M0d1RvFKGFWZz+61dbZWPJ0Z10yYGhLLLAouBSX9ObK1opWuy4kVEHLCXcvDacGDyeC9e/G+5zjZafkPHowHHt6w0cl+EaJanAmaaVg8yKQ6+Cf7zDs9yUC6MRqhaYZChr5+PtFX7VzMf45OlYQMXEPhhGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#541363d6209b\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#541363d6209b\\\": 0.93, \\\"ask:user#1251c9ec9dce\\\": 0.72, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#541363d6209b\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#541363d6209b\": 0.93, \"ask:user#1251c9ec9dce\": 0.72, \"reason\": 0.93}",
+ "parsed": {
+  "support:document#541363d6209b": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#541363d6209b": 0.93,
+  "ask:user#1251c9ec9dce": 0.72,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

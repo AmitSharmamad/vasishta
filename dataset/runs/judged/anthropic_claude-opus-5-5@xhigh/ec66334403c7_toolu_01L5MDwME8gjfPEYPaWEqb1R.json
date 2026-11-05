@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find the operation that lists the Slack channels the user is a member of.",
+  "call": {
+   "query": "list Slack channels the user is a member of",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#931fa30c16e2",
+    "names": "ask",
+    "text": "which slack channels am I in?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#931fa30c16e2": {
+   "type": "noul",
+   "instructions": "The user's words at user#931fa30c16e2 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS0AcKEAgTGAI4AUIIdGhpbmtpbmcSDKR46YRF36FRdti7URoMHF37ux403bKPOOwOIjDefife2brM1jMUiGrzpplsTJHZYL7JAdouGe/4qBsV0uimNJx8v/DVy2Y3uuQwyU4q7Qb0N21Z1wkLX+CFEGl3XXEWiZCcm3OICl8+22wVMbBpJQPwMD/TW81guQgjlNLN4hHvHeHCdQk0+lbnlISTwvDCsLDnw9Xd+pEkIz4nQSju3t/O3mCs40DboXF0peH/4LhtqZ/nVoFW4cFTp4KWWPxCFCk2RdQJMfysQbzwESL2QHXdM04yoI6LTKDDfKFUS4GBe4C0DCfzinEfT71VIk8eIcGWzQMp8pRQmWY1ohReH69sti5anmVQnjKevHCYyHNJrWdWFVotB7jtc2klO7mo6KH0AgBxI4PEy+TdiSLIt+mw2bfrVJ6AEB+hJGbehOi56CGKlK7+bwm0pFufQeNThbraBnA53kSkQX8Yx6QY4UqiNkxlMKfwBep4+Bnpkmwvz/TTwQt2xFV+EeENfDckx7mn112rmlNgefKs4YsgMweAKN9xFiPGvYOEuEHoFdj5/kEOl4HfTFFenqzayHXCrmyOdYbxvE9KOnQnf5Iv2PR8K1FF8/fJqecoVDsq2cDCAiksbLWZwj41zo8KL+fCRK1gC8dHYkIG4DSaDIZY41ntrdWR1o6qHcf6nSV1ZjNR7OEQxYeI2xxiI7tI/4egbNvoA0LlUWlt5JZ84KYNeVm2184nCPAYCahCow3wTafWIdlgXk3Y2eA1j0gi4iZ8R6blJ0EUDD7zepWosB+GN7o5tjAVQsx9lwNbJvfyBbGNRjILh2GsW0zR9ZigIY+2YFisECkwhy4k5GlB+wKSh6BLQ7K6LBDmcdMd8Z6MsuOniyf3dP+vnn8xwvo9ILf5tf0fZujvuOz7nGo8Q8kH4Oe7KwLySg2bznDejyIEDjsb9xfpjyI4Lf+JZLvlPL6e0y4SlV8aVHpIlBEzrsJqwJKbhIMfQoWsEOSfLDlA6LYj6WqM6PutYUOJo8EV8rLt6nIEQ0EBEh7I5hYlG2pa1oZQH1jcfuXqFO0CwzndgwwnPzNCZYppw49L+3snQ3XyPWjfG3+2EDNx+N5UO10Wz0jRTt5OE9KPUHYAc41HCFQUZDZ2Dw+/DRr7CxdFfqxcHwbE8lm5UDLab/5N8HAP+/lB70DgFqo4RDXvkuDL4mS+o+K2eSZBx1RpIsawJE0A2q4t5qycFO3Aq17fUrKXovUIAavHOLl2Yl0SDan+OUjYLBYkONVgLtpFyXKpGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#931fa30c16e2\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#931fa30c16e2\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#931fa30c16e2": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

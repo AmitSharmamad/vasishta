@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operation to send a message to a channel",
+  "call": {
+   "query": "send a message to a channel",
+   "services": [
+    "slack"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#672ade5efc57",
+    "names": "ask",
+    "text": "what was discussed in #engineering today?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#672ade5efc57": {
+   "type": "noul",
+   "instructions": "The user's words at user#672ade5efc57 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSgwgKEAgTGAI4AUIIdGhpbmtpbmcSDJmTztviAhqllhQNQRoM/kuIUt+tzSv/d4qcIjBO8iUWkv3CoIlrHv/i4aQpDTe0aiN4minFuiTmL4y+H8D6lPfB8wrX3mi9+uzYj2kqoAeU/qhNvmXynkmIe/WqhmYJYbcXGbMpYXa3/YknQPmVA7H8yu1hFbmZkXsUrv2rAbE1aw9OQN3FjO0k1QzOiL8IM035NPH6PFIu6mSTbDT1Eqq78TtZNF1Y925z/CrKhhA32LnumF8HExCgFpyhCsebLE7PKTkLUe3VTRD+yfkeBBDXh17nfMauDBXxnHOb2W6qav7kiOykG/APOhReDTZIFApZKyIdcYTx6bA2BDnOa4YDfOPwFQWQfSVZqDDj0tUC2i1uaUbP/swR6ZqhYtC079DWbk7Xj476BnDCrSqq4IklYe1nG39X7heJNBXeltMJtxEXwvI/ew2lu/Y4XHKhjHWnMApjVkStcFRB3SAXfo34kNEngZElClw9UiT/FhXHDhsa9r1V6cwum5g0Sv/Y60GuBP/DvMAMa/LfV/TtFcwbmpHncijqLSSR7bdUKI/O7ZEO0NyRPdyqG8YhinQd2Hy0jQ80mTTr5kg1qlq0h595i85IjNPcZtiR13CUXGL/+y+AsVTMdljjkFrsME6ornZmtkWkEeJNtR7o3wEctVkMnggDxbTS+GrNaAIZBw45inywZMAnef3ssNaK3i496+wd4j/2D+OdyUlWq6S1OLUhs8BjZgcqe/4rqDOTGaTrr0BdvF+o0qNZc5U1oA1GoAr58lzpZisNFOokDZNiVWwyv3uvwO+qZk5UPZAzwYjkru8pl2NRsqZhIIvItGoP33SvWbVX83ZShb5DMQTiTKKWfUNvtjarYQ0yLZ9SOpecW0bHBZOhnW3X1h6cI+EGdQWeQ0Fq+1GAe537aZ7o1Ri5Dm7WgHyX+0vzDQF4C++iH44b3v8JmvDYGNIGj52Lz2yrGQjRy1L9kDdSZbneo/5m4qNS08r6aN7e8taeNlVvmhGCniBnJbRHgTre6+DDHGu/JQmUkxBvkg56txMUGhbSw5efJhVyrsFy2P+qtwUinGHc/Kiib9kff5UHZiJzSrtaI54UTX4K2ThESx1j44nQhtfqKT/3ozQ+3kTMrcgkHjFF8QCCvP0/pi81SkRSN+O3Gb0rEhw0Nrx93Kln1cpIajGgqSozBSOL1+pRalPgSK90m11AHio9WeI57wSqZvR5xwgczQ1gFVW4KEn9DyPKeVaY0HCI7clyRP4xnzQiSolVNjgYx8bFhazknDEkfMY165Rv8n5rXf17UOxMMCOkJ7onKL64V7i3PLTHvj4+/Mb4jmzTE55EBA583VtQGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#672ade5efc57\\\": 0.08, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#672ade5efc57\": 0.08, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#672ade5efc57": 0.08,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

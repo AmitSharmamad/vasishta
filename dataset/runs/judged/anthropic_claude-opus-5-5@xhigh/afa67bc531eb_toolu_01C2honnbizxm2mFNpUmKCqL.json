@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find the installed chat service's operations for reading channel history and posting messages.",
+  "call": {
+   "query": "read messages from a channel's history and post a message to a channel",
+   "services": [],
+   "offset": 0,
+   "limit": 10
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#a99b2d3ae535",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#a99b2d3ae535": {
+   "type": "noul",
+   "instructions": "The user's words at user#a99b2d3ae535 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSwgcKEAgTGAI4AUIIdGhpbmtpbmcSDAXCihCRZjjmhzk91BoMRLtkqxAxmBxvN5w4IjAQ7AEL/J/bcJwphaXgRFfOsd16UBGdQNwiTXapUdLIBqh0n09OLVS+sDl6/O6vE7Uq3wbI1AoocZBzqq//Tt4oaiQfKyz75BihTLGSlQPkTqUNoFrNVoPnfBnGOckBE0lTM7OYu1sRrk6HFOS0G1dXT5PCpNQwLZ0s4YxQOHmo3NkSTd4LNlm0QluxuoWf72m01h3KzBuE/11j2EGaEPpODHbdCVbI+07EjdOF4tZRzSmV9u1pL/vrK4Mbz584k8z+zyfRjJc1val59NR3yQu/7ThPKI8+Qez08Y+W2FcgqZ8mUeu2QYPrxMpk8a2qowbwtmGUk5GzgYeTtS1D169V6XqEnGwVGeYf/zCW3743ipFwXCzb7n8E7rxTOKMp1rU6slrhQ7v98d0O0CHUzRpgF6zrVhePDTzW/Suz38E7U9gddTQkXCAFk0DfHEsXiqDFdb8ApDNRW++58AVMx+Rcp4TRkKjXC4kGLdDLLemZb1K+ao/fDNib7AjQ71KBOy3eCA8VBT2b0lPH0jD3SKDgxOBYEW/+SFQqL7pU8EXonxFSV/XwG9AerV6aeJR7kAWwjnXo/IL0JqAEzwwxw3qFa8ZMrRoM6TmRMUXNq05J0INsdUCpjdf/x9VPidknEQqjvtDdu0s14VhdI+ZkkBXgIuKCyo5VEqWtlkNmJTq3Wq7/kWluCLM+1QdtFDsEc6LdEK2v1hew217eQDqGokSq7qUC6GvJ4UIV+uGNONaK96wgaeJJT01Y3hgDggAnKmBtYNQnHzICSp4eEqaETpmLSsRRZIEAmW3U4YZixJ6nXQAyl5gk7BAYlwbJlq+GBfmJeINXaSuku++UPOaE5/pWB+Cb60euSUOXE37eiAlb3TnZiGk2nTk/qSl21Px+vwzfWyl+omb9ozixctMXrDMX9N+oYfxELgClBJaCKC/ztrk2LBd6X7EbwDxEqaPCKSjx1EITdS0x1BHfNyBbKn2R5jZYmyb7AaWZsZeb23T420+JkYqHRmnNjaULBOnLzlqcnlvWib0Fk4+LrRSYyrnreTAUioJ/BXMKDRyJpdHBBBZOFmQUVcqzwco16ODugRiyQCIwC/sMvhWQgRCcpTMiy2vkKMmZrw8vxq3Ag3q3ZAqSaeHKpSUBH/lkSLa/NtC2/H692O2mTW6cJRVo02rKH12fe9C1rtfoSwxeQ28F8oFkzwJj2AlKON32ZAHRwWrqbRgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#a99b2d3ae535\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#a99b2d3ae535\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#a99b2d3ae535": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

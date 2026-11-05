@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Read the GitHub operation contract for listing open issues.",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}/issues"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#7a4f224ad857",
+    "names": "result",
+    "text": "{\"query\":\"GitHub list repository issues filter open state repo owner repo name\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.37269,\"shown\":24,\"used\":15},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.35492,\"shown\":23,\"used\":6},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.326703,\"shown\":22,\"used\":3},{\"id\":\"document#fc9fbd091a74\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/collaborators\",\"searchable\":\"GET /repos/{owner}/{repo}/collaborators List repository collaborators Who can push to or administer the repository. owner repo\",\"score\":0.276285,\"shown\":14,\"used\":0},{\"id\":\"document#00e0c2ecb506\",\"service\":\"github\",\"key\":\"DELETE /repos/{owner}/{repo}\",\"searchable\":\"DELETE /repos/{owner}/{repo} Delete a repository Deletes the repository permanently. Cannot be undone. owner repo\",\"score\":0.272208,\"shown\":5,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#7a4f224ad857": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#7a4f224ad857 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQShgYKEAgTGAI4AUIIdGhpbmtpbmcSDOxWcTqjnYVqEb/crhoMpUMV07smHVshPHHNIjA/c8p+wEz8cJO/ri4anQePk7G9r3He7Du73ZoUCd8kTO8I8FeVYA/fO6C2UC/VayYqowV7iNqwgGeEBpDdtL7iye7P5dgMy/Br6kNMT5rGnV/D7mpWQsv3A6fECrZGkQXZqU0cghPu7RSRPQ/R/8c2qXi9xLQFNJPH5+kcfxP2N6ZIOWqmum4JjO64nzHolQrHWaCbrNnNXkMdXsqDWty2pPxc7/z0X4jHxQ3q9lqECPPdNYE4vHjLUDoO/oaF3m8uZ7Cm+/qZcZUxj7J/w0+sqFqAm7zJcK1GL8xjiM0TUQ96TyTr+QigGdgu/5AN9IAPq6KBGelyjtyG2/epkhevICR1U6WxwAoReGC3+Cqoz1rfTBYrvLIW8ZFY5XxLBPQVYLzasIwzehdXI+cfnGgFMAlejFAWUjYNVGpivC8Sy362UMtaETtyhAyYD+Y6zFDOv+EHk67+yQO6vQI9qH5e1ozpp+5xs7gQ1LuFI65/qvxyl8rnvaUlWWe7zIiNmoCESGHJLRzECIewjBePJdHeZI4Zp7HZfMcTG3VVgBXWjpRBU5VRMuHs2n82Anebd9hUF1eekJpkrZLI+LstZbxrMWM6kG3EpwVWQn2NuuH5dfC3oVvc7cxlKhPe9IGY1y/JC8ICBHD28CnA9vLpkH6Xe3y4mg5R9tO5CFWPD2DwfilvpBA8//eVcV2jiclwmTzdMsBzOrAvpOHQI/kGGRw0TYyLPf7gi6t5d6xj/f9RGBk3pL9O10IqNr2/rgYNlr5lcgg5qFF+OxQn9NjocTbA4W6wN2UFviOCEBgzGYjuQiclP5Lv3T5eQLOfvihtx73wfhSGBAigtWFpf4U+fuV89bu1A45317TCCb8LQ37QYeKA95cWK+5Dj1XQbF0uXQxsymLKatv2YldpzTynifu2SR/W9rfAZ4K7B0brRQpwHd6vxDtu1BX55rEg55T/97N1FcTa6SsYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#7a4f224ad857\\\": 0.93, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#7a4f224ad857\": 0.93, \"reason\": 0.95}",
+ "parsed": {
+  "result:result#7a4f224ad857": 0.93,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

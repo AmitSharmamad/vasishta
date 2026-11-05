@@ -1,0 +1,56 @@
+{
+ "state": {
+  "reason": "Read the send-message contract before replying to the hosting invoice",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "POST /messages/send"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#333105105ccb",
+    "text": "{\"summary\":\"Send a message\",\"description\":\"Sends an email to one address with a subject and a body.\",\"api\":{\"method\":\"POST\",\"path\":\"/messages/send\",\"body\":{\"to\":\"string\",\"subject\":\"string\",\"body\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#333105105ccb",
+    "names": "documentation",
+    "text": "{\"summary\":\"Send a message\",\"description\":\"Sends an email to one address with a subject and a body.\",\"api\":{\"method\":\"POST\",\"path\":\"/messages/send\",\"body\":{\"to\":\"string\",\"subject\":\"string\",\"body\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#333105105ccb": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#333105105ccb describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#333105105ccb": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#333105105ccb."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#333105105ccb\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.7}, \\\"arguments:document#333105105ccb\\\": 0.9, \\\"reason\\\": 0.88}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#333105105ccb\": {\"choice\": \"supports\", \"confidence\": 0.7}, \"arguments:document#333105105ccb\": 0.9, \"reason\": 0.88}",
+ "parsed": {
+  "support:document#333105105ccb": {
+   "choice": "supports",
+   "confidence": 0.7
+  },
+  "arguments:document#333105105ccb": 0.9,
+  "reason": 0.88
+ },
+ "outcome": "answered",
+ "switches": []
+}

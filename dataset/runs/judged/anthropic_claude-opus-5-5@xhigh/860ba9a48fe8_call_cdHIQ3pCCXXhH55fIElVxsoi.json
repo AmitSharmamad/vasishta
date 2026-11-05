@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find the installed web-search documentation so I can look up Python CSV quoting defaults.",
+  "call": {
+   "query": "live web search web page fetch search query operation",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#ceefc6effb2e",
+    "names": "ask",
+    "text": "search the web for how python csv quoting works and tell me the default"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#ceefc6effb2e": {
+   "type": "noul",
+   "instructions": "The user's words at user#ceefc6effb2e ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSwwcKEAgTGAI4AUIIdGhpbmtpbmcSDNcVOF9pZ/4q2SPucBoMztwLT7Z49rkq6BTeIjCfJSROVR+kg+LyNZ6YEaYvGAFyASkAdzmvxzGPjDAdFF5k9aGHgkRZ3mA3XKgsbxAq4AZETM+3sZlRaD+L9z9gWiP5bP0oN1sNV4D3IeLsNaVkfDowie/vGfPrM0xkTRhDIjA3ZVXwoDGMWJvyP9bzJu1WS9MSmWHB9GpXb4Pr4QUhmMvmIqglruQaUpOyN/Cd/1ajKoEhHhwWT1JugdXJB5n0TxSSoRsrTpGLgYyaWoAIxooeLxG80t0ogZfeiYeFluOF4htoxy5eRSx7Uv2gsIqw4rpzlOh3vGZLHyha+BfkIJTR30BVHjS5uTZ+QrLj1i4xGylF10LnVTxUssun1BIeLXCN77u6+kQkJLuvIqHFtw5JAECr/HBQc+5Oa9XOJEjy+EmC/NBjpSpyEepv97kekjdQWxZppQNuPIqiC/ym7wbEyjHUyt0u1MpONV1BxZItCrCr5DHVFrguy6kLcC0VQVCR1jvGASqwGf34mgCjDL2WFiKQC31iAjs2xj6bt0zq1oSGE6lMFmT5UmeGP/eZZkIpQzE3X2J76T4aioBDy/bFjp91FI+1I+vhTanIMUVKD4kD9DmNgGkP+QkvNObdn2DNgh4RfjFFD76rJLUWKUsjdWwZnPfNzYpFw/RXeKH4dTJrEbyrxt7DDiD3Ky6yVm51yolrl+6N3XNBi8a7VZBUxbpCrBv30MRM96ZeimUEZbEMexCH07uVopzoAmPVil+/2m2O3fxTYm0GhEEIbYdJGmOyyFPlD/narms0MC8pbI10t0+LBgZN/Hw3ZEwe7ztwN55CJfzBXCR22nl1t5sC6PEuS3szW1wjD+vVjoanQWdVFox0tIXBC9Dbtwt75xeaqo3kFTuMv+I4qaSx2WbBesiR8wpPmFj69LPnj09jxCxGVh0nVyQxTc0ZN+gxB1XZcIe/WRG04WHlyUmc2qLbFqzDfxvC8ZfcbQ+7xe8Xa4dHls+mwy7n1lPYvY0QavcxZbVvcil8kogYKO3xQioij2LHDUZ09fgGYnAs1o9NX33FFl3/K+gxcDDDlcEgP3qidWMeedaVuVbMQuZK9TkNCXYbyuECtYL4QXckSWuYPA3c6NHan4PaEjoDxOxSI+64UIA5HO3LCC0nnsbzW1ZwPwAVI24Fy0BJJP7sseuyaR9iIu9+00Pg4l1ajGDBw/5eY+RbhHMCK8fgJtBQoyPXXaWrfkJVTG4zuk60ejIYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#ceefc6effb2e\\\": 0.9, \\\"reason\\\": 0.88}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#ceefc6effb2e\": 0.9, \"reason\": 0.88}",
+ "parsed": {
+  "ask:user#ceefc6effb2e": 0.9,
+  "reason": 0.88
+ },
+ "outcome": "answered",
+ "switches": []
+}

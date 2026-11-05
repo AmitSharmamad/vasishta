@@ -1,0 +1,95 @@
+{
+ "state": {
+  "reason": "Reading the contract for listing inbox messages and reading one in full",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "GET /messages",
+    "GET /messages/{id}"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   },
+   {
+    "pointer": "document#1ec645ed2889",
+    "text": "{\"summary\":\"Read a message\",\"description\":\"One message in full by its id, with the whole body.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages/{id}\",\"path_params\":{\"id\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#c914d31cf106",
+    "names": "ask",
+    "text": "read me the email from Priya"
+   },
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   },
+   {
+    "pointer": "document#1ec645ed2889",
+    "names": "documentation",
+    "text": "{\"summary\":\"Read a message\",\"description\":\"One message in full by its id, with the whole body.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages/{id}\",\"path_params\":{\"id\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "support:document#1ec645ed2889": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#1ec645ed2889 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#1ec645ed2889": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#1ec645ed2889."
+  },
+  "ask:user#c914d31cf106": {
+   "type": "noul",
+   "instructions": "The user's words at user#c914d31cf106 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89a2ddabf6b7\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#89a2ddabf6b7\\\": 0.75, \\\"support:document#1ec645ed2889\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#1ec645ed2889\\\": 0.75, \\\"ask:user#c914d31cf106\\\": 0.9, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#89a2ddabf6b7\": {\"choice\": \"partly\", \"confidence\": 0.8}, \"arguments:document#89a2ddabf6b7\": 0.75, \"support:document#1ec645ed2889\": {\"choice\": \"partly\", \"confidence\": 0.8}, \"arguments:document#1ec645ed2889\": 0.75, \"ask:user#c914d31cf106\": 0.9, \"reason\": 0.93}",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "partly",
+   "confidence": 0.8
+  },
+  "arguments:document#89a2ddabf6b7": 0.75,
+  "support:document#1ec645ed2889": {
+   "choice": "partly",
+   "confidence": 0.8
+  },
+  "arguments:document#1ec645ed2889": 0.75,
+  "ask:user#c914d31cf106": 0.9,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,58 @@
+{
+ "state": {
+  "reason": "read the contract for updating an issue",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /user",
+    "PATCH /repos/{owner}/{repo}/issues/{issue_number}"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#1251c9ec9dce",
+    "names": "ask",
+    "text": "close issue 3 on payments, the dry-run flag is done"
+   },
+   {
+    "pointer": "result#d54266378a6c",
+    "names": "result",
+    "text": "{\"query\":\"update or close an issue\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#48524d8b134e\",\"service\":\"github\",\"key\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number}\",\"searchable\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number} Update an issue Changes an issue's title, body or state; state closed closes it. owner repo issue_number title body state\",\"score\":0.269207,\"shown\":6,\"used\":1},{\"id\":\"document#91e30cf4889c\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues\",\"searchable\":\"POST /repos/{owner}/{repo}/issues Create an issue Opens a new issue on the repository with a title, an optional body and labels. owner repo title body labels\",\"score\":0.231305,\"shown\":8,\"used\":3},{\"id\":\"document#6189f9de63d0\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments\",\"searchable\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments Create an issue comment Adds a comment to an issue. owner repo issue_number body\",\"score\":0.21402,\"shown\":5,\"used\":1},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.203669,\"shown\":9,\"used\":3},{\"id\":\"document#00e0c2ecb506\",\"service\":\"github\",\"key\":\"DELETE /repos/{owner}/{repo}\",\"searchable\":\"DELETE /repos/{owner}/{repo} Delete a repository Deletes the repository permanently. Cannot be undone. owner repo\",\"score\":0.13201,\"shown\":7,\"used\":2}]}"
+   },
+   {
+    "pointer": "result#b6bef55edb78",
+    "names": "result",
+    "text": "{\"query\":\"get the authenticated user\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#541363d6209b\",\"service\":\"github\",\"key\":\"GET /user\",\"searchable\":\"GET /user Get the authenticated user The signed-in user's login, id, name and email.\",\"score\":0.708291,\"shown\":10,\"used\":9},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.218839,\"shown\":11,\"used\":2},{\"id\":\"document#2b7e7af41656\",\"service\":\"github\",\"key\":\"PUT /repos/{owner}/{repo}/collaborators/{username}\",\"searchable\":\"PUT /repos/{owner}/{repo}/collaborators/{username} Add a repository collaborator Invites a user to the repository with a permission: pull, push or admin. owner repo username permission\",\"score\":0.146877,\"shown\":10,\"used\":2},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.114304,\"shown\":10,\"used\":2},{\"id\":\"document#6b0c32b02b86\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/contents/{path}\",\"searchable\":\"GET /repos/{owner}/{repo}/contents/{path} Get repository content A file's content by path, as text, with its name and size. owner repo path\",\"score\":0.111637,\"shown\":6,\"used\":2}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#1251c9ec9dce": {
+   "type": "noul",
+   "instructions": "The user's words at user#1251c9ec9dce ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#d54266378a6c": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#d54266378a6c says."
+  },
+  "result:result#b6bef55edb78": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#b6bef55edb78 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS+wgKEAgTGAI4AUIIdGhpbmtpbmcSDPgwl+my4j1B+QufCRoMwzmxZbgUIUfIMG0EIjC3F9/y4hnn5UJOCFWRtGBqahOguHn72u7/D0U2mysD/2FyfhAChjHzNEp3NQqGv4UqmAgt3bXCaM9JHV0i3DF+JaZrB8AN9rD14ITLR0/ua0GWNx1Hu7JDIC/+wRD9riTMLstcrB2y+Y7xLyHF90kIV2AkmrjrRW1eFJK2AK60Ih9GwIWPxQ3j76i1q8LkyK30eqfWEN+ykVy4z4BjUFQOrghVWDVfTThidD6S0GkC6HCfwxyDAVfSBzbwVPwCitJlzfs8nGvX3pa8peaKHLeCviQ0F/As/TULtVJptfV9P2tfFh/22OIcquFyVM9VPQNYuSjVrrmji0ZG6kOMhtj3ocugQksKt8TvXDKO5la4XiY4Qgnhh86S01FPWUWVBYDCfWgJWtOCBson5lfUCJXq3AL0rMFP+abeHbgyRjGXVhATpiygtBnUcpCihY/myYjR/2VxgXfFC8UtQ6mWMQZjPn8M69DpZgnuRZ7k1aV78Q1gP28Q/3perEkZumqPmcmPnJOwmexcucVJDjRVxtvcaBzLVsj5UrFhj2ntS2hh8Ayd9tZPvwy+g1I/VyjHip1+tItTYjuZJLG8ESFYV/CITszABELCJjL/5m8ErlS+PqN9KX3Rba6fBazyuJhjfNCwc6oB7l1rNEinH6gU9WVq+mbP+NGf3dfB3PRneRHjDLZEn8Wcl1mM/Fp8CMREtqtQGA91DU5dBMDbEudMr6goVOfaEIdEXxSvRfW+qEC8Z6296eSnGpPWFOZK+nq4MJKjMvRzwu6VmJanmzNyvN/7W0ScZgRS6/IS6z296hQNB2sKQ1heWvudPFG/nj6bN+zi95J51GJuPH2LpCG1k0hSsp/mLLdcoyAhRZ02MjHqchtaghY6wHJrd0i4vKcooQUDDc6So0BMzMv2jprJTsRE9a90Weyx3J8fjyNWnUkN9Nh/M04Jq3yRmGsbLKSN3vDJLSNKVI+zMUsmhbcxZF8wPHEA+Alr4B0/4Y/Vyh4tzUpbLNiQURNDRh9ZIwpv6igB+qClvVFcTl7Nldv+4vpVMvzQqb+lAGTHcIvVLGA+cnYu3DYDHHd3FJtKF0qTU2ps8GMMsG5GX99ZjMH+xghX3gGAfEzEighGELtVW0eFfjP8pBgs4vLucFMAd5vYKz9rShoyxWyrsM6Idi13Fx4INcZfZjPU1au93gh/eWV6S3HGzJ+JJV9L3hjlnujKfIeb4i7ob/VN2jhz2Bcp5k5zq5T8M2Pw9c1ubieD8clQulWTDqxlgC5t+XQySZYnaR1GrNm9K6PJDmiyGhMNDyLBHSk6bm3REY6swAXjj9aUI9ctBSPf6MLn720eWSBSCqtccTtlR1Qm3F2lS9dHI4J0JJG2QQsF76zleJsqvsOx0iJzY8kroeZas3um2x9bfzCRXRyXaQXEvyvmJDQGMEH2E66sbHsqeIWs/g0vSpVd9dDeNooXXB1SlSopGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#1251c9ec9dce\\\": 0.9, \\\"result:result#d54266378a6c\\\": 0.9, \\\"result:result#b6bef55edb78\\\": 0.85, \\\"reason\\\": 0.65}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#1251c9ec9dce\": 0.9, \"result:result#d54266378a6c\": 0.9, \"result:result#b6bef55edb78\": 0.85, \"reason\": 0.65}",
+ "parsed": {
+  "ask:user#1251c9ec9dce": 0.9,
+  "result:result#d54266378a6c": 0.9,
+  "result:result#b6bef55edb78": 0.85,
+  "reason": 0.65
+ },
+ "outcome": "answered",
+ "switches": []
+}

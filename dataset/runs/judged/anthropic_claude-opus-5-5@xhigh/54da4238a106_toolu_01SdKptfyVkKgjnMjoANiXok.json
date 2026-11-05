@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find the installed service that can read the #engineering channel's messages from today.",
+  "call": {
+   "query": "read messages in the engineering channel for today",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#3569836c8f35",
+    "names": "ask",
+    "text": "what was discussed in #engineering today?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#3569836c8f35": {
+   "type": "noul",
+   "instructions": "The user's words at user#3569836c8f35 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSywgKEAgTGAI4AUIIdGhpbmtpbmcSDO5WJuFhdP7cm66k+RoM28MTqkYjU468cHEeIjAvapGa9qptsZ1ReaQsNoMpwQTXwBSYAZfDNN7OirGU/78FEywmNMc3YeFYhI0qi3sq6AdPyWeF6WOvTJnqpzfA3K3FxEUHQHuI+vmwHc33YWxzCoo5D2rPCqhe6gmHlri+kZBsLjmgdAxJqtdRnf8Hwm5DuMr5s/VQi4FlZesQ1jOFPTS+JQLIjJ0PbUNmPMXB81nIXStnI1vDmicMVi0L8bvUl/hDzODhpEZWaJLfSp4cYjPklBRd5hLECdBweiqfelIcw1Hpm5+DibyasgXq/go5yLMLQvexn/o0RaBs2ivSDW36Hl6lHaz7CIhZTwPazkAIg7FpY/3wxdelZsrlePUuhaU2PGfz/M0PWzy4PE5nWXsBZJjujdIyHEu6FeObc+lGC8qLq1Mty2eRbioPr5gmz2hjTXpMlUjOa8sf6VxEeKlAv9h3PvegFal2EVYbeMq9tkxnqSspPZbvCTne3OFVZcxf/TuPzXnTNcpLFdmUL/aA6WAKHngOFPto+b39a7g2KI4LHYAf9wOYznYp8SW4uQcDHtOwUmPP8k7ltwVU4oao7jp7uKvmLRUFI1updLhUsgQzXuZScBeSAeq85jUyH4+gpPECt1jQAR+x7g6/Fy3UJRxPjQQTL4zCxMU3MBDwb7kUyViOQaF15rUBi9NmLkQTN1HF3+wY5kMWbZhQhHYAP1dj2MznvShXLOlNkWOXQVxIePfHNSwIxRIpm19gixJIaySlV8OBDaLFiyP1Hp6z7mBrtgiWuspPlCrBLED4Y7HWxaSbUXS5HC6lv/DfyPwAJuKV2/i0jlQJDPdmaoZXBLBk/ZE/9gQUcD/R74euKu/UdKegGN5vjpFIpYQ4yihNSdjzcw40VOgxfD06plJhM7+4kYmUHuVl+5EBhfYynbFZIycU6xNA3gcX/j3Xy8dXpLjcBQF2bkh2xVR3UBOk3++9Ks2yrIWFOgtz+5CaVMZoXIayzrEmGT4x0Sn05Chr8ojAzdrMwGwUUBWUINYxVT3wYMGw+cAZds5Yi5ZHxYl28KrSEW9L0OwEPeHB92ZGvRTARi3tMgNzAeYhukxR2myVonPDIaInOzdjLBzwaINeWgtAX+OWulxFNwKul2EjbmcPFGdRkZKheLF5fWeotxcTeZzsZ6khpMI5x0cGP7RhMlnZOPfLsCc6y5Jlgz+xMqqKMh4fa6PlacF+MJyZ6HqFoEtpVLsu1+9SrvDsLZJhoSPeFV/oIGvl9KPYjPy2fmRds2x3GE27eK18K/LWnyoce2vnCQn+W0EZn9JiJZVOxu8BKjoRv5SpoJW8ckH2AjI24vdNPYFVJeyjKUsNTYL8xsObwh/hCkRnCfn2FBY3OAbzeAVQ8hotYaUQwvVInfnLPAGbDNV3kN4NdoKy0JJxfPbcGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#3569836c8f35\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#3569836c8f35\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#3569836c8f35": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

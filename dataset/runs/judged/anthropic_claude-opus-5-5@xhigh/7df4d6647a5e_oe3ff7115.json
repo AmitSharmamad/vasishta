@@ -1,0 +1,69 @@
+{
+ "state": {
+  "reason": "find the ids of #engineering and #general",
+  "call": {
+   "service": "slack",
+   "method": "GET",
+   "endpoint": "/conversations.list",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#b836be3ca967",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   },
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#d1831e8b0aa5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#d1831e8b0aa5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#d1831e8b0aa5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#d1831e8b0aa5."
+  },
+  "ask:user#b836be3ca967": {
+   "type": "noul",
+   "instructions": "The user's words at user#b836be3ca967 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSwQgKEAgTGAI4AUIIdGhpbmtpbmcSDLyvvarWYQ6xdl3suBoMk+q1EtAwkEbxAYu6IjChGRCNb4HnmZQPdawtoyoCY5wnmZMQq3mqHGKAdFtLx4aglnuLyDPbFdOMaO8OML4q3geX3HoPwV/KjRhJnEHJm6KyTTwSgflir5FzmYFAfz5vpg02yErW0m0UFg3m1T9puEF/6ljhhpGg/pX4KdH04KUPam2r4Lo1En5GgFN1LQtOYbXno2UAJGEt1OXi7BdO7YWb0mPQoB4fB5HAHAF5PfzBWspRboANB4QPtAnukbgpKnNRcrdDOnP7Z/SMp+yOcNTUeb97CFFFnKyW8JL7cBLMYemN/OlLn31UAZu5QtSSOlPbKiQFAg7nuDU3DLJWnZTyYvCi3B9jQEzZWvDMbiPNzt/qiERlQ+4Nv+tOLCT6WVTzoMowu8aeYnmjfn8Ko2VsA8/SgVkOhCxRXYKlwldlH2Uq255+E/CrU8Ktl2KKWMSQt6CfTv4rOTA7GDrACtW9V34GUXMwodJk275jLBitZ8oL8vkWn5mdjRq2GEmSB2Hiw8tJrOUxveatxOPfR0eTe1c77A/gMMfgBYr2IPnVGuuQRdsABh3Kq7MdRs5LopaxmoGQRj+UeORu2j5zzDzmD3jiFA5cr0fFWaE4InPjlhDI5K/tyAsD0BQZY68y5l+m6KdfQI0RhBStwTYCPpH6Fs+rs0IuT+c0QJczeBTyyhc+3wfefp8gBG4QsM0TIF3hAc1zKcXqdbjFmoitKG95F1lmFprq4MpSlemFAeQJmIItYuNfZkCkEgjtFPZeeZzMTXKeCUXQZgYkna5rXLyYwK55MgC9FweciiLLRrzMiDNL1TF4XMJYa07PzJZjLhzsxQFecUu5p3knon9D32jT8sTFdw76UhpnMQ1lPCT/yiJFA3uCZvOdu5qMydwhwL5eX2sR/G931ZWh8WJf9d33QVh59D7YSI6iRAQxaEgUGFAaEshoHC5oQv33KDrZa74axEjBOhK7jYKsgNYoY5TLh3Rr1Wq206KILeBcOLsGmg9tEsQgTENNJJe3B8XPEvTcIZYeSy/aOjnae2eZDGUnwvGcWhWWnXaJPMceZqc8rTz+LXX6MMNvILS8KlJ12UTJXmmnD4h0BS5T7Wrnus978Gx8mzFwGQJ920Xv/LP/ZIej/IEhZWmkEfpDYzcqT6usc8A++adaRPWqCEzH+n3T3IE4m8dB/Q1fio57M2ci2qGnnPraPG3QLELYUmoW1hjJgASaYSuKTGZk4krRCm9FZTcD0hQyqTPuuyVwhXd2+Zmzb/5NI5hUP9os8m9PFhIkMbT/fcf8ySf0wz0KsYnXmeTmYEBbnxmrgW9LNTQIp2qgwkoQx5yBucXr+/WC7qO1o7UjD4qqnWcWhokOeI0lG/An4LjBcofmE2I9OcB2S3YZWmm40VvSd7PDFlsYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#d1831e8b0aa5\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#d1831e8b0aa5\\\": 0.88, \\\"ask:user#b836be3ca967\\\": 0.93, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#d1831e8b0aa5\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#d1831e8b0aa5\": 0.88, \"ask:user#b836be3ca967\": 0.93, \"reason\": 0.92}",
+ "parsed": {
+  "support:document#d1831e8b0aa5": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#d1831e8b0aa5": 0.88,
+  "ask:user#b836be3ca967": 0.93,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

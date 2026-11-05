@@ -1,0 +1,85 @@
+{
+ "state": {
+  "reason": "close issue 3 on amit-dev/payments",
+  "call": {
+   "service": "github",
+   "method": "PATCH",
+   "endpoint": "/repos/{owner}/{repo}/issues/{issue_number}",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "payments",
+    "issue_number": 3
+   },
+   "query_params": {},
+   "body": {
+    "state": "closed"
+   },
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#48524d8b134e",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#1251c9ec9dce",
+    "names": "ask",
+    "text": "close issue 3 on payments, the dry-run flag is done"
+   },
+   {
+    "pointer": "document#48524d8b134e",
+    "names": "documentation",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   },
+   {
+    "pointer": "result#c1f43b93c532",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/github/user\",\"elapsed_ms\":0,\"headers\":{\"content-length\":\"74\",\"content-type\":\"application/json\"},\"body\":{\"login\":\"amit-dev\",\"id\":4821,\"name\":\"Amit M\",\"email\":\"amit@example.test\"},\"file\":null,\"ended\":\"closed\"}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#48524d8b134e": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#48524d8b134e describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#48524d8b134e": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#48524d8b134e."
+  },
+  "ask:user#1251c9ec9dce": {
+   "type": "noul",
+   "instructions": "The user's words at user#1251c9ec9dce ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#c1f43b93c532": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#c1f43b93c532 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS4QcKEAgTGAI4AUIIdGhpbmtpbmcSDLn/yMVM4aj9Z4Yk9hoMMtYVc8Pg5gKZEIkfIjCqEIbPPUOgQy0aYEyHHbnAXZ68RX0bXEkZjhZfsFxbImG218UMHALRnzVlccTWDccq/gaJ1XVekkbFU85Zkk4CFNKo1HQQ8uuvO3QWSht05KiPa7QW4REalgGv2ewFy3nAVGd6eO96Zvedm35qVg8uX3PO+QumGyVJkjeQJEe8tVG2UHXxb7fqPlXxiia3Pg2d+pUgWZ5GpJtlCP7Jde3n1xGk0+3bCQec+vkucu3YBsyoM13u8DYc1xQ1h7CBulsCaJa1koZDjQcz9Q0tguD0b2/tLFuYUAWhKd5sM7cFj7dfRNkEZCu/Kq2zQ6SXywTBJJge4WrAjI5hnrKv3g4dwCsVtmdeXKixqv7rFFs8H0i9NXl2dqUGopK0czuiDyg3YrBAt1MtQpJ6PmWUtnaIzdAZkg4XJEEGu7U+qrvuLtLcLrGwFBWcE4zaml+W3O1SfmcryK9LwsxbkkISyc9J4ISISzDYuo0t8I6QlBTWGijnWmf9ar/DEIZlNo2RDeYcvhXDZdQuXvLKSg6RSUaPv28LxoXoq3ftMW18x5jKaLvPL3fm/JsgTOudRZROm+y0eoYOsbw09l8NS+h675IyNArmkbHCDJ4fzzNKNUTfe/EUNJ3bIVUtAvxZ8sT2DRZPO+q+U5hHJwo4KRpl1WsRUNNX/2ZCzBL9ReLEkmboYCrQODMRoQxUzumpmgKp4Dld5YQpBwXjbqZQjEsLalCwhETGcA0u4n2+8qXpwfTDOFJym6rH9VgrTAjkJu6ZHGHZbMMEJMqqB1ZVmHPz7WksmIDQoYQCAcDQeUGBuW76dRz/RkuUcl4lY+CynSAIGAHMTzJ/BxB1HXruWmMRoCD20p9OSEH6CbbQZCWlS4aJNnoEzbXWXHtad1NDbKMRKVgvwT5WcXf/wQ0oeBpN2EVhQCJZmWywV3+k3iQMVGRQjaQ95HPcEow2ouNxu241DK9NOCXNLgqUC0NQONWomH3pOTGg//5tdyqtxnNu9N9TngdQ5Lx+Y+MrgqRbFdoJvNgo6kaYbaPUnaqnUtPqs9PoiFU0LQ/JsDvAEX+cZ6s4Sawci3/LmYEVUXMOKOIPgXLCW2PEw9ntHNfDPTvRe4k7SqWkdPRbeseNkbQMfN94pLXr2rEWAxgUJdq+0iHK4A/pnG8Yrs70XH5Cwxr2IXCL6ohQa0cQNVoxn3KJQ2QdjIlahfq116qvbNNvZBe0h/dlEQB8JnttQBb5uV5cLb8MBnZ8IwBwadpINDVtvVhfNhwYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#48524d8b134e\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#48524d8b134e\\\": 0.93, \\\"ask:user#1251c9ec9dce\\\": 0.93, \\\"result:result#c1f43b93c532\\\": 0.82, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#48524d8b134e\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#48524d8b134e\": 0.93, \"ask:user#1251c9ec9dce\": 0.93, \"result:result#c1f43b93c532\": 0.82, \"reason\": 0.95}",
+ "parsed": {
+  "support:document#48524d8b134e": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#48524d8b134e": 0.93,
+  "ask:user#1251c9ec9dce": 0.93,
+  "result:result#c1f43b93c532": 0.82,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

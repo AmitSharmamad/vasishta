@@ -1,0 +1,95 @@
+{
+ "state": {
+  "reason": "Read the mail operation contracts for finding and replying to the hosting invoice email.",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "GET /messages",
+    "POST /messages/send"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   },
+   {
+    "pointer": "document#333105105ccb",
+    "text": "{\"summary\":\"Send a message\",\"description\":\"Sends an email to one address with a subject and a body.\",\"api\":{\"method\":\"POST\",\"path\":\"/messages/send\",\"body\":{\"to\":\"string\",\"subject\":\"string\",\"body\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#ec6f03d1d77b",
+    "names": "ask",
+    "text": "reply to the hosting invoice email saying we paid it on Monday"
+   },
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   },
+   {
+    "pointer": "document#333105105ccb",
+    "names": "documentation",
+    "text": "{\"summary\":\"Send a message\",\"description\":\"Sends an email to one address with a subject and a body.\",\"api\":{\"method\":\"POST\",\"path\":\"/messages/send\",\"body\":{\"to\":\"string\",\"subject\":\"string\",\"body\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "support:document#333105105ccb": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#333105105ccb describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#333105105ccb": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#333105105ccb."
+  },
+  "ask:user#ec6f03d1d77b": {
+   "type": "noul",
+   "instructions": "The user's words at user#ec6f03d1d77b ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89a2ddabf6b7\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#89a2ddabf6b7\\\": 0.85, \\\"support:document#333105105ccb\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.7}, \\\"arguments:document#333105105ccb\\\": 0.85, \\\"ask:user#ec6f03d1d77b\\\": 0.9, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#89a2ddabf6b7\": {\"choice\": \"partly\", \"confidence\": 0.8}, \"arguments:document#89a2ddabf6b7\": 0.85, \"support:document#333105105ccb\": {\"choice\": \"partly\", \"confidence\": 0.7}, \"arguments:document#333105105ccb\": 0.85, \"ask:user#ec6f03d1d77b\": 0.9, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "partly",
+   "confidence": 0.8
+  },
+  "arguments:document#89a2ddabf6b7": 0.85,
+  "support:document#333105105ccb": {
+   "choice": "partly",
+   "confidence": 0.7
+  },
+  "arguments:document#333105105ccb": 0.85,
+  "ask:user#ec6f03d1d77b": 0.9,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

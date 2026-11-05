@@ -1,0 +1,83 @@
+{
+ "state": {
+  "reason": "read the README of amit-dev/vasishta",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/repos/{owner}/{repo}/contents/{path}",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "vasishta",
+    "path": "README.md"
+   },
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#6b0c32b02b86",
+    "text": "{\"summary\":\"Get repository content\",\"description\":\"A file's content by path, as text, with its name and size.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/contents/{path}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"path\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#d52e41aaea47",
+    "names": "ask",
+    "text": "summarize README.md of my vasishta repo"
+   },
+   {
+    "pointer": "document#6b0c32b02b86",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get repository content\",\"description\":\"A file's content by path, as text, with its name and size.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/contents/{path}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"path\":\"string\"}}}"
+   },
+   {
+    "pointer": "result#a42a080c955a",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/github/user\",\"elapsed_ms\":0,\"headers\":{\"content-length\":\"74\",\"content-type\":\"application/json\"},\"body\":{\"login\":\"amit-dev\",\"id\":4821,\"name\":\"Amit M\",\"email\":\"amit@example.test\"},\"file\":null,\"ended\":\"closed\"}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#6b0c32b02b86": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#6b0c32b02b86 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#6b0c32b02b86": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#6b0c32b02b86."
+  },
+  "ask:user#d52e41aaea47": {
+   "type": "noul",
+   "instructions": "The user's words at user#d52e41aaea47 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#a42a080c955a": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#a42a080c955a says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSgggKEAgTGAI4AUIIdGhpbmtpbmcSDMGFDLRJWQQGcYosvxoMYI3SyNi9E+pokr0AIjDFrADKilduExiQLtDUys7tsWZzc0uS2e/BtXtyBsUNX4Gn6uXgRcUnmeZ61t7ALhgqnwfHkP4T8twGGF4tboWSwX+/qbo/cJGxfWirquYx6xemY0K1qY1/vmmDm4CKbONY75XHo/yqwj9xHy157FAwcwY7WXFAbigb97Th3x9TyzrcPNdHyJfPYVL0n07tYAiEzpheUvpfk63ggM8TBsbE1oA6pHNjEnPTLPVNUvVZC3wEE9/EiWvI2EBdl7h4fRCcM2TfIJd/V+25/ZDm2def0y98D6hj1H+s/K5PAaIfWQq2APTO9NheLJ5iSl2+LnJwsW+76lBVRbhQ7BZ2Tk9TB4Evs0+pVJC4zXnLpK7oXagKMSLIh/pjZTXKiek/mXsLunICkxPQN075+ePPfpXHVcxgOi3tL5kovfAtGeDfCkS8m7Wt9ZScNMuwGtycYAd8dOde6AKLWk80uHiZcQ0rA/cSG6cpca93KM0S9njHyOiXB1A/o35pFP7Uvr5AZmI+axvKqsMkBDQK+Xvgjz8tUXZ06So1SFtdxExYuPk7cCV/MLWsaFwQ6u0l0dEDKOFU/7Tb2ucZCkN+hARw+kRwDKftrJcr8lP94WIEUQdcyOhiz3QZyiAf1IWJs0VctO0wAj3WGt2/sDKWdyRa0mQ4Q4jrFJm0cC8UaG21wCqc/PJTq6sJIbGjn4QtlKpzFA+stVRdPSNKFJr9sczIb/BlgZlEsLM3LtGiQQM53fcsdGTQ5y4XamcijX8GjADA8MBoBrrf2b+Co6rqP18W8bV72ttuBsqvpSgxHCTRnXBmzpJwFutia8on4wkjD22FMKKbLzec9kXKG19tYXBxS6TuD60JTbZQfXBWHIwhJrsepcfUlB4pADwxT5w/VdNaNVnkeHcWqVTfdoaCLVfOdonDxxWoDBMfOY41Te+KZ7bmSJiHrxc3hyRyHBhZpXsPDIFBS8xq5hTqYN4KcqRDh87ykdp7adhjX58scJdl4m9DAvDvPtPIOyQz3T5X/fztHVdF30Y/Z0blQ9kgBqCrMnVyRRy1oPAzzpdGKfl5XlYxc4pRGfApX2BqTwxmRk7tBt31MTh6glH8DDeLB+8KJ7mlapxZsN8Z/ylLWf2TymZ4joW8OfskkY95+QlsG4EEzG5tQUTn70v2js+fZbm8/MlCMiCw6BfJvslAAXqDDCl60QvVV8i5oZzMFZePogECrjDJM+xW+CHW/qsHr06HAMs1AnBGR3JFtjYis9C4ghQqOaBK9++o4WWzbvT2fcEIsyXrYCwv9seUII+JAWkfP7IiNZoYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#6b0c32b02b86\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.93}, \\\"arguments:document#6b0c32b02b86\\\": 0.88, \\\"ask:user#d52e41aaea47\\\": 0.95, \\\"result:result#a42a080c955a\\\": 0.9, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#6b0c32b02b86\": {\"choice\": \"supports\", \"confidence\": 0.93}, \"arguments:document#6b0c32b02b86\": 0.88, \"ask:user#d52e41aaea47\": 0.95, \"result:result#a42a080c955a\": 0.9, \"reason\": 0.95}",
+ "parsed": {
+  "support:document#6b0c32b02b86": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#6b0c32b02b86": 0.88,
+  "ask:user#d52e41aaea47": 0.95,
+  "result:result#a42a080c955a": 0.9,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

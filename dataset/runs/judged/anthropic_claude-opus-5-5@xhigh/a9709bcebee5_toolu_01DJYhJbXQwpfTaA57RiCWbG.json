@@ -1,0 +1,56 @@
+{
+ "state": {
+  "reason": "Read the contract for creating an issue",
+  "call": {
+   "service": "github",
+   "keys": [
+    "POST /repos/{owner}/{repo}/issues"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#91e30cf4889c",
+    "text": "{\"summary\":\"Create an issue\",\"description\":\"Opens a new issue on the repository with a title, an optional body and labels.\",\"api\":{\"method\":\"POST\",\"path\":\"/repos/{owner}/{repo}/issues\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"},\"body\":{\"title\":\"string\",\"body?\":\"string\",\"labels?\":[\"string\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#91e30cf4889c",
+    "names": "documentation",
+    "text": "{\"summary\":\"Create an issue\",\"description\":\"Opens a new issue on the repository with a title, an optional body and labels.\",\"api\":{\"method\":\"POST\",\"path\":\"/repos/{owner}/{repo}/issues\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"},\"body\":{\"title\":\"string\",\"body?\":\"string\",\"labels?\":[\"string\"]}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#91e30cf4889c": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#91e30cf4889c describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#91e30cf4889c": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#91e30cf4889c."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS3wkKEAgTGAI4AUIIdGhpbmtpbmcSDJ25hX+g1/3bJ6l3wxoMjToDpUtclJ6vj41VIjAT6x3i8G30bL5P/ptTC6cY/m27kIZA8XKWJo2J1wpid8h/GR0Fzil30wmGNlZsEN4q/Agd0opGcAFgE5WcZc5AD1nFJq8TQu4GFF542KkY0qHIqgYF0s0eeSxMjiLvWc52b92ZNmCgZutkOIHmyRTSyC2i9YgC/NXMfLo69v/mOkYi8NY1tM2JtYH7oGxybFSCT03JEkV+cO5K1RPQXohgu0nftJ8cFWId/i7KZ03wm7HqYomIfEhKMO+jffumimhdrjYTyaoEoPLkMFJ0k7u9onTZCMglx6bzzbvWejtbNQs96MRDj4j7U+Ii/mesXk8gqWZtWaQ5AKc9oAm3VJM6sU/7hU5hVR/YplI6MlMYQ+soKUq/NjeQm1jhYEMIq4DXq9ZyikVYcx5hhIbD5ndECzJDLKUIS1GnzoI2hcfXSt0B3BachMRf0zRXCm4/cuvg2wnHRsitbjQZ9SSKGCzXnTjIrKSeFGKFZXqb+xFrlPJ6MouLeNspOUaVn8YyOWMKvcGUVtUVO/GUH89opyiiczSJ0lwXTz8EqESDTVMPCHLEaMYmONNSfUsWvPx9KgY5UcNTnn8E9M5u4WskCBD3V3uRtwMp8mtnZE2PTpmkHhUxQpGa+W8YmVR13gVBAcPBR8TPNuKB8IOZ5/ZDv+3kMlIiMAcVC/gleD9S+Pf/pS3UBPPZyMSya9Q3vzmjOTvsuvfld4VP1Qy+bNFmuefv7GNpqWPQ3o0yXRUm6UjONeXB8pVw18QBlnvt1xXK1lq6DqOUCuxeA5ElnN114usGrFjijYRfRexZHmk4uawXHqMxn4STt1hxBCw2DUPrrptHi9IBnaTHYgBDaY57ItHDKqyMWLCfmqLGRXf6MU5g9DZzF0XwLrFniecjqvNrMe60vY2IqhQrBMEW1Wn7NveQjlIAvk573/o+CI3MINZ2Jq4GYMtqzNGVC89B+Wzl7N6E3po+G2r7OHeawxBFkzfM25K4zQS6HLx3QzUKKGRlbz9zFqxtvgUGPjP1owBenPxfCSVJYYJI8MxTZ0HRwM/2ceBiOhIpIcT4n9R7oZu/C1BvG9zp/MqIUOBx2o4fspzxZSU6OUI5bLSatOeqpzMEPqtcnQVOI3W7vs4SqiAarxwHWaLJmBB7MjWYXJ9YbAwgjRPZvZhkINzVyLp/pM5sH60TfoktTvzeXT6MONaxkl7nh/gAY2gt7wPXP8THqQA7uaetVXKwMDN3l8a9eeZ9SE6CWb3hYFWyVjUt5s1Z+QAyzedKTt5lSEsDNxfv1nYi7KMBdalu/0lyoSby7rpsmkyit4MPoMBO74vZG2K4TdfbGcfrfnV84D3tzw/KcYTCvc2QmjAUm6H7QHk8daiwIdqdb21R+zAy590T1ilc7ws5ZaUOUnm4ey4bfcJpXf3jNcnvs6eI1lLAnUW2Lld3240hxSc9ISJaRO2avRlfp0tSj45gs5C7WZYlpTKBcDNYvreo9kv2/yqrhLKgAUQ5V761K28v0YWsz/i91KgEnDMvH1NSvJwXcAs2LuVCW140eTg668uPlwj/gFI7EIsDHb5hiZMEVD/UXugxcVQ0UBErv3ZFvMXxz25ffA+KahgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#91e30cf4889c\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#91e30cf4889c\\\": 0.92, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#91e30cf4889c\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#91e30cf4889c\": 0.92, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#91e30cf4889c": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#91e30cf4889c": 0.92,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

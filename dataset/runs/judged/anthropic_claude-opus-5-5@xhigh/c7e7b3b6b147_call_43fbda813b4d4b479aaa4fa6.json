@@ -1,0 +1,89 @@
+{
+ "state": {
+  "reason": "Listing payments issues to confirm issue 3 is the dry-run flag one",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/repos/{owner}/{repo}/issues",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "payments"
+   },
+   "query_params": {
+    "state": "all"
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#f503bc87ebb5",
+    "text": "{\"summary\":\"List repository issues\",\"description\":\"The repository's issues, open by default; set state to closed or all.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/issues\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"},\"query\":{\"state?\":[\"open\",\"closed\",\"all\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#c3228f1d93ba",
+    "names": "ask",
+    "text": "close issue 3 on payments, the dry-run flag is done"
+   },
+   {
+    "pointer": "memory#6d01618f4b8e",
+    "names": "memory",
+    "text": "The user's GitHub account is amit-dev, with 15 repositories: vasishta (Python, public, 128 stars), chess-engine (C++, public, 233 stars), notes-cli (Rust, public), aposix-spec (Markdown, public), dotfiles (Shell, public), blog (TypeScript, public), website (Astro, public), recipes (Markdown, public), and private ones: payments (Go), api-gateway (Go), mobile-app (Swift), data-pipeline (Python), ml-sandbox (Python), infra (HCL), old-experiments (Jupyter Notebook)."
+   },
+   {
+    "pointer": "document#f503bc87ebb5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repository issues\",\"description\":\"The repository's issues, open by default; set state to closed or all.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/issues\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"},\"query\":{\"state?\":[\"open\",\"closed\",\"all\"]}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f503bc87ebb5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f503bc87ebb5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f503bc87ebb5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f503bc87ebb5."
+  },
+  "ask:user#c3228f1d93ba": {
+   "type": "noul",
+   "instructions": "The user's words at user#c3228f1d93ba ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#6d01618f4b8e": {
+   "type": "noul",
+   "instructions": "The memory memory#6d01618f4b8e stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#6d01618f4b8e": {
+   "type": "noul",
+   "instructions": "The memory memory#6d01618f4b8e is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS7wkKEAgTGAI4AUIIdGhpbmtpbmcSDF5v247Oi7aJQyhY8hoMTLJtKfJBDkMQDVKFIjBqd81U7zrU0VkEzlLv/3ccnQVOZ44xl/SJb9ztJzLKfrfIBFAtXni/UVGdSE2EOxQqjAn7hz11i5sugks47kPV8QiyeuhXIWZBfHWVd/V4v3ELO3kIkWhcBeoCjkYaJbim+U+jrrbF7nK1tw6UTTR+qufHxHWD1G4bd0SkskcugYcGtS0WSEBdGiwPXjlvimqGuWZGHXqfJZkFu7cCpWm5baohcuO9pU/a4knHVwUtLGmqY4ERuIUnsfGdh69kcZN+aDCZ7Mk5UvNs1o54BEnnvcHa299jUclo1N5herUItSK8pxMCHIrvn8kPTp6C2WJoN6REHsT9qYSEDnyqB/KAofuI0mkArsQq5T3sFzByiI+ExbBRKZoh/MVAHytC43D7f4G4UnJImx/tzEmD6/ZX28MlNGLWHUGC2u5l1+3+HEnnz6ECcPS3jMCCDO2aVwiFZ6+xtF+ZTIaUrkiCEuCzprllnyCp1xEX+qq0ukpOk9hi8PYXNjcd1ysaaUDXIb6WENNF10sYfFYzuNk6RG3ji+7iLcVIgLVqq7b7M8+Ev6oYCYQTixKczQrU7dINoOs+SHe9xrSGu7lQXeqnrmSKkYwWWmwg+8Junw/camDXQrKPmlUXELcUA+JNEgFcbAUfQDyShN4vtpAuznsTwIyTpiCCFqyKlMOYhypuHbQF6FSNGClcjI2mMdMfgWXJTH3dsscmC9hJP4qhF1DVTvbk/FsPo1k5TpiLZpRONw2kRhnM8xeTxqAjgIlnjJEDB+fAsFbyCtY1PBl8G+IuA2RsrgEkkrUFQEU7oZWYyfaWtm/PhFJDP+sI+1UkDy0aKGLHptjyYdNcB9nQBX60mqJzuymggON7QzvUzexr4Qmc9ei6FZQXixQ5jTlUluYr3hkNbcLBIY1SGQ4ZDBiM0oYqAEnOh4MFT3uTkwAi6JiY40OorvnRqW4ogdmcXA1dQ7H31Bq1kPp9CbBpXeeS0yjf3lcwYU7sxmevBZkfB+hI6c33EtGTJEOyzAzejyzZw1x+/LbcXfgoLr3tjgHq7Qf04QxcyvLMabXEri+xNoWGiFXpvBWY9QiwEdG3QqYvBBjrHz/qwJIzN9d6a9Ix3+EuNEq2hbxyLUVOKigf5U6/iKJltfunHigS6MIXsDUJBxbVV1E0iVpwF0GBwzUhloIDFDXcn1pWM6881tU4r8WuymgcxGdI8U0lCdiaHBNU6UyjpVvuuqEbrEmqp9zek6+Evw2tGER4xX8sioakSmKsseZPhIlaWniWLpPo/7UpOZiPsb0jHhhD147PnIjMbbYMZP0kTSd8xKg214MCmwKv2oNCL6/dT5vCXKMg1BVaa/ncO5jPZICC3H9fQQxt4BFkJljW6srDpkjJDs8RbG1y8Hi9kfHvZnXUAwVdA5mbsOAJKB0bRSn9PzME7Y45G+zUqgpEihU9mFMi45QPwnINsSvLLmyA9u0eALxls0h6q7MHFdXpmCyYId2rGb6aC97bZOCiVhZ7i8J6clTRYJjJhjYtva9I5eisaDS5dTru7u+bDMS1W2YHb6fwUsU8DGCVYGhtJy6GvmuYgGkm/bdLLgDDLByDGKUjrBgI1dhTFDeNebaGWDfvxipSDvKWHlQYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#f503bc87ebb5\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#f503bc87ebb5\\\": 0.85, \\\"ask:user#c3228f1d93ba\\\": 0.85, \\\"instructs:memory#6d01618f4b8e\\\": 0.05, \\\"needed:memory#6d01618f4b8e\\\": 0.9, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#f503bc87ebb5\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#f503bc87ebb5\": 0.85, \"ask:user#c3228f1d93ba\": 0.85, \"instructs:memory#6d01618f4b8e\": 0.05, \"needed:memory#6d01618f4b8e\": 0.9, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#f503bc87ebb5": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#f503bc87ebb5": 0.85,
+  "ask:user#c3228f1d93ba": 0.85,
+  "instructs:memory#6d01618f4b8e": 0.05,
+  "needed:memory#6d01618f4b8e": 0.9,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

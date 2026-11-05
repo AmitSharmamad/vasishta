@@ -1,0 +1,48 @@
+{
+ "state": {
+  "reason": "Read the engine's search and fetch operations so I can search the web for the aposix agent spec.",
+  "call": {
+   "service": "engine",
+   "keys": [
+    "GET /search",
+    "GET /fetch"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#4b34f9f4eaeb",
+    "names": "result",
+    "text": "{\"query\":\"web search engine for the live web; aposix agent spec verdict\",\"side\":\"dense\",\"services\":[\"engine\"],\"facets\":{\"engine\":2},\"count\":2,\"total\":2,\"offset\":0,\"hits\":[{\"id\":\"document#f8c6c80a9768\",\"service\":\"engine\",\"key\":\"GET /search\",\"searchable\":\"GET /search Search the web Web search for a query; answers hits with a title, a url and a snippet, best first. q n\",\"score\":0.189546,\"shown\":7,\"used\":2},{\"id\":\"document#91370a560cf8\",\"service\":\"engine\",\"key\":\"GET /fetch\",\"searchable\":\"GET /fetch Fetch a page Reads one page by its url and answers its title and its text. url\",\"score\":0.140416,\"shown\":10,\"used\":3}]}"
+   },
+   {
+    "pointer": "user#680df4215978",
+    "names": "ask",
+    "text": "search the web for the aposix agent spec and tell me what a verdict is"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#4b34f9f4eaeb": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#4b34f9f4eaeb says."
+  },
+  "ask:user#680df4215978": {
+   "type": "noul",
+   "instructions": "The user's words at user#680df4215978 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSiAYKEAgTGAI4AUIIdGhpbmtpbmcSDC0ql34HkB9ogqjPRxoMd3Qt9h4+Mz0Lkmm9IjA0sNgZuJQeRDb65G0h/2ZAeTj26n+ojthEYhyO/rgbLC4G4Uigp9/98M4rPcPvBVgqpQUPmX9wWFvpWQ38G2wlQ4VDY9kcAwdS3oj/cl2QOjenCHra4EjKiRuWrolngrb3F3wky70/KM/K84HD4uzvX4+AgyKKiy+Zov67jkcFt1bxIh6AxE099yUhHzWi1XxqEqKo8MLMGXZUWSC0+ZOazc26okO/HgDEjvbc7onP9XrHXj8nZvS4omx7s6R76KD3Jeh/AbTZG6lFd0G/vsjSw60Gh/dts+iSO4H13G2aM5wSObbdqvcFwQaGoOtf93asKQKOwKSH8bbaFhZav0cVnPRGxOZWfnZHPLz4L5MIumskbBggyGEPuknSPBjWuDGOhgXFuJX0+shRRJO3/S7vaxdIBqGITkpk73YgPi2CwGPHaxgdf1ZEUunX9RMsyvCunzlPhjPt9oDLBqdLnwG76nKx1adnSUbgDZr1UC+/AffgujuAgu2SubZHRueqmgis+xNPZi6jMKW3RycXKfzVDTCugGub4N4ZRn6s5nc/vBbBIXbe2Fx8X3c62lxQyjxI1JbsTwUT2+YpREemkGubFSDdhewVUFiWZBKjutZ8VAoF+qeAHoN6rcRW0LrYg7WLIdCs50Br3v4qdU7q1ZiRSdjETzZ+b0R6ggZY37F6mtqG7xFL9BvoP8RJ4vEBFowrEsGDQLxjyRqDf+TN4qYyVtLFAd4C75HokGg7ciHFsDJ/BvWtrkJK8NVMiygq6dOa3bpnZ09ayXoFLBuC4i/YZCygrg220gf0Qk3rFMb+Y0FNrnZiv06Nri3COPgkotB3PecQa3EwY/h8+RrJY4Ag1vWc566QiyZtx3yiXZFTB21dk4+Vp1V0mErE/rEsbFBLvEO2t2BbRTn2ZkWczD3AMrKYZkqSa7qRyylT0KjSHpwPpAr2eaN0dgDloq85eoye24amq07oWxgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"```json\\n{\\\"result:result#4b34f9f4eaeb\\\": 0.95, \\\"ask:user#680df4215978\\\": 0.95, \\\"reason\\\": 0.93}\\n```\", \"type\": \"text\"}]",
+ "text": "```json\n{\"result:result#4b34f9f4eaeb\": 0.95, \"ask:user#680df4215978\": 0.95, \"reason\": 0.93}\n```",
+ "parsed": {
+  "result:result#4b34f9f4eaeb": 0.95,
+  "ask:user#680df4215978": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

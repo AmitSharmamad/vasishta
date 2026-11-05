@@ -1,0 +1,82 @@
+{
+ "state": {
+  "reason": "read issue 1 on amit-dev/payments",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/repos/{owner}/{repo}/issues",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "payments"
+   },
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#f503bc87ebb5",
+    "text": "{\"summary\":\"List repository issues\",\"description\":\"The repository's issues, open by default; set state to closed or all.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/issues\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"},\"query\":{\"state?\":[\"open\",\"closed\",\"all\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#966b45f0bfe1",
+    "names": "ask",
+    "text": "look at issue 1 on payments and comment that we'll add idempotency keys next sprint"
+   },
+   {
+    "pointer": "document#f503bc87ebb5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repository issues\",\"description\":\"The repository's issues, open by default; set state to closed or all.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/issues\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"},\"query\":{\"state?\":[\"open\",\"closed\",\"all\"]}}}"
+   },
+   {
+    "pointer": "result#bc812d63a2d1",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/github/user\",\"elapsed_ms\":0,\"headers\":{\"content-length\":\"74\",\"content-type\":\"application/json\"},\"body\":{\"login\":\"amit-dev\",\"id\":4821,\"name\":\"Amit M\",\"email\":\"amit@example.test\"},\"file\":null,\"ended\":\"closed\"}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f503bc87ebb5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f503bc87ebb5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f503bc87ebb5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f503bc87ebb5."
+  },
+  "ask:user#966b45f0bfe1": {
+   "type": "noul",
+   "instructions": "The user's words at user#966b45f0bfe1 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#bc812d63a2d1": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#bc812d63a2d1 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS7goKEAgTGAI4AUIIdGhpbmtpbmcSDGZ2qP9dpvNYV6dgwxoMNu1EPVN2kBUMWeULIjBZ11PFpg8K+b6kZ3hYsdloRDWPhvtPwwTky2RWmwZGyRkn1cadZ8TR2UFdWY5ngOsqiwo2p+WiVWCN0zBcUVMDX7ktXOF2OJXg/hM/zIPvvZSnl0ag2oD1AFC6RzRGJfVcqxH7P+3sWkIVEeYT7P4ro2UTPUXqqujmwB5dqIaIMkSCZyt5+hNU7ZpIg4AML0C0sN7+TMY/LYnTA4y7OfBjsa6u4iaijk7iGzm2Eh1k0LxIXG6oJAXk4o0bXiUZOKUmn4qKiVhzSSiv3vEuN5U/CN4BSzBz3DHpy5ndHVa1HE211yvU79BWJNwCZox65npNp3DSazoZJSfcH0HOqjtWNjQKaEkvyTKDbYWsp8HAUvJhmyiGyNIPvBwL2fUvauSmMX403UeZVEPkqcwO+4cEDhg1EQf833cncEOnA4dFKZu3bnaGtOw3FF0OgJYEtBxrRnKWr5mi9Pfd21vFB0W94LPJS4AFbidTPJ+cZR5kT23v6lmHXcxylKHnYeT8rmMTlxjPTheDRKMqCjjyooNvGrBNjKKUZmP1FdGeXTjOabx32C7gB2EZvztIP+kvkaRfOB29tgXEDx7m5FErYLJ8LAl52wRr//1+waYQb1DVA+/qCDmYkg87JmU2fmiUw6y0h76FWxTmdcX+dweVQdmmX+BrkYUKS8T8sd1sqEz6ccYd9vr31wT5odR87C1ePrqyf6fYha80Rq7MGwRGtoZ1dZIVX4smn8W2KG9gfgT8kzcNm+o1Wq1bYQGIL2wNHZ+g0DZKK7vWktcKNfuLGDlwbnX3GegZH4bZB53CZ1DGfUruoiHoWpbRJBEjjfs64otlMLx/RRpcDRCtM/WK0MXUdscZwOR0V7Wje9kykkt22D2pAnNGQ7bFnIgcueFF6F0msZaCEN7rXv88sOL6Sie3ShbUM+/NfdtBrjXPO3BzDbUSGFA4Yqp0plZh/6nEG6vYqBbawniItwYU/Xw/lGnYBpFQiGnHoomMXTeUzPJJk2GuEsuhQbMJqgFMMHfIrmtEqiRsfb7YUrMqcjP5vh20cypBVEd4mfb1oBmxAQ/CrYkXeZ8ZpcyhdyYzCeD/ShaSsxzo0xwKOZFnvcMx5nsX4d9GKfxKbFlZ/sgOd0nYwThvGhRmgllpfeW80umEifslvLcdyfM0gZVgsL/iagvZpnRpIhh2aNSLArsRlLdULjvsa4pMKl2OieeBIaeP96xKlITEFYLsVsEazqqCKXc4M+V4+/2xAqbRRZwokWhyRMOdySpGxBuR2EY2GzW7usVRxczrCZ5HwI6F3cLHiCwgqTQ+XfClcILM8iZR6/1vL7rN/+MtdcFMYqLx0jy07j+kIeF/KC4MlD6TiafmZKc/2JjQlDiXLmc7xiTguzGFwJpO/yPQV0SMnIb0YrpGNEsw+d8fMt9lOhc572mBLn9mKopUdE1fSNxqyN+048HxbNBySke/yajMUG/CHXsU6yHgohFYX+YRuFrrOZOzKbbe0vj1yKO5sVmxiTJOIaE2EMZuJTmhx4wUWBjEuFAIX7t1tqt8RvPa3JQviCiBlBv8aPjo5mE9IT/IVUUebmH3TNX2H0aYvaCe71Nf8a7Ol6+2yc6BcgKG9DMD7T77EUJm2rs4s8sDROuh9YoqEldakUSvn5wl8vGrqE7Hq8jL+i9EiQX538QBBa0LqDqhyjhkaariGolEj5irDD0Sh39ouJoN8XATkpSrUtn2mbY0l7+Eiu4v/fTzuSnAs0yX+5ZabPJ5HOl2i+hEnUE62lf+Geyk2IMi6HbFeTq6xbpwGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#f503bc87ebb5\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.75}, \\\"arguments:document#f503bc87ebb5\\\": 0.75, \\\"ask:user#966b45f0bfe1\\\": 0.75, \\\"result:result#bc812d63a2d1\\\": 0.7, \\\"reason\\\": 0.35}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#f503bc87ebb5\": {\"choice\": \"partly\", \"confidence\": 0.75}, \"arguments:document#f503bc87ebb5\": 0.75, \"ask:user#966b45f0bfe1\": 0.75, \"result:result#bc812d63a2d1\": 0.7, \"reason\": 0.35}",
+ "parsed": {
+  "support:document#f503bc87ebb5": {
+   "choice": "partly",
+   "confidence": 0.75
+  },
+  "arguments:document#f503bc87ebb5": 0.75,
+  "ask:user#966b45f0bfe1": 0.75,
+  "result:result#bc812d63a2d1": 0.7,
+  "reason": 0.35
+ },
+ "outcome": "answered",
+ "switches": []
+}

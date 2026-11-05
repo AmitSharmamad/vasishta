@@ -1,0 +1,92 @@
+{
+ "state": {
+  "reason": "List the user's own GitHub repositories to find the one named vasishta, so its owner and README can be read next.",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/user/repos",
+   "path_params": {},
+   "query_params": {
+    "sort": "updated",
+    "per_page": 100
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#3f3bd09139b1",
+    "names": "ask",
+    "text": "summarize README.md of my vasishta repo"
+   },
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "result#75f139ae765b",
+    "names": "result",
+    "text": "[{\"document\":\"document#6b0c32b02b86\",\"summary\":\"Get repository content\",\"description\":\"A file's content by path, as text, with its name and size.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/contents/{path}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"path\":\"string\"}}},{\"document\":\"document#5a614d2cf678\",\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}]"
+   },
+   {
+    "pointer": "result#41020ba6bdb2",
+    "names": "result",
+    "text": "{\"exit_code\":0,\"stdout\":\"34\\n== 07549b10c73f6553.json [JSON text data]\\n{   \\\"openapi\\\": \\\"3.1.0\\\",   \\\"info\\\": {     \\\"title\\\": \\\"Gmail API\\\",     \\\"version\\\": \\\"v1\\\",     \\\"description\\\": \\\"Google Gmail API v1 (read-only operations: profile, message search, read message). Source: Google\\n== 0a7829135c1ab114 [JSON text data]\\n{\\\"results\\\":[{\\\"url\\\":\\\"https://gmail.googleapis.com/$discovery/rest?version=v1\\\",\\\"final_url\\\":\\\"https://gmail.googleapis.com/$discovery/rest?version=v1\\\",\\\"title\\\":null,\\\"description\\\":null,\\\"language\\\":null,\\\"text\\n== 0e085ad7a95b6a9e.json [JSON text data]\\n{   \\\"openapi\\\": \\\"3.1.0\\\",   \\\"info\\\": {     \\\"title\\\": \\\"Gmail API\\\",     \\\"version\\\": \\\"v1\\\",     \\\"description\\\": \\\"Google Gmail API v1 (read-only operations: profile, message search, read message). Source: Google\\n== 2e9818209b982181 [JSON text data]\\n[{\\\"id\\\":1367591940,\\\"node_id\\\":\\\"R_kgDOUYPMBA\\\",\\\"name\\\":\\\"ai-agentification\\\",\\\"full_name\\\":\\\"pie-with-god/ai-agentification\\\",\\\"private\\\":false,\\\"owner\\\":{\\\"login\\\":\\\"pie-with-god\\\",\\\"id\\\":280347902,\\\"node_id\\\":\\\"U_kgDOELXE_\\n== 34d4469e939e65fc.mp4 [ISO Media, MP4 Base Media v1 [ISO 14496-12:2003]]\\n== 35a5e38d7a31a259 [JSON text data]\\n{\\\"results\\\":[{\\\"url\\\":\\\"https://www.googleapis.com/discovery/v1/apis/gmail/v1/rest\\\",\\\"final_url\\\":\\\"https://www.googleapis.com/discovery/v1/apis/gmail/v1/rest\\\",\\\"title\\\":null,\\\"description\\\":null,\\\"language\\\":null\\n== 363a3c5c7384e826.json [JSON text data]\\n{   \\\"openapi\\\": \\\"3.1.0\\\",   \\\"info\\\": {     \\\"title\\\": \\\"Gmail API (read-only)\\\",     \\\"version\\\": \\\"v1\\\",     \\\"description\\\": \\\"Gmail API v1 read-only operations from Google's official discovery document (revision\\n== 383c3eb9a7b3e994.excalidraw [JSON text data]\\n{  \\\"type\\\": \\\"excalidraw\\\",  \\\"version\\\": 2,  \\\"source\\\": \\\"vasishta\\\",  \\\"elements\\\": [   {    \\\"id\\\": \\\"el101\\\",    \\\"type\\\": \\\"rectangle\\\",    \\\"x\\\": 40,    \\\"y\\\": 20,    \\\"width\\\": 1000,    \\\"height\\\": 70,    \\\"angle\\\": 0,   \\n== 470267388fc24974.excalidraw [JSON text data]\\"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "ask:user#3f3bd09139b1": {
+   "type": "noul",
+   "instructions": "The user's words at user#3f3bd09139b1 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#75f139ae765b": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#75f139ae765b says."
+  },
+  "result:result#41020ba6bdb2": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#41020ba6bdb2 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.93}, \\\"arguments:document#5a614d2cf678\\\": 0.9, \\\"ask:user#3f3bd09139b1\\\": 0.88, \\\"result:result#75f139ae765b\\\": 0.8, \\\"result:result#41020ba6bdb2\\\": 0.15, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.93}, \"arguments:document#5a614d2cf678\": 0.9, \"ask:user#3f3bd09139b1\": 0.88, \"result:result#75f139ae765b\": 0.8, \"result:result#41020ba6bdb2\": 0.15, \"reason\": 0.92}",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#5a614d2cf678": 0.9,
+  "ask:user#3f3bd09139b1": 0.88,
+  "result:result#75f139ae765b": 0.8,
+  "result:result#41020ba6bdb2": 0.15,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

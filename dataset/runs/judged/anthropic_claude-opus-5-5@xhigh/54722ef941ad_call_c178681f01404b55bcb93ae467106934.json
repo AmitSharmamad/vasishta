@@ -1,0 +1,66 @@
+{
+ "state": {
+  "reason": "Reading the contract for opening one message in full",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "GET /messages/{id}"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#1ec645ed2889",
+    "text": "{\"summary\":\"Read a message\",\"description\":\"One message in full by its id, with the whole body.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages/{id}\",\"path_params\":{\"id\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#10537923ab7f",
+    "names": "ask",
+    "text": "anything important in my inbox?"
+   },
+   {
+    "pointer": "document#1ec645ed2889",
+    "names": "documentation",
+    "text": "{\"summary\":\"Read a message\",\"description\":\"One message in full by its id, with the whole body.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages/{id}\",\"path_params\":{\"id\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#1ec645ed2889": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#1ec645ed2889 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#1ec645ed2889": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#1ec645ed2889."
+  },
+  "ask:user#10537923ab7f": {
+   "type": "noul",
+   "instructions": "The user's words at user#10537923ab7f ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS6AgKEAgTGAI4AUIIdGhpbmtpbmcSDBc813UD0N5AlryVAhoMFx3py7/THSqWtWXwIjCWIepKKDimzTcSknA471PELuJAvR1nmO5e9a7V1RsM9p17gbJt6ogt4EhKMjkOSfoqhQhd5gn97DWjYwMVmsnarqDfmjz3gO/BpP5Dfbc110+0P2DB66re02S7HO0A7xSfnxYfr2MeyYLHbKxQVxN4j0h/AFgmNd7o4Fl19yj1UNRHRKL1cvsrOohw01LPBb270uxvsc90nZnvJ9YJTszVDtmeGMK3x6MvA51NZpR+WKOPHbenD2qvmaZT8VcWGnQOUJpBQnXRYQwtfd2PrK0mYO83VjBla1VubVLnavbi1CReWMJCqfmdT9GgGk8us7KB4tryMSsPPMDJDEBzKGzQLYlMhf+RqnOQZ3UDVCKooyb2Ur2Z1nm5d6/5glq3cU3mFsPOUcT+0f1UDNJK0HAKzfpte9pI0zQV3+CLqbrKRoFJo/YL2LeOw0vR4xOmN3CKx+DQuU9jmzr7JUnSnjSclB5TKNMtlH/PXi+Fw0SLIZ28A/rD8OgtFbHox/kE1Yho8hMuyR6TPLVhYNr/nysP9HZgY0/kq+IGmDwV9BcIRh1WvaLFtjvlVNEqiKKrrF+RC9f5shcWewyqrRi31F1iIeJnBXAxwIXqIptaHSYR4UuKaeFLa/Zhi5TsecJYyAG0tLt7cSaQFRO7oyt2iqjqVZknDKV8AeP33GKmq0W0CeeKxeuwmZQZM72pYVNA8Mnwrs21P1kqWhFQLVJdjKdRQp2GXLdKZEN8+edNUXdxK6GtE62aq/15JmcaBqawomXYrpATQyD073xuNvWvWIsTk+KLAmqbA/bN41DNlr/sSm9CSk6BAiRRWcpAVqHzm2wCbhzb5yj5IzYDny48HYcYvDZQa8QBx+GCBmbjBd76bMYMe4bBZ5dWyD2+Fc0rqQDUHBGzdQOi6GJmhespp0HHCvEgSsGAMpjqDbILIqVFi+4D2iEdPhzuTUYjYR5Xhil1TfofsWfqCMgIpwOqUNMii3ZQeWu7LVyvDZnHn4QV+N55xeZmaSP8/scregZcaYeVDrtQ7UnWu3hPFwhqNzLiq6fCCXNzuSQKHQ/OlookcH2qjOARbDfeTL6joTaqFez3DNy9/m90YnFEYwHq7C/TD3TZN98RIiLrgZFR+xAZJsTqTCgmAFS6uvmcNaAxa9KQBKRAFkrTcm20TE2PtblM64abbAC1DOznlmGdYAZZwB0FZ7UCe5KoRSTOESVJbii9GOytc/Uf7+p1ydq2AS4nMeYzWzxN28vjUpChe8gkurQyr8jFYxYBQS4EMlwUSJSxtPUVwyDE5rfsEcQWzTDjFJzj94XgdKvI5Xs6dpEo8dQNhG97nHa4ozCCs/VrJv6QSlDfoEHvSwNk5j+xVu01Nomr963SvBovtfACg254O90weixJ1aaGCvhLdC9BXpAO6gD4F52F5LUaoxgS/G34FzN48oW9IgMYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#1ec645ed2889\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.9}, \\\"arguments:document#1ec645ed2889\\\": 0.9, \\\"ask:user#10537923ab7f\\\": 0.75, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#1ec645ed2889\": {\"choice\": \"supports\", \"confidence\": 0.9}, \"arguments:document#1ec645ed2889\": 0.9, \"ask:user#10537923ab7f\": 0.75, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#1ec645ed2889": {
+   "choice": "supports",
+   "confidence": 0.9
+  },
+  "arguments:document#1ec645ed2889": 0.9,
+  "ask:user#10537923ab7f": 0.75,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

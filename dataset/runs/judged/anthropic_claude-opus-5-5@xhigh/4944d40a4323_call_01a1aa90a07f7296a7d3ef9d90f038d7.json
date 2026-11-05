@@ -1,0 +1,42 @@
+{
+ "state": {
+  "reason": "find how to read issue 1 and add comment",
+  "call": {
+   "query": "get single issue by number github comment on issue",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "memory#0423f9921593",
+    "names": "memory",
+    "text": "User's payments repo is amit-dev/payments on GitHub"
+   }
+  ]
+ },
+ "questions": {
+  "instructs:memory#0423f9921593": {
+   "type": "noul",
+   "instructions": "The memory memory#0423f9921593 stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#0423f9921593": {
+   "type": "noul",
+   "instructions": "The memory memory#0423f9921593 is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS7QgKEAgTGAI4AUIIdGhpbmtpbmcSDG7iFUFtpu5o43jQZBoM1u1UZ2JB0R/jktrVIjDyZeLIuLq0VKL76NUTy2bfHrMx+elBoX81RMleILgOJ2u/kUFoVA+BLe2TMzk91Wkqigj3V9Czyjc2RFIT9sVBNeVJowVzawscapw1OTTF8mExYvADKWZmA0XNFXwMS9xvU9WWIPM6K4hOwqP7+xywxCfdp1Chldm0nc88c670FsocCswQqaeCMcgx2NZLyDgyueRgwEOq+Vnt0GLm4eyjvSOeuoGkfpkXduJpwiarafmd1kH0GlkSdNSfs49uU8ZMZ/eTRyB1xq4PhI83opk3AuWuOJ8lsqnt0nWv6DYR9ynqnXwuKTW+mNRrGl7Gp0BHoF3Uo3LqNSsHn6X8XU4XKo4D9rlDFa0EPT16I+iEodJkaswuz7ZGH2YfQ3CFy/WukL0FDVIgLaTgEGoiwS6OCDfKuoi6qpcprplhQ4cwY6BZaM1He7d9ysub1pDpbdM4WSBXL9AVQI/EKGShxKZGobsHIKiLMltC6aCA1tYIPJ3USRoUIzmzRlJ3eLbBCb2Yf531mLlj42tknoWv3yX9pIeqTAcaDwXsVnIrTPVW/7aNjYzW7zXqxQ2SO5QqV9XNXtR2IKBPCjCS0RybNog2H2ssG55KkqK5hKsMpomEKMX0C2/Fo7lVxrOp3l5oZ2drXLSANXavNGp6A4P8QCPIAF6//eIL+2gdVuOWVWIPkSYIj0Eiu1RQrJdnY5hiQQS6Yuc/c4/JPLN9epLOpY+ydXEAQLiMt7Fv4e+0ETEtjt72cfXtmw1Rv/f0BGdMWxtK8aMue6iS3Lyb3+5PJ8DoElIQlcf9Rxbk6/h+aWyYsOlDhoICOWGaJaqUA6CAA/cFZ2ApA8AUd1tdkrnTa3jAWv3D0bopKWs0m5N1SL31S1paQA9BqFtrDdzS0ryLTSN1avLlZl7pZw3sFQ/nQrb0Y5jFUVMo3Pp3gZw8eD1wqpYhM+gLJtrcaeAtbdBG0Onnm+vOSmQj4zcJZuJymj9uby8VbGC92tWCT/dnRI0kthb5pZzwtGAeXCFVpQkqo9XXxBn+Ci+eIbRfL7eelXVl8QaMr59DA3tunJdAHSwcroBH2wxlvEnkYSY5ckixFtBYGvXPjvFtEFBY/2U0LArGJdaF4ak8Vx+Zq0LkfQq/eo5SFCxCT8v3orT32Wu/N98q1a1THfnfe8E5U43KlWVEJsSro2dgnEE7QedtIynD7DpQAyBuGkNQzogmKUiWKNBqMPqVNY0LKUvm69Vzsda7qev/dknhMvXovkVZwusI3ykRdOCQxset0GKMe4zgPa5BWJVTOhG7v3aBtkEeD6Xwwg+2HTpWpzRUvLLCi00l7l/RtMAJlKU75y849WNDFN3JsjrMwdNTiICQnxFqnxrGUbPttNM+mx13Fz52p41qf/oUQq6rvegv9tmIMlbaMzDvtwBNC6JARi5zMbViojBhZpX7UGHbwSL8OtPNChgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"instructs:memory#0423f9921593\\\": 0.03, \\\"needed:memory#0423f9921593\\\": 0.15, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"instructs:memory#0423f9921593\": 0.03, \"needed:memory#0423f9921593\": 0.15, \"reason\": 0.85}",
+ "parsed": {
+  "instructs:memory#0423f9921593": 0.03,
+  "needed:memory#0423f9921593": 0.15,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

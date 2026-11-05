@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find an installed service to read the user's inbox",
+  "call": {
+   "query": "list inbox email messages",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#209e052bb741",
+    "names": "ask",
+    "text": "anything important in my inbox?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#209e052bb741": {
+   "type": "noul",
+   "instructions": "The user's words at user#209e052bb741 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQStgcKEAgTGAI4AUIIdGhpbmtpbmcSDIqAoNtPiiwozq32ZhoMODOGXofmHxXLPBkdIjCGWNoCZacd4fv44Mf+Bs38mErzLveqGEPqdbVAjVSMub018ZCmrTwMFK4F8mN14rwq0wb6e0CJanfCb9SS3ntA9fFkQJIYhhhwNuVxheqrf7+Gb7m3/SBk2qWBuf+4fzKya/oWHQB+b4e+aYNbiRa50rTNviW6HhcgwX/XtgSirEN6XOYLWJIQfgPeCdcEsKFyUblGsOUvAfGk1Jnj6PWTQYyvk/C57wlK54+25NpZZrcCy8aU8mvfLbX5+GERpP8x8FcVB+62LXr8fG6IqLGx5xgSIItpgWJvbBfJ27HHHkOn66XcrXMRSl0oqi3u9/+JIzxzKtKD2JmSS1LvZt3hEZVsH9KYN69UWaL60Z6S6nAQLnKpWhOvl6nW1zab0f46n1/RCb58xWZ1461tPKQDQLqEeIc2cgg4tTPwM00g5JJt3I5lv5Y8gIMr+rPSMT20XvyDsdUV8CSmPZi3ea28H1NlkE51daDp/LItr1hWG0bMcHSg5my+xmrKssOmeIk55r/cqN5cYsMc+Nm8LsM7HkW4Ko1Nb0aKhnit/UyB4OXDSz08+riQBQDp+HfXzmjQji6Uoz7Fwvfi0usGfQIqvT5YMAz/dVufEM4GZ7Iv2Vh1Tp7kYAe8YRgKdkAf7asekX+cp99hU9gJjxpsUbFfqIReA0nPeZEcAeozPEkKRGEUNECb4JBMcR83kT+wrslcj417fboTvSqGjSO1QDyKXSmxkEB83H7qRWmB4hZYSlPrd31UcvwvTcTUg1rsIkcNAWn3eR3KgJrVWlJpC7cO38/1BDy+QRKBduXgckoiPEMTuhpfoR/LyBevbP6DOvILo3B1t48eZ1Hd0adBVs7yonZnuoQdXHEPzBVKoIyrfn0cITBRqENS5BPMRErzw0rE+OqgwLJeKFAUxGa2XV0eLyCYrhyZLeeae0NH3TSp/p4HuRCQpiWZCrYI3hlwN9bhyDwQc5VuUScTGOTgiYRXueRMo77ZOjo5cVk5DtA8cZ51kJgH+o+T7pBYzRuwumkksch8AfMdJ4Yx3nMuZs7ie2EJoq4gL1gLX3wOLS4Q9IY6W/JZhaFK0BgSD/u7CLSj1Dh0l/XXrUKecVN1dqsI3J9jMREmVlftVkOA6MKkTJjsMGWhECM5c9f4DO7Cb/oOak7Qz8DeszwswOyMg3eQza4p7255api933uPHrht/l03g/Y1sRgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#209e052bb741\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#209e052bb741\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#209e052bb741": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

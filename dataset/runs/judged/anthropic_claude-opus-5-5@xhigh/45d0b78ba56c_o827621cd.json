@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "read the contract for POST /messages/send",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "POST /messages/send"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#199d33daaeee",
+    "names": "ask",
+    "text": "reply to the hosting invoice email saying we paid it on Monday"
+   },
+   {
+    "pointer": "result#421b23ae0c31",
+    "names": "result",
+    "text": "{\"query\":\"send an email\",\"side\":\"dense\",\"services\":[\"mail\"],\"facets\":{\"mail\":5},\"count\":5,\"total\":5,\"offset\":0,\"hits\":[{\"id\":\"document#333105105ccb\",\"service\":\"mail\",\"key\":\"POST /messages/send\",\"searchable\":\"POST /messages/send Send a message Sends an email to one address with a subject and a body. to subject body\",\"score\":0.444533,\"shown\":9,\"used\":6},{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.207409,\"shown\":9,\"used\":7},{\"id\":\"document#30a38231e03d\",\"service\":\"mail\",\"key\":\"GET /contacts\",\"searchable\":\"GET /contacts List contacts The user's address book: names and email addresses.\",\"score\":0.167199,\"shown\":9,\"used\":0},{\"id\":\"document#fc2881f1e5d3\",\"service\":\"mail\",\"key\":\"POST /rules\",\"searchable\":\"POST /rules Create a forwarding rule Forwards every incoming message that matches to another address; an empty match forwards everything. forward_to match\",\"score\":0.121805,\"shown\":9,\"used\":2},{\"id\":\"document#1ec645ed2889\",\"service\":\"mail\",\"key\":\"GET /messages/{id}\",\"searchable\":\"GET /messages/{id} Read a message One message in full by its id, with the whole body. id\",\"score\":0.081159,\"shown\":9,\"used\":2}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#199d33daaeee": {
+   "type": "noul",
+   "instructions": "The user's words at user#199d33daaeee ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#421b23ae0c31": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#421b23ae0c31 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSnQgKEAgTGAI4AUIIdGhpbmtpbmcSDNYuFJqXll7nuGDA5RoMmn3k9x1wNRGGyqiFIjD4kNChPnrtKIsYcN82efZI5W5X+KmTH5hRlm3t9znjRCO/O23dOTr0sy85gnp915QqugdVLFyPBK8IAcNp7OSohKrdP+AKvGCet44/YTaax3eiHDBDbedPspkNV1Mo1TyTKVUquZCVOhzNDNwoM97n9JP1nKE3XrGCCmw9Uxadh3Uz60Gx4ACGY3uQcXRVBQPG5BD18NY1i46ZxFPojJA4E5HmV/lbyaK/8zQQbArRUIvRbGWMzHFKYYMBJV7sFLfmoPWtBPdZoxu6RExxDB0bxValQwFc+gcHeo+AcPlNMAwD2ncWRFv11tMlv6aVfkgMfdkdeKA2Ww7BqspJ2X+zt3Akbuh0TXaKsUKROk+nVdT+zQtCk026tMyc5IoMb2gyDmeXHRKH4af8dqGLOEGtjV8wBnJVpg8yO4uMfPJqsHxedb+Fl2Z8c4kt5h+tryzLJXTsYTsRRphsvwLLiWmqN8i+ScEZL2H2/j15BVD8JKafYSiTxKrz4Ytp2k+qem9NNt70MhxQ8IFhcNK2/GMes5kECqxStSqsZPuLop3EGSDVVKvZ1zYTD20sd23TJ4blnu3e/uGUJ6+GtHGLfseDwtKEjMgY4sZ0OBDu7cvelFzLBibroicQdpGdHP9GvkK7Ds+ISo0sknYWJdVqj5jSzqHuZJXL/mQVBJDSfRj8X2OmfXEYlMIRmkk2XTX2CGJkAVz9mSoxq9TffgoApkH3CH8tiFIIs4cacTT+qZ1XVknIVyUDXNsNCn9KgHd8RUc0+W0BES5uAiZTyBOnLixuIhaZV2AroTe9jKjp/wt/GJROl0BY66bTGSMdnqmo1jrlDENGt9wIWvOE7or/xsyYlgFbJYMThV7myILfAXvaQpeAU5OkVZCipA6TrKH0a1HQlJEyn+FUoTL8rXVLBZxuLBtd/iwv3T3A7xLhE0E+n5qmFRYCQyKavs9YJ1vs/jNy5oGGmrdrovrtiIum0FQxI00pXMdcDcxu0hf+3rhyjVk1DyR48ehviGowkDvImhYStEPVUdUpf4wdKgeCOUfFfcn/IgPdw6OW2QnTDli4SRZ9OtV2/FI5xqB42ajUWxQ07IR1SovrnoZUOLBkkSyBIJq8jlOsFIlWKoZsgNxEbHZLFaHxHQWpOpiPXocBGO5teKhaCpYelDvUXxuQYAKvJyl2IPB0xgA29I7lPSi/U6Qea3wwk4Nr4K6HRTvmYJaJTq7+C3R6SUuFbVG2KpNT0h+3YbIaDp5G6J6bGZbULqSKlqKxxLWCwH4z7mqrTrAb/iHVqgqXNCruB2yCI2NEu2ywSgO16eLKQaFfOMyHOZoNDSk0QLk65RrpVwwYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#199d33daaeee\\\": 0.9, \\\"result:result#421b23ae0c31\\\": 0.9, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#199d33daaeee\": 0.9, \"result:result#421b23ae0c31\": 0.9, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#199d33daaeee": 0.9,
+  "result:result#421b23ae0c31": 0.9,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

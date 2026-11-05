@@ -1,0 +1,69 @@
+{
+ "state": {
+  "reason": "user wants email from Priya read out - list inbox to find it",
+  "call": {
+   "service": "mail",
+   "method": "GET",
+   "endpoint": "/messages",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   },
+   {
+    "pointer": "user#483dc12c60ed",
+    "names": "ask",
+    "text": "read me the email from Priya"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "ask:user#483dc12c60ed": {
+   "type": "noul",
+   "instructions": "The user's words at user#483dc12c60ed ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS6gcKEAgTGAI4AUIIdGhpbmtpbmcSDPrZLluNchQTj8J4DxoMOGa/9WW6VPeSDtnpIjD8LBfnjpjl6/j3m+2j7Lqr4EcWbJoT5BqxfxRYrOL4FD1pawuBjI4ikSK2ugDYYeUqhwcu/WlJRDcvcQKw/Y9tnUo8m5xd/F+otsUaviEcBBGt1GY6NJ7fEwPNB3Y439BkJEZL2dIUgQ3AOIlvjud6XBeMtgJMRIJok4ZvVpKOKUfPJ8/EFS3KnI1/vtpnk3lLdeXHJXAFJSgfYNtKuHdfwayI3hf1RslO/jQO619aBhCnAKnTe5VbAarPbcwN8EWaB+HRE87TbH92gumQEyK0od3rEANWhDEtmT5HosVfOrRvThuUbVSHPmWcBEm1E/phahaLEfPpUNMkl42+B/fYSnd8sBfgfYeDdSVgym1uzMzuiPk1EZ0ukT9DnEWiENL9d8kOgdrzI1zvZqyeVBklrx/rcIXcg3sF01LI0DJKFWUj/lRmhI8+Vtu1t3I0X55L7WDMX2FJqSwNR5IGO+e3pKNFPTMeiEEj/Flte1jWY/0W+ppG6qfnDrtpO77de4Lk6VE8XfRPF3UL1w5GJyIVF2NwnzgD6UhZwlfJCnggZwB067L0C6/L/AHVKUsLUo8iMJhIotg5g1a0rQDJLnR6MllWUcTVPe8DRYawxF7yZYKElulgelVmSaU1YH9buVXQUY8AfNzQR3H0MphkapT4CUuG+kAj2GSjBiot527QbnsUBJx9I5MkXsK4KrBQYvMkhr3BhMyzvZTOsv0dOvuLtQkcUUnHMCBZcNK0/tHtKpTC2IP9BVn25QnndfESpX22sut/3NxT86mQaIiSTO/1psj2Dguq3aKA+oV6F/1Lmx2ADiFZsOzFyEyYGIieuXj0dUYwHNVZuaY3nbIvtCXcosEhCgyjtM5a5abFNdM1M5ZkSGOrj4t9JxhC/Rs3RhTUErMNrkX20FBNHg0GoTgNxQmZVDdwyeD6eIrNbgCdDz5m24s3JtF3TyJD4JJgv2sn1KYEd4edeqZJfx9cScdfY6ynRVNyACee7Y63OpboybCsn/RjccosXx4MCQebAqzoWthJ2g3lxC+5oNmlFYAvwOrRfARkqYBCHMsCL37d1sVJb9t3YR0IP9h6EuswJVAJrzqp2TEzctv0UqVDvj/SSJOfXz6kxT1Yfy7wQAixosDd8xtg1ihJveecOxyZcQHUPd5lnUytUBfdde+bHwDzKZU09Dk3f9M4F5lo9QGhtQaCXjKOp/hVNflbkZsrtOPfX+ms22EnouzdUZMOLPix6toCFuEVYnVwLq8OEPeo71vAo97y1qQ2dDsYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89a2ddabf6b7\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#89a2ddabf6b7\\\": 0.93, \\\"ask:user#483dc12c60ed\\\": 0.92, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#89a2ddabf6b7\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#89a2ddabf6b7\": 0.93, \"ask:user#483dc12c60ed\": 0.92, \"reason\": 0.93}",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#89a2ddabf6b7": 0.93,
+  "ask:user#483dc12c60ed": 0.92,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

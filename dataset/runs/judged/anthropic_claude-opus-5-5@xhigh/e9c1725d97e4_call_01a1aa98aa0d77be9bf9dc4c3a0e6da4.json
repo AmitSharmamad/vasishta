@@ -1,0 +1,81 @@
+{
+ "state": {
+  "reason": "read full payout retry bug message for payment details",
+  "call": {
+   "service": "mail",
+   "method": "GET",
+   "endpoint": "/messages/{id}",
+   "path_params": {
+    "id": "m6"
+   },
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#1ec645ed2889",
+    "text": "{\"summary\":\"Read a message\",\"description\":\"One message in full by its id, with the whole body.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages/{id}\",\"path_params\":{\"id\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#e37c0ef0ab1a",
+    "names": "ask",
+    "text": "read my inbox and remember anything about payments I should keep in mind"
+   },
+   {
+    "pointer": "document#1ec645ed2889",
+    "names": "documentation",
+    "text": "{\"summary\":\"Read a message\",\"description\":\"One message in full by its id, with the whole body.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages/{id}\",\"path_params\":{\"id\":\"string\"}}}"
+   },
+   {
+    "pointer": "result#d5f2f4e5149c",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/mail/messages\",\"elapsed_ms\":1,\"headers\":{\"content-length\":\"1647\",\"content-type\":\"application/json\"},\"body\":{\"messages\":[{\"id\":\"m6\",\"from\":\"priya@example.test\",\"to\":\"amit@example.test\",\"subject\":\"Payout retry bug: notes from the call\",\"date\":\"2026-11-03T16:40:00Z\",\"unread\":true,\"body\":\"Hi Amit,\\n\\nAs discussed: the double charge happens when the bank times out after 30s and the job retries without an idempotency key. I filed it as payments #1. C\"},{\"id\":\"m5\",\"from\":\"billing@cloudhost.example\",\"to\":\"amit@example.test\",\"subject\":\"Invoice INV-20481 due 15 November\",\"date\":\"2026-11-03T09:05:00Z\",\"unread\":true,\"body\":\"Your invoice INV-20481 for October hosting, 184.00 EUR, is due on 15 November. Reply to this address with any questions.\\n\\nCloudhost Billing\"},{\"id\":\"m4\",\"from\":\"sam@example.test\",\"to\":\"amit@example.test\",\"subject\":\"Bank API key rotation\",\"date\":\"2026-11-02T14:20:00Z\",\"unread\":false,\"body\":\"The current bank key expires on the 30th. I'll rotate it on the 25th unless you object.\"},{\"id\":\"m3\",\"from\":\"newsletter@weekly-agents.example\",\"to\":\"amit@example.test\",\"subject\":\"This week in agents\",\"date\":\"2026-11-02T08:00:00Z\",\"unread\":false,\"body\":\"Three papers on tool-use grounding, one on prompt injection benchmarks, and a long read on process reward models.\"},{\"id\":\"m2\",\"from\":\"lee@example.test\",\"to\":\"amit@example.test\",\"subject\":\"notes-cli crash on empty directory\",\"date\":\"2026-11-01T11:30:00Z\",\"unread\":false,\"body\":\"Filed notes-cli #12. It panics when ~/.notes is empty. Happy to send a patch.\"},{\"id\":\"m1\",\"from\":\"events@conf.example\",\"to\":\"amit@example.test\",\"subject\":\"Your talk slot\",\"date\":\"2026-10-31T17:00:00Z\",\"unread\":false,\"body\":\"Your talk on Unix agents is scheduled for 10 December at 11:00, room B.\"}],\"total\":6},\"file\":null,\"ended\":\"closed\"}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#1ec645ed2889": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#1ec645ed2889 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#1ec645ed2889": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#1ec645ed2889."
+  },
+  "ask:user#e37c0ef0ab1a": {
+   "type": "noul",
+   "instructions": "The user's words at user#e37c0ef0ab1a ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#d5f2f4e5149c": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#d5f2f4e5149c says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSzQgKEAgTGAI4AUIIdGhpbmtpbmcSDHcK+gErYCndfpWhGxoM/dI2yb5k6E5oiYzaIjBy2V8wAU5CBFyIZZ90V4AioEc5Wmnara5fKXD3DMV08O5KcHm2pRIkNccbKyBhcy8q6gdtT4XQoOI6m7HlQ5AdC4Bcw/t2jHKk1QIhPInbVW8faae6NPXxOjxpVSmBYvf1Ss2wwxo3rQzCmW+e5nep8zIzG5X4dyGNT86KxgsjNLteOdAZTkkgQgFSlsIgz/fiqALUhMDDhaQXoJlCBU3Vn+blpqDbNNI5pwmb/EcwDPMEAqIFxRjB/FwuW8EyrDYRKxH5/jzPj7BpqgMXGReMjdJA7xzTxBKSdWDLr+1JyhWedYTW0eTmhxSogga20zXWDdzhr9fyEBNoc2AXuAqRo/myaFdbcm8OSKgggucqoTX55D9Nh0UatTMuMIVHVckCO/huRPGHLj418tCnz+pB7p6LZEK4T8mQEIgQTB+7OAc+0Cu6GYYUkfV7nB/3fUfxj6fUdrcduqgGZXTi7RWfKWKrc1lfsJTlKv0SZJtMRCKLJ1+/npFAvM2Zw3CBWgpcIUr2mHxuaUsGF6+FsD9cY9p8XM0b3EiLdjBFMWeBMJEvC1y2p31Eu06BNdlWBsDiVnSRh90si6qZDLxz23Y5qM/zKMYgfTNzVb+8fajPILrxX7XHeOMv4Ggxndmrny0iVLqwRAjDIvPSAufn5Ao2CGqrjyBszSam9NJeK0TLD0HNJ/kMuN1f/gPLRIVuw9u1/wljjrdgntod3i5SUZVmnogIYtwYx3l0nja4aJFJRWbJlBtH69EoSegT7oRT6JGXiP9bjKmlM9wowDejjPbKhfly1hyD4Glc4YCOgBpYfparvU2i31TguJKQJM8l61KogvtnwASJa1kmOsfPPcUgwWW7jVm9R4EuBBuLw5khej9/MW/T8y9HgBSQ65Yk4KT3iCzDufyFUF5UGqctwF0J1KtMaQBwUM2W1ZGGkzf5ALaimq2QWyj4NGeunZ/8Al7Yk/AwMh9nwxuAokB+XBJNhhom6IjgcX3oR/JgsfHOijz5iBpMXvTdV0HAeY648WZwAgmiCn28zxtc5wo3Z2r9AXx8UoaKcEOthQ0ruqYMlXhhi1/DVKe78kpYlD83Vn3JyPfNXB5eSdzsig595IPGXFZ4jFlSZQws0nI8MlVsi9yEWF1B4VxuUOFDJHmHtbENTPiX06lNI5iVxsVnIbxADiThs5f9yyhS+U04cFlshFsapdGN5w5/q0Bym89KP9RKN/+B/SLhIIp1JeXBG8HF2KDSa5+sPw63hLHW6vBV1Y3+cgQOpk9MJW2qB9swDMzJuMLgSr7OTqIEPQwzUjuJcmdV1zrP6Z0op2Wr00SQ8y0qJxd5jrY7WyLYr78QyDvJFukmB4hx0LCZh/DwvUqxsZ5Lwew2wL5sT/xiSNBVkO4dNMVHW4fLRlmbwoYYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#1ec645ed2889\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.93}, \\\"arguments:document#1ec645ed2889\\\": 0.85, \\\"ask:user#e37c0ef0ab1a\\\": 0.9, \\\"result:result#d5f2f4e5149c\\\": 0.94, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#1ec645ed2889\": {\"choice\": \"supports\", \"confidence\": 0.93}, \"arguments:document#1ec645ed2889\": 0.85, \"ask:user#e37c0ef0ab1a\": 0.9, \"result:result#d5f2f4e5149c\": 0.94, \"reason\": 0.92}",
+ "parsed": {
+  "support:document#1ec645ed2889": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#1ec645ed2889": 0.85,
+  "ask:user#e37c0ef0ab1a": 0.9,
+  "result:result#d5f2f4e5149c": 0.94,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

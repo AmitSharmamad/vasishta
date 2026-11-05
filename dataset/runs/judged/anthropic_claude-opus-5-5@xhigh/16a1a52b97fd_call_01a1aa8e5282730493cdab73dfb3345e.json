@@ -1,0 +1,69 @@
+{
+ "state": {
+  "reason": "User wants open issues on payments repo; first find payments repo among owned repos",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/user/repos",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "user#9ecbf1092eca",
+    "names": "ask",
+    "text": "what open issues are there on my payments repo?"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "ask:user#9ecbf1092eca": {
+   "type": "noul",
+   "instructions": "The user's words at user#9ecbf1092eca ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSnggKEAgTGAI4AUIIdGhpbmtpbmcSDBevA4PqCtu8mIhlnxoMaqR+ffrbPMQTSwA0IjDgv7z9KYq0Xzn7I/FAG5YWgV9Rx9r2xMHdEYjbd3fe5DZhyGycYpVdVvJEj7wGClAquwdbbfgF7IaNS/esqBiYFRQsEVzbztLS3DkfGZ/9mnc1vze4XNyL1HgvhQwaN+ZDw409R/Pc4S4wO2CL1AHnos/7/5p2dUha2MGXHRdd1yKnG13Q3OFdPoSeuSycrKhj6gQQI5Tfbm0xYZHnAhtTXKbtNXCU827WJwwGTKtdO7aCrsBmiI+WZWAvZt3yVdtGqZeDd1QQq9NX7IH/iJv/N5r7998d2vEcH4iza34zDl/OtAaJSvGwlVlkwR42WR0dZqpvnCHF5T4W+jANts6xkACxLG4MNaAtqTcSIIbh/646mHzlrf6gxV3Y4e94JUBzmIK4jYtis+tvv/VV/Rwac0Dv/qExQxAwqwbRurdZgWfJlh9eKh69I9Z5uqIJfw3qidMcnp1MHlj5ndiU4KWL1wMy0n9CCPuyrhlVhvlNjSjlubl43qpgs1YN+kGxetX5kqUCYh/M5lR1gXgLueTA6Cvb8GdxlG2ym36ar59h5pJMJiL9KOiKdbHkLzvhrA/JVBzT5V+0THSnnKZOIFjwE3as7lV16ESvBYG8wE/zidQX6WkTK6PxQo29T8qrUIZWRtaGZpV7CdXc/SwprVMbLZA1Ffe62PiGdXGf9F6KvSR19D+YlwCkR1s0lPsErQs/86tVG7Wm6UpmE2CVmvjFBcHfNpSji8yv8eQ75YNCR9RqM2VKk4lUiERzfbP3brwsOJudJHCuZ/s8rMgQDYaTwYYihrLgTuhHFAfyndqwTWrQAXnex9St+ah4IlVbqcWS09RMcOuKFkAPZYC69Od//1yfcNlbYOqvNxVBD/YyJurF0AYSuR+8Ew9qCaOM4ro86bYJCRETDb8rTLASzPpuAZjXjTlDBngGCHtm4y8ARMgQ6AZ/VVkoGmxhhO+jE3apcu12lH7xGkWhPoWzjF7Nn70gpgl4jvM5vBx/36ThsR60r2TYDqwL2COfqMsQNiZoa4VixwQKR/muDbUR17BgbkGZ8Rn8JZZ4wxBtuBrJhwSanEqq/8trnKUdjILyi/vp/41SvCkQ+5jPCIgWKpaxQRuGmRqkQVtHzzuPtFBBHFD2VFuuPciMlPmjne+vC0DpHeivCzBbFhdlSEaxo/Mnxs5vtiPR40TNPYqL+NOgGrG58gr563EpAZiiMawyNLXDxziaNXc4tINoZSlLlfRzc5QcnMZgBN3UyqX1ZXthaIczfJxlUeT5BLiQBl5f9aSvF0CXv4yLe6TR1KVxgCyHw4zDiyxX3FX1LuKXtCq3nHktMf4ztVcBvGiBLpIUGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.9}, \\\"arguments:document#5a614d2cf678\\\": 0.9, \\\"ask:user#9ecbf1092eca\\\": 0.88, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.9}, \"arguments:document#5a614d2cf678\": 0.9, \"ask:user#9ecbf1092eca\": 0.88, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.9
+  },
+  "arguments:document#5a614d2cf678": 0.9,
+  "ask:user#9ecbf1092eca": 0.88,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

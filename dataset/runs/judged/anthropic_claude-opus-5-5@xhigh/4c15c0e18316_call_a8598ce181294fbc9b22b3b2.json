@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find the GitHub operation that lists the user's repositories",
+  "call": {
+   "query": "list repositories for the authenticated user",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#e1b6d0445980",
+    "names": "ask",
+    "text": "list all my github repos"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#e1b6d0445980": {
+   "type": "noul",
+   "instructions": "The user's words at user#e1b6d0445980 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS+wcKEAgTGAI4AUIIdGhpbmtpbmcSDFTO4U4j0vSqxvR4LRoMiv1Yh3PbBMqvXBCOIjCSRwzh5hdlcmCV/Fr60xVxMUdS+cEY6RVggSfLKnHLq+DKovQ50cM/9BGVIruH5rwqmAcVI0xdWa5VNpgjFVgWKs5y/+Qhsy91dGG15Hv+NEIo1cnP7R4kFp8YlazG0Db/MqzG+k++FU7zEFqP84LgdPzkSfFglE4dnIEaPWpdvWhsioBbTDMie1o2oVqVQzic6UKrSaZcS+vU5XLvvadTq3pQ5Voddu4K+5TegBLjfsP6pYfdOpBFoRScmDodG7l0cLG0WV0HAmh3U8ZkQmzvRAmMwRD6C7aN2SR0wzEEIRbnJIm4zN9+Gs4GQRxnTTB8VMJSP3fEMuIsi9c+PeW71X/XLEH8BhzoOUTV24bjcD6j5TNwrCQisApkNiMlpptTGp79e+rxGX8WB5u6MBzQ0NQQt0YZjJ9Vc1ALSGGW8FavvdARVh4i0sh9FECe2fyhUIAT4PWN2Cxzo0jfzHHs/ljwSaxwjJBIPuIEhyvF8ODZrJyW87oj87dSk4FK+kyZcygOBhveXm15o1b0F1fcXAsn/ZKSdmKCV9XUTv8YXorUqfIelqiYeek0xlsg6p7bzMGlz38LgVYBpdM3Bfug5jgk1L2XIuT6QElARnRQIu2hmkGIWPbcGf5geTptA6GTjIogQqevfa5NxlRxKOXuA9Or+nh155IsRgHW2ywT16Erup1olJxmilH9SBiW/4R9SSXsIT2qq8/mpIAVOdUvVBPQVnn0ElWm8HYjAEDg5Fx0LlKwLsYqgIetbZ51xqSsGxoj3XDJfGlZ76D5qZZGzFmmFdCFmWmUF21k+pvRPKNlW+oLuqCEwSOYMxW26sX+NEmu+qNijp3iVo6Yffivf9GQ8/cWlItu80CdVghkHa0BsExE+rYpr1rLLzafjezAZqE29Z/AoVhUuBmnCE3uKiMp4RPEWcg6HowLUBScJ+umV89OP3fkBLH6rGLbVdwR9Gd+5DOH2H+bhjWKqcIHo6Kl5xGzByvhSbrO5bCrB8opGSunM2RnOZMbw19S+vlGgMMps+h+HpSKaB9Qg2KN2jsSerDNltuHVD0ksyZ5hfAajn6+cXpkG7S0pfsSX7cdjd8mU/qkJtjq8MDi25GqmKlUpjeUGOwR3pcvOqx5zIQFPSdRqOf5706DzwrRBGfXvn+QjP6bUnwsoAo1P6/VIHzJOfDvMb2QZY1JA+YxTO6bkO99GlsdsPNKENX9Mw5KBwtOH45qEj9v2o1YQ4YC4imXF0eNQF/u+9JTs351qwn1c7DHnJQY7LlSP/+SeMN6RM57DXYD54yhnxgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#e1b6d0445980\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#e1b6d0445980\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#e1b6d0445980": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

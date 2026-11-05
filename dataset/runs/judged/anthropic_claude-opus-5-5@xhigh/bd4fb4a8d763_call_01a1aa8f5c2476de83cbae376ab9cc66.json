@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "need contract to fetch README.md from vasishta repo",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}/contents/{path}"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#ab5f4ccc46ff",
+    "names": "ask",
+    "text": "summarize README.md of my vasishta repo"
+   },
+   {
+    "pointer": "result#1a1b76f9ab88",
+    "names": "result",
+    "text": "{\"query\":\"get repository README file from GitHub\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#6b0c32b02b86\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/contents/{path}\",\"searchable\":\"GET /repos/{owner}/{repo}/contents/{path} Get repository content A file's content by path, as text, with its name and size. owner repo path\",\"score\":0.326186,\"shown\":3,\"used\":1},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.321016,\"shown\":7,\"used\":5},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.225771,\"shown\":5,\"used\":2},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.219968,\"shown\":4,\"used\":0},{\"id\":\"document#2b7e7af41656\",\"service\":\"github\",\"key\":\"PUT /repos/{owner}/{repo}/collaborators/{username}\",\"searchable\":\"PUT /repos/{owner}/{repo}/collaborators/{username} Add a repository collaborator Invites a user to the repository with a permission: pull, push or admin. owner repo username permission\",\"score\":0.212092,\"shown\":2,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#ab5f4ccc46ff": {
+   "type": "noul",
+   "instructions": "The user's words at user#ab5f4ccc46ff ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#1a1b76f9ab88": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#1a1b76f9ab88 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS3QcKEAgTGAI4AUIIdGhpbmtpbmcSDBgSq79I+9LsIrvm2RoM5KkKF1b0izXhfSaqIjA4DYdB1KqyMqGJNV6nU23yclSXJ7B6yhLGGld7FpuW/mVsXcR/Fx0ygS/PojEpHGgq+gZZOSu5qspf5iyD8YEhZqNnA3wYBto/E3oMzHdlbIRDSTvFkrsqkgGMuIbFE1KnXNrKrsFpQ7nMp4O4ddRoBJZzSsqM/DfgxI3xyQKpSO1LTBnL1EBAEWvQEN+1zqQU2JS9EYFaMBjZ34M2ASqSJgAeZckgVSe1zmS6A0n+/ZT0SfDrxoZd/dnVbQ1toE3776za0nTbigqAbq2kZZxEry5Vz+LJ+o8BGX26lLY1QDif9jusKMgVj1xL9ey78H/o0gdSAhrZXWQym5bMcDu7P9ugSIXUGTYgcCp0hJ+Ye+DhssA8NbuH3m2lSSPmN9yJAj3rrYdS3JGXPe94qZsi6dJGs4f3xb6r/75VwFCGyEldwmBpMUAh2u4k5B91rIrnSnjaXenOLDHrrYM/iR7wlT9p7B1BvKF2Dx7ki+U62nYZ53ODkRUx4LHbnTOyTKQFWvE7fQxc63vXSN/7I/TPvwA8JqPh/WfDUYVeMCK2UPzFYsVj6TPUpydbHe/iACvDKAicrQr716L0En2SxIjtI4QIn4jKIg2IkBJKlv9NmqZbujoc2b5QDzPG6CLMwHlPq3P6DDzgVn1s5WER8WTahgiv/OMcdnygzMr8l3GLmnPb1Fw35Y5/3gEjOSp8w+YaddtnDozK/WHS8EK9GqZ1FlcjHSDLSq5nw2HYYiyDyQsFIuelF1+54dFbOHKWJAdT6WoGp/yW8v+bghiQscjtoeEyQ0tEu/bBScmrKkhxAi1Qy/T7xNDmnIE/56HbXZQPRJGKg+SJovKd+DJq6Yiqdn5PhCrEkJq06lC9Y/8Pq8EGP9Hslqn3Sk+HGH64sTEmeuYIZ6inKTZRG4mQJ1WFQjaWXLklbZI5bug1KvVXnLegzG+nOxMOgrOLiZDAFl0/ELfiPqAas2v3+ZhS+WXU0o3jsx+FZDYb4uszyXqJJjqfaVQrhmf/Y8+qgK/72KWORjX1rrZC+0TqnuoXEbbKCQMGzefAeZjXtjSMnAEyYyccsznjs6nM76xF6nzBAGZ0pcxi291hUFZoAyOzu3Sh+bed3GUNPbZIPHqTHMG9n8ZSPt7Z+z4FEm5ONTEU0Xwdz+nyW/G3FWk+H2fbLJV9F4vsDBzcU8KZSlgQTLwp7nL4MFWJ2d1AgfcMok1zC+QSExJMjBzRpYym597Obk38MRx1dWKslAVzLcQZjRgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#ab5f4ccc46ff\\\": 0.95, \\\"result:result#1a1b76f9ab88\\\": 0.93, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#ab5f4ccc46ff\": 0.95, \"result:result#1a1b76f9ab88\": 0.93, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#ab5f4ccc46ff": 0.95,
+  "result:result#1a1b76f9ab88": 0.93,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

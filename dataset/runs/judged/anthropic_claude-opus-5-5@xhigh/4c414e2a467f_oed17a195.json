@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operations for channels and their history",
+  "call": {
+   "query": "read a channel's recent messages",
+   "services": [
+    "slack"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#672ade5efc57",
+    "names": "ask",
+    "text": "what was discussed in #engineering today?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#672ade5efc57": {
+   "type": "noul",
+   "instructions": "The user's words at user#672ade5efc57 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSjQgKEAgTGAI4AUIIdGhpbmtpbmcSDLuzB0xBcmNHqMgMEhoMdaXRtBaFdddkqzgmIjCmS8ZM6e/85n72hjBQ9WY7gLrfXuiN2OhfbLGRqj/mmUWn27DpntV9hsYtSeiTaFgqqgco6g6/G0C834x6fp5g+keuCiu3e8RhlW3r+JaBjx2o/+IBFYIAlmaEdPcZM+lbxBznUrjzcY4lWY21yTcj3RnbnKZOQK+Fbue+AYlSxeBxSKU20/cegZ77fZB8gssmPUkZ35amoJY3mYkl7nvW5ywkYbQnhWTvyU678/KUcPt9iB2LcNCFU9DqYHTizgG/Z+zqa33faXSQJX2P0L3yImH32T6t7eR+4hzPc0JCJqYJchPTXzwDny8AlUJ0HhQqXTjDypwtu2Mu/2MKpp2gPN4U0RLCV90d3icuHNigQpsvTnNrHgqJrCK3buuJas8zctL3Le5Sb4UDqqr8tLCeycVUw7JNqIT5OpWMAhgy8tFNHZxfJ4BPel8PHuZF0DUE+ECwOjTOMyfBupOpYqznsmTzJLPelkbkDyCDus+7WdjgT0Fx4GySW8zJqpKCEUkIscF/ldx7P+9sC1zio2wCByaauQeEzT5x2MoOZ7zm+vRqcXDhPBczZXL3FoKS08BH+NUchRXGwJA77ydc7BnQ0IJ6qdRgIBuFLEYzgqO72TaJ/xiTYSP3g3vAunPRZTk4ExDFhNG/8V6FFtSymr9x04GGqJHKCFpraFlBdunnjmhKz5Rg6EiLPzLSQz3CrNw4+CXMwNcQVmwecfme904fgzCvlDbyrIUH3ePV7AGEKgcF7Q2NplZm2yKYgH/lMGF81s6nJOHbUaaXWq1ky/hgjJBd+L0Vw81GThN9UCJGjvh2BQ6U8jh5xHm2emktdp/GYybUKI2NkuDrfrEBDQshNx9qa984hKRqGCH9CvlV/sTyA1tTbqvt2QHq3nMfaqynjkcnT2i7u0+7XtLu5NlLNst2cC+eESMUAsJ8n/Ap1MjSCzmvxaGwiwIdeXhHZrbFtXXVXYVC5BM6usxL9x2+TuDHVNAlOKoCjAsoUp2Dj+jKUXuFQ7+61B0DoqvBsXPbTjwy155wv1H2otk5Cu9GxWWLJApguz6mzOh2wP7WWyoDIvt5wFjPATkBH0KW2PENMkFYgoMn22+y77neyVgtW2Sg8TMBAgAGn9swdSvP7kpRCWU7FC0N1lOopqskB+pSAQr4Gg+OZldSX6mX5KV0Qdt4+/C487aTI5xDGccUnTsfJ4bsjkjqECgurLhJEGWe+RAmsxBSlMTzUBY+om/CJ0QrJG+U25I1MRpoNGQAWIz7gkk+VyCrOYJ6CF1XoGaoZ9riVTolqn4eB//n/AMSWv0bokebiuhZD6YDJRgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#672ade5efc57\\\": 0.93, \\\"reason\\\": 0.8}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#672ade5efc57\": 0.93, \"reason\": 0.8}",
+ "parsed": {
+  "ask:user#672ade5efc57": 0.93,
+  "reason": 0.8
+ },
+ "outcome": "answered",
+ "switches": []
+}

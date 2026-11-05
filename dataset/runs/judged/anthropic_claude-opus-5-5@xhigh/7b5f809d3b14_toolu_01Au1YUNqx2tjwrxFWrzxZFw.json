@@ -1,0 +1,38 @@
+{
+ "state": {
+  "reason": "Read the contract for listing issues and for commenting",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}/issues",
+    "POST /repos/{owner}/{repo}/issues/{issue_number}/comments"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#beb5cd4ee1f0",
+    "names": "result",
+    "text": "{\"query\":\"get issue and create issue comment\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#6189f9de63d0\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments\",\"searchable\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments Create an issue comment Adds a comment to an issue. owner repo issue_number body\",\"score\":0.337139,\"shown\":5,\"used\":1},{\"id\":\"document#91e30cf4889c\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues\",\"searchable\":\"POST /repos/{owner}/{repo}/issues Create an issue Opens a new issue on the repository with a title, an optional body and labels. owner repo title body labels\",\"score\":0.253534,\"shown\":6,\"used\":1},{\"id\":\"document#48524d8b134e\",\"service\":\"github\",\"key\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number}\",\"searchable\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number} Update an issue Changes an issue's title, body or state; state closed closes it. owner repo issue_number title body state\",\"score\":0.244742,\"shown\":5,\"used\":2},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.184027,\"shown\":9,\"used\":3},{\"id\":\"document#2b7e7af41656\",\"service\":\"github\",\"key\":\"PUT /repos/{owner}/{repo}/collaborators/{username}\",\"searchable\":\"PUT /repos/{owner}/{repo}/collaborators/{username} Add a repository collaborator Invites a user to the repository with a permission: pull, push or admin. owner repo username permission\",\"score\":0.125917,\"shown\":3,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#beb5cd4ee1f0": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#beb5cd4ee1f0 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSzgYKEAgTGAI4AUIIdGhpbmtpbmcSDNqKEQDoFWivey+O7RoMyTEYq90xSAo//pVfIjDeMX+Tie0m4/mslJUfg4Avk/MTbnXLN0WsMnK75/r4Pihe3cGc8prp484IpVhteLoq6wXACXldmzOcWI2J6YOgvcCZ06d99KmRZdIQW6HcBeCmXG3O8a9nsrDtt/shTtaz6n9Inre1w5zyph2h6ogJUcn58S+Jd/tC2hxBtHJ/bAkSQRvPQuXC5UcCelua8vpb7a10XW5CM4e123zzSXmYJgj5aSKYxBTauYRHaCDuvotX/oW6cLYv8C7BSgueBBGd7UzQ+TzPGojs0aat5i5sBJ16tRDECd/UNpWt+cRBBA11pAAbU3p/DlFqjPYD2lqyQwwXhOdzqocW7n9L178ulneT/+43qn2ogP5fIAlpfqjuqzlymHb3Rh0BtQl5Ah52RJbAIl9BWIPgpPA2owBbMmePbJO6TzqHq3voA4kgsE6pQ7J1H64ryG8/YYIDFxwcxMb3bL+4+4LAJS7T2kqR94oQ6FxBZKjSoZ42jHutV7gNQfsG3d5JTNPiJ4lnvSIpS9Fomj4f6RUlIxmAUv9V+4KSn9kz6MgJ0TmJX43hdPD+gb0HkWVY8y2CGrrYy3TKkynbQr2RD64CV9eHVdWbHgFU5qpAzG6yGYDSolugrGQbCwYHN5NEEB6C5JoFjLkTMo/ss+dYjIYNfUsXMnZJZBISQiJ+9UntKIr0GlxnTmsrjHIJ0GscCcp0pYcv+k7uvePmsgHFzSDgL/3VwLuwjoxFRSMfxqAUQlv9MrD/11TSiI5gvePUQINkladkzz3ZG8TESA+AI63dWmvtgciqRJZGFBXlt7i/6tsBKF5ZiNAyyfTUf0Se+9LcYYblJhIV5SuD5JgB3u6BGzjXSk1y0OqHdIMuTGrpNOdzVFq2hGPfZP8Hh2ZYw2JJY9ZBwhfhgMtdp7D34aUQQ9N9t6lYTlHRVy4jcHOwoj4sjWI7fQvMrXiGhE8Vrilgr+BMoyPNob8Tl3xVLL9pcBkzVsdoj8X3rQUR5dfCul/IRLiztxu1cAs+7kOoWRXebf03JNg0E0V2SKNjsVTFukf5rDLS7DMztF2/PGLVyM73/moYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#beb5cd4ee1f0\\\": 0.93, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#beb5cd4ee1f0\": 0.93, \"reason\": 0.95}",
+ "parsed": {
+  "result:result#beb5cd4ee1f0": 0.93,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

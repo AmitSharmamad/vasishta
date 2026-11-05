@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operation to send an email",
+  "call": {
+   "query": "send an email",
+   "services": [
+    "mail"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#b836be3ca967",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#b836be3ca967": {
+   "type": "noul",
+   "instructions": "The user's words at user#b836be3ca967 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS6gcKEAgTGAI4AUIIdGhpbmtpbmcSDMjSnm41Kf+XAlL58RoMkEDB/yD0G20GOOT8IjAa0qdtKfr3LDuYY34x38TonrFalOl+Awnk7W+oD+bMutekIs0XRHOZctBKZZrfouQqhwfSAWCTWQ0qxr/T+lECP09OxT2JDHXW+dYnH+4iCQUocF9kpDgJ29HqEXYtlq37B63eHAb4HrpPoUXNEzF+GHx0h30zbYvpN5JwJcMEYLVXhmLuTe0m13RtjoAXTf5A09KcmXuwgaOwgr8cKuUuipCuBbHrVd35O/tsama88DEUwj7BbDEtahfaHVfeabFXk8+1IZhLlf3Pktk7/mh9oh+nf3L6F3HDYD29Ieb2AOQqfizHDHXBbweu3z62kkQ9jlXR8oO01Vn7Os3Wu9FRlIJ8eSb8hK81JvuBrtmKIz2hsHREbjnVY9I7qwfgm3CsD7ajHmyRxIUXYt79zabCcm4ZcVYVXEK3LSb/Y9KA4P6UD6cPedL85A5z7Oxhb+X/KNMef2WtvB6Nz8wqYIu9Rv4MFr11VxQJ4WSkP2+CXPPC1/BnFe7I+fTDW+vMY8CnBMhzlgd3Kyz8d96fbmB+ZxIolMRFP5kjmtnQ82OFA29T/Qbmr32UF2x8ods5uDUUUPmfdWyKBV4MF8D2WOI0PhDtsO/fIKhyFDTFNUfDi+TeDjaALz0AUAIriJ4BKK3D1V/ln7QpMTpZJAbRh2LPzBXKDL2jsQAcs2Q2N475h7ArmE6Epf7A23CbSZwpqb5V3wb7XaeyBlSWw3kWF9YMp31E5h1v6okPhG+iW5ZTp6FYmlcKKgjKiVBNj/BVIDsFhBjI/xraw75hHDTYN6bHn8zjP09G9Mju5WEMkVDJPh22GgozIpN7naKfgljLiQCR9Lz0qvw2s5dsYrru+cz7klFXJ3WF/64s3Dg1q+immLVroK6amuEmWVknzmkO6/HeQASVlsKUT5VYYT2oercYrMfpxKh515pUzSchYLvFaAINuZ8rivizteP9W0sOOjnRCZwq03eMQHUYsE+AsypgYbYJxSIOZUftsiLXf02iVoVZw8QpmSTFlauckKdG0TTX+KkNYnx5i/NgDFvImGRMHsuu1xXJI43YaVL6rRK1M4nrDjb0XTkdoKBjgn5EmDPQphEwB9XW8qQZYkKAntAnbmORtNsCyh9ySgKLETy1YOxTR/LmwboNjcy0hGGo6Z8eu4CXAbaEDYinduRkEEjYtmSvauCaQem+ZWStqvfizy1GhvoSygQNkcq0th6U7JPuYi3FgVM+kN7d2q/xmq6mK/kbWF9qYUpaL43P2bab4R1spGDofwxS164YAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#b836be3ca967\\\": 0.05, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#b836be3ca967\": 0.05, \"reason\": 0.95}",
+ "parsed": {
+  "ask:user#b836be3ca967": 0.05,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

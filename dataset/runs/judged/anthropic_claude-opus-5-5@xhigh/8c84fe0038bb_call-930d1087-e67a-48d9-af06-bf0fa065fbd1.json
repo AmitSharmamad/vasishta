@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Finding the operation that reads a repository's star count",
+  "call": {
+   "query": "get repository details stargazers count",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#5070672c170c",
+    "names": "ask",
+    "text": "how many stars does my vasishta repo have?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#5070672c170c": {
+   "type": "noul",
+   "instructions": "The user's words at user#5070672c170c ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSzQcKEAgTGAI4AUIIdGhpbmtpbmcSDGOodaWLV2vq9pXLUBoMmtXfJfoG4cgs9z+xIjDcPrlyaPssvShnACGclbPKRWKEnVk4kMhw/bj5jxgtVLTkfsv4muaD9Z6Ut42A5LYq6gbiP7x22CUUKoHlABndQUEqE/aRkpUAK53Arsq6xN6Lng8XtXThVrghSswEgWP8qN36r88jGuj6rVRYk8W2EOJhoNq4bPEzxvzbIx8aOcwNjxvV5FHtFQwFwg1zXm+6rqSltXjxACal8Hgc1Zop+lrz7fjqz2Emy/vQlfk/ZSNIgepfPbz4YnCp/aIqJAF54Zfn6SKzUll4zmATnv0AOT/j81jrmf87ia5zYdsXtb8Jtt2bWZmUPhPelKTbvF3L/qORL3GhtWFZ3nIabbuq6Y8cwIKgxRd1WDq2bpQZ4J+pGUW9utYSMNuc3E/qwDFYsPGjNGKNrqSu5I1T0EvMqYafz0jTGdGzKUZHzhrQEc8+ETBXh6iaAmANC7B473L1IfI8+JHoqP7n0U7ESVeJdXMSH4GqsyT4JaACfYLLxHrIS/KitbF/l/5tWcSpAJJuV+L+jZ6EPGGwDUCU6TlJ+nVIK51lTwu/CoJcVvjUZhs0yce+pZ2lOp+tpj6W8APm52NvqaiBcjvtOieMaS6iWrHRGloGNJ2/wOnQ7SnT7foQmPfBcWgu/awYds+/xWnnGJxC+DcfrtoImgt6Jn/8CoUfooY+cAvQmxU/CQURFVzJrp4ssXvW5om0zQ1bkVS0RJ0rXaID+uxpOnRM+Enm5PxqJoxHHUAQVjPtt/njqfxUXI2PM2SVs29oTEIDA5qbiIIbNMGJSQZYzuhiXSfnvihMEZDmoMTFgoH/nTM0GvAM+hEbRl4cIwr752qfDBWw3A9lJgRNY4Rv3L6njO6dO9xVtdOHAX4ChsoTI7R1a9fP+lmNEgxFvK1Ok/dgD2eaTbChvf2x5VB57zvE1oPGyWC2obVT+8F1d+3kezYrLOap+0Jg59Xfl8HGz4qOU1Unj1cSZ088L8lW67RvQVimTgnKT7xpcHJWJb+IwvmkBpqwXL2ORIqqFa14+q37q3R+/kvcs1GZf55u3jjStr9VSCMyWH8UGicwBeht4o9aflS4MSd5DK4Z3oqDBe2A/qATGmB7edLH7MmUsCcalgxMChTX23mb/RgYmmINJwc1YR2IeFb5vtJCD4jJftpc3xfariof/tEbJ30ABnELhB9Y9LSEB45MPT8nrvm8keeXrIanJ/6SMe956/RJfjmFL+8616AfI1y8a2TrFVMaGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#5070672c170c\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#5070672c170c\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#5070672c170c": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "read the contract for POST /chat.postMessage",
+  "call": {
+   "service": "slack",
+   "keys": [
+    "POST /chat.postMessage"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#672ade5efc57",
+    "names": "ask",
+    "text": "what was discussed in #engineering today?"
+   },
+   {
+    "pointer": "result#eaa853dc9039",
+    "names": "result",
+    "text": "{\"query\":\"send a message to a channel\",\"side\":\"dense\",\"services\":[\"slack\"],\"facets\":{\"slack\":4},\"count\":4,\"total\":4,\"offset\":0,\"hits\":[{\"id\":\"document#73f0c509a812\",\"service\":\"slack\",\"key\":\"POST /chat.postMessage\",\"searchable\":\"POST /chat.postMessage Send a message to a channel Posts text to a channel by its id. Answers ok and the message's timestamp. channel text\",\"score\":0.592249,\"shown\":5,\"used\":4},{\"id\":\"document#d1831e8b0aa5\",\"service\":\"slack\",\"key\":\"GET /conversations.list\",\"searchable\":\"GET /conversations.list List channels The channels the user is a member of, with their ids, names, purposes and member counts.\",\"score\":0.471033,\"shown\":5,\"used\":5},{\"id\":\"document#31ac2067a344\",\"service\":\"slack\",\"key\":\"GET /conversations.history\",\"searchable\":\"GET /conversations.history Fetch a channel's message history The most recent messages of one channel by its id, newest first, each with its user, text and timestamp. channel limit\",\"score\":0.391946,\"shown\":5,\"used\":3},{\"id\":\"document#13e43c3c26b3\",\"service\":\"slack\",\"key\":\"GET /users.list\",\"searchable\":\"GET /users.list List users Every member of the workspace with id, handle and real name.\",\"score\":0.053173,\"shown\":5,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#672ade5efc57": {
+   "type": "noul",
+   "instructions": "The user's words at user#672ade5efc57 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#eaa853dc9039": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#eaa853dc9039 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSpwsKEAgTGAI4AUIIdGhpbmtpbmcSDC5RMdzls1pbJL+ETBoMkLpOrAeHYnyTE3ZUIjDe0rOiRWCFaqDpwSatB3JRkEyzeSzvwsU8mKQnJ6oCZCQaqo+ZTp8hMStkKXhmte0qxAp5COVvaVkPKizpASN3x3fxbCMwknDi/ylJ4THnpupR+CChiJMQ121IK7rQiTzVDB6Crn1PPL2VqOQZ905d4cbenlfn5idLr79ecdDdvn4+SAj8GjKddhjLgLqY0QgqiFRKnrJP0dfUgPbjB/c3iMb9QjWRPuNdT6JKO8a0m3CJkrlq6FQ1NUTlxFoY1nM4ruCBHIpV0y7dKDWQZx1BoGX7tOOGk5RS0UE5fZ0wxWeoFBUYs+k9xLRoEsIqc6NUNmCbY27oDO/z0LE2AC1tFk1WRRpHj4fw9vhox/GOyBVJPp2Sg1bIteHILyuyp56MQEaqrirXkuTMVnmIyvy41zBZigjUDWpMjsUHsXVY4yB/mfeQQ0VaBhGZzkXM0eMtDfjxe9bEBfv5l88onQqZbGhvm4mi5zPt1bSnuwfa9VGjyLgXPTneec0Hbv4zjNQCBWQjcU4f9uk7gb0e6htwgjAKYNQ5qvFcwjEzD9nzadppAo5RBDFR1psLGCg/EjZIV1pcAg8a/Fi6/eXk34GPvF3KT7ieO6IMFLX1VE6u+EaryyLtrXHtSpDDsLI+fh0tr0rwqGWCh857gk0SibQ2/d4tkX/xchWHspghz8wvfyUpVCs4qB0+giTpjRbixc4LyLXZbAYx+QC6TZlAuLFbAk+nr3dJmpsiQkuKes/dnjS71L865B4ZKSnGQt03jaZpaWcnMn+nVtAve78dABi7hvMMAl7riFCTqsbmxbZphgJ79PcUaMH8dB/pDXtNpf7DMKg3pdQkhEu6Upqm6oOW6NLFKTdUFd5/LVHsofAMGClBP18UuuUciWji5R88IpwIxlE0i2Dhblhs4vOr9czSliCxFXhsfpbdWESHEvrpd+6RK7InKsekGBqDbgzbovQPsYP/hDeefH993aF2uk1lqUmnwJ0XW/43oanXiyIqMCWQd/z5EUZyXTYFb7bm1pI3d+/dFJrBq8BXayVqy4wJt2DA2wUvAe9lZlwVNLdIwlqoMBPu1dk1cXtOVpDTm8mBYjEFacWRkK1rJrcCrqMs/R5ss4TocFfbEEULqL4uPEMWXpC+HvVZEy7q3083X5AXimtCGCDwEl5kIi0hgtVFdBUvdStVy37hZ6RzGpkBES1cHVxmULcTZAXuEjoTIpQ1ajlzoqu8f1B4CJdZ51SB13Ex6CkLM1LLmr9VfxlAD7BC+NLKdWDFK3TPUu43IU8cZYO9NsD5tiTDcquhiac+JVvAoAX58qCNaQIdvVdGmSNreC0WpTcP5DdzieNeDb5uK7t5WaMlZm7vZew5nq6g9m0693qyhioi1wNsppNQ7SD3Ixlmu/u7rJFCY75f+NANLUJkzWNceVgOq2z2xz0lRbCpUi8HsFbSDjGaRrJ0oFSJWcFb0k15UBdGsz29O6s1dAlCxX35AUJBsrOUrQtkUANTMgWEhEuaOvuU+vQb8yClaPArkK3rFAqjbFazOui5PRB+8j7rzoK4uokk3J/UkRT/zDLKrOVtKvZV2pgacxm7PWlxQ9XhDaFAPg4P3rFiJEgYPoLmpNQpvx0LwTnUTbdp9cCmnHV6x4N0toNOPRPh24+tyer3LazqrB0XxZw+schSxx3RujZ73PyFhJoaUtv/dQCTxAQ1L5pXfmLZDOjAoldUWZj7Jr/47T9eMJGC8zd9ZyxLBn81VXJl0eTsAkYVusGCu/AZCYU9z8Eb/hTpEvNXlH8SjaSFMLUTjh61RgQgTZnmOWdXIZk6UoBgiqi9fKkXpLIQiLjb6C+ym/0+koWv9JeuLCV9y2WuHiziwGkC09sOGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#672ade5efc57\\\": 0.08, \\\"result:result#eaa853dc9039\\\": 0.7, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#672ade5efc57\": 0.08, \"result:result#eaa853dc9039\": 0.7, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#672ade5efc57": 0.08,
+  "result:result#eaa853dc9039": 0.7,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

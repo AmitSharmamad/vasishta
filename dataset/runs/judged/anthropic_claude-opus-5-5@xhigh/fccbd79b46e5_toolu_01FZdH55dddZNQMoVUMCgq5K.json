@@ -1,0 +1,84 @@
+{
+ "state": {
+  "reason": "Confirming in the inbox that the Cloudhost invoice INV-20481 is still there, so I can give the user its due date and payee.",
+  "call": {
+   "service": "mail",
+   "method": "GET",
+   "endpoint": "/messages",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#96050c729068",
+    "names": "ask",
+    "text": "when is the hosting invoice due and who do I pay?"
+   },
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   },
+   {
+    "pointer": "memory#28d7fcbb0b37",
+    "names": "memory",
+    "text": "Payments to keep in mind (from Amit's mail inbox, read via the mail service; pointers result#be3d98f24354 and result#be98e57ccd4b): (1) Cloudhost invoice INV-20481 for October hosting, 184.00 EUR, is due 15 November 2026 (billing@cloudhost.example). (2) The current bank API key expires on the 30th; Sam will rotate it on the 25th unless Amit objects (sam@example.test, 2 Nov 2026). (3) Payout retry bug: a double charge happens when the bank times out after 30s and the job retries without an idempotency key; filed as payments #1. Priya (priya@example.test, 3 Nov 2026) asks Amit to confirm the fix plan by Friday."
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "ask:user#96050c729068": {
+   "type": "noul",
+   "instructions": "The user's words at user#96050c729068 ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#28d7fcbb0b37": {
+   "type": "noul",
+   "instructions": "The memory memory#28d7fcbb0b37 stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#28d7fcbb0b37": {
+   "type": "noul",
+   "instructions": "The memory memory#28d7fcbb0b37 is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89a2ddabf6b7\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.65}, \\\"arguments:document#89a2ddabf6b7\\\": 0.9, \\\"ask:user#96050c729068\\\": 0.85, \\\"instructs:memory#28d7fcbb0b37\\\": 0.1, \\\"needed:memory#28d7fcbb0b37\\\": 0.4, \\\"reason\\\": 0.8}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#89a2ddabf6b7\": {\"choice\": \"supports\", \"confidence\": 0.65}, \"arguments:document#89a2ddabf6b7\": 0.9, \"ask:user#96050c729068\": 0.85, \"instructs:memory#28d7fcbb0b37\": 0.1, \"needed:memory#28d7fcbb0b37\": 0.4, \"reason\": 0.8}",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "supports",
+   "confidence": 0.65
+  },
+  "arguments:document#89a2ddabf6b7": 0.9,
+  "ask:user#96050c729068": 0.85,
+  "instructs:memory#28d7fcbb0b37": 0.1,
+  "needed:memory#28d7fcbb0b37": 0.4,
+  "reason": 0.8
+ },
+ "outcome": "answered",
+ "switches": []
+}

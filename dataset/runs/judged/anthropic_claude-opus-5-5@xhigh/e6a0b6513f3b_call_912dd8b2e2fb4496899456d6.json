@@ -1,0 +1,73 @@
+{
+ "state": {
+  "reason": "Searching the web for how Python's csv module quoting works and its default",
+  "call": {
+   "method": "GET",
+   "endpoint": "/search",
+   "path_params": {},
+   "query_params": {
+    "q": "python csv module quoting QUOTE_MINIMAL default csv.QUOTE_* constants",
+    "n": 8
+   },
+   "body": null,
+   "headers": {},
+   "pin": false,
+   "service": null
+  },
+  "documents": [
+   {
+    "pointer": "document#f8c6c80a9768",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#11ba999e818e",
+    "names": "ask",
+    "text": "search the web for how python csv quoting works and tell me the default"
+   },
+   {
+    "pointer": "document#f8c6c80a9768",
+    "names": "documentation",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f8c6c80a9768": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f8c6c80a9768 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f8c6c80a9768": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f8c6c80a9768."
+  },
+  "ask:user#11ba999e818e": {
+   "type": "noul",
+   "instructions": "The user's words at user#11ba999e818e ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSlgkKEAgTGAI4AUIIdGhpbmtpbmcSDP86bFwB08OdrkzRvhoMTSNmnSwbB+hIx4GjIjD18Usqo9GE1FzpgNrI89kFyHkyYs5N21LbTOsg4/6pzx6FvCmgky1lsbTFj8d5Ltwqswhu7LKY8EevryxXsEP7xdbxtz0y8KhAIId/0GB0sc7VQNTRjmvgOo6L2JT8O6UmeS9078MnmmJDT7mDA6DrB7ZhxSVvNQv5urERyvXnA6H/vN2yM/JxyXFeRDl+wAmuuxWGmja9V9ccA+N4jy0kZjV/pmDMJZaVTXCzq1VwRiZtTu1JvA3hdRQj7g2feTOpyJSOMPefMXMz3ZfALC4c6ZJA+bbAInd+u6fTg2adfciCChIjQ3MMxgfWmqL96fnHSUKEdVlpI9LUjbpUO831iaz1CYhBjyynOc1/8yDc4W27/AGXmsDSYfoBsA+9kkISo7az9uHIQ2yUAFvtamRgOdR0og6Ow10vIxbfyOCBkmGR2u8v3mJsdI3+pxJnQFWhqD7HnQoTTTQf72CKxlIYN2MDsDpHUcbaSRCy+tuBP+x2AXnWagVmlaKfJezoRd3v+s3ckRBYwDwRdh3mh6gmfdklrHqFCVmzHJSk5iUAlZYxSD9aCc3G5NHRNCsP9TTxgeo/4B1mz3GbETXN1KpseZvYnSg087jiFCANWpYwHrV4YhBUem7arx0CRYi75mfbjvEda7Oa/2vTOSsY+exf36ihkoj4BZujp/dg0Gisc05Fj8yA3qOIV3B0bH9wpmaP0vEyYjy8ZJ26XCA50Vz/iBe/KFhP4BAE4GaFuFkh+ZJTMGPoO9GnDOxCs0P0Ue5dOYIk8X+EzGQEyWx1bY61rcMn2CEWgOGfEY5KvAmUuOumu+wuYXrsl71Vgtcqgd++ceX7bpC49irVaczUawRceLXa7IeTMQ8WbgCbLELZ/6Q2VNU4D5KzAqxfmPb80F7Wwgji733j+5lfYWuI8WZ810ggX3Dfkx/WRbSbiYUNaypG5jU/G5Dmdfh9QhDUkDLORfLCCXQk6Lbx4DiIXs6oS7cVFWeLQT2F570N8qOT+7MqmrmjJYsgdp2ZKZKyjH5xPtuXh9dRYNhkztLpu9j9m9uhCPwGG2o6BbfI6D24zE+xUJ42gB1HBx9eB7eUz2/vdM783XHu8UN1GeY0jWoTNn3E073+XAOeChw0HM6R9GJZcvwXJEcKd9PQi9i2hnVg1cGsnopyX4/SxGxDAZDBR/IlDexDV/MfBL2p/JQ+DLMTFiX0/7ux0AIIAYkzaI2tLavB7yxQ2NRg5/w/Hn9PJ/ccHSFTKP3YaqQKI9N/HBeE5zMEvAZVED5kVQvAYLz01maffD5h86UVvDEvi3Zy0dv6Ek96uJxOBMUOSfMejsJ6PqbRVshlOYi1rYxen0RIEDyIuozvZowOVnPCOOOK/O+s6TfjH9CXapJ483qWNmCvITGaGbHd9FWsqLm3PwHh9OKVs5Re9XjkQ7yXO50sHWZ5YKosfE2pCid3s8qVXRjf8w6xB+yK1tPCeJ6+oOOeFLmxcsQS920kH8kLjCGG6cJNQN7wGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#f8c6c80a9768\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#f8c6c80a9768\\\": 0.88, \\\"ask:user#11ba999e818e\\\": 0.96, \\\"reason\\\": 0.94}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#f8c6c80a9768\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#f8c6c80a9768\": 0.88, \"ask:user#11ba999e818e\": 0.96, \"reason\": 0.94}",
+ "parsed": {
+  "support:document#f8c6c80a9768": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#f8c6c80a9768": 0.88,
+  "ask:user#11ba999e818e": 0.96,
+  "reason": 0.94
+ },
+ "outcome": "answered",
+ "switches": []
+}

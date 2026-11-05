@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "Find an operation to read a single issue",
+  "call": {
+   "query": "get a single issue by number",
+   "services": [
+    "github"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#be34babeba9b",
+    "names": "ask",
+    "text": "look at issue 1 on payments and comment that we'll add idempotency keys next sprint"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#be34babeba9b": {
+   "type": "noul",
+   "instructions": "The user's words at user#be34babeba9b ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSogcKEAgTGAI4AUIIdGhpbmtpbmcSDIQqndjkjDWbAfs7WxoMZxm3s5/aT2i4qNbvIjDgTeGmvF5T/kqISx27LEPP4jV3t7XaThP4cAdrAcl769uJlwvHmmtUB4B4vwQPQgcqvwZL1v7ehcWogs+2Nv+doh5UmVot4CPCFX5kFtUDIR/1wxuxaKs1AH5JBrWrhiKT/CHonjnmEbwLVPOTOH0K+4U1NMgI30c9+lw7Xe9UOwJXMoH3HZqoLrtIGCgIfX521+bVscvtstMSaUCQRd3RXWtcv+9fVwjX8pWreYKIQAiAf7af9VC7OA+00L5kJDvoivVfw9A5RPjhzuyOx90pJB3RkY+SMEU1CLZQnWL/ZYZSIGI96XTRKKb42tSD0QIYKVoViPG4vJJINnQ/qasULJvau4qH5fojx9+AiVAcZhYTIgDN5Oae34L/PZez8RpK9ER3p+QL631fCubC588mqfL9hLkCB8NOdtG+RpjhEWAt3wy78Xvh/jGPHYBj046Z8hOVD8e414xqebtjM6oVjyMEIPazZ56Hg2bS7GuHtil4ruqKsr7yH5JA9Lb0NM99uTQBf47Bpf5hMq4lsFEIz8tQdSR17ZTGhHqX3KfitIJ6FtMR0TUoDV9vqCiLdj25SrZJ33gfrzL5wPlVnKqdRlYKksqdvtctSMS+YV2oLB9miLD4XvpqFVkFqe6I7qWb61IQ16A/Lxi8d7QDKvtB1hwZhmJqe90PfkEkZXqKacUOH7dM1PFouLi+4irEMus54a9LiCe7STv31WhxHE3W9mo+cjNDOx6Y0FVYYvZERlHNleGp4JeqIole1Eq3Pk71LU0nl/AqTf5BqBo0ms1xV2NdXoVcnC6pOph2SGWRf29AqR+YPgj82z7Gucp3lJgHZXxrD04arwC07I+U2VuN88fdmrVIe+6uL/NoWn0jnHLb3ofRzI81pL4yhl9XmAnzODuMp0/9iLF1+1EqxWSRHNJRfyREbNroetbSMT6JE6AlDhEm2fFCFCv9fBgvclkJccigocF5DGIS0AeIyCZu/5HXWg7NF7IFULnQhlu/ptzf9EdeJM5vYlhhFmeEpt6K/jivM2O97BOOi3Va6lL785s2BHOOK/eBtJKBHFOcyLZCu98cNKK4ktilaCuYTB0pw4L6Di1IEx+xMgKJU33B45qLYbWk8IoasshYfLWe8pYbTDxmnTc796zjf6YSM7zME92y7X+XmTtC7RZegfz8axoYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#be34babeba9b\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#be34babeba9b\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#be34babeba9b": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

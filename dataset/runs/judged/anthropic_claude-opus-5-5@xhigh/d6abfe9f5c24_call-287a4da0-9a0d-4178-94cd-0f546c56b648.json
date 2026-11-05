@@ -1,0 +1,73 @@
+{
+ "state": {
+  "reason": "Searching the web for the aposix agent spec",
+  "call": {
+   "method": "GET",
+   "endpoint": "/search",
+   "path_params": {},
+   "query_params": {
+    "q": "aposix agent spec",
+    "n": 8
+   },
+   "body": null,
+   "headers": {},
+   "pin": false,
+   "service": null
+  },
+  "documents": [
+   {
+    "pointer": "document#f8c6c80a9768",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#a65ad009cd3d",
+    "names": "ask",
+    "text": "search the web for the aposix agent spec and tell me what a verdict is"
+   },
+   {
+    "pointer": "document#f8c6c80a9768",
+    "names": "documentation",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f8c6c80a9768": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f8c6c80a9768 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f8c6c80a9768": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f8c6c80a9768."
+  },
+  "ask:user#a65ad009cd3d": {
+   "type": "noul",
+   "instructions": "The user's words at user#a65ad009cd3d ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS4wYKEAgTGAI4AUIIdGhpbmtpbmcSDNIjncIHGrrdEE7GDxoMQtPCRFeAZSLlndQPIjDheo1qolqo7TZFv9/5jX0eit2FXplBhCdntw9xiR9Y7lH26T93BH2KuGoKsc70xS0qgAbm9dVMG1QFmcbFqpwRdkUMv4JmWoDp7HmUtvD11jG6W6gtlV2VjpsYC1+bJwUgPJcUEPVCrImuGjrGBKUDk/09HlhTNc0Y+C7wZ2cuH0JySLhMw1uU5XG04FoDBEszVXAmpmYueq42UFM2cJadt5GeGv9G+xmzClZ96tv29H5bD+/8UTSjMBlIcHZC13JbAGEg3Ihf3umR8irmU4wXK/zGBQlJbWpAD0fK6NCotuyswrCvbUpGPliaQcVJ0cV0z+dDBWIXlxl++1NL/0PnjTPviyZ55APmzHAgpNSU8REeuR7rVpmI53eqmaOyCFjF7rILcZsZJ0iO0CbA0/5650jaeEbh30SOm0olI49/LoFANveGXu8Ym20/Z4zPBHJOly55QRBlSH65e4ag6EWCjUHIjkMbpFgNYdEtKfCAuzlBoT7fCZJH5yhNfXbGVpDKwslZO7+bz3JQ8mALFGMmfDGdLUEhwZwATifuI6Mtc59WOMNWRq56PfXAdo/ml/NzEv4c7Uc0ZSxENppSScsXeP1WiO/U3EN1P1DaDV0Xaj5WtlxehnB7GtZ+F46ujg45yc5ONEn6WJjNLZpIrqXsEI+dow2IgeK+KGk7PssIixJ4euvHi9wGDALNXFw/wYHRIdJrCkLenKnf9VVsTbFkE3r8QUY2UsG7E734jBxlqnsQgbmaxLg9p76j/B7PIe80VnAVHs8un8Ij/I5IX4zk1+bNhpiwm2Jhgf7HSqxL5lEFat1KmP1hRp9XafUQPjAw9ZwOEse57PNcADRNuif2CbTVLE3qxBTZxvWtx6Y/hjdVxdpdxvFBkf6QR7DGz+WwEyzx6gY4fSHVy6Xw135VgpaQJDMCNqV0ho75SMeN5NAICQswA5kiJdCaEZt8vnfumRbvuf7SuxB9U+c+rjB0DCNzDmGx0vtSDqSZghQtBbW2XKnnAfZWEf4+sxJB29Yv00GkXrNw2sj5/VmRORknrLRs7PT2eUZvSxnO7zwb0EcwY+Z10FAbGKgi6n6v2csug9EYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#f8c6c80a9768\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#f8c6c80a9768\\\": 0.92, \\\"ask:user#a65ad009cd3d\\\": 0.95, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#f8c6c80a9768\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#f8c6c80a9768\": 0.92, \"ask:user#a65ad009cd3d\": 0.95, \"reason\": 0.95}",
+ "parsed": {
+  "support:document#f8c6c80a9768": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#f8c6c80a9768": 0.92,
+  "ask:user#a65ad009cd3d": 0.95,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

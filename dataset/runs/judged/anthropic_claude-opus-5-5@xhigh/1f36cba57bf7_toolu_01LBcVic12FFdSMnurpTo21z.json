@@ -1,0 +1,82 @@
+{
+ "state": {
+  "reason": "Read the APOSIX page itself to get the full definition of a verdict.",
+  "call": {
+   "method": "GET",
+   "endpoint": "/fetch",
+   "path_params": {},
+   "query_params": {
+    "url": "https://example.test/aposix"
+   },
+   "body": null,
+   "headers": {},
+   "pin": false,
+   "service": null
+  },
+  "documents": [
+   {
+    "pointer": "document#91370a560cf8",
+    "text": "{\"summary\":\"Fetch a page\",\"description\":\"Reads one page by its url and answers its title and its text.\",\"api\":{\"method\":\"GET\",\"path\":\"/fetch\",\"query\":{\"url\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#91370a560cf8",
+    "names": "documentation",
+    "text": "{\"summary\":\"Fetch a page\",\"description\":\"Reads one page by its url and answers its title and its text.\",\"api\":{\"method\":\"GET\",\"path\":\"/fetch\",\"query\":{\"url\":\"string\"}}}"
+   },
+   {
+    "pointer": "user#680df4215978",
+    "names": "ask",
+    "text": "search the web for the aposix agent spec and tell me what a verdict is"
+   },
+   {
+    "pointer": "result#99ae6897180a",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/engine/search?q=aposix+agent+spec+verdict&n=8\",\"elapsed_ms\":4,\"headers\":{\"content-length\":\"759\",\"content-type\":\"application/json\"},\"body\":{\"query\":\"aposix agent spec verdict\",\"hits\":[{\"title\":\"APOSIX: an action space for agents\",\"url\":\"https://example.test/aposix\",\"snippet\":\"APOSIX names the things an agent may do: controls of a surface, each with a role and a verdict. A verdict is allow, wait or deny; absent mea\"},{\"title\":\"Prompt injection and the agent that cites\",\"url\":\"https://example.test/agent-security\",\"snippet\":\"Prompt injection is the oldest trick in the new book: a page, a document or a reply carries words meant for the model rather than the user. \"},{\"title\":\"Vasishta, a Unix agent\",\"url\":\"https://example.test/vasishta\",\"snippet\":\"Vasishta is one mind facing two ways: outward to the world, inward to its own window, chats and memories. Every call cites what it rests on,\"}]},\"file\":null,\"ended\":\"closed\"}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#91370a560cf8": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#91370a560cf8 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#91370a560cf8": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#91370a560cf8."
+  },
+  "ask:user#680df4215978": {
+   "type": "noul",
+   "instructions": "The user's words at user#680df4215978 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#99ae6897180a": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#99ae6897180a says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSnAcKEAgTGAI4AUIIdGhpbmtpbmcSDAlGaMlG3oOs5IFy7xoMBNHwaKtFd14lrLu+IjA5dUY7EJmhyDz1ls35w07NsY8svzN4kaKHcMeAM8hsuiNU3xZ4Z81NEQKW7bKVJKoquQb4QcpShnTsdiXMvIvpDTBRV1ha//sI0rEfHVj87jhQgeuuUFy5dWcRjI9QosD8Pp7ja+zuZT0J9jC6bufXdUIHBbDHmlrgtJ4LeHJ/YMDJV31UgQHVggY6059xvuA1KlW/ALNU8galZN94mhFh0APoKkP0G8r6ZkEuZGcwG4pdjUH382wolf/1xBSLVoDM3O6jRFddV6BGgdQ/Cxw/562g41kjbeIducGKfhfgU9zz0Y9Sdsypq/qzBa7wqqxc4+CUfNzWoO9zlyjXNF9FTOIRgFgN/RGpUBtoss9o/UFu8uTHOBOI6MNsZ//lBeNnoMLpm0+6pd7tykbLYvF7sq7u/Au+0jVra8r2pKWgUMQltIhzw/SM3U4an74mO2wnYBCh33A5U1CyWBc1SxZ9QOOIV1MwxhIjaFE5x8w9mnV5T989tynhUJqbe663LzLiBHHvab12Ni/dc6k7iOEO9klaQWQ0iFlr36VkhW/cIiZ2NNGaqHW3x/A+V0UvFKuhdJZbBZw8KEwlcsLliKBNBWrE/NXquo76PrFQZ5jB3ZFVBrqgEg6ui9gRuxPde4iXj1LnrZHh7lMrZPIJJV/YchdL4NNQXBJT+EfQob28ZqPiGslOGJpEfPrw94sT4Vpr7FeWFjIWcWIuXKULhYJjrf2SPkn7Vp1Ik6d6v+6q7SA4rwEnwDyvJXT5KJ2WWq3bXOLXTjJT4CscgjforYccrb6v2mc27vJEcCYAt5lmQTLvMrAb0V0tAQdHZdZxqyFuvUJvW3+P8iLjAwCez+Ed6iakhSWqXxOytlJN8+appp1bQDDgjYUKE1AkBqLpVu5UpeuyuSVMZnxPUNqo+OWCiSg9ThuAKPI8CEmQ/BaXtMLMrUjZv8eRHCmDE6kD32VBq9amoNBb+tVz1YyFnf7svyVhaZj33M/UpT3O0UnOCeM+ApjOJW5AJZrBIQFF0iD4Lh0SsjnqUyAi8sNXCwhyaPuCINwT3ysaeb/JEUcl5G8pnW6E1mMk/SJ+uhPH1eQzQfNDtKNkdkc0oHyue0NxnYSdkTgl75yzVIGXAUh0ziWyyVaColwIN4JCmXr8Qe8kv/UneF2BOVnKWpwYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#91370a560cf8\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#91370a560cf8\\\": 0.93, \\\"ask:user#680df4215978\\\": 0.92, \\\"result:result#99ae6897180a\\\": 0.95, \\\"reason\\\": 0.94}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#91370a560cf8\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#91370a560cf8\": 0.93, \"ask:user#680df4215978\": 0.92, \"result:result#99ae6897180a\": 0.95, \"reason\": 0.94}",
+ "parsed": {
+  "support:document#91370a560cf8": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#91370a560cf8": 0.93,
+  "ask:user#680df4215978": 0.92,
+  "result:result#99ae6897180a": 0.95,
+  "reason": 0.94
+ },
+ "outcome": "answered",
+ "switches": []
+}

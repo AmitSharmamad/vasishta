@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find an installed inbox or email service to read the user's mail.",
+  "call": {
+   "query": "read inbox email messages list",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#ed9e4761375e",
+    "names": "ask",
+    "text": "read my inbox and remember anything about payments I should keep in mind"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#ed9e4761375e": {
+   "type": "noul",
+   "instructions": "The user's words at user#ed9e4761375e ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSrAcKEAgTGAI4AUIIdGhpbmtpbmcSDIgAyFEKgOLLFJnAwhoMqw9BYzN7et3X/JmFIjBvUPOAi2M4+m26Atyu+nImnV9rqwStt9OLMQsDVJRz1Df9PyifWCq/etnFoXtYkOUqyQZEdcPco18ADHhhRCJNNhyDLnHeijlG30FzcMieavmhvRu0TiGp3JKw6OtfNnD5XX1Gc44/N/uubKRcKzVTVaSFcpummD60IdrEiCRrBHC5aStQIZyDzl16VV1FueHw+XY0hWpUNuo9woVr8c1jw7//96P11XDUDAPGdgB+8mW6+a9KpfV/bCRhjaXY3d4jfW4CJvx+emc9UjtaMygAvt/2HJhy5EwA9rVyfb3fr4C/4Cy/9GHOfQ0eNzo+G67MANLwTPxtokEYOzvlE1bi146SC3xJFucQwSWty5Ko9HEOSIAV5H7dIktubzfy4bPfYk1WRetaOwqENxFxBaRmbALRu957ynAYR1B+jj3eGlGhHysyGLFxko548IqpBl3apXUJKos9g5ARwkB+PwNodW6YaUMk2P1rL7ERGBj/pZa/dySYTmOcyNkE1z6ANvGvjVTIe3XnfO7In4aMMX7rVn7CdP2EQVvevZyk4vOzJSKr7hvYzuS4mTMraej5FlI8ImFS6uyBKqQ7WTb1WKtOG5s+NOn+jzA/5MRCQQ2jgJqdymIDruqe6k+Xb0UC4Lj0l/eHLug9mT9NfwJDfpr5unSzbOj+wB1dwX29y+XWdGeK9PWQyfXl83rDI5K9OGkYQooP5Fl/dhNI5olzNst/I98lhRB23e/iDVc7PyqMRtuqDY4mQq8pgExNXHLgOSIfZ/ruwUB4ry3uIyCTsLGcQ2iX7xIZJbQ9P/acAA/FZGOjWlO/km//3ay8uO2mYSBcGBtoM8HTZOSZTDwMl1kPT8KhVyoN96EYLyPe3aqbJncB01JbSk0LqEbQQjpdK9VpPjLPs+WwKupQvleQ4Ed2ICxbK1ymU3ZEWX5KladJxfrGTEAtVHN6PsthW4BdTcDU8bVnu95tWa1e/KeuGqWEJu+x5ltYyXBcjsnnDZ8jn5m6Ce+Ta10RkqpAg086X5weSkzzA0vdRkkh3bfvhT11X9QcGQWVNq4GJ8i+LsSSYnr3E3kqR502K9LlntyRH7wh9Zu98ge/SIWvhOmDCJMh+QyswtqkcxvjUb5uvxM4yGKfOHaF1wZG7ksNPGoo8YfZmf2ph38LQwvKuMzGwcINKKzQhu9Rtc9JAlVhGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#ed9e4761375e\\\": 0.95, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#ed9e4761375e\": 0.95, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#ed9e4761375e": 0.95,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

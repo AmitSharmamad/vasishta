@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "Read the contract for listing the signed-in user's repositories before calling it",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /user/repos"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#69683f2f81a3",
+    "names": "ask",
+    "text": "list all my github repos"
+   },
+   {
+    "pointer": "result#5881cd26417b",
+    "names": "result",
+    "text": "{\"query\":\"list the authenticated user's GitHub repositories\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.719259,\"shown\":0,\"used\":0},{\"id\":\"document#541363d6209b\",\"service\":\"github\",\"key\":\"GET /user\",\"searchable\":\"GET /user Get the authenticated user The signed-in user's login, id, name and email.\",\"score\":0.489974,\"shown\":0,\"used\":0},{\"id\":\"document#fc9fbd091a74\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/collaborators\",\"searchable\":\"GET /repos/{owner}/{repo}/collaborators List repository collaborators Who can push to or administer the repository. owner repo\",\"score\":0.472153,\"shown\":0,\"used\":0},{\"id\":\"document#2b7e7af41656\",\"service\":\"github\",\"key\":\"PUT /repos/{owner}/{repo}/collaborators/{username}\",\"searchable\":\"PUT /repos/{owner}/{repo}/collaborators/{username} Add a repository collaborator Invites a user to the repository with a permission: pull, push or admin. owner repo username permission\",\"score\":0.452744,\"shown\":0,\"used\":0},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.442892,\"shown\":0,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#69683f2f81a3": {
+   "type": "noul",
+   "instructions": "The user's words at user#69683f2f81a3 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#5881cd26417b": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#5881cd26417b says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS4ggKEAgTGAI4AUIIdGhpbmtpbmcSDDb/lxxBvSf+3CjEWxoM5rSLDIQlMxANnuvqIjBww9LcMeWz9qnxAoT4b5w2054jC2UE5iLSeQUbePj/PveQJOQ1sPFp1oNCl63paJoq/wfSka8r/Y0oSjrLXva+QRbcXXb8Gh8LBtl6gPygsstWawN3x206YnSvI9bzp9yJzY0AOuc2KlzhK6XcNBTsmHFGeu5l/lklNzwRkx5bOkq5usULbOzFZf1w4ACWmQlyMNUUK4irmHtzVRO8QuLxwB2UYuddcxE0rbMHhXiK2TwlAR5c15U8YWs1jpko8k75PUWEVjvEEZTdXiA5htcXvFITzBiVwZm9FAfApmMLCfjYjLK22ja+vqmdsnCeKIxyZY3uZpfKnFFn1MEs+NNoLdo47X98OcPmjVRNAwLlMTPwIVaZLkVhOna5JNyUppwZwdky4FuT/py08JCBphGB+pLOiCYLbp3CvcpyNlbJ0d+bmn4Q5p+5z6kwct2bXNn09oj01Idh0z79jREASs6G4PLuNB6lxkuVbsu6K5ujvxa1zWSnepZhZUKvNvlQRC1LJQ9fMnhSFgipsPyQf1lVFxbsqxeg5oSauab4sdolXb9QAjAAFMDrRQaSZ344B8cpxTM6FlRoppGG+VFiSIzsZzOLqECcMKSFn31Tr82KLc0UpVX2yyTPsYrpcGKpgCHeJMfcwPLJYxJ++ty9jeCTecDW94DPMYrhZzHPH045forg6udfMJY5ca3q9FGWvVI6KjriYBaA/PksBp+tQSYe43FOCBNfKLn+DNjN24y8Ovyx7NiirzXPzChUq2fUTkR9vgK5Ttr4vGIPk6M+myTPQxO4tQCIs5s213MDohxHv9YO7JPyGgO7HMfxIuXp+QxdsjqwIwYCMYIpcCqncOzAUsm0KR+HYnrHqvBhQMqQMTb9mbL2YDyUWRB8IfhFgIv6EHPcRNgVnLBu4LXX2ijTK790YjzKVHJC00P2sV7wWhAYj/D76LbnkUDhM1OtCk/QtczCkl2GRolLIVXRIy3DbXCdeV12LL99LWDZiFeSyM1BSPYxxG9MbtB02FT0MGIt/62uFOM10CkSG/wcY+HIHNDZN05RYNjNf9gqFKQqRjNl16qsroXyMfglL+j65uvHmpdpuhMndjqsOfocF2lvlUYk+a6YEwTm4mkg0V2MtteH/67qGD799UR/htXq4Q319w0Jq3q9CvqNJ3mpq4UN7QgvIyKF6IMxyqRWkUD0+AlhMN816/f5WcsMTarOmiiEsBM3rLjnDxEd0+0Km+kq1kykUVjk2/LoYaQ09q1vixLq2Co8fprk/f/YxkHV4BCa1ao4B82YDHVRhWkFf5vyeBWku7hfpiD3B75wqYj9EdSYecr9r/MnlqYb6ZvYn3hoKYEu3bbWZZii/+lCVFT1Sg4PcmkvNQuK2MzpOmwqyB7BPLOjlzQqOq6tX6QDN86V8PZVW4ju5ckijGhD3g65rcYYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#69683f2f81a3\\\": 0.95, \\\"result:result#5881cd26417b\\\": 0.92, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#69683f2f81a3\": 0.95, \"result:result#5881cd26417b\": 0.92, \"reason\": 0.85}",
+ "parsed": {
+  "ask:user#69683f2f81a3": 0.95,
+  "result:result#5881cd26417b": 0.92,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

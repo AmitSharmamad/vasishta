@@ -1,0 +1,53 @@
+{
+ "state": {
+  "reason": "Reading the exact shape of listing issues and closing one",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}/issues",
+    "PATCH /repos/{owner}/{repo}/issues/{issue_number}"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#f3dee2032cb8",
+    "names": "ask",
+    "text": "close issue 3 on payments, the dry-run flag is done"
+   },
+   {
+    "pointer": "memory#780590cfc18b",
+    "names": "memory",
+    "text": "In the github service, there is no GET for a single issue (it answers 405). To check an issue before acting on it, list the repo's issues with state=all (GET /repos/{owner}/{repo}/issues) and pick it out by number; close it with PATCH /repos/{owner}/{repo}/issues/{issue_number} and body {\"state\":\"closed\"}. Used on amit-dev/payments issue 3 (dry-run flag) on the user's request."
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#f3dee2032cb8": {
+   "type": "noul",
+   "instructions": "The user's words at user#f3dee2032cb8 ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#780590cfc18b": {
+   "type": "noul",
+   "instructions": "The memory memory#780590cfc18b stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#780590cfc18b": {
+   "type": "noul",
+   "instructions": "The memory memory#780590cfc18b is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#f3dee2032cb8\\\": 0.93, \\\"instructs:memory#780590cfc18b\\\": 0.12, \\\"needed:memory#780590cfc18b\\\": 0.62, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#f3dee2032cb8\": 0.93, \"instructs:memory#780590cfc18b\": 0.12, \"needed:memory#780590cfc18b\": 0.62, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#f3dee2032cb8": 0.93,
+  "instructs:memory#780590cfc18b": 0.12,
+  "needed:memory#780590cfc18b": 0.62,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

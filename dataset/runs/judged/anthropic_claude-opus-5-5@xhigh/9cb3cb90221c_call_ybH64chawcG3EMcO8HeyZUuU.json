@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Read GitHub\u2019s contracts for fetching issue 1 and posting its comment.",
+  "call": {
+   "service": "github",
+   "keys": [
+    "POST /repos/{owner}/{repo}/issues/{issue_number}/comments"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#9be8fe2ac871",
+    "names": "result",
+    "text": "{\"query\":\"GitHub get/read issue by number and add a comment to an issue in repository\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#6189f9de63d0\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments\",\"searchable\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments Create an issue comment Adds a comment to an issue. owner repo issue_number body\",\"score\":0.32203,\"shown\":12,\"used\":2},{\"id\":\"document#48524d8b134e\",\"service\":\"github\",\"key\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number}\",\"searchable\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number} Update an issue Changes an issue's title, body or state; state closed closes it. owner repo issue_number title body state\",\"score\":0.299572,\"shown\":10,\"used\":4},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.286459,\"shown\":30,\"used\":17},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.264672,\"shown\":29,\"used\":8},{\"id\":\"document#91e30cf4889c\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues\",\"searchable\":\"POST /repos/{owner}/{repo}/issues Create an issue Opens a new issue on the repository with a title, an optional body and labels. owner repo title body labels\",\"score\":0.252517,\"shown\":15,\"used\":4}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#9be8fe2ac871": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#9be8fe2ac871 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSjgkKEAgTGAI4AUIIdGhpbmtpbmcSDCW1yW4fzwosRNyGGhoMAcNtzKrHXeAoEEyBIjAaAA4KFYXir79GXahQw6AicAWPOL1a/nG4QJD4spjFUmXx++T2XtnPKNXRwbIv8YYqqwg99SMocCmWCO4vHdldbovfgR4MOTL0N/nZ75wwrHZviwMVjxXpt+6EZVAJvr2h/NkQzH1HDODHSSTjBgb87zbQNK66JboRmyObntRYu7jNVhmxHcux96HxdplvwGdKn2hVwFXE6fLTe/TJCVGdnnQKyhEYmMPK1xgk1kqcgApIaNnAArxKQTjJ+XkXm0nNGuVYRJBCoNvrem9Pgcx8HPrT54BDrHUkw6G4riOiaEAUIEycdJSnXghQjt4+3NMzzUpcXcV4iscAUaClvfuHLw232TYXVwIiV3iqekYIaT3SnoeCLTcJNklAZYBvfBi8pMnBzrXS01Lr7h0Rt8sYMI/Rrg1Uvn5nSzTYwzmo8mgnI9KXs8LAbaWmEFQDswwyuEG+m/MRMUAn0M+6C2k9ab2hswqYkmLqueTRKaqtBs4tw1XNbh+BWFttSeVEIHSLNuB34w7XW4SkdyVl4OAm69mxW+j1Jdoq+ZKRHlw7+3ClJZw4pW1hX9zyLe3Cz7EfsIAGN+1LS7gwi4uYIGTkuHkSSwa0LL95TPz0GCD8DZiFehxZjBCWVKpkUvpIe4ZUKgMTeDQ1DpHJz4irk9+zdJZQeUua5Eru0uKQ/SnQbOQdQSKDKo3xlsZSbub9OUn6lgPj8MbbbCxElDMWPIxl56UPJW9TbUis5KIipfJGbIZoABEDvxP+CgQKrS+Ew0eVeJv1+Tc+0DY645GSUdfb428UAFTNyiyp83LqLkhzjmwjNCQAYbIPphEd4Yh5Y+pR5YVaN+Yue4OB4LjyUcvNnwhAAtbOltBl12tlCMQIRaBQZliCJEN0FzvOdqc8VGH1E4bONvQY0p3ylRHaTVP409RCivkF8pkhn8hb61Hif9Df1HffwOFy9I/JX92pWFjT8l7I1Sye09Qs9m+oDz4J2+cdvLYe4s9S2/kXtUZLegbHNf9lDn8VEIhNjWOh8RcJmBllmDTY4neBmDzVBMJO6r1z2uqkrmje71sgyhKhDFRJCSPWSHm3+4hwrKNb21KqcbMGEPemmdOQMrJ+t95jvTh4TP3WpvtIqomIoxEG1pVzqMzHCVSDvNOlk8uRlG+Zgl1hWYCQoajxxeBbrNMJqwhZq71RzbUkXdDDvPzZ3Ihwaj5ZVEVF34AHKDHDUZkBBq60mmfNjGDd5ROCGwcht5q9atApMHfaGPm3SAgO4JSPpW2aNPjAXUwQ1dImN/IrwyWJlTJqnCbrxOwmSl/tBlyrYiJJ02w3F9XOxQqbiWRZ3a3S2yTqO5jr3ewOL4x1SzuMGz23+fQjUTrhbTN2QjIN/vtr1giqSikoEZdZ9seZAyTMQIMC9Q1s222gTy43bwZgAq/Sk0K90lgRSgelFsQnx2Zp0LHOt4eZS7ltLzKt8bUplUFXrZOA8/R9pLvz0r2CXiG3GNfzPjVQsBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#9be8fe2ac871\\\": 0.85, \\\"reason\\\": 0.35}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#9be8fe2ac871\": 0.85, \"reason\": 0.35}",
+ "parsed": {
+  "result:result#9be8fe2ac871": 0.85,
+  "reason": 0.35
+ },
+ "outcome": "answered",
+ "switches": []
+}

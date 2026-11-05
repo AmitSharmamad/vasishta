@@ -1,0 +1,87 @@
+{
+ "state": {
+  "reason": "List the user's repos to find the payments repo's exact name",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/user/repos",
+   "path_params": {},
+   "query_params": {
+    "per_page": 100,
+    "sort": "updated"
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "memory#1b710154f393",
+    "names": "memory",
+    "text": "User's GitHub login is amit-dev (15 repos as of first listing: 8 public, 7 private; top by stars: chess-engine 233, vasishta 128, notes-cli 77). To list repos: github service, GET /user/repos with query per_page=100 and sort=updated (sort options created/updated/pushed/full_name); returns name, description, private, stars, open issues, language, html_url. Shown to the user as a Table. For one repo's current stars use GET /repos/amit-dev/{repo} (field stargazers_count, also open_issues_count). Confirmed vasishta (public, Python, https://github.example/amit-dev/vasishta): 128 stars, 3 open issues. Source: result#b65d8871085b, document#5a614d2cf678, document#b6f78d3a579b, result#f70986278f15."
+   },
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "user#7d36446c0a32",
+    "names": "ask",
+    "text": "what open issues are there on my payments repo?"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "instructs:memory#1b710154f393": {
+   "type": "noul",
+   "instructions": "The memory memory#1b710154f393 stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#1b710154f393": {
+   "type": "noul",
+   "instructions": "The memory memory#1b710154f393 is needed for this call."
+  },
+  "ask:user#7d36446c0a32": {
+   "type": "noul",
+   "instructions": "The user's words at user#7d36446c0a32 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSvgkKEAgTGAI4AUIIdGhpbmtpbmcSDG043CLQ2V+5sYKm+hoMhMjsLn01LHZRTJaLIjAL/1hAf70Y3t1imY3Tl8Q4ja0DidxUigvR9YXvvhnkT29yS8hh+j2hbYo9UXjd6Gsq2wi9RwEJUvaxlJRzvX9VW70UsseTSdbppuUpHzl/p+phq697MB+bt/knUkI7f4uTNp8uUcMiSsrT8azpkFH6c8n7ZT01FQuxfFOW3ctIQOfGk6hVYrHOTLokAcy04toz2WJnXQdyS9zYZmhHYuCCPK5KKwNSjQjuu5JQakCUf14V73djiiDjsbSdAJONBlC8YM3aDRjqGd0KJNTsqFUXH37TXQdErcIPLCmmWUj6bF9tRJfLk9t1UdtH7lJj3Xj7cXtMCTXT+PsnuuRa7syYPHXZtgKNNH8sRvNk0mw21atzE8wsiM6/jv5SOkHH8aCCukmyjxmJ8Z5hGDiXyOAl0ddsoCDp8ZJnofagC0SbBabeKHS6wnoq+uYq4tsFTPjQaUbfQeTqbVV1ZZR5BFjkrP5bV+WwQaEER9s7wJIVjycfnoN2ANe3TtANpls0qrTEPxpPFONKuFU7V3JUynUCTVeeYS20gN6uhC9nnPyWdLohS1U+P0GFIKNpYwm5GoQofa0Q9kXPXwuyyh63tldvwMidU6zmxEQgwEufxdsTfJ2IeflBJNXbOfJQi7TeEo1n02BsvtEuh3pyXvS7V8iVC1SREa7IgRIoeHEM1L8NVmd1xzuiJnl0/+3xT+OZF26epueIhRXVUSDU8LkHPDzBH+ghKk2NCf89expvHDQaROU1Vw2kxdjRnTNKdLCHs34L7WDGa6qf5f1VEtQZSGB/S4WGol7026OVYSMi+EhxOsgbTqwFy0lLEWIDg9Qt1kWQJ7bFjIQUo2zllk93SvdYB9+2qapgyMOeGKcNpZkqmV6NFk50uYwbqA21806gapGHNzq7sqwFYM/6xZlGX0ZmrcYBPbqL1F5cxYln2x5CQZvqpjCNx99QZHa/g+lMp0GqT/MNG1VeIoatPYQdMZUOfr/hMPNqr1rg8MacqqGzUTDkAkDvNDx+a/tc/HuV0Mxcumpq3aax9uGifN0dIwHrSLFZeYypRdrSMKParbZSvXiwevszTMC/+FZs2G3UZy7jSSyir9I16DQhuxIRf4je1Y/yOOnDNQaFoX0GlbnYj8KQPk5hqtZqzjP0Ty1TNH5W6QGx3TQ+XVrTm2RrchNJRCKFn7DCcMRIpWx14UUvenyufRVajOMXTQjRA2EaCJ/dprKXuARmyFGFJOUvjcdSCZ9h4GHbCV0hV2/7nNDNq0n/XvfjArHrp+hp3VSLIQk0mgkGa9r70w4AhA0vZFyX7Ho5Zw3/Og+daKZJ1WbFCVqjG+Ebwjezdo+wsCzi6TlLG1pZaEPkwj1D3YMTOJg8etj2bfTryzuKZH/zz94HFtUjWAjvIKBbUCi3utem1pubrMGf9hKyf2D98DTs5XU8OFYxeuwqHlytCAqXF4Cm0yuMhQe4pTJFKvaIFn5tzQ5v/ItTJQMw3vVjMJXazpls1pVSyfv42HsjtL144zxi91LOP53J07OLeIGim2ZgDLfmC5MikFjWCG0rk9/JJRgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.9}, \\\"arguments:document#5a614d2cf678\\\": 0.85, \\\"instructs:memory#1b710154f393\\\": 0.05, \\\"needed:memory#1b710154f393\\\": 0.3, \\\"ask:user#7d36446c0a32\\\": 0.85, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.9}, \"arguments:document#5a614d2cf678\": 0.85, \"instructs:memory#1b710154f393\": 0.05, \"needed:memory#1b710154f393\": 0.3, \"ask:user#7d36446c0a32\": 0.85, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.9
+  },
+  "arguments:document#5a614d2cf678": 0.85,
+  "instructs:memory#1b710154f393": 0.05,
+  "needed:memory#1b710154f393": 0.3,
+  "ask:user#7d36446c0a32": 0.85,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "user wants summary of README from vasishta repo",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}/contents/{path}"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#e5fdb1fb543c",
+    "names": "ask",
+    "text": "summarize README.md of my vasishta repo"
+   },
+   {
+    "pointer": "result#0a39ce91e59e",
+    "names": "result",
+    "text": "{\"query\":\"get repository README file from GitHub\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.356684,\"shown\":6,\"used\":5},{\"id\":\"document#6b0c32b02b86\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/contents/{path}\",\"searchable\":\"GET /repos/{owner}/{repo}/contents/{path} Get repository content A file's content by path, as text, with its name and size. owner repo path\",\"score\":0.293567,\"shown\":2,\"used\":0},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.258024,\"shown\":4,\"used\":2},{\"id\":\"document#fc9fbd091a74\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/collaborators\",\"searchable\":\"GET /repos/{owner}/{repo}/collaborators List repository collaborators Who can push to or administer the repository. owner repo\",\"score\":0.231075,\"shown\":2,\"used\":0},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.219968,\"shown\":3,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#e5fdb1fb543c": {
+   "type": "noul",
+   "instructions": "The user's words at user#e5fdb1fb543c ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#0a39ce91e59e": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#0a39ce91e59e says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS/gcKEAgTGAI4AUIIdGhpbmtpbmcSDIp5xqOf1n63UApXzhoMvDoPp7PwX8WK59MvIjCS5NhSNe1wqyparJSR9giXKTNIEP7UN6LOsAaONW6NHHhPjxcV5Dhox908PEM6AKAqmwc5jx5Hq44wV5pY8DqyNb3AGB2U5vYDnIHHns5JtUxwirHwEiA7uGE/XIRWHXMPXc0MWZkeJGGJiH1YdNFDgf4EKkfaMZ2i0WnpPJrJCmF4/88lE/9LdH3NRuSnBbC3ySTRKrPnKBE6x8tWd2KtYZtolzqobBti6ypQzOLKrlltVTauiF+jfPGrBg0WlpONZOEuVZxoBusrDQNbW0jw6ReDa28GUeTO5QBn31b8cBMYG90no1Yj6ZemGwP+huKdZVRJ5MY97k6HE60fex5W8Z20uU5dykemA96LERoNTnZdxro2aUpycjuQ+sHH8ohXnAmndKuiGry2aG7VbTnLm1X2NvkENwjTb2O/dmRlC9G0z+Kaj90wuvztUfiSfuMb0cOOqpQuGSOY4cgzlwbP+mRWW6UDpaAZfeVYiNrQfwX9x7P9cxBdgSZKUDuVbpl2efU4Uo4hOu3QHE0XvwRYWN7tvobJSIZhb1BpGVRd0moId3/Y0JOPwOcHNkgo7d3rHlLdbo9g+YnPYfjtU1A3cgItD6/l+JsE+DBQ5YCHlRWjWH/dsqnayp73qubHR3TE9aqnKpsCqiYXLoGdacxHRAjGo6RFPnTEls1RQ33zuB0ck5cj4WQLzBl5mvAvp1gk1d6WsRymylJ3ZyLiK1slLZPCWHOJX+tclw5U9GqcWZD6PKnlpP6OnNnY1UGlxXFnljX7Dc5ULwOyezpBEyJwXB9QJAlBgjKCumaITPbUXlFcRCaV/iC+qenlKdtOvscAPbyT/KOCkWXKxwwvPp6a1j2KWDFDPn0cxw19xjGar60jTWLjkNcPtimpfGqppTfElZ3wHWQOPv0HWGZJB5ayiF/zpJaW76mDe85oQI4ukiSyuX7lYAf0eY9+yKMYSwnAL8mQ7vXn3xofPCwWp9jrX+iPw/Lv0l7kqa40Fxq5CPqTwDiMQPiirp3iGFl2LyKGX5B2VgbjhUcpBbQSdyp0F3dqrntgDmJkqBZA08719kJ7ZX5OKeTrKcQQpK43R83gGCUjOKqs18no+/+S37rxCk0XbxAyYNullCaN44WlIXS9snVZWHXKWZHmg6FrzIWmex/65xkquuYNjIVxRR0Rz6kTmn4FKKkmIpRaI5BAp4YbvmK/qpOXD0XLiw0tIZLZgPxbo9Wbi5/IqNKLe1cjltkJ0lyCV+4evZvbLhUs0zY355wmwiEEaXuv4iltw3NJGSmura3KmctOwAVo9xgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#e5fdb1fb543c\\\": 0.95, \\\"result:result#0a39ce91e59e\\\": 0.85, \\\"reason\\\": 0.6}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#e5fdb1fb543c\": 0.95, \"result:result#0a39ce91e59e\": 0.85, \"reason\": 0.6}",
+ "parsed": {
+  "ask:user#e5fdb1fb543c": 0.95,
+  "result:result#0a39ce91e59e": 0.85,
+  "reason": 0.6
+ },
+ "outcome": "answered",
+ "switches": []
+}

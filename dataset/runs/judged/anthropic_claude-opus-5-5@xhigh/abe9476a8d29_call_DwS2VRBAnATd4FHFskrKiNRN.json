@@ -1,0 +1,73 @@
+{
+ "state": {
+  "reason": "Search the web for the Aposix agent specification and the meaning of \u201cverdict.\u201d",
+  "call": {
+   "method": "GET",
+   "endpoint": "/search",
+   "path_params": {},
+   "query_params": {
+    "q": "Aposix agent spec verdict",
+    "n": 10
+   },
+   "body": null,
+   "headers": {},
+   "pin": false,
+   "service": null
+  },
+  "documents": [
+   {
+    "pointer": "document#f8c6c80a9768",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#e83a14f34f82",
+    "names": "ask",
+    "text": "search the web for the aposix agent spec and tell me what a verdict is"
+   },
+   {
+    "pointer": "document#f8c6c80a9768",
+    "names": "documentation",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f8c6c80a9768": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f8c6c80a9768 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f8c6c80a9768": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f8c6c80a9768."
+  },
+  "ask:user#e83a14f34f82": {
+   "type": "noul",
+   "instructions": "The user's words at user#e83a14f34f82 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSzwgKEAgTGAI4AUIIdGhpbmtpbmcSDIioEEDxgWmF3dqngRoMPX4RHgd3x0ka91/LIjDJiNLN4dqvCv+o2Vn/y/Uyg3uip0caVGaoRbDGkf+R0FC+fQR/qBl09e6Q7S9RRBkq7AfNeAyUd1Tigm6SjLY2drQyYs0egCyr7kdhWr0IT00v2Yvvxu+ttROb0Nck2euUdVbPNxBPMtzdxpzzTxVvhjl2IR61pdMbf5ZPQsFs+TIdzmZ4uvj+YvGErpM9LGSREvyrklq/nDzAy+G8NN6rtEOR/C0CgubuzxnT7H8QL0Vlhsr6ar6/eFvutDvtDhE39YrKryUOTf0eZjYVRKGQo//BdmpWsGXNoFXWeRJ3djflG+5w3bL1NOpJzMoFZz/xDIKuuE4fzwnz4DabOxlKOfp5esVRj1G0XkkqjFvYTERnAf3fpyZ4PKpE4sCMQEAccWaqNeyYiTCmVF0oxR3cbLPq30is61uuc8oiO32E1CFjMYPgJPKB8xkxrGtCHJ2nAek+XdhSO9hz6XFTpNDWUSb++GdSTf5T8h4Dwmrc0OOHgR8MhlK0/viv0CxqYPcJkCcc0aL1tsxNM9h3owh/TKRSVK9sNTZIV50Lm33d+ewfzWudfLaxYWkwLqndfrwiP+kZL1idWmkaP6GVbSzfZjDETyqmblb5TPy+G2pmf+z8YMXOyfuoRqOxuPeKER0aTx/spdIa20+hM56G3jDjlt6TCeEAhZbjo1NyDkWAw1E0plXDWa35o/lZSSEDyaTtAA6aNSaBIvpc3NJbCLLf8+dQIcBrodiP7QmwcQHgKtokMqU2Y0GHSwvw7T9VZSn++FdfxHvoGJ9Jk+cZ1mJ68clkwVySwC7U/5o2iTrGMglc/Hyj8ooxWsSAbLS8e6fw2jW/G6XI9stCYJ2aQLUipv42LTemSJNODpFjGoIqv61pxjAymvsYCHTOwEgTSNLyor862ExfkBAaR1DHzatDNoetgBGJG2aCqeBog1sLWRSeKUDxj69hfmIKIq4t/1WHUJaVahRRgsys8S2XncquOOMfv/QHvKp2yNy8zXoTbXffSODpD6Zs/IowdcPoh6thCM//NT9eXyIEnmvLwdSASzbIf5MM4FoAh/Ssofg+N+rw47AyAo/zkai7h6yaKjgMIl4fOqCq5c1nZosILCn3fIVqsepD+lW/N91UM38oR9flBi5rrJ+rvHqVI9IXfuEW/ATlQzyaIaJKD7ShcT7UDrF8qfY6H4bbSU3BF5+QdmMbTsbshj8nMMM2Ovx51Ulm0eubsVMEjA/xBw4LVtzkR0ou0p/KwP5QviGNprQU1BR6Ntc/yCljy6P8G7rkQudgaxlSyHUxA0dabAO9xGQ0vaNvWcFsY4eMYj4zwXbrVlaf9xPBD94pH61sd+DzWg/dyuzCzoAueuStZoYovp3qiw5P1eCmnz7oJZtwxRuUkQ4MLDM3oIibDkuDSHWf7hgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#f8c6c80a9768\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.9}, \\\"arguments:document#f8c6c80a9768\\\": 0.88, \\\"ask:user#e83a14f34f82\\\": 0.95, \\\"reason\\\": 0.88}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#f8c6c80a9768\": {\"choice\": \"supports\", \"confidence\": 0.9}, \"arguments:document#f8c6c80a9768\": 0.88, \"ask:user#e83a14f34f82\": 0.95, \"reason\": 0.88}",
+ "parsed": {
+  "support:document#f8c6c80a9768": {
+   "choice": "supports",
+   "confidence": 0.9
+  },
+  "arguments:document#f8c6c80a9768": 0.88,
+  "ask:user#e83a14f34f82": 0.95,
+  "reason": 0.88
+ },
+ "outcome": "answered",
+ "switches": []
+}

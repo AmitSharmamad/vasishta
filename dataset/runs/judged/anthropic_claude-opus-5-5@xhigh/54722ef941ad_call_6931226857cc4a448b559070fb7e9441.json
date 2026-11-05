@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Finding the operation that lists inbox messages",
+  "call": {
+   "query": "list recent messages in inbox, unread email",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#10537923ab7f",
+    "names": "ask",
+    "text": "anything important in my inbox?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#10537923ab7f": {
+   "type": "noul",
+   "instructions": "The user's words at user#10537923ab7f ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSgQcKEAgTGAI4AUIIdGhpbmtpbmcSDDcDJym7YdNN5pOJQxoM0ZMflfuu2H85F7vWIjA3q7/eOMLx+uVl+HwbCzB9ifZeP/A3nURE66WeQgRD8lbVpKKul4UkknkJ7AjBb90qngYYoeISvjVqnxM0YUCshLMOtjgsIzo09qSe2l7xDetRzYd0YvpXbJAU6OiABHS2QBsZGrDjfgD8XZNiBOIzgo3HZXw+QbOFBy4qb9IOBZWBFRXpabcbqCS4AnxARmitAcJz1FPJD3ubqcj40+hgejm94BA3kYMgTbGvHOr9cm5cO/7MoioStjyP4/gi4kyrr8ngwt2VnQ9Mp8kIhmWLLLExSUw8qztnim/7hPTUuXHWXH8swzTAACp1lP8fHOQaq0gS+G8BLxJLjMcwDvcqrp+7ASVD8yZw1C8z6YCREvT8Un+z9BnlizHq1EaJrUqllyMrCQiA3RDIPnf/VWgL8/OqwCnl4Za657kFlv1UO6ds2w+iiVjz0vzXUOdH/CKNfgvjl7DI25hmHtK5oEK+o35W8p51lQYgYFAo9jGK4EchN0n9QBjtnBaO8Pcp2bNiO/iXzv7tj+uFpBiPldiRar2mTxmvV3pTjmXogOM0BC0+NxZEkNI8eScp8HXiZ3Wx4qqbPTByNDq18BRNfC2oBSYM4qzwKlPjRCxyksKP1ECfuFpfyg2EyPSNZjHvZaR30d3v9WRAMUArPgn25JjfU6lsE2kiSkly9FjbdQW91/jBFGZYQA4zcVnxStIrhd0MkI+3F8pzfw8oKbcXkHeDzBSfWwbguQmqtC8FT1ayoCKf7EaJ9ylwI/HgvnxLPNyqgJHqXJKOF+19JYlx/OcIyf2ffrkJVADDELhTlDU3p1L1UmimcBBJHcjYyw+zi5qjSVkZQzVPQXpi9/I/VFg3LL3xtcrh6yl7IEKtwShJBeRK09Z5Vc/4AllZnaAM4zl15g1PNbigylAnyPNnLAOb9/Hly+nUZRi3Uwl6dr4Efcqeu89vHdRI2JvgM9bXqAcKn+dp89hR8ga2U2T6UgpnuD6JJSHyoyQBuYzz+SUIXEUXpZPZ5kVKoDSW7rzCiLnTSGL5B7ZZRARsjsx67NaA1Rs8fluIGdze/Y/0EOxvHIdgQ5o0nPDRIWqGk4MhZZUeWXW6LB4GpivzLc/FcVxEtORCVggnrGoQHddRnrXHjswYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#10537923ab7f\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#10537923ab7f\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#10537923ab7f": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

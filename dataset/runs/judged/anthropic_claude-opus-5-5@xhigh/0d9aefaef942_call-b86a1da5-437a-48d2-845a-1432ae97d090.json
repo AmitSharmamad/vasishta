@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Looking for a billing or invoicing service to find the hosting invoice",
+  "call": {
+   "query": "hosting invoice due date pay",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#8900a19676be",
+    "names": "ask",
+    "text": "when is the hosting invoice due and who do I pay?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#8900a19676be": {
+   "type": "noul",
+   "instructions": "The user's words at user#8900a19676be ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSuQgKEAgTGAI4AUIIdGhpbmtpbmcSDNCV+amPTJWZzRYMfxoMgKP3cH+5SXIttf3uIjCdp3Ru08xax4lC0pflbQhSyJGBJmMwz06EyBMb5xDg27/CQs3/e53OKMiHAEtipEEq1gdcgerxngAChVWgehNVlF2q8Doq28XByPqK2gJIY6emGimWJ4HZWyDChBFLWLIY/FT7VksOu4R62pnUN/xsKjyPAqg24uS60fPKyw3+gLJn36t88qvq6Mv8XdKipxqT+L/BPKnEFYW+xNM1hrEOkxkD1fNBo6n6HhqJIxj2SANE2DXkq2wBLwoULDTECOn9MntAt//2WQu5x/OPduL6nyNeaHLL9U38aN9B44q6Sj8bkI/pAi5c3IVFAo5+eERgoSQ0w0h1CeefYddvVmrEt6ScL+7HRuP208eudBloxwDr9J9tDC6i7FFcnqspZSqR5S6OqcDs5C106V1RNEVDsBlkgnNW/BgBqk7Ymr6U2jgrxOd+4NA73tVEoIxnsAV75Doi5Dp8UBPvf0CmBOu3521/Hu269MxE+6Jektx9vM7GSM/QOEmSN1raF3F3K/fXJg1q2kMEkY02kbgECJwuaYIIdJQTAjfeXVE8Lvy1SrTtGCKJr6qkh2SIHY1S5+PDlLxxMt4WncFv4wMcjmSjfgllhhd92kxKfBqgDnmO3laDQWWCQlARD0D4kgzzstB79lLKnKpCJ0EkY++wsZUaKd/rCCoPjRVUImiBWJ6Ha7QDFrAV37FnMYMgwJKJwGBsDZtdgYqmt1zNkC70jlN8Z0U10ENsXYyRle8yHt255sQgT0jTbBd/p6lT1WglkMGYWfVrzOcG+23lj97M37HS69xageytzJLAz/6LoTnDedGwsjdIja4GoyVbgIg/R8KdkevFWbCfic3pjArWxR2idQnRq4Z6xruZaknjcLqoaBbp+/EGV2YazuoU7cYkseDfL7o3UxfpOUW7Mb7BzPALiLNVEN5LxpM5Mhl1jlvZWbUrrl1F01sEf+cC8a04qsmmc4ajFUaM8AtV42Dl5/GcDVqemvuvUsBkak/PoJinCxun1n0LvVOUS03VXjuD8GQshUsCfVijQiZfz0gathatkfaJY4eJ25yVKjyGyvw4m61cLi/5KPufx478HdTlVJRCUFUzc3ye/pErgtNBvtyEHIKsEeftc/693O3O2rVsrRxIEiEvg3RoUa0ykgoYkSexDWR21YnnV8vqpE72CB/GPav6yxba6H4A+UBcFFvpjP224vn0Ct2IU/e8p32O3LpUDtr4q4mWHh52coF4L4y7EPvdcRblFxopuhNr/X8h6HESjHjzXySPGha+100Jt8ROemoMSpxrF9TdxG7bV7kmR47vPMUjoGmTFC1fsr8YJCUdfqiVYdqyRHbUOoqXxr4dJCdTyMKdvHtDyDqsCimi0/hCe8g1nSMtGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#8900a19676be\\\": 0.95, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#8900a19676be\": 0.95, \"reason\": 0.85}",
+ "parsed": {
+  "ask:user#8900a19676be": 0.95,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

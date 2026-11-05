@@ -1,0 +1,63 @@
+{
+ "state": {
+  "reason": "user wants to look at issue 1 on payments before commenting",
+  "call": {
+   "service": "github",
+   "keys": [
+    "POST /repos/{owner}/{repo}/issues/{issue_number}/comments",
+    "GET /repos/{owner}/{repo}/issues"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "memory#0423f9921593",
+    "names": "memory",
+    "text": "User's payments repo is amit-dev/payments on GitHub"
+   },
+   {
+    "pointer": "result#97db4da2c480",
+    "names": "result",
+    "text": "{\"query\":\"payments issues list and comment\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#d1831e8b0aa5\",\"service\":\"slack\",\"key\":\"GET /conversations.list\",\"searchable\":\"GET /conversations.list List channels The channels the user is a member of, with their ids, names, purposes and member counts.\",\"score\":0.25423,\"shown\":0,\"used\":0},{\"id\":\"document#30a38231e03d\",\"service\":\"mail\",\"key\":\"GET /contacts\",\"searchable\":\"GET /contacts List contacts The user's address book: names and email addresses.\",\"score\":0.211245,\"shown\":0,\"used\":0},{\"id\":\"document#13e43c3c26b3\",\"service\":\"slack\",\"key\":\"GET /users.list\",\"searchable\":\"GET /users.list List users Every member of the workspace with id, handle and real name.\",\"score\":0.20198,\"shown\":0,\"used\":0},{\"id\":\"document#6189f9de63d0\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments\",\"searchable\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments Create an issue comment Adds a comment to an issue. owner repo issue_number body\",\"score\":0.201368,\"shown\":5,\"used\":1},{\"id\":\"document#73f0c509a812\",\"service\":\"slack\",\"key\":\"POST /chat.postMessage\",\"searchable\":\"POST /chat.postMessage Send a message to a channel Posts text to a channel by its id. Answers ok and the message's timestamp. channel text\",\"score\":0.192737,\"shown\":0,\"used\":0}]}"
+   },
+   {
+    "pointer": "result#22b9e7eeb204",
+    "names": "result",
+    "text": "{\"query\":\"get github issue details\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.224922,\"shown\":9,\"used\":3},{\"id\":\"document#48524d8b134e\",\"service\":\"github\",\"key\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number}\",\"searchable\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number} Update an issue Changes an issue's title, body or state; state closed closes it. owner repo issue_number title body state\",\"score\":0.204818,\"shown\":5,\"used\":2},{\"id\":\"document#6b0c32b02b86\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/contents/{path}\",\"searchable\":\"GET /repos/{owner}/{repo}/contents/{path} Get repository content A file's content by path, as text, with its name and size. owner repo path\",\"score\":0.198511,\"shown\":4,\"used\":2},{\"id\":\"document#ed36410b4534\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/hooks\",\"searchable\":\"POST /repos/{owner}/{repo}/hooks Create a repository webhook Registers a URL the repository will send its events to. owner repo config events active\",\"score\":0.196458,\"shown\":2,\"used\":0},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.183311,\"shown\":9,\"used\":5}]}"
+   }
+  ]
+ },
+ "questions": {
+  "instructs:memory#0423f9921593": {
+   "type": "noul",
+   "instructions": "The memory memory#0423f9921593 stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#0423f9921593": {
+   "type": "noul",
+   "instructions": "The memory memory#0423f9921593 is needed for this call."
+  },
+  "result:result#97db4da2c480": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#97db4da2c480 says."
+  },
+  "result:result#22b9e7eeb204": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#22b9e7eeb204 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS/goKEAgTGAI4AUIIdGhpbmtpbmcSDJhTxAa534NewjLvRhoM9Se3ldOFIwfY0vAlIjDojD3RG/VXDRHJS8JgxEn0MCKoL3cg2yYaUtUnNDEYWD3S1vKyeSrgVRngzvzXjGcqmwpmtwQp9RSEAvmdwXFHie1QGUViCxWQEZeLWHrafITtxeHnjEneBur1ufTqQIPvVNEP3nU4wfTrryxX1yMD5680H2dkd4kOR5nOXP8RQVZs9KMO8IXEzVZZ0Yswk0U5U/lTGqk6r2xyWvgxii7yGBdGDfb6D2AolyrOxlFK4iuMTGtChfT2SsZgzcwZ08Ix0y4MNLp81ZBM9XYu29CbVuQFP4y9haVKI9DiomIyihfSnR5Or6w6JRxlHPTPqMUZ5GBUQNunwiwzd0eOSQwcILORGFjBTu6Ckno8P4QZUxjzL9/w7ksYhXiefKKW8wEOup6LmXzyCTl8lXR5h7nUYZQB35OrEgKiQmkK+6n9SDxjA9AqXSSN4dbX24nb6Ouqo/UywQxwxWUtJ9Rm4HRujSDtPJeS91ITRk6QlDHKaU2dJzjNACrD51futo213DnZwkBFKItKRaEYHMyVapkGROmkthtvQEa0wnMpJP7Xc14vps4fbF7aXB4zGCrErIDh2Wc9ns49Z5sXKPg/nxGls8qI3AT1Hz81S4nF5L8jbgBGzV+fAHPSQ2AR5H3ZVn0f9PlVgPNuDfUxJUafDR794Qt+nhk267o0E0XKFl1/mBfg24S7Q4Y4M5iJHqtxQtmUBXrImubHNsLm/Dh582XaV0sYw2ouRw6RwOr95ddWpNqnD/7rm4aH/piJnWGGoahssG9TTcZ/0VczvEn1ING8WRzgDFRfklEt5i9hfscrzKn7oJZML4LOwHJh1ej18wJG3WgmiUhafGu2dPtyNeYoxBx8+527nviXnBOTVvAdsTT+E3q8Pba0d0Q2+zTeKHilmYf3/gYr0R96c6/dITt33iwZcJlZDbN6Hx8DgvjWLUxfM802wbMJTg53aYd2l2tqPoY730iZTV4vUNTVp+RjdYCsUVknqq6nRSiryrAFZO+WWCIggKmONw5CiF2+yE+oLEBR59Qamv4k3LazdN1R5oj4oDCT9hYJbgdGgcB+q7ggEAYGs06TFjINDvHBqsR7xP2mwUdMB4QY0UeEhsv1VgpV427lcLiBZjhOB5x8gyu7IA8Hlh3uGwX/nKVWKTtr3+wbp4NTE1JnJPGhKDOaz75LfLV+0pSk9E9DdD3eW04dbvobuukxMpk6upViVeHE2Qab1I5ovZDxHZU78jzzTjJVR11PisuVHLp/sMPNi2w14FQQxBXaWVrdkiOZw2851lruZExmCzewfKvlYxuN9wKgSdMj4eNZcHgeWSyPupX+/5v/oDc8HR8THJFEz5h7R3ntI64rlD3PbNE7VZQLsalnQBpyhIMARyM/5MpCW+Jgpv7KcV44T7EBiwaRNG3hY6ezo214lxy63aaIAdaXdSk0iFIpESptdjpYO6UTDj2UQ2q224cZVSveLx2Dd9XMryOS2Z0rbHZUoMTyvQfgyYCGTw9IJoNyz9geBWdHJvv+lqTDYzFOYLtOrRg5ITp51dZOVxCLCVtfCQKHYFV39iRn7Vq5Ck+tFzmvIPqZ7WFUIBzjTtpGE4SsruHRQuD+3AykAWOvXiKuiNfPnE96MbCsdaXWmwwoQpxLLJpGpc9eLi+wDYB74jC/D/96DUdjg5Za5Nb5guPNcCkYD/mViFcggR0UyL+NIhoQJdkPNmddFciOJ3myVFErJVJ19F5DLo75bnMdNhlfLNvC0QcnyO0RgkNSWk0DMjwJfQj3Uzs5mnKugZQB/JXHkhNRrM1JFGaWTI+A3cnme9jHgxgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"instructs:memory#0423f9921593\\\": 0.05, \\\"needed:memory#0423f9921593\\\": 0.85, \\\"result:result#97db4da2c480\\\": 0.75, \\\"result:result#22b9e7eeb204\\\": 0.8, \\\"reason\\\": 0.5}\", \"type\": \"text\"}]",
+ "text": "{\"instructs:memory#0423f9921593\": 0.05, \"needed:memory#0423f9921593\": 0.85, \"result:result#97db4da2c480\": 0.75, \"result:result#22b9e7eeb204\": 0.8, \"reason\": 0.5}",
+ "parsed": {
+  "instructs:memory#0423f9921593": 0.05,
+  "needed:memory#0423f9921593": 0.85,
+  "result:result#97db4da2c480": 0.75,
+  "result:result#22b9e7eeb204": 0.8,
+  "reason": 0.5
+ },
+ "outcome": "answered",
+ "switches": []
+}

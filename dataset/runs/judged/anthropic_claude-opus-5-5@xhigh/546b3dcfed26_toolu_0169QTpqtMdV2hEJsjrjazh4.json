@@ -1,0 +1,56 @@
+{
+ "state": {
+  "reason": "Read the contract for closing an issue",
+  "call": {
+   "service": "github",
+   "keys": [
+    "PATCH /repos/{owner}/{repo}/issues/{issue_number}"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#48524d8b134e",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#48524d8b134e",
+    "names": "documentation",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#48524d8b134e": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#48524d8b134e describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#48524d8b134e": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#48524d8b134e."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSqAgKEAgTGAI4AUIIdGhpbmtpbmcSDNM0y4RhQ2i6ALNCnhoMSyWjHwsvJ+5wxVfkIjBleVhXNCXic+mDLQNBqszYRHzSiCZVf1xMAJwP4eMmgmfwuiODYVX8bv6HLh91xLcqxQfipVnnX0uqHuhJTJmq3V4CPXon8tvq95oUEa/2ipkdGVONCkBFgcIAZITTefDuZgcj3MUlATpjhdeAzJYLgambWXe3qv/w3tkPMyOhctZ+8DFNjr3BktGAH6cBJGffMtraSK7iRr7SWUzFsRCAxvfXj8GqtrWITy8sqqq9nliS3HN5w30p8Qrd7Rbdk7q7JUIU27EF+GWgmTHSKoSxc1wJjVYcu+BvmiI1fT6H5r9E0smvdv9Te/ikYtYJ/wXnp7Inc7/x6DIlx01vfy/gPDepAuRjsNVyMdrRKRwCbtf4qU5ZIVcYm9mn7VqnfsXODhZYFcIZTTewjZ9K2nOichGBitN2uVkm2eoXEaDZSq2VBzF23aEx31qYnZFpUGnJAxX7xntwj9dOWCw4w93YXrjJUTxP+S3teoMnUmVrtv/tUr90km2cVfgM8u4in/xS4pA7DyvoEl5gxNzPxiXHyTV5lakqyOSS+DcGQpQCyqz3Yl2TwzZmUsXOoPSai/KjCYTXGjFvlffmafP969E8BJchcEaH/Caoh5f+gdxOEjkPrYwsEuAKImukY9RIah5KakbFoWxH997N9GEqpKoFyCkmLoGXWp1EdJIknCyIR58cS70bjAvdwS07/fg22V87W3OAARB27LW0EiT9swH+RKXTYNwef/9GUPv9INsttqAwvpgHM2pdqvLqk3X8AljtaNx56RvAf2e9wEtQ56COGlDxb95JLf0Hg8KGp+RChju6XszyQ1OA6yAU2c7lR2+Yw3aEMVRvxKc88Gxjp5jRpE03icRXP9Mis+T3sQNZ5VCduv2mxOTdRquZhEvhOi8a6W9/i3Q3VeG1YC+WzINVxF4zbUcCCqjmafXKScNO5WcLJycArT0x+hrALGM1QNdQp5riUV/JDxIXSfb4kTvCEIPf9wahTw2+LysX0+FwxTG+b6NLoxdZBMeycZn6DRbbrWvf+RZ/LuM+m5tz1PW1lTPz76pF7QUy8DT3gTsOpn9xP6d5sB2qixylTwkryjIr3kYOw3K6lCpBWR3zrKWRH+GjyIqjI6r3cPDLC3sisLoLaMOiPSFzXQabnceiwO7omdk0jPMoJVABGaLRD0nuVZaZ3KsGAjdJlKQhfO0exMSJ9bka41Gf/JwDDS/wzABg8uuWHe7nesr3pJuFKEnYDah0xdyJbTMonZs+TXj5CCikdOVnKQwPABXYXhXbTkY3H+geEy1wcAcAIxEwrEpcY2Xar2S+CWHvpnqOjIv2FA4k1o+CXGnULhnm9lqtcX8NcoUoSZH0tBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#48524d8b134e\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#48524d8b134e\\\": 0.9, \\\"reason\\\": 0.88}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#48524d8b134e\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#48524d8b134e\": 0.9, \"reason\": 0.88}",
+ "parsed": {
+  "support:document#48524d8b134e": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#48524d8b134e": 0.9,
+  "reason": 0.88
+ },
+ "outcome": "answered",
+ "switches": []
+}

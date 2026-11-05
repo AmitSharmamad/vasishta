@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "read the contract for listing repository issues",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}/issues"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#fc5fc16f90a6",
+    "names": "result",
+    "text": "{\"query\":\"list open issues in a repository\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#91e30cf4889c\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues\",\"searchable\":\"POST /repos/{owner}/{repo}/issues Create an issue Opens a new issue on the repository with a title, an optional body and labels. owner repo title body labels\",\"score\":0.547903,\"shown\":0,\"used\":0},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.509611,\"shown\":1,\"used\":0},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.424443,\"shown\":3,\"used\":2},{\"id\":\"document#6189f9de63d0\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments\",\"searchable\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments Create an issue comment Adds a comment to an issue. owner repo issue_number body\",\"score\":0.422899,\"shown\":0,\"used\":0},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.367944,\"shown\":4,\"used\":2}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#fc5fc16f90a6": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#fc5fc16f90a6 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS1AYKEAgTGAI4AUIIdGhpbmtpbmcSDPZ4WMkEU1KVBFmUZhoMm6uV7WBUvaGMz6TaIjAsMYDEkjDnV+ZBaqtBYCXZr7hthx2H/gQv1KWMGA/jKU2fCo/8c9wVX6VRlqkGA+8q8QUTnhZh1sxF6fjgIIwnTdYYn3ArxRZnznV3jDPDUNSdUgTEkLjf6sOC6TRsFpMzxQfHQE6vhuG7a1/68GXg8afqLTRQCYNUGCbpRXlCQooXOuaeRr5tqZ4j/YjdqpgCWy3mcFxgtCrNY93h46UsiZSySGtZ3kiUkRi4Gr072kq1MmDQ77UV4/QzLgayNeggvGJ+VUTBscvLEp6jJnQNN2LlGnjz140BhXue3LKq9lnlXTCOPpn6ZN8ldbtpQGt88BmKmB+8Uce/q5BMIm6gDYncW2SKXNQF3zCUNoxNCKHsd8vTqeJCwY4GcD/jZV6/moCScWk2VtzqoXU5x8xmzoTa7TQjQnTyN4QlISw80Qfx59OVjQaIi6mt4yNwz9mAAKJcWK3lRMOukFAPOa+9MgavhA0GCravZnGtPStwfBH1zpgO+BkxC+XeuQzyveozgnWuptR4iPGWnaqacfIwTRtoAHcqvuh86yW8NngZD2gmuikBnaBh46vtwrVgSFCDiLVT2TuDmsmqKafbM5SvUTQcutU6iKeY2OXu/pUh018jGKRDMdTjJzlYeFttQT7MAykfNaoXeO/+pfCnYPPxvwoSzgyDI5ZN4xbAa2Vi9ros1Jk5Mju9pL/yBF1fWMaHfPw+s9EMTZOZbEo7l03i2IYSkMkrJyGJcnt7ua/ql2TvZqTIgVs7W42fy6DGG4KvNEj+jTiOgzX4H1bFLl1+WCAywXMjYGN2hFZEUo2bt3khYMa0KwZVmwh/VSV3aqot1dKoq4sbLsLOy9RVz0b5BVVwz+AKKhCkZARZ4LyZjWGVEcF8YyDL89igHMIrvW3d1B24iq3N+qgx4I+j9L7qlWRwD6f3F9lkf8gRsTS0rsPNl9qQszSUv/koGjKSLh+ITsyHMNBUOofW/z6YOEhIfs2X0QcPJ3HD/4aAh8KfYeSqbi/2YI7PWUqazrp25x5M1rKUeX1hJvuISV2gMRepgSAGpAu8fgg/VshSY8SgDjnX6ksYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#fc5fc16f90a6\\\": 0.93, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#fc5fc16f90a6\": 0.93, \"reason\": 0.95}",
+ "parsed": {
+  "result:result#fc5fc16f90a6": 0.93,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

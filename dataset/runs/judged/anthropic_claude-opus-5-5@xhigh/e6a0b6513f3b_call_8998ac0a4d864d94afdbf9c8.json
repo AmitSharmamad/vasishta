@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "Reading the web search operation's contract before calling it",
+  "call": {
+   "service": "engine",
+   "keys": [
+    "GET /search"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#11ba999e818e",
+    "names": "ask",
+    "text": "search the web for how python csv quoting works and tell me the default"
+   },
+   {
+    "pointer": "result#bade0ec5bca9",
+    "names": "result",
+    "text": "{\"query\":\"search the web for pages\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#91370a560cf8\",\"service\":\"engine\",\"key\":\"GET /fetch\",\"searchable\":\"GET /fetch Fetch a page Reads one page by its url and answers its title and its text. url\",\"score\":0.304077,\"shown\":8,\"used\":4},{\"id\":\"document#f8c6c80a9768\",\"service\":\"engine\",\"key\":\"GET /search\",\"searchable\":\"GET /search Search the web Web search for a query; answers hits with a title, a url and a snippet, best first. q n\",\"score\":0.269377,\"shown\":7,\"used\":2},{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.170329,\"shown\":15,\"used\":10},{\"id\":\"document#30a38231e03d\",\"service\":\"mail\",\"key\":\"GET /contacts\",\"searchable\":\"GET /contacts List contacts The user's address book: names and email addresses.\",\"score\":0.159439,\"shown\":7,\"used\":0},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.149687,\"shown\":7,\"used\":2}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#11ba999e818e": {
+   "type": "noul",
+   "instructions": "The user's words at user#11ba999e818e ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#bade0ec5bca9": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#bade0ec5bca9 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSsAYKEAgTGAI4AUIIdGhpbmtpbmcSDF0JkVkIAkzm7DQeyhoM0EOHsoh6bTYiPrGVIjBhsIMFflxPs1Jo9xWrj+Pc7HILebR/odPR+cFbNWVCL+RL35FG20Qd0MIeA9QIZKMqzQUa6P9V3GnRnQgiZhGttvp//BRaixAeu8feuhHSJK7vViAC3Q8L6CZUxVYVCcJsqIV4/dJ/gG77mtDf3hshNda2DG2YgsQHcQKsVWnqwczDdjoJ7bprMaQAMVApWJ+YbuRq1+VwB9LTx5yPv1feazGAQSKuth/zY3pLvC8B7v5G+kspoBdIhZ/BEMP5odTI/JKNZtmil3B4sAxmj/554TFx0BC5tQjR0ZGaeg3hcts3yYUkp55MjdFfC8hPRA7FuCf2ObvI9gt5WvF2b5jUkFOH52G0vIl22FZUAlRS+ZzcMkj3G45o1BGvQRU9AZ05iYDv4j62lyKvwgo0R1J6NqLS8yIhNl7TgowaJHi/HcIP9VLVSu+qNohdB9JsoIUEJpbOj5eHTPVE50ZmZTJKu+E9olnh3vARq374u7LC8zSHQw5FNuWSosgTU2a5vghYHSiXtk1zmAHJ2eCO+EEgZHioWSt6WUUStU/lm/wEZ+yALSSlZ6HZt6/IHpr9DzptT6A4MuTTAJiba2S9tt2IgmZ8tBLpbFD9yyFcGdw/bMwRzdyEy3ma76fdpm0jakzkC7Wipg6XOLlt4vnBgEKw+ZpiJsxLVo3eGKaElUZCb9Dh6UcohBf+CG2puyjkH49SInfpC8wKmSSF/EDCj4NbUXYf6Rg0aKO+Yajqd83BDRDzNCdzPBy6qrwbQShRaATPtvgqNNKMOq9eTYfDEhc9toa7+yDqheq9s+CTi/UeQ0sIUGpLWkAL9YxX61+j1EY6eqPmbiEO0/A8FFdKgQd7rFIwjV279qfsGbxbjdtcsP3k4MJWomiQOxKTkeSRKp5GO38TaX7PZ1iGNgOiNw3B8gy9SPkEVnPb7JzZkwGfj5325fWJIwwcfHWxx8U13X3mQuDVf4YEC4Y8c4ZeS6Q63Koxck8Bhplt7C5iDMkN4fifFqwvICtC1EK4YEr2VpgYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#11ba999e818e\\\": 0.95, \\\"result:result#bade0ec5bca9\\\": 0.9, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#11ba999e818e\": 0.95, \"result:result#bade0ec5bca9\": 0.9, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#11ba999e818e": 0.95,
+  "result:result#bade0ec5bca9": 0.9,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

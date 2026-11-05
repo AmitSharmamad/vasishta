@@ -1,0 +1,56 @@
+{
+ "state": {
+  "reason": "Read the contract for listing inbox messages",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "GET /messages"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSkAsKEAgTGAI4AUIIdGhpbmtpbmcSDK9jPj7MRxoIDkZfEhoMtaIQCmAZowWSYOp4IjDBPnP5j1vX14t1anJB0F9CIneGBH2OW/iBujrrAXCO7uXaJfI0nhHSMrczM1MFrl8qrQqXpEvRBxl16XFQtIRg6Drx8aUcYWoIpky+6skDx6HLJW3V9g/EXegGNhgdxmWgNiR3IcyuhPaCTstHuclLACynz1SPZtWbHaXIAGc36nxRv7QUOTT2gZNFk7jrto7ycSPu+gkXWBF1JgKjk9ksDGw31ICL6u1YkCkTY7fFIv5sCQe+4wtmcAycjPL9IT/zdItyKgUKtaucW2/cw5Hp+o+f98QMG/0hGDpPqOK11OvMNxrkN9AI4x2cVNpSJMRljgDC0az5hZ/AhPJbC63VgvEkBs5ikyWiT+Yp9HPUp+LIW44IC+sqHDbwMXwHUqem/Ejde9lORnBx8+UvXtaNnGvPNeVd4SOIuk8WghOCWMupgkkLenlhg9gRfxUI+lPYhGefXkZzcinGZcxXMYsozyUCh9SegbtGqwF4qW7R1mUcuXaa9gcgSlQYQMNS/tiW4PtQr0e3MmH5PiwfoMrw+gQECtYzgbhnkfWWmQjGXYGMcXoOryswt/U/l1Uhj5I1tNYh0jwYIsp+9l3y8dxpT0N71hRA5Ia1PWoIbdVUwtUc0ZiACzLQry8M4HvD5yLyHIDhTqRHv3pglJ6gW7qyRhckwpnDPiRf4e0D8CMuOHEqvJFJ1MH3AaYDsqyaG1Mvn260xfR57wFpeJdABRqzqhzH7sew8kEJ4aV3TIQGuVLFQB/oeRtBrN3GtrMIttpKVLu6lOw+tiBQgF1py31Oj8hefF1JxpXHk374J6MBSo1m9N9j1cAUanApr60keFoubWVLg2qJVdFqeV+qMcz0A89gPq1ZqhRR3W5XiU/xc2YDqsj7Bzl2ZCPxQqxG3tbS8EG/PNikqoA1ttcNpft/YW0eccBjzQTgbZJGyJv/7cxAu2IRL7LD8bUaYUF+GDs6CY+pGiytTmrUoV3wiXhAaWhTdg6++OpHl7bJi6Z1mjPXFhpDiRu3Ch5Aleq92x1uaxGLyxvm9ePKC92+VIBdNS3TmVHoR/dMbvG+ABcIxB+iG+kCA1bvryAwz5kZq80Xjmd5gr6DnzlhGO7mK7qytSjsVpgURyvKwhyfMskYqK2mlruqoCNvbeZr4I2lOaL7vQfQC4JAdYEK0El48DHeZwoOd5c0roVsb+ViuBD8RYS4RWbGURt2kAuzPGDFdOQjVGst8h7bPaEBw92adudqhC9JMnQ+jVpAKpr4Ei7KArg4lPVCJcYSLZnwIB5x2qOy+4euIkChO/5ov4TYtPtDn+DuoSPk5dCmXLm2FgjplLEJ3prfqmX0BboytPp3k/gEzuiOCHsZRJ1evQvbe4quK7tMFtsExYlzugJjZ2fpIHeeIxCrUDSqSggJ4OulSGOHtdLd7ntfbfxm2avx+FbRuKUZZYKgAiNTdHZNGS+PNN4ZYlnsfOxDTIr6urVa1KFsMbq3jeldndnd73XB22br5dAuKQUYx0l7uZE27BU53FSkvlkPHPpk6MidOb0qT76/KnR7zJxpJyjctGU9b4q162jcEeNRoPTpxon9Wt5eNAIWBh5y9/JY7MZYzyWsoig9e7/rJeg+kLoJ6L9iw3VvW0PqH+RKE+alNnYCZu09YI5GnB4r9T7xGsJPmc/hcpya3aLSYNjb2a93c+yCgNpHrOwyc7Th4i0yCGPxky69h9P4JvjXGHX27LGo2jiZE/HwK/WS3wpw29iWOLfluvq9ne1FRzR6K2phz0TjBKs11c4I5H78pR9irZxr9L8JdHFL0XSLEUbJm8dqMTJc0fz1sJKBkUniaumxxNA30FuDDBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89a2ddabf6b7\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#89a2ddabf6b7\\\": 0.88, \\\"reason\\\": 0.88}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#89a2ddabf6b7\": {\"choice\": \"supports\", \"confidence\": 0.8}, \"arguments:document#89a2ddabf6b7\": 0.88, \"reason\": 0.88}",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "supports",
+   "confidence": 0.8
+  },
+  "arguments:document#89a2ddabf6b7": 0.88,
+  "reason": 0.88
+ },
+ "outcome": "answered",
+ "switches": []
+}

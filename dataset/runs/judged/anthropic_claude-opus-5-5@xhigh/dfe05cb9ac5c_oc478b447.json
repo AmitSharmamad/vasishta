@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the engine's search and fetch operations",
+  "call": {
+   "query": "search the web and fetch a page",
+   "services": [
+    "engine"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#b8c8a448dcd0",
+    "names": "ask",
+    "text": "search the web for how python csv quoting works and tell me the default"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#b8c8a448dcd0": {
+   "type": "noul",
+   "instructions": "The user's words at user#b8c8a448dcd0 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSvwcKEAgTGAI4AUIIdGhpbmtpbmcSDB4To7Wji19NSNOCXRoMWMdbf4rjTQtwq83KIjDqWVQwacuwXavwBpjQ7q7SWRwhdMGpJsBGHVvc8DYbEteI7dINBalEO2nPeG2AFdEq3AZt6F8uzU7W2RlUJH1kGrCZLkXVk8mu343xLDGoOuupJbuD4ILz1phLERUSyFalzomZB04VzYXCLxz04x2adUuR5QA6gRa93RUerl204X4NDgVCdXVTCeCnhB3r08Kz6XHOH4M14i/QbIJTBC3KUlhLspW0oRuWHzCF08uUnLjBcS+4lvODK3Lm73OMzuckvJbU3HWDji+HvkQvs4mkrTd2vbaGibb8ZTUsoWAi6NapxVHsYjEPqrwzyMzpwmUBqZDREae6rrPMCmoLxhq3hDnCTzS2dtouPynzuv2uqVlOeWO6liy/AhnvV2I8E7Ewl1nkupjpGpXAwBg1IBLU1Xmr+0Po+NjTK+mssdudDfoNSXtm4HIWae3M6vodnxYGLfqsrlIdvhG7M7EN7ZAzk51tC6HYuFxhiGZ/oxSIJVWH0Ipqze/j6GjRGRyQMdvCMpCGabCcxVIj/R2UarF4quNgwE9JRjwxTtzjHS7mMKYpDg4CPqba446P1wVdAcWSUF10QSjjCIpN0kzpr0zeGtpX9H89cU+vlCRCL4Pch0awkK1PDJTNDyIKRiVEqzA94BE31NAv8kJwCs/PMfM+Zf+FxLHFdfnVa8QzuM2WhzLsCVmxQBdpyX8UKURIEOxqIHTfYAj7VXxAsb/41uzHwmP67KlGYjCv/0fuN/7lwQiNonAXHtzkBZO+UxFFyd4FAbM+lhfsvhUjKV69d6o842TegHElT8l4F6kgTsVenE7azSLOjSnRbAMvUYSLsbwiwJc14UIMZUhmlTvJQfxCj/pyRGr9l6YCW6lpV3YtR9Aksb5eTkW7jWsrIkcUsg5RIgf11Lx9VJi2/Lpz1ucdMcZtD4qFVQcDaFnmcDt2P+lElAVpO9uUMaGi9gcWuvgUpCzzDb3d+9UMVnlKnnj90krKwxA4ePUO9xeLmzpABMwYp0HaccxUsO1FS/QPz3LkPJJDdvhf0RiyC3OWcBNOpzMAiFtV8vOE0BEvJDwDDSODvZOSfiaYkAfzRHPmcJJtnISTrNi0gY2WtBjCHvuf88WX/eCW39cxS0pzyFTmj7Xp0LczJcdqVsKSCuNxAlsvLo37GWHATA0Vw0SVbR5oEnsBbNQBvymd7HjIEjJ5VtsG5A/x6tU+Kl5nashwvxgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#b8c8a448dcd0\\\": 0.9, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#b8c8a448dcd0\": 0.9, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#b8c8a448dcd0": 0.9,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

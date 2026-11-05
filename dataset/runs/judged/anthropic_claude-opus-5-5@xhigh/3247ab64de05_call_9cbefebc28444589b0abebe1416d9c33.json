@@ -1,0 +1,69 @@
+{
+ "state": {
+  "reason": "Listing the inbox to find Priya's email",
+  "call": {
+   "service": "mail",
+   "method": "GET",
+   "endpoint": "/messages",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#c914d31cf106",
+    "names": "ask",
+    "text": "read me the email from Priya"
+   },
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "ask:user#c914d31cf106": {
+   "type": "noul",
+   "instructions": "The user's words at user#c914d31cf106 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSxAgKEAgTGAI4AUIIdGhpbmtpbmcSDLoBswoGYWCAvS4pyBoM1JRd5yIBNCLQoNt5IjB19UsBDsIVeMeYn2nF4NFJflFomFJe96PBoXi3n3gD45Kvj2ez+/33K1fO6dyqYwkq4QfoiMd5k4phsn+KspKyE9kFGvN5JXBl1/0sHYp2D4HsbBTM/C2l0P8jBKyn3IxNnhtwAnThUY7ZEfJNBxr/pill5a/r3Lc5+jpewy3jcYH+VDlBd0PwouLGEj7AgpJcuOEn+qUcqZJjp5HoZP6RK5OUVI7HV+Acjzw73JWXU9Od3W4ctlXa83eKJO7DEiMM58UtlgvnpstLKAUtKG+0+tBA5OgYb19A4ZKMB2l5O7ZtTljEpbBFAg6RiV7Al7oUqd8WL/eYxKwCdzd29KgfCDol+M4CjZM+lvRdNJtknkZ5YfMIpLk8YrzBoz8QQh1n4dn2awrMCN+1JD9bTrx30TRzGzFfqOVvwvWowv+5mF9NgpNQ5G5kt05uN/4hVWr0oo1tHVzdsw78W3VXbd5Uvr07H1xujU7mQPkwOeRWydVwSUUrD2Fv762X5X0Y7pE6Nu9PvbWRjEhHMIJV8CVCkbm85QgICcdkXmVuu2xh4JUZ/ZlTA7Hi5wwZE1gl9Mjr9g+hYWcFoSTtsQBs6s4VsjCSdymyd+8bIF5M2S8IRTIazVG5Vir9t9xB85tvfC1vHBWFh94zGoT/lHqvjOcOktGFGFXuIDy/m4Fm804CoZ+s9WLdyhqjm9pAlvkX3yzk8vDWHpGizbS/kBImb2LrYD4aOWpxws6izvjiMALGx+FCSJkCdExEf0FQIOEGjiHoirMw8+ECB/ZH5taGPt372NPJ/SjsQPAaL9K9p9dRb8kVLvp57LLJqJtp2VxPV+EXvSCKGTZ09VKizJv9atEpRRAbbe6lQyJGyhmgDFJfr/nPFaYTs/b1sCEvEYc8ivPObxEGljAgYjCOFWg2L4b6u2SJ9lDuhb233dIRMfe4OBnUdZAW59zrUjVN+46oVMcywhmoW1asFCQbElx11+etIPvFtcfBNVf5j95RA8YPuv5FywBEZhEugJyeIR34dR4jAZuD/0rESPFILogqCGYwgqW9Du49o1IJ2TAG4z+uRa/G09BZA41SMHv9yqhTWVmKQgTsmoVzWvqQPhIfUHrKHpRypufCmQsxd8IzCTdTjc0YX+Yiqrmw0+OZDqibfjzsLkLYrddQSZ1dxwmPtp0J32XBOixI738uqjKP61U6dnPJMgrGYyTkv9X4q56vHgQxzMPkcsMbdAcE/iNnASsGMuYP0SJ0pdPiMGp/mzrznd3arAOeHubA1tcYqI7CMaOkB6K1RswdfDbIl+ponNpjMxkQgSLxuHIssBQhbTKqK5HPju8VlV47fdWQ0H+gVXEd72GqumEBUjkWkPETCGJ4l5px4BnJYe9MBgNZHmuz1eyVMiEYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89a2ddabf6b7\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.9}, \\\"arguments:document#89a2ddabf6b7\\\": 0.93, \\\"ask:user#c914d31cf106\\\": 0.92, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#89a2ddabf6b7\": {\"choice\": \"supports\", \"confidence\": 0.9}, \"arguments:document#89a2ddabf6b7\": 0.93, \"ask:user#c914d31cf106\": 0.92, \"reason\": 0.93}",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "supports",
+   "confidence": 0.9
+  },
+  "arguments:document#89a2ddabf6b7": 0.93,
+  "ask:user#c914d31cf106": 0.92,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

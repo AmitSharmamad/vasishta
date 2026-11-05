@@ -1,0 +1,50 @@
+{
+ "state": {
+  "reason": "List the inbox to find the email from Priya, so I can read it.",
+  "call": {
+   "service": "mail",
+   "method": "GET",
+   "endpoint": "/messages",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#9a46015f7264",
+    "names": "ask",
+    "text": "read me the email from Priya"
+   },
+   {
+    "pointer": "result#0cbac3370b1a",
+    "names": "result",
+    "text": "[{\"document\":\"document#89a2ddabf6b7\",\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}]"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#9a46015f7264": {
+   "type": "noul",
+   "instructions": "The user's words at user#9a46015f7264 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#0cbac3370b1a": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#0cbac3370b1a says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSpgcKEAgTGAI4AUIIdGhpbmtpbmcSDMNtdzOMzgWomVfBkhoMlJ6gUB6Vi9nafHOIIjAJotAr9hlmh3qQewTPwAgP5Ln6+U20w9s3Fh/gcsHQnx4Qhxbhw6i/5RauAazBwhkqwwYLyKFGuqsP1ADRTqn34b3qZydZLHwDDNY3V27xjFy6xmnm2rz8H2zGE/oCMEK/97UVsd7FJUPYlS71ifyItcQpnLXRvXq8tiD25G95NETjMzVEXlXN8x3w210j4xL6SR4MjHeUmteaLmx3wQVDS28ZyZBrrgeC+NAwtasAzhXxAALTUkuVbKUTTRlpTwb0+7QlpHfQsNY7yPGKF3KRJhBu6gLcq0z9PWiKNGTIH58UadadbvbZSRum0HUqJXRORtZRuj/0ck0DfEWqVw0aeFGbkPf0BV2I9YPiE1rANUPCsswI9F5yO13AYIFchL8IBddFrDcVEf4PfPAbd7fh+4rOcgoY9NZwPvHnIhpgKxcksDLFxBNWaGcgmZMGq+gOmNHYICSBMQIla7or0jen9vTrhRUHyCVQeecwPUet7q8Hv+BSpIMfUudmV9tnNX6KkVV1SpuKX2oALG1XXiXIQlwttawTpyfa3aKtfOWHiBVh3L2x2KMfIOfFAaGJV/7of2ooPMkXIigh+rwTMfJFgYQwtw3tkTwZjZaHlqaFVdfnZM6oxvAkZqRFVrEEWszcRhR1Ed4lQhBnn+lQqL2cJrar9pk+E8fN8Yw/hznH0NFGYnOvtDirPQ7uv70G1lfNRDUHoHr1LNqx18LWxIs5tIB+2gFU6VR968SMp6ht6QArg1lY4k6KGRab/NCoZ2e4Bly8BqQw8/U/WRikZ3pwBVLaq3IFQG/AmbTf33mw+2Mg1wbHKbybyIbLdlya9pOH64eCRrK3iODwcz64ZPHpTK3WWm8bFXULWr4jU+187hqs+PePQvSzBcN2usBzScQ9pW5x5abk5eF2eUtgBepk5rvwMFZ0NQ4TP3vFLenK5mi0ds1+aOsiOzOPeOBUmhxVla35X8YtifAiFMAEoCsNprwEqEropKTrJ/KwiJAorMxr29aJylC1WP40WSsFOHHo3OLT705n8y1vreQb7ZlfZTWnWE7nKSI9ksjEPXp8BKX+CwbzQO7nxrwFBoGyerdGtY2Amg6SnjS7+6msOaFGEwF6wGwBW/cIcpfnw3rEcGjUAuMmGQmy4w5jS+i2nVNgNgk42dC9zlUPfUcR62Gkz0fxC0MtGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#9a46015f7264\\\": 0.94, \\\"result:result#0cbac3370b1a\\\": 0.93, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#9a46015f7264\": 0.94, \"result:result#0cbac3370b1a\": 0.93, \"reason\": 0.95}",
+ "parsed": {
+  "ask:user#9a46015f7264": 0.94,
+  "result:result#0cbac3370b1a": 0.93,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

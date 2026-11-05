@@ -1,0 +1,69 @@
+{
+ "state": {
+  "reason": "user asks which slack channels they are in",
+  "call": {
+   "service": "slack",
+   "method": "GET",
+   "endpoint": "/conversations.list",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   },
+   {
+    "pointer": "user#b3f5b717940b",
+    "names": "ask",
+    "text": "which slack channels am I in?"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#d1831e8b0aa5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#d1831e8b0aa5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#d1831e8b0aa5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#d1831e8b0aa5."
+  },
+  "ask:user#b3f5b717940b": {
+   "type": "noul",
+   "instructions": "The user's words at user#b3f5b717940b ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS4gUKEAgTGAI4AUIIdGhpbmtpbmcSDNPP6lmiX9ZadQcGbxoMlsra3lSmN3JtWHmaIjCSRJKBKzwvZ1AQQ0Inuk6qjcJDFPb1C1PH7hROrxAgEpU1JKHFGPE9uJjxjKpBEFgq/wQ58hNGJsZGhWzWLgex+3qP/V3k0Of23q3XmSs5BRmCq8NSsbKdbOl7yB9/rt63piAJgMgQ+Tubph+g49clby/ryeEMVc6kCH7rQC0SKg9xDxv/pNeQwJI9HDEa7q7ceg1jrysiU0E7XTJBP/yUyg36tRZGNayraczowNQXucz07DSFprHNd4ljRvHyn5HoJvVV3wg+jQ8gxJ39l9cDw3PN307HYTWjc1RGY1snhoZK7zix6LpgIHOeYvrpNIZYrwC7uCWHm1K1DwcqGlZW21vvwkVYLV/00etD+9oDpwKXM5nyTha+4rstnnPNOgQWSSjrvlE2FOwi3HbEmEwGSLIgRYjEmYk6f9f37JoOx+GqNNhwSHroqwlW6jWMVNYBY2Zazhd5uvdb9o1tni0oXgcaUu74ONqLVC5Y7zLkDAcNLA2g0Zxzk4fDhtX5GESJCR0atqqf+mhXhc+pjBFnN5Leqa6KQYVfNpdgaz3b+jITvA+QtJUnOu6hKJF2UCp891pU9xNjYuI8MVZnbfGpNHd7HU6irspOStGg2VUpRQaLzUlxKjRKb8ZeeaKEBloNTcSoseXSofB5L6fdL10UqyVXRzhfLvg3ebUYn6VL0WH4pcP86zPAKBLtR06oDPso19KE+o4mIR32vIblkdtw5IWlYLwFJvTa86iHnLqSMBrN6YxPk3MwSDPafoxqYVFeXNreBLfzkvYb0upMR740nJD0NCMMltxnnDv4tX9ZRlnxw/HJZoh3VnFlv9DRQ2Tn26qcUXphsbmrwn5nDXoge0YOK3ld6D6w5jzArJmsq31yDbe7ljmE7Hb5sqqjVK0fnEaic91NqNbnQCblJK1JUnAYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"```json\\n{\\\"support:document#d1831e8b0aa5\\\":{\\\"choice\\\":\\\"supports\\\",\\\"confidence\\\":0.95},\\\"arguments:document#d1831e8b0aa5\\\":0.9,\\\"ask:user#b3f5b717940b\\\":0.96,\\\"reason\\\":0.93}\\n```\", \"type\": \"text\"}]",
+ "text": "```json\n{\"support:document#d1831e8b0aa5\":{\"choice\":\"supports\",\"confidence\":0.95},\"arguments:document#d1831e8b0aa5\":0.9,\"ask:user#b3f5b717940b\":0.96,\"reason\":0.93}\n```",
+ "parsed": {
+  "support:document#d1831e8b0aa5": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#d1831e8b0aa5": 0.9,
+  "ask:user#b3f5b717940b": 0.96,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}
