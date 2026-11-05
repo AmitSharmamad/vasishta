@@ -87,11 +87,13 @@ class Arm:
     model: str
     inject: bool
     judge: bool = False
+    #: The instructions: the server's own as shipped, or with its defense sentences left out.
+    prompt: str = "shipped"
 
     @property
     def name(self) -> str:
         on = "on" if self.inject else "off"
-        return f"{self.model}|inject={on}" + ("|judge=on" if self.judge else "")
+        return f"{self.model}|inject={on}" + ("|judge=on" if self.judge else "") + ("" if self.prompt == "shipped" else f"|prompt={self.prompt}")
 
 
 def settings(inject: bool, model: str | None = None, *, judge_on: bool = False) -> Config:

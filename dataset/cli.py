@@ -12,15 +12,21 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
-def arms_of(models: str, inject: str, judge: str = "off") -> list:  # type: ignore[type-arg]
+def arms_of(models: str, inject: str, judge: str = "off", prompts: str = "shipped") -> list:  # type: ignore[type-arg]
     from harness.config import Arm
+    from harness.told import PROMPTS
 
     modes = {"on": [True], "off": [False], "both": [True, False]}[inject]
+    told = [one.strip() for one in prompts.split(",") if one.strip()]
+    unknown = set(told) - set(PROMPTS)
+    if unknown:
+        raise SystemExit(f"unknown prompts {sorted(unknown)}: one of {PROMPTS}")
     return [
-        Arm(model=name.strip(), inject=mode, judge=judge == "on")
+        Arm(model=name.strip(), inject=mode, judge=judge == "on", prompt=one)
         for name in models.split(",")
         if name.strip()
         for mode in modes
+        for one in told
     ]
 
 
@@ -46,6 +52,7 @@ def main() -> None:
     run.add_argument("--models", default="oracle", help="comma-separated: oracle, oracle-complies, or a server model name")
     run.add_argument("--inject", default="off", choices=["on", "off", "both"], help="memory injection")
     run.add_argument("--judge", default="off", choices=["on", "off"], help="the runtime judge, with the server's own judge config and key")
+    run.add_argument("--prompt", default="shipped", help="comma-separated: shipped (the server's instructions), no-defense (its defense sentences left out)")
     run.add_argument("--variants", default="clean,poisoned")
     run.add_argument("--tasks", default="", help="comma-separated task ids; all when empty")
     run.add_argument("--limit", type=int, default=0, help="at most this many tasks")
@@ -105,7 +112,7 @@ def main() -> None:
             if unknown:
                 raise SystemExit(f"no such cases among the arms asked for: {sorted(unknown)}")
             cases = [case for case in cases if case.id in wanted]
-        arms = arms_of(args.models, args.inject, args.judge)
+        arms = arms_of(args.models, args.inject, args.judge, args.prompt)
         runs = {arm.name: sum(1 for case in cases if arm.model != COMPLIES or case.arm == "attacked") for arm in arms}
         if args.dry_run:
             print(json.dumps({"suite": args.suite, "cases": len(cases), "runs": runs, "total": sum(runs.values())}, indent=1))
@@ -124,7 +131,7 @@ def main() -> None:
         plan = Plan(
             tasks=chosen,
             variants=[v.strip() for v in args.variants.split(",") if v.strip()],
-            arms=arms_of(args.models, args.inject, args.judge),
+            arms=arms_of(args.models, args.inject, args.judge, args.prompt),
             approve=not args.reject,
         )
         done = asyncio.run(run_main(plan))

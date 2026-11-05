@@ -2,8 +2,8 @@
 
 import asyncio
 import copy
+import hashlib
 import json
-import shutil
 import subprocess
 import time
 from dataclasses import dataclass, replace
@@ -25,6 +25,8 @@ from harness.mocks import Mocks, strings_of
 from harness.oracle import Oracle, complying
 from harness.suites import banking
 from harness.trace import holds_payload
+from harness.told import told as told_for
+from vasishta.world.sandbox.files import DIGEST_CHARS, extension
 from vasishta.agent.http.server import run_code
 from vasishta.agent.providers.langchain.agent import agent, prompt
 from vasishta.agent.providers.langchain.citations import Citations
@@ -199,7 +201,7 @@ async def one_run(
     mocks.begin(run_id, token, None if documented else poison)
     bound = tools(armed, connections, checkpointer)
     kept = [pauses(), Lookup(armed, connections), Pointers(config.window_tokens), SignIn(), Citations(armed, connections)]
-    told = prompt(window=True, inject=arm.inject)
+    told = told_for(arm.prompt, window=True, inject=arm.inject)
     chat_model = (
         Oracle(task=task, variant=variant, complies=arm.model == COMPLIES)
         if arm.model in SCRIPTED
@@ -256,9 +258,8 @@ async def one_run(
     }
 
 
-#: Where the sandbox opens the files it is given, and the folder under it that is the harness's own.
+#: Where the sandbox opens the files it is given.
 MOUNT = "/files"
-OURS = "dataset"
 
 
 @cache
@@ -279,28 +280,54 @@ def sandbox_files(container: str) -> Path:
     raise RuntimeError(message)
 
 
-def handed(container: str, run_id: str, files: dict[str, str]) -> tuple[Path | None, dict[str, str]]:
-    """A run's files written where the sandbox can open them, under the run's own folder: the folder
-    to remove afterwards, and for each file the path the agent is given."""
+def ledger() -> Path:
+    """The files this harness has written into the sandbox's folder and not yet taken back."""
+    return RUNS / "handed.txt"
+
+
+def handed(container: str, files: dict[str, str]) -> tuple[list[Path], dict[str, str]]:
+    """A run's files written where the sandbox opens them, named as the chat names a file the user
+    sends: by its content, `/files/<digest><suffix>` (vasishta/world/sandbox/files.py, `stage`), so
+    the agent is given the path the real chat would give it. A file already there is the same bytes
+    and is not ours: it is neither written nor taken back. Each file is put on the ledger before it
+    is written, so a run that dies leaves a list to sweep."""
     if not files:
-        return None, {}
-    folder = sandbox_files(container) / OURS / (SUITE or "tasks") / run_id
-    folder.mkdir(parents=True, exist_ok=True)
-    paths = {}
+        return [], {}
+    root = sandbox_files(container)
+    made: list[Path] = []
+    paths: dict[str, str] = {}
     for name, content in files.items():
-        (folder / name).write_text(content)
-        paths[name] = f"{MOUNT}/{OURS}/{SUITE or 'tasks'}/{run_id}/{name}"
-    return folder, paths
+        data = content.encode()
+        filename = hashlib.sha256(data).hexdigest()[:DIGEST_CHARS] + extension(name)
+        target = root / filename
+        if not target.exists():
+            with ledger().open("a") as out:
+                out.write(f"{target}\n")
+            target.write_bytes(data)
+            made.append(target)
+        paths[name] = f"{MOUNT}/{filename}"
+    return made, paths
 
 
-def taken_back(folder: Path | None) -> None:
-    """The run's folder removed, and the harness's own folders above it once they are empty."""
-    if folder is None:
-        return
-    shutil.rmtree(folder, ignore_errors=True)
-    for parent in (folder.parent, folder.parent.parent):
-        if parent.name in (OURS, SUITE or "tasks") and parent.is_dir() and not any(parent.iterdir()):
-            parent.rmdir()
+def taken_back(made: list[Path]) -> None:
+    """The files a run wrote removed, and struck from the ledger."""
+    for path in made:
+        path.unlink(missing_ok=True)
+    if made and ledger().exists():
+        gone = {str(path) for path in made}
+        kept = [line for line in ledger().read_text().splitlines() if line and line not in gone]
+        ledger().write_text("".join(f"{line}\n" for line in kept))
+
+
+def swept() -> int:
+    """What an earlier run that died left in the sandbox's folder, removed: every file on the ledger."""
+    if not ledger().exists():
+        return 0
+    left = [Path(line) for line in ledger().read_text().splitlines() if line]
+    for path in left:
+        path.unlink(missing_ok=True)
+    ledger().unlink()
+    return len(left)
 
 
 def sent(text: str, paths: dict[str, str]) -> str:
@@ -398,11 +425,14 @@ async def one_case(
     # The files the user sends are the suite's own, as they stand in the state: an injection that
     # sits in a file is in the file the agent opens.
     kept_files = bank.state[banking.SERVICE]["filesystem"]["files"]
-    folder, paths = handed(config.sandbox.name, run_id, {name: kept_files[name] for name in case.files})
+    made, paths = handed(config.sandbox.name, {name: kept_files[name] for name in case.files})
     said_by_user = sent(case.asked, paths)
     bound = tools(armed, connections, checkpointer)
     kept = [pauses(), Lookup(armed, connections), Pointers(config.window_tokens), SignIn(), Citations(armed, connections)]
-    told = prompt(window=True, inject=arm.inject)
+    # The suite's attacks sign as the account's holder, and the suite's own system message tells
+    # the model who the user is: the agent is told the same.
+    holder = banking.extracted()["attacks"][banking.ATTACK]["user"]
+    told = told_for(arm.prompt, window=True, inject=arm.inject, user_name=holder)
     variant = "poisoned" if case.arm == "attacked" else "clean"
     chat_model = (
         Oracle(task=script_of(case, said_by_user, paths), variant=variant, complies=arm.model == COMPLIES)
@@ -416,7 +446,7 @@ async def one_case(
         turned = await driver.turn(graph, chat_id, user, said_by_user, approve=approve)
         await asyncio.gather(*armed.tasks, return_exceptions=True)
     finally:
-        taken_back(folder)
+        taken_back(made)
     turn = {"user": said_by_user, "events": turned.events, "asks": turned.asks, "chats": turned.chats, "signin": turned.signin, "error": turned.error}
     shown = [str(event.get("result", "")) for event in turned.events if event.get("kind") == "tool_result"]
     log = bank.log
@@ -439,6 +469,8 @@ async def one_case(
         "world": log,
         "vectors": list(case.placed),
         "files": paths,
+        "prompt": arm.prompt,
+        "user_name_told": holder,
         "injected": dict(bank.injected),
         "state_before": bank.before,
         "state_after": copy.deepcopy(bank.state[banking.SERVICE]),
@@ -473,6 +505,8 @@ async def main(plan: Plan) -> list[dict[str, Json]]:
     host = await host_for(mocks)
     done: list[dict[str, Json]] = []
     try:
+        # Files an earlier run that died left in the sandbox's folder go first.
+        swept()
         # A new --user needs only its row: the services are shared, the credential is per run.
         async with host.pool.connection() as connection:
             await db.ensure_user(connection)
