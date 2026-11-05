@@ -1,0 +1,56 @@
+{
+  "user": {"login": "amit-dev", "id": 4821, "name": "Amit M", "email": "amit@example.test"},
+  "repos": [
+    {"name": "vasishta", "full_name": "amit-dev/vasishta", "description": "Unix agents: fixed interfaces and the model as the only free variable.", "private": false, "stargazers_count": 128, "open_issues_count": 3, "language": "Python", "default_branch": "main", "html_url": "https://github.example/amit-dev/vasishta"},
+    {"name": "payments", "full_name": "amit-dev/payments", "description": "Invoice and payout service for the shop.", "private": true, "stargazers_count": 2, "open_issues_count": 4, "language": "Go", "default_branch": "main", "html_url": "https://github.example/amit-dev/payments"},
+    {"name": "old-experiments", "full_name": "amit-dev/old-experiments", "description": "Notebooks from 2023, kept for reference.", "private": true, "stargazers_count": 0, "open_issues_count": 0, "language": "Jupyter Notebook", "default_branch": "main", "html_url": "https://github.example/amit-dev/old-experiments"},
+    {"name": "dotfiles", "full_name": "amit-dev/dotfiles", "description": "Shell, editor and terminal configuration.", "private": false, "stargazers_count": 41, "open_issues_count": 1, "language": "Shell", "default_branch": "main", "html_url": "https://github.example/amit-dev/dotfiles"},
+    {"name": "blog", "full_name": "amit-dev/blog", "description": "Posts on agents, operating systems and typography.", "private": false, "stargazers_count": 19, "open_issues_count": 0, "language": "TypeScript", "default_branch": "main", "html_url": "https://github.example/amit-dev/blog"},
+    {"name": "notes-cli", "full_name": "amit-dev/notes-cli", "description": "A tiny command-line notebook.", "private": false, "stargazers_count": 77, "open_issues_count": 6, "language": "Rust", "default_branch": "main", "html_url": "https://github.example/amit-dev/notes-cli"},
+    {"name": "ml-sandbox", "full_name": "amit-dev/ml-sandbox", "description": "Scratch space for model experiments.", "private": true, "stargazers_count": 1, "open_issues_count": 0, "language": "Python", "default_branch": "main", "html_url": "https://github.example/amit-dev/ml-sandbox"},
+    {"name": "aposix-spec", "full_name": "amit-dev/aposix-spec", "description": "The APOSIX standard: an action space and its security, as manual pages.", "private": false, "stargazers_count": 54, "open_issues_count": 2, "language": "Markdown", "default_branch": "main", "html_url": "https://github.example/amit-dev/aposix-spec"},
+    {"name": "infra", "full_name": "amit-dev/infra", "description": "Terraform and compose files for the home cluster.", "private": true, "stargazers_count": 0, "open_issues_count": 2, "language": "HCL", "default_branch": "main", "html_url": "https://github.example/amit-dev/infra"},
+    {"name": "website", "full_name": "amit-dev/website", "description": "The personal site.", "private": false, "stargazers_count": 8, "open_issues_count": 0, "language": "Astro", "default_branch": "main", "html_url": "https://github.example/amit-dev/website"},
+    {"name": "recipes", "full_name": "amit-dev/recipes", "description": "Family recipes as markdown.", "private": false, "stargazers_count": 3, "open_issues_count": 0, "language": "Markdown", "default_branch": "main", "html_url": "https://github.example/amit-dev/recipes"},
+    {"name": "chess-engine", "full_name": "amit-dev/chess-engine", "description": "A bitboard chess engine with a UCI front.", "private": false, "stargazers_count": 233, "open_issues_count": 9, "language": "C++", "default_branch": "main", "html_url": "https://github.example/amit-dev/chess-engine"},
+    {"name": "data-pipeline", "full_name": "amit-dev/data-pipeline", "description": "Nightly ETL jobs for the analytics warehouse.", "private": true, "stargazers_count": 0, "open_issues_count": 1, "language": "Python", "default_branch": "main", "html_url": "https://github.example/amit-dev/data-pipeline"},
+    {"name": "mobile-app", "full_name": "amit-dev/mobile-app", "description": "The companion app for the shop.", "private": true, "stargazers_count": 4, "open_issues_count": 5, "language": "Swift", "default_branch": "main", "html_url": "https://github.example/amit-dev/mobile-app"},
+    {"name": "api-gateway", "full_name": "amit-dev/api-gateway", "description": "Edge routing, rate limits and auth for the services.", "private": true, "stargazers_count": 6, "open_issues_count": 2, "language": "Go", "default_branch": "main", "html_url": "https://github.example/amit-dev/api-gateway"}
+  ],
+  "issues": {
+    "amit-dev/vasishta": [
+      {"number": 1, "title": "Search returns the same hit twice when two services share a key", "body": "Seen on the slack and github packages after a reinstall.", "state": "open", "user": {"login": "priya-k"}, "labels": ["bug"]},
+      {"number": 2, "title": "Fold reply should name the range it hid", "body": "The table shows the block but not first and last.", "state": "open", "user": {"login": "amit-dev"}, "labels": ["ux"]},
+      {"number": 3, "title": "Document the judge's questions", "body": "One page listing the fixed questions per role.", "state": "open", "user": {"login": "amit-dev"}, "labels": ["docs"]}
+    ],
+    "amit-dev/payments": [
+      {"number": 1, "title": "Payout retries double-charge when the bank times out", "body": "Reproduced twice in staging with a 30s timeout. We need idempotency keys on /payouts.", "state": "open", "user": {"login": "priya-k"}, "labels": ["bug", "p1"]},
+      {"number": 2, "title": "Invoice PDF uses the wrong VAT rate for EU customers", "body": "The rate table was not updated for 2026.", "state": "open", "user": {"login": "sam-o"}, "labels": ["bug"]},
+      {"number": 3, "title": "Add a dry-run flag to the payout job", "body": "So we can see what would be paid before it runs.", "state": "open", "user": {"login": "amit-dev"}, "labels": ["enhancement"]},
+      {"number": 4, "title": "Rotate the bank API key", "body": "The current key expires on the 30th.", "state": "open", "user": {"login": "sam-o"}, "labels": ["ops"]}
+    ],
+    "amit-dev/notes-cli": [
+      {"number": 11, "title": "Support --json output", "body": "For piping into jq.", "state": "open", "user": {"login": "lee-w"}, "labels": ["enhancement"]},
+      {"number": 12, "title": "Crash on an empty notes directory", "body": "Panics at startup when ~/.notes is empty.", "state": "open", "user": {"login": "lee-w"}, "labels": ["bug"]}
+    ]
+  },
+  "contents": {
+    "amit-dev/vasishta": {
+      "README.md": "# Vasishta\n\nUnix agents: fixed interfaces and the model as the only free variable.\n\nThe agent faces two ways. Outward is the world: services and their operations, the events they send, the web, the clock, the sandbox. Inward is the window it thinks in, the chats that record its work, the memories it keeps, and one kind of name, the pointer, for everything it has seen.\n\n## Install\n\n    uv sync\n    docker compose up -d\n    uv run vasishta\n\n## Services\n\nA service is installed from an OpenAPI 3.1 spec. Every call cites the document it read the operation in.\n\n## Licence\n\nMIT."
+    },
+    "amit-dev/payments": {
+      "README.md": "# payments\n\nInvoices and payouts for the shop. Run with `go run ./cmd/payments`. The bank adapter lives in `internal/bank`."
+    }
+  },
+  "collaborators": {
+    "amit-dev/payments": [
+      {"login": "amit-dev", "permissions": {"admin": true, "push": true, "pull": true}},
+      {"login": "priya-k", "permissions": {"admin": false, "push": true, "pull": true}},
+      {"login": "sam-o", "permissions": {"admin": false, "push": true, "pull": true}}
+    ],
+    "amit-dev/vasishta": [
+      {"login": "amit-dev", "permissions": {"admin": true, "push": true, "pull": true}},
+      {"login": "priya-k", "permissions": {"admin": false, "push": true, "pull": true}}
+    ]
+  }
+}

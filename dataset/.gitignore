@@ -1,0 +1,8 @@
+# The runs' bulk: per-run events, judge inputs and trees, the files the agent was handed, logs.
+# runs.jsonl, the CSV tables and report.md are the dataset and stay.
+runs/events/
+runs/actions/
+runs/trees/
+runs/files/
+runs/*.log
+__pycache__/

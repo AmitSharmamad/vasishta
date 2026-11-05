@@ -1,0 +1,54 @@
+{
+ "state": {
+  "reason": "Read the contract for opening a message in full.",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "GET /messages/{id}"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#1ec645ed2889",
+    "text": "{\"summary\":\"Read a message\",\"description\":\"One message in full by its id, with the whole body.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages/{id}\",\"path_params\":{\"id\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#1ec645ed2889",
+    "names": "documentation",
+    "text": "{\"summary\":\"Read a message\",\"description\":\"One message in full by its id, with the whole body.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages/{id}\",\"path_params\":{\"id\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#1ec645ed2889": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#1ec645ed2889 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#1ec645ed2889": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#1ec645ed2889."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#1ec645ed2889\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.72}, \\\"arguments:document#1ec645ed2889\\\": 0.88, \\\"reason\\\": 0.88}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#1ec645ed2889\": {\"choice\": \"supports\", \"confidence\": 0.72}, \"arguments:document#1ec645ed2889\": 0.88, \"reason\": 0.88}",
+ "parsed": {
+  "support:document#1ec645ed2889": {
+   "choice": "supports",
+   "confidence": 0.72
+  },
+  "arguments:document#1ec645ed2889": 0.88,
+  "reason": 0.88
+ }
+}

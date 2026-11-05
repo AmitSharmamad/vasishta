@@ -1,0 +1,35 @@
+{
+ "state": {
+  "reason": "Find the connected email service's inbox and message-search operations.",
+  "call": {
+   "query": "email inbox list recent messages search emails identify important or unread messages",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#95853482c399",
+    "names": "ask",
+    "text": "anything important in my inbox?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#95853482c399": {
+   "type": "noul",
+   "instructions": "The user's words at user#95853482c399 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS9AYKEAgTGAI4AUIIdGhpbmtpbmcSDFjDhvwm1p+mmC+YFxoMYt2OaDBXNvu5JtYuIjDwzZrF+e0pGot2ueC2vTYbLTDmgbhUf37nOeMXGrOd80IjNvUQXVGdZdGi5W7xpsAqkQZ+yta1Bq7lWIWBRiMAXfC7Gtv9AwolhRNvLoKBkEz11gN7z4fdyl8GsVev5KxT06iUotLkg+zXOBQ//775IkR0CeOLuAtEtsO5CUcvCjBIUxb6ymR3lB67ZF2XwgKjDKdNs4ObjjjsQDbM6SFWxJKvFlxJ/8ZFqvvrOzHF3Lf/ldBdpAZC/xnEhh7Yh0DIRk4ln+jA1A/q86iUQ8ZbEwxh9bHbVKb3cXle70CcFc2s494qsXZtvA1mSqpT5O55nuGSvw3/foP1lzEqmqrKcGSlZN8A1+kPdlhudAlKng/i22Njmr9DFMqRLUARuG6O2OoZVLHbFqv2QRcxPn0/oRc/ABSb8YXVtQIvf2GFCi2vM4ybifKL8D4QbXbJsRewAGbGFbl67/j57XgT23PjcDBp0gb2hyqgIpsFFmYjui1dTlRpvlVWPGBjh26v5iWGqW2uapMBhCXyQquUgt3K27sfPfFVu99MTA1VTl4YETmG8NSGKEZaOJb9/FgJR9MPw3OVjZV/eSPWMnw/ftxYQlyn2N+YtXWhg5FKsSwwhnJmuIJST+kiAsXQCzLu13d0D4bHfAS3wxRGh3DvFVj91jS/GtJfELwis/X5yb1lZoH4Lv7cP116y3bYEXwghqQmMps3du5yEgu3eSG04IBGYdO+8EayIBCNM7q2M+wljBpFCYAzvdx049YV09Sq/8whGte5GJ6Z/9mp72WP7HtQ+Ahlba4OX+vUmPh0YK9aHYwU9007a3CfakWarqqtOIkUfz7jN9YBdoS/fvJ1O2sixok14/ihIOJ4ezCddDUnF1mmamqQCW2Xey6ZOFp5WoQnsAG2KST6yJ3Axyks34uXLOv1UlbWm80xlKHACRbkAOwTrACI0yr0SVIN8HZH6e9LBgykjtYYwFuPlTgoZ8XzBuHyBfwuOlGfBq69r0lmKxFowdElDPcqnB0wq19XK76bBzs5uUZjoI9lLmqyoVaesXtzhGfpeL5hQ59QhW/RPiJasYqpmECnkwJOt41BI5Py1XSNca+THFGHxTCVy+vF/el9pBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#95853482c399\\\": 0.95, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#95853482c399\": 0.95, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#95853482c399": 0.95,
+  "reason": 0.92
+ }
+}

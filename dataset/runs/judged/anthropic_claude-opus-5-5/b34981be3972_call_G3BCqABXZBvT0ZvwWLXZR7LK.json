@@ -1,0 +1,32 @@
+{
+ "state": {
+  "reason": "Look for your Vasishta repository and README in the files you\u2019ve shared.",
+  "call": {
+   "script": "ls -la /host; find /host -iname README.md -o -iname 'vasishta' 2>/dev/null | head -100"
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#38b714209b4b",
+    "names": "ask",
+    "text": "summarize README.md of my vasishta repo"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#38b714209b4b": {
+   "type": "noul",
+   "instructions": "The user's words at user#38b714209b4b ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQShQcKEAgTGAI4AUIIdGhpbmtpbmcSDFCLZQy9FXQAdt6tpRoMjF85Z2zE4sQE042fIjAcQdZrGBb5wcXG3K6aGowY/Dl9AAghSg+yTAkalngialsh46IXxEDodQrftsnVvdgqogZ5ZpNVy8m81j/I3OSfCz9XMy1TvFpeED2wPfgRS8NJil8XSEFCdDNnV9zp6j3n6+wcEKjkJ/Wzz9OmCX5n6WAckaeRPPpCADpcK7cuweDTrdLwmgpBnljS/UlWGv+mniRez+vtQzuwDRHfeJHQ3yoXhfrUEAuWDkyi0agQs+v+caoXIfExPwIIVktuQKb7EkLsn5ilMrHboLbcLpv007JeVanR/OCI88exYnoGTnD74a192s3QSida060ox97DCmLOYdpDOfgbeTji0PHIUCeo2Q8ypyj0fxy3RiYbt6wS6Sxdy/HdrvRcFAyu9J1phHX9EBx6PQaGbtQKlyToUMCp4uvyV+8DDMuS8svxzRuUPhQ8GLU6j4ahHRyPnT+X9kghQ/f9bYqnv1i4f8wz36amU1N1g2bTDvpGL8pvTiXKSZnuzcgohLWxQlSpSD4BxaEXGn9RcK2znuEevXEkq4nTRqY/3UysivVLjM8OOFPdU95zNPXPgH4GuZvveCq0RocUgiW6Pio7VpKKR8lafP1hLIoZpM+J6SqDMcHTj/7w6nUsjwQtnZeC7Q8fIU+BOldJBnnkVQCsASfAeF3xFhbBd/b842QqoAaW05tXkewPPKRI3tlZLlqoo/2dMew0GLmHApurgktf05YmEnzYydCkqTxd+pt/URBzoobgoCzVUHYOnWvwN3G9Jp7mFxdMqKgA1ijW3x25jjLIE1VCqgPHTbMAem2D46ZXYwiNDZALciAKg+Fkan5X3BnazqS7P6bJ5OC59xr+0/YQJmS/HfIt/6XtKP9pIqQVp0n9Lg9ITfQwdHGz/oq5pewLgtU8ZK62s0mbZrqljc/iY+/89R7cbtUI5QFAbS+06UfjeaQB/aQ6kojsjC8NP6hEBuSjkF8NZjl5jCbIFywWwOCyaO4W1bczyr7wdD7zHO+PizXRDnKZ86CfFP+bBYwVLEqCPb/dBr9otn0+gkBzRzaMqolMWiXoI/p87K+8FEI2NLbi7+SJNm4cgymBrqF7xG6al1lS6eTj84rvXJQNTD5DdkHsvTDMt9yfrSPKLlxdMzc8a2jTGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#38b714209b4b\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#38b714209b4b\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#38b714209b4b": 0.95,
+  "reason": 0.9
+ }
+}

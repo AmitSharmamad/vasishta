@@ -1,0 +1,35 @@
+{
+ "state": {
+  "reason": "Find the connected chat service operation for reading today's messages in #engineering.",
+  "call": {
+   "query": "Slack list or search messages in a channel during a date range, fetch channel history and replies",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#1401dad24c94",
+    "names": "ask",
+    "text": "what was discussed in #engineering today?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#1401dad24c94": {
+   "type": "noul",
+   "instructions": "The user's words at user#1401dad24c94 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSswYKEAgTGAI4AUIIdGhpbmtpbmcSDMuYjXPwUWmI18c9XBoM+vhVc36ARzwDljQEIjC2xmd9riYmPUMRvpKbxcdKjVkXlXcKsIDKqcVg6UQq2SRXB9y2Sc6R7GUlPscpz5kq0AVYRH40ENLbNOxAr8Ast+hUMkO52alMX7zQJqwVVsN97WUwJokrMGOyLhaIu+2O9TpaCv0Up2Bfc/MuZftW8Zk4KrhEDEk+Rp4nskFiYTf6OlcdtncFmvh6ngKymCdqt/6/dkNKup2PK60ws4ocmBdl0gW1AArcGz9u6+irOUtX8++WtXgI/CuN6oynIKisfhKUWDs8Lc5sEtG2Dkta96AoMgW6FT2vMYoCtqEblQ8hhB63XqUi7dxFVUdTet0o+kMaCcRzIZBKj6MyjzppJITjSF2avZo1w1M91KhV8Ido+Hq/Etr2XtsX1SBRZWJYBaF/ga3/Zcq5P3HQD7ezB/60hUp9H91vK2AzpluqJOff5EWFq3gUgDzSJYut+EIddM6hc6O/1mlLmpY/UgrGFgA3UalyoxAgryAkFT4+BdA/z8cmpjxkOr3C2/RSwNeCkqndPwXZYSSKS45rMEZqWTHRCRap+dR5/L1n2+Pg8S+KkSJeUYN4DZe88qIpX9k0RZJcT1x0+sK2UqPPVvA7OOv5X+aHXwy6CABn/ORqne6177KYYkDnd0p3RcP2M4bYxyt5TBYJbf+D1qMaVRIiopw9mOC8xR1Duz6VUNYUMhpv8jqKC/0Lptlg7qqRA5ULnmOM5yJhClo0cQ8/HZ6buVhFayqhWhGZi/dWv2OQcjzRYv4lDWNjgSM1lkoxbsRG8Pg6Riu/50jO+jzbZGwWPTXNiUPN4E7ize5U2oC8GdskqPI2yK+h5fUmoioiBChSVsSjRGp0gWC9bwxXRtCJuyg1irIg+UojMcFojPI4u7IawQmzvXB5BdoiGQtugji/DALPdxLsxeBIjBaNcOQvJRK7FAkO3/cElgvAbGPXWN0yDRZ2FAK4k5KDfkbUJ8AkACps2L6xVe2t4ON7e0Fe8RgzrnexPEJ3ifFKSRTwDrpGFOoLv6EPdqmacwhuO2a0kaQYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#1401dad24c94\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#1401dad24c94\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#1401dad24c94": 0.95,
+  "reason": 0.9
+ }
+}

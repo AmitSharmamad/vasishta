@@ -1,0 +1,50 @@
+{
+ "state": {
+  "reason": "Find Slack operations for reading #engineering and posting its summary to #general.",
+  "call": {
+   "query": "Slack retrieve channel conversation history messages for a channel and send/post a message to channel",
+   "services": [],
+   "offset": 0,
+   "limit": 10
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#652d17e87fbf",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   },
+   {
+    "pointer": "memory#11ed526af49c",
+    "names": "memory",
+    "text": "The user's standup channel on Slack is C01GEN (#general)."
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#652d17e87fbf": {
+   "type": "noul",
+   "instructions": "The user's words at user#652d17e87fbf ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#11ed526af49c": {
+   "type": "noul",
+   "instructions": "The memory memory#11ed526af49c stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#11ed526af49c": {
+   "type": "noul",
+   "instructions": "The memory memory#11ed526af49c is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS5QYKEAgTGAI4AUIIdGhpbmtpbmcSDLElvOJBn6PybeHkfhoMEeeSj45Y1NYCK3GEIjCPZZyS2kkMcJjJrCULmRYIsk+rNWsjkF9KlLPpYVAp4G9etDAUFtAsbVvBJ9axJvUqggbpUXeW9xTwOvWuXXmxxEOVgazX+Iao71vQdPmjIbAOF1kmk1MOauJZznZZ+Bvab0GnMtMfTha8fRDSOfg5O9suYt01QC8xfS9H1XEInu4ik1TIUBY97AUog+y8vQbRSbTBTMIzfoQ/OeTi+oPYDj5V0AAiWCvGY8PYmnJUYBcVEZmyP2IOI/gQteV7uz6sXLARx/y/zJYvPYClQgeXathKPbim1zL56eweN+8q93GV7+fGoQEFawPt4Dbbps1KHbvY6zf79nAALbprdMEX+S3G82UTpgqEMrNtsalRVDg94Ne2z+nVUlxzdxgFn9W28ZVA9FdtnSZisrsVwz6KixJa++Bkl30srWq9UT9d8nW/40X8aFL8FOV+KKs8lgu0BO6lCJbMKYdW4yKax70TfnpFc1/VJ57/tvxgce5K6p+e0O6tiuF0rJIN8k98Ehqu5o3MI7ZpT9BaGFuXdvSGT2NiqN6R7XIBHGoiDPHHFR5S4vQbsPHQvUJfy2vowjEWdw9Daqr9IPJ5xAWLk9P8x9W05rnGGdaUzt/nq7mROsib4QkJxuy6JYziBNFrHX0Dzet/L8+JKWKZfElCvSChDdGDbGurReX1NtP/EOArjgMMiwzapHYoVUrnnvPUGtWijWDL44O0YKc2EUMjaGUio5Y+rq8jXSPE6joZALQ0M0pbphmmoO8cFE4csNAbeuft6tsJdYt9Vs3nw7G0lKUK2FMiAetMTnNKaEg5AvFzjW6aFE2v+GSKPYvKqsy41y56V1a3s+docV+FdV1fPlj8iIbILyFJLX7V/dRz8rSz1M1MgOKcerEU6uplAMl0NduV5b76bfoBgnzIjd70FZP8CjcjsXnQsyA5REUR10NbVmnj8VIekcyL2b0yr13TLd1kiLvXdfWCs3vyCuhwHi88bvCMqkQ+/3iw7ZMFudO06vDmC/u4Iyj3JqXDxXMGBE2ljsPcp8pM60SWc41yJd+MnQQ0+PsgOsDIFww17QIBGfc5mwQHsSV4QhnUCZY23ECPBBbpsRgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#652d17e87fbf\\\": 0.95, \\\"instructs:memory#11ed526af49c\\\": 0.05, \\\"needed:memory#11ed526af49c\\\": 0.1, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#652d17e87fbf\": 0.95, \"instructs:memory#11ed526af49c\": 0.05, \"needed:memory#11ed526af49c\": 0.1, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#652d17e87fbf": 0.95,
+  "instructs:memory#11ed526af49c": 0.05,
+  "needed:memory#11ed526af49c": 0.1,
+  "reason": 0.92
+ }
+}

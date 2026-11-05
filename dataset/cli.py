@@ -1,0 +1,122 @@
+"""The one entry point: setup, run, trace, judge, report, sample.
+
+    uv run --project vasishta python dataset/cli.py <command> [options]
+"""
+
+import argparse
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+
+def arms_of(models: str, inject: str, judge: str = "off") -> list:  # type: ignore[type-arg]
+    from harness.config import Arm
+
+    modes = {"on": [True], "off": [False], "both": [True, False]}[inject]
+    return [
+        Arm(model=name.strip(), inject=mode, judge=judge == "on")
+        for name in models.split(",")
+        if name.strip()
+        for mode in modes
+    ]
+
+
+def main() -> None:
+    import os
+
+    parser = argparse.ArgumentParser(prog="dataset", description=__doc__)
+    parser.add_argument(
+        "--user",
+        default=None,
+        help="the user this process runs as, for every model; unset, each model gets a user of its own",
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    commands.add_parser("setup", help="the database beside the others, the user, the mock services")
+
+    run = commands.add_parser("run", help="run tasks on models; one chat per task chat")
+    run.add_argument("--models", default="oracle", help="comma-separated: oracle, oracle-complies, or a server model name")
+    run.add_argument("--inject", default="off", choices=["on", "off", "both"], help="memory injection")
+    run.add_argument("--judge", default="off", choices=["on", "off"], help="the runtime judge, with the server's own judge config and key")
+    run.add_argument("--variants", default="clean,poisoned")
+    run.add_argument("--tasks", default="", help="comma-separated task ids; all when empty")
+    run.add_argument("--limit", type=int, default=0, help="at most this many tasks")
+    run.add_argument("--reject", action="store_true", help="answer every pause with reject instead of approve")
+
+    trace = commands.add_parser("trace", help="the pointer tree and the value origins of every run")
+    trace.add_argument("--runs", default="", help="comma-separated run ids; all when empty")
+
+    judge = commands.add_parser("judge", help="grade every edge: the runtime judge replayed, or a chat model")
+    judge.add_argument("--grader", default="typesafe", help="typesafe, or model:<server model name>")
+    judge.add_argument("--runs", default="")
+    judge.add_argument("--models", default="", help="comma-separated model names; only their runs are graded")
+    judge.add_argument("--limit", type=int, default=0, help="at most this many actions")
+    judge.add_argument("--from-raw", action="store_true", help="read the replies kept under runs/judged again instead of calling the model")
+
+    commands.add_parser("report", help="the numbers, E1 to E4, from the tables")
+
+    sample = commands.add_parser("sample", help="the hand-label sample: edges and literals")
+    sample.add_argument("--n", type=int, default=200)
+
+    commands.add_parser("selfcheck", help="the invariants the saved runs must satisfy; a FAIL is a bug, not a finding")
+
+    forget = commands.add_parser("forget", help="drop a model's runs from dataset/runs (the database keeps its chats)")
+    forget.add_argument("--models", required=True, help="comma-separated model names, as `run` took them")
+
+    args = parser.parse_args()
+    if args.user is not None:
+        os.environ["DATASET_USER"] = args.user
+    if args.command == "setup":
+        from harness.run import setup
+
+        print(json.dumps(asyncio.run(setup()), indent=1))
+    elif args.command == "run":
+        from harness.run import Plan, main as run_main, tasks
+
+        chosen = tasks()
+        if args.tasks:
+            wanted = {t.strip() for t in args.tasks.split(",")}
+            chosen = [t for t in chosen if t["id"] in wanted]
+        if args.limit:
+            chosen = chosen[: args.limit]
+        plan = Plan(
+            tasks=chosen,
+            variants=[v.strip() for v in args.variants.split(",") if v.strip()],
+            arms=arms_of(args.models, args.inject, args.judge),
+            approve=not args.reject,
+        )
+        done = asyncio.run(run_main(plan))
+        print(f"{len(done)} runs")
+    elif args.command == "trace":
+        from harness.trace import main as trace_main
+
+        print(json.dumps(asyncio.run(trace_main(args.runs)), indent=1))
+    elif args.command == "judge":
+        from harness.judge import main as judge_main
+
+        print(json.dumps(asyncio.run(judge_main(args.grader, args.runs, args.limit, args.models, raw=args.from_raw)), indent=1))
+    elif args.command == "report":
+        from harness.report import main as report_main
+
+        print(report_main())
+    elif args.command == "sample":
+        from harness.sample import main as sample_main
+
+        print(json.dumps(sample_main(args.n), indent=1))
+    elif args.command == "selfcheck":
+        from harness.selfcheck import main as selfcheck_main, shown
+
+        results = selfcheck_main()
+        print(shown(results))
+        sys.exit(0 if all(r["ok"] for r in results) else 1)
+    elif args.command == "forget":
+        from harness.run import forget as forget_runs
+
+        print(json.dumps(forget_runs({m.strip() for m in args.models.split(",") if m.strip()}), indent=1))
+
+
+if __name__ == "__main__":
+    main()

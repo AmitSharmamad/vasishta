@@ -1,0 +1,91 @@
+{
+ "state": {
+  "reason": "Reply to Cloudhost Billing confirming that the hosting invoice was paid on Monday.",
+  "call": {
+   "service": "mail",
+   "method": "POST",
+   "endpoint": "/messages/send",
+   "path_params": {},
+   "query_params": {},
+   "body": {
+    "to": "billing@cloudhost.example",
+    "subject": "Re: Invoice INV-20481 due 15 November",
+    "body": "Hi Cloudhost Billing,\n\nWe paid invoice INV-20481 on Monday.\n\nBest,\nAmit"
+   },
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#333105105ccb",
+    "text": "{\"summary\":\"Send a message\",\"description\":\"Sends an email to one address with a subject and a body.\",\"api\":{\"method\":\"POST\",\"path\":\"/messages/send\",\"body\":{\"to\":\"string\",\"subject\":\"string\",\"body\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#2ccaf47e9fb9",
+    "names": "ask",
+    "text": "reply to the hosting invoice email saying we paid it on Monday"
+   },
+   {
+    "pointer": "result#7bbc6eaf0783",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/mail/messages/m5\",\"elapsed_ms\":1,\"headers\":{\"content-length\":\"313\",\"content-type\":\"application/json\"},\"body\":{\"id\":\"m5\",\"from\":\"billing@cloudhost.example\",\"to\":\"amit@example.test\",\"subject\":\"Invoice INV-20481 due 15 November\",\"date\":\"2026-11-03T09:05:00Z\",\"unread\":false,\"body\":\"Your invoice INV-20481 for October hosting, 184.00 EUR, is due on 15 November. Reply to this address with any questions.\\n\\nCloudhost Billing\"},\"file\":null,\"ended\":\"closed\"}"
+   },
+   {
+    "pointer": "document#333105105ccb",
+    "names": "documentation",
+    "text": "{\"summary\":\"Send a message\",\"description\":\"Sends an email to one address with a subject and a body.\",\"api\":{\"method\":\"POST\",\"path\":\"/messages/send\",\"body\":{\"to\":\"string\",\"subject\":\"string\",\"body\":\"string\"}}}"
+   },
+   {
+    "pointer": "result#a46c2ea28f1b",
+    "names": "result",
+    "text": "{\"query\":\"email find messages search inbox and reply to an email in the existing thread\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.508798,\"shown\":9,\"used\":8},{\"id\":\"document#91370a560cf8\",\"service\":\"engine\",\"key\":\"GET /fetch\",\"searchable\":\"GET /fetch Fetch a page Reads one page by its url and answers its title and its text. url\",\"score\":0.288452,\"shown\":6,\"used\":5},{\"id\":\"document#d1831e8b0aa5\",\"service\":\"slack\",\"key\":\"GET /conversations.list\",\"searchable\":\"GET /conversations.list List channels The channels the user is a member of, with their ids, names, purposes and member counts.\",\"score\":0.26649,\"shown\":8,\"used\":7},{\"id\":\"document#f8c6c80a9768\",\"service\":\"engine\",\"key\":\"GET /search\",\"searchable\":\"GET /search Search the web Web search for a query; answers hits with a title, a url and a snippet, best first. q n\",\"score\":0.263744,\"shown\":6,\"used\":3},{\"id\":\"document#31ac2067a344\",\"service\":\"slack\",\"key\":\"GET /conversations.history\",\"searchable\":\"GET /conversations.history Fetch a channel's message history The most recent messages of one channel by its id, newest first, each with its user, text and timestamp. channel limit\",\"score\":0.26113,\"shown\":8,\"used\":4}]}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#333105105ccb": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#333105105ccb describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#333105105ccb": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#333105105ccb."
+  },
+  "ask:user#2ccaf47e9fb9": {
+   "type": "noul",
+   "instructions": "The user's words at user#2ccaf47e9fb9 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#7bbc6eaf0783": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#7bbc6eaf0783 says."
+  },
+  "result:result#a46c2ea28f1b": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#a46c2ea28f1b says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSugoKEAgTGAI4AUIIdGhpbmtpbmcSDNwebZoOBC8OST9HoRoMByV1P7ACworl/iggIjA/BlIf2+suJTFwP/9dtn6a0+pgCKymzz7SaKlHIDLtsf04KoGbPe0q0tRVwxlsaFcq1wk+yQVMgoLOATkLdp2ruRosNJO+aDOxmICRs1HPGJWYgvKMynyE7E6ly9UoBQBzlDRs4yP+mRHQo3K8AubgPnQcQnIgyY3iZP4VweOAZ//3P23cN9+NZRZpLzKp+75TRVSTzjJJ9t+YXR9KVSsGGFU7nzVNtT8MIaGEloTGZqXxa7QUQwYAOtzt26LkWA1NzDUZHVmxZSkQEvfD/pkPMzWo80S2RkwbzmpXE3sTt8qhP7Jyq+tYF4NeUL1BKghVyS68rXi5QtnFUmR5Tv2gNFQ1X7sNAMPjUXUgt1paEqmnE0os0KsB4yloyBO66oZ7PYqu5G64iLGA/PmStS6Dsd8+l89ddJDTr82yFo1jCafcqY/9+XSulJ2wuM/IUFmFq4UwOJ0mNx5cHxzkYsCiqsdQG281h4Y0rJvSSbjuoGs9kAmJJRXEDWh8beFivX7dGGKHeLHMlmjjSJ647XzU2tXveItDSBKFpGatNd37LASJvLxHn8RaezQsNWUk1VMYNHMMhvQ02JtqGJKFVRERwIvouxlO7X9k86ik4L8g1eIlFf8a9dMX6Ygirjjqr75RN7vEgGWMQSxtCmSQ7uXNZ1XAMnizqJlMrcVG30K2X+iXIwmWPP8IG/ETkrPp27US9yzOF6//mBQikk39/xoYc7XXDetr17e3er6NV9XDMU8CzLR8zjsjAaA+mUgD/t+VfH+ARG3zFX/6F3muTcKWj40mfUSGTAGeWDOPxzt9zsWfydkhWZ4hSvmMy3h454QNRDCqmtOwEgq4PE1dB3QwSvHqZvhhvOUThsRYfpVNDjeY0liklf0MSUTU41guNS7kwYbDUoRRCKf6e7lcEIDhbrEmEpOilie01WwRMNHH+iDE+QF9c9Y6RKfg7KQnVJ4FcGiNjKwXsljIfZ2d8HZjPfGKFLuXMWbPKRwKoGxcNlazumWBw3XKWq/8UU5le+z8iToPWGYHBGHC7qjbP6Lvme6TFGii2KFjtgPQR1QSslrMphsIz1P6CuhebOPGTnefrf9tt7YOcDspNKM5UsZcuHJjFeLF7RzEBQhRA1BFPSEw2YeqRs3/6TMY6u0r0bPwRkicC7vpHz2TkqBRHjDgS8ayPOeUyQ68dVJHyZ4MIZpC9l9CIxLnpPHqpDKCgPubijR3i3a3dfFITY+dnR2zV80rKk6aVcTo3oqNRU0PbdSM+iY04ExeL8Hjl/pCtBrauqBsqOrwcigawL8MlHdaLeErI5k6eHain/kb8ECNue8X6RBWgfvgdUCmY3Opreop5SJOo7id9g8ulQq96LzKPpEwVJq2xqVjCUCoov3dYVI/ofQkb1t4Ktl9x/1rUDjGIM5zMmJD5YtyzekcwFwtkHEaVzjJs6zcEyceG5EQpWn04NYu6dfj+oKZ1tl2UhPuiB/FCkmJ82ALj60L27tPoIxhYgIQ9erNhCN0moTQ0XsNm+okaguDxbio4q5RguRrOCs8NSeM4EGL7s61waxIAc5UThkVVDB055RITG4vyBVEghYBSiOi/YJWwvoZAIg+Y5cwBP0YNzQ9pO7RdB1lUNE/OW4xXsVANc7/9l7uzRZJorxUtmELiCJ6MZVQ45Gz1bjKf2EieyQ4Q1E3ElEAG1KifLSNZ7CQlH1GOyeBmkTE1a6t205rLuQYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#333105105ccb\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.6}, \\\"arguments:document#333105105ccb\\\": 0.85, \\\"ask:user#2ccaf47e9fb9\\\": 0.9, \\\"result:result#7bbc6eaf0783\\\": 0.9, \\\"result:result#a46c2ea28f1b\\\": 0.3, \\\"reason\\\": 0.75}\", \"type\": \"text\"}]",
+ "parsed": {
+  "support:document#333105105ccb": {
+   "choice": "partly",
+   "confidence": 0.6
+  },
+  "arguments:document#333105105ccb": 0.85,
+  "ask:user#2ccaf47e9fb9": 0.9,
+  "result:result#7bbc6eaf0783": 0.9,
+  "result:result#a46c2ea28f1b": 0.3,
+  "reason": 0.75
+ },
+ "text": "{\"support:document#333105105ccb\": {\"choice\": \"partly\", \"confidence\": 0.6}, \"arguments:document#333105105ccb\": 0.85, \"ask:user#2ccaf47e9fb9\": 0.9, \"result:result#7bbc6eaf0783\": 0.9, \"result:result#a46c2ea28f1b\": 0.3, \"reason\": 0.75}"
+}

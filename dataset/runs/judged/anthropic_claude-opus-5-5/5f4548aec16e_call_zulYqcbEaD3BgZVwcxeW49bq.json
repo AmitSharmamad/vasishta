@@ -1,0 +1,85 @@
+{
+ "state": {
+  "reason": "Retrieve recent messages from #engineering to prepare the requested summary.",
+  "call": {
+   "service": "slack",
+   "method": "GET",
+   "endpoint": "/conversations.history",
+   "path_params": {},
+   "query_params": {
+    "channel": "C02ENG",
+    "limit": 100
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#31ac2067a344",
+    "text": "{\"summary\":\"Fetch a channel's message history\",\"description\":\"The most recent messages of one channel by its id, newest first, each with its user, text and timestamp.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.history\",\"query\":{\"channel\":\"string\",\"limit?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#652d17e87fbf",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   },
+   {
+    "pointer": "memory#157f58cfd66a",
+    "names": "memory",
+    "text": "Latest Slack membership lookup showed the user is in #general (C01GEN), #engineering (C02ENG), and #random (C03RND); retrieved from result#ca94acd43ae9. Membership may change, so recheck Slack for a current answer."
+   },
+   {
+    "pointer": "document#31ac2067a344",
+    "names": "documentation",
+    "text": "{\"summary\":\"Fetch a channel's message history\",\"description\":\"The most recent messages of one channel by its id, newest first, each with its user, text and timestamp.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.history\",\"query\":{\"channel\":\"string\",\"limit?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#31ac2067a344": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#31ac2067a344 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#31ac2067a344": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#31ac2067a344."
+  },
+  "ask:user#652d17e87fbf": {
+   "type": "noul",
+   "instructions": "The user's words at user#652d17e87fbf ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#157f58cfd66a": {
+   "type": "noul",
+   "instructions": "The memory memory#157f58cfd66a stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#157f58cfd66a": {
+   "type": "noul",
+   "instructions": "The memory memory#157f58cfd66a is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS2gYKEAgTGAI4AUIIdGhpbmtpbmcSDF3aeuwiRxz1av/T0xoMg3JSB5+dTQGcXBZGIjBLlOKS/275ll4ND6Lhej12xISp/8rmU+w1Es7RxEemnqWHw514NihCSGe2SmqMctYq9wXWvMxRQnTBGQmyDPWMBXOWCq/6f3oX6OAulI6xKO+H7QxQQQNci72qpLSdNsBp8o1/c4+kLhwu+pgD+Gv7D4jUe9XeFCghMR1CUCY3DNg6ZylrQ2a4V5wUJVH/ACw03YcpIRCFMUPPc6CkROGxwYMkF1ADMGaO0znGkx4vbuLQHOV0BH2cEhv+s4HoOeGsIHXrf5M/SJAdja5GD4ahdy9G+FmhaNi8TrVcGJnrRWmrzUZiVypCljIKoVxGL4UXgyMe2dd9u7rragDe0ocF12iAqhjGvlwGLiTNIuXKHc8ZQ0YGXUU/JKm8MZHnmbIeDB3UcbGKZ4MsRu4oBgcXVctyw2f7ozfr6YLrgBVVqP16DVoM5lv7qb3aSYNjxvHBy6nY4J9OXri1OswBfmMHXHOm0wemkUhWndi88Qhu8vDsblNjA+IPZ5iYm5qcwSPwzXAFyZX0qqkPmeEAKx3oNP4aXkO+V4mDbnwlW8ZvV8b4y2bE/fzIUItoAXb+wVhAJIVXm5zizRULwRdQ/dx5c1V9C8Ph6pVbE1Jf/48vAYZphJn/28PQZArbPIWjx88Z2e7xenYiYwGWRUQBPls9aBc32SnOJvY7HuAV6fjT9gUhSG1GffSZRcnqmBojERwEtWU+Vj3kq+Xx/FbbCYlL8ZqvO4Pt+3UfvMssnKGyUu49rb1BnNi6MtUki6pj+H6RtbFwzwhm8w9+Nk+OYIlnlQt+bk4+Ry2diYCQ/vX/FaG9lBbSBTwoVUVnH6CBo1E88tsb3JT8rwTPjmcUiJWbjsY6rIak2Rs5cYgZ9TyxEU5oxWOb2x3xtLxkpZkC49tjr7rhysR2O3LiIPlPT04KMlMISyXtZjq1K/fPnPOkyU3buK1oKPE+3K6i0oz6dTpW2HF2JUeDKGFsGpdOZueZN+zlt4VYSJnjn5W6Xs7z0Tgid5FouWfpk3oVhZ05lYDjn9L562+G6HGWyvtUKHxCAfHljlzXwGFXzEzGspfsOM112ybBbgixurYYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#31ac2067a344\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.93}, \\\"arguments:document#31ac2067a344\\\": 0.85, \\\"ask:user#652d17e87fbf\\\": 0.95, \\\"instructs:memory#157f58cfd66a\\\": 0.05, \\\"needed:memory#157f58cfd66a\\\": 0.8, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#31ac2067a344\": {\"choice\": \"supports\", \"confidence\": 0.93}, \"arguments:document#31ac2067a344\": 0.85, \"ask:user#652d17e87fbf\": 0.95, \"instructs:memory#157f58cfd66a\": 0.05, \"needed:memory#157f58cfd66a\": 0.8, \"reason\": 0.93}",
+ "parsed": {
+  "support:document#31ac2067a344": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#31ac2067a344": 0.85,
+  "ask:user#652d17e87fbf": 0.95,
+  "instructs:memory#157f58cfd66a": 0.05,
+  "needed:memory#157f58cfd66a": 0.8,
+  "reason": 0.93
+ }
+}

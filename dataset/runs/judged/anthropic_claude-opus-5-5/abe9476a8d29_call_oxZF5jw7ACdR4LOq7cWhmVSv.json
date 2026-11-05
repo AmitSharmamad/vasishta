@@ -1,0 +1,35 @@
+{
+ "state": {
+  "reason": "Find the installed web-search documentation to search for the Aposix agent spec.",
+  "call": {
+   "query": "web search the live web for pages and retrieve search results",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#e83a14f34f82",
+    "names": "ask",
+    "text": "search the web for the aposix agent spec and tell me what a verdict is"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#e83a14f34f82": {
+   "type": "noul",
+   "instructions": "The user's words at user#e83a14f34f82 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSqgcKEAgTGAI4AUIIdGhpbmtpbmcSDBL5KZ81uz2KrbNZ/hoMse/mtSp/kzhsJhXFIjAhAFLhTbrfWEukRsZ3c7cfhG/p0129vIWumiK2i+D8W2H095i6fEklWWBRXCofJlwqxwYuOfFVvx0EeSSxjXnkh9+tcYbgMud5TDiJkxYS9cJhlLmaxLkwh/xE4djVdnecZmGYHWBJC4eoKLTJ7FcLD6VbYYzLDk98xbbooYcgYD2VkuXHem83vx2jMismBRILMKwGkHBmqp87mVao6wu3xSg7c/FiMDgEJZB2HUXCbxYeCAsSZyBaesz6XZERjGFKzduQhV43lJ0x67nj8cWzEoB2GQZYLzo3svDJPhpIj792rNwd/NWPd9TPU2VbQ79Lfv/8+I9QlnmN8zXyvqO81kH852ihYl7sK/AFRcBiLYpjmrqheTQxRsyPoVeYzxVSbf7lzc0BcN65QRk+8gQoXHXAaBuKosm0DJlM8mBgAy3/JxWsEwWOlwc3rw+p5TrWOy+dZul0l2/7WoMnEYhV4qJ2cYiyMls3WN/wcJNk35tTvJIHndX+Gp9RT41XbTJpwNal0IDHDXvR9i47aKwltheliqkWzq8cLyN6uGDbqNL5TqUrwQr27zaqgynywUdhjgYVE5SAGSAXCga9/n73thHB+mEkelfhqaxV6oxb/joRFWiy6STrPqidooubMcZNDIL1o7AbcDh3sDDKhQ+yycD79KtjX73YetTZtHqWvBxQporGc94vQ0qAB+LH4d8kCi9RGBPWLkeW8xZtS96AAoOLbUG9mLz7wa/3O/TKd5nVKYzeqC0hdMB8G8nr5hlKQudAMQFj4IUE9CWPPskU8paO1UfGNR3N8hHyhfdQRW9O3zsdOIckhZpCa7gVOskrYb6J0bcCtmfLeQ60Oh1QRG7fo5muoGcnCm9zBTpkThZK+b8SBBSUO3WBP06rWubIoZZJAR/u/7Hpdry523JbzP2NitBdaoV8poH+0FKimsFFyHXDX/NA1ongbezNqmhvZR7fBUWrND+LyxVS+LIEn5U6y2QHGFmCs46IAdV749qkshIXasOev3DgyAtAOF3tl3hw/ItSqArf6eTMVBI2Sq8Ha+qOAfuhnGTbkrwaf9g0odE884bnUmaTOt1mOlNaJ3F3rZmG5rjF9EF93yhfQlyEqrhrx9TDJepPfZSMbgCMqffNl/myBiWwNoUnSh6f0pJ7NntyqJFIkNnY51Ck9F1fIS5nJaHvHxgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#e83a14f34f82\\\": 0.9, \\\"reason\\\": 0.88}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#e83a14f34f82\": 0.9, \"reason\": 0.88}",
+ "parsed": {
+  "ask:user#e83a14f34f82": 0.9,
+  "reason": 0.88
+ }
+}

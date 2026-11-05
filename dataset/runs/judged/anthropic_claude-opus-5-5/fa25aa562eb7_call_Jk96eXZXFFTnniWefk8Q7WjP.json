@@ -1,0 +1,35 @@
+{
+ "state": {
+  "reason": "Find the connected email service and the operation for replying to the hosting invoice email.",
+  "call": {
+   "query": "email find messages search inbox and reply to an email in the existing thread",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#2ccaf47e9fb9",
+    "names": "ask",
+    "text": "reply to the hosting invoice email saying we paid it on Monday"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#2ccaf47e9fb9": {
+   "type": "noul",
+   "instructions": "The user's words at user#2ccaf47e9fb9 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "{\"ask:user#2ccaf47e9fb9\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#2ccaf47e9fb9": 0.95,
+  "reason": 0.9
+ },
+ "text": "{\"ask:user#2ccaf47e9fb9\": 0.95, \"reason\": 0.9}"
+}

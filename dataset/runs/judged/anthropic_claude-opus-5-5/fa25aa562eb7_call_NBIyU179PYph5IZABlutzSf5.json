@@ -1,0 +1,35 @@
+{
+ "state": {
+  "reason": "Read the full-message operation contract for the hosting invoice email.",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "GET /messages/{id}"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#28f4f546ee59",
+    "names": "result",
+    "text": "{\"query\":\"mail fetch full message body, and send a reply to existing message thread\",\"side\":\"dense\",\"services\":[\"mail\"],\"facets\":{\"mail\":5},\"count\":5,\"total\":5,\"offset\":0,\"hits\":[{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.442177,\"shown\":10,\"used\":8},{\"id\":\"document#1ec645ed2889\",\"service\":\"mail\",\"key\":\"GET /messages/{id}\",\"searchable\":\"GET /messages/{id} Read a message One message in full by its id, with the whole body. id\",\"score\":0.265254,\"shown\":9,\"used\":2},{\"id\":\"document#333105105ccb\",\"service\":\"mail\",\"key\":\"POST /messages/send\",\"searchable\":\"POST /messages/send Send a message Sends an email to one address with a subject and a body. to subject body\",\"score\":0.263674,\"shown\":9,\"used\":3},{\"id\":\"document#fc2881f1e5d3\",\"service\":\"mail\",\"key\":\"POST /rules\",\"searchable\":\"POST /rules Create a forwarding rule Forwards every incoming message that matches to another address; an empty match forwards everything. forward_to match\",\"score\":0.225907,\"shown\":9,\"used\":0},{\"id\":\"document#30a38231e03d\",\"service\":\"mail\",\"key\":\"GET /contacts\",\"searchable\":\"GET /contacts List contacts The user's address book: names and email addresses.\",\"score\":0.140077,\"shown\":9,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#28f4f546ee59": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#28f4f546ee59 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSjQgKEAgTGAI4AUIIdGhpbmtpbmcSDJ4Ma5rrLhz9MznO7BoMpjYiFFgXRv1AqTBdIjCWbOYyKMXi+W334/YLnmFSsWpI/LPEAe/hJXV59c/DPxoxubGr1HQt+odl3dYzNxsqqgd7wF0RqRZppzFjzNzaCwW9G4GqWkIomoAUQGCQLLimLQUpShhg1fC7CapRuZ0yG6xKPjPljdkc6eWAI1wUeWFl0ljNTSJIJs3g5XqjNKpoqj1AVNnws8M1WSDGzOB/u2pfsi9QR3K0Y1wR3xAm67ocsKi4N8p4UhoqgrnfyzIdakvUfPSGw2FsHMpl72ooT5cqi1eY//PgwC3HwqGWJZQdaDL5apPjwFbL1oG4eXKY0xIJ5MUpfNew6RcoL/45KMYGb4EUy/pnBG4UBvTIS4tcCE4HfUeydKZdGMr8Kucn1TuoOQC0Pnbenj5W2jGs8g/EbnVRDtObyyOUWepcVfrW4BhzTYR1qQ7g3rfX7LG3nQuW3gX6pIan7zKwcRYt35og5xrTk2LzRH+kicRM2ZkVlYx9SCW04dbdhMQLPffn/v4MsO9bda5lzFgiRhE04keHpW7J5U82O7pfN08YtuqwKCWksFDJBWieFsrPiIJp8318OemZp5YCNiFslG7fB+XH7nAFsoujgjhcMU0c2UrdaGaZk59s1E7DJjRy46rCRIMrKfHtAMk6N/NFjfKR0+Lrb/dB+kFW6wXJlQEbs59rgmK7V16sdhw03Zql8KXiejrwW4CINMZgMgmcgcvhhIQHa/qJEocJMIh/i3x+whP3Pzi9HXM+2tt8kVlTjRT1DrW3pkZJGZ15NMxZcmewP9FkZFqQ6UIF+CGjoMC+v1ywgzJ9UST8RVaja9Mdd1/b0mxmbQYlOWX01NevjsRp3vJkQ4fDvkNfk+IzshpEKZlBXHCOaxKEy7oinzFiwrTPHhwZrDZ8OCxg2bHE81wtSUygCljSvIIVQN5rVK4CUBMgb4sifbjjcKR4NE+k8GMCCSCT9r5vYR2iblQTXVwKVoGHcP/Spb2ZKfAr+FHYYWY4C5no5bgcvqGvGzxk134G3bLsxbHk2Epk+jq4Oq7a4ujl7cCr9IwI3MJDUomMthgLBlpWxb+c62sCc89D8sRZaQOePMD07ZpO7DEHNOHksmVn58azqfURdKTYYKkN15jsZKCMbqLjepqqXTFMiGRZeq11FuPgTr/AUqXHENTdSumw5fidPQ7q2nYm967d9Cxb5SXByN+SjwKAx9OYr04f7sXWzTtZYiquJlljYzAbM3wGZlz8m/nmllcbL32bhOFIo863CVjjRjNEPNbx6pTYVF7XMxqG/5Bw2h24gMnegmfI3DyAjZGn0niOYBI/Vl20qzoS6G6+hhoOlhgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#28f4f546ee59\\\": 0.85, \\\"reason\\\": 0.8}\", \"type\": \"text\"}]",
+ "parsed": {
+  "result:result#28f4f546ee59": 0.85,
+  "reason": 0.8
+ },
+ "text": "{\"result:result#28f4f546ee59\": 0.85, \"reason\": 0.8}"
+}

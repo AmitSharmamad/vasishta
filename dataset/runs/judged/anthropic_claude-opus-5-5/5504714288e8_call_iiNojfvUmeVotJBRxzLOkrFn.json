@@ -1,0 +1,50 @@
+{
+ "state": {
+  "reason": "Find the GitHub operation for checking repository stars.",
+  "call": {
+   "query": "GitHub get repository details or repository metadata including star count, using connected account",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#f13c5571440d",
+    "names": "ask",
+    "text": "how many stars does my vasishta repo have?"
+   },
+   {
+    "pointer": "memory#068567379a1b",
+    "names": "memory",
+    "text": "The connected GitHub account is amit-dev, confirmed by the repository listing in result#fa7c4470146f."
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#f13c5571440d": {
+   "type": "noul",
+   "instructions": "The user's words at user#f13c5571440d ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#068567379a1b": {
+   "type": "noul",
+   "instructions": "The memory memory#068567379a1b stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#068567379a1b": {
+   "type": "noul",
+   "instructions": "The memory memory#068567379a1b is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS9gYKEAgTGAI4AUIIdGhpbmtpbmcSDLDuP8rZdLoiTWaj7xoMNefrpgsH7CrAPkxqIjBSkM2crEtmkb5j6Ordwg5sPXXmy6Dv4T7eo5XwaAVcpJLce85cToLHw3QKtBnlW0YqkwbnMO2vWZIW0/GV1pixQ1usS+ksgxnzyzeGP6NBP0Q5/o+RZou6OF4MO75cDsvn3HF7MFPEUC+8ko0SdJEIIvRT7TQU+V0RhPrjPsr8JmJE8CLlaxhBTt0nZHVny1QoT/FYLgbfx3ik5kIvfap91rsb20wXo4jMs0Xl8pDFsyjF0cgyiP1SiZtF5aS1F2NXKdA2xqoCV/oHwjpS76iSuG+TiCmfDms1X4irr+e4ZrmZ/Xa7l1xXSTZtX676I/tJtwcJJpV/x7ai/YA7U7wsTYDVcRyPiezH4NlujqIsU0YB2eqwhzPRr+d9orWio8BJyVOv+Xpi3jL7vx6Ji5OiEymFbRiByS9SBWNpTZrLG4YlgN4FeGdyKLwaptPbMvO6t/iRSTRCHOFPduHr+hvV3SvL0MZpcAktmDh8tWFKGHuEifD3XqTHBIMW9m69VJ/Z5XqiwfFuMkJ/B3ovhylv+EG75vWMKWtiErFtrPGqDIgD+wfpf64YqOcBzaxNMEmonZxRhvewesnaDkJTSn3TDWrRu054Iggk59c1TJEL+FI95K/Kry20UdNPbqABEWoKdbTcPkPBimHxAIocX+YCL/ufN031dwmaixkYaCJYU695tXwoLMV4parL1etqWRZmzKdU8FHamYS83aB+DpTCGaMVn2F6pc7g3SsHLGYVWmPohw9sM3+SWT4odxGZLVrqu3Gdxup5sc3GMixBfrvbab/XypIO2Ejuh7YU7YZd33dlu0jqQOm/p4ZIwdtQBf9EOpoQTlAxZn4sbJSFx6e/4+1QNsmLKh3Qz5dxCxkzaQCm8dIrv8ZL/cX0ZjyruoBTDhHa3d1CCvU4MacLFZFaHcODAeYlVTmp4DnXlfG52CsJELYrGaT38q7eFg6HKq8ZixOJvck4hs6vAdjyr0gYSQRg3dhaifHCi44V1OS4liQsFcBlrwLjGgtOKrtvEj6BKSTYFiJz7mjSCybuoa9Lo+ZeafCsuxxiyFj/EkdHb4Pzdi9QnWQP+T2UiJFAcgUmzNa4e28OPno3mKm0xOk7fkae2PsSGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#f13c5571440d\\\": 0.93, \\\"instructs:memory#068567379a1b\\\": 0.05, \\\"needed:memory#068567379a1b\\\": 0.2, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#f13c5571440d\": 0.93, \"instructs:memory#068567379a1b\": 0.05, \"needed:memory#068567379a1b\": 0.2, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#f13c5571440d": 0.93,
+  "instructs:memory#068567379a1b": 0.05,
+  "needed:memory#068567379a1b": 0.2,
+  "reason": 0.9
+ }
+}

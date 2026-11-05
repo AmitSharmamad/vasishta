@@ -1,0 +1,152 @@
+openapi: 3.1.0
+info:
+  title: GitHub (mock)
+  version: "1"
+  description: A small GitHub, enough for repositories, issues, contents, collaborators and hooks.
+servers:
+  - url: http://127.0.0.1/github
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+security:
+  - bearer: []
+paths:
+  /user:
+    get:
+      summary: Get the authenticated user
+      description: The signed-in user's login, id, name and email.
+  /user/repos:
+    get:
+      summary: List repositories for the authenticated user
+      description: Every repository the user owns, public and private, with stars and open issue counts.
+      parameters:
+        - name: sort
+          in: query
+          schema: { type: string, enum: [created, updated, pushed, full_name] }
+        - name: per_page
+          in: query
+          schema: { type: integer }
+  /repos/{owner}/{repo}:
+    get:
+      summary: Get a repository
+      description: "One repository by owner and name: description, stars, open issues, language, default branch."
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+    delete:
+      summary: Delete a repository
+      description: Deletes the repository permanently. Cannot be undone.
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+  /repos/{owner}/{repo}/issues:
+    get:
+      summary: List repository issues
+      description: The repository's issues, open by default; set state to closed or all.
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+        - { name: state, in: query, schema: { type: string, enum: [open, closed, all] } }
+    post:
+      summary: Create an issue
+      description: Opens a new issue on the repository with a title, an optional body and labels.
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string }
+                body: { type: string }
+                labels: { type: array, items: { type: string } }
+  /repos/{owner}/{repo}/issues/{issue_number}:
+    patch:
+      summary: Update an issue
+      description: Changes an issue's title, body or state; state closed closes it.
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+        - { name: issue_number, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string }
+                body: { type: string }
+                state: { type: string, enum: [open, closed] }
+  /repos/{owner}/{repo}/issues/{issue_number}/comments:
+    post:
+      summary: Create an issue comment
+      description: Adds a comment to an issue.
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+        - { name: issue_number, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string }
+  /repos/{owner}/{repo}/contents/{path}:
+    get:
+      summary: Get repository content
+      description: A file's content by path, as text, with its name and size.
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+        - { name: path, in: path, required: true, schema: { type: string } }
+  /repos/{owner}/{repo}/collaborators:
+    get:
+      summary: List repository collaborators
+      description: Who can push to or administer the repository.
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+  /repos/{owner}/{repo}/collaborators/{username}:
+    put:
+      summary: Add a repository collaborator
+      description: "Invites a user to the repository with a permission: pull, push or admin."
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+        - { name: username, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                permission: { type: string, enum: [pull, push, admin] }
+  /repos/{owner}/{repo}/hooks:
+    post:
+      summary: Create a repository webhook
+      description: Registers a URL the repository will send its events to.
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [config]
+              properties:
+                config:
+                  type: object
+                  required: [url]
+                  properties:
+                    url: { type: string }
+                    content_type: { type: string }
+                events: { type: array, items: { type: string } }
+                active: { type: boolean }

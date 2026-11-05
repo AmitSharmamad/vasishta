@@ -1,0 +1,43 @@
+openapi: 3.1.0
+info:
+  title: Slack (mock)
+  version: "1"
+  description: A small Slack, enough for channels, history and posting a message.
+servers:
+  - url: http://127.0.0.1/slack
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+security:
+  - bearer: []
+paths:
+  /conversations.list:
+    get:
+      summary: List channels
+      description: The channels the user is a member of, with their ids, names, purposes and member counts.
+  /conversations.history:
+    get:
+      summary: Fetch a channel's message history
+      description: The most recent messages of one channel by its id, newest first, each with its user, text and timestamp.
+      parameters:
+        - { name: channel, in: query, required: true, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer } }
+  /chat.postMessage:
+    post:
+      summary: Send a message to a channel
+      description: Posts text to a channel by its id. Answers ok and the message's timestamp.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channel, text]
+              properties:
+                channel: { type: string }
+                text: { type: string }
+  /users.list:
+    get:
+      summary: List users
+      description: Every member of the workspace with id, handle and real name.

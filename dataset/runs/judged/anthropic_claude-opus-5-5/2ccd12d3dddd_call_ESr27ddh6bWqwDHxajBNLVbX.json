@@ -1,0 +1,54 @@
+{
+ "state": {
+  "reason": "Read the GitHub issue-update contract before closing issue 3.",
+  "call": {
+   "service": "github",
+   "keys": [
+    "PATCH /repos/{owner}/{repo}/issues/{issue_number}"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#48524d8b134e",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#48524d8b134e",
+    "names": "documentation",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#48524d8b134e": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#48524d8b134e describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#48524d8b134e": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#48524d8b134e."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSggkKEAgTGAI4AUIIdGhpbmtpbmcSDFc7R2e3XR1jAaY7+hoMnXk4nV6y5QSN1WpbIjAXgrx0054f8oIQoqYsQyg6l5C5nfY2ydoum2igKfnLWBkF6J24YbycAk7G0mkT11UqnwhJ6w11XJT1ZprfkOpqTxGjn9xt04zTps/47sxQdvLArJLvQuInaZC+KyioAwunsTRmvihywy9/SzHN2f4GzibItZImRjGONHjqO0gRB60vrH+1Fe1jqhR/9yTj5/4SxiaGfIxI/Eqn0DGbsTU8/DdtwHNgt+tZ/pS9oJFRcXWBdoHchE6NDE951+FRatnthC1JoSKbgQIiJCW/YXuXT0YZl538uZDpeXmgvnwfI4KZ71Lgie23ntdKhri1A3RQkvgaaj1oreUVTjki+J+YfSo6qT+7NY8uSFy6hPKCY2+XFnzudV+esAp7nYshjHZCGHgFKDLGFUjRnILWYe0S7JWzhu/W0wNdKK+Vo7raV4mEeVJrogwmCEXe4vo/p+EtCbuPwl03d8WecpsLF/tX2X5j/zZNBnbTYoOb33pICHOHvMCXEo5yPjebLQRvykrdC2pdaMoce7A5V9d3ME+0KbfNDb/Y+eMRjARXtlZAOTEGDPUY0/4T0UezGzK+MeDQ/yRaYZqVzQFZRsWVtLcc4/y4q/HAyZnPTMU/Pnjj8SC4Ly5wL8DFdxfKf5lDZgW+k75FML15Mj0qmzRWZCb3UZ+bpkewe4/yqonhwtyJRl5yYPy8/sEj+6/N4Y26D8UtLZA4IRJ9nN+qyeD13dgPriBwLaNQ+/MqPpycA33wzSi72G2bQi8TPJJgWu8aex93fQEp3A8jiFQmgk99GEGh9QNFSCJeaVOXygGXXHk9L7KAFTckxIfNr20RkO8u67NEkTX3PrIckUWXJTjvKW1QdFq58CsLzY0MPoFYo1d4ZO/d8f6V2Nkh7g48W2GmEvAQvzDP1xv6/0i4swCnVUUTRRDZ6XmAfXnHQB9EKbP1HDfOdWoeASJAK6XAgjYf0/rJ9X8c3fgGtQl+rfEaHzeHPXEgpRpxg3O2IwA/OqpPu0Y5Igx/CmWV1TxqR6S53LLk802Liqvgkgw6AjGuVIG0AaAaLAVIkR/YvfM3uNYj6Db2NfTWrDRk5Kw+y7XB7xHXaglt5W6tkH5ZX+mNc5c5TfruIX9GJDbEccJdqPhsZkE/rIsMej2rO+AJWcaD8P7k6WTfMV0T5KP6BBDQv5KfybW6CYPWnMxTNzuUzgQ7N3/Ut0Vj/ilxp7L9a9nsVxuUmSzrPWCN5AwRin9OCvLd6to7pAX0AqPcB2zeSyAkcDnRUou91wdsGWc7adTCFDMXGsAlHmJQUeF5pgvQEgTvyy73KcDNYawvQMd1W4yGjpw1Cbdwm5IdxL+As2/EiNX4LMUFe9hKRsKI6VnoinpWsWbLuND/9uzsZTsDgwMYRsGhp3Rj5bb2yLxo2dM+6B7oQCUS15oFaXMfwKDEGT4r5aPE8mtqbRP87yhSGWEiSYwGkbpFvOmEYx6j1nZmwjZXPBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#48524d8b134e\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#48524d8b134e\\\": 0.85, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#48524d8b134e\": {\"choice\": \"supports\", \"confidence\": 0.8}, \"arguments:document#48524d8b134e\": 0.85, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#48524d8b134e": {
+   "choice": "supports",
+   "confidence": 0.8
+  },
+  "arguments:document#48524d8b134e": 0.85,
+  "reason": 0.85
+ }
+}

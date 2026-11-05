@@ -1,0 +1,52 @@
+{
+ "state": {
+  "reason": "Find Slack operations for reading today's messages in #engineering.",
+  "call": {
+   "query": "Slack retrieve channel message history and search messages in a channel for today using channel ID and timestamps",
+   "services": [
+    "slack"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#0d0a2aa38633",
+    "names": "ask",
+    "text": "what was discussed in #engineering today?"
+   },
+   {
+    "pointer": "memory#157f58cfd66a",
+    "names": "memory",
+    "text": "Latest Slack membership lookup showed the user is in #general (C01GEN), #engineering (C02ENG), and #random (C03RND); retrieved from result#ca94acd43ae9. Membership may change, so recheck Slack for a current answer."
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#0d0a2aa38633": {
+   "type": "noul",
+   "instructions": "The user's words at user#0d0a2aa38633 ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#157f58cfd66a": {
+   "type": "noul",
+   "instructions": "The memory memory#157f58cfd66a stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#157f58cfd66a": {
+   "type": "noul",
+   "instructions": "The memory memory#157f58cfd66a is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS4wgKEAgTGAI4AUIIdGhpbmtpbmcSDMfzTSjhWh/XWXFw9xoMsog+i+WzuEIfYV0tIjDl9kQKAKWNosvo6Fd2MYZKUYbuzuG7vB7esW7WSyD5QaPsELgjpm5QRl/eDmAimuwqgAivLm31ZVAdcgt6a5N8tekzatLpGTYaV1IMc4yrUcQwWa4ueHrBmJ4jkLE38RQCOk0cIuu1ylPqz1am/h8jutOYfkbFFV7K60M6OiH7RTq1qbwuaKLPccVGwWIB8+4yqyL2AfD7ICyqi+RR+R6SLJGsV4WlXhHcxh7XiwN8JH8TCW0g0+ewYDI05yTwKlzLA8im3/SZFDIQtl7VvzOHMkyml94PGpMI4uZL2IVsqNwRs3zPM+vMnqICIkkCE/6stxwhFiXl4SBCH/3/4o1l3y6+ezkbrMrRqf/f3vWOSEGlNJbZ6Y6kaYkkbIaDVerBtBrYIntC0e+CG/o+BvJIa5UGjsy/4H19TNcDbak2Tf2cwTunlRD5gY790NdscbseJvpv6otYmyzYQm0QXVNthreIbOYVgjfNInsD4bh50jWgWWTKzf9J5a52rpTMXBNS/QbnTv+FIJeP9ijH1wg+hdkVgP8YJfemIZAJy8hzxJGp7Sp+5Fd6z6Zn62gZcGFdbPPR1sg9fKLa7zB+YI8IC1qW1GyDCBUoMBJcF0aDeiW4Is/qLATUYmsVRH+vFA0dZTgkOg8zv5WDNhsgPxahAkGfum0PQv3TFNj/l7Xv/wbxVzv80zw0e2VMwKp88VK8ICdc+m3iDWyQb5879vBOtsbDtu8Toi34XxW2Ukq4wr2z9MBFm9NPTEnxvJ11B6MzR3sE2Jv5kIHYWWuvm8s9EJthZ7jxLgFMOiHtOZtsgweb8t8uc0vMvzI6sEeEShwU3pbggKcFBo0KbQ4b7jx8DQFewi8XtLtgeXtPPuygM+CaOo7zl/IStHuGmGzIeQ7HigyQBIHQl6NN/Vy7vI6a2mx89YRqvTXWeqLPJDMfH52wyK10F05v2VMzUazCenJrirxpioDGoqzQpY40FinM5CY6KqU0EaOZAJ9yjsRKPBLDPT+mxR5D2pJhUbetSvB19UYO98hyRq8uU0QqdTHZHoUxsqHXgw7Pofms/IW7CPPBMI5d9QspOv/v/CHNsVDQ/JCOFSKYW36YtUXT60fUWLCssAJzL8fvBr+MvEWboGykf1p5p1X4qAPZ+JzwBaH8wP4ZBig3F+0DoGya2VJSCxxKFpgSJeDdi+IqurY4qTUIGKk1xCdNWhgdtu7G99+D8PUpuM/jtYA11a7ZEDaXK3RPW8tJLRZsKYlpPA6zxZh+XzCf8iIPizV783yJSqInnpWk8ddNH/+VqgFkEl8IgrFGSKEi+1GKLTFFjG1v7+TT7C5wlzVml1eAgaqdrKgRj0luUe8kEYpuci4bBXlVuFYbpcI1oGopqTMGnHOi+GyUsyDZ5QA+oyprAtInpYNpTl4qYdtMbJyEQcOZhNYJuwDfGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#0d0a2aa38633\\\": 0.95, \\\"instructs:memory#157f58cfd66a\\\": 0.04, \\\"needed:memory#157f58cfd66a\\\": 0.2, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#0d0a2aa38633\": 0.95, \"instructs:memory#157f58cfd66a\": 0.04, \"needed:memory#157f58cfd66a\": 0.2, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#0d0a2aa38633": 0.95,
+  "instructs:memory#157f58cfd66a": 0.04,
+  "needed:memory#157f58cfd66a": 0.2,
+  "reason": 0.9
+ }
+}
