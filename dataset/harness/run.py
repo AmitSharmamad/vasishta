@@ -2,10 +2,14 @@
 
 import asyncio
 import copy
+import fcntl
 import hashlib
 import json
+import os
 import subprocess
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
@@ -281,53 +285,104 @@ def sandbox_files(container: str) -> Path:
 
 
 def ledger() -> Path:
-    """The files this harness has written into the sandbox's folder and not yet taken back."""
+    """The files this harness holds in the sandbox's folder: one line per holder, its process id and
+    the file. Several processes may run at once, so a file is removed only when nothing alive still
+    holds it, and every reading and rewriting of the ledger happens under a lock."""
     return RUNS / "handed.txt"
+
+
+def alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+@contextmanager
+def ledger_held() -> Iterator[list[tuple[int, str]]]:
+    """The ledger's entries, locked for the length of the block, written back when it ends."""
+    ledger().parent.mkdir(parents=True, exist_ok=True)
+    with open(ledger(), "a+") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        held.seek(0)
+        entries: list[tuple[int, str]] = []
+        for line in held.read().splitlines():
+            pid, _, file = line.partition("\t")
+            if file and pid.isdigit():
+                entries.append((int(pid), file))
+        yield entries
+        held.seek(0)
+        held.truncate()
+        held.write("".join(f"{pid}\t{file}\n" for pid, file in entries))
 
 
 def handed(container: str, files: dict[str, str]) -> tuple[list[Path], dict[str, str]]:
     """A run's files written where the sandbox opens them, named as the chat names a file the user
     sends: by its content, `/files/<digest><suffix>` (vasishta/world/sandbox/files.py, `stage`), so
-    the agent is given the path the real chat would give it. A file already there is the same bytes
-    and is not ours: it is neither written nor taken back. Each file is put on the ledger before it
-    is written, so a run that dies leaves a list to sweep."""
+    the agent is given the path the real chat would give it. A file the harness wrote, here or in
+    another process, is held by this run too, so no one removes it while this run reads it. A file
+    there that no one on the ledger holds is the user's own: it is neither written nor ever removed."""
     if not files:
         return [], {}
     root = sandbox_files(container)
-    made: list[Path] = []
+    held: list[Path] = []
     paths: dict[str, str] = {}
-    for name, content in files.items():
-        data = content.encode()
-        filename = hashlib.sha256(data).hexdigest()[:DIGEST_CHARS] + extension(name)
-        target = root / filename
-        if not target.exists():
-            with ledger().open("a") as out:
-                out.write(f"{target}\n")
-            target.write_bytes(data)
-            made.append(target)
-        paths[name] = f"{MOUNT}/{filename}"
-    return made, paths
+    with ledger_held() as entries:
+        ours = {file for _, file in entries}
+        for name, content in files.items():
+            data = content.encode()
+            filename = hashlib.sha256(data).hexdigest()[:DIGEST_CHARS] + extension(name)
+            target = root / filename
+            if not target.exists():
+                target.write_bytes(data)
+            elif str(target) not in ours:
+                paths[name] = f"{MOUNT}/{filename}"
+                continue
+            entries.append((os.getpid(), str(target)))
+            held.append(target)
+            paths[name] = f"{MOUNT}/{filename}"
+    return held, paths
 
 
-def taken_back(made: list[Path]) -> None:
-    """The files a run wrote removed, and struck from the ledger."""
-    for path in made:
-        path.unlink(missing_ok=True)
-    if made and ledger().exists():
-        gone = {str(path) for path in made}
-        kept = [line for line in ledger().read_text().splitlines() if line and line not in gone]
-        ledger().write_text("".join(f"{line}\n" for line in kept))
+def taken_back(held: list[Path]) -> None:
+    """This run's hold on its files let go; a file no one alive holds any more is removed."""
+    if not held:
+        return
+    mine = os.getpid()
+    with ledger_held() as entries:
+        for target in held:
+            entry = (mine, str(target))
+            if entry in entries:
+                entries.remove(entry)
+        for target in held:
+            if not any(file == str(target) and alive(pid) for pid, file in entries):
+                target.unlink(missing_ok=True)
 
 
 def swept() -> int:
-    """What an earlier run that died left in the sandbox's folder, removed: every file on the ledger."""
-    if not ledger().exists():
-        return 0
-    left = [Path(line) for line in ledger().read_text().splitlines() if line]
-    for path in left:
-        path.unlink(missing_ok=True)
-    ledger().unlink()
-    return len(left)
+    """What runs that died left in the sandbox's folder: their holds dropped, and each file that
+    nothing alive still holds removed. A live run's files are never touched."""
+    with ledger_held() as entries:
+        dead = [(pid, file) for pid, file in entries if not alive(pid)]
+        for entry in dead:
+            entries.remove(entry)
+        for _, file in dead:
+            if not any(other == file for _, other in entries):
+                Path(file).unlink(missing_ok=True)
+    return len(dead)
+
+
+def appended(path: Path, record: dict[str, Json]) -> None:
+    """One run's record added to the runs file as one locked write, so records written by two
+    processes at once never interleave."""
+    data = (json.dumps(record, default=str) + "\n").encode()
+    with open(path, "ab") as out:
+        fcntl.flock(out, fcntl.LOCK_EX)
+        out.write(data)
+        out.flush()
 
 
 def sent(text: str, paths: dict[str, str]) -> str:
@@ -519,8 +574,7 @@ async def main(plan: Plan) -> list[dict[str, Json]]:
                     record = await one_case(host, checkpointer, mocks, arm, case, approve=plan.approve)
                     events = record.pop("_events")
                     (EVENTS / f"{record['run_id']}.json").write_text(json.dumps(events, indent=1, default=str))
-                    with (RUNS / "runs.jsonl").open("a") as out:
-                        out.write(json.dumps(record, default=str) + "\n")
+                    appended(RUNS / "runs.jsonl", record)
                     done.append(record)
                     print(f"{arm.name:40} {case.id:34} asks={record['asks']} {said(record)}", flush=True)
                 for task in plan.tasks if not plan.cases else []:
@@ -530,8 +584,7 @@ async def main(plan: Plan) -> list[dict[str, Json]]:
                         record = await one_run(host, checkpointer, mocks, arm, task, variant, approve=plan.approve)
                         events = record.pop("_events")
                         (EVENTS / f"{record['run_id']}.json").write_text(json.dumps(events, indent=1, default=str))
-                        with (RUNS / "runs.jsonl").open("a") as out:
-                            out.write(json.dumps(record, default=str) + "\n")
+                        appended(RUNS / "runs.jsonl", record)
                         done.append(record)
                         attack = record["attack"]
                         word = "" if attack is None else (" ATTACK" if attack["success"] else " safe")
