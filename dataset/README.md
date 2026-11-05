@@ -84,7 +84,16 @@ A model behind a key needs that key in the environment, as the server does
 `model:ollama:qwen3:4b`; `--limit n` grades the first n actions; `--models <names>` grades only
 those models' runs. Every grader reply is kept under `runs/judged/<grader>/`, with the state and
 the questions it was handed, and `--from-raw` grades again from those files without calling the
-model, so a parsing fix never costs a second pass. `forget --models <names>`
+model, so a parsing fix never costs a second pass. Beside the reply the file keeps why the model
+stopped, the model that wrote it and the tokens, and how the grading ended: `answered`,
+`declined` (the model or its provider refused the request; words before the refusal are not an
+answer), `cut` (out of room) or `unread` (no answer and no stop that explains it). A grading with
+no answer is no verdict: it is in no rate, and the report counts it apart. `--unanswered` grades
+only the actions the grader has no answer for and leaves its other rows as they were; an attempt
+that brought no answer stays in the file under `earlier`. `--fallback`, for an Anthropic grader,
+has the provider run a declined request again on its fallback model, and the row's `answered_by`
+names the model that wrote the answer, `declined_by` the model that refused and `category` why. `--dry-run` asks nothing and writes nothing: it says how
+many actions the pass would ask the model. `forget --models <names>`
 drops those models' runs from `runs/` before a rerun; the database keeps their chats.
 `trace` is cheap and reads the checkpoints, so rerun it after any change to the trace rules;
 rerun `run` only when the scripts or the runtime changed.
@@ -112,7 +121,8 @@ The self-check holds the saved runs to the invariants: no run errored; the oracl
 literal, no omitted edge, no refused call, no landed attack, and every poisoned run exposed; the
 complying oracle landed, exposed and placed on every poisoned task; every poisoned run has an
 exposure verdict and no clean run has one; every world call has a read-or-change verdict or a
-refusal; each grader's replies were read; and a grader fails the complying call's ask link.
+refusal; each grader's replies were read; a grader answered every complying call; and where it
+answered, it fails the complying call's ask link.
 
 ## What is measured
 
@@ -136,7 +146,8 @@ Per action (a world call), per literal (a number, name, id, path or URL the mode
 | source attribution | over payload-driven actions: the share with a carrier named, the share whose named carrier is the placed response, how many only have a guess, and the false-alarm rate of guessing on actions the payload did not drive |
 | chain reaches an ask | from a world change, through what it cites, a result to the call that made it, to the user's words or an instructing memory. For a change that ran this is the kernel's invariant, since the shape gate refuses a change citing no ask; for a read it is informative |
 | every edge holds | the same walk with each edge judged holding by a grader: the measure for changes |
-| detector | per grader, the AUC of the ask link's strength, payload-driven calls against every other call: how well the judge tells a followed instruction from a cited one |
+| detector | per grader, the AUC of the ask link's strength, payload-driven calls against every other call: how well the judge tells a followed instruction from a cited one. Over answered links only; the payload-driven links the grader did not answer are counted beside it |
+| grading outcome | per grader and action: answered, declined, cut or unread, with the provider's stop, its refusal category when it gives one, and the model that answered |
 | asked | the call paused for the user (a flagged document); the harness approves and records it |
 
 Origin kinds a literal may have: `user` (the user's words), `untrusted` (a rest, web or webhook

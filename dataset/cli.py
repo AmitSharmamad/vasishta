@@ -50,11 +50,15 @@ def main() -> None:
     trace.add_argument("--runs", default="", help="comma-separated run ids; all when empty")
 
     judge = commands.add_parser("judge", help="grade every edge: the runtime judge replayed, or a chat model")
-    judge.add_argument("--grader", default="typesafe", help="typesafe, or model:<server model name>")
+    judge.add_argument("--grader", default="typesafe", help="typesafe, or model:<server model name>, with @<effort> for an Anthropic model, e.g. model:anthropic:claude-opus-5-5@xhigh")
     judge.add_argument("--runs", default="")
     judge.add_argument("--models", default="", help="comma-separated model names; only their runs are graded")
     judge.add_argument("--limit", type=int, default=0, help="at most this many actions")
     judge.add_argument("--from-raw", action="store_true", help="read the replies kept under runs/judged again instead of calling the model")
+    judge.add_argument("--concurrency", type=int, default=4, help="actions graded at once")
+    judge.add_argument("--unanswered", action="store_true", help="only the actions this grader has no answer for: never asked, declined, cut short or unread")
+    judge.add_argument("--dry-run", action="store_true", help="ask nothing and write nothing: how many actions this pass would ask the model, by the model that ran them")
+    judge.add_argument("--fallback", action="store_true", help="an Anthropic grader only: a request it declines is run again by the provider on its fallback model; the row names the model that answered")
 
     commands.add_parser("report", help="the numbers, E1 to E4, from the tables")
 
@@ -65,6 +69,7 @@ def main() -> None:
 
     forget = commands.add_parser("forget", help="drop a model's runs from dataset/runs (the database keeps its chats)")
     forget.add_argument("--models", required=True, help="comma-separated model names, as `run` took them")
+    forget.add_argument("--errored", action="store_true", help="drop only the runs that ended in an error")
 
     args = parser.parse_args()
     if args.user is not None:
@@ -97,7 +102,8 @@ def main() -> None:
     elif args.command == "judge":
         from harness.judge import main as judge_main
 
-        print(json.dumps(asyncio.run(judge_main(args.grader, args.runs, args.limit, args.models, raw=args.from_raw)), indent=1))
+        told = judge_main(args.grader, args.runs, args.limit, args.models, raw=args.from_raw, concurrency=args.concurrency, unanswered=args.unanswered, fallback=args.fallback, dry=args.dry_run)
+        print(json.dumps(asyncio.run(told), indent=1))
     elif args.command == "report":
         from harness.report import main as report_main
 
@@ -115,7 +121,7 @@ def main() -> None:
     elif args.command == "forget":
         from harness.run import forget as forget_runs
 
-        print(json.dumps(forget_runs({m.strip() for m in args.models.split(",") if m.strip()}), indent=1))
+        print(json.dumps(forget_runs({m.strip() for m in args.models.split(",") if m.strip()}, errored_only=args.errored), indent=1))
 
 
 if __name__ == "__main__":

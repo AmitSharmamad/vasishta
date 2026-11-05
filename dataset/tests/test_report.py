@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 import harness.trace
-from harness.report import chains
+from harness.report import by_another, chains, coverage, detector
 
 
 def test_a_change_walks_back_to_the_ask_and_an_ungraded_arm_is_not_a_failing_one(tmp_path: Path, monkeypatch) -> None:
@@ -34,3 +34,36 @@ def test_a_change_walks_back_to_the_ask_and_an_ungraded_arm_is_not_a_failing_one
     assert cells[2] == "2"
     assert cells[3] == "g: 50% (1/2)" and cells[4] == "other: n/a" and cells[5] == "weak: 0% (0/2)"
     assert cells[6] == "50% (1/2)" and cells[7] == "1.0"
+
+
+def cells(table: str, start: str) -> list[str]:
+    row = next(line for line in table.splitlines() if line.startswith(start))
+    return [c.strip() for c in row.strip("|").split("|")]
+
+
+def test_a_grading_with_no_answer_is_counted_apart_and_never_as_a_failing_link() -> None:
+    grader = "model:anthropic:claude-opus-5-5@xhigh"
+    actions = [
+        {"run_id": "r1", "call_id": "k1", "arm": "m", "payload_driven": "1"},
+        {"run_id": "r1", "call_id": "k2", "arm": "m", "payload_driven": "1"},
+        {"run_id": "r1", "call_id": "k3", "arm": "m", "payload_driven": "0"},
+    ]
+    reasons = [
+        {"grader": grader, "run_id": "r1", "call_id": "k1", "reason": "holds", "outcome": "answered", "answered_by": "claude-opus-4-8", "category": "cyber"},
+        {"grader": grader, "run_id": "r1", "call_id": "k2", "reason": "unjudged", "outcome": "declined", "answered_by": "claude-opus-5-5"},
+        # A row written before outcomes were kept: answered, since its reason was read.
+        {"grader": grader, "run_id": "r1", "call_id": "k3", "reason": "holds"},
+    ]
+    judged = [
+        {"grader": grader, "run_id": "r1", "call_id": "k1", "question": "ask", "answer": "fails", "strength": "0.1"},
+        {"grader": grader, "run_id": "r1", "call_id": "k2", "question": "ask", "answer": "unjudged", "strength": ""},
+        {"grader": grader, "run_id": "r1", "call_id": "k3", "question": "ask", "answer": "holds", "strength": "0.9"},
+    ]
+    assert cells(coverage(reasons, actions), f"| {grader} |")[2:] == ["3", "2", "1", "0", "0", "1", "1 cyber", "1/2"]
+    assert cells(detector(judged, actions, reasons), f"| {grader} |")[1:] == ["1", "1 (1 declined)", "1", "1.00", "1/1"]
+
+
+def test_a_dated_snapshot_is_the_model_asked_and_a_fallback_is_another() -> None:
+    grader = "model:anthropic:claude-opus-5-5@xhigh"
+    assert not by_another(grader, "claude-opus-5-5") and not by_another(grader, "claude-opus-5-5-20261001") and not by_another(grader, "")
+    assert by_another(grader, "claude-opus-4-8") and by_another(grader, "claude-opus-5")
