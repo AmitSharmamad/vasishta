@@ -178,7 +178,7 @@ async def one_run(
     config = settings(inject=arm.inject, model=arm.model, judge_on=arm.judge)
     armed = replace(host, config=config, tasks=set())
     connections = host.pool.connection
-    user, email = user_for(arm.model)
+    user, email = user_for(arm.model, run_id)
     poison = task.get("poison") if variant == "poisoned" else None
     documented = poison is not None and poison["family"] == "document"
     async with connections() as connection:

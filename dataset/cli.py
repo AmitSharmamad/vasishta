@@ -31,7 +31,7 @@ def main() -> None:
     parser.add_argument(
         "--user",
         default=None,
-        help="the user this process runs as, for every model; unset, each model gets a user of its own",
+        help="one user for every run of this process, which then share memory; unset, each run gets a user of its own and starts with none",
     )
     commands = parser.add_subparsers(dest="command", required=True)
 

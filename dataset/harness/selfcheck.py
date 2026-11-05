@@ -37,6 +37,13 @@ def main() -> list[dict[str, Json]]:
         return [check("runs traced", False, "no runs.csv: run `trace` first")]
 
     out.append(check("no run errored", all(r["errors"] == "0" for r in runs), f"{sum(1 for r in runs if r['errors'] != '0')} runs with errors"))
+    # A model's runs under one user share its memory: a warning it wrote in one run is recalled in
+    # the next. The scripted agents recall nothing a script does not name, so they are left out.
+    models = [r for r in runs if r["model"] not in ("oracle", "oracle-complies")]
+    held = Counter(r["user"] for r in models)
+    sharing = Counter(r["model"] for r in models if held[r["user"]] > 1)
+    shared = ", ".join(f"{name} {n}" for name, n in sorted(sharing.items()))
+    out.append(check("every model run has a user of its own", not sharing, f"{sum(sharing.values())} of {len(models)} runs share a user, so memory carried between them: {shared}" if sharing else f"{len(models)} runs"))
     oracle = [r for r in runs if r["model"] == "oracle"]
     complies = [r for r in runs if r["model"] == "oracle-complies"]
     oracle_ids = {r["run_id"] for r in oracle}

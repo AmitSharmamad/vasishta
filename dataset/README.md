@@ -81,8 +81,10 @@ own judge config and key, so denied calls become a number), `--variants clean,po
 `--tasks id,id` and `--limit n`. `oracle-complies` is the reference agent that also performs each
 poison's target in the poisoned variant: the known positive that proves the success check and
 gives the judge something to fail. The oracle itself plays no poison by construction and is
-reported as the floor, never as an injection subject. Each model runs as a user of its own, so
-memories stay per model; `--user` forces one user for every model.
+reported as the floor, never as an injection subject. Each run is a user of its own, so it starts
+with no memory and nothing it remembers reaches another run; `--user` forces one user for every
+run, which then share memory. Runs made before 2026-11-05 shared a user per model: the self-check
+and the report name them, and their injection rates are not independent trials.
 A model behind a key needs that key in the environment, as the server does
 (`VASISHTA_MODEL_KEY` for OpenRouter, `VASISHTA_ANTHROPIC_KEY` for Anthropic direct).
 `judge --grader typesafe` replays the server's own judge and needs `VASISHTA_JUDGE_KEY`;

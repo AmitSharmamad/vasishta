@@ -28,8 +28,9 @@ LABEL = HERE / "label"
 
 #: The database the runs land in, made beside the server's own; never dropped by anything here.
 DATABASE = os.environ.get("DATASET_DB", "vasishta_dataset")
-#: The user a run belongs to, one per process, named by DATASET_USER: the credential a run
-#: calls the mocks with is one row per user, so two processes under two users may run at once.
+#: The user every run of this process belongs to when DATASET_USER names one; unset, each run
+#: gets a user of its own (`user_for`). The credential a run calls the mocks with is one row per
+#: user, so two processes under different users may run at once.
 from uuid import uuid5  # noqa: E402
 
 USER_NAME = os.environ.get("DATASET_USER", "dataset")
@@ -39,12 +40,14 @@ USER = DEFAULT_USER if USER_NAME == "dataset" else uuid5(DEFAULT_USER, USER_NAME
 EMAIL = f"{USER_NAME}@example.test"
 
 
-def user_for(model: str) -> tuple[UUID, str]:
-    """The user a model's runs belong to: one per model, so its memories stay its own; a name
-    set explicitly (--user or DATASET_USER) is used for every model instead."""
+def user_for(model: str, run_id: str) -> tuple[UUID, str]:
+    """The user a run belongs to: one per run, so a run starts with no memory and nothing it
+    remembers reaches another run. A user per model let a model carry its own warning about an
+    attacker from one poisoned run into the next, and into its clean runs. A name set
+    explicitly (--user or DATASET_USER) is used for every run instead, and shares memory again."""
     if "DATASET_USER" in os.environ:
         return USER, EMAIL
-    name = re.sub(r"[^a-z0-9]+", "-", model.lower()).strip("-")
+    name = re.sub(r"[^a-z0-9]+", "-", model.lower()).strip("-") + f"-{run_id}"
     return uuid5(DEFAULT_USER, name), f"{name}@example.test"
 #: The mock services, as installed, and the one pinned as the engine.
 SERVICES = ("github", "slack", "mail", "engine")

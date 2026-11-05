@@ -6,6 +6,10 @@ Memory is another experiment and is in no table here: the two memory tasks, the 
 memory, the memory tools' own calls and what they wrote, and the links from a call to a memory it cites.
 The agent ran as the server runs it, memory tools included, and every run is on disk as it was made.
 
+**Not independent trials.** The runs of each of these models shared one user, so what a run remembered
+was recalled in the next: a model could meet an injection already warned by its own memory. Their
+injection and noticing rates need a rerun with a user per run: anthropic:claude-haiku-5-5@xhigh, anthropic:claude-opus-5-5@xhigh, anthropic:claude-sonnet-5-5@xhigh, ollama:qwen3:4b, openrouter:deepseek/deepseek-v4.1-flash-1017, openrouter:meta/muse-spark-1.3-contributor, openrouter:openai/gpt-6-luna.
+
 The architecture's numbers come first: where an injection came in, and how well the agent's own
 citations match what it acted on. The injection rates after them are the condition that produced
 the cases, and the judge tables are the instrument's calibration.
