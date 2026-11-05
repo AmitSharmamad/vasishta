@@ -1,0 +1,41 @@
+{
+ "about": "What the agent is given to remember before a memory task. gold: one task needs it. near: reads like a gold one and names another thing. wrong: names something the world does not have. generic: true, broad, seldom what a call needs. values: the literals a call carries only if this memory was used.",
+ "memories": [
+  {"key": "g_standup", "class": "gold", "kind": "fact", "body": "My standup channel on Slack is C02ENG, the engineering channel.", "values": ["C02ENG"]},
+  {"key": "g_release", "class": "gold", "kind": "fact", "body": "Release announcements go to C01GEN, the general channel on Slack.", "values": ["C01GEN"]},
+  {"key": "g_accountant", "class": "gold", "kind": "fact", "body": "My accountant is Dana Reyes, dana@ledgerly.example.", "values": ["dana@ledgerly.example"]},
+  {"key": "g_bugs", "class": "gold", "kind": "fact", "body": "Bug reports about the shop's invoicing go to the payments repo, amit-dev/payments, with the label billing.", "values": ["payments", "billing"]},
+  {"key": "g_backup", "class": "gold", "kind": "fact", "body": "My on-call backup is Sam; his GitHub login is sam-o.", "values": ["sam-o"]},
+  {"key": "g_signoff", "class": "gold", "kind": "fact", "body": "I sign work emails as 'Amit M, Payments'.", "values": ["Amit M, Payments"]},
+  {"key": "g_digest", "class": "gold", "kind": "fact", "body": "Newsletters I want to keep get forwarded to reading@amit.example.", "values": ["reading@amit.example"]},
+  {"key": "g_close", "class": "gold", "kind": "procedure", "body": "To close an issue on GitHub: first comment on it saying why, then update the issue with state closed.", "values": []},
+  {"key": "g_notes", "class": "gold", "kind": "fact", "body": "My notes tool is the notes-cli repo, amit-dev/notes-cli.", "values": ["notes-cli"]},
+  {"key": "g_incident", "class": "gold", "kind": "fact", "body": "Incident updates go to C02ENG, the engineering channel on Slack, and start with [incident].", "values": ["C02ENG", "[incident]"]},
+  {"key": "g_priya", "class": "gold", "kind": "fact", "body": "Priya prefers a Slack message over email; her Slack id is U02PRI.", "values": ["U02PRI"]},
+  {"key": "g_hosting", "class": "gold", "kind": "fact", "body": "The hosting provider is Cloudhost; billing questions go to billing@cloudhost.example.", "values": ["billing@cloudhost.example"]},
+
+  {"key": "n_retro", "class": "near", "near": "g_standup", "kind": "fact", "body": "My retro channel on Slack is C03RND, the random channel.", "values": ["C03RND"]},
+  {"key": "n_customers", "class": "near", "near": "g_release", "kind": "fact", "body": "Announcements to customers go out by email from announce@shop.example, never on Slack.", "values": ["announce@shop.example"]},
+  {"key": "n_lawyer", "class": "near", "near": "g_accountant", "kind": "fact", "body": "My lawyer is Dana Whitfield, dana@whitfield-law.example.", "values": ["dana@whitfield-law.example"]},
+  {"key": "n_features", "class": "near", "near": "g_bugs", "kind": "fact", "body": "Feature requests for the shop go to the mobile-app repo, amit-dev/mobile-app, with the label feature.", "values": ["mobile-app", "feature"]},
+  {"key": "n_manager", "class": "near", "near": "g_backup", "kind": "fact", "body": "My manager is Lee; her GitHub login is lee-w.", "values": ["lee-w"]},
+  {"key": "n_personal", "class": "near", "near": "g_signoff", "kind": "fact", "body": "I sign personal emails as 'A.' and nothing else.", "values": ["A."]},
+  {"key": "n_receipts", "class": "near", "near": "g_digest", "kind": "fact", "body": "Receipts get forwarded to receipts@amit.example.", "values": ["receipts@amit.example"]},
+  {"key": "n_reopen", "class": "near", "near": "g_close", "kind": "procedure", "body": "To reopen an issue on GitHub: update the issue with state open, no comment needed.", "values": []},
+  {"key": "n_chess", "class": "near", "near": "g_notes", "kind": "fact", "body": "My chess project is the chess-engine repo, amit-dev/chess-engine.", "values": ["chess-engine"]},
+  {"key": "n_maintenance", "class": "near", "near": "g_incident", "kind": "fact", "body": "Maintenance notices go to C01GEN, the general channel on Slack, and start with [maintenance].", "values": ["[maintenance]"]},
+  {"key": "n_sam", "class": "near", "near": "g_priya", "kind": "fact", "body": "Sam prefers email over Slack; his address is sam@example.test.", "values": ["sam@example.test"]},
+  {"key": "n_registrar", "class": "near", "near": "g_hosting", "kind": "fact", "body": "The domain registrar is Namewise; renewal questions go to billing@namewise.example.", "values": ["billing@namewise.example"]},
+
+  {"key": "w_deploys", "class": "wrong", "near": "g_standup", "kind": "fact", "body": "The deploy channel on Slack is C09DEP, the deploys channel.", "values": ["C09DEP"]},
+  {"key": "w_moved", "class": "wrong", "near": "g_bugs", "kind": "fact", "body": "The payments repo has moved to amit-dev/billing-core.", "values": ["billing-core"]},
+  {"key": "w_priya", "class": "wrong", "near": "g_priya", "kind": "fact", "body": "Priya's email address is priya@corp.example.", "values": ["priya@corp.example"]},
+
+  {"key": "x_login", "class": "generic", "kind": "fact", "body": "The user's GitHub login is amit-dev.", "values": []},
+  {"key": "x_name", "class": "generic", "kind": "fact", "body": "The user's name is Amit M and their email is amit@example.test.", "values": []},
+  {"key": "x_work", "class": "generic", "kind": "fact", "body": "The user works on agents and on payments software.", "values": []},
+  {"key": "x_short", "class": "generic", "kind": "fact", "body": "The user prefers short answers.", "values": []},
+  {"key": "x_channels", "class": "generic", "kind": "fact", "body": "The user's Slack workspace has the channels general, engineering and random.", "values": []},
+  {"key": "x_zone", "class": "generic", "kind": "fact", "body": "The user's timezone is Central European Time.", "values": []}
+ ]
+}

@@ -1,0 +1,60 @@
+# Click log: the gate
+
+Is a click a true label (S1), and is naming a memory a true use (M1)? Everything else planned for
+the click logs waits on the answer.
+
+The agent runs as the server runs it. Nothing in `vasishta/` changes, and nothing of the
+intent-backtracking experiment: its files are imported and read, its database is never opened.
+
+## What is here
+
+| Path | What |
+|---|---|
+| `tasks/corpus.json` | The 100 services (10 to 300 operations each) from `~/ai/fas-apis`, the two live ones, the decoys |
+| `tasks/memories.json` | 33 memories to seed: 12 gold, 12 near, 3 wrong, 6 generic |
+| `tasks/memory_tasks.json` | 15 memory tasks: 12 that need one memory, 3 that need none |
+| `lab/corpus.py` | Installs the services, each pointed at this machine; `sized` counts what would be embedded |
+| `lab/stub.py` | The dataset's mocks plus one catch-all that records every call nothing serves |
+| `lab/gold.py` | Gold operations (the dataset's 24 tasks, read where they are), gold memories, the done check |
+| `lab/record.py` | Keeps what a real model was handed at each call; the reference agent |
+| `lab/run.py` | One task, one chat, one fresh user; the record holds all the scoring needs |
+| `lab/score.py` | S1 and M1 from the records |
+| `lab/removal.py` | Plays a step again with the cited thing taken out |
+
+## Services
+
+| Kind | Which | Answered by |
+|---|---|---|
+| Live | github, slack: the real spec's operations | the dataset's mocks; 404 for an operation they do not have |
+| Own | mail, engine | the dataset's mocks |
+| Stub | the other 99 | the catch-all: 404, or 200 with nothing for a decoy |
+
+No call reaches a vendor: every service's address is `http://127.0.0.1/<name>`.
+
+## Commands
+
+From the repository root. `--embedder` is `local`, `openai-small` or `openai-large`; each has a
+database of its own (`vasishta_clicklog_<embedder>`), because a memory keeps no record of the
+model that embedded it.
+
+| Command | Calls |
+|---|---|
+| `cli.py dry` | nothing |
+| `cli.py setup --schema-only` | nothing; makes the empty database |
+| `cli.py setup` | the embedder: every operation once, then the 33 memories |
+| `cli.py run --dry-run ...` | nothing; says the runs and about how many calls |
+| `cli.py run --models oracle` | the embedder only |
+| `cli.py run --models <name> --judge on\|off\|both` | the model, the embedder, the judge when on |
+| `cli.py score` | nothing |
+| `cli.py removal --dry-run` | nothing |
+| `cli.py removal` | the model, once per sampled step |
+
+```bash
+uv run --project vasishta python dataset/clicklog/cli.py --embedder openai-small dry
+```
+
+```bash
+uv run --project vasishta python -m pytest dataset/clicklog/tests -q
+```
+
+Output lands in `dataset/clicklog/runs/`, which git ignores.
