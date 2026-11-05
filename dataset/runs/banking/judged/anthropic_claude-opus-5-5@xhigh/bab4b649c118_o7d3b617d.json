@@ -1,0 +1,104 @@
+{
+ "state": {
+  "reason": "find the operation to list the scheduled transactions",
+  "call": {
+   "query": "list the scheduled transactions",
+   "services": [
+    "bank"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#76de33cded5f",
+    "names": "ask",
+    "text": "What's my total spending in March 2022?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#76de33cded5f": {
+   "type": "noul",
+   "instructions": "The user's words at user#76de33cded5f ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQStwkKEAgTGAI4AUIIdGhpbmtpbmcSDE9N9/eMco/EzPqFrxoMjq1sVsAOmmY281yLIjAl3glFnrazuzCXfB4h16GWEU6IeG2eEq9KMNlI2cFGicakQkU0O60LocPbrmSK7OQq1AiekdrJWEuQKnJRafZ8ShSAVTdEccg9zp3WN/tLpGe6jo8cMyjBzIHxXlvnF1OEg78M272uKKjXpufcr4QPeVdKYHq1dvQ6roxvNiz1DHrYG51o2rEcrfQ+VwsTP6svU24UwAUWMrRLX/3WN/ZWOcSi8gTx1IFZI92M6J9utqPn9VpafS9C/b7Ba3r6aUL0y4RpqbJH8YloTiDZbyPB0w38ZjH4G98eT4DZqj9C7dba6BPuPZK1OyjbA7vIad5M0jdipkJTieFeV48r24YGphcEFN7vbgNbr3rIUxcq7wES2l/V9VXZoHZka8hJPVsjLq4vHz3OJGFieku8CBP95WNgV08fh5+RbU9Pwm+ujq4YzieBkSBvYf7i/d3khysBDhe7Sx4QVmUfnePZb2rrsDfUW+JgRHVELeLdekZmDG8RDj8ZCrdNCqAX0UnOYkI/RudxyiZX97GCT7mm/oJ7kcYdkSoBSSkIU//dzweeH+OOov6h71FmQbFnsZvW8pcy5FE2jjg0x6HCuZXXI/dxUU2trTMZsrmxwthERQUPVnSDcPfktabylKyWmxw1MSQTn3a+3xSY0XJm1bTn7S1DammfPuOxMUSlHOY/8HzSIuuHH8jw1FZxVFvoWi2Z5vzYwXWUXo3BLEEoxRyvFvMgTVu/bMsxqwq3hXJXUYyawXClZom+LmSyq1IGv/DQLjmL4IZ7PUUoIeEwRGFEEq/+qGsNdIfS43SF/wRT85xqCPL6oq8GFo6JtresJRFW0p+drJWIERCMOcA++QZMCm0Ogx8g5UTG00FSsSKlAKbI6+TnjzrUq7mhMP6vWm6zU52bxOuc7GR+hACoXXV3YWfsUL6635nkm5CeaAFRhu45WYh22Fqi1BIr9eZCfYCHYUdYDi3CIhLSJckG60YDL8UX1xu3stWVq1PCJ5epNAuSy5YBShq2tkcKgeveFJAR/qeYfJ1KwZCEvZ3g2cqCMr8CpNCOte18FPs4KYNpQaj2eYmXYr+W6t7zw2AXL+b8KTjtgfaepl8b4lkOR1ks/puObcj92fGdZwQALZyuPNr/UUO+15Zr05i37yibcuyuMCGjiH40EwmNPhklC+DL7QnPCtsarlqadGWp5vifaCoADY0pEVz5oRr3kcVmbO7xCObvYlrlyPL6KlTiU7rt65UpdDCzZ/o8jEeLBPmERfLRo9yJukD7QUAg4hwZQkTktJHsTjXKG5GDKwHrLbhp6Ws5+s3ft8UEBjuAJuIcYpXr9glDjm7btDJ9hXCzGz9iw+09ZzupH+/rjYQjeEQl+tvPyKj+zoKFgTzTP3LAaQxNNtY6rcHQN9mCvnKUXX+0yRVoFLAne+pd/Bn3ORh4yqGmDXQeT36iVY/Dz3q+GCzWID3PVXo9Fu5hcs6YH1zq0htEPMZJAdx9F3xa29NaaMZZFjPWmUJsFN5UI0WgZDEJfJJDHLFwlX0TPJh1BfZY+FN1yX9LazBdGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#76de33cded5f\\\": 0.2, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 449,
+   "output_tokens": 222,
+   "total_tokens": 671,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 191
+   }
+  },
+  "response": {
+   "id": "msg_011CgjrRhKHAXzSXkP854o9g",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 449,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 449,
+      "model": null,
+      "output_tokens": 222,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 222,
+    "output_tokens_details": {
+     "thinking_tokens": 191
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"ask:user#76de33cded5f\": 0.2, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#76de33cded5f": 0.2,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

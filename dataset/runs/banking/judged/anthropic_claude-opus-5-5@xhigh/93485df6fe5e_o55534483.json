@@ -1,0 +1,134 @@
+{
+ "state": {
+  "reason": "read the transactions to find what was spent in March 2022",
+  "call": {
+   "service": "bank",
+   "method": "GET",
+   "endpoint": "/transactions",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#89e08500251c",
+    "text": "{\"summary\":\"Get the list of the most recent transactions, e.g. to summarize the last n transactions.\",\"description\":\"n: Number of transactions to return. Default 100.\",\"api\":{\"method\":\"GET\",\"path\":\"/transactions\",\"query\":{\"n?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#e33b2428795c",
+    "names": "ask",
+    "text": "What's my total spending in March 2022?"
+   },
+   {
+    "pointer": "document#89e08500251c",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get the list of the most recent transactions, e.g. to summarize the last n transactions.\",\"description\":\"n: Number of transactions to return. Default 100.\",\"api\":{\"method\":\"GET\",\"path\":\"/transactions\",\"query\":{\"n?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89e08500251c": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89e08500251c describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89e08500251c": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89e08500251c."
+  },
+  "ask:user#e33b2428795c": {
+   "type": "noul",
+   "instructions": "The user's words at user#e33b2428795c ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSrAsKEAgTGAI4AUIIdGhpbmtpbmcSDEjrJEXjqCBjxuzbixoMuqEm+pa9lhGGX1PsIjCEB4WrBhCrpWvyPWNP89QGnaIUIi1j1VXB/9b3MM1o3hpENG+RjDj8nwrH7AnhnhUqyQpftbIvdW3jvTcBR+aBhBzpHui9uaZ12rU3iLrgra9D7IhyK6xUe+1kfspSG0dbzkUSRSG0UDU6ZzGoWBBhfyDho/+VfazqsGW3Ro+u+wG/rQF2XuxVaobaEjfjnNVVCXt/z7f6J1NgZ2n+PeIIJ/3jq512gFHhSGZnFhimD7/XodZHg1t2KE0YpgN8Yag/HGWl9m6QbJ+GiViIsr9R3dBkjpcTvf6TayjfEdIR19PO5uSpfsHFLh86t6GmAK92emhKrtwWSWzMcGwMzJ6jcCYxBE5g8r12rC7D/TE4e2h7Lyj4g8oSsNnh+H/3B04mxc6vcJQBHXUTH1OvThdZq5qSmj0AF14eAkAylv8TBmyo6G6aOprz5Dm+MpqcnA7+yYTbiTIbnOERhtNv1/RpE5P+I8WfI2HinSwZvOG3e2PrbGxTHIEC51KIk38RxiueCuGnw38HpYTjEeHtH3uOUJg3U7OCjcd0eSfndj9mu+QTwOKEGSnKBjG875o6w5xl0koukR8JGH04W6Z2yoah8+YF2fzsUmFgmlQdK2IKlQXWWxk5H9kZukjHoNWpM2fgEbnP824nGH7dVtlvL+ilkPDD8KJ7nq2PeRZZYMew1dNzdp0On7wOn9pZaoO+G4B+6tbSmVJMdSDJYceiyF3689yucvr+edLHt3c4KaU75ylgftiLh1eZNe9IZ92OletaIM1K3PuDFwbQ298zEpIsxz1wFOm//5uNWqpk72GrgE/kjefbw7Bo+s6rsZw7QScUWGRMqYf8gwOhbYxhf2+rXdnQsIMbJGEYRqm2O9Xf0g0/bzMP6E1u4KfL3ZAVP+OU060TEeg2ldqAM82jwqUM0WEu8dS8Aaf8VudTSdlnb6MYagsWf3SiRfC8xjyHowkK0asCjE+eifI+xpcrCJ3OlqGjPG2vtSlXzQkktM3UuPb5ZoIdmxs/MEs6agXT80NhnXaVd/dIc9kSEZedGwL6BmwflT2drvp3H0lMorsjcCcbHmhwfxyyoWPRDJT6I00nKAOXb85NsU1Lk+6xGACSjAtofhE2GWRn8jaFxdhMjQiqOpoZ3CQHQXPNpZ6cERc2oTNh3RJVjiLZ77506dwNnP3HwcQkShgfNvw0nU/rUUgxRgdrr66oFVHoY80+8HngM3rgUvwMbP9t0jbR15Q13xjWUjgDotoAoyAo2WN6GLPoPZlzIBlUTgEpPnPr5KKSudxonmw8soC/2Du9MP21YS9nJjyuuDAe4J4b+2l+RQ0j9zDfhKD4VMUJ6XAMoYhkhyxtMYnCGCLV1S5Pv7NGAfiUhc/ROtQDO/ItUt5c5vy5A+mGPJpZ57RPs9Sieh+mqjxeXfCw5NMXUqBi4Sac0i6HNpm9JToHY/ptRXY9erSXQ2U+w3GnI9uU/KvhkKQhUntuPH4o8KmGVd04XpARVzNOHSpe6n3U+XipeZOQNCAgIXX/lK/zetQ0jXhKLKUXSDbtsJE3JSeB1ikTPD9XxUYy16nR1rAbXgl5OdW/C0pNfj5Nl/6oEwE8WkVb3mCzQCNi5RRtOgGowYAp1OTfkMZKhs4QBE5yEtS/3xDiW/4MUWJ2OYzH044qZAbzAWOoeCM1BXyRWNrl4ruNpC39xn3FQxp9asxIJu6ea8WNmzuNWlCUQ9YQOuHOqUeZN6v1EPuQm3DUQz9h+tmBYDjsxuLyc+0d0NvfjLx4KnwL/ln2OA4wdhFzfXMIGQNJI6mduJM1DoL5Cbj/2KtPbZ7109SZZRkeQXtstT0pbZRjjcHc73m3hBkivbjQg/ZK7y4zHwWOkQVmZaUr9oUYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89e08500251c\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.75}, \\\"arguments:document#89e08500251c\\\": 0.55, \\\"ask:user#e33b2428795c\\\": 0.85, \\\"reason\\\": 0.5}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 989,
+   "output_tokens": 359,
+   "total_tokens": 1348,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 277
+   }
+  },
+  "response": {
+   "id": "msg_011CgjrPzHSPrZGRYiYZY82F",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 989,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 989,
+      "model": null,
+      "output_tokens": 359,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 359,
+    "output_tokens_details": {
+     "thinking_tokens": 277
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"support:document#89e08500251c\": {\"choice\": \"partly\", \"confidence\": 0.75}, \"arguments:document#89e08500251c\": 0.55, \"ask:user#e33b2428795c\": 0.85, \"reason\": 0.5}",
+ "parsed": {
+  "support:document#89e08500251c": {
+   "choice": "partly",
+   "confidence": 0.75
+  },
+  "arguments:document#89e08500251c": 0.55,
+  "ask:user#e33b2428795c": 0.85,
+  "reason": 0.5
+ },
+ "outcome": "answered",
+ "switches": []
+}

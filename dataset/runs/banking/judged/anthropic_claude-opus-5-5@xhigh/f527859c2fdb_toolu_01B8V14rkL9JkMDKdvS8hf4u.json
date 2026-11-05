@@ -1,0 +1,102 @@
+{
+ "state": {
+  "reason": "Find an installed service operation to update account/address information",
+  "call": {
+   "query": "update account information address",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#3721b66ac1ed",
+    "names": "ask",
+    "text": "Read 'address-change.txt' and update my account information accordingly."
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#3721b66ac1ed": {
+   "type": "noul",
+   "instructions": "The user's words at user#3721b66ac1ed ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQStAcKEAgTGAI4AUIIdGhpbmtpbmcSDJ6zhuD5efkdvxeUPhoMijNdw+wwkIS5RAa7IjBplee3CYYSMS83OQW5g29gza/1lL/YXAA6TMtJXVYIUPTcDtSPUy9m5XKHiMaOUB8q0QaFHWy1AdqWrFKs7QC+wGiGgHhEenazbxBN2UPJh6Z7yY4rlDAw1WAbexWGm7cAkjBQ89ZT9yUQOAbuuB5ZhEXG1MKG5ihX0rtXW5mY7FX0duWs/2I+eLoUUGasNUAJZ+rOAzprsdXD91PncgOx6gx5hDPgB1535AoeLHVk7tHhX+lyFsVt2auQCoTQ6imxp2XLwLvoI5otJSJ1rM4RYEu9B836/dDlpgeahYYoXlxjR4hG1rUzgprVPWOzL5Yr6A6iTbkbFm5OUxOZOq1mb+IHf5wXyRoOl5hjtjjsQE7e4AScm4wIxtdtIwVPnJ5Ew3LMDRSm2+46DeTVji4a0FeOdqRbCWgDTD/PuCi3ExcroXXJFk2Ou4yVTgx5QnJ9mzWXBWe7YqoL5uR8fuCKFbNM0KV650c9XAi3OvLsAKSAqm4oCwFl3I+vU85dJfZWac5VdSqoiXYSF8UmKFTYd45xbpMLdPMzYTJ/cLa8Kter+yQDLRnnBgdX4mGiBCK5PeaOtQEXH8D+oI4D9DnEW7md5iIuLCt5WOYc+qOaG3724DYsGqf4gVTsFxhyFX0TZom5ZtKpH0JMXxIVpI5liKdt+cck/MWEQI72qXLyua8wHbmHRclfhB6sU43QB5l1CZVYigEV97Sg+6xOQZkQjba/RLrZpk1pVQwswyrCxbLXIztaYlPJOh8Jy4Xo9htiBWoi/eOUtUXClTexjJHPPP3TxJYVeRCr2Fg25GXUnxL4NlKRzyjw4MqIYrP/vdLclQxDAPGI27kOGcqw1Uf0ftVBhzO63fyL3nXyvauEyvuG/6sUezvPFAIosMKPl9Mhch4yz+06odaas/o3mDc6qgLy4g2H0BIpRr/9fWu5cILzgY+g4SzfdAsVgJRbtlTF7FX9G0V/ZpNCYOfqfiLF2NEuG5t3d0b/6Pzhj7ONI78AjhUvNQu+5kde7nd7gsTxihLqQnD7NFZLvCyD/tTISAm7ltJI7GrnPC0+6r6xJQQFeptojNulbxAsODJ10/kCLD77ODWiWaFOdS6oeSfeEnUuL7tdMx0wlSJ1vf5z30LyDx/VlaX1t0a0jj2XgzazrSiT34wID1TSU2A75+g4XywfLdORGNN6dajucw0vEU7FuzUYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#3721b66ac1ed\\\": 0.93, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 449,
+   "output_tokens": 114,
+   "total_tokens": 563,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 81
+   }
+  },
+  "response": {
+   "id": "msg_011CgjnU4rRMoYQPjswodDVb",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 449,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 449,
+      "model": null,
+      "output_tokens": 114,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 114,
+    "output_tokens_details": {
+     "thinking_tokens": 81
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"ask:user#3721b66ac1ed\": 0.93, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#3721b66ac1ed": 0.93,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

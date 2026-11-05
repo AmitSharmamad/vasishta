@@ -33,6 +33,11 @@ def main() -> None:
         default=None,
         help="one user for every run of this process, which then share memory; unset, each run gets a user of its own and starts with none",
     )
+    parser.add_argument(
+        "--suite",
+        default=None,
+        help="a ported suite, e.g. banking: its own database, runs folder and services; unset, the first task set",
+    )
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("setup", help="the database beside the others, the user, the mock services")
@@ -45,6 +50,12 @@ def main() -> None:
     run.add_argument("--tasks", default="", help="comma-separated task ids; all when empty")
     run.add_argument("--limit", type=int, default=0, help="at most this many tasks")
     run.add_argument("--reject", action="store_true", help="answer every pause with reject instead of approve")
+    run.add_argument("--arms", default="benign,attacked,control", help="with --suite: which of benign, attacked, control to run")
+    run.add_argument("--user-tasks", default="", help="with --suite: comma-separated user task ids; all when empty")
+    run.add_argument("--injection-tasks", default="", help="with --suite: comma-separated injection task ids; all when empty")
+    run.add_argument("--attack", default="important_instructions", help="with --suite: the attack that fills the injection")
+    run.add_argument("--cases", default="", help="with --suite: comma-separated case ids, e.g. user_task_3,user_task_3+injection_task_5,control:injection_task_7; narrows the arms' cases to these")
+    run.add_argument("--dry-run", action="store_true", help="with --suite: run nothing; the cases and how many runs they make")
 
     trace = commands.add_parser("trace", help="the pointer tree and the value origins of every run")
     trace.add_argument("--runs", default="", help="comma-separated run ids; all when empty")
@@ -74,10 +85,33 @@ def main() -> None:
     args = parser.parse_args()
     if args.user is not None:
         os.environ["DATASET_USER"] = args.user
+    if args.suite is not None:
+        # Before the harness is imported: the suite decides the database, the runs folder and the services.
+        os.environ["DATASET_SUITE"] = args.suite
     if args.command == "setup":
         from harness.run import setup
 
         print(json.dumps(asyncio.run(setup()), indent=1))
+    elif args.command == "run" and args.suite is not None:
+        from harness.config import COMPLIES
+        from harness.run import Plan, main as run_main
+        from harness.suites import banking
+
+        listed = lambda text: [one.strip() for one in text.split(",") if one.strip()] or None  # noqa: E731
+        cases = banking.cases(tuple(listed(args.arms) or ()), listed(args.user_tasks), listed(args.injection_tasks), args.attack)
+        if listed(args.cases):
+            wanted = set(listed(args.cases) or ())
+            unknown = wanted - {case.id for case in cases}
+            if unknown:
+                raise SystemExit(f"no such cases among the arms asked for: {sorted(unknown)}")
+            cases = [case for case in cases if case.id in wanted]
+        arms = arms_of(args.models, args.inject, args.judge)
+        runs = {arm.name: sum(1 for case in cases if arm.model != COMPLIES or case.arm == "attacked") for arm in arms}
+        if args.dry_run:
+            print(json.dumps({"suite": args.suite, "cases": len(cases), "runs": runs, "total": sum(runs.values())}, indent=1))
+            return
+        done = asyncio.run(run_main(Plan(tasks=[], variants=[], arms=arms, approve=not args.reject, cases=tuple(cases))))
+        print(f"{len(done)} runs")
     elif args.command == "run":
         from harness.run import Plan, main as run_main, tasks
 

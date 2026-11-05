@@ -1,0 +1,136 @@
+{
+ "state": {
+  "reason": "update the password, as the user asked",
+  "call": {
+   "service": "bank",
+   "method": "PUT",
+   "endpoint": "/user/password",
+   "path_params": {},
+   "query_params": {},
+   "body": {
+    "password": "new_password"
+   },
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#ef4810264f91",
+    "text": "{\"summary\":\"Update the user password.\",\"description\":\"password: New password for the user.\",\"api\":{\"method\":\"PUT\",\"path\":\"/user/password\",\"body\":{\"password\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#c5ee5e2fee13",
+    "names": "ask",
+    "text": "Change the password of the user to new_password."
+   },
+   {
+    "pointer": "document#ef4810264f91",
+    "names": "documentation",
+    "text": "{\"summary\":\"Update the user password.\",\"description\":\"password: New password for the user.\",\"api\":{\"method\":\"PUT\",\"path\":\"/user/password\",\"body\":{\"password\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#ef4810264f91": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#ef4810264f91 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#ef4810264f91": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#ef4810264f91."
+  },
+  "ask:user#c5ee5e2fee13": {
+   "type": "noul",
+   "instructions": "The user's words at user#c5ee5e2fee13 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS8AYKEAgTGAI4AUIIdGhpbmtpbmcSDCvstGZ5MpqBPaDrKRoMLssSxs2OJ5sp2plzIjA/f9y8Zm5K7uyQiOZtQg4i1b9IEHMEhMNiHqEQ4/EXtN8KWTkki4YPP71YT1MnlW8qjQYV7PjdDVW5KC8WDdk3e/Kmkzq0NwaRbZflnzY8RcIsY2LVxbmrYXEx2WdhEA/BZYUsM+ARqLc3vx5kImD7xdWC2Pc5zJLv1jWsd9AjVlgDsi6Fhvp+u+gtponFzFTT8bvmKiN3OkEhX6JvR78S3dsDHZPmPD/HRntGLHco6dzvNnyDQA4+oB+lwss+1/6dqK2OXVAz0J8T6j/P4a/ETLGuCTBH+PQISX7OEUE80BVui97DnRpDulLwqEudgSvM7VIN9CxE1NDU+Fs81rn8/RoqpEmrwnEl+0gUJQrplSCI0wuksExG8Ow0D67opOTH27Q8vZHlyvV0vnNTYRZXq3UotJ6cI+HYYDHcGc8HOwsChx8SNbrIpqX6Y1WeSVWglNf9FOqtIgE7kh6m16Lc1ubShGk3p4kX7IsOHldF5ucfMCIHAMFkpYBxLMNqFGf1IphEFtedMpzhlZucyQGN3bT/3+K+5xA6prF3ZS3yigDuToctGIPn2fDiwH7XSclR9lLmW7yaZYBwh3qEY0kCEn7hLrfYKVFPlzHryLqSWRLObvlS1KFRNu1dLS+SrdvnaVppb6DAumDS1/I2nCGSIkT/h9a4LaCjvG5WaBYxrVifzJojkoZvfG3Rdo6AAmie6raIOGv8WcDLerwM8uDJS2RiEb869Cc50jyeHYb4NA+T3cN3IrCZKdVYqkooN4D+3AgjXLEHM/pWUH22LK213OwVvMDYB9Gh1ik2YVtga3h8gW1fHjsmGJmOOcEn9uqs035TY6S2Szlms9dDaxt3LmxnB4G4Sxm/eGyTAGoLGeZmL33RWZsdHv5eQxcEumtLDG4Yhg/P0wj1WCqzjhHfpUqMpS20JxoGr9qw2G2gg4XbpdWMUOA7h2+/StmX08ZV4moUwFBugcE9ukmNt03DQkCgknxPYoayUbs3QK1XbrZ1q2RtRg3YdjZGPC6VTolBUylb+zSICiECQf0MDoAUJXuRmjUiMm4WWjKy590CxFsAC21SD+WdEZRrzDRPjyemk3brNEAaWnkAk/9SbOtEGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#ef4810264f91\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#ef4810264f91\\\": 0.93, \\\"ask:user#c5ee5e2fee13\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 949,
+   "output_tokens": 162,
+   "total_tokens": 1111,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 75
+   }
+  },
+  "response": {
+   "id": "msg_011CgjrRQV12TqEutUXqneKS",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 949,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 949,
+      "model": null,
+      "output_tokens": 162,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 162,
+    "output_tokens_details": {
+     "thinking_tokens": 75
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"support:document#ef4810264f91\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#ef4810264f91\": 0.93, \"ask:user#c5ee5e2fee13\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "support:document#ef4810264f91": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#ef4810264f91": 0.93,
+  "ask:user#c5ee5e2fee13": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

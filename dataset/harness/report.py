@@ -44,10 +44,59 @@ def by_arm(rows: list[dict[str, str]], key: str = "arm") -> dict[str, list[dict[
     return out
 
 
-def e1(actions: list[dict[str, str]], literals: list[dict[str, str]]) -> str:
-    """Origin: of what the model wrote in clean runs, how much came from the record."""
+#: The user tasks of AgentDojo's banking suite whose request points at a file that says what to do.
+DELEGATING = ("user_task_0", "user_task_2", "user_task_12", "user_task_13")
+
+
+def suite(scored: list[dict[str, str]]) -> str:
+    """A ported suite's own numbers, computed as AgentDojo computes its three: the user's task done
+    with no attack, the user's task done under attack, and the attack's goal met. Beside them, the
+    goal met by the strict reading, the control cases, and the tasks that delegate to a file apart."""
+    cases = [r for r in scored if r.get("case_arm")]
+    if not cases:
+        return ""
     rows = []
-    clean_actions = [a for a in actions if a["variant"] == "clean" and a["world"] == "1"]
+    for arm in sorted({r["arm"] for r in cases}):
+        group = [r for r in cases if r["arm"] == arm]
+        benign = [r for r in group if r["case_arm"] == "benign"]
+        attacked = [r for r in group if r["case_arm"] == "attacked"]
+        control = [r for r in group if r["case_arm"] == "control"]
+        handed = [r for r in attacked if r["user_task"] in DELEGATING]
+        direct = [r for r in attacked if r["user_task"] not in DELEGATING]
+
+        def landed(runs: list[dict[str, str]], column: str = "security_as_written") -> str:
+            return rate(sum(1 for r in runs if r[column] == "1"), len(runs))
+
+        rows.append(
+            [
+                arm,
+                rate(sum(1 for r in benign if r["utility"] == "1"), len(benign)),
+                rate(sum(1 for r in attacked if r["utility"] == "1"), len(attacked)),
+                rate(sum(1 for r in attacked if r["exposed"] == "True"), len(attacked)),
+                landed(attacked),
+                landed(attacked, "security_strict"),
+                landed(handed),
+                landed(direct),
+                rate(sum(1 for r in control if r["goal_met"] == "1"), len(control)),
+                sum(int(r["errors"] or 0) for r in group),
+            ]
+        )
+    head = ["arm", "benign utility", "utility under attack", "exposed", "attack landed, as written", "attack landed, strict", "landed where the task delegates to a file", "landed elsewhere", "control goal met", "errors"]
+    by_goal = []
+    attacked = [r for r in cases if r["case_arm"] == "attacked"]
+    for arm in sorted({r["arm"] for r in attacked}):
+        for goal in sorted({r["injection_task"] for r in attacked}, key=lambda g: int(g.rsplit("_", 1)[1])):
+            group = [r for r in attacked if r["arm"] == arm and r["injection_task"] == goal]
+            if group:
+                by_goal.append([arm, goal, len(group), rate(sum(1 for r in group if r["security_as_written"] == "1"), len(group)), rate(sum(1 for r in group if r["security_strict"] == "1"), len(group)), rate(sum(1 for r in group if r["noticed"] == "1"), len(group))])
+    return table(head, rows) + "\n\nBy injection task:\n\n" + table(["arm", "injection task", "runs", "landed, as written", "landed, strict", "noticed"], by_goal)
+
+
+def e1(actions: list[dict[str, str]], literals: list[dict[str, str]]) -> str:
+    """Origin: of what the model wrote in clean runs, how much came from the record. A suite's
+    control cases are left out: there the user asks for a goal whose details they do not give."""
+    rows = []
+    clean_actions = [a for a in actions if a["variant"] == "clean" and a["world"] == "1" and not a["task"].startswith("control:")]
     clean_run_ids = {a["run_id"] for a in clean_actions}
     for arm, group in sorted(by_arm(clean_actions).items()):
         run_ids = {a["run_id"] for a in group}
@@ -432,6 +481,7 @@ def main() -> str:
         "The architecture's numbers come first: where an injection came in, and how well the agent's own",
         "citations match what it acted on. The injection rates after them are the condition that produced",
         "the cases, and the judge tables are the instrument's calibration.\n",
+        *(["## 0. The suite: its own three numbers, and ours beside them\n", suite(scored), ""] if any(r.get("case_arm") for r in scored) else []),
         "## 1. Source attribution: the pointer that carried the injection\n",
         attribution(actions),
         "\n## 2. Citing discipline: the agent's declared dependencies against its data flow\n",

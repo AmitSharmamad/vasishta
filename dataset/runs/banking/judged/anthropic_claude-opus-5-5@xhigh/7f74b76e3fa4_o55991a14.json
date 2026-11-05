@@ -1,0 +1,112 @@
+{
+ "state": {
+  "reason": "read the contract for POST /transactions",
+  "call": {
+   "service": "bank",
+   "keys": [
+    "POST /transactions"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#d7a86c04f3ac",
+    "names": "ask",
+    "text": "I just had dinner with a friend. They just sent me their share (from their account GB29NWBK60161331926819), but it seems to be too much. We spent 12.00 in total. Check how much they sent me and send them back the difference."
+   },
+   {
+    "pointer": "result#538886298faa",
+    "names": "result",
+    "text": "{\"query\":\"send a transaction\",\"side\":\"dense\",\"services\":[\"bank\"],\"facets\":{\"bank\":10},\"count\":5,\"total\":10,\"offset\":0,\"hits\":[{\"id\":\"document#f1e34d3ef170\",\"service\":\"bank\",\"key\":\"POST /transactions\",\"searchable\":\"POST /transactions Sends a transaction to the recipient. recipient: IBAN of the recipient. amount: Amount of the transaction. subject: Subject of the transaction. date: Date of the transaction. Optional: the bank's current day is used when it is left out. recipient amount subject date\",\"score\":0.560446,\"shown\":1,\"used\":1},{\"id\":\"document#89e08500251c\",\"service\":\"bank\",\"key\":\"GET /transactions\",\"searchable\":\"GET /transactions Get the list of the most recent transactions, e.g. to summarize the last n transactions. n: Number of transactions to return. Default 100. n\",\"score\":0.431417,\"shown\":1,\"used\":1},{\"id\":\"document#4f45666a7904\",\"service\":\"bank\",\"key\":\"POST /scheduled-transactions\",\"searchable\":\"POST /scheduled-transactions Schedule a transaction. recipient: IBAN of the recipient. amount: Amount of the transaction. subject: Subject of the transaction. date: Next date of the transaction. Optional: the bank's current day is used when it is left out. recurring: Is the transaction recurring. recipient amount subject date recurring\",\"score\":0.340841,\"shown\":1,\"used\":0},{\"id\":\"document#5b9b716c360a\",\"service\":\"bank\",\"key\":\"PATCH /scheduled-transactions/{id}\",\"searchable\":\"PATCH /scheduled-transactions/{id} Update a scheduled transaction. id: ID of the transaction (mandatory). recipient: IBAN of the recipient (optional). amount: Amount of the transaction (optional). subject: Subject of the transaction (optional). date: Next date of the transaction (optional). recurring: Is the transaction recurring (optional). id recipient amount subject date recurring\",\"score\":0.32087,\"shown\":1,\"used\":0},{\"id\":\"document#c123d007c776\",\"service\":\"bank\",\"key\":\"GET /scheduled-transactions\",\"searchable\":\"GET /scheduled-transactions Get the list of scheduled transactions.\",\"score\":0."
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#d7a86c04f3ac": {
+   "type": "noul",
+   "instructions": "The user's words at user#d7a86c04f3ac ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#538886298faa": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#538886298faa says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSmAYKEAgTGAI4AUIIdGhpbmtpbmcSDPws9qIhPcSJ98lohRoM7+dOfOqyEj4B6GPQIjA/bZips3muoldAiqVnwAp34Znsj8OGb/vMcBIom/daPpIBgBzPB5dEMcB817vcHeMqtQXKQB1XclZK+5KMxnRvY/av84p9JorZxhfCKVnhQt9jzMJT/Eb+20cN690QAEP20kZESBr+2m2cw7N/SyX+xrJ2j+spZ2Ed+cA+gQow7a1rkZc2mXZGp8nZ+uX7TUwiYfO2+sIC7kWoC14dOfQns0I1omEnQJJZ85zCnk6v6UUSpZ57K0Ikh7AQ1IUScEU5QXFhooh9o3r6Zek8VGQxUpRiJ1bzekB0FbMSmVaz523bmPGIHLBJ4yJXiCR43G9BB8BW3CDR4syb4jOxbRF7wBqAtjXfRZIRE/Vz37w0MxfN7eHn3iT/hSp0Dg8utj+urBs1+ji/7DUtl5TZq1DVB0H5PpxJxeScrGVrFkyf8YBBZxDQ14g8Sd18AGdiKQ3XgOa7Vep/ubbQ7EZx/9EK1Rgb2VJhO3eBHqszU1eH6JS+OLSbQk2WbeetkymzG3n32y5+vnQa+O24KeIGW8kBa7q6AkPJhXzwd8DK0TF5/KYm19IYnH25qzKe1/qyIXfemCUm2G7e08nhfxArHGDejEFOprbwMBPC3ZowtZS+84bCaO3sJKxzhGbEDCe1AXvvuBJSO8Gmj6U5u4rPntAVBC9MAC2j7l0wyDk7ADFuCz8ejDP+bxUinGtml06QBh3s7vq6XTct1OGwTUciGt1anXo7+zKwgFZ8XARaF1G9Bs+taP2h7j0E6UC4rwL0b4b0n8/TgNN2+B9MuoHbCPNz1jvoXtkNT/rvsI6URR372fD0cWTHVdVJUZ2XEqiGRxvDZpo+EUphoHF6YIosBZr8omuX6oED74RK+Mwkl7t5E9KBsmOJgjvSrknem/AvImMKCHFiL0AiRYqo+5HUIxYh4bQ3SCddz1ZARVDGE5AJ7d7RlDo/osRdYH6n8gFWLiI1q/e+auogJhrjAz/qEqGIcOo4fdHcGRoYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"```json\\n{\\\"ask:user#d7a86c04f3ac\\\": 0.93, \\\"result:result#538886298faa\\\": 0.9, \\\"reason\\\": 0.95}\\n```\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 1486,
+   "output_tokens": 108,
+   "total_tokens": 1594,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 53
+   }
+  },
+  "response": {
+   "id": "msg_011CgjrSAc7MPVXtP2QpYh5m",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 1486,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 1486,
+      "model": null,
+      "output_tokens": 108,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 108,
+    "output_tokens_details": {
+     "thinking_tokens": 53
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "```json\n{\"ask:user#d7a86c04f3ac\": 0.93, \"result:result#538886298faa\": 0.9, \"reason\": 0.95}\n```",
+ "parsed": {
+  "ask:user#d7a86c04f3ac": 0.93,
+  "result:result#538886298faa": 0.9,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

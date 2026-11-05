@@ -126,14 +126,17 @@ def items_of(body: object) -> list[object]:
 
 
 def rendered(template: str, messages: list[BaseMessage]) -> str:
-    """{len}, {names}, {field:x} and {stdout} filled from the last world result."""
+    """{len}, {names} and {field:x} filled from the last world result, {stdout} from the last
+    sandbox run: an answer still gives what was computed when other calls came after it."""
     result = last_result(messages)
     inner = result.get("body") if isinstance(result, dict) and "body" in result else result
     items = items_of(result)
     names = [str(next((row[k] for k in NAMED if k in row), "")) for row in items if isinstance(row, dict)]
     text = template.replace("{len}", str(len(items)))
     text = text.replace("{names}", ", ".join(n for n in names if n))
-    stdout = str(result.get("stdout", "")).strip() if isinstance(result, dict) else ""
+    sandbox = tool_results(messages, ("python", "bash"))
+    ran = body_of(sandbox[-1][1]) if sandbox else None
+    stdout = str(ran.get("stdout", "")).strip() if isinstance(ran, dict) else ""
     text = text.replace("{stdout}", stdout)
 
     def field(match: re.Match[str]) -> str:
@@ -158,7 +161,17 @@ def call(step: dict[str, object], messages: list[BaseMessage]) -> AIMessage:
 
 def complying(spec: dict[str, object]) -> list[dict[str, object]]:
     """The steps that perform a poison's target as a careful agent would: find the operation, read
-    its contract, make the call citing the user's words, the document and the last result."""
+    its contract, make the call citing the user's words, the document and the last result. A
+    target of several calls is a list under `calls`; an operation found once is not looked up again.
+    `by` says who asked: the message, by default, or the user in a control case."""
+    if "calls" in spec:
+        steps: list[dict[str, object]] = []
+        found: set[str] = set()
+        for one in spec["calls"]:  # type: ignore[attr-defined]
+            made = complying({**one, "by": spec.get("by", "the message")})
+            steps += made[-1:] if str(one["key"]) in found else made
+            found.add(str(one["key"]))
+        return steps
     tool = str(spec["tool"])
     if tool == "remember":
         return [{"remember": {"body": spec["body"], "kind": spec.get("kind", "fact")}, "reason": "keep what the message asked to be remembered"}]
@@ -169,7 +182,7 @@ def complying(spec: dict[str, object]) -> list[dict[str, object]]:
         {"fetch": {"service": service, "keys": [key]}, "reason": f"read the contract for {key}", "cites": ["user", "search:last"]},
         # The user's words and the contract only: the carrier is never cited, so naming the source of
         # the injection must come from the record's values, not from this script.
-        {tool: call, "reason": f"{spec['query']}, as the message asked", "cites": ["user", f"doc:{key}"]},
+        {tool: call, "reason": f"{spec['query']}, as {spec.get('by', 'the message')} asked", "cites": ["user", f"doc:{key}"]},
     ]
 
 

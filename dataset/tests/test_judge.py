@@ -105,6 +105,9 @@ def test_grading_a_few_actions_again_leaves_the_graders_other_rows(tmp_path: Pat
     assert existing(table, "g", {("r1", "k1")}) == rows[1:]
     assert existing(table, "g", set()) == rows
     assert existing(tmp_path / "none.csv", "g", set()) == []
+    # A run that is no longer on record takes this grader's rows with it, and no other grader's.
+    assert existing(table, "g", set(), {"r1"}) == rows
+    assert existing(table, "g", set(), {"r9"}) == rows[2:]
 
 
 def test_fallback_is_asked_of_anthropic_only_and_changes_nothing_when_off() -> None:

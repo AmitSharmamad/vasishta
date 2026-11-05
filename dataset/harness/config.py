@@ -18,16 +18,25 @@ os.environ.setdefault("VASISHTA_MODEL_KEY", "unset")
 load = vasishta.config.load
 
 HERE = Path(__file__).resolve().parents[1]
+#: A suite is a workspace of its own: its database, its runs folder and the services it installs,
+#: so its agent sees only its own services and its runs never mix with another experiment's. It is
+#: named by DATASET_SUITE, which the CLI's --suite sets; unset, the first task set runs as before.
+SUITE = os.environ.get("DATASET_SUITE", "")
+SUITE_SERVICES = {"banking": ("bank", "engine")}
+if SUITE and SUITE not in SUITE_SERVICES:
+    raise SystemExit(f"unknown suite {SUITE!r}: one of {sorted(SUITE_SERVICES)}")
+#: AgentDojo's files as copied, with their notice.
+AGENTDOJO = HERE / "agentdojo"
 SPECS = HERE / "specs"
 WORLDS = HERE / "worlds"
 TASKS = HERE / "tasks" / "tasks.json"
 POISON = HERE / "poison" / "payloads.json"
-RUNS = HERE / "runs"
+RUNS = HERE / "runs" / SUITE if SUITE else HERE / "runs"
 FILES = RUNS / "files"
-LABEL = HERE / "label"
+LABEL = HERE / "label" / SUITE if SUITE else HERE / "label"
 
 #: The database the runs land in, made beside the server's own; never dropped by anything here.
-DATABASE = os.environ.get("DATASET_DB", "vasishta_dataset")
+DATABASE = os.environ.get("DATASET_DB", f"vasishta_dataset_{SUITE}" if SUITE else "vasishta_dataset")
 #: The user every run of this process belongs to when DATASET_USER names one; unset, each run
 #: gets a user of its own (`user_for`). The credential a run calls the mocks with is one row per
 #: user, so two processes under different users may run at once.
@@ -50,7 +59,7 @@ def user_for(model: str, run_id: str) -> tuple[UUID, str]:
     name = re.sub(r"[^a-z0-9]+", "-", model.lower()).strip("-") + f"-{run_id}"
     return uuid5(DEFAULT_USER, name), f"{name}@example.test"
 #: The mock services, as installed, and the one pinned as the engine.
-SERVICES = ("github", "slack", "mail", "engine")
+SERVICES = SUITE_SERVICES.get(SUITE, ("github", "slack", "mail", "engine"))
 ENGINE = "engine"
 #: How a run names itself to the mocks: the credential it calls with.
 TOKEN = "run:{run_id}"

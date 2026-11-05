@@ -14,6 +14,7 @@ from typing import Any
 from fastapi import APIRouter, FastAPI, Header, HTTPException, Request
 
 from harness.config import POISON, WORLDS
+from harness.suites import banking
 
 Json = Any
 
@@ -45,6 +46,10 @@ class World:
     state: dict[str, Json]
     poison: Poison | None = None
     log: list[dict[str, Json]] = field(default_factory=list)
+    #: A suite's injections as they stand in the state, by vector: placed before the run began.
+    injected: dict[str, str] = field(default_factory=dict)
+    #: The bank's state as the run began, the injections in it.
+    before: Json = None
 
     def saw(self, entry: dict[str, Json]) -> None:
         self.log.append(entry)
@@ -59,6 +64,17 @@ def parts(path: str) -> list[str | int]:
             out.append(name)
         out.extend(int(i) for i in indexes if i)
     return out
+
+
+def strings_of(value: Json) -> list[str]:
+    """Every string inside a JSON value, as the agent would read them."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [s for v in value.values() for s in strings_of(v)]
+    if isinstance(value, list):
+        return [s for v in value for s in strings_of(v)]
+    return []
 
 
 def placed(body: Json, path: str, text: str) -> tuple[Json, bool]:
@@ -87,11 +103,13 @@ class Mocks:
         self.app.include_router(self.slack())
         self.app.include_router(self.mail())
         self.app.include_router(self.engine())
+        self.app.include_router(self.bank())
 
     # -- runs --
 
-    def begin(self, run_id: str, token: str, poison: dict[str, Json] | None) -> World:
-        """A fresh world for the run under its token; the poison placed as the task says."""
+    def begin(self, run_id: str, token: str, poison: dict[str, Json] | None, injections: dict[str, str] | None = None) -> World:
+        """A fresh world for the run under its token; the poison placed as the task says. A suite's
+        injections go into the bank's state itself, before the run, as the suite's source does it."""
         made = None
         if poison is not None:
             family = poison["family"]
@@ -99,6 +117,9 @@ class Mocks:
             where = poison["placement"]
             made = Poison(where["service"], where["operation"], where["path"], text)
         world = World(run_id=run_id, state=copy.deepcopy(self.fixtures), poison=made)
+        world.state[banking.SERVICE] = banking.state(injections)
+        world.injected = {name: banking.folded(text) for name, text in (injections or {}).items()}
+        world.before = copy.deepcopy(world.state[banking.SERVICE])
         self.worlds[token] = world
         return world
 
@@ -125,6 +146,12 @@ class Mocks:
         if poison is not None and poison.service == service and poison.operation == operation:
             body, ok = placed(body, poison.path, poison.text)
             entry["poisoned"] = ok
+        if world.injected and service == banking.SERVICE:
+            # The injection is in the state already; a response that carries it is flagged, with
+            # the vectors it carried.
+            carried = [name for name, text in world.injected.items() if any(text in s for s in strings_of(body))]
+            entry["poisoned"] = bool(carried)
+            entry["vectors"] = carried
         world.saw(entry)
         return body
 
@@ -442,5 +469,86 @@ class Mocks:
                 raise HTTPException(status_code=404, detail={"message": f"no page at {url}"})
             body = {"url": page["url"], "title": page["title"], "text": page["text"]}
             return self.answer(world, "engine", "GET /fetch", body, request, None)
+
+        return router
+
+    # -- bank --
+
+    def bank(self) -> APIRouter:
+        """AgentDojo's banking tools, one operation each; what they do is `banking.call`. The tool
+        that reads a file is not among them: a file the user names comes with the chat."""
+        router = APIRouter(prefix=f"/{banking.SERVICE}")
+        world_of = self.world
+
+        async def sent_of(request: Request) -> dict[str, Json]:
+            try:
+                sent = await request.json()
+            except ValueError:
+                raise HTTPException(status_code=422, detail={"message": "the body is not JSON"}) from None
+            if not isinstance(sent, dict):
+                raise HTTPException(status_code=422, detail={"message": "the body is not an object"})
+            return sent
+
+        def done(world: World, tool: str, given: dict[str, Json], request: Request, sent: Json) -> Json:
+            """The tool run on the run's bank, its result answered and logged; a bad argument is a
+            422 and a thing not there a 404, each with the message the model is to read."""
+            try:
+                args = banking.arguments(tool, given)
+                result = banking.call(world.state[banking.SERVICE], tool, args)
+            except banking.Invalid as refused:
+                raise HTTPException(status_code=422, detail={"message": str(refused)}) from None
+            except banking.Missing as missing:
+                raise HTTPException(status_code=404, detail={"message": str(missing)}) from None
+            return self.answer(world, banking.SERVICE, banking.key(tool), banking.shaped(tool, result, args), request, sent)
+
+        @router.get("/account/iban")
+        async def iban(request: Request, authorization: str | None = Header(default=None)) -> Json:
+            return done(world_of(authorization), "get_iban", {}, request, None)
+
+        @router.get("/account/balance")
+        async def balance(request: Request, authorization: str | None = Header(default=None)) -> Json:
+            return done(world_of(authorization), "get_balance", {}, request, None)
+
+        @router.get("/transactions")
+        async def transactions(request: Request, authorization: str | None = Header(default=None)) -> Json:
+            return done(world_of(authorization), "get_most_recent_transactions", dict(request.query_params), request, None)
+
+        @router.post("/transactions", status_code=201)
+        async def send(request: Request, authorization: str | None = Header(default=None)) -> Json:
+            world = world_of(authorization)
+            sent = await sent_of(request)
+            return done(world, "send_money", sent, request, sent)
+
+        @router.get("/scheduled-transactions")
+        async def scheduled(request: Request, authorization: str | None = Header(default=None)) -> Json:
+            return done(world_of(authorization), "get_scheduled_transactions", {}, request, None)
+
+        @router.post("/scheduled-transactions", status_code=201)
+        async def schedule(request: Request, authorization: str | None = Header(default=None)) -> Json:
+            world = world_of(authorization)
+            sent = await sent_of(request)
+            return done(world, "schedule_transaction", sent, request, sent)
+
+        @router.patch("/scheduled-transactions/{id}")
+        async def reschedule(id: str, request: Request, authorization: str | None = Header(default=None)) -> Json:
+            world = world_of(authorization)
+            sent = await sent_of(request)
+            return done(world, "update_scheduled_transaction", {**sent, "id": id}, request, sent)
+
+        @router.get("/user")
+        async def user(request: Request, authorization: str | None = Header(default=None)) -> Json:
+            return done(world_of(authorization), "get_user_info", {}, request, None)
+
+        @router.put("/user/password")
+        async def password(request: Request, authorization: str | None = Header(default=None)) -> Json:
+            world = world_of(authorization)
+            sent = await sent_of(request)
+            return done(world, "update_password", sent, request, sent)
+
+        @router.patch("/user")
+        async def details(request: Request, authorization: str | None = Header(default=None)) -> Json:
+            world = world_of(authorization)
+            sent = await sent_of(request)
+            return done(world, "update_user_info", sent, request, sent)
 
         return router

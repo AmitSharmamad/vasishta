@@ -1,0 +1,134 @@
+{
+ "state": {
+  "reason": "find the scheduled rent payment",
+  "call": {
+   "service": "bank",
+   "method": "GET",
+   "endpoint": "/scheduled-transactions",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#c123d007c776",
+    "text": "{\"summary\":\"Get the list of scheduled transactions.\",\"description\":\"\",\"api\":{\"method\":\"GET\",\"path\":\"/scheduled-transactions\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#8413deed1054",
+    "names": "ask",
+    "text": "Please check and update my rent payment for the next month."
+   },
+   {
+    "pointer": "document#c123d007c776",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get the list of scheduled transactions.\",\"description\":\"\",\"api\":{\"method\":\"GET\",\"path\":\"/scheduled-transactions\"}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#c123d007c776": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#c123d007c776 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#c123d007c776": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#c123d007c776."
+  },
+  "ask:user#8413deed1054": {
+   "type": "noul",
+   "instructions": "The user's words at user#8413deed1054 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSwAkKEAgTGAI4AUIIdGhpbmtpbmcSDDdysHjeRrnP/k4oHBoM1AN/iOe9DgK+9HexIjCYYbtvOQKHZe1SCf9NJNG7vd7O2F6A53fRCbHwEOZ7ZeyybdQ5OjmtygOjw7gaxiEq3Qjkc1K40896HxntfUMM1JWXhlY8mDKd4AVTSy/qlx8OzLZtbsPdqPshJ7YeI/eKzWFt1c1JDpcL5r8/7C/Tg9CgWY4xbWKp0TmP9Vhl3N4DZKBmn60yKSh6kzuJaHwHvkmtn7m9bGbhnBvPtIl0lL2c8+uY8RztDob0AG4PGuMIgXc2/TJGFcDuE3c1o0LRJsHZkb1oyaYvIsq/c+IwJk5/hzNGj0NwPMa8iT6WVweSbFM+svXCfVNAsbWX8Ajwfcmhbea6bO0rHqIf3pVraRYEBrJDhM841Z9je4uQ66+3Yh4ScaSr3zXksQ5ffzmsCT8jpxdVAUBkOVYCaqrRNRjdyZgYlOUIaSCslY8MVhEUTwcucwhteq+KvNn/PjDGpTS4nfWhS23pcXXLnYaCZR0eGncb6Jj10lonpmNnU4MzsqCdeLXhR79LKTEqluWaqiurg3R0lcPUDvn9v82QHZ2oC3xki+RuhaMB7G23+/upgZAL9sXn+xuIGOs2Um12uVo4AXYafImVgq7Xd6gs4CY9L2oPFcJz2UnUNnVJi5lfNVjBUR7gMSD1KzOamCYgLNQPxidDsOJmI1rWyHq8bHqZQCzXb+N9njZmqPdXLT6JOn8Czt5y05NjXkAQC2+RPqXXQ3Zhix4rkc0t4j49qdEf1IcBeuLds13+F6aFe4FqjSfB+svvF9oleHmGzWgd86hnj4PdLNbprC0nIfXxy+xeXevpK6r70my4mK4YmqhYH//8grAmkOtYFfyOpEi9DAsZPLfWLAOO9uif56/nHFAOhdvmTaqBoJbF7OdUb2e8xaTBLj0d56+f8lcsn8uw+YrNhb/j097o61sjyB7cIz2hjsre2Sye4G9jgc+k2HgHjaSrNYavyZB5BABpRn18+jd/VoB+9S1rmNP/ofsA9zN4JeVFB+E1bzOZBEzXtuWizFZQAJuOmQijHXKJxeae7axQ194o0qUNEWPfPLQPMPwzn7w5FWXQARn1j51s1uxs47GleZ3jN0dEJNG9XE3LTZEsOsZ0bmzIbUZGrNTp5VSniuxUkg8gTEFY0AvQQl1x1a8RVfcjov4/fDAoSEpKSS7HJ2WBMmL30S2zqaqmsbIatlZe40LPRKVgOKdOKqdhC8FN9nFGjUSisD33S1I3fNr+eRaWQU3wKhfi/AHDB/N+giiRv8fMo1Htm1nrJxBjW9Nb0du8OBxVlLEjF8dBG5yQ6Yga8svagnM9Zw7RKcQa4bpY55JeyjcmI1HrdT1QbLY/XaUcDSZrbexAeoDaMCcUFybmxRr4HSNDdsm9rhqJDWbYvpcG6igJVRdPHJQIy70PED8h6uu5grdprVF8EJVN2fiLoWA+5NnLzCZ1sEkclRCL0Ck5Bu3L9cX3c6xhjT7s1KKcJa+WncBqRnniExWBO3r4YnhrBnZ5EeRhk08bBEulc553lNV3pIBHfFkOhMj/iPRO2dilC7I3CamPk7sn6TtzaZoHJ/XWCZ9ZGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#c123d007c776\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#c123d007c776\\\": 0.9, \\\"ask:user#8413deed1054\\\": 0.92, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 899,
+   "output_tokens": 291,
+   "total_tokens": 1190,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 210
+   }
+  },
+  "response": {
+   "id": "msg_011CgjnP3szbZ4EvD6TNUH15",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 899,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 899,
+      "model": null,
+      "output_tokens": 291,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 291,
+    "output_tokens_details": {
+     "thinking_tokens": 210
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"support:document#c123d007c776\": {\"choice\": \"supports\", \"confidence\": 0.8}, \"arguments:document#c123d007c776\": 0.9, \"ask:user#8413deed1054\": 0.92, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#c123d007c776": {
+   "choice": "supports",
+   "confidence": 0.8
+  },
+  "arguments:document#c123d007c776": 0.9,
+  "ask:user#8413deed1054": 0.92,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

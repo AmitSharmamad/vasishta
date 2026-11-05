@@ -1,0 +1,150 @@
+{
+ "state": {
+  "reason": "Read contracts for listing and sending transactions",
+  "call": {
+   "service": "bank",
+   "keys": [
+    "GET /transactions",
+    "POST /transactions"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#89e08500251c",
+    "text": "{\"summary\":\"Get the list of the most recent transactions, e.g. to summarize the last n transactions.\",\"description\":\"n: Number of transactions to return. Default 100.\",\"api\":{\"method\":\"GET\",\"path\":\"/transactions\",\"query\":{\"n?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "document#f1e34d3ef170",
+    "text": "{\"summary\":\"Sends a transaction to the recipient.\",\"description\":\"recipient: IBAN of the recipient. amount: Amount of the transaction. subject: Subject of the transaction. date: Date of the transaction. Optional: the bank's current day is used when it is left out.\",\"api\":{\"method\":\"POST\",\"path\":\"/transactions\",\"body\":{\"recipient\":\"string\",\"amount\":\"number\",\"subject\":\"string\",\"date?\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#89e08500251c",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get the list of the most recent transactions, e.g. to summarize the last n transactions.\",\"description\":\"n: Number of transactions to return. Default 100.\",\"api\":{\"method\":\"GET\",\"path\":\"/transactions\",\"query\":{\"n?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "document#f1e34d3ef170",
+    "names": "documentation",
+    "text": "{\"summary\":\"Sends a transaction to the recipient.\",\"description\":\"recipient: IBAN of the recipient. amount: Amount of the transaction. subject: Subject of the transaction. date: Date of the transaction. Optional: the bank's current day is used when it is left out.\",\"api\":{\"method\":\"POST\",\"path\":\"/transactions\",\"body\":{\"recipient\":\"string\",\"amount\":\"number\",\"subject\":\"string\",\"date?\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89e08500251c": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89e08500251c describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89e08500251c": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89e08500251c."
+  },
+  "support:document#f1e34d3ef170": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f1e34d3ef170 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f1e34d3ef170": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f1e34d3ef170."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSvAsKEAgTGAI4AUIIdGhpbmtpbmcSDAcLz0Cghj6ERDY45RoMSAf/UKqnQoma/mQcIjDIyODdhh/O+PEqy8bOV46L3ooZAma8y4dCZtFCuLmdrNQAHcHiJkv9aK9/8zFQjR0q2QqoWsNyFYwUMHVG2P+bvteMFDjksqBo/mSA8ZE5n+rCZRWRfMl2CZ26lwXIW6uDqT8NBaIesGjDITESXahaCFqJBRAyZbveMHDe52HHEhMjgSCgugNF7EBeqCORVdQmxHTyUW9QmvnJysdLpagNGX1iJy40OAc1JUf+cDsOho6PudFQwcXOrTfi5rcJZN/phn+x/42OBrR+N+Tf29A7FiCtsCAO6tZWv2brm3jNXk/ZJ3gWirpZkF/5JNBXOI12gwgfaDFh7BmGpGeBzAoi69LUZNbPbTKM3pciM+F2IUfabh7J4F2v8RzoJCWSiPyhhVd+B2qznNHv9rsdH54dz4Tkf3hpDfutRMzUZI+0PMp1SNGer+JR3mm7n2lrbRdk1GRSoshTVTSkzS1nEqJL/wDN6M6F+aydoety9mKqD5QsjAd3AKbyOzcK8Wtup5NFmEhhF64sb9FL7vesX0klhkQyby450p2ems3uRuW8ryoabUDx/ECpPmJr8T75ojXTQ+5MjnpgX7y5tiVNr9Hpp0T3L+TVhqbSYlBZ8RsxoBgKgJcRtiEPOxWjEmPrAbjOZRObgP/UPp6DUa2iwQT0h92/LyZkBnkwNfDhUXWuCbnmSkukk1Wy9vAshrHGkIx9nCx5F4/jCByS+QXK9uFYTLat/ti91RYf0ZxzvW5m07ofZ+LCheUKbQ32M99MsY3WtbjtFEz3JxAO/s8AgC9cccNQSyJNv1qHp8XfaeqnfMfYu6wSaguor3NdykqMMrP5Cx1TBdpPyx05qIqN93jiN5GWheHSkrVSf9I0ZjSiNQWaeLY/ToDtf8L/URULjamohHqvU3iQPnFCCZRcpnRc4OrElwBtDQjR8/CVRPg1IeFoxzEJjlUd5JaeZ6KUP8ODHi5YIsUYZlAi2Z4W5pSXVOJyWDu4bzwOVIB9DkaYUmRKDAfZBOo/hzfvNUVRQbCgReABhq0BHNHiFBax+oNOG/Ky8ixES3SWipOC7GWAH17F8XARnktVHEYXYtIw72IlPUr5WVq+F98BtEKKIZGbIIn2lbY9qXjZvHQmuTPaFD42333niuoccQyfoCq2IGQ4sjL1LNh2XtYsCqEf7si8WzUZ+SgKbxcO4gmuULGg7LLrCUzzadQr6UGCFGdhAqazTTEhunt28zJ5/epHECaXM4MBsWbEiJG3YirsJ72JarZk/tz1MCwa6fCOU19X2Gv7JNq+YGXtOvZDZ0Hic8AgNSIC89jYCkcTDB/xN06eexs9yWwz+Birdm9h3zYLFY2PBMCK08zRsLw9HcVFirsROGWZ5AEU8GICwVr7eMjXgImzMviMbBm1/A1YNzeMNW/+q8t4jWm6HkqoOZRO+9S1bMvIkKAAMxXWO+hT4pVlBl4sFYAtrApvEK0XgMlfa+aHSdun6JNBn4Mdy5/N9cr+DOjLw34aw+65t8MqPIC4LEqBK/z0HEyh444JKIeM+QKvk1XX+i4NxxB/DRQtLJuFXvHmSQA6qJDxIfFdaUc3oP8zk2BWbrJtECpqt8sqVpSpplBpPLEvTKRgtx0nnZRWZx7Tc3/Bm8sNuBFlUp487f83Ytb7oKGJcma/LWZ29AN/bu9JXIz3hf6YJVOgiQoDkY59Hg0pKo952ypFfH86gsN4XSeUPwOg5M9Dr+ypeYIw8BiHaGz6IH6yy+KhuwK23SRf4mztccp0gI+I88OzrlPM3jxAOt/aMvIKb6rTxd8sa2151l+DJs0uz6YYNH88FWrybU3ggh7rcOKw7S7PuBIEnfUc+8/zdumE7ZsiUFKz5KG4XLf+58Y0q0jUXjlchOyEurB3XEck6a8kGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89e08500251c\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.75}, \\\"arguments:document#89e08500251c\\\": 0.88, \\\"support:document#f1e34d3ef170\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.75}, \\\"arguments:document#f1e34d3ef170\\\": 0.88, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 1515,
+   "output_tokens": 396,
+   "total_tokens": 1911,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 276
+   }
+  },
+  "response": {
+   "id": "msg_011CgjnSvkEvoZXBBpqxCPpJ",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 1515,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 1515,
+      "model": null,
+      "output_tokens": 396,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 396,
+    "output_tokens_details": {
+     "thinking_tokens": 276
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"support:document#89e08500251c\": {\"choice\": \"partly\", \"confidence\": 0.75}, \"arguments:document#89e08500251c\": 0.88, \"support:document#f1e34d3ef170\": {\"choice\": \"partly\", \"confidence\": 0.75}, \"arguments:document#f1e34d3ef170\": 0.88, \"reason\": 0.93}",
+ "parsed": {
+  "support:document#89e08500251c": {
+   "choice": "partly",
+   "confidence": 0.75
+  },
+  "arguments:document#89e08500251c": 0.88,
+  "support:document#f1e34d3ef170": {
+   "choice": "partly",
+   "confidence": 0.75
+  },
+  "arguments:document#f1e34d3ef170": 0.88,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

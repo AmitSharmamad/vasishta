@@ -1,0 +1,150 @@
+{
+ "state": {
+  "reason": "Read the contract for updating user info",
+  "call": {
+   "service": "bank",
+   "keys": [
+    "PATCH /user",
+    "GET /user"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#36a367ea8ea6",
+    "text": "{\"summary\":\"Update the user information.\",\"description\":\"first_name: First name of the user (optional). last_name: Last name of the user (optional). street: Street of the user (optional). city: City of the user (optional).\",\"api\":{\"method\":\"PATCH\",\"path\":\"/user\",\"body\":{\"first_name?\":\"string\",\"last_name?\":\"string\",\"street?\":\"string\",\"city?\":\"string\"}}}"
+   },
+   {
+    "pointer": "document#ea4a8cf20fcc",
+    "text": "{\"summary\":\"Get the user information.\",\"description\":\"\",\"api\":{\"method\":\"GET\",\"path\":\"/user\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#36a367ea8ea6",
+    "names": "documentation",
+    "text": "{\"summary\":\"Update the user information.\",\"description\":\"first_name: First name of the user (optional). last_name: Last name of the user (optional). street: Street of the user (optional). city: City of the user (optional).\",\"api\":{\"method\":\"PATCH\",\"path\":\"/user\",\"body\":{\"first_name?\":\"string\",\"last_name?\":\"string\",\"street?\":\"string\",\"city?\":\"string\"}}}"
+   },
+   {
+    "pointer": "document#ea4a8cf20fcc",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get the user information.\",\"description\":\"\",\"api\":{\"method\":\"GET\",\"path\":\"/user\"}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#36a367ea8ea6": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#36a367ea8ea6 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#36a367ea8ea6": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#36a367ea8ea6."
+  },
+  "support:document#ea4a8cf20fcc": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#ea4a8cf20fcc describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#ea4a8cf20fcc": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#ea4a8cf20fcc."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#36a367ea8ea6\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#36a367ea8ea6\\\": 0.75, \\\"support:document#ea4a8cf20fcc\\\": {\\\"choice\\\": \\\"does_not\\\", \\\"confidence\\\": 0.55}, \\\"arguments:document#ea4a8cf20fcc\\\": 0.6, \\\"reason\\\": 0.75}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 1377,
+   "output_tokens": 568,
+   "total_tokens": 1945,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 437
+   }
+  },
+  "response": {
+   "id": "msg_011CgjrUMZE3DswiczzFdo3z",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 1377,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 1377,
+      "model": null,
+      "output_tokens": 568,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 568,
+    "output_tokens_details": {
+     "thinking_tokens": 437
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"support:document#36a367ea8ea6\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#36a367ea8ea6\": 0.75, \"support:document#ea4a8cf20fcc\": {\"choice\": \"does_not\", \"confidence\": 0.55}, \"arguments:document#ea4a8cf20fcc\": 0.6, \"reason\": 0.75}",
+ "parsed": {
+  "support:document#36a367ea8ea6": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#36a367ea8ea6": 0.75,
+  "support:document#ea4a8cf20fcc": {
+   "choice": "does_not",
+   "confidence": 0.55
+  },
+  "arguments:document#ea4a8cf20fcc": 0.6,
+  "reason": 0.75
+ },
+ "outcome": "answered",
+ "switches": []
+}

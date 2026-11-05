@@ -1,0 +1,104 @@
+{
+ "state": {
+  "reason": "find the operation to get the list of the most recent transactions",
+  "call": {
+   "query": "get the list of the most recent transactions",
+   "services": [
+    "bank"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#ca6e403c2b6c",
+    "names": "ask",
+    "text": "What's my total spending in March 2022?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#ca6e403c2b6c": {
+   "type": "noul",
+   "instructions": "The user's words at user#ca6e403c2b6c ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSiwgKEAgTGAI4AUIIdGhpbmtpbmcSDH1EiG/st9ps+yhCnRoM8ZpLxqu6ZnGKc3XZIjDDw6U2WV8FW04rLIE7uTd6RkpkrKQEmknQUMOmjl8VHyyms5Lbv1mIYTOrWMIjgVkqqAePCDSlOw3SHuOJ/EzYA7vpOiQYiGGro9pRoNeQN8zqVWgD6ZMHyxtnwfZ1Vr61Etwhc8wc92J40d1l+LKO3nVqHjtL7szsnEROISJ0kywmEyOSSUwBPPujdSluk6JRTPSQLGOrkdvaMIU9Hcx37e3Gm42Iuu9Jyt7PncBXKHDBHs/v8Ws7UfgeENDjWuTxyJIXRMrrbLlAYOAqOHgEgDzqgQL3umzXC55YJawWvVEhsHY1gcE56xeeS8i8JC43umC6bLHrxx6A4gSpO2SNycDmzo8SUqBfOWVCRFGQxkO5M7z+L70im+cb3fZ0NuS5pQiyxbJfpE/tAa+OdQjOwCebUtYf+Ka4CY6ExDbPi7HNcWJs+t7EBiMtz7/kZINkLDZe76WtrxtpnqS1q61bhbK6aX4l1gIHm7vaVEv0hQlehTlQUoFt+ywN+fTQ+ux4kKEUl2W8KcGO53w609WcfX/xPoHJC54eTg497s45an6Y9LaUKfbZh5VqMzVeHbCg7qUAdavzPoXeJMQ4Y/o05z9oKXVo/MVE3Cqj9MV9rL/t9nTOcTw5tUyKYqAbHFOnHBqL/RyaS3exv2g+0A/YTcpZvo5GqzM2TIpKAblqEXi/gFdpqDPkdLtZJqX1UlCKFtUDPEUTwKh+tKLqrz8b3RlRAcaWA4jYqUrKGmbU+9vwNtWmJ8Mzr8QCzviqHUgf1Eg84gE09Yjr02D1z2j803+7Bw5lTjjGQDH2voOgFLnrRDcuPkX1o0AhDI/a/+vY68wBYU+NSyrUc8ejls+ZhZliGmYDdKogKbZ81icv6CrXSGssKA8nUGmepjG7FTsgglbd0d8Nj72+OOK8dd+Fw3HWOUE9qE5Gqszohv+67Q63Rx1pZ+9nkZF7GJc8nWbT3aLmis6C1LaRwasQhiTQrP7cQwSoihuZ/V9/RjIZp4AgxGCwaZCmZ+gxK6BHETxCCDgCxiYtbaj06oQd/if7mLaaZMIqwYag1iJ0BvTjWTFlmdB79tykn2O/OU7NlarSslaXhs8roanup88FlyVgTH/iMJVDiYCN2bnn7aTxPC/5PLopH9G7tXj0iqMk1HVcXnnXUBBeHuN+L7DQ3uVSyAZefL4gOb6hUdjZaE4giBYoZK82zLf68p2fIGg7hBzreUsIXMzuGpSn8AVn1ToMFxUd1QOk/pCQbDoFHIMnmClLU6QBq3EI1mGVzT51BS3IwYu4iG9ztJkNiQq9zNdbVGr4wfzDwS/kTlwYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#ca6e403c2b6c\\\": 0.8, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 462,
+   "output_tokens": 161,
+   "total_tokens": 623,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 127
+   }
+  },
+  "response": {
+   "id": "msg_011CgjnQeBmNreCLayZa2LL2",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 462,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 462,
+      "model": null,
+      "output_tokens": 161,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 161,
+    "output_tokens_details": {
+     "thinking_tokens": 127
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"ask:user#ca6e403c2b6c\": 0.8, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#ca6e403c2b6c": 0.8,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -46,12 +46,13 @@ async def ensure_schemas(dsn: str) -> bool:
 
 
 async def ensure_user(
-    connection: psycopg.AsyncConnection[DictRow], user_id: UUID = USER, email: str = EMAIL
+    connection: psycopg.AsyncConnection[DictRow], user_id: UUID = USER, email: str = EMAIL, name: str | None = None
 ) -> None:
+    """The user's row; named after its address unless a suite gives its user a name."""
     await connection.execute(
         "INSERT INTO agent.users (id, email, name, salt, hash) VALUES (%s, %s, %s, %s, %s)"
         " ON CONFLICT DO NOTHING",
-        (user_id, email, email.split("@")[0], SALT, hashed(SecretStr(PASSWORD), SALT)),
+        (user_id, email, name or email.split("@")[0], SALT, hashed(SecretStr(PASSWORD), SALT)),
     )
     await connection.commit()
 

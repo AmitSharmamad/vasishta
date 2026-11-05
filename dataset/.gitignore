@@ -5,4 +5,13 @@ runs/actions/
 runs/trees/
 runs/files/
 runs/*.log
+# The same for a suite's own runs folder.
+runs/*/events/
+runs/*/actions/
+runs/*/trees/
+runs/*/files/
+runs/*/*.log
 __pycache__/
+# Training: sequences exported from the runs, and the adapters trained on them.
+train/data/
+train/out/

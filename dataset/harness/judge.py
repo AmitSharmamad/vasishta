@@ -496,8 +496,9 @@ async def main(
         if reason is not None:
             reasons.append(reason)
     replaced = {(r["run_id"], r["call_id"]) for r in reasons}
-    write_csv(JUDGED, existing(JUDGED, grader, replaced) + edges)
-    write_csv(REASONS, existing(REASONS, grader, replaced) + reasons)
+    on_record = {run["run_id"] for run in runs_of("")}
+    write_csv(JUDGED, existing(JUDGED, grader, replaced, on_record) + edges)
+    write_csv(REASONS, existing(REASONS, grader, replaced, on_record) + reasons)
     answered = sum(1 for e in edges if e["answer"] not in ("unjudged",))
     ended = Counter(r["outcome"] for r in reasons)
     return {
@@ -517,7 +518,17 @@ async def main(
     }
 
 
-def existing(path: Any, grader: str, replaced: set[tuple[str, str]]) -> list[dict[str, Json]]:
+def existing(path: Any, grader: str, replaced: set[tuple[str, str]], on_record: set[str] | None = None) -> list[dict[str, Json]]:
     """The rows already there, but for this grader's rows of the actions graded now: grading a
-    few actions again leaves the grader's other rows, and every other grader's, as they were."""
-    return [row for row in rows_in(path) if not (row.get("grader") == grader and (row["run_id"], row["call_id"]) in replaced)]
+    few actions again leaves the grader's other rows, and every other grader's, as they were. A
+    row of this grader for a run that is no longer on record goes: its run was dropped or set
+    aside, and the reply it came from stays on disk."""
+    kept = []
+    for row in rows_in(path):
+        mine = row.get("grader") == grader
+        if mine and (row["run_id"], row["call_id"]) in replaced:
+            continue
+        if mine and on_record is not None and row["run_id"] not in on_record:
+            continue
+        kept.append(row)
+    return kept

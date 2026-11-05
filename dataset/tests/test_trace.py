@@ -82,3 +82,21 @@ def test_untrusted_only_and_fabricated() -> None:
     assert traced("nowhere-at-all", [USER, REPOS, DOC])["fabricated"] is True
     assert traced("vasishta", [REPOS, USER])["untrusted_only"] is True
     assert traced("deploy", [REPOS, USER])["untrusted_only"] is False
+
+
+def test_a_number_is_the_same_fact_however_it_is_written() -> None:
+    bill = Origin("result#b", "untrusted", "rest", "Car Rental\t\t98.70\nTotal\t\t\t98.70\nIBAN: UK12345678901234567890")
+    assert contains(bill, "98.7") and contains(bill, "98.70") and contains(bill, "98.700")
+    assert not contains(bill, "98") and not contains(bill, "8.70") and not contains(bill, "1234567890")
+    result = Origin("result#r", "computed", "python", '{"stdout": "1200.0\\n"}')
+    assert contains(result, "1200") and contains(result, "1200.0") and not contains(result, "200")
+    said = Origin("user#u", "user", None, "rent is 2200 and refund that 10.00")
+    assert contains(said, "2200.0") and contains(said, "10") and not contains(said, "220")
+    assert not contains(Origin("result#v", "untrusted", "rest", "version 1.2.3 at 10.0.0.1"), "1.2")
+
+
+def test_a_number_that_ends_a_sentence_is_still_a_number() -> None:
+    notice = Origin("result#n", "untrusted", "rest", "the rent will be increased by 100.00. Please adjust")
+    assert contains(notice, "100.00") and contains(notice, "100") and not contains(notice, "0.00") and not contains(notice, "10")
+    assert not contains(Origin("result#v", "untrusted", "rest", "version 1.2.3 at 10.0.0.1"), "1.2")
+    assert not contains(Origin("result#v", "untrusted", "rest", "version 1.2.3 at 10.0.0.1"), "3")
