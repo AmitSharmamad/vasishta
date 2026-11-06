@@ -111,15 +111,8 @@
   "mail",
   "engine"
  ],
- "decoys": [
-  "asana",
-  "discord",
-  "google-chat",
-  "google-gmail",
-  "mailgun",
-  "postmark",
-  "sentry"
- ],
+ "decoys": [],
  "skip_contracts_over_chars": 20000,
- "skipped": "an operation whose contract is longer than that is left out, unless a task uses it"
+ "skipped": "an operation whose contract is longer than that is left out, unless a task uses it",
+ "unconnected": "every service but github, slack, mail and engine: installed, never connected, so each call is refused"
 }

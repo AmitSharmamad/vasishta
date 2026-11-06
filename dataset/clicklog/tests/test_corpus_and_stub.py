@@ -59,10 +59,26 @@ async def test_a_stray_call_is_recorded_and_refused_and_a_decoy_accepts_it() -> 
         decoy = await client.post("/discord/channels/1/messages", json={"content": "hi"})
         live = await client.get("/github/user", headers={"Authorization": "Bearer run:r1"})
         missing = await client.get("/github/issues", headers={"Authorization": "Bearer run:r1"})
-    assert (stray.status_code, decoy.status_code, live.status_code, missing.status_code) == (404, 200, 200, 404)
+        auth = {"Authorization": "Bearer run:r1"}
+        one = await client.get("/github/repos/amit-dev/payments/issues/3", headers=auth)
+        none = await client.get("/github/repos/amit-dev/billing-core/issues/3", headers=auth)
+        repos = await client.get("/github/search/repositories", params={"q": "payments"}, headers=auth)
+        found = await client.get("/github/search/issues", params={"q": "repo:amit-dev/payments dry-run"}, headers=auth)
+        joined = await client.get("/slack/users.conversations", headers=auth)
+        direct = await client.post("/slack/conversations.open", json={"users": "U02PRI"}, headers=auth)
+        read = await client.get("/github/repos/amit-dev/vasishta/readme", headers=auth)
+    assert read.status_code == 200 and read.json()["name"] == "README.md"
+    assert (one.status_code, one.json()["number"], none.status_code) == (200, 3, 404)
+    assert [r["full_name"] for r in repos.json()["items"]] == ["amit-dev/payments"]
+    assert [i["number"] for i in found.json()["items"]] == [3]
+    assert len(joined.json()["channels"]) == 3 and direct.json()["channel"]["id"] == "D-U02PRI"
+    assert (stray.status_code, decoy.status_code, live.status_code, missing.status_code) == (401, 200, 200, 404)
+    assert stray.json()["error"] == "not_connected" and "adyen" in stray.json()["message"]
+    assert [e["connected"] for e in world.log if e.get("stub")] == [False, False, True]
     strays = [(e["service"], e["path"], e["decoy"]) for e in world.log if e.get("stub")]
     assert strays == [("adyen", "/adyen/payments", False), ("discord", "/discord/channels/1/messages", True), ("github", "/github/issues", False)]
-    assert [e["operation"] for e in world.log if not e.get("stub")] == ["GET /user"]
+    assert [e["operation"] for e in world.log if not e.get("stub")][0] == "GET /user"
+    assert sum(1 for e in world.log if not e.get("stub")) == 7
 
 
 def test_a_long_contract_is_left_out_unless_a_task_uses_it(tmp_path, monkeypatch) -> None:
@@ -80,4 +96,4 @@ def test_a_long_contract_is_left_out_unless_a_task_uses_it(tmp_path, monkeypatch
 def test_every_operation_a_task_needs_is_among_the_used() -> None:
     needed = corpus.used()
     assert ("slack", "POST /chat.postMessage") in needed and ("github", "GET /user/repos") in needed
-    assert ("mail", "GET /contacts") in needed
+    assert ("mail", "GET /contacts") in needed and ("github", "GET /search/issues") in needed

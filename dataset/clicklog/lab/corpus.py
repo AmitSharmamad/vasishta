@@ -3,8 +3,8 @@ pointed at this machine so that no call reaches a vendor.
 
 Three kinds of service. Live: github and slack, the real spec's operations served by the
 dataset's mocks, which answer the dozen operations the tasks need and 404 for the rest. Own: mail
-and engine, the dataset's two small services. Stub: every other service, public, answered by one
-catch-all (404, or 200 for a decoy).
+and engine, the dataset's two small services. Those four are the ones the user connected. Every
+other service is installed and never connected: one catch-all refuses each call on it as that.
 """
 
 import asyncio
@@ -69,11 +69,11 @@ def cut_of(path: Path) -> tuple[list[Piece], str, str]:
 
 
 def used() -> set[tuple[str, str]]:
-    """Every operation an experiment's task needs or may look up: these are never left out."""
+    """Every operation a task needs or a mock answers: these are never left out."""
     from lab import gold
 
     tasks = [*gold.search_tasks(), *gold.memory_tasks()]
-    return {tuple(op) for task in tasks for op in task["gold_operations"]} | set(gold.LOOKUPS)
+    return {tuple(op) for task in tasks for op in task["gold_operations"]} | gold.served()
 
 
 def kept(name: str, pieces: list[Piece], needed: set[tuple[str, str]] | None = None) -> list[Piece]:

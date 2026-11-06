@@ -10,7 +10,7 @@ intent-backtracking experiment: its files are imported and read, its database is
 
 | Path | What |
 |---|---|
-| `tasks/corpus.json` | The 100 services (10 to 300 operations each) from `~/ai/fas-apis`, the two live ones, the decoys |
+| `tasks/corpus.json` | The 100 services (10 to 300 operations each) from `~/ai/fas-apis`, the two live ones, what is left out |
 | `tasks/memories.json` | 33 memories to seed: 12 gold, 12 near, 3 wrong, 6 generic |
 | `tasks/memory_tasks.json` | 15 memory tasks: 12 that need one memory, 3 that need none |
 | `lab/corpus.py` | Installs the services, each pointed at this machine; `sized` counts what would be embedded |
@@ -23,11 +23,16 @@ intent-backtracking experiment: its files are imported and read, its database is
 
 ## Services
 
+The world is the product's: four services the user connected, the rest installed and never connected.
+
 | Kind | Which | Answered by |
 |---|---|---|
-| Live | github, slack: the real spec's operations | the dataset's mocks; 404 for an operation they do not have |
-| Own | mail, engine | the dataset's mocks |
-| Stub | the other 99 | the catch-all: 404, or 200 with nothing for a decoy |
+| Connected, real spec | github, slack | the dataset's mocks and five operations added in `lab/stub.py`; 404 for a real operation neither has |
+| Connected, own | mail, engine | the dataset's mocks |
+| Not connected | the other 99 | the catch-all: 401, not connected |
+
+A call on a real github or slack operation the mocks lack is the harness's gap, not the agent's
+mistake: the score counts such clicks apart and leaves them out of precision.
 
 No call reaches a vendor: every service's address is `http://127.0.0.1/<name>`.
 

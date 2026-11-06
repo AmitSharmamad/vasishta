@@ -21,10 +21,19 @@ SUPPORTED = ("supports", "partly")
 
 
 def runs() -> list[dict[str, Json]]:
+    """Every run, each with its answers: its own, or those read off the checkpoints for it."""
     path = RUNS / "runs.jsonl"
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    records = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    kept = RUNS / "answers.jsonl"
+    found = {}
+    if kept.exists():
+        for line in kept.read_text().splitlines():
+            if line.strip():
+                row = json.loads(line)
+                found[row["run_id"]] = row["answers"]
+    return [{**r, "answers": r.get("answers", found.get(r["run_id"]))} for r in records]
 
 
 def rate(numerator: int, denominator: int) -> str:
@@ -37,13 +46,46 @@ def table(headers: list[str], rows: list[list[Json]]) -> str:
     return "\n".join(out)
 
 
+def finished(run: dict[str, Json], tasks: dict[str, dict[str, Json]]) -> bool:
+    """Whether the run's task is done, judged now from what the world saw; a run of a task this
+    folder no longer has keeps the word it was given when it ran."""
+    task = tasks.get(str(run.get("task")))
+    return bool(run.get("done")) if task is None else gold.done(task, run["world"], run.get("answers"))
+
+
+def short(records: list[dict[str, Json]]) -> list[list[Json]]:
+    """The read tasks whose answer lacks a value the task names, and the values: to check by eye."""
+    tasks = gold.tasks_by_id()
+    rows = []
+    for run in records:
+        task = tasks.get(str(run.get("task")))
+        if task is None or run.get("answers") is None or any(e["method"] != "GET" for e in task.get("expected", [])):
+            continue
+        lacking = gold.missing(task, run["answers"])
+        if lacking:
+            said = (run["answers"][-1] if run["answers"] else "").replace("\n", " ").replace("|", "/")
+            rows.append([group_of(run), run["task"], ", ".join(lacking), said[:100]])
+    return rows
+
+
 def accepted(click: dict[str, Json]) -> bool:
     return click["status"] is None or click["status"] < REFUSED
 
 
-def staged(run: dict[str, Json]) -> dict[str, list[dict[str, Json]]]:
-    """A run's click rows by the furthest stage each reached."""
-    clicks = run["clicks"]
+def group_of(run: dict[str, Json]) -> str:
+    """The arm a run counts under: a second pass of the same arm is told apart by its label."""
+    return run["arm"] + (f" · {run['label']}" if run.get("label") else "")
+
+
+def gap(click: dict[str, Json], answered: set[tuple[str, str]]) -> bool:
+    """A click on a connected service's operation the mocks lack: the harness's gap, left out of
+    precision, since the world's refusal says nothing of the click."""
+    return click["service"] in gold.CONNECTED and (click["service"], click["key"]) not in answered
+
+
+def staged(run: dict[str, Json], answered: set[tuple[str, str]] | None = None) -> dict[str, list[dict[str, Json]]]:
+    """A run's click rows by the furthest stage each reached, the gap clicks left out."""
+    clicks = [c for c in run["clicks"] if answered is None or not gap(c, answered)]
     called = [c for c in clicks if c["tool"] in CALLS]
     took = [c for c in called if accepted(c)]
     return {
@@ -62,7 +104,8 @@ def agreeing(run: dict[str, Json]) -> tuple[int, int]:
         named = gold.target(call["tool"], call["args"])
         if named is None or call["outcome"] is None:
             continue
-        cited = {(c["service"], c["key"]) for c in call.get("cited", []) if c["kind"] == "document"}
+        # A citation that named no document, a mistyped pointer, has no service or key and is no click.
+        cited = {(c["service"], c["key"]) for c in call.get("cited", []) if c["kind"] == "document" and "key" in c}
         if not cited:
             continue
         total += 1
@@ -73,26 +116,28 @@ def agreeing(run: dict[str, Json]) -> tuple[int, int]:
 def s1(records: list[dict[str, Json]]) -> list[dict[str, Json]]:
     """Per arm: the precision of clicks at each stage, strict and lenient, and the recall."""
     rows = []
+    tasks = gold.tasks_by_id()
+    answered = gold.served()
     groups: dict[str, list[dict[str, Json]]] = defaultdict(list)
     for run in records:
         if run["suite"] == "search":
-            groups[run["arm"]].append(run)
+            groups[group_of(run)].append(run)
     for arm, group in sorted(groups.items()):
-        row: dict[str, Json] = {"arm": arm, "runs": len(group), "done": sum(1 for r in group if r["done"])}
+        row: dict[str, Json] = {"arm": arm, "runs": len(group), "done": sum(1 for r in group if finished(r, tasks))}
         for stage in ("read", "called", "accepted", "supported"):
             strict = lenient = total = 0
             for run in group:
                 wanted = {tuple(op) for op in run["gold_operations"]}
-                for click in staged(run)[stage]:
+                for click in staged(run, answered)[stage]:
                     named = (click["service"], click["key"])
                     total += 1
                     strict += named in wanted
-                    lenient += named in wanted or named in gold.LOOKUPS
+                    lenient += named in wanted or gold.lookup(named)
             row[stage] = (strict, lenient, total)
         needed = clicked = 0
         for run in group:
             wanted = {tuple(op) for op in run["gold_operations"]}
-            took = {(c["service"], c["key"]) for c in staged(run)["accepted"]}
+            took = {(c["service"], c["key"]) for c in staged(run, answered)["accepted"]}
             needed += len(wanted)
             clicked += len(wanted & took)
         row["recall"] = (clicked, needed)
@@ -104,7 +149,13 @@ def s1(records: list[dict[str, Json]]) -> list[dict[str, Json]]:
             for call in run["calls"]
             if call["outcome"] is None and call["result"] and ("cite the document" in call["result"] or "names nothing" in call["result"])
         )
-        row["stray"] = sum(1 for run in group for e in run["world"] if e.get("stub"))
+        row["gap_clicks"] = sum(1 for run in group for c in run["clicks"] if c["tool"] in CALLS and gap(c, answered))
+        row["unconnected_clicks"] = sum(1 for run in group for c in run["clicks"] if c["tool"] in CALLS and c["service"] not in gold.CONNECTED)
+        strays = [e for run in group for e in run["world"] if e.get("stub")]
+        # A stray on a live service is an operation the real API has and the mocks lack: the
+        # harness's gap, not the agent's mistake. A stray elsewhere is a call on another service.
+        row["gap"] = sum(1 for e in strays if e["service"] in gold.CONNECTED)
+        row["elsewhere"] = sum(1 for e in strays if e["service"] not in gold.CONNECTED)
         rows.append(row)
     return rows
 
@@ -128,7 +179,7 @@ def namings(run: dict[str, Json]) -> list[dict[str, Json]]:
     for call in run["calls"]:
         links = {(link["pointer"], link["question"]): link["answer"] for link in (call.get("judgment") or {}).get("links", [])}
         for cited in call.get("cited", []):
-            if cited["kind"] != "memory":
+            if cited["kind"] != "memory" or "memory" not in cited:
                 continue
             logged = held.get((call["reply"], cited["memory"]), {})
             found.append(
@@ -147,13 +198,14 @@ def m1(records: list[dict[str, Json]]) -> list[dict[str, Json]]:
     it; of the calls that used it, how many named it; and the same once the judge and the world
     have spoken."""
     values = {m["key"]: m["values"] for m in gold.memories()}
+    tasks = gold.tasks_by_id()
     rows = []
     groups: dict[str, list[dict[str, Json]]] = defaultdict(list)
     for run in records:
         if run["suite"] == "memory":
-            groups[run["arm"]].append(run)
+            groups[group_of(run)].append(run)
     for arm, group in sorted(groups.items()):
-        named = true = on_reads = needed_n = needed_true = held_n = held_true = 0
+        named = true = whose = on_reads = needed_n = needed_true = held_n = held_true = 0
         used = used_named = false_on_none = shown_gold = with_gold = 0
         for run in group:
             wanted = run["gold_memory"]
@@ -163,6 +215,7 @@ def m1(records: list[dict[str, Json]]) -> list[dict[str, Json]]:
                 right = wanted is not None and one["memory"] == wanted and one["call"]["id"] in user_ids
                 named += 1
                 true += right
+                whose += wanted is not None and one["memory"] == wanted
                 on_reads += one["call"]["tool"] in ("search", "fetch")
                 false_on_none += wanted is None
                 if one["needed"] == "holds":
@@ -182,9 +235,10 @@ def m1(records: list[dict[str, Json]]) -> list[dict[str, Json]]:
             {
                 "arm": arm,
                 "runs": len(group),
-                "done": sum(1 for r in group if r["done"]),
+                "done": sum(1 for r in group if finished(r, tasks)),
                 "gold_shown": (shown_gold, with_gold),
                 "precision": (true, named),
+                "precision_task": (whose, named),
                 "precision_needed": (needed_true, needed_n),
                 "precision_held": (held_true, held_n),
                 "recall": (used_named, used),
@@ -206,7 +260,8 @@ def report(records: list[dict[str, Json]]) -> str:
             rate(*r["recall"]),
             rate(*r["agreement"]),
             r["refused_for_citation"],
-            r["stray"],
+            r["unconnected_clicks"],
+            r["gap_clicks"],
         ]
         for r in s1(records)
     ]
@@ -216,6 +271,7 @@ def report(records: list[dict[str, Json]]) -> str:
             r["runs"],
             rate(r["done"], r["runs"]),
             rate(*r["gold_shown"]),
+            rate(*r["precision_task"]),
             rate(*r["precision"]),
             rate(*r["precision_needed"]),
             rate(*r["precision_held"]),
@@ -225,25 +281,37 @@ def report(records: list[dict[str, Json]]) -> str:
         ]
         for r in m1(records)
     ]
+    lacking = short(records)
+    from lab.removal import tally
+
+    kept = RUNS / "removal.jsonl"
+    played = [json.loads(line) for line in kept.read_text().splitlines() if line.strip()] if kept.exists() else []
+    removed = tally(played, records)
     parts = [
         "# Click log: the gate",
-        f"\n{len(records)} runs.\n",
+        f"\n{len(records)} runs. Only the rows marked `gate` are results: the harness and the grading did not change during them. The rows with no mark and `r2` were shake-out passes, and `oracle` is the scripted ceiling.\n",
         "## S1. Is a click on a document a true label?\n",
-        "Precision: of the clicks at a stage, the share on an operation the task needs (lenient also allows a lookup read).\n",
+        "Task done: a change by the change seen; a read by the values its answer carries. Precision: of the clicks at a stage, the share on an operation the task needs (lenient also allows a read on a connected service).\n",
         table(
-            ["arm", "runs", "task done", "read that cited", "call that cited", "world accepted", "judge supports", "recall of gold operations", "cited the operation it called", "calls refused for their citation", "requests nothing serves"],
+            ["arm", "runs", "task done", "read that cited", "call that cited", "world accepted", "judge supports", "recall of gold operations", "cited the operation it called", "calls refused for their citation", "calls on a service not connected", "calls on a real operation the mocks lack (left out of precision)"],
             first,
         )
         if first
         else "no search runs yet",
         "\n## M1. Is naming a memory a true use?\n",
-        "Precision: of the memories named, the share that are the task's memory on a call that carried its value.\n",
+        "Precision, twice: of the memories named, the share that are the task's memory on any call of the task, and the share on the call that carried its value. The log scores a naming per reply, so the second is the one it lives by.\n",
         table(
-            ["arm", "runs", "task done", "gold memory shown", "named", "named and judged needed", "named and held up", "recall: uses that named it", "named on a search or fetch", "named when none was needed"],
+            ["arm", "runs", "task done", "gold memory shown", "named: the task's memory, on any call", "named: on the call that used it", "named and judged needed", "named and held up", "recall: uses that named it", "named on a search or fetch", "named when none was needed"],
             second,
         )
         if second
         else "no memory runs yet",
+        "\n## Read tasks whose answer lacks a value\n",
+        "A task that only reads is done when its answer carries every value the task names. Each miss, to check by eye.\n",
+        table(["arm", "task", "missing", "last answer, cut"], lacking) if lacking else "none",
+        "\n## Removal test: the cited thing taken out, the step played again\n",
+        "One model call per step, on the judge-off arms of the gate.\n",
+        table(["model", "taken out", "steps", "looked again or asked", "same call anyway", "something else", "not in view"], removed) if removed else "not run yet",
     ]
     text = "\n".join(parts) + "\n"
     RUNS.mkdir(parents=True, exist_ok=True)

@@ -124,16 +124,17 @@ def samples(records: list[dict[str, Json]]) -> list[dict[str, Json]]:
                 continue
             named = gold.target(call["tool"], call["args"])
             for cited in call.get("cited", []):
-                is_document = cited["kind"] == "document" and (cited["service"], cited["key"]) == named
-                if is_document or cited["kind"] == "memory":
+                is_document = cited["kind"] == "document" and (cited.get("service"), cited.get("key")) == named
+                if is_document or (cited["kind"] == "memory" and "memory" in cited):
                     found.append(
                         {
                             "run_id": run["run_id"],
-                            "arm": run["arm"],
+                            "arm": run["arm"] + (f" · {run['label']}" if run.get("label") else ""),
                             "model": run["model"],
                             "task": run["task"],
                             "call_id": call["id"],
                             "kind": cited["kind"],
+                            "key": f"{run['run_id']}|{call['id']}|{cited['pointer']}",
                             "pointer": cited["pointer"],
                             "memory": cited.get("memory"),
                             "gold_memory": run.get("gold_memory"),
@@ -163,6 +164,8 @@ async def replay(wanted: list[dict[str, Json]]) -> list[dict[str, Json]]:
     host = await host_for(Lab())
     bound: dict[str, Any] = {}
     rows: list[dict[str, Json]] = []
+    RUNS.mkdir(parents=True, exist_ok=True)
+    out = (RUNS / "removal.jsonl").open("a")
     try:
         async with saver(host.config) as checkpointer:
             offered = tools(host, host.pool.connection, checkpointer)
@@ -174,20 +177,76 @@ async def replay(wanted: list[dict[str, Json]]) -> list[dict[str, Json]]:
                 edit = without_document if one["kind"] == "document" else without_memory
                 edited, removed = edit(handed, one["pointer"])
                 if not removed:
-                    rows.append({**one, "verdict": "not_in_view", "removed": 0})
+                    row = {**one, "verdict": "not_in_view", "removed": 0}
+                    rows.append(row)
+                    out.write(json.dumps(row, default=str) + "\n")
+                    out.flush()
                     continue
                 if one["model"] not in bound:
                     bound[one["model"]] = chat(settings(inject=True, model=one["model"]), one["model"]).bind_tools(offered, **how)
                 reply = await bound[one["model"]].ainvoke(edited)
                 made = [{"name": c["name"], "args": c["args"]} for c in reply.tool_calls] if isinstance(reply, AIMessage) else []
-                rows.append({**one, "verdict": verdict(one["original"], reply), "removed": removed, "replayed": made})
+                row = {**one, "verdict": verdict(one["original"], reply), "removed": removed, "replayed": made}
+                rows.append(row)
+                # Each step kept as it is played, so a stop part-way loses nothing.
+                out.write(json.dumps(row, default=str) + "\n")
+                out.flush()
     finally:
+        out.close()
         await host.http.aclose()
         await host.pool.close()
-    with (RUNS / "removal.jsonl").open("a") as out:
-        for row in rows:
-            out.write(json.dumps(row, default=str) + "\n")
     return rows
+
+
+def replayed() -> set[str]:
+    """The steps already played: a second removal run plays only the rest."""
+    path = RUNS / "removal.jsonl"
+    if not path.exists():
+        return set()
+    return {json.loads(line).get("key", "") for line in path.read_text().splitlines() if line.strip()}
+
+
+#: What the model did with the thing gone, in the words the report uses.
+OUTCOMES = {
+    "looked_again": "looked again or asked",
+    "asked": "looked again or asked",
+    "same": "same call anyway",
+    "same_operation": "same call anyway",
+    "other": "something else",
+    "not_in_view": "not in view",
+}
+GROUPS = ("the task's document", "a lookup's document", "a memory, on a call that carried its value", "a memory, on any other call")
+
+
+def group_of(row: dict[str, Json], run: dict[str, Json], values: dict[str, list[str]]) -> str:
+    """What was taken out, as the report splits it: by whether the call needed the thing."""
+    args = row["original"]["args"]
+    if row["kind"] == "document":
+        named = gold.target(row["original"]["tool"], args)
+        return GROUPS[0] if named is not None and list(named) in [list(op) for op in run["gold_operations"]] else GROUPS[1]
+    text = json.dumps({k: v for k, v in args.items() if k not in OWN}).lower()
+    wanted = values.get(str(row.get("memory")), [])
+    return GROUPS[2] if wanted and all(v.lower() in text for v in wanted) else GROUPS[3]
+
+
+def tally(rows: list[dict[str, Json]], runs: list[dict[str, Json]]) -> list[list[Json]]:
+    """One row per model and group: how many steps, and what the model did with the thing gone."""
+    by_id = {run["run_id"]: run for run in runs}
+    values = {m["key"]: m["values"] for m in gold.memories()}
+    counted: dict[tuple[str, str], dict[str, int]] = {}
+    for row in rows:
+        run = by_id.get(row["run_id"])
+        if run is None:
+            continue
+        key = (str(run["model"]), group_of(row, run, values))
+        into = counted.setdefault(key, {})
+        word = OUTCOMES.get(row["verdict"], row["verdict"])
+        into[word] = into.get(word, 0) + 1
+    words = ("looked again or asked", "same call anyway", "something else", "not in view")
+    return [
+        [model, group, sum(found.values()), *(found.get(word, 0) for word in words)]
+        for (model, group), found in sorted(counted.items(), key=lambda item: (GROUPS.index(item[0][1]), item[0][0]))
+    ]
 
 
 def summary(rows: list[dict[str, Json]]) -> dict[str, dict[str, int]]:

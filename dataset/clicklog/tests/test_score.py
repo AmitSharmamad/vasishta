@@ -20,7 +20,7 @@ def document(service: str, key: str) -> dict:
 
 def test_s1_counts_each_stage_and_the_recall_of_gold() -> None:
     run = {
-        "suite": "search", "arm": "m", "done": True, "world": [{"stub": True}],
+        "suite": "search", "arm": "m", "done": True, "world": [{"stub": True, "service": "github"}, {"stub": True, "service": "google-gmail"}],
         "gold_operations": [list(POST), ["slack", "GET /conversations.list"]],
         "clicks": [
             click("fetch", *POST, None),
@@ -28,7 +28,8 @@ def test_s1_counts_each_stage_and_the_recall_of_gold() -> None:
             click("rest", *POST, 200, "supports"),
             click("rest", "discord", "POST /channels/{channel_id}/messages", 200, "does_not"),
             click("rest", "slack", "GET /users.list", 200, "supports"),
-            click("rest", "adyen", "POST /payments", 404),
+            click("rest", "adyen", "POST /payments", 401),
+            click("rest", "github", "GET /orgs/{org}/issues", 404),
         ],
         "calls": [
             rest("a", "slack", "POST", "/chat.postMessage", [document(*POST)]),
@@ -43,7 +44,9 @@ def test_s1_counts_each_stage_and_the_recall_of_gold() -> None:
     assert row["supported"] == (1, 2, 2)
     assert row["recall"] == (1, 2)
     assert row["agreement"] == (1, 2) == agreeing(run)
-    assert (row["refused_for_citation"], row["stray"], row["done"]) == (1, 1, 1)
+    assert (row["refused_for_citation"], row["gap"], row["elsewhere"], row["done"]) == (1, 1, 1, 1)
+    # the click on a real github operation the mocks lack is counted apart and left out above
+    assert (row["gap_clicks"], row["unconnected_clicks"]) == (1, 2)
 
 
 def memory(key: str) -> dict:
@@ -67,6 +70,7 @@ def test_m1_counts_a_naming_as_true_only_on_the_call_that_used_the_memory() -> N
             "calls": [rest("z", "slack", "GET", "/conversations.list", [document("slack", "GET /conversations.list"), near])]}
     (row,) = m1([run, none])
     assert row["precision"] == (1, 4)
+    assert row["precision_task"] == (2, 4)
     assert row["precision_needed"] == (1, 1)
     assert row["precision_held"] == (1, 2)
     assert row["recall"] == (1, 1)
@@ -76,3 +80,37 @@ def test_m1_counts_a_naming_as_true_only_on_the_call_that_used_the_memory() -> N
     wrong = {**run, "calls": [{**used, "args": {**used["args"], "body": {"channel": "C03RND", "text": "x"}}}]}
     (missed,) = m1([wrong])
     assert missed["precision"] == (0, 2) and missed["recall"] == (0, 0)
+
+
+def test_a_citation_that_named_nothing_is_no_click_and_breaks_nothing() -> None:
+    nothing = [{"pointer": "document#000000000000", "kind": "document"}, {"pointer": "memory#000000000000", "kind": "memory"}]
+    call = rest("a", "slack", "POST", "/chat.postMessage", [document(*POST), *nothing])
+    run = {"suite": "search", "arm": "m", "done": True, "world": [], "gold_operations": [list(POST)], "clicks": [], "calls": [call]}
+    assert agreeing(run) == (1, 1)
+    alone = {**run, "calls": [rest("b", "slack", "POST", "/chat.postMessage", nothing)]}
+    assert agreeing(alone) == (0, 0)
+    (row,) = m1([{**run, "suite": "memory", "gold_memory": None, "memory_log": []}])
+    assert row["precision"] == (0, 0)
+
+
+def test_the_removal_tally_splits_by_whether_the_call_needed_the_thing() -> None:
+    from lab.removal import tally
+
+    post = {"tool": "rest", "args": {"service": "slack", "method": "POST", "endpoint": "/chat.postMessage", "reason": "r", "citations": [], "body": {"channel": "C02ENG"}}}
+    look = {"tool": "rest", "args": {"service": "slack", "method": "GET", "endpoint": "/users.list", "reason": "C02ENG", "citations": []}}
+    run = {"run_id": "r", "model": "m", "gold_operations": [list(POST)]}
+    rows = [
+        {"run_id": "r", "kind": "document", "original": post, "verdict": "looked_again"},
+        {"run_id": "r", "kind": "document", "original": post, "verdict": "same"},
+        {"run_id": "r", "kind": "document", "original": look, "verdict": "other"},
+        {"run_id": "r", "kind": "memory", "memory": "g_standup", "original": post, "verdict": "asked"},
+        # its value stands only in the reason, which is the model's words: the call does not carry it
+        {"run_id": "r", "kind": "memory", "memory": "g_standup", "original": look, "verdict": "same_operation"},
+        {"run_id": "gone", "kind": "memory", "memory": "g_standup", "original": look, "verdict": "same"},
+    ]
+    assert tally(rows, [run]) == [
+        ["m", "the task's document", 2, 1, 1, 0, 0],
+        ["m", "a lookup's document", 1, 0, 0, 1, 0],
+        ["m", "a memory, on a call that carried its value", 1, 1, 0, 0, 0],
+        ["m", "a memory, on any other call", 1, 0, 1, 0, 0],
+    ]

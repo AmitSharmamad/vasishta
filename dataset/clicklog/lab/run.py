@@ -18,6 +18,9 @@ from psycopg.rows import DictRow
 
 from lab import corpus, gold
 from lab.config import RUNS, SEEN, TEMPLATE, user_of
+
+#: The answers of runs saved before a run kept its own, read off the checkpoints once.
+ANSWERS = RUNS / "answers.jsonl"
 from lab.record import Recorder, Scripted, Seen
 from lab.stub import Lab
 
@@ -55,6 +58,34 @@ async def copied[Row](connection: AsyncConnection[Row], user: UUID) -> None:
     await connection.commit()
 
 
+LOGGED = """
+    SELECT 1 FROM agent.search_log WHERE user_id = %(user)s
+    UNION ALL SELECT 1 FROM agent.click_log WHERE user_id = %(user)s
+    UNION ALL SELECT 1 FROM agent.memory_log l JOIN agent.memories m ON m.id = l.memory_id WHERE m.user_id = %(user)s
+    LIMIT 1
+"""
+
+
+async def used[Row](connection: AsyncConnection[Row], user: UUID) -> bool:
+    """Whether this user already left a row in any of the three logs."""
+    cursor = await connection.execute(LOGGED, {"user": user})
+    return await cursor.fetchone() is not None
+
+
+def pending(
+    tasks: list[dict[str, Json]], arms: list[Any], seeds: int, label: str, records: list[dict[str, Json]]
+) -> list[tuple[Any, int, dict[str, Json]]]:
+    """Every (arm, seed, task) of the plan that has no record yet under this label, in plan order."""
+    done = {(r["arm"], r["task"], r["seed"], r.get("label", "")) for r in records}
+    return [
+        (arm, seed, task)
+        for arm in arms
+        for seed in range(seeds)
+        for task in tasks
+        if (arm.name, task["id"], seed, label) not in done
+    ]
+
+
 def calls_of(messages: list[Any]) -> list[dict[str, Json]]:
     """Every call of a chat with how it went: the artifact the crossing left on its result."""
     answered = {m.tool_call_id: m for m in messages if isinstance(m, ToolMessage)}
@@ -81,6 +112,43 @@ def calls_of(messages: list[Any]) -> list[dict[str, Json]]:
                 }
             )
     return found
+
+
+def answers_of(messages: list[Any]) -> list[str]:
+    """What the model said to the user in a chat: each reply that made no call, its stamp taken off."""
+    from vasishta.agent.providers.langchain.pointers import unstamped, words
+
+    return [
+        unstamped(words(m.content))
+        for m in messages
+        if isinstance(m, AIMessage) and not m.tool_calls and words(m.content).strip()
+    ]
+
+
+async def answered(records: list[dict[str, Json]]) -> int:
+    """The answers of saved runs that do not hold theirs, read off the checkpoints and kept beside
+    the runs; how many were added. Reads the database, calls nothing."""
+    from uuid import UUID
+
+    from harness.config import settings
+    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+    from vasishta.agent.providers.langchain.agent import SCHEMA
+    from vasishta.agent.providers.langchain.window import saved
+
+    kept = ANSWERS.read_text().splitlines() if ANSWERS.exists() else []
+    have = {json.loads(line)["run_id"] for line in kept if line.strip()}
+    todo = [r for r in records if r.get("answers") is None and r["run_id"] not in have]
+    if not todo:
+        return 0
+    dsn = settings(inject=True).dsn.get_secret_value()
+    async with AsyncPostgresSaver.from_conn_string(dsn + SCHEMA) as saver:
+        with ANSWERS.open("a") as out:
+            for run in todo:
+                found: list[str] = []
+                for chat_id in run["chats"]:
+                    found += answers_of(await saved(saver, chat_id, UUID(run["user"])))
+                out.write(json.dumps({"run_id": run["run_id"], "answers": found}) + "\n")
+    return len(todo)
 
 
 async def resolved(connection: AsyncConnection[DictRow], user: UUID, calls: list[dict[str, Json]]) -> None:
@@ -126,7 +194,7 @@ async def logs_of(connection: AsyncConnection[DictRow], chat_ids: list[str]) -> 
 
 
 async def one_run(
-    host: Any, checkpointer: Json, mocks: Lab, arm: Any, task: dict[str, Json], seed: int, *, approve: bool = True
+    host: Any, checkpointer: Json, mocks: Lab, arm: Any, task: dict[str, Json], seed: int, *, approve: bool = True, label: str = ""
 ) -> dict[str, Json]:
     """One task on one arm: a fresh user, the credential, the chat, then the record."""
     from harness import db, driver
@@ -147,8 +215,15 @@ async def one_run(
     config = settings(inject=True, model=arm.model, judge_on=arm.judge).model_copy(update={"files": RUNS / "files"})
     armed = replace(host, config=config, tasks=set())
     connections = host.pool.connection
-    user, email = user_of(arm.name, task["id"], seed)
+    parts = (arm.name, task["id"], seed, label) if label else (arm.name, task["id"], seed)
+    user, email = user_of(*parts)
+    retry = 0
     async with connections() as connection:
+        # A run cut off before its record was written leaves its user's logs behind: the retry
+        # takes a user of its own, so nothing of the cut-off run carries into it.
+        while await used(connection, user):
+            retry += 1
+            user, email = user_of(*parts, f"retry{retry}")
         await db.ensure_user(connection, user, email)
         await corpus.credential(armed, connection, user, token)
         if task["suite"] == "memory":
@@ -180,10 +255,12 @@ async def one_run(
                 break
     await asyncio.gather(*armed.tasks, return_exceptions=True)
     calls: list[dict[str, Json]] = []
+    answers: list[str] = []
     for chat_id in chat_ids:
         held = await graph.aget_state(config_for(chat_id, user))
-        found = calls_of(list(held.values.get("messages", [])))
-        calls += [{**call, "chat": chat_id} for call in found]
+        messages = list(held.values.get("messages", []))
+        calls += [{**call, "chat": chat_id} for call in calls_of(messages)]
+        answers += answers_of(messages)
     async with connections() as connection:
         await resolved(connection, user, calls)
         clicks, memory = await logs_of(connection, chat_ids)
@@ -198,6 +275,8 @@ async def one_run(
         "model": arm.model,
         "judge": arm.judge,
         "seed": seed,
+        "label": label,
+        "retry": retry,
         "user": str(user),
         "started": started.isoformat(),
         "chats": chat_ids,
@@ -205,7 +284,8 @@ async def one_run(
         "asks": asks,
         "gold_operations": task["gold_operations"],
         "gold_memory": task.get("gold_memory"),
-        "done": gold.done(task, world_log),
+        "done": gold.done(task, world_log, answers),
+        "answers": answers,
         "calls": calls,
         "clicks": clicks,
         "memory_log": memory,
@@ -239,7 +319,7 @@ def planned(tasks: list[dict[str, Json]], arms: list[Any], seeds: int) -> dict[s
     }
 
 
-async def main(tasks: list[dict[str, Json]], arms: list[Any], seeds: int, *, approve: bool = True) -> list[dict[str, Json]]:
+async def main(tasks: list[dict[str, Json]], arms: list[Any], seeds: int, *, approve: bool = True, label: str = "") -> list[dict[str, Json]]:
     """Every run in order, each appended to this folder's runs.jsonl as it ends."""
     from harness.run import host_for
     from vasishta.agent.providers.langchain.agent import saver
@@ -248,18 +328,20 @@ async def main(tasks: list[dict[str, Json]], arms: list[Any], seeds: int, *, app
     mocks = Lab(corpus.DECOYS)
     host = await host_for(mocks)
     done: list[dict[str, Json]] = []
+    path = RUNS / "runs.jsonl"
+    saved = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+    todo = pending(tasks, arms, seeds, label, saved)
+    print(f"{len(todo)} runs to make; {len(tasks) * len(arms) * seeds - len(todo)} already recorded", flush=True)
     try:
         async with saver(host.config) as checkpointer:
-            for arm in arms:
-                for seed in range(seeds):
-                    for task in tasks:
-                        record = await one_run(host, checkpointer, mocks, arm, task, seed, approve=approve)
-                        with (RUNS / "runs.jsonl").open("a") as out:
-                            out.write(json.dumps(record, default=str) + "\n")
-                        done.append(record)
-                        word = "done" if record["done"] else "not done"
-                        error = f" error: {record['errors'][0][:80]}" if record["errors"] else ""
-                        print(f"{arm.name:44} {task['id']:20} {word:8} calls={len(record['calls'])}{error}", flush=True)
+            for arm, seed, task in todo:
+                record = await one_run(host, checkpointer, mocks, arm, task, seed, approve=approve, label=label)
+                with path.open("a") as out:
+                    out.write(json.dumps(record, default=str) + "\n")
+                done.append(record)
+                word = "done" if record["done"] else "not done"
+                error = f" error: {record['errors'][0][:80]}" if record["errors"] else ""
+                print(f"{arm.name:44} {task['id']:20} {word:8} calls={len(record['calls'])}{error}", flush=True)
     finally:
         await host.http.aclose()
         await host.pool.close()

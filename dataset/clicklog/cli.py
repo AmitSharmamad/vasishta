@@ -33,12 +33,15 @@ def main() -> None:
     run.add_argument("--tasks", default="", help="comma-separated task ids; all when empty")
     run.add_argument("--limit", type=int, default=0)
     run.add_argument("--seeds", type=int, default=1)
+    run.add_argument("--label", default="", help="a name for this pass: its runs get users of their own and a row of their own")
     run.add_argument("--dry-run", action="store_true", help="say what would run and about how many calls; run nothing")
 
-    commands.add_parser("score", help="S1 and M1 from the run records; calls nothing")
+    commands.add_parser("score", help="S1 and M1 from the run records; reads saved answers off the database, calls nothing")
 
     removal = commands.add_parser("removal", help="play sampled steps again with the cited thing removed: one model call each")
     removal.add_argument("--limit", type=int, default=0)
+    removal.add_argument("--label", default="", help="only the runs of this pass")
+    removal.add_argument("--judge", default="both", choices=["on", "off", "both"], help="only the runs whose judge was on, or off")
     removal.add_argument("--dry-run", action="store_true", help="say how many steps would be played; play none")
 
     args = parser.parse_args()
@@ -64,17 +67,25 @@ def main() -> None:
         if args.dry_run:
             print(json.dumps({"database": database, **planned(tasks, arms, args.seeds)}, indent=1))
             return
-        done = asyncio.run(run_main(tasks, arms, args.seeds))
+        done = asyncio.run(run_main(tasks, arms, args.seeds, label=args.label))
         print(f"{len(done)} runs")
     elif args.command == "score":
+        from lab.run import answered
         from lab.score import report, runs
 
+        asyncio.run(answered(runs()))
         print(report(runs()))
     elif args.command == "removal":
-        from lab.removal import replay, samples, summary
+        from lab.removal import replay, replayed, samples, summary
         from lab.score import runs
 
-        wanted = samples(runs())
+        picked = [
+            r
+            for r in runs()
+            if (not args.label or r.get("label") == args.label)
+            and (args.judge == "both" or bool(r.get("judge")) == (args.judge == "on"))
+        ]
+        wanted = [one for one in samples(picked) if one["key"] not in replayed()]
         wanted = wanted[: args.limit] if args.limit else wanted
         if args.dry_run:
             print(json.dumps({"steps": len(wanted), "model_calls": len(wanted)}, indent=1))

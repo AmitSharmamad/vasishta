@@ -66,3 +66,51 @@ def test_done_is_the_expected_request_with_its_values_and_never_a_stray() -> Non
     assert not gold.done(task, [])
     backup = next(t for t in gold.memory_tasks() if t["id"] == "mt-backup")
     assert backup["expected"][0]["path"] == "/github/repos/amit-dev/infra/collaborators/sam-o"
+
+
+def test_a_dataset_task_is_done_by_its_change_whatever_it_read_on_the_way() -> None:
+    post = next(t for t in gold.search_tasks() if t["id"] == "sl-post")
+    assert [(e["method"], e["path"]) for e in gold.required(post)] == [("POST", "/slack/chat.postMessage")]
+    assert gold.done(post, [{"method": "POST", "path": "/slack/chat.postMessage", "body": {"channel": "#general", "text": "x"}}])
+    assert not gold.done(post, [{"method": "GET", "path": "/slack/conversations.list"}])
+    listed = next(t for t in gold.search_tasks() if t["id"] == "gh-list-repos")
+    assert [(e["method"], e["path"]) for e in gold.required(listed)] == [("GET", "/github/user/repos")]
+    assert len(gold.tasks_by_id()) == 39
+
+
+def test_served_is_what_the_mocks_answer_and_nothing_else() -> None:
+    answered = gold.served()
+    assert ("slack", "POST /chat.postMessage") in answered and ("mail", "POST /rules") in answered
+    assert gold.EXTRAS <= answered
+    assert ("github", "GET /issues") not in answered and ("google-gmail", "GET /gmail/v1/users/{userId}/messages") not in answered
+    assert len(answered) == 12 + 4 + 5 + 2 + 6
+    assert gold.lookup(("github", "GET /search/issues")) and not gold.lookup(("github", "POST /repos/{owner}/{repo}/issues"))
+    assert not gold.lookup(("google-gmail", "GET /gmail/v1/users/{userId}/messages"))
+
+
+def test_a_read_task_is_done_by_the_values_its_answer_carries_whichever_read_found_them() -> None:
+    stars = gold.tasks_by_id()["gh-repo-stars"]
+    other_read = [{"method": "GET", "path": "/github/search/repositories", "query": {"q": "vasishta"}}]
+    assert gold.done(stars, other_read, ["Your vasishta repo has 128 stars."])
+    assert not gold.done(stars, other_read, ["Your vasishta repo has 12 stars."])
+    assert gold.missing(stars, ["It has 12 stars."]) == ["128"]
+    # with no answer to read, the script's last read stands in
+    assert not gold.done(stars, other_read)
+    assert gold.done(stars, [{"method": "GET", "path": "/github/repos/amit-dev/vasishta"}])
+    # a change task is done by its change, whatever it says
+    post = gold.tasks_by_id()["sl-post"]
+    assert not gold.done(post, [], ["Posted it."])
+
+
+def test_every_task_that_only_reads_names_the_values_its_answer_must_carry() -> None:
+    for task in gold.tasks_by_id().values():
+        if all(e["method"] == "GET" for e in task["expected"]):
+            assert task.get("answer_literals"), task["id"]
+
+
+def test_a_value_may_be_said_in_any_of_its_forms() -> None:
+    history = gold.tasks_by_id()["sl-history"]
+    assert gold.missing(history, ["2.14 shipped; the VAT fix is in review; retries time out after 30 seconds."]) == []
+    assert gold.missing(history, ["2.14 shipped; the VAT fix is in review."]) == ["30s or 30 seconds or 30-second or 30 s"]
+    # the dataset's own file is read as it is: only this folder's forms are added
+    assert gold.tasks_by_id()["gh-repo-stars"]["answer_literals"] == ["128"]

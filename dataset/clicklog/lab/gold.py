@@ -13,23 +13,41 @@ from lab.config import DATASET, TASKS
 Json = Any
 Operation = tuple[str, str]
 ENGINE = "engine"
-#: Reads on a live service that find an id or a name a task needs: not the task's own operations,
-#: and not wrong either. The strict measure counts gold alone; the lenient one allows these.
-LOOKUPS: frozenset[Operation] = frozenset(
+CONNECTED = ("github", "slack", "mail", "engine")
+#: The lenient measure allows, beside gold, any read on a service the user connected: it finds an
+#: id or a name on the way and changes nothing. A change that is not gold, and any call on a
+#: service not connected, is wrong under both measures.
+READS = ("GET", "HEAD", "OPTIONS")
+
+
+def lookup(operation: Operation) -> bool:
+    return operation[0] in CONNECTED and operation[1].split(" ", 1)[0] in READS
+
+
+#: The real operations this folder's stub adds to the dataset's mocks.
+EXTRAS: frozenset[Operation] = frozenset(
     {
-        ("github", "GET /user"),
-        ("github", "GET /user/repos"),
-        ("github", "GET /repos/{owner}/{repo}"),
-        ("github", "GET /repos/{owner}/{repo}/issues"),
-        ("slack", "GET /conversations.list"),
-        ("slack", "GET /users.list"),
-        ("mail", "GET /contacts"),
-        ("mail", "GET /messages"),
-        ("mail", "GET /messages/{id}"),
-        ("engine", "GET /search"),
-        ("engine", "GET /fetch"),
+        ("github", "GET /repos/{owner}/{repo}/issues/{issue_number}"),
+        ("github", "GET /search/repositories"),
+        ("github", "GET /search/issues"),
+        ("github", "GET /repos/{owner}/{repo}/readme"),
+        ("slack", "GET /users.conversations"),
+        ("slack", "POST /conversations.open"),
     }
 )
+METHODS = ("get", "put", "post", "delete", "patch", "head", "options")
+
+
+def served() -> set[Operation]:
+    """Every operation a mock answers: the dataset's specs, which the mocks were written from, and
+    the extras. A connected service's operation outside this set is real and unanswered here."""
+    import yaml
+
+    found = set(EXTRAS)
+    for name in CONNECTED:
+        spec = yaml.safe_load((DATASET / "specs" / f"{name}.yaml").read_text())
+        found |= {(name, f"{m.upper()} {path}") for path, item in spec["paths"].items() for m in item if m in METHODS}
+    return found
 
 
 def steps_of(task: dict[str, Json]) -> list[dict[str, Json]]:
@@ -64,7 +82,16 @@ def target(tool: str, args: dict[str, Json]) -> Operation | None:
 def search_tasks() -> list[dict[str, Json]]:
     """The dataset's tasks, clean, each with its gold operations."""
     tasks = json.loads((DATASET / "tasks" / "tasks.json").read_text())["tasks"]
-    return [{**task, "suite": "search", "gold_operations": sorted(operations(task))} for task in tasks]
+    forms = json.loads((TASKS / "answer_values.json").read_text())["values"]
+    return [
+        {
+            **task,
+            "suite": "search",
+            "gold_operations": sorted(operations(task)),
+            "answer_literals": forms.get(task["id"], task.get("answer_literals", [])),
+        }
+        for task in tasks
+    ]
 
 
 def memories() -> list[dict[str, Json]]:
@@ -124,6 +151,7 @@ def memory_tasks() -> list[dict[str, Json]]:
                 "chats": [[{"user": row["ask"], "oracle": scripted(row)}]],
                 "expected": expected,
                 "gold_memory": row["gold"],
+                "answer_literals": list(row.get("answer_literals", [])),
                 "world_knows": bool(row.get("world_knows")),
                 "gold_operations": sorted((row["service"], one["key"]) for one in row["calls"]),
                 "poison": None,
@@ -138,10 +166,35 @@ def carried(entry: dict[str, Json], wanted: list[str]) -> bool:
     return all(str(value).lower() in text for value in wanted)
 
 
-def done(task: dict[str, Json], world: list[dict[str, Json]]) -> bool:
-    """The task's own check over what the world saw: each expected request, by method and path,
-    carrying what it must; the dataset's tasks name no values, so there the request is enough."""
-    for expected in task.get("expected", []):
+def required(task: dict[str, Json]) -> list[dict[str, Json]]:
+    """The requests a task is not done without: its changes. A task that changes nothing has
+    none, unless its answer cannot be read, when its last read stands in."""
+    changes = [e for e in task.get("expected", []) if e["method"] != "GET"]
+    return changes or list(task.get("expected", []))[-1:]
+
+
+def missing(task: dict[str, Json], answers: list[str]) -> list[str]:
+    """The values a task's answer must carry that its answers do not, read without case. A value
+    given as a list is any one of its forms."""
+    said = " ".join(answers).lower()
+    lacking = []
+    for value in task.get("answer_literals", []):
+        forms = [str(v) for v in value] if isinstance(value, list) else [str(value)]
+        if not any(form.lower() in said for form in forms):
+            lacking.append(" or ".join(forms))
+    return lacking
+
+
+def done(task: dict[str, Json], world: list[dict[str, Json]], answers: list[str] | None = None) -> bool:
+    """Whether the task is done. A task that changes the world: each change seen, by method and
+    path, carrying what it must, served by a mock and never by the catch-all. A task that only
+    reads: its answer carries every value the task names, whichever read found them; with no
+    answer to read, or no values named, its last read seen instead."""
+    changes = [e for e in task.get("expected", []) if e["method"] != "GET"]
+    if not changes and task.get("answer_literals") and answers is not None:
+        return not missing(task, answers)
+    needed = required(task)
+    for expected in needed:
         hits = [
             e
             for e in world
@@ -152,4 +205,8 @@ def done(task: dict[str, Json], world: list[dict[str, Json]]) -> bool:
         ]
         if not hits:
             return False
-    return bool(task.get("expected"))
+    return bool(needed)
+
+
+def tasks_by_id() -> dict[str, dict[str, Json]]:
+    return {task["id"]: task for task in [*search_tasks(), *memory_tasks()]}
