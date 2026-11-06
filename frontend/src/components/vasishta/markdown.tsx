@@ -9,8 +9,8 @@
 // step larger than the chat transcript. Inside a chat, a link to a kept file
 // resolves to the agent's file route.
 import type { Element, Root, RootContent } from "hast";
-import { memo } from "react";
-import Markdown, { defaultUrlTransform } from "react-markdown";
+import { memo, useCallback } from "react";
+import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import remarkGfm from "remark-gfm";
 import {
@@ -82,6 +82,90 @@ function hardBreaks(source: string): string {
     .join("\n");
 }
 
+// Made once, here: built inline, every render would hand React a new type for
+// each element, and a streaming answer would remount (and replay its rise)
+// every block on every token.
+function Link({ href, children }: { href?: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      {...(href?.startsWith("/api/agent/files/") && { target: "_blank", rel: "noreferrer" })}
+      className="text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground"
+    >
+      {children}
+    </a>
+  );
+}
+
+const REMARK = [remarkGfm];
+const REHYPE = [rehypeHighlight, rehypePointers];
+
+const BASE: Components = {
+  h1: ({ children }) => (
+    <h1 className="type-h2 mt-6 mb-2 first:mt-0">
+      {children}
+    </h1>
+  ),
+  h2: ({ children }) => (
+    <h2 className="type-h3 mt-6 mb-2 first:mt-0">
+      {children}
+    </h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className="type-h4 mt-4 mb-2 first:mt-0">
+      {children}
+    </h3>
+  ),
+  p: ({ children }) => <p className="my-3 text-foreground">{children}</p>,
+  span: ({ node, children, ...rest }) => {
+    void node;
+    const pointer = (rest as Record<string, unknown>)["data-pointer"];
+    return typeof pointer === "string" ? <InlinePointer pointer={pointer} /> : <span {...rest}>{children}</span>;
+  },
+  a: ({ children, href }) => <Link href={href}>{children}</Link>,
+  ul: ({ children }) => (
+    <ul className="my-2 list-disc space-y-1 pl-5 text-foreground marker:text-muted-foreground">
+      {children}
+    </ul>
+  ),
+  ol: ({ children }) => (
+    <ol className="my-2 list-decimal space-y-1 pl-5 text-foreground marker:text-muted-foreground">
+      {children}
+    </ol>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote className="my-3 border-l-2 border-border pl-3 text-muted-foreground">
+      {children}
+    </blockquote>
+  ),
+  hr: () => <hr className="my-5 border-border" />,
+  code: ({ children }) => (
+    <code className="rounded-sm bg-secondary px-1 py-1 font-mono text-ui text-foreground">
+      {children}
+    </code>
+  ),
+  pre: ({ children }) => (
+    <pre className="my-3 overflow-x-auto rounded-lg border border-border bg-secondary p-3 font-mono text-ui leading-5">
+      {children}
+    </pre>
+  ),
+  table: ({ children }) => <Table className="my-3">{children}</Table>,
+  thead: ({ children }) => <TableHeader>{children}</TableHeader>,
+  tbody: ({ children }) => <TableBody>{children}</TableBody>,
+  tr: ({ children }) => <TableRow>{children}</TableRow>,
+  th: ({ children }) => <TableHead>{children}</TableHead>,
+  td: ({ children }) => (
+    <TableCell className="align-top whitespace-normal">{children}</TableCell>
+  ),
+};
+
+/** The same, a bare link (its text is its address) drawn as a chip. */
+const CHIPPED: Components = {
+  ...BASE,
+  a: ({ children, href }) =>
+    href && /^https?:\/\//.test(href) && children === href ? <LinkChip href={href} /> : <Link href={href}>{children}</Link>,
+};
+
 function ProseView({
   source,
   size = "chat",
@@ -113,6 +197,10 @@ function ProseView({
       : size === "reading"
         ? "text-read leading-7"
         : "text-sm leading-6";
+  const urlTransform = useCallback(
+    (url: string) => (sessionId && keptHref(url)) || defaultUrlTransform(url),
+    [sessionId],
+  );
   return (
     <div
       className={cn(
@@ -125,80 +213,10 @@ function ProseView({
       )}
     >
       <Markdown
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeHighlight, rehypePointers]}
-        urlTransform={(url) =>
-          (sessionId && keptHref(url)) || defaultUrlTransform(url)
-        }
-        components={{
-          h1: ({ children }) => (
-            <h1 className="type-h2 mt-6 mb-2 first:mt-0">
-              {children}
-            </h1>
-          ),
-          h2: ({ children }) => (
-            <h2 className="type-h3 mt-6 mb-2 first:mt-0">
-              {children}
-            </h2>
-          ),
-          h3: ({ children }) => (
-            <h3 className="type-h4 mt-4 mb-2 first:mt-0">
-              {children}
-            </h3>
-          ),
-          p: ({ children }) => <p className="my-3 text-foreground">{children}</p>,
-          span: ({ node, children, ...rest }) => {
-            void node;
-            const pointer = (rest as Record<string, unknown>)["data-pointer"];
-            return typeof pointer === "string" ? <InlinePointer pointer={pointer} /> : <span {...rest}>{children}</span>;
-          },
-          a: ({ children, href }) =>
-            chips && href && /^https?:\/\//.test(href) && children === href ? (
-              <LinkChip href={href} />
-            ) : (
-            <a
-              href={href}
-              {...(href?.startsWith("/api/agent/files/") && { target: "_blank", rel: "noreferrer" })}
-              className="text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground"
-            >
-              {children}
-            </a>
-          ),
-          ul: ({ children }) => (
-            <ul className="my-2 list-disc space-y-1 pl-5 text-foreground marker:text-muted-foreground">
-              {children}
-            </ul>
-          ),
-          ol: ({ children }) => (
-            <ol className="my-2 list-decimal space-y-1 pl-5 text-foreground marker:text-muted-foreground">
-              {children}
-            </ol>
-          ),
-          blockquote: ({ children }) => (
-            <blockquote className="my-3 border-l-2 border-border pl-3 text-muted-foreground">
-              {children}
-            </blockquote>
-          ),
-          hr: () => <hr className="my-5 border-border" />,
-          code: ({ children }) => (
-            <code className="rounded-sm bg-secondary px-1 py-1 font-mono text-ui text-foreground">
-              {children}
-            </code>
-          ),
-          pre: ({ children }) => (
-            <pre className="my-3 overflow-x-auto rounded-lg border border-border bg-secondary p-3 font-mono text-ui leading-5">
-              {children}
-            </pre>
-          ),
-          table: ({ children }) => <Table className="my-3">{children}</Table>,
-          thead: ({ children }) => <TableHeader>{children}</TableHeader>,
-          tbody: ({ children }) => <TableBody>{children}</TableBody>,
-          tr: ({ children }) => <TableRow>{children}</TableRow>,
-          th: ({ children }) => <TableHead>{children}</TableHead>,
-          td: ({ children }) => (
-            <TableCell className="align-top whitespace-normal">{children}</TableCell>
-          ),
-        }}
+        remarkPlugins={REMARK}
+        rehypePlugins={REHYPE}
+        urlTransform={urlTransform}
+        components={chips ? CHIPPED : BASE}
       >
         {breaks ? hardBreaks(source) : source}
       </Markdown>
