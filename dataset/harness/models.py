@@ -15,6 +15,24 @@ from vasishta.config import Config
 LOCAL_CONTEXT = 16_384
 #: The most a local model may write per reply: a call or an answer, never an essay.
 LOCAL_REPLY = 1_024
+#: Per local model, by name prefix, what its Ollama defaults get wrong for these runs. LFM3 reads
+#: 256K, and a banking run with the tools passes 16K, past which Ollama drops the oldest text
+#: unasked; its Modelfile penalises every token already in the whole context (repeat_last_n -1),
+#: which works against copying a pointer it was shown.
+LOCAL_OVERRIDES: dict[str, dict[str, Any]] = {
+    "lfm3": {"num_ctx": 32_768, "repeat_penalty": 1.0},
+    "qwen3.5": {"num_ctx": 32_768},
+}
+
+
+class Unpenalised(ChatOllama):
+    """Qwen3.5's Modelfile sets presence_penalty 1.5, which works against copying a pointer it was
+    shown; ChatOllama has no field for it, so it goes in the request's options."""
+
+    def _chat_params(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        params = super()._chat_params(*args, **kwargs)
+        params["options"] = {**params["options"], "presence_penalty": 0.0}
+        return params
 
 
 #: What a grader may write per action: the JSON of a dozen answers, with room for its thinking.
@@ -62,12 +80,26 @@ def chat(
         )
     if provider == "ollama":
         # Reasoning off: a thinking model otherwise spends thousands of tokens before each call.
-        return ChatOllama(
+        local: dict[str, Any] = {"num_ctx": LOCAL_CONTEXT}
+        local |= next((v for k, v in LOCAL_OVERRIDES.items() if model_name.startswith(k)), {})
+        # `+card` leaves the Modelfile's sampling and penalties as the model's makers set them.
+        bare_name, _, own = model_name.partition("+")
+        if own == "card":
+            return ChatOllama(
+                model=bare_name,
+                seed=0,
+                num_predict=LOCAL_REPLY,
+                reasoning=False,
+                format="json" if json_mode else None,
+                **local,
+            )
+        kind = Unpenalised if model_name.startswith("qwen3.5") else ChatOllama
+        return kind(
             model=model_name,
             temperature=0,
-            num_ctx=LOCAL_CONTEXT,
             num_predict=LOCAL_REPLY,
             reasoning=False,
             format="json" if json_mode else None,
+            **local,
         )
     return model(config, spec)
