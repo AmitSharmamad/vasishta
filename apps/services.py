@@ -21,6 +21,12 @@ from vasishta.world.security.api.oauth import OAuth
 
 HERE = Path(__file__).parent
 
+#: What the package declares per operation: a change asks the user first, a read does not. The
+#: method decides here, at authoring time, and a package may say otherwise for an operation whose
+#: method misleads; the server never derives it.
+READS = frozenset({"GET", "HEAD", "OPTIONS"})
+OVERRIDES: dict[str, dict[str, bool]] = {"github": {}, "slack": {}}
+
 #: Each package's spec in the fas-apis corpus, and how its service signs in.
 SERVICES = {
     "github": {
@@ -52,12 +58,21 @@ SERVICES = {
 }
 
 
+def asks(name: str, key: str) -> bool:
+    """Whether the package declares this operation as one that asks first."""
+    method, _, _ = key.partition(" ")
+    return OVERRIDES[name].get(key, method not in READS)
+
+
 def written(corpus: Path, name: str, spec: str, auth: Key | OAuth) -> Path:
     """The service file: the spec's address and version, the sign-in, and every operation."""
     document = json.loads((corpus / spec).read_text())
     servers = document.get("servers") or [{}]
     config = RestConfig(url=servers[0]["url"], version=str(document["info"]["version"]), hash="")
-    pieces = [piece.model_dump(exclude_none=True) for piece in openapi.cut(document)]
+    pieces = [
+        {**piece.model_dump(exclude_none=True), "hitl": asks(name, piece.key)}
+        for piece in openapi.cut(document)
+    ]
     service = {
         "config": config.model_dump(mode="json", exclude={"hash"}),
         "auth": auth.model_dump(mode="json", exclude_none=True),

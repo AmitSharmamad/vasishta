@@ -150,8 +150,8 @@ async def service_id(connection: Connection, encryption: Encryption) -> UUID:
     service = await Service.install(connection, "shop", config, None)
     piece = {"summary": "Who am I", "description": "The caller.", "api": {"method": "GET"}}
     await connection.execute(
-        "INSERT INTO world.documents (service_id, key, searchable, content)"
-        " VALUES (%s, 'GET /x', 'GET /x who am i', %s)",
+        "INSERT INTO world.documents (service_id, key, searchable, content, hitl)"
+        " VALUES (%s, 'GET /x', 'GET /x who am i', %s, false)",
         (service.id, json.dumps(piece)),
     )
     key = Key(allowed_hosts=["localhost"], place="header", name="Authorization", prefix="token")

@@ -15,8 +15,18 @@ SERVICE = {
         "allowed_hosts": ["api.example.test"],
     },
     "pieces": [
-        {"key": "GET /things", "searchable": "List things", "content": "GET /things"},
-        {"key": "POST /things", "searchable": "Make a thing", "content": "POST /things {name}"},
+        {
+            "key": "GET /things",
+            "searchable": "List things",
+            "content": "GET /things",
+            "hitl": False,
+        },
+        {
+            "key": "POST /things",
+            "searchable": "Make a thing",
+            "content": "POST /things {name}",
+            "hitl": True,
+        },
     ],
 }
 PAGE = b"<!doctype html><script src='app.js'></script>"

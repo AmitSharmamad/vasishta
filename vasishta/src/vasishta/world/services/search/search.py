@@ -45,7 +45,7 @@ LISTING = """
     LIMIT %(limit)s
 """
 PIECES = """
-    SELECT d.id, d.key, d.searchable, d.content FROM world.documents d
+    SELECT d.id, d.key, d.searchable, d.content, d.hitl FROM world.documents d
     WHERE d.service_id = %s AND d.key = ANY(%s)
 """
 Ranked = list[tuple[UUID, float]]
@@ -172,6 +172,7 @@ async def read[Row](
                 key=row["key"],
                 searchable=row["searchable"],
                 content=row["content"],
+                hitl=row["hitl"],
                 pointer=row["id"],
             )
             for row in await cursor.fetchall()

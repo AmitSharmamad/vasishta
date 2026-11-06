@@ -9,7 +9,7 @@ from vasishta.pointers import SHORT
 from vasishta.world.core.refusals import Refused
 from vasishta.world.protocols.rest.call import RestCall
 
-ORDERS = Document(id=uuid4(), service="vendor", key="GET /orders", content="{}")
+ORDERS = Document(id=uuid4(), service="vendor", key="GET /orders", content="{}", hitl=False)
 DOC = Cited(
     pointer="document#" + "a" * SHORT,
     role="documentation",

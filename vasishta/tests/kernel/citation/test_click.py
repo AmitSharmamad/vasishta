@@ -74,8 +74,8 @@ async def document_id(connection: Connection) -> UUID:
         (row["id"], auth["id"]),
     )
     cursor = await connection.execute(
-        "INSERT INTO world.documents (service_id, key, searchable, content)"
-        " VALUES (%s, 'GET /orders', 'GET /orders List the orders', %s) RETURNING id",
+        "INSERT INTO world.documents (service_id, key, searchable, content, hitl)"
+        " VALUES (%s, 'GET /orders', 'GET /orders List the orders', %s, false) RETURNING id",
         (row["id"], json.dumps(CONTENT)),
     )
     document = await cursor.fetchone()
