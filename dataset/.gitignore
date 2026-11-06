@@ -12,6 +12,7 @@ runs/*/trees/
 runs/*/files/
 runs/*/*.log
 __pycache__/
-# Training: sequences exported from the runs, and the adapters trained on them.
-train/data/
-train/out/
+# Training, kept on this Mac only: its scripts, sequences and adapters, and the harness's way to a student.
+train/
+harness/local.py
+runs/banking/handed.txt
