@@ -24,6 +24,8 @@ const HELD: Record<string, Held> = {
   ShiftLeft: "run",
   ShiftRight: "run",
   KeyX: "run",
+  KeyC: "throw",
+  KeyF: "throw",
 };
 
 export function MarioApp() {
@@ -37,7 +39,7 @@ export function MarioApp() {
     if (!frame || !canvas || !ctx) return;
     const art = bake();
     const world = newWorld();
-    const keys: Keys = { left: false, right: false, jump: false, run: false, jumped: false, start: false };
+    const keys: Keys = { left: false, right: false, jump: false, run: false, throw: false, jumped: false, thrown: false, start: false };
     let focused = false;
 
     const onDown = (event: KeyboardEvent) => {
@@ -47,6 +49,7 @@ export function MarioApp() {
       else if (!held) return;
       else {
         if (held === "jump" && !keys.jump) keys.jumped = true;
+        if (held === "throw" && !keys.throw) keys.thrown = true;
         keys[held] = true;
       }
       event.preventDefault();
@@ -59,7 +62,7 @@ export function MarioApp() {
     const onFocus = () => (focused = true);
     const onBlur = () => {
       focused = false;
-      Object.assign(keys, { left: false, right: false, jump: false, run: false });
+      Object.assign(keys, { left: false, right: false, jump: false, run: false, throw: false });
     };
     frame.addEventListener("keydown", onDown);
     frame.addEventListener("keyup", onUp);

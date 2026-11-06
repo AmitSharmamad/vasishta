@@ -70,9 +70,11 @@ export const TILE_APPS: App[] = [
   { href: "/store", label: "Store", Icon: Icons.Store },
   { href: "/help", label: "Help", Icon: Icons.Help },
   { href: "/mario", label: "Mario", Icon: Icons.Game },
+  { href: "/fuse", label: "Fuse", Icon: Icons.Game },
   { href: "/chess", label: "Chess", Icon: Icons.Chess },
   { href: "/tic-tac-toe", label: "Tic Tac Toe", Icon: Icons.TicTacToe },
   { href: "/sudoku", label: "Sudoku", Icon: Icons.Sudoku },
+  { href: "/throttle", label: "Throttle", Icon: Icons.Bike },
 ];
 
 /** The app an address belongs to, as the path bar names it; a chat's run review belongs to the chats. */

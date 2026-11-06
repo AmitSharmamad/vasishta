@@ -152,6 +152,7 @@ import {
   Box,
   ShoppingBag,
   Gamepad2,
+  Bike,
   ChessKnight,
   Grid3x3,
   Puzzle,
@@ -214,6 +215,7 @@ export const Icons = {
   Chess: ChessKnight, // the desktop's Chess
   TicTacToe: Grid3x3, // the desktop's Tic Tac Toe
   Sudoku: Puzzle, // the desktop's Sudoku
+  Bike, // the desktop's Throttle
   Corpus: Library,
   Library: Bookmark, // the desktop's Library: what the agent keeps (memories, subscriptions, timeline); Corpus keeps the books
   Services: Blocks, // the services the agent is connected to

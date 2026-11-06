@@ -22,9 +22,11 @@ import { ChatsApp } from "./chats";
 import { TerminalApp } from "./terminal";
 import { HelpApp } from "./help";
 import { MarioApp } from "./mario";
+import { FuseApp } from "./fuse";
 import { ChessApp } from "./chess";
 import { TicTacToeApp } from "./tic-tac-toe";
 import { SudokuApp } from "./sudoku";
+import { ThrottleApp } from "./throttle";
 
 /** Which desktop app a window shows, with what it was read with. */
 export type DesktopAppData =
@@ -46,9 +48,11 @@ export type DesktopAppData =
   | { kind: "spreadsheet" }
   | { kind: "excalidraw" }
   | { kind: "mario" }
+  | { kind: "fuse" }
   | { kind: "chess" }
   | { kind: "tic-tac-toe" }
   | { kind: "sudoku" }
+  | { kind: "throttle" }
   | { kind: "help"; help: Help | null };
 
 export function DesktopApp({ app }: { app: DesktopAppData }) {
@@ -69,9 +73,11 @@ export function DesktopApp({ app }: { app: DesktopAppData }) {
   if (app.kind === "spreadsheet") return <MediaApp app="/spreadsheet" />;
   if (app.kind === "excalidraw") return <MediaApp app="/excalidraw" />;
   if (app.kind === "mario") return <MarioApp />;
+  if (app.kind === "fuse") return <FuseApp />;
   if (app.kind === "chess") return <ChessApp />;
   if (app.kind === "tic-tac-toe") return <TicTacToeApp />;
   if (app.kind === "sudoku") return <SudokuApp />;
+  if (app.kind === "throttle") return <ThrottleApp />;
   if (app.kind === "help") return <HelpApp help={app.help} />;
   return <TerminalApp />;
 }

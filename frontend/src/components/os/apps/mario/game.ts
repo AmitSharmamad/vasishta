@@ -1,6 +1,8 @@
 // The game's rules: a hero who runs and jumps through a level of tiles,
 // breaks bricks and opens bonus blocks from below, gathers coins, stomps
 // walkers (never spikies) and reaches the pole before the clock runs out.
+// A charm from a charm block charges the scout: sparks to throw, and one
+// hit taken without dying.
 // One call of step() is one frame at sixty a second; nothing here draws.
 import { LEVELS, ROWS, TILE, type Theme } from "./levels";
 
@@ -23,17 +25,26 @@ const STOMP_BOUNCE = -3.4;
 const GRACE = 6;
 /** Frames between ticks of the level clock. */
 const CLOCK = 24;
+/** How fast a thrown spark flies, how far it lasts, and how many may be out at once. */
+const SPARK = 4;
+const SPARK_LIFE = 45;
+const SPARKS = 2;
+/** Frames the scout can't be hurt after losing the charge. */
+const SAFE = 90;
 
-const SOLID = new Set(["#", "B", "*", "u", "="]);
+const SOLID = new Set(["#", "B", "*", "c", "u", "="]);
 
-export type Keys = { left: boolean; right: boolean; jump: boolean; run: boolean; jumped: boolean; start: boolean };
-export type Held = "left" | "right" | "jump" | "run";
+export type Keys = { left: boolean; right: boolean; jump: boolean; run: boolean; throw: boolean; jumped: boolean; thrown: boolean; start: boolean };
+export type Held = "left" | "right" | "jump" | "run" | "throw";
 
 type Body = { x: number; y: number; w: number; h: number; vx: number; vy: number };
-export type Hero = Body & { facing: 1 | -1; ground: boolean; coyote: number; buffer: number; stride: number; hidden: boolean };
+export type Hero = Body & { facing: 1 | -1; ground: boolean; coyote: number; buffer: number; stride: number; hidden: boolean; charged: boolean; safe: number };
 export type Foe = Body & { kind: "walker" | "spiky"; awake: boolean; squashed: number; flipped: boolean; stride: number };
 export type Bit = { kind: "coin" | "debris" | "points"; x: number; y: number; vx: number; vy: number; life: number; text: string };
 export type Bump = { col: number; row: number; t: number };
+/** A charm out of its block: it rises, then hovers there until it is taken. */
+export type Charm = { x: number; y: number; t: number };
+export type Spark = { x: number; y: number; vx: number; life: number };
 
 export type Phase = "title" | "card" | "play" | "dying" | "clear" | "over" | "won";
 type Clear = "slide" | "walk" | "tally" | "done";
@@ -51,6 +62,8 @@ export type World = {
   foes: Foe[];
   bits: Bit[];
   bumps: Bump[];
+  charms: Charm[];
+  sparks: Spark[];
   score: number;
   coins: number;
   lives: number;
@@ -69,10 +82,12 @@ export function newWorld(): World {
     width: 0,
     goal: 0,
     camera: 0,
-    hero: { x: 0, y: 0, w: 12, h: 15, vx: 0, vy: 0, facing: 1, ground: false, coyote: 0, buffer: 0, stride: 0, hidden: false },
+    hero: { x: 0, y: 0, w: 12, h: 15, vx: 0, vy: 0, facing: 1, ground: false, coyote: 0, buffer: 0, stride: 0, hidden: false, charged: false, safe: 0 },
     foes: [],
     bits: [],
     bumps: [],
+    charms: [],
+    sparks: [],
     score: 0,
     coins: 0,
     lives: 3,
@@ -95,9 +110,11 @@ function load(world: World, index: number) {
   world.foes = [];
   world.bits = [];
   world.bumps = [];
+  world.charms = [];
+  world.sparks = [];
   world.time = level.time;
   world.clear = "slide";
-  Object.assign(world.hero, { vx: 0, vy: 0, facing: 1, ground: false, coyote: 0, buffer: 0, stride: 0, hidden: false });
+  Object.assign(world.hero, { vx: 0, vy: 0, facing: 1, ground: false, coyote: 0, buffer: 0, stride: 0, hidden: false, safe: 0 });
   world.map.forEach((row, y) =>
     row.forEach((letter, x) => {
       if (letter === "@") {
@@ -120,6 +137,7 @@ export function step(world: World, keys: Keys) {
   if (world.phase === "title") {
     if (keys.start) {
       Object.assign(world, { score: 0, coins: 0, lives: 3 });
+      world.hero.charged = false;
       load(world, 0);
       card(world);
     }
@@ -148,6 +166,7 @@ export function step(world: World, keys: Keys) {
   }
   drift(world);
   keys.jumped = false;
+  keys.thrown = false;
   keys.start = false;
 }
 
@@ -190,7 +209,13 @@ function play(world: World, keys: Keys) {
   hero.stride += Math.abs(hero.vx) * 0.07;
   if (hero.y > H) return die(world);
 
+  if (hero.safe > 0) hero.safe--;
+  if (keys.thrown && hero.charged && world.sparks.length < SPARKS)
+    world.sparks.push({ x: hero.x + (hero.facing > 0 ? hero.w : -4), y: hero.y + hero.h - 7, vx: hero.facing * SPARK + hero.vx * 0.5, life: SPARK_LIFE });
+
   gather(world);
+  charms(world);
+  sparks(world);
   foes(world, keys);
   if (world.phase !== "play") return;
 
@@ -208,6 +233,8 @@ function play(world: World, keys: Keys) {
 function die(world: World) {
   world.phase = "dying";
   world.timer = 110;
+  world.hero.charged = false;
+  world.hero.safe = 0;
   world.hero.vx = 0;
   world.hero.vy = -5;
 }
@@ -300,7 +327,7 @@ function moveY(world: World, body: Body): { landed: boolean; head: { col: number
   return { landed: false, head: null };
 }
 
-/** A tile struck from below: a bonus block pays a coin, a brick breaks, and a foe standing on either is knocked off. */
+/** A tile struck from below: a bonus block pays a coin, a charm block lets out a charm, a brick breaks, and a foe standing on either is knocked off. */
 function hit(world: World, col: number, row: number) {
   if (row < 0 || row >= ROWS || col < 0 || col >= world.map[0].length) return;
   const letter = world.map[row][col];
@@ -311,6 +338,10 @@ function hit(world: World, col: number, row: number) {
     world.coins++;
     world.score += 200;
     world.bits.push({ kind: "coin", x: x + 4, y: y - 12, vx: 0, vy: -3.5, life: 26, text: "" });
+    world.bumps.push({ col, row, t: 8 });
+  } else if (letter === "c") {
+    world.map[row][col] = "u";
+    world.charms.push({ x: x + 3, y, t: 0 });
     world.bumps.push({ col, row, t: 8 });
   } else if (letter === "B") {
     world.map[row][col] = ".";
@@ -357,6 +388,44 @@ function gather(world: World) {
   }
 }
 
+/** Charms rise a tile out of their block, then hover; touching one charges the scout. */
+function charms(world: World) {
+  const hero = world.hero;
+  for (const charm of world.charms) {
+    charm.t++;
+    if (charm.t <= TILE) charm.y--;
+  }
+  const taken = world.charms.filter((charm) => charm.t > TILE / 2 && touching(hero, { x: charm.x, y: charm.y - 10, w: 10, h: 10, vx: 0, vy: 0 }));
+  if (taken.length === 0) return;
+  world.charms = world.charms.filter((charm) => !taken.includes(charm));
+  hero.charged = true;
+  points(world, hero.x, hero.y - 8, 1000);
+}
+
+/** Sparks fly straight until they hit a wall, run out, or strike a foe, any foe. */
+function sparks(world: World) {
+  for (const spark of world.sparks) {
+    spark.x += spark.vx;
+    spark.life--;
+    if (solid(world, Math.floor((spark.x + 2) / TILE), Math.floor((spark.y + 2) / TILE))) spark.life = 0;
+    const struck = world.foes.find((foe) => foe.awake && !foe.flipped && !foe.squashed && touching({ x: spark.x, y: spark.y, w: 4, h: 4, vx: 0, vy: 0 }, foe));
+    if (struck) {
+      knock(world, struck);
+      spark.life = 0;
+    }
+  }
+  world.sparks = world.sparks.filter((spark) => spark.life > 0 && spark.x > world.camera - TILE && spark.x < world.camera + W + TILE);
+}
+
+/** A foe touched the scout from the side: a charged scout loses the charge and blinks a while; otherwise the scout falls. */
+function hurt(world: World) {
+  const hero = world.hero;
+  if (hero.safe > 0) return;
+  if (!hero.charged) return die(world);
+  hero.charged = false;
+  hero.safe = SAFE;
+}
+
 function touching(a: Body, b: Body) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
@@ -387,7 +456,7 @@ function foes(world: World, keys: Keys) {
       hero.vy = keys.jump ? STOMP_BOUNCE * 1.5 : STOMP_BOUNCE;
       points(world, foe.x, foe.y - 8, 100);
     } else {
-      die(world);
+      hurt(world);
     }
   }
   world.foes = world.foes.filter((foe) => !(foe.squashed === 1 || foe.y > H || foe.x < world.camera - 4 * TILE));
