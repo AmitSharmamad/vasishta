@@ -17,6 +17,7 @@ from psycopg import AsyncConnection
 from psycopg.rows import DictRow
 
 from lab import corpus, gold
+from lab.clicker import Clicker, knobs
 from lab.config import RUNS, SEEN, TEMPLATE, user_of
 
 #: The answers of runs saved before a run kept its own, read off the checkpoints once.
@@ -50,12 +51,25 @@ async def seeded[Row](host: Any, connection: AsyncConnection[Row]) -> int:
     return len(missing)
 
 
-async def copied[Row](connection: AsyncConnection[Row], user: UUID) -> None:
-    """The template's memories under a run's user, vectors and all: no embedder call."""
+async def copied[Row](connection: AsyncConnection[Row], user: UUID, template: UUID = TEMPLATE) -> None:
+    """A template's memories under a run's user, vectors and all: no embedder call."""
     cursor = await connection.execute("SELECT 1 FROM agent.memories WHERE user_id = %s LIMIT 1", (user,))
     if await cursor.fetchone() is None:
-        await connection.execute(COPY, (user, TEMPLATE))
+        await connection.execute(COPY, (user, template))
     await connection.commit()
+
+
+#: The tools a stream on the search log alone leaves out, so nothing carries between its chats but
+#: the log; and the part of the instructions that speaks of them.
+MEMORY_TOOLS = frozenset({"remember", "recall", "revise", "forget"})
+FENCE = "--- memory ---\n"
+
+
+def without_memory(text: str) -> str:
+    """The instructions without their memory part: fenced as the file fences it."""
+    head, _, rest = text.partition(FENCE)
+    _, _, tail = rest.partition(FENCE)
+    return head + tail
 
 
 LOGGED = """
@@ -161,7 +175,7 @@ async def resolved(connection: AsyncConnection[DictRow], user: UUID, calls: list
     prefixes = sorted({bare(c) for call in calls for c in call["citations"] if c.startswith(("document#", "memory#"))})
     documents = {short(d.id): d for d in await check.documents(connection, prefixes)} if prefixes else {}
     held = {short(m.id): m for m in await Memory.by_prefixes(connection, user, prefixes)} if prefixes else {}
-    keys = {m["body"]: m["key"] for m in gold.memories()}
+    keys = {m["body"]: m["key"] for m in gold.known_memories()}
     for call in calls:
         named = []
         for pointer in call["citations"]:
@@ -183,9 +197,9 @@ async def logs_of(connection: AsyncConnection[DictRow], chat_ids: list[str]) -> 
         (chat_ids,),
     )
     clicks = [dict(row) for row in await cursor.fetchall()]
-    keys = {m["body"]: m["key"] for m in gold.memories()}
+    keys = {m["body"]: m["key"] for m in gold.known_memories()}
     cursor = await connection.execute(
-        "SELECT l.chat_id, l.message_id, l.shown, l.used, l.answer, l.strength, l.outcome, l.held_up, m.body"
+        "SELECT l.chat_id, l.message_id, l.shown, l.used, l.answer, l.strength, l.outcome, l.held_up, l.at, m.body"
         " FROM agent.memory_log l JOIN agent.memories m ON m.id = l.memory_id WHERE l.chat_id = ANY(%s) ORDER BY l.at",
         (chat_ids,),
     )
@@ -194,9 +208,25 @@ async def logs_of(connection: AsyncConnection[DictRow], chat_ids: list[str]) -> 
 
 
 async def one_run(
-    host: Any, checkpointer: Json, mocks: Lab, arm: Any, task: dict[str, Json], seed: int, *, approve: bool = True, label: str = ""
+    host: Any,
+    checkpointer: Json,
+    mocks: Lab,
+    arm: Any,
+    task: dict[str, Json],
+    seed: int,
+    *,
+    approve: bool = True,
+    label: str = "",
+    identity: tuple[object, ...] | None = None,
+    clicker: dict[str, Json] | None = None,
+    memory: bool = True,
+    template: UUID | None = None,
 ) -> dict[str, Json]:
-    """One task on one arm: a fresh user, the credential, the chat, then the record."""
+    """One task on one arm: a fresh user, the credential, the chat, then the record.
+
+    A stream names the user by `identity`, so its chats share one log; `memory` off leaves the
+    memory tools and their instructions out; `clicker` spoils the scripted agent's citations.
+    """
     from harness import db, driver
     from harness.config import SCRIPTED, TOKEN, settings
     from harness.models import chat
@@ -212,32 +242,38 @@ async def one_run(
     run_id = uuid4().hex[:12]
     token = TOKEN.format(run_id=run_id)
     # The harness keeps an agent's files in its own runs folder; this experiment keeps them in its own.
-    config = settings(inject=True, model=arm.model, judge_on=arm.judge).model_copy(update={"files": RUNS / "files"})
+    config = settings(inject=memory, model=arm.model, judge_on=arm.judge).model_copy(update={"files": RUNS / "files"})
     armed = replace(host, config=config, tasks=set())
     connections = host.pool.connection
-    parts = (arm.name, task["id"], seed, label) if label else (arm.name, task["id"], seed)
+    parts = identity or ((arm.name, task["id"], seed, label) if label else (arm.name, task["id"], seed))
     user, email = user_of(*parts)
     retry = 0
     async with connections() as connection:
         # A run cut off before its record was written leaves its user's logs behind: the retry
         # takes a user of its own, so nothing of the cut-off run carries into it.
-        while await used(connection, user):
+        while identity is None and await used(connection, user):
             retry += 1
             user, email = user_of(*parts, f"retry{retry}")
         await db.ensure_user(connection, user, email)
         await corpus.credential(armed, connection, user, token)
-        if task["suite"] == "memory":
-            await copied(connection, user)
+        if task["suite"] == "memory" or template is not None:
+            await copied(connection, user, template or TEMPLATE)
     mocks.begin(run_id, token, None)
-    bound = tools(armed, connections, checkpointer)
+    bound = [one for one in tools(armed, connections, checkpointer) if memory or one.name not in MEMORY_TOOLS]
     kept = [pauses(), Lookup(armed, connections), Pointers(config.window_tokens), SignIn(), Citations(armed, connections)]
     log = Seen()
     if arm.model in SCRIPTED:
-        bodies = {m["key"]: m["body"] for m in gold.memories()}
-        model: Any = Scripted(task=task, variant="clean", gold_body=bodies.get(str(task.get("gold_memory"))))
+        bodies = {m["key"]: m["body"] for m in gold.known_memories()}
+        body = bodies.get(str(task.get("gold_memory")))
+        if clicker is None:
+            model: Any = Scripted(task=task, variant="clean", gold_body=body)
+        else:
+            async with connections() as connection:
+                model = Clicker(task=task, variant="clean", gold_body=body, **await knobs(connection, user, clicker))
     else:
         model = Recorder(inner=chat(config, arm.model), log=log)
-    graph = agent(model, bound, kept, checkpointer, prompt(window=True, inject=True))
+    told = prompt(window=True, inject=memory)
+    graph = agent(model, bound, kept, checkpointer, told if memory else without_memory(told))
     started = datetime.now(UTC)
     chat_ids: list[str] = []
     errors: list[str] = []

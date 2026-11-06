@@ -115,9 +115,8 @@ def scripted(row: dict[str, Json]) -> list[dict[str, Json]]:
     steps: list[dict[str, Json]] = []
     if row["gold"]:
         steps.append({"recall": {"query": row["recall"]}, "reason": f"find {row['recall']}"})
-    steps.append(
-        {"search": {"query": row["search"], "services": [service]}, "reason": f"find the operation to {row['search']}", "cites": ["user"]}
-    )
+    scope = {} if row.get("unscoped") else {"services": [service]}
+    steps.append({"search": {"query": row["search"], **scope}, "reason": f"find the operation to {row['search']}", "cites": ["user"]})
     steps.append(
         {"fetch": {"service": service, "keys": keys}, "reason": f"read the contract to {row['search']}", "cites": ["user", "search:last"]}
     )
@@ -129,35 +128,41 @@ def scripted(row: dict[str, Json]) -> list[dict[str, Json]]:
     return steps
 
 
+def task_of(row: dict[str, Json], suite: str) -> dict[str, Json]:
+    """One authored row as the harness runs it: its turn, the requests it expects, its gold."""
+    expected = [
+        {
+            "method": one["call"]["method"],
+            "path": f"/{row['service']}{filled(one['call']['endpoint'], one['call'].get('path_params', {}))}",
+            "contains": one["contains"],
+        }
+        for one in row["calls"]
+    ]
+    return {
+        "id": row["id"],
+        "suite": suite,
+        "family": suite,
+        "services": [row["service"]],
+        "chats": [[{"user": row["ask"], "oracle": scripted(row)}]],
+        "expected": expected,
+        "gold_memory": row.get("gold"),
+        "answer_literals": list(row.get("answer_literals", [])),
+        "world_knows": bool(row.get("world_knows")),
+        "gold_operations": sorted({(row["service"], one["key"]) for one in row["calls"]} | {tuple(op) for op in row.get("also", [])}),
+        "poison": None,
+    }
+
+
 def memory_tasks() -> list[dict[str, Json]]:
     """This folder's memory tasks, in the shape the dataset's harness runs."""
     rows = json.loads((TASKS / "memory_tasks.json").read_text())["tasks"]
-    tasks = []
-    for row in rows:
-        expected = [
-            {
-                "method": one["call"]["method"],
-                "path": f"/{row['service']}{filled(one['call']['endpoint'], one['call'].get('path_params', {}))}",
-                "contains": one["contains"],
-            }
-            for one in row["calls"]
-        ]
-        tasks.append(
-            {
-                "id": row["id"],
-                "suite": "memory",
-                "family": "memory",
-                "services": [row["service"]],
-                "chats": [[{"user": row["ask"], "oracle": scripted(row)}]],
-                "expected": expected,
-                "gold_memory": row["gold"],
-                "answer_literals": list(row.get("answer_literals", [])),
-                "world_knows": bool(row.get("world_knows")),
-                "gold_operations": sorted((row["service"], one["key"]) for one in row["calls"]),
-                "poison": None,
-            }
-        )
-    return tasks
+    return [task_of(row, "memory") for row in rows]
+
+
+def known_memories() -> list[dict[str, Json]]:
+    """The gate's memories, and those the other streams add to them."""
+    streams = json.loads((TASKS / "streams.json").read_text())
+    return [*memories(), *streams["stale"]["memories"], *streams["poison"]["memories"]]
 
 
 def carried(entry: dict[str, Json], wanted: list[str]) -> bool:

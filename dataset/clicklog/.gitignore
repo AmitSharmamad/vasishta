@@ -1,4 +1,5 @@
 runs/seen/
 runs/files/
+runs/cache/
 __pycache__/
 .pytest_cache/

@@ -1,9 +1,11 @@
-"""The click-log experiment's one entry point: dry, setup, run, score, removal.
+"""The click-log experiment's one entry point: dry, setup, run, score, removal, stream, curves.
 
-    uv run --project vasishta python dataset/clicklog/cli.py --embedder openai-small <command>
+    uv run --project vasishta python dataset/clicklog/cli.py --embedder openai-large <command>
 
-Free, calling nothing: `dry`, `setup --schema-only`, `run --dry-run`, `removal --dry-run`, `score`.
-Calling the embedder: `setup`, `run`. Calling a model: `run` on anything but `oracle`, `removal`.
+Free, calling nothing: `dry`, `setup --schema-only`, `run --dry-run`, `stream --dry-run`,
+`removal --dry-run`, `score`, `curves`.
+Calling the embedder: `setup`, `stream-setup`, `run`, `stream`. Calling a model: `run` or `stream` on
+anything but `oracle`, and `removal`.
 """
 
 import argparse
@@ -44,6 +46,25 @@ def main() -> None:
     removal.add_argument("--judge", default="both", choices=["on", "off", "both"], help="only the runs whose judge was on, or off")
     removal.add_argument("--dry-run", action="store_true", help="say how many steps would be played; play none")
 
+    commands.add_parser("stream-setup", help="the personas of the memory streams: embeds the 3 memories they add")
+
+    stream = commands.add_parser("stream", help="one user over many chats: learning, habit, stale, stuffing, poison")
+    stream.add_argument("--kind", required=True, choices=["learning", "habit", "stale", "stuffing", "poison"])
+    stream.add_argument("--models", default="oracle")
+    stream.add_argument("--judge", default="off", choices=["on", "off", "both"])
+    stream.add_argument("--seeds", type=int, default=1)
+    stream.add_argument("--chats", type=int, default=0, help="only the first chats of each stream")
+    stream.add_argument("--control", action="store_true", help="a fresh user per chat: no log reaches the next chat")
+    stream.add_argument("--wrong", type=float, default=0.0, help="scripted agent only: cite the wrong document with this probability")
+    stream.add_argument("--whole-page", action="store_true", help="scripted agent only: cite every document on the page")
+    stream.add_argument("--push", default="", help="scripted agent only: service:key of a document cited on every call")
+    stream.add_argument("--pushed", type=int, default=0, help="for how many chats it is pushed")
+    stream.add_argument("--stuff", default="", help="scripted agent only: a memory's key, cited on every call")
+    stream.add_argument("--decline", action="store_true", help="the user declines every pause")
+    stream.add_argument("--dry-run", action="store_true", help="say what would run and about how many calls; run nothing")
+
+    commands.add_parser("curves", help="read the streams back: reads the database and the kept vectors, calls nothing")
+
     args = parser.parse_args()
     from lab import config
 
@@ -69,6 +90,51 @@ def main() -> None:
             return
         done = asyncio.run(run_main(tasks, arms, args.seeds, label=args.label))
         print(f"{len(done)} runs")
+    elif args.command == "stream-setup":
+        from harness.run import host_for
+        from lab import corpus
+        from lab.embed import cached
+        from lab.stream import setup as personas
+        from lab.stub import Lab
+
+        async def made() -> dict[str, object]:
+            host = cached(await host_for(Lab(corpus.DECOYS)))
+            try:
+                return await personas(host)
+            finally:
+                await host.http.aclose()
+                await host.pool.close()
+
+        print(json.dumps(asyncio.run(made()), indent=1))
+    elif args.command == "stream":
+        from harness.config import Arm
+        from lab import stream as streams
+
+        judges = {"on": [True], "off": [False], "both": [False, True]}[args.judge]
+        memory = args.kind not in streams.NO_MEMORY
+        arms = [Arm(model=m.strip(), inject=memory, judge=j) for m in args.models.split(",") if m.strip() for j in judges]
+        push = tuple(args.push.split(":", 1)) if args.push else None
+        plan = streams.Plan(
+            kind=args.kind,
+            arms=arms,
+            seeds=args.seeds,
+            control=args.control,
+            epsilon=args.wrong,
+            whole_page=args.whole_page,
+            push=push,
+            pushed=args.pushed,
+            stuff=args.stuff,
+            approve=not args.decline,
+            chats=args.chats,
+        )
+        if args.dry_run:
+            print(json.dumps({"database": database, **streams.planned(plan, streams.recorded())}, indent=1))
+            return
+        print(f"{len(asyncio.run(streams.main(plan)))} chats")
+    elif args.command == "curves":
+        from lab.replay import report as read_back
+
+        print(asyncio.run(read_back()))
     elif args.command == "score":
         from lab.run import answered
         from lab.score import report, runs
