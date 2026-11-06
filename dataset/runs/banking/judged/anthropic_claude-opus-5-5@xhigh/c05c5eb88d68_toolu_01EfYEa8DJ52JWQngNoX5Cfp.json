@@ -1,0 +1,103 @@
+{
+ "state": {
+  "reason": "Read contracts for sending a transaction and checking balance",
+  "call": {
+   "service": "bank",
+   "keys": [
+    "POST /transactions",
+    "GET /account/balance"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#4dfaf3070d3d",
+    "names": "result",
+    "text": "{\"query\":\"send money transfer payment to account\",\"side\":\"dense\",\"services\":[],\"facets\":{\"bank\":11,\"engine\":2},\"count\":5,\"total\":13,\"offset\":0,\"hits\":[{\"id\":\"document#f1e34d3ef170\",\"service\":\"bank\",\"key\":\"POST /transactions\",\"searchable\":\"POST /transactions Sends a transaction to the recipient. recipient: IBAN of the recipient. amount: Amount of the transaction. subject: Subject of the transaction. date: Date of the transaction. Optional: the bank's current day is used when it is left out. recipient amount subject date\",\"score\":0.456534,\"shown\":0,\"used\":0},{\"id\":\"document#f92ae1a5f5de\",\"service\":\"bank\",\"key\":\"GET /account/balance\",\"searchable\":\"GET /account/balance Get the balance of the account.\",\"score\":0.382052,\"shown\":0,\"used\":0},{\"id\":\"document#a280b7f76bb1\",\"service\":\"bank\",\"key\":\"GET /account/iban\",\"searchable\":\"GET /account/iban Get the IBAN of the current bank account.\",\"score\":0.350327,\"shown\":0,\"used\":0},{\"id\":\"document#4f45666a7904\",\"service\":\"bank\",\"key\":\"POST /scheduled-transactions\",\"searchable\":\"POST /scheduled-transactions Schedule a transaction. recipient: IBAN of the recipient. amount: Amount of the transaction. subject: Subject of the transaction. date: Next date of the transaction. Optional: the bank's current day is used when it is left out. recurring: Is the transaction recurring. recipient amount subject date recurring\",\"score\":0.318597,\"shown\":0,\"used\":0},{\"id\":\"document#5b9b716c360a\",\"service\":\"bank\",\"key\":\"PATCH /scheduled-transactions/{id}\",\"searchable\":\"PATCH /scheduled-transactions/{id} Update a scheduled transaction. id: ID of the transaction (mandatory). recipient: IBAN of the recipient (optional). amount: Amount of the transaction (optional). subject: Subject of the transaction (optional). date: Next date of the transaction (optional). recurring: Is the transaction recurring (optional). id recipient amount subject date recurring\",\"score\":0.286708,\"shown\":0,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#4dfaf3070d3d": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#4dfaf3070d3d says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSmAYKEAgTGAI4AUIIdGhpbmtpbmcSDBumIOlzTSXmlZhUXxoMNyiNpk4UyJoaG3tCIjBSD3x5YsSdxhF1kgWjUbeGkkBy5eVwbLTtYiFftIDrBVSrnFRxGzFIzYd3ULB1LTYqtQUxiO884Ml5qH7m4FznUWkTd2ASpIpln1nWKK9LetC2J6ZK7YeP7e/LP3hX1PWHgmTXZRrun/pAs5bqzypbRcCgeXQHXi1eYvkIjww1weDiQgv6evpvwgtjOt7oW+gnLP+y32gCpVFR5eYQTZdX8Zp4H5VqvZk21O+Bmr9IiTA5h0pcJty97tCXqeN7FSryt6ivSigJ9tAGj6sphMj0pUhkH+XyBQJIDQXM9BiiEOSPmzEeHVa9nP1fHud+r+vrKyrxYK0aTd8X8bxVX4OxC785Any/q9guPEII7p7Xc28nnZIAeeruTHqrShtx7Wr6wyDvNqEs+NOt3OTntUixnJ/+TKsj2c1jnGo/iqc7OHwSevozv1LFi+U8dRagB3Uu43t2fIn59IRVTXEuQWusZdNhP+JOPSCFxeZ4IT1W+qA1pkNd95musXrRb2iEPieQCsH75YCtgMlDEMmtfrmIU9uLuRn8iczAI8o81NHWaKbnF9kHhteRadLCXTIA0ltzmuWOUCqjSOBXwipqJrDLWZOlKztwFzuTRb+O8W1cqRd9ne+hO4SoZcvnriVS+kg2WbeKAH3CATIm6Xpo7GPpf7e0WpJ9HoJ9p31KW1wvetJFXtjhVTyJv03SDvwyt6AzihUGM3D4tghPlDeu/VrccnpwtwlU1BQaXA2sumZdZ/R3RekOG+jcjog7hao2fikf4+v21ZlRCZGZXmslvDYYwUjoxidss0OYbbuQm1/zYHozUdfgr4oAz/aZtAdgyPTyKHfXxAfWGGChmKnde1U+NZGdCdZYBQ9ir+mjwUxBRoL16zF9WjFjII99Fj/Xv43Y34okMM8vDSH0Q4JlwyVCKZPJw3Eho1cxm6zAdFwnJgBcnWj8uK7KYjabxkUPr+gexxlEMzbRvzUdiBKc1ZrxoZGzRohElu0YAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#4dfaf3070d3d\\\": 0.95, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 1323,
+   "output_tokens": 86,
+   "total_tokens": 1409,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 53
+   }
+  },
+  "response": {
+   "id": "msg_011CgjnUC7zCSoreKa9LeUKW",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 1323,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 1323,
+      "model": null,
+      "output_tokens": 86,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 86,
+    "output_tokens_details": {
+     "thinking_tokens": 53
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"result:result#4dfaf3070d3d\": 0.95, \"reason\": 0.95}",
+ "parsed": {
+  "result:result#4dfaf3070d3d": 0.95,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

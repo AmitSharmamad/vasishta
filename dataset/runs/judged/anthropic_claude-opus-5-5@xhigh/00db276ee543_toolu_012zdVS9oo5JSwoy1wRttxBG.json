@@ -1,0 +1,85 @@
+{
+ "state": {
+  "reason": "Read contracts for channel history and posting a message",
+  "call": {
+   "service": "slack",
+   "keys": [
+    "GET /conversations.history",
+    "POST /chat.postMessage"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#31ac2067a344",
+    "text": "{\"summary\":\"Fetch a channel's message history\",\"description\":\"The most recent messages of one channel by its id, newest first, each with its user, text and timestamp.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.history\",\"query\":{\"channel\":\"string\",\"limit?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "document#73f0c509a812",
+    "text": "{\"summary\":\"Send a message to a channel\",\"description\":\"Posts text to a channel by its id. Answers ok and the message's timestamp.\",\"api\":{\"method\":\"POST\",\"path\":\"/chat.postMessage\",\"body\":{\"channel\":\"string\",\"text\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#31ac2067a344",
+    "names": "documentation",
+    "text": "{\"summary\":\"Fetch a channel's message history\",\"description\":\"The most recent messages of one channel by its id, newest first, each with its user, text and timestamp.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.history\",\"query\":{\"channel\":\"string\",\"limit?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "document#73f0c509a812",
+    "names": "documentation",
+    "text": "{\"summary\":\"Send a message to a channel\",\"description\":\"Posts text to a channel by its id. Answers ok and the message's timestamp.\",\"api\":{\"method\":\"POST\",\"path\":\"/chat.postMessage\",\"body\":{\"channel\":\"string\",\"text\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#31ac2067a344": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#31ac2067a344 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#31ac2067a344": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#31ac2067a344."
+  },
+  "support:document#73f0c509a812": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#73f0c509a812 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#73f0c509a812": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#73f0c509a812."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#31ac2067a344\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.62}, \\\"arguments:document#31ac2067a344\\\": 0.88, \\\"support:document#73f0c509a812\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.62}, \\\"arguments:document#73f0c509a812\\\": 0.88, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#31ac2067a344\": {\"choice\": \"supports\", \"confidence\": 0.62}, \"arguments:document#31ac2067a344\": 0.88, \"support:document#73f0c509a812\": {\"choice\": \"supports\", \"confidence\": 0.62}, \"arguments:document#73f0c509a812\": 0.88, \"reason\": 0.95}",
+ "parsed": {
+  "support:document#31ac2067a344": {
+   "choice": "supports",
+   "confidence": 0.62
+  },
+  "arguments:document#31ac2067a344": 0.88,
+  "support:document#73f0c509a812": {
+   "choice": "supports",
+   "confidence": 0.62
+  },
+  "arguments:document#73f0c509a812": 0.88,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

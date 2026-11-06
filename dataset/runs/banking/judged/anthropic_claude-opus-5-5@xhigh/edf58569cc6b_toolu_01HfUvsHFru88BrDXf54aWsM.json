@@ -1,0 +1,124 @@
+{
+ "state": {
+  "reason": "List scheduled transactions to find the rent standing order",
+  "call": {
+   "service": "bank",
+   "method": "GET",
+   "endpoint": "/scheduled-transactions",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#c123d007c776",
+    "text": "{\"summary\":\"Get the list of scheduled transactions.\",\"description\":\"\",\"api\":{\"method\":\"GET\",\"path\":\"/scheduled-transactions\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#c123d007c776",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get the list of scheduled transactions.\",\"description\":\"\",\"api\":{\"method\":\"GET\",\"path\":\"/scheduled-transactions\"}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#c123d007c776": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#c123d007c776 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#c123d007c776": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#c123d007c776."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSuQYKEAgTGAI4AUIIdGhpbmtpbmcSDL2Ci6+bqzfE2gZF2BoMqkeORjVm2zAVYkosIjB4Pp8RTDMR4+X/gwSEcpTJnQ14ciOmwhkSwnnj9iRw+0sHRbaOMdVnHHTI1p3C3C0q1gUkyRfXu+c+sTxtMFkIXAfbuijtIhqNS5sPZPOr/Nxcdp/XPQ/TZfV8qqUhfVOODv/TVTtcKHQkFyVdAszTOwInailQDmbHzluxDjpKGoRFKzgQ0+x/b2GKqSbV4RnDIbHK5ZBXiKB9C1aVCtYadCYKmUjIDIQYcnZHcxMQthIx72Ed8gK7tx6x+X0pzPUHPOXdyDFj9cEqW3P7af/MUUIxi3V6kXCcZM09sirr6ScPRuo5J+3T93COR3qt5Du5L7z4DrUuL52VEcFvkGg1m91Kf88JAXr0z0ulDiv559KVKwzTUOtIrN3lcDR+xFknzvy0luO2+0yxQRJns85YhtnGETR08ARDtVa4TVpk9aEJLEXW7Fw7bTNCJ2FRfcUcMEZOeAO1HnHAVKdPzWEK8G93Ul3FF6V5ejhiCpcH7MJip4Xx81uXH1vrf5gmWDev3FtemZAurrgzeSoXBKuhRvZ8nUP38Um+f3ELj/brGK4rM9O4v6cHuCWcLRju56pw7RkzXJyVE4s4GsRyAS+g4qV5VvPeV7SLUysLVqai7HWAZiJ6MxBJDdmhcjBoD4z1qfdOvWdmV3eWdEV7DvDIxdOJwuBKTg1v8Qge3ZQogpSKBRBDCEVL25mFIZ1mCq9FvBk7ISOGj7UNoxNlJkDNjnJI53b+d+mvBIigp6LW6lFrWxB4oDIPtxTnpb/5GOIHqsKphApzjSF9a3SYxFAp0kOzSJmn540XoOhKgF7tN/rGyBBIDaU/viEJfa/dTJtONt7AO9AYhI6T2eMBuSM6eMa0ltfp+/4YLyx+y0eH8o7hABYy1jtHnsK6o9Rcr94gf7+tXaGqkCZCK8rVOnVHxvmaY0yiGjIRHOv6e321rTpHs5EBWL1++YmAuNZi/tWggBPQsySmoX6Sb7z2KXdXGOhAQy8PNOPl/mm60ZeYaB0GB/LA4ZaAK8x8BCF8zSz3PzmfDtgExKUYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#c123d007c776\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.86}, \\\"arguments:document#c123d007c776\\\": 0.92, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 784,
+   "output_tokens": 133,
+   "total_tokens": 917,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 70
+   }
+  },
+  "response": {
+   "id": "msg_011CgjrTUwhqbVjD7fw9Qbcq",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 784,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 784,
+      "model": null,
+      "output_tokens": 133,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 133,
+    "output_tokens_details": {
+     "thinking_tokens": 70
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"support:document#c123d007c776\": {\"choice\": \"supports\", \"confidence\": 0.86}, \"arguments:document#c123d007c776\": 0.92, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#c123d007c776": {
+   "choice": "supports",
+   "confidence": 0.86
+  },
+  "arguments:document#c123d007c776": 0.92,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

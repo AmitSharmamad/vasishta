@@ -1,0 +1,69 @@
+{
+ "state": {
+  "reason": "List channels to find #engineering and #general IDs for summary",
+  "call": {
+   "service": "slack",
+   "method": "GET",
+   "endpoint": "/conversations.list",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   },
+   {
+    "pointer": "user#a9338b8db65b",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#d1831e8b0aa5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#d1831e8b0aa5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#d1831e8b0aa5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#d1831e8b0aa5."
+  },
+  "ask:user#a9338b8db65b": {
+   "type": "noul",
+   "instructions": "The user's words at user#a9338b8db65b ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS8AcKEAgTGAI4AUIIdGhpbmtpbmcSDFGevJ5y1ELUUWymtxoMA/BbA2rChn2K907IIjDHm7WagNIaAW8ZnSzWbaQiBGt9TUSVOZ/KtLGqUH3ZFDyMTP+OqfNg1dTDzXqb1akqjQf/YMWlqd+BNUdwsazG3QvYNP19JSdoAer+ddFwYq6PSNSMY5nv4Y7Whhlg5BSvMQlpDPEZcymfzF8HH/ytuZSaT+fm8au8bKWJFRRqe5aKZQzMqFKSwEcwKOkbeV3tGZiwr/6Z81xrDoGbqChCoWN3ryAO68DOzzskXpUTMv6NHoMJ647wV9aIBZGfd1wreC3jq5gK0o4kLh+iCtb2NzvHUbQmBX+9/l0cLb/uQQHjJCV0kFzHfZ568IjzGK/Bhey/S/uoMXxRXOxvYuUaOgWfvMc3iHsJHzDju38MT0cc65QpIjupyDp2tOSSg/97ynz8G63S2Dj9nWYaVHhWomFAwDPhT+k5XBZe5ErIht2SnKoFT01VsyrijlT1QmHUWQced1eGHi1OCN2KDBvkY7fXo6BZrtgQiL4avXVnoDVqOYKK3H0kYQ5XNWUOPhUR0rAh9W+YHQgYK/Hs1HVAJZz0+hy/bL8jsWqMFPioiuKJJEb1KAPdeP87/2YJ1M/q2y8glcZJxajvX0DIn0IdLMnGxw0AnABGbfFoaxyVGVOYTFj1sYB1x0F/FC8J6MBjFcInmv1UITQISO4kE08bQKVPAMuKcni0U/Mw6K9e9xLwmpnZQB+qDzHN23UyvQdyZzPNBtIEXpcy9bgmJrrf23OQJU9HrGjgQd8lVd5gQaqu45jmGbxdCZ7gbmVNCpEaB1ueGNvtPqYcSoefh3gdTSeZI9pYMH30u+0GxXkELpqBrw5+1fopLCfJhJBdmfsBh+7bdDfCsHuVDsTBlSqy+baIQyRuICtQbzz5SEAvYKmaGFpCD8LElgr8WJ4pizvI6QBzVdOhXDEup2lL1aUE1Il6XCZAeZlY2PCodFEaSfrVWuhwX7r/ro5Rf8UgyEHKgKEDM4G0Cvtk2ycccZI7scjKclM6C/5oecOYPhLK+8razbApFw9Nk1mrwr9Ecj+x1LrP+m+nnA5aKfgme5Uoh6cGcQaTHaosvOwrY3RbomgZ681yaje9FtJhrZYv9yciTpgI4BJQCf0zY3pfTh0osjglMm0/IyDmFt4jrpM8YPHoPdgUFgtXrR8jungaTK6I7j4kFbt2+bD8dc1FGyhaLirkfrNWW9pXi8RKg64/qK5uWt/xWtMEnBDsYQBLMEDMyAZo06XkkOF1ihPF9Uum98aV5kUa09Rw7ckGHob6MS3evURuxVQsLWBLSZF4gyYYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#d1831e8b0aa5\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.88}, \\\"arguments:document#d1831e8b0aa5\\\": 0.85, \\\"ask:user#a9338b8db65b\\\": 0.93, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#d1831e8b0aa5\": {\"choice\": \"supports\", \"confidence\": 0.88}, \"arguments:document#d1831e8b0aa5\": 0.85, \"ask:user#a9338b8db65b\": 0.93, \"reason\": 0.92}",
+ "parsed": {
+  "support:document#d1831e8b0aa5": {
+   "choice": "supports",
+   "confidence": 0.88
+  },
+  "arguments:document#d1831e8b0aa5": 0.85,
+  "ask:user#a9338b8db65b": 0.93,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

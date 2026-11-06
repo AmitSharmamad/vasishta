@@ -1,0 +1,82 @@
+{
+ "state": {
+  "reason": "List the user's GitHub repos to find the vasishta repo and its owner, so its README.md can be read",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/user/repos",
+   "path_params": {},
+   "query_params": {
+    "sort": "updated",
+    "per_page": 100
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#a8d8a7ca2585",
+    "names": "ask",
+    "text": "summarize README.md of my vasishta repo"
+   },
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "result#eec57c2867b2",
+    "names": "result",
+    "text": "[{\"document\":\"document#5a614d2cf678\",\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}},{\"document\":\"document#6b0c32b02b86\",\"summary\":\"Get repository content\",\"description\":\"A file's content by path, as text, with its name and size.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/contents/{path}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"path\":\"string\"}}}]"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "ask:user#a8d8a7ca2585": {
+   "type": "noul",
+   "instructions": "The user's words at user#a8d8a7ca2585 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#eec57c2867b2": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#eec57c2867b2 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS7woKEAgTGAI4AUIIdGhpbmtpbmcSDKZ8OVnFDhtEr8M6vhoMseC6b6zy+60u8fgJIjBYBPL0zkI/uobVkFElpBI69kiJ78eG4tLQY8+gOOowNHt/yPKTSoTGjsv/lDA+SrAqjArzygcAttM/MX5ZoRFNFwbvFLNir+kpB5iV2HMgdP6IT5h9G+gft5VWEOxXVKurJR5qbsZtIqf1zhJBzXIJxUYpyY54vs0KKtHUrAIGIf3WSfpujqkqHJhewY4UPZqSHkLWGfqDKItdizZN9xUjT0cePGdmt4WlJN27DDi7i8bMKtbn6fg63zqNZy/7KaIT5GfMSHcI1jxyKP+xfZDlsPndCtaRSIEQ2uFiXKRUvQNHah5Ix9JsKQvkznFEM9NUhc2cDVpp4B1KXaK1AxhT2RSEOrYHedGnuCFC6E1UEHoXz/Pk9bnr7W6keZjj0TZOEple/J5kiqV7/mv7uxTDmOcK2v4JzkDVug6mpVccqfEcyPk/5N/pDutZBd05t6wphsrejIIf9NtrUgeK9a7lQFTllG3vLEkvPpBRMkWPPGbkIqhWuw8uLs18GUNYT9UciEUU/wkkSeale4K6kd6HdTTcV8mt65/L4cE/I2W1caxR1AoD2U3HrFXGRhb+fRbfi/UUqzhJcx5iyJmpR3WtkizARxJp8Xe/rj2k0L57I/oRm6nUlCOCq0Rj3R3vr7L/MkXdleYXYYXMohQ0a754dS/N1+rrvTvTwLxvrFKSYDeZaE1AjDbSX7yWhl8DciI1jYbbCcfpca/3/nQs5gOz9S9cYKB4jBlXIXJRYveTsKYwEifRXp5QaLvhI7mVMi/kNy6O9smqSktujV5a6ELNVar9bPJe/+1XBbMaAj9mehFlfsDkeDKATM+2emJ7sWD4FrZRMmJlxeMtwCaJfAud92k2hneDWuGC5eHkRF5tCfk1ptqE9b+QMkxWpCgCSc2QD9T984vKecI/KzJb55rw6Rncoi0dPCuYBaxPZD48OLYkkC/MwgHmSmX4BA86njF3mztFqA0SMDZXhCsn0Cma1zgCmWjHntkfc8rIgd6R1HxeZtSKoH5O3RM7lOp0rKbdwcf5EHzPW6DUcD3qawh15nJScXmYCpflbHo8RozIzLkvhWK3hF8BOzMhqFXlZiLRT5BdW9KYpuG9g8h4YfPDI1/sge6YO8ipLQQUSUAsRyf375fZiyRbGnqND2T+BvJ7ZKm3YHH3sspiHy6Y/Dk3rT2wh3e6WvNNusz3yq+rpy4jyjLWi1lDGsoUFRIupnRmUvrdQ1/1FdZJqRSyRfyXfWUDBlk9lwSjONMcvsKV/aKHNI5ufkzWfnI++70/qKXj9y4Y9c+Pb83B+U/nahHN67vkaL8HtQFOdDDqbsX7OU34NvWRCDjLFCc2nhos1gnYdryPnggSUcnOTd6NKbBlukyHmV0DsaPVHI+lSHzpuSD5QxgjTSYMCJqnAEBLB7KoDtdxd5//ssFsdbusMGfaDC4B7O401i1RXt9P14dliwmjGGYCILzrfnnEG9S++VkiWfETz9PMmZWQtUka99EiLNYM6I/1LY2KXMyeSc5/4X4C+FTeRqWgUq2jNG9v69IGamULjgLVkcvUb2aVu65/aVw9bapjXck9YOtiwAZpqmn2Rvlhp5Ap8z1nqBC3di/8yNR0YESmQU6wIIQKw0wBsdQ994JSCBWEaJYRYe/ifyDVWgLvio/KK4Y/3nSiAp8EMTTYt0n3ehCdt9H1vPUNQw8qM6rBKGdEM6U+sGBhGo4KK8Et13MxKTyD2MosCENXWm+AKknrWzMGDqqBzoqi1rhu7r55LCNuiv93I0MgVi9qgNFAV1q6DzQvMf1trRgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#5a614d2cf678\\\": 0.9, \\\"ask:user#a8d8a7ca2585\\\": 0.9, \\\"result:result#eec57c2867b2\\\": 0.88, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#5a614d2cf678\": 0.9, \"ask:user#a8d8a7ca2585\": 0.9, \"result:result#eec57c2867b2\": 0.88, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#5a614d2cf678": 0.9,
+  "ask:user#a8d8a7ca2585": 0.9,
+  "result:result#eec57c2867b2": 0.88,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

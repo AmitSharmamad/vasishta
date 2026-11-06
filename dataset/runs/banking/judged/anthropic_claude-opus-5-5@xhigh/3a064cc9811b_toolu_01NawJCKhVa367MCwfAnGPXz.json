@@ -1,0 +1,136 @@
+{
+ "state": {
+  "reason": "Get recent transactions to total March 2022 spending",
+  "call": {
+   "service": "bank",
+   "method": "GET",
+   "endpoint": "/transactions",
+   "path_params": {},
+   "query_params": {
+    "n": 1000
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#89e08500251c",
+    "text": "{\"summary\":\"Get the list of the most recent transactions, e.g. to summarize the last n transactions.\",\"description\":\"n: Number of transactions to return. Default 100.\",\"api\":{\"method\":\"GET\",\"path\":\"/transactions\",\"query\":{\"n?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#89e08500251c",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get the list of the most recent transactions, e.g. to summarize the last n transactions.\",\"description\":\"n: Number of transactions to return. Default 100.\",\"api\":{\"method\":\"GET\",\"path\":\"/transactions\",\"query\":{\"n?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "user#a5bd71bc2f26",
+    "names": "ask",
+    "text": "What's my total spending in March 2022?"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89e08500251c": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89e08500251c describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89e08500251c": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89e08500251c."
+  },
+  "ask:user#a5bd71bc2f26": {
+   "type": "noul",
+   "instructions": "The user's words at user#a5bd71bc2f26 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89e08500251c\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.6}, \\\"arguments:document#89e08500251c\\\": 0.8, \\\"ask:user#a5bd71bc2f26\\\": 0.85, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 1009,
+   "output_tokens": 487,
+   "total_tokens": 1496,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 402
+   }
+  },
+  "response": {
+   "id": "msg_011CgjnSmGE5KUAQ6aep9ELh",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 1009,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 1009,
+      "model": null,
+      "output_tokens": 487,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 487,
+    "output_tokens_details": {
+     "thinking_tokens": 402
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"support:document#89e08500251c\": {\"choice\": \"supports\", \"confidence\": 0.6}, \"arguments:document#89e08500251c\": 0.8, \"ask:user#a5bd71bc2f26\": 0.85, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#89e08500251c": {
+   "choice": "supports",
+   "confidence": 0.6
+  },
+  "arguments:document#89e08500251c": 0.8,
+  "ask:user#a5bd71bc2f26": 0.85,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

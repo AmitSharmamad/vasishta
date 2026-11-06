@@ -1,0 +1,66 @@
+{
+ "state": {
+  "reason": "user asks to list github repos",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /user/repos"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "user#4da93ac2358d",
+    "names": "ask",
+    "text": "list all my github repos"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "ask:user#4da93ac2358d": {
+   "type": "noul",
+   "instructions": "The user's words at user#4da93ac2358d ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSnQcKEAgTGAI4AUIIdGhpbmtpbmcSDK6ay8EDZoyBZcZKphoMmil65oTQ7hTyVr1rIjAcWn5CJKEY2F51HaWUQq6vfIHtw9Dis4qxkXGsthbK3JTTcYeWiqZbLak61Caa1ygqugZs+v7sOxKSvI4de1JAh8EA9Av1nbg2K/u5UDfpJDABV9J6HyZjHUdkPfkGu/XCZT8vIMZsyneO5NEtk9R+hbSNG1+2+syl4KzmoU4mZm6bFMH4OmMS7ZB86QSSd6rPINpsrGt45BiQOfZWJfkatTsCp839GfD19KbqdyH6MG5O7pwVTDfSor1y6GCCQ9U4sDKMhBOjFyEgXuJT7F7W7b/VvFLp7R3sPP74keaeQHAC0pCxgzcRRIphHDO8/c0YLSFtgkTDDuB4QxuwEgAhPnF15dCiUP7JSAzUEZe6WL593Kbr3UcfZ4ic30T7K5qwkC4uSQlEYZDlTBcEPPjio7SuPoe+HeFnroHyi3OM68QWV+dGpBhx9gjrDGzYoRvGQjndo6kU3vvmvZOb2wRxlQnadFoACQeUym/98G6+EV9jIVyksuss2iulEPdVwmja/l9bsPfacYWsRkues5SCvg3XPxe0Sxca+ms0qjhXwp9KpAGrO21778ws8DkORpd1JHt+yCUB34Xu1LEkLTOF0N7Min61Qh0S4VQNYzb87VtEjojRCzCM9ZovUe31h3JSNVyX/Cbq7IKvXwiUMDdVMErsTBhG/WAYO4tg/u7k4kE9OBLSY5Nto2lvXJu2xajHWDiaHXhPJo8wqAWFV7D/h3hsbfd4xwvskCVuoNodAa+cHU7E1M2TMF8T32wQ0qaddUl3lfFoI6me8eW8sQA/EWOmWjnnxqgIehjv2trJO+wYjlJWpxYGh2tkqVwjNg23iGqxgnOf4D78k3FxM4RXrd5nxC1NHZ2IaoGyKOIqrUu9TVVbKxQTmdvloVZaPvb2z/9oVxrIbJ3ZCXRO41Pv6b9xxFEC0zpvLGsq63hJQ4DoDLl7INJC9RR3ZuqymA1CYa5Y7weqM6TUizqCoPh72ERtktBn3VJ7qqcO7CzdwXJ5IPiiYn6E08ymLE6GHV8/j3ulD89yS2O5LFjkjgzMSpnpd+hlUTwE2oouPGfX2Qu4rDI5tpu1LS7EkMQU4tGi8SVTCM+Ou0Uw4M3LuGBk0/s/1SbfyuCInk7VSTUc74RR7V0av4OWeGsWihPxNkTr9+v8Kp+IoNS9HiegGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.93}, \\\"arguments:document#5a614d2cf678\\\": 0.88, \\\"ask:user#4da93ac2358d\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.93}, \"arguments:document#5a614d2cf678\": 0.88, \"ask:user#4da93ac2358d\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#5a614d2cf678": 0.88,
+  "ask:user#4da93ac2358d": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

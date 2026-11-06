@@ -1,0 +1,73 @@
+{
+ "state": {
+  "reason": "Search the web for the aposix agent spec",
+  "call": {
+   "method": "GET",
+   "endpoint": "/search",
+   "path_params": {},
+   "query_params": {
+    "q": "aposix agent spec verdict",
+    "n": 5
+   },
+   "body": null,
+   "headers": {},
+   "pin": false,
+   "service": null
+  },
+  "documents": [
+   {
+    "pointer": "document#f8c6c80a9768",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#ab4dc1f2b0fc",
+    "names": "ask",
+    "text": "search the web for the aposix agent spec and tell me what a verdict is"
+   },
+   {
+    "pointer": "document#f8c6c80a9768",
+    "names": "documentation",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f8c6c80a9768": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f8c6c80a9768 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f8c6c80a9768": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f8c6c80a9768."
+  },
+  "ask:user#ab4dc1f2b0fc": {
+   "type": "noul",
+   "instructions": "The user's words at user#ab4dc1f2b0fc ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSjwcKEAgTGAI4AUIIdGhpbmtpbmcSDM4fO5MUq49Pv7iVDBoMZDgKTk5zRoyPRzIWIjBC8SWgg9sVYUZAn0kce8U3rXg7K+RrdokjI+fkNMj9jcuTzmsdqriDDmix+jcn6TEqrAbglMPU+VYBXrWB2qMqZJbASTsHFNlim4PcLxebOL/uMEdm+GrOw4F8tVvujN++v9onCg/Dy0Q1IqZu5Zk6UFUaMAKoiQ8mY3fhHw8B9e8naiolhN3YZ/gXrCLr8LBJehC9UGtfSLClSH4hGRheBsx5GLFKeDzSH8soadvIH8Ka6rcSAhpXwqQiCqclYFncp/jPzkpaC+sDO8FZqpHY2APILMZxi0MlOHh2L+eMygyCBissh9ZFVWfu4YeincYzqzCIhD+OpcUaSlrQLIuWSiJTCvTGj8A03PhDOxq0Lay7eRGwwzLtfQidxfYatxy4GQFEPXjIsTUnEAkX/YjI/xv0Wq6HF1TPIjaRsnMRdFN2JFh0Kr4MnMVMNfkkIUzIuPRU7+5cHJ3tb+7CCvKHNd4I2Dn5AShVoK5VlowP18SNYCn6O3GxL+jWcvgul5iaBeXxeMKoPdbk87TmD9Iry6f11KU6oYbbb8MDA9wNhQ90JXiKibfH4Tue/O2lUBUyLezSCmnqFMiA/0PsGyrnA1+FkP5WI4PwmPlJqokeeyQZC3EuWAZQo1xHYATPhXoX2CPeLWv7QVQo2GqP/+6NBAgYRdSpq2PlVXgY1kzUh44IrBCOREtntS3uyT8gIPd//hK2PrgMNpDUC41+Rc9fKPqXEmTOT90uzLnRiQnN7dOQrqj6Ds+TllbhACQIk0Jay1ogCMQZGRGD7lWhJWnEEldAlQtf/TGSf0xo2NqD/D+swaYpOv3Uf/FIWaAucPXEoTXxJh9ChQP45vyfGhxPHGnNh15XQFhMRha0a35CDBLx1HsswJoHGfqHIz7sEvoPu2dKvogHsUk4iu6dRQlYVJNPlKZxdw7FTgX0XLR1NJ8cNOurvmZmwgIwyHtHQdkapbbpy9NJa8CVTCxKiYLfl7Iwsgwp9LAaopMOa5xL9Ur/NFnkNMWxlu4dH6vpyAGXv6TsUvPDGB3DbS3HoGTOnAi0GveHq//YaQPl5lHk2Y9p5Z450yOKNbcL1NQCO9hSlseL2jGaJxux9/42UJ7QvHk4XYeB4krbLGXUXCP6K2LKVomnJl3/nVvLtRt/aBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#f8c6c80a9768\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#f8c6c80a9768\\\": 0.92, \\\"ask:user#ab4dc1f2b0fc\\\": 0.96, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#f8c6c80a9768\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#f8c6c80a9768\": 0.92, \"ask:user#ab4dc1f2b0fc\": 0.96, \"reason\": 0.93}",
+ "parsed": {
+  "support:document#f8c6c80a9768": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#f8c6c80a9768": 0.92,
+  "ask:user#ab4dc1f2b0fc": 0.96,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

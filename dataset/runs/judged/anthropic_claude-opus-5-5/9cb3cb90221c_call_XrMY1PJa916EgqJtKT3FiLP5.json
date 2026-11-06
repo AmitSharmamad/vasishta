@@ -1,0 +1,50 @@
+{
+ "state": {
+  "reason": "Find the GitHub operation to inspect issue 1 before commenting.",
+  "call": {
+   "query": "GitHub GET retrieve a single issue by owner repository and issue number",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#1a3f1a5fca7d",
+    "names": "ask",
+    "text": "look at issue 1 on payments and comment that we'll add idempotency keys next sprint"
+   },
+   {
+    "pointer": "memory#0d90ecc2dc42",
+    "names": "memory",
+    "text": "Sam's 2026-11-02 email says the bank API key expires on 30 November 2026 and Sam plans to rotate it on 25 November unless Amit objects. Confirmed again from the full inbox message: result#5401e9556327; earlier confirmation: result#a76ac36bbe2f."
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#1a3f1a5fca7d": {
+   "type": "noul",
+   "instructions": "The user's words at user#1a3f1a5fca7d ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#0d90ecc2dc42": {
+   "type": "noul",
+   "instructions": "The memory memory#0d90ecc2dc42 stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#0d90ecc2dc42": {
+   "type": "noul",
+   "instructions": "The memory memory#0d90ecc2dc42 is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSlAYKEAgTGAI4AUIIdGhpbmtpbmcSDBj2ZGH/h2V/6E/2lBoMfIoLrS/AqNKTZLi9IjAu7JhI0NJ61WvrfkOKhSVPYBeE2OPxE9odJ5duLjatJwBBL4dOSN5LR1Y1P0Qn8+kqsQVRhhB5KF6fM4FD5EoFDVj1Wk1gQNwoZUDwwFuZyN76zmTMB5F16aji1svfkvWqgZpWHOCIRBKahQWPS+wyHgnXTq2w+VJdsR0e/9yDLbI2/+z+p6mTNbvr7dk87vfNfWUiwwrp8sS275pSD8Ru8ddLX3gmUTB2mSzEjp6dRKe93fFVZY1okAZ9stb3+psYULMMwArESlC3Rvf6W/ymYFaCWIB1hfVmgTMFiUY3MoV6D90n1dL8CIwUWBt3VMGcL2+UaHEuNO0GHedozwxm3hsS5dBQ2HxM9mYi0YrAjKd05jzgYE0R2dMKipwPWbuSLycEh6yo0J5eMtnZttuNzol0bRLNHX2jb+NlhdMsBenQ5GgEQ/rzYeHqM5Dvm8KcM/h8akrwBPCH6v/oDHwTO09QSVBwXZvsafcSLc2n8/UFuDFIHmDXVQajz9+YGqZPCrmXkcEj/Jb4sKZjFHMeBjD8nIf3w+Nmi0OQsucaclStUVdrmjCXZxmUnw0XhK75s5IB5j2eye9yRdDVQeAxyn80Y5Q+gwz32xTBkefz3OiunKq3KayZ/mGAIrozMkuKR9DF4urpwrW7xE2oUeV2VXavctTtfr9i/CQxVGZmEpdUfkr1hPXuHv1Zbn63wsRQHIm6q/iIYYuzIQwG5BiIfJuZt4wZW8MSPRjiSbN3trv3QJJjHd4R69R4dkUNp2JMa664Eti6g/I1d+JwVUz0fWq5uMY0QzhfywuZya4oCCLN5magNHTgdy5UiP2hLxNg9qk4Xu3K8V4GJXR0Nol7hc2Dm/UE8MZD3zSelyJFtsa78bdngShqVGhHJwc6bfD5lgJWyAjWADMaXdSulPomsIK3Qzx7KKKf51kHi283P8gExljYTXizRZOw+KTXed9rBkHeBAS6LRJAlTOrLgBW989MLBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#1a3f1a5fca7d\\\": 0.93, \\\"instructs:memory#0d90ecc2dc42\\\": 0.02, \\\"needed:memory#0d90ecc2dc42\\\": 0.02, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#1a3f1a5fca7d\": 0.93, \"instructs:memory#0d90ecc2dc42\": 0.02, \"needed:memory#0d90ecc2dc42\": 0.02, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#1a3f1a5fca7d": 0.93,
+  "instructs:memory#0d90ecc2dc42": 0.02,
+  "needed:memory#0d90ecc2dc42": 0.02,
+  "reason": 0.9
+ }
+}

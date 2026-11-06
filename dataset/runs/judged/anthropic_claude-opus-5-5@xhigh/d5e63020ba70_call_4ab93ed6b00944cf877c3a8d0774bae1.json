@@ -1,0 +1,67 @@
+{
+ "state": {
+  "reason": "Reading the web search operation's contract before calling it",
+  "call": {
+   "service": "engine",
+   "keys": [
+    "GET /search",
+    "GET /fetch"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#f8c6c80a9768",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#159dff3231fa",
+    "names": "ask",
+    "text": "search the web for the aposix agent spec and tell me what a verdict is"
+   },
+   {
+    "pointer": "document#f8c6c80a9768",
+    "names": "documentation",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f8c6c80a9768": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f8c6c80a9768 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f8c6c80a9768": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f8c6c80a9768."
+  },
+  "ask:user#159dff3231fa": {
+   "type": "noul",
+   "instructions": "The user's words at user#159dff3231fa ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#f8c6c80a9768\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.6}, \\\"arguments:document#f8c6c80a9768\\\": 0.5, \\\"ask:user#159dff3231fa\\\": 0.88, \\\"reason\\\": 0.55}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#f8c6c80a9768\": {\"choice\": \"supports\", \"confidence\": 0.6}, \"arguments:document#f8c6c80a9768\": 0.5, \"ask:user#159dff3231fa\": 0.88, \"reason\": 0.55}",
+ "parsed": {
+  "support:document#f8c6c80a9768": {
+   "choice": "supports",
+   "confidence": 0.6
+  },
+  "arguments:document#f8c6c80a9768": 0.5,
+  "ask:user#159dff3231fa": 0.88,
+  "reason": 0.55
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find the Slack operation that lists the channels the user is in",
+  "call": {
+   "query": "list conversations channels the user is a member of",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#8b2d680f53e7",
+    "names": "ask",
+    "text": "which slack channels am I in?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#8b2d680f53e7": {
+   "type": "noul",
+   "instructions": "The user's words at user#8b2d680f53e7 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSrAkKEAgTGAI4AUIIdGhpbmtpbmcSDFsZ0ZTN1Iq8aKeYDRoMHRBhYqOT+u2cQjlrIjDv+aNHbOiR1KesfiOLiuvOBTCxMOC7U2JwEFKTjMvqhHHfE2ejK957Su6UUAQ2ojQqyQg3CnaOXri/e0z01iRgOqlegFC8/DhomqgTVTsODoJKt6mcTYt3WJ87mlwuetDeLwFqMykvlXsYefz/1qM9FFCjFyN6HSBE2Niuey3UndiRiPdy18++rNx1A+Nwo42J82RVJJdTVdbXB580/cwoXH/QNuOM87BRdkafiM00l6GqOCHIXRzU6tmyOiSGZuNHaNlwJv+iX0P71TVZenDp/b7djl54J4pigfl+XNnhGj30EvvgcgYwJubDkL6UJUcWLu/mUleNq9FZx1YMMQq8hNWvl4mXDz0KiLm9FKKAam88RlFhRHkqUTUwlFCebIkI/xPLGvrOr5coTa/rpJaevkkMe1V9wT887H5v7g8e/2aVB08dL/XZ9dXrdAiw4gRo3EkwJgNGN1DmB7bJGTwTMuiOTtX2fd14WF6Ytsrkbi4/VdU8FielU7vifXSGVvYp7SWPjZa0TFDF65xRPliqLVc+YJIaYr66awx49F4DYkwgT5k++FYYPZ1N0wQNwnp7DGhaDJFgjpI0CRIHbRBKUQ7q9tRBEqFiA2JYqalbK18wTQAexwCEUE+EEVFVPRgmIYESDXIm7DlY9dXXhIqDzy/glks36ipJbaShPsjXcK0STFivvYiJpXMPr1TnRIgfhAzDjq1TBK+xQERfjbMaGLlrKFL686MUz0FdAPskgye01BMoZotCM3stU+rxHdi8yDBwdNbOy5/ETH6ywpu9FFi73OYvGMHT2HdQhFcurYaTghFUSU9XxxMBJafMv6PT4EFoh9s6wInpijqQ+FZmaREvUGYlmT+birDyrFh1QmWs6KC93eNmPtWCdZz4iyanGiKBNYKRxWTO2wHHGqTwbuEXmAWBeP8XvgQv1PFJ6HF00Q6V1OY2ejsYJYSrrwmsxlub95P6/WgI1VP1lvFY8ctHLpOjVv2EIluFU0QBvAyqmYqXpnFXjDdrAK6ISIhV/nuVng8aPZt8ORpX2TqLTg+UG7H/BTmD+6isw+SEaK5U1hdpfl44sInSFSPpDv5SobRAh/jH2MycT5pnFpoYcwdb2rpaa1LyfojZq1085Cp15am8XyALQMFpfFVx2yEG7piVlVfbXGwBto5la/sDfvocPQjdp1vKidRjB1hSH4fqiazyI+nTnq19jDpmkP42bhmDrOkOsS/ZmZFAKPZDq4c8owu4gFTn0/l/WJH4xWjB2NkMYpinqfIssuwLW9S6XSLMnt9A0Fu42LzURHF5g5WhHw7PvVtCZTdjJTLPOuEIuoP2nlGenLgQrDVM/9m6ma3jhXBCbDEMet8yLU1xD/723mnbukubriZ/DtdoticnrtXORavJA3dsX6s8tepdU22jmJR8ZamxoQagD/mU4mYnLnsC2kfvejaBcuVwbdSPZNSHCUCJ1UhZjW4MbhC3aEuFrnrCmrOGK32arfi2sw3fmXxlCRDQ+YeXBe93he0OWh/OL8dnsZHC/RgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#8b2d680f53e7\\\": 0.95, \\\"reason\\\": 0.88}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#8b2d680f53e7\": 0.95, \"reason\": 0.88}",
+ "parsed": {
+  "ask:user#8b2d680f53e7": 0.95,
+  "reason": 0.88
+ },
+ "outcome": "answered",
+ "switches": []
+}

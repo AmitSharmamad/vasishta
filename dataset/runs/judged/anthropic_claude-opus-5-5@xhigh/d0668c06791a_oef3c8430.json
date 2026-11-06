@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operation that closes an issue",
+  "call": {
+   "query": "update or close an issue",
+   "services": [
+    "github"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#1251c9ec9dce",
+    "names": "ask",
+    "text": "close issue 3 on payments, the dry-run flag is done"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#1251c9ec9dce": {
+   "type": "noul",
+   "instructions": "The user's words at user#1251c9ec9dce ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSlwcKEAgTGAI4AUIIdGhpbmtpbmcSDMWA/TNn9BLfF48jgRoM6vM/f0te5QpWULfsIjAvhbTeeqy3qO0rms07sX44K6ckxvEx2BL7wtm57KfSnfN4ijn5WpzmCi/HXfLcFisqtAZOxhh7tQT9eeEsZPNYOXL56Qyb/4KLZKnLOyHa2zP7Yl4WRW1fAKQsKR+Wkdlxbbd2c8vcRiQEP5KY0Dzm+9dwmSTOIbh3z0Wy8b+bsy2PyJdHUfF74QHnAEMkb/72iLr+yn1xoq2qle9LJNDdoOOfliIwInxoiPSMAA9wk950d4DsWDjk3ZP/YUIb2FCBkI5LPzlDWn6w0S9OsiHQwy+ql8p3LRdUqDfvdP/dSYQntyyVTYu6yWAb7vZ6x5dhjpF5XlhK6hFKw7xcVGxtV6qJUgpt1ihvPq/s8RXF/Kef+PgYl5D2OSLCpyAiUeGcvFRrLP5VVJFKmfOUf9FZwtjgIMi2zcyLMHDDKrV6cW/zlX9LHzz2Q7jUmSQcHmdL+3PmOvuPb9rwd9SQk46SoQn2R3mq7pnU6p1IG/HQ7VU8m1aoyiAnsg50zIer0+cKzRsL9qYRkrD6qO1xzeNasTYYIJqxfO1UepLWjQ8slMOINXoy73ECDAm2CMRd9rFuI977UJoRQeR5V47NTwYe/L/VlyiXRaPgrbjeHwG0lttQZ4fGrBQmC/0NBdn3XUJotjcRtmTTeLQRIqGyjSefE7hiratrYjPYocK6+fgzeu1xFNOQzEmNI4+xR+YeuYPlCqNuCdzT0TE8rykQ7KFFnB00/l6ydr/wlVNrKUdCQ4gy66/wEiSPIpzYd6+gVwqB3/mOuGcx6zKRYsmvRbll9ACBnWCEpeCWgbYAyWiNHlbFR8x7md/nyTx+1sy4XpkaJStfQvF9q+Q+QLBnhmmtYZCaUE9WO4D5tnMZuhENTYkR0uJNbLHFQDg5LOLQfEoKuQ+AwF+zlgnNZu3slArnxrIJNQb/5KzP78f2EYVnuqCz0u2P2Ta5ftAdidTU9b0NL2o8G9s355PTUsaVbX/DoAz12nye9rHd6PMqEM6JnQVcjOEFuPHrYi2kCkq3/pid/oQ+XwGMkM61wNb0o1BkZSPZ5rHHJx5QQmYMo8/M3DWV+f9ajGq/lW0ypGRkAZsrHxbRYUm9mZI+ViGU2RK2ojmbdxAz00YhRjcxko0gIPU7Jmdv9Y2Hws1/uu62MOm87Kb03hEPGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#1251c9ec9dce\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#1251c9ec9dce\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#1251c9ec9dce": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

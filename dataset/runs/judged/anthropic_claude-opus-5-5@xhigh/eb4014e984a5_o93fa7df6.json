@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operation that reads one repository",
+  "call": {
+   "query": "get one repository with its stars",
+   "services": [
+    "github"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#9652f5a0d3e1",
+    "names": "ask",
+    "text": "how many stars does my vasishta repo have?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#9652f5a0d3e1": {
+   "type": "noul",
+   "instructions": "The user's words at user#9652f5a0d3e1 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS3QcKEAgTGAI4AUIIdGhpbmtpbmcSDNjaXPL1HgUPIuntaxoM+Z2JCE4AO4gaf3SQIjANPEPcFLwV2OMFHwILOe+VaenYQMlcPf3TZEUQuNlRniBXfR+R68lo/RtUQPRq+7Mq+gYItjwRNDS6+DuI0Dk7PsmfxP7O96p/S/rLaVazKngTVvhMEEIY3Qkww9245h+zONgtylXqsrBMLElLf+qXJnTeicekX6LO4ijBY3m7EPXNcmLu0Nyw5xNZNVoFAf0gRUUKfl22jYIqUrS0h+d0w6cUERqtiRmkSed1QiZzR+iiVn62YDqG+RCNG6Yt+cnrPhqUOQ4JwdHB/SkzyGmTc6o5iFuT04igJKUGIvNHuGNGnUx+aNLXp9fmWEj8Y3imaeEY3SrfMxJ6wlC4rHX+tx9roZJ5lBEaq7IE4HxA/L9Ai2yuFF380qMLJuOMp0RmzSfBo4/zc+l3gDhfGDzKIRZuPFDhxflBR6s1dfS8iXOlDpF19YCrrr3rCTlIguVXbRhfFE0qs2I1QQgUpZBk9yoAZ4cv/fIgcqbOxQMxQ4y11rzQD3VoXmHOMFs3hhiVI71+TN0tUn443xvMP+gUH0z15chiPuVO2mIEojazCUqCm/UzdJl3nJ7kT66Q54umg/FHyJrfeftuY0gYsjT6XYt5Olnf2wfP8FNdy85okpgnfj/N2XH6mHwgQQygGAe8FfPUnctW/jUbqFnl3mIj8mnxmvfGGXeoXDf+nmKTR/ss9IwaCFP9x7Jb5MblfmI9ORWo9fLf9MNP3+rjjxsp58EUDxHP6GwzM2cbYn208TMhQIa1XEMPlhjORQ1HLVzzBt0F1nSyeo6e1/WIPmSpqG978VGrjMTwoeOgslHKpufMdBqV6lNxWQIGK3rQO5hwB8wI/N36s3LfUepPHXE5Qah+dSV7G7RCNDQrXgbM6jYbEgHDZ8LOibX7WFe5uQRCbmhWGq56+vj4Fq+PLZ0GqH7NOMcCo3aMrlPhsYfRmDqinglVe1pgoeDQ3Rwe7m5oE9FQj0ujRTb8yf/pw6qMydfFPycoEaUU2lQRccrJQdlYBa79HHzIO2F21bTNRI3NK+Q90J680EfF1mupu6/57u+A5lyEUSlkfS27jL4yKLnQGBP41xMkz+/RZFdInuadjDmwhNtAdfG/RLa85Q88rWfNycCE9wujhgW3EeA4npdUJcS3YfzPERWuWxTz82VoPZPMITdBXLsu08mthBxZVn4YFX0KmtasJzGZHM7nLk8OwQW5pkJ06/lq9/bkXZJX6OTirxJMr+bI05aleF/cxlhmgR4evWuU9W7jGhgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#9652f5a0d3e1\\\": 0.93, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#9652f5a0d3e1\": 0.93, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#9652f5a0d3e1": 0.93,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

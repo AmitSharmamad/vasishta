@@ -28,8 +28,10 @@ CREATE TABLE world.documents (
     key        text NOT NULL,
     searchable   text NOT NULL,
     content    text NOT NULL,
+    hitl       boolean NOT NULL,
     UNIQUE (service_id, key)
 );
+COMMENT ON COLUMN world.documents.hitl IS 'a call resting on this document asks the user first, unless the service file said not';
 
 CREATE TABLE world.embeddings (
     document_id uuid   NOT NULL REFERENCES world.documents ON DELETE CASCADE,

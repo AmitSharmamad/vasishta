@@ -1,0 +1,67 @@
+{
+ "state": {
+  "reason": "Read the exact shape of the comment operation before calling it",
+  "call": {
+   "service": "github",
+   "keys": [
+    "POST /repos/{owner}/{repo}/issues/{issue_number}/comments",
+    "GET /repos/{owner}/{repo}/issues"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#6189f9de63d0",
+    "text": "{\"summary\":\"Create an issue comment\",\"description\":\"Adds a comment to an issue.\",\"api\":{\"method\":\"POST\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}/comments\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"body\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#6189f9de63d0",
+    "names": "documentation",
+    "text": "{\"summary\":\"Create an issue comment\",\"description\":\"Adds a comment to an issue.\",\"api\":{\"method\":\"POST\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}/comments\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"body\":\"string\"}}}"
+   },
+   {
+    "pointer": "user#8ee66b648619",
+    "names": "ask",
+    "text": "look at issue 1 on payments and comment that we'll add idempotency keys next sprint"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#6189f9de63d0": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#6189f9de63d0 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#6189f9de63d0": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#6189f9de63d0."
+  },
+  "ask:user#8ee66b648619": {
+   "type": "noul",
+   "instructions": "The user's words at user#8ee66b648619 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQStAsKEAgTGAI4AUIIdGhpbmtpbmcSDIosoTvC/phchPDotRoMMoK0EyQb3jPrVIVRIjBnLo+Gbk//0u5gebp8x4fltVxo2q+n0lZVB1zB9gJA2l6BxHABramMS2M0pHoIIbkq0QovoQd9JNT7XgdbFLjTqj0Sa0zWJgvKlQErpKlYpyxrklofoabMtSx78le4x0f+EcEFUfx/y/j8V2T0FYSDnI0tqpZ5Y0VxCSAl8pjwOXZcWCil/BWG6UNkyXmakPXnGiprkMA5UuOn144rrpjRc8ivhSOcPDJKIKlrZ9HHHe6qQfvALrn07s38NEEhAPwshiv1jB6wJv01/+oHmPPbioBh/+HwJBK0CmYC4Iy90djc9YyKb55V5O5ym6Px16KHME1wW5aivqJXYysuAXL7EZoc6Nydgl84O432ExAiVHCxkjFyHHL1YBQLZwli5pR+77FBPSENoljb0IRgbxVOzMaXCeunV4UoW4twSIhnfkmYxoazL52K8Cx1USPBSQ6GepJWe1x2uTK8U3n4tUij/4RWkgrbb6Ns340eBUVdNktPkkk7pK3WAVoGhpN5Tezz10z3IIEVAkU2PfnWZF8i8lWkhRayiaDMdpzliseAytxoTkGAhC+ajrlLMJJYo2Ox8ljNH5mjqJe89nr5QZemVSyGBqbEiFU7rhgBfRSJpOey24wLBtfVmuaSjOhsnH5+f1Ff9fJKnM3XZS4OELmFZss2tdapJwKteNnEzFnB5a/wmoRhvuRFDuTQuUzFYA6r6vBrMPLieXC9zbZsLzhZ/xd3vDhDSApFVbmVf9hfJnwe9ykyukc1W+BnXIFoLfX/45lM1RnztPPcXU1d0N8SD4q8a1NP9CAwZ2obvVzriZfMbypMfQxSiKznTvjF0cmgO40bY9UoRRQPozbKjhKv34Oj1pP9WxFerEJWAr0R5A2HooNv8YAsk5hSF7b6vCLs3h29xhHZ/aTJxScfrLxTzVZ3D42v6r0aNLXd6HBB9nE1q3zBViUTSKa4PvbmWgMpsw9zoG0aH/PrWY1foymU6UyGcwzqVsp/SjDKgd0Tv29y83WqGI/BEQH939NrXIjyuKypwoe7vwL+C2J2DaeMVoDw+a2UtMNrHwPA6P3+k1x9eF6MmGg1Ev8ZlXoDiKrBzzyrYi/CjrgDnkUjIF8BPquZUddTOAnkwWcdFZUdyiveC9B3IH/yhH+ekDBsUWXEzWp3E9akpDlHjZ3+T4NRhS0jdKDCTQUxEYtYuaEhLvvQn/P3twUr1ElBkFsv0NeIY+1qF4dCQSDs/Fj198Q/p9s+bGXQR0iMTOOtixTif196y6gVfPVV5YMhYWXdsTACL9rXAI84ntb8ogZDsrj+DB8cjwfYc0G79vTY2BRwGWeh2eeUBuwFxVygB9RU9qIZwZCMIszDt6crDc0Sl7v7FWRDOBReGS5w5/v782F/TAHy5b5GlzaoTZ0/AUJRM2CiTYg00Wr8FJCVRW+SppYxvMc+aBw0N4DE1DxfNiMbcwQz/2yyYj7SPOwddq9hUfr++aKBgOxpnamJ6qd9qjuclmZXQZ2NMjnuKb7mAKdpga8A2RmQQFJnfX87DSXjhmpEQxTwyhy/LpEtGyRQgZCMnW412ZCJCzNT3Ks/4p5/0w0A3AifYYD7RfpIj8cProAyBFuOjdsgUqqD0fvoSkn20Bso3aVnSoSAHaF36k8i0jmpBJtkXpNEfkUjCoMJp/95IW1bTYTaagx1DRioqBuG//vyfuTtpOb0YUtrFPjkLJH78Cy7o2JlmWOOwcGI8n/JxSjujJJHBQiq5t7SSZrpuuxt+DBCmmqsGGSMvJk1UfAXYjZIcLn1sNppRDmGOpd08pRmHhjdPazWJafyOTh9SOPmnel/tUlJoC8EGj7sgGqxkrdWEJqsPzp2O4AR/nQ1RSIP/619nkFyUrKT/aLrnOfYABgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#6189f9de63d0\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#6189f9de63d0\\\": 0.6, \\\"ask:user#8ee66b648619\\\": 0.9, \\\"reason\\\": 0.7}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#6189f9de63d0\": {\"choice\": \"supports\", \"confidence\": 0.8}, \"arguments:document#6189f9de63d0\": 0.6, \"ask:user#8ee66b648619\": 0.9, \"reason\": 0.7}",
+ "parsed": {
+  "support:document#6189f9de63d0": {
+   "choice": "supports",
+   "confidence": 0.8
+  },
+  "arguments:document#6189f9de63d0": 0.6,
+  "ask:user#8ee66b648619": 0.9,
+  "reason": 0.7
+ },
+ "outcome": "answered",
+ "switches": []
+}

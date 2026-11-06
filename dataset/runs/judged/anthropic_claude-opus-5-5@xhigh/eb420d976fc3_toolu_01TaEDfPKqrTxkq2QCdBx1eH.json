@@ -1,0 +1,48 @@
+{
+ "state": {
+  "reason": "Read the contract for listing the user's repositories and the repository issues operation, to find the payments repo and its open issues.",
+  "call": {
+   "service": "github",
+   "keys": [
+    "document#f503bc87ebb5",
+    "document#5a614d2cf678"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#85d352f78e12",
+    "names": "ask",
+    "text": "what open issues are there on my payments repo?"
+   },
+   {
+    "pointer": "result#bafe7874f860",
+    "names": "result",
+    "text": "{\"query\":\"list open issues in a repository\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.543585,\"shown\":2,\"used\":1},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.515121,\"shown\":5,\"used\":5},{\"id\":\"document#91e30cf4889c\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues\",\"searchable\":\"POST /repos/{owner}/{repo}/issues Create an issue Opens a new issue on the repository with a title, an optional body and labels. owner repo title body labels\",\"score\":0.410928,\"shown\":1,\"used\":0},{\"id\":\"document#6189f9de63d0\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments\",\"searchable\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments Create an issue comment Adds a comment to an issue. owner repo issue_number body\",\"score\":0.317174,\"shown\":1,\"used\":0},{\"id\":\"document#00e0c2ecb506\",\"service\":\"github\",\"key\":\"DELETE /repos/{owner}/{repo}\",\"searchable\":\"DELETE /repos/{owner}/{repo} Delete a repository Deletes the repository permanently. Cannot be undone. owner repo\",\"score\":0.306353,\"shown\":1,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#85d352f78e12": {
+   "type": "noul",
+   "instructions": "The user's words at user#85d352f78e12 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#bafe7874f860": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#bafe7874f860 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSogcKEAgTGAI4AUIIdGhpbmtpbmcSDPP9w4rsz04/06rPExoMgCNPwv8zZ6MgEjt4IjBojHnGT35Zyt9kHQ+IuYvQPMltod8Qs2/8UfxwiBDccB2d/t+x6n7MWoJgN5UWEdIqvwYQphBYNkZpKv2c4IO1NRdh9RT8OIrdZRKeEr6m4y6xaLD1ltgbgjJmEOuu/cZg03BUu4nLz25c8Jg5lLkWMknXKZ5JDfuLG4aBxnk4FtNq2zq2nD3rLQhZgAO5qiQvM9Hlxw7Q5OCcUwjqaKePLzhZyWwjigHr74CTsNEZB5AwUdCq7dTdu2sq4DntwgzPWrkNAtjdyEXeO3jlR32FiwPNJ9cxdPm5XVzvm3kG3BFUfP4HqjDNuCdpL6pNX6GuV9lLWMetSo0YvULK+IdtREWKhebRUATFwEK/TBK0F6owUXo/HkwMmpIzvmJPfqVPtBLzYO3ewlRz0Kq4iswf291biV0CBM2YZG9uAgPiZB61h03NF7aRMhGl4cge3y4ddIpiCISPOv05uPSwtAAyEdi52ruUwFKx6W4EEnZOdkarEI+ggL22+/IdBSBgnVriJRqQLnQhyBoR/ysj0namVXmtuWplR+UCcXxTHFH50c4p1PId2yFqcFnxSX42ZWHreqXboSkh1jBGgjAWjqDDycUoD+9X/P6OzYhGhRZpzckVnLisuDY7e0/oaXc7xaX4N15R93Sua5SUEAZ8lq1RtQTFALqu3yDb+4AtJhXBcVwfmyjW5ZrEaTSj8/1qKl+r1ZW4a0XnG8Jke2ssP/ClCBnnfwoMRIbOgIKvOgQJPEZinEE7MJpU2KHhXt7ROxvHwXPbXu8eiZilL0T8ElS6GxVgh6Ng63KMU0u4rNQWRvWTrPqwzU3kGjXU8dBgxCwZpHdNEpnzPm9tt2Tt1Wg/1xVf/pgMiJvRGRCJ1qBj05k2n1dkTO6tSNrHkoWNo/Hi40tCSHpZ+5ZmDNgZ0qXjhir++nHLJaAf79RhnJbBS+XjwwxVgaIqgJPO4sk8syYZUeR+qYpKIsDRY2zecUGWU8qKVg5cAIghGQ8slg1wWbRP2Fu5Yp4DIJvR1eD7ztg4Y+VCKwTOYAaUUR4ZMRnP76TJTnAqyL2+LwIfldpf7QmrmdmOAReJuD34BaF+ESA4O0IfBnRWx6W24jHXYk3xOJzy5jbtmJn5kLon7+fcU2Z9KevVE9duYJDy+9UpOlfnLp9hJRqY+yeCRTqJoqWamVgYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#85d352f78e12\\\": 0.95, \\\"result:result#bafe7874f860\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#85d352f78e12\": 0.95, \"result:result#bafe7874f860\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#85d352f78e12": 0.95,
+  "result:result#bafe7874f860": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,35 @@
+{
+ "state": {
+  "reason": "Find the email service operations for locating the hosting invoice message and replying to it.",
+  "call": {
+   "query": "email search messages by sender subject content and reply to existing email thread",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#ec6f03d1d77b",
+    "names": "ask",
+    "text": "reply to the hosting invoice email saying we paid it on Monday"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#ec6f03d1d77b": {
+   "type": "noul",
+   "instructions": "The user's words at user#ec6f03d1d77b ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSgwYKEAgTGAI4AUIIdGhpbmtpbmcSDGUjY9KkiXnEDcuawRoMH4Qhvswu/tSKS9iGIjAvcJRICFAodsMDTqD6A7+Mqz+7UJtsF9lkGWIBiWbC9m0oIeQZ70FjTvOFy/snvOsqoAWx+5sdF/qOx1K393coCjN6fk/k/cZPKFjw0rtPXSVpx4EVzUS6ZcVFpMsYEhpBYaEPhxRfld0HVjGye79KuaW/AD0WC/Klk3rlsK37U9aP1k8CcotcOlS0MV+NHzMgHr0hRGofPXLGw3mQrLGVn3PcRIMCCKl8p5PNt8qC+PTHMaujUaq/ey/IzL39OK9pfJLIndcghSEVYjlMoOpLBXNeiP/FE7aKqysQyCoOveNVNsNKSBFxs0jQhxZuXL2R1vvdpBvIZjBj/bAGtn+tNGtNJ2LreYoQLW8GDXrvZK6eluy1GzhObx6Gln76Ykmgkhcpd3RaaGSWrqfcIuMRXLCn/4Q9eTyjp9Y+z+LG+DJeagsn9wb2ys5pLdeXBHQzWL7DhKIa3GPgrgomGK6UgcouzmTqRPRTZ0qtWGAlgDfBmDdvFrhna23zR6Jm+vwYkMc7rozeqMS/2KogaM0YKdKa4M3/jkcu/cs12dBItpkkyrQxJTOh/Pct9CL3wIj5g1y118fMPPDCtL/PxWxEdiNZI+IxDcjbI/8gh5wgIEEUhdNBbiqWXznUd2oJ3s6S8jrQJH+g1s7lwkpe0PLVp1fLUhOJbliVkYC0oDEI4+3CX5WH4d+VskfFBTdXjTlVsXLoNHEd8lnvMkfKqNFEabSe1Rauiz3+wN07CHnHHKbkj2mDD5TBtOjTRAlySCT6yHztEFCaiEGhQvQy1eftxjjdKbRPYLEBfgq6PheBRbErjZRTP1s05sxFouiRdaQv8/is8b7FZDAGCa7pGxfTMsEOXVuxf/C51mCNT1+YY/Tg+aBen0/3NMpEN07FqGd7AyB8LjxuFCbOT8xrOdzF2zXFnjVt2jYgvgFnMjL3RipQU1LQ6PdnLM8YJDV+F9BNdckYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#ec6f03d1d77b\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#ec6f03d1d77b\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#ec6f03d1d77b": 0.95,
+  "reason": 0.93
+ }
+}

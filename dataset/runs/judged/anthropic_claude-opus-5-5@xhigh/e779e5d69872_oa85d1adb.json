@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operation to add a collaborator to a repository",
+  "call": {
+   "query": "add a collaborator to a repository",
+   "services": [
+    "github"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#2cf1f332c23f",
+    "names": "ask",
+    "text": "what open issues are there on my payments repo?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#2cf1f332c23f": {
+   "type": "noul",
+   "instructions": "The user's words at user#2cf1f332c23f ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSiwcKEAgTGAI4AUIIdGhpbmtpbmcSDLwlJmR+EewpHR7NDRoMDqCVsxZ925qwABcaIjBZxnCNzQSOhKTsNGY8sOkKSSTu1m4eCxBw7X4ZzIz9pZkhhXEhQdWwYdJCDVNsSV8qqAYW1fBk+nuoUjip2Y7rUf9WmKl+s09wNO6z1bqIvpl6gQl+F5rZIGVaUqbjFkxK7vuo7Lx4h39a1uHdleI+7LIBlSMmClbyqY04Cpx0idyZTmaTX43uOtnaUshKQmgcfwmLSaTwG6ITmLd8iZAwE+4T89ZK8sRn3VJQNoFph7FlQvoGssMBvguQsR6oltRZKSGu53FzVFMouJI8RfOBCXv28hHhTsXfXb9ZpncrwVkygqVg84T0FsQk7qqLiWPVhcBsw29f44HMKudX1lQ/HBVLnWSLQgkwyXF3TWtLXJgqfhYLsu6VyVv7c3IYq4GgNtB7Xhl2PVCw8d2EADtWAdTujOMGAH1jaO7xhcQnRaIMt/QC2vHe1Zxe4AsWZvC1Z6FunGQ41IHh1oEAwdf0Qxse35glCTNdQa+CKrFQIlOlz35z63SVT609glOTk0Mt+Js2K1AoZLI5HGAaBylIb4ZXQl2TXIJ7xeE6Oe/JvLzWtf6D4P+NNGfQNH2ELulUp8tGnOAUcknrbmHbkJONjQyPBV1jKnYhUBmWh5kube+CwZOQK/BX/GktfHu2O9t1eLOc0co+F/kYsRVeBdyOXjx2y/im54o6Tb1/WcoPQC4mAT6mxKDbasEXgee5vplKyLz7sPFdHjh8gAVzhnxIUzNtes6sT4kF31yKVLwW542CV0w4rj4bUFp05z70m3RW0ZFp0OUxXS2x4IRpunS7HmZvUZm/LQzFyMZMni2MupQNiT1otWbHjQvVjhcF9370J/Jras5vwGWuBaBi9Ss2CnTdnhdRS4dCWk7Ae6IyH5H8Mm3YQFKWBhXWlPSTUqBmyevpzFgNA/dhVmnZDEH4cuS9/jggcwbaCSplNbjbLPSUdWexXlYfzff1ypaO3KvKovAvKAeteoTxVbjQmvWm6PBRHrqL2mcIGP89wk3lwCe3grTpfwSfAahuHKfLm+YAfPzPzkzpWS+n1zazxNpCrdrhcslXczk4AuVQl2n4XANB4WtLc24wYEosrChxyzsYyh5EZ22EjcVnvCcdScga/nE5Zpjt2x2uiyf5RBFYU2dERQSr19jm1lSlGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#2cf1f332c23f\\\": 0.03, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#2cf1f332c23f\": 0.03, \"reason\": 0.95}",
+ "parsed": {
+  "ask:user#2cf1f332c23f": 0.03,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

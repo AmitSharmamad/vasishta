@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operation that reads the signed-in user",
+  "call": {
+   "query": "get the authenticated user",
+   "services": [
+    "github"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#9652f5a0d3e1",
+    "names": "ask",
+    "text": "how many stars does my vasishta repo have?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#9652f5a0d3e1": {
+   "type": "noul",
+   "instructions": "The user's words at user#9652f5a0d3e1 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSoggKEAgTGAI4AUIIdGhpbmtpbmcSDGP+UikQfeCQ0fm/GRoMww4VBcQIsfRz/wqEIjDvlpO819GA/5emYV9bxlHIgs1n6SZJTzTYAZN04Tj2sUeCbgGO0JlUAZzZB/qxzxYqvwfkv+0MKmbZANJQrmiS+qMaloSwNBIqdH44vNPSneiKp28ZD7ipeRZ9lQC5NtwXLiaWM1Pjl3OoDBwJUvt9oRFr79LBBTj8bo5WYkx+XfWVcftPT0fao/Ob72O/7PZ9uTf5c3Cem7Xb2rotQSA0cMjc0JmDHK/G29QKQVv3O5VXjvU64CP/sQXYYB3IV5NUV6qFgU+VjSWhW3UHge+2GhEVg94p1bNHAEU/G7Ai5ZDXEbgqpNT+0j1/fxPkFEUImRCgouCkS5M4flzNElsRqcaZdnoD6YUPpuo+FYMcoua93LrUq3ZFi4Isj/5AHCrf6YNIaMUZZfQQOZ1cbS+yv93FrmTh/tSjq1zcJGY3UDuRNY1ehp+Eezu+PyTC/iFbln1209Ds2mtgcUKtH/inmGIgkzxShJ/iEz+7lyLnPyXwqgg93fbdCusZhzfSCaxB+OWTw3KZduIRbdZZIxCYHxSLiKKkCsLRz+mBSm99GGUeqSBnzD9IuXsPI90y3PHPHlvFN8VKYGm+ov1LdMPjNgC15luCs1z3pYUUXPhG88ZHaJ7aQFoBe9IN1tSPdb6Z7yWz9uotlX+Ey/RDAP/mEQvkQT9zAaCwu8dTMoasia9gJ/3QNlxLAJpl1jIdOPlqx07zN87Aavw8GiNkm1dZ9Zr4cDpAcFfI/yFU8+QUn3Xd5fCbXRdziGdvDfirZ4lKIeOcwCkYTz2BFpv6SFk0xzxSUVaZo0yxAG77ujJslmpNOiGZBVQUt3jN8S2wGrwVDkfnwbQZEGHOV6UOSqAr4j/06hTTyINLGQa2ZWBgJOVhKmkS31vMkBVnPcHk/1KJnP1++b5kgGL/0mdvvwToD1UU72Y5HURNmzwOz9+CjV1obcRu/8ufK6p2ILDE/lKebH8Y1FPBUWYJTrYH4spiUbF7AbL0pMBcrFroihZhojV+JV7/FmQTM6Eicx0FQ1ke2eoqQk3ksajNNKm+Sqy3uS82hgN1sbDeusw2ZSovQM3PBzlS56EFD99oexLLkMIpdW8YBAOMK99kh8qZ5IV4n5zZK9PqCvQCfhNw8lH+m2/2RMd4TJA6xO1y2BIjbLOzgQ1Mjj11BO9lwR8FzzvY33DBFx/mIBsbohVGOSxmtgvLz8d5vmiANxI+Dtn09Xf8TdaaTVE0WvJA9mAQ8GvvWafkk1yAJncq4BznQ66Pd4uxmp4Z0MwuByz9e1uLsvoKFOpU0wlXOriqnLMJKgvCBkP/VCFyKnp5kUbioAAw41jqUWYka5qpcpx/jgmcbnfD2xgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#9652f5a0d3e1\\\": 0.8, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#9652f5a0d3e1\": 0.8, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#9652f5a0d3e1": 0.8,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

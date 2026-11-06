@@ -28,6 +28,7 @@ class Document(BaseModel):
     service: str
     key: str
     content: str
+    hitl: bool
 
 
 class Cited(BaseModel):
@@ -65,7 +66,7 @@ def asked(cited: list[Cited]) -> None:
 
 
 BY_ID = f"""
-    SELECT d.id, s.name AS service, d.key, d.content
+    SELECT d.id, s.name AS service, d.key, d.content, d.hitl
     FROM world.documents d JOIN world.services s ON s.id = d.service_id
     WHERE {prefixed("d.id")} = ANY(%s)
     ORDER BY d.key

@@ -1,0 +1,56 @@
+{
+ "state": {
+  "reason": "Read the update-issue contract before closing",
+  "call": {
+   "service": "github",
+   "keys": [
+    "PATCH /repos/{owner}/{repo}/issues/{issue_number}"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#48524d8b134e",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#48524d8b134e",
+    "names": "documentation",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#48524d8b134e": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#48524d8b134e describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#48524d8b134e": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#48524d8b134e."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQStwsKEAgTGAI4AUIIdGhpbmtpbmcSDCwZWIWsZl/aEXL9ixoMoCRcjg7zYgy4baSTIjC71NP9PZbChu++/ManWbVGnV95tbv3SEYPYB+KVPftcv2O/HeNGz6d+g5AWzEcltkq1Ar97pFpjZESsFJLk4Fi7amDhoEdr18jo4JY1pLIGr6eVmZ8rhKI2dz7Z/Y017F1OrE50cATrgdidLSz1PSXAnRVa4iCMwJIOWmZr3StWwnxm2T1nESfRKTpSq9diHxFodwVtn6LBoYWHZCs0z/EINYLKSMQeruvtRBZMiJYVosIOavwc7rqbo64lNgBh4SaoQGncahEI0isrhaO5ZtRzVmbVNvPshKOEPSoAoQDBBKTZhknDk9bB/cDMXRhYn1kyssBDSbqollGL7I62O1g6byffMzEWzT+tl31tkl8HtvnU8TuAlUtUYVIFonEB3GtbrWthjvzZAI9dS7ifcsge8F3NtbOj/CfbLJoGT4X/UK2DhmgfsIf7n514SRUUWGeFKHrmIVG6fXLFW9Te3PGTEu8YyNShA6hiQd0zxLgIvdXRo+gwrePeqzgOVRFuatDdUHzY7j/qXrCztRAJzX5R5qcVedfSBHDv9pf9z7JU4b81jNScag0hKBeb+gMVW+/ha4PRVEs5mTLQMG7ZYBKgcLR31LMtMLjITaFRZRWMIgGJmmgn9elNfdKlD5gGLuVy5lvm14thnB1A7QoOUpQkRn3mEUV87D/QmP1Sz4uzSdz6PPWGOiKYxoJji0v8kVyXZVe5y0cxR5inFvlY2A5g4vU8EzSIK9tvk5ElRkXhfQdhUX5CEYCztw9ggLOWeGfammfCS/xOz5pjzFYWuIhO5U5t/VTUlvnqnnRoGsg42gzWAtmNSGvG6bewm7yqj0rQIaMinDcEEb5e4insAgKddBsog/uplCF/muGBHZTXq2YGlQTZ/qSLb/3GIfxoZIA1+F+wLJ7wfLBRJBPAROu3STzhAd4fIyhL5/IExQUF/wgW69Wf9slJWU7PE64KDG1EfZVH5IhxWz5XeFNYyj3JwxSIDXCsGMRw63n5l035TNP/3rm828asPs7uYimMp9o0JzkBuFC5GeJcIkWd2WjlP/gv+SnEEh45Kp+p2GY42EYP6hbjGuqbSDopB3ofTqdEJIJcDIC3+ZcOoPy9ylfokz8DqRxKj3uWQoXxcbKSM+XR1ZT4fFVqJeAuDLP68BSTjBn7XfDZj4bHxkxjbSif4XC9Sf8rSMFVOgjbwDT7A75RRnWwf5hW4eBmYvC6o+qG3h5Ua5TX4uUHtM/SR5Fj+kEIeeLe5RPqyGLtJixGxyib07mUh5OqiNZqy2GtIQg6LYP0P4n2mjDraR0/+opbXFQZPlHTun2ZGMveWL4y+qdNPdMXpXwoVWdyIxYdgP+hTBZmrQZH1fBFSe4Xhy+QbR2jfSZh0dza2msE5gJm6uTHy6np+kEcOvXxxUOxmWmeeLC9gRN1qSAMrgX7x4uVdImHn5b192YXQvIMMIoH09mCrNdFrR/QXalVq0Yfbv8isGzji5L8QS63tDOzAEd9S3oQd057U67YEqn8sTIFU5cuuss14xCcauYhla6uslKnafQNow9w+8UlecFhDo4TQSQRy/PkTVL10wFdy7TsIvKajiziwL7h+OjglWL7zq8uR2YOmLGzgws3VYvsRtWn5G9n6+ZIYYUKQ35No4Rp2ZWBj3I7Yeefm+FpoDz2h5HM1drpFpEOJ6ffGbREm02FH20bwpvayXSys+DQBjhd1ZD42ll6cIHAtGFJnvqze2zWMseZ0/irchR/sk6bP+X9ZLOBvHqBwQuClD1sxCZxsr3iqbnRnTORgB7o4Q/+stfdHTBKYVK5MO2F0kp2Rf6HWOGGjnLEZD29BElYFhb1wa+KMTHGY01gE1l6tW0tphckbdOepjU5Nj5/zFyvgt1DjejU/ejyBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#48524d8b134e\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#48524d8b134e\\\": 0.9, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#48524d8b134e\": {\"choice\": \"supports\", \"confidence\": 0.8}, \"arguments:document#48524d8b134e\": 0.9, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#48524d8b134e": {
+   "choice": "supports",
+   "confidence": 0.8
+  },
+  "arguments:document#48524d8b134e": 0.9,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

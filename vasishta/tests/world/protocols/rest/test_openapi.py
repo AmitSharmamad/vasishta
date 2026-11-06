@@ -103,6 +103,7 @@ def test_one_piece_per_operation_with_its_contract() -> None:
         "POST /repos/{owner}/{repo}/hooks Create a hook Makes a webhook."
         " owner url events active parent"
     )
+    assert all(p.hitl for p in pieces)  # a spec declares no flag, so the shape's default holds
 
 
 def test_types_are_written_the_way_a_call_needs_them() -> None:

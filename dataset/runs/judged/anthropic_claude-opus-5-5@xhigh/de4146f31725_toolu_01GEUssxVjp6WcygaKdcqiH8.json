@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "find an email operation to search messages and reply",
+  "call": {
+   "query": "search email messages and reply to a message",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#498b2e9ddb4d",
+    "names": "ask",
+    "text": "reply to the hosting invoice email saying we paid it on Monday"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#498b2e9ddb4d": {
+   "type": "noul",
+   "instructions": "The user's words at user#498b2e9ddb4d ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQShAcKEAgTGAI4AUIIdGhpbmtpbmcSDLqQqxRkgwtGslmLSBoM37yvedutj8+9CeXFIjDolm/fs09wqyUFamgnQDgA5a3GTtjHXPzDhAJhMQiLeDb+95V9W8nbVxmwFosnOAoqoQYYCGv3rfUf3pGptuehbUid+l45LrhCdsvV9KZDD3XO2ZeE9N4Ai9rwtKS8MjxnqJf4C7h6AkwVGIztbw5KPuG8HzZQNOdCJXUVkZyMz6fdi6LcsSKfS5Z4fN2iPMGdTN4L+5o+C6eghbgxo+ESpTEXP2+2APexi1rVwyot8o3cO3n+/OaiOKGHrp4XqsHYL7nQYbArYCBEmEYTtKbCjRj/JiLl73J5QcBEintq6EL8xnpCJhUl2KPPifefamPrMf9/Sgxm6H+ctAKyy+Ze2ISfaDhgW6Ah6b/N4mF6yIijkPG9eLv1jD83v4UEPKQV9PuqDvl/LLWkPU7R99It0hqycmgncUJaCmvGwBzj+7jgkslcLU5gQA0xV8iTxzSdpVBLAIpUjX0tYylI+QXRSQeRrBeQa3le1fUaYgBz73ifgugvaHDc8QRsDS7oSqgbXu13wB3WT6VA7s7xdbfvbr446Dm7s8vYr/h675mQ0RWwzkASDepF9TZAJ0oGFBiWfh1vbcKBOSv7+tNe5TVlYpUiL9iXXXxSQCcMg0rKFi8L6zfXyVqd//N5N1MEkkVdkzJzIYS52uWTGp0THYTwqPWySfi6cKEwIySKe5WhsThxbQ3FtJWFu3tpRCSOpYRV/Oc5jEn6d8OBtRasJT84wzkp5r99Pdm1UHYJ1ujOaA+YXnGlIvHlt3pJz30X/H3Q/m24w7r7mnd4FxzY5vY5HrLPz5UyDxQN3Mu9dqiaStLqYpYk/VKYUsqgb5kMyKR//qce00WcOqwON3WsLYFvu/nRpPW1X2vu9j5tJvDIBDVZXpQARAyA0WGRG+zQCV/rT4n3Ec/NilRIRtHlml0R5DsHNFBTqQRpKq4zYx5prHXxH8nW8cvmR+NDUqn8p3b82CB+Ts0iE3zkDss/OfflHeOxVWlNdHjTkjuV12m5A/usR4WViaBGNLBUd28UMRcB+ADK5FQhLZHLqqSmLGdXFhhpLQy8LSSXVSBp3jytflNUwrZdAHNF4CywkpIjWBFkzkoisJ5eO7WRY26PuOPPRtzCG+nMD35tKRzmPBWnAwGdVQ8YAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#498b2e9ddb4d\\\": 0.93, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#498b2e9ddb4d\": 0.93, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#498b2e9ddb4d": 0.93,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

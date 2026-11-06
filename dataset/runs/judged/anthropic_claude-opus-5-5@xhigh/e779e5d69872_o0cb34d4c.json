@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operation that lists issues",
+  "call": {
+   "query": "list the issues of a repository",
+   "services": [
+    "github"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#2cf1f332c23f",
+    "names": "ask",
+    "text": "what open issues are there on my payments repo?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#2cf1f332c23f": {
+   "type": "noul",
+   "instructions": "The user's words at user#2cf1f332c23f ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSggcKEAgTGAI4AUIIdGhpbmtpbmcSDLumuvH7edxFlo4GsBoMWtzVPUnq7jsC4YlBIjCi0SA7CIm/zzYU1sDUG7aOHAw25pWTRklUUmRqeo1mip7qtRP0sMptnQ/kv5dhIzoqnwYPE1gUJOrarKpxW5V3IymYGCDApCIPZ8q0K7Cqs515OJ48Jn6M7GhEJ7TRM6YoOPktRGIo+iKBlUQqzi6m2rJgJxOUxT3pgMNftOj6VFhTLqpVlEZWZum5PyQ75sEmbrLU3vPFr9jb1BdKzh1EaNjxHrHZQEQ1KjI1Y5QIE75cSbofJ2NARfiAogfoL4DDr/BQSUfAnFnhmIun3AScF165rHtcnUkJEh+2hAo44UwsDwQa7iFYalfs0pgwjdQBBEnUjNAxwxpcCWK9lN//H1gQlJJwqipThrzwlB3IARg139SPftjc2RAMJb0UfJpsbmDjUn/Nep6OT373hZMVLRBrlXpvseIo3NCyZzx0EoKzq8XbXeOtksFID7HQem5t6I0MtmYUOtiuZJXKrtCK4FDJvSeFzDTzdtPNkPBdgjo2hE0IVtFpJElnCirZpsP3oNJTfNr53TVCvoBLjODoRL9wJSoMFWieXQJmqVHalNhTF+bnivj4q8bhwQ9ZkCY8jBZIhf/ByVOn6PSnczYQVl7EV/kdmSGy1biGcP28Ine9e+yKoN+fujjpApam3fHL8pMxT/B82omVbbkHpbcz525jQQYXCfsHmOagoroVnuOk5y1F6lY5KLCaKkmp4+YHSjKEZfpwpbPCIDaujieBsrWb37twGHR7sM224kYZJ3fGtOPBnfy331/h8HfKBoBXSPFDDKe+Koi7X30iKAdjSDjoae2RsdrNDCU5FEqUc4QwHe7Jv894gth563khxMA9Os80H0ff/7c4HbXNQGXBOcx2wlSH86bU96wm7aI+0cb3ad2E57G3TU3mszKvPTV0mImvbM+4CZwMy+mtoSmZ+8XONdfbUpkD5Bpm7oHAyMnVKVgSiJjtvXgjxuoVAPnSI3tZ/AgH3T8M8Ph380lGCqHG5fpNw/jjIcqsWEyFo3xoOr5S3BtjApab3yOQeUl4B8kzM0VsEUgpIT5Cyk+xianD/woJ5emMJQzyU/kmt4CzLN19bA98fya/68INkljRNH+8OwDbrJiEmBJCG8lNF9fIt15knCfhw+BngKpVy2vyGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#2cf1f332c23f\\\": 0.93, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#2cf1f332c23f\": 0.93, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#2cf1f332c23f": 0.93,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

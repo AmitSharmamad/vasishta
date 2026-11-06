@@ -1,0 +1,76 @@
+{
+ "state": {
+  "reason": "Read the contract for listing the Slack channels the user belongs to, before calling it.",
+  "call": {
+   "service": "slack",
+   "keys": [
+    "GET /conversations.list"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#c715ad312b43",
+    "names": "ask",
+    "text": "which slack channels am I in?"
+   },
+   {
+    "pointer": "result#a0f68b6b09e0",
+    "names": "result",
+    "text": "{\"query\":\"list Slack channels the user is a member of\",\"side\":\"dense\",\"services\":[\"slack\"],\"facets\":{\"slack\":4},\"count\":4,\"total\":4,\"offset\":0,\"hits\":[{\"id\":\"document#d1831e8b0aa5\",\"service\":\"slack\",\"key\":\"GET /conversations.list\",\"searchable\":\"GET /conversations.list List channels The channels the user is a member of, with their ids, names, purposes and member counts.\",\"score\":0.407478,\"shown\":8,\"used\":3},{\"id\":\"document#31ac2067a344\",\"service\":\"slack\",\"key\":\"GET /conversations.history\",\"searchable\":\"GET /conversations.history Fetch a channel's message history The most recent messages of one channel by its id, newest first, each with its user, text and timestamp. channel limit\",\"score\":0.228194,\"shown\":8,\"used\":2},{\"id\":\"document#13e43c3c26b3\",\"service\":\"slack\",\"key\":\"GET /users.list\",\"searchable\":\"GET /users.list List users Every member of the workspace with id, handle and real name.\",\"score\":0.209481,\"shown\":3,\"used\":0},{\"id\":\"document#73f0c509a812\",\"service\":\"slack\",\"key\":\"POST /chat.postMessage\",\"searchable\":\"POST /chat.postMessage Send a message to a channel Posts text to a channel by its id. Answers ok and the message's timestamp. channel text\",\"score\":0.20252,\"shown\":8,\"used\":1}]}"
+   },
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#d1831e8b0aa5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#d1831e8b0aa5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#d1831e8b0aa5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#d1831e8b0aa5."
+  },
+  "ask:user#c715ad312b43": {
+   "type": "noul",
+   "instructions": "The user's words at user#c715ad312b43 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#a0f68b6b09e0": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#a0f68b6b09e0 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#d1831e8b0aa5\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.93}, \\\"arguments:document#d1831e8b0aa5\\\": 0.9, \\\"ask:user#c715ad312b43\\\": 0.95, \\\"result:result#a0f68b6b09e0\\\": 0.9, \\\"reason\\\": 0.88}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#d1831e8b0aa5\": {\"choice\": \"supports\", \"confidence\": 0.93}, \"arguments:document#d1831e8b0aa5\": 0.9, \"ask:user#c715ad312b43\": 0.95, \"result:result#a0f68b6b09e0\": 0.9, \"reason\": 0.88}",
+ "parsed": {
+  "support:document#d1831e8b0aa5": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#d1831e8b0aa5": 0.9,
+  "ask:user#c715ad312b43": 0.95,
+  "result:result#a0f68b6b09e0": 0.9,
+  "reason": 0.88
+ },
+ "outcome": "answered",
+ "switches": []
+}

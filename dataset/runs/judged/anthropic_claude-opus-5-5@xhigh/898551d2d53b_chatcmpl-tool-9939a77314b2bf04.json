@@ -1,0 +1,63 @@
+{
+ "state": {
+  "reason": "Reading the exact shape of listing issues and posting a comment",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}/issues",
+    "POST /repos/{owner}/{repo}/issues/{issue_number}/comments"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "memory#780590cfc18b",
+    "names": "memory",
+    "text": "In the github service, there is no GET for a single issue (it answers 405). To check an issue before acting on it, list the repo's issues with state=all (GET /repos/{owner}/{repo}/issues) and pick it out by number; close it with PATCH /repos/{owner}/{repo}/issues/{issue_number} and body {\"state\":\"closed\"}. Used on amit-dev/payments issue 3 (dry-run flag) on the user's request."
+   },
+   {
+    "pointer": "user#96f5efdd5790",
+    "names": "ask",
+    "text": "look at issue 1 on payments and comment that we'll add idempotency keys next sprint"
+   },
+   {
+    "pointer": "result#8962e22b345a",
+    "names": "result",
+    "text": "{\"query\":\"get an issue and add a comment to it\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#6189f9de63d0\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments\",\"searchable\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments Create an issue comment Adds a comment to an issue. owner repo issue_number body\",\"score\":0.322014,\"shown\":3,\"used\":0},{\"id\":\"document#73f0c509a812\",\"service\":\"slack\",\"key\":\"POST /chat.postMessage\",\"searchable\":\"POST /chat.postMessage Send a message to a channel Posts text to a channel by its id. Answers ok and the message's timestamp. channel text\",\"score\":0.263563,\"shown\":0,\"used\":0},{\"id\":\"document#48524d8b134e\",\"service\":\"github\",\"key\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number}\",\"searchable\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number} Update an issue Changes an issue's title, body or state; state closed closes it. owner repo issue_number title body state\",\"score\":0.261627,\"shown\":4,\"used\":2},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.247738,\"shown\":7,\"used\":4},{\"id\":\"document#333105105ccb\",\"service\":\"mail\",\"key\":\"POST /messages/send\",\"searchable\":\"POST /messages/send Send a message Sends an email to one address with a subject and a body. to subject body\",\"score\":0.230604,\"shown\":0,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "instructs:memory#780590cfc18b": {
+   "type": "noul",
+   "instructions": "The memory memory#780590cfc18b stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#780590cfc18b": {
+   "type": "noul",
+   "instructions": "The memory memory#780590cfc18b is needed for this call."
+  },
+  "ask:user#96f5efdd5790": {
+   "type": "noul",
+   "instructions": "The user's words at user#96f5efdd5790 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#8962e22b345a": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#8962e22b345a says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSvQoKEAgTGAI4AUIIdGhpbmtpbmcSDNWFnZIvLy84J340hRoMpNH6iRV2pPFUYdosIjCHXIWBgvzRY3cxtzbYZlpo+p6DXYiXHDdiJPGa3vD35gqXoH2TR99Pw4OVmQ74mqwq2gmqaZuAUokpwH9RBxkRn5k9+3vF7Shwru+mPdsl1y2XUPqBB03i/m7L9ztyxoOxsGCXB1WaMMO9YIseT+F5h3qS2JGxNk3MV0C72x4e4QJkUCxDO+IGxtPDX2sqfRtVx/EPaK5FsSN+0GWATzEvvSGisStvNbpakRWaH7VxM6QJbylbczxC9F2t2NSJXAY+vOKnH0X8zan7S90BieEeB0683HcLFOvze4V8RKn9iX43lwjXEKR8uwrq6aqSVspL62PAycu+yz1/jtYCmXjiF3ugSIgF3V2HIaG67ihKcoqFTHJvgmjLJsMqkt1jXJWqKe4kzbCeZGFMAaQbTqLDj39L/G7Jy3Nwp+63xIf4kC6zlR0ssNdIFPwc88xDXHJ59tQL07gbL4/vNKcSb1IZk1RnmUhgj14D9whmF1eqkvo/RqfricuVJfWvFei3CHp8RTxKFLJ7Az+ZRn1MD6kU9uLLyxi2VGzmHTcSF6R6yELPxPKjewR8z04DlShy68KydzwglwtOZjsjTjX/1hRNnafOo9KqDq6FKsRECRRdOws5a2JsMifqrIuV+tn44full+cFNPFQx0b8GwYCTDYRiN1padK2NVdeAv1Z2+Q0m4tOOgRuPB4MkYaEs7wwIXQWK+O7wuXXeuU1qsAFDE7suamX45AElQ7TRqcKBDTVVCW7He0vFpvIsGiH5bMWoVtwKtl2+BTtXiizPVRB8QmbxpjrNEfwmJvHCMIKlqZ0U0G29drNv/VehwxkZINO5HtibbGFFkVcoLBukSllmwV0eqjYdEwZ89bVllUco2h35GvVDeLdjgwpUVw2C+KkC8uB+I8WOUPz9UQF8J/0q7tJoC60dCgWd6TUTMC4q37Kpu7vGwRdDPulaM02Eks6hCvYYwtC4SOqpsml8AFrOjGUXTVQy3MtWQ17SX8XHo7ZaUryuBUR3nLIbd9mtW+YbbGLhzO0auDvY1DmPe2PI0wfFxL4Lelb/iC96dutVYmnx30VyqGuFCTUHVnznqxC+Dvyg1KCuoCOW4yF2j8T9suDqBorC1YfbC1Xi/BahToCiDot9h2YUNsqGBjtmiHJ9VBfrfyOr/mZl4Xe1YLQqOPNAq/3Xulg2J8M0IRJMmQp/kbVjpHcYY3oi7sY4z2ofQR1SYzxvPY8c1OztH2B1LTB0pmXUVbd2kazYenuH2V9OYaHz148sZfJUB55OsLq1O4Q1m539CYECjg5LztqJDDnRUnFUTbEjJxHCubwEUoK66xO21LkBw+ondkS9gfVybb5U++0a7ZYIZNCJsct91+5DZiE2E/OIg7zzqxURgGbX8y89WP1XhBqSvlbleFd9aZoM6gqYMphw/f7vBF+BL1lCz39MrgjkT+QMKT/xPfc0l9Cr3NcHhbmnPlRokDrEP35t8o+uN9y9OuB4/Sd96SAREoA5uv7tCA7Xo+JtijDwlMZutJONKbqwr6Sr0dnte6qftJmhTBCqV2jP5rzv3TgTZiVzcYkrYZukVg5NIABiOR5VrOzjOojcMo51pykX9vkqiRdov28CHL2SLxrGQNR5hNZfVJBcnG+aTZGw1i5EHmut+oYJDgZOgfXhh76Ytdd+Yzr3iUgF1FaR7l/6l680j/W4jqgdiXonQmTzaFian/muLcr5Z2TZLeLnTcYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"instructs:memory#780590cfc18b\\\": 0.1, \\\"needed:memory#780590cfc18b\\\": 0.65, \\\"ask:user#96f5efdd5790\\\": 0.93, \\\"result:result#8962e22b345a\\\": 0.85, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"instructs:memory#780590cfc18b\": 0.1, \"needed:memory#780590cfc18b\": 0.65, \"ask:user#96f5efdd5790\": 0.93, \"result:result#8962e22b345a\": 0.85, \"reason\": 0.9}",
+ "parsed": {
+  "instructs:memory#780590cfc18b": 0.1,
+  "needed:memory#780590cfc18b": 0.65,
+  "ask:user#96f5efdd5790": 0.93,
+  "result:result#8962e22b345a": 0.85,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

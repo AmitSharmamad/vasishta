@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "close issue 3 on payments, the dry-run flag is done",
+  "call": {
+   "query": "close issue on payments",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#edbc87794148",
+    "names": "ask",
+    "text": "close issue 3 on payments, the dry-run flag is done"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#edbc87794148": {
+   "type": "noul",
+   "instructions": "The user's words at user#edbc87794148 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS/AgKEAgTGAI4AUIIdGhpbmtpbmcSDHN4FukK7ZBjNiY2vhoMrRYcyCOC5/zTYACPIjDhL977FQlY2gxQXeFztmGRSGPs8MbzswlnUK3HGkXi6Hv5zBVEQ2E+dXem8aIi3UQqmQiRAP2mSIKf2PfqNGPCBOJIbBmvH4ccQwah3pK47mIiD+00Rh/thj8JpU7DirQm4NqDY84TKzKHDILdpZkDZ4B4PDF3a3IijdNpPn+mReEZCZbOFH+gcXkovtVUHxcuGWfE4FHcq6UT2SLflqc3OJFdV2aSG4cVxocLnBAx9zw3ZJkDp3quFREbwGTnPkcFpJOimXmw/MeDoxe9p3klF0zldTCpIZUtQU4U4QUGqXPwaBz9hrhnDlO0CiyOiHYO8BHdY1IJ8nLLaTUjReiadCNj4pEre8O4Iu4kyTGQEjfuzHG+hCS238xcWSaIUMz4uKwNGy0572bydDEIGRJYCCRiRHJJtchUziyGAQzgx7gY/il6dnD1tXGCo/HCYAuzCRuWcoxccCYgsevfuwvYa6eHNISk3kBxMQPewStnWHpl+5Z3dqhDc0td9rrHgBP1fZkQb6W04eDFP/apjLU96Ho1wAiDUseGvGoe5Haht10sjOZ5Sb6ZRKF1puqLqLhdQNPSE3Km0kt/IWPg+wTDGO1JqSusQpTz3CMcJGP4r68gXtz1YSehQHTr5m0lfJQL3aqLUJAn4/f27MXO/E3gsaqZSyRLa3AEzouJQgfJwVlU/LJohk8S8x6NA0kJ/QGgwg8a04w9rv99YTUHM7SQy6eURP/JD4h7lnP5/1f6KPxqrotKNpXQINWu2z6vxcJ9+X7kVP3EzetwLHSBVmdNbxHJzv6IXGbXead6CLRliWmaaM4dHhJVHGz0fmURTVSeyjvb2PK971DHOFPp6zTZGq1hCLHeqd8U/jjsRCCUbhBqYVHEy1uNwsi0Www8cvRMrXfLeVaaSNYiEXMvVjyK58BJJaB7gHSCG/heCLzivQtt4pLny0U+UTYTZauvunBD0q9T59THFJLlUIOogNWLEnbFJDQ7nePdl9WAnpRi1Qhv2kMr6ImRUwah99OxgV8pWQSfUEbupvAo/eiNeUQ07zNH0bv37JsXonhmYlHeae3FvDQl5h44emSyRWgPbU6X+GbxYimnQIiTqNpomV6pt5SgXXMhMjs3VB9WRP3YjNrYgfyN8RMsaLXsIzOKjKE37i6nNLadOFY6y1PpIkJ1Muc8PGxjBFUCNYELm4dpGQamTEGr0LxWXOrNTR4GrjpHRFi8IrzXo0pnv4UY/DIbXDRuKJ2HDqPwfmLxI8jhSEvmcqcrqk9rvTcoetLkZcCaZLdDn3nOLNOyg0tWdrnVjd2BZMMrI2EiNI1Nwrf3xeXVnbzFn05Qizr4RUTzjp8ET7SBpCFAa0K2LwRa3gWYm1VqtwT45sB8pYdK/vM8lNkcw4yqMI6lDds6aN0l9Iz2jDqfZZP9pI40IpPjMpE+uwrDOr6Yu/6pC6qee06Ty8g1daxR1BaC0rA6KhgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#edbc87794148\\\": 0.9, \\\"reason\\\": 0.3}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#edbc87794148\": 0.9, \"reason\": 0.3}",
+ "parsed": {
+  "ask:user#edbc87794148": 0.9,
+  "reason": 0.3
+ },
+ "outcome": "answered",
+ "switches": []
+}

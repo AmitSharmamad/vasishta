@@ -8,7 +8,7 @@ from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.agents.middleware.types import ToolCallRequest
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 from langchain_core.messages.tool import ToolCall
-from langgraph.types import Command
+from langgraph.types import Command, interrupt
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow
 from pydantic import ValidationError
@@ -74,6 +74,32 @@ def reply_of(messages: list[AnyMessage], call_id: str) -> str:
 
 def refusal(call: ToolCall, refused: Refused) -> ToolMessage:
     return ToolMessage(envelope(refused), tool_call_id=str(call["id"]), name=str(call["name"]))
+
+
+def held(call: ToolCall, cited: list[Cited]) -> dict[str, object]:
+    """LangChain's own pause shape, so the chat and the face take it as any held call."""
+    pointers = [one.pointer for one in cited if one.document is not None and one.document.hitl]
+    description = f"Rests on {', '.join(pointers)}, which asks first"
+    request = {"name": call["name"], "args": call["args"], "description": description}
+    return {"action_requests": [request]}
+
+
+def approved(decided: object) -> bool:
+    """The resume as the chat sends it: one decision per held call, every one an approve."""
+    decisions = decided.get("decisions") if isinstance(decided, dict) else None
+    return isinstance(decisions, list) and all(
+        isinstance(one, dict) and one.get("type") == "approve" for one in decisions
+    )
+
+
+def confirmed(
+    signature: Signature, call: ToolCall, cited: list[Cited], documents: list[Document]
+) -> None:
+    """A call resting on a flagged document waits on the user, unless its tool asked by trait."""
+    traits = signature.traits
+    asks = traits is not None and traits.confirms is None and any(one.hitl for one in documents)
+    if asks and not approved(interrupt(held(call, cited))):
+        raise Refused(Refusal.NOT_ALLOWED, "the user declined this call")
 
 
 def ran(went: Mapping[str, object]) -> bool:
@@ -184,6 +210,7 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
         try:
             cited = await self.resolved(asked.citations, messages)
             documents, judged = await self.checked(signature, asked, cited)
+            confirmed(signature, call, cited, documents)
         except Refused as refused:
             return refusal(call, refused)
         answered = await handler(request)

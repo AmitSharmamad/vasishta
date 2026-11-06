@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find an installed web search engine to look up how Python csv quoting works.",
+  "call": {
+   "query": "web search engine for looking up pages on the live web",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#8e1ba34a899f",
+    "names": "ask",
+    "text": "search the web for how python csv quoting works and tell me the default"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#8e1ba34a899f": {
+   "type": "noul",
+   "instructions": "The user's words at user#8e1ba34a899f ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSkQcKEAgTGAI4AUIIdGhpbmtpbmcSDNtjZBOfZUKSpRwyQxoMb2g5KA6txcZgsgdqIjB3Y3OwUa8lLtrYwuimm1QzEvuL1e2xRly3qOb3H6MwMwMCkkuVFNYyVIU0k8DBP9gqrgaRT0vlOtHmRIXD00+a9hkkQUA7zT32r06PdKnTE2gUfzeIxcQkY+fivjIGYo6iFmJiZ+lT9AzguXk2s6Ayz8yQ4CIeNgLFpet3YWzKfZ6pR6mmXaK0yrceCDk8lqcBVczoW01CqUx2nXPdy2TF1WlWd4Tt9rJPJ8Qo3IIwIx+btNQ3YDgqK49pr7MHO1K9i4O7gSF0jwLfymX5g2AW67YYE0oDW1MUbJMNL3APtakBtO6ubJqcFDFWS8SGB6zELIM8WtYyEb0UJCkmxEfGn2zOi05Bsc+OBwjY6wDCT+6etokRnJnrVw/Rq6lqPTliNWanfikLoNcAKFYz1M7KpR7Fvf7qJnvFyg1/Sbr1D5CCaUZi+VKt/UvTi+cuVel/mUTNTe6b4D+uWNY4tVJoY4zJYEvhF5FIBFVUMR6AFcBsqcsOhvmazqBXjGaVw/sjq/k8gipC3Lv/ap9psafu6a8+rplJFjLsbCNhP+qSakHKgoUEsaWno+IF6FWTrc2ijgQOHRQTM+rziMiw3LzEav4yZ78RSSTpIvMizIUfdtj/vI5znaG2up8Vcj72xuEfkycpRRExHPXxPqTgdU9rlkpdyspjfE/wxPsNy4Z+uunuNNsBS772SyUEuGMsWtCHH1RRGbBC1i0v0U43eXjoJCSiuCCSToLOUll1XXnNyzcfxJHH6Wv1H/dXHLnp4WkzlLbmXQOWQIY/8lFA3SqMvPE/JfVfDv3wZ9b/lsk//J0v8ctvpNxhzqv8r9C+BOkwO+uP4d4e0pVWBUKMq5Z4fXW/6JNYzz4x0pRph/M/5vnTbRuG2bQnLaVl1YFBaI5l8Af3HVg22tAIR/fGiJY+wPgv66kXpMP3rFS1P4Tx/pTqIIvLyMb0mmWmrrXt8BrX3VaF5rMgkx94auOknLCJ4lvui3QwftCSoZdxCzsjFgD/UeqoZ0lCRM/2jx+NljPrp3VN4Xa1pFPmPOyM8gM9kxy4mqSDgPizzDJHTqMo6FlfrxUmFdCWPKl5QDp6ERrXeP5pb3xorsyoI2ay9eGayyDV/rbZUTmZsNfd8ozOPY0GcQN+BUuyhFZVRCZeCEqyGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#8e1ba34a899f\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#8e1ba34a899f\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#8e1ba34a899f": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

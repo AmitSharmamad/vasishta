@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operation to send an email",
+  "call": {
+   "query": "send an email",
+   "services": [
+    "mail"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#23da95d0c66f",
+    "names": "ask",
+    "text": "anything important in my inbox?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#23da95d0c66f": {
+   "type": "noul",
+   "instructions": "The user's words at user#23da95d0c66f ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS1AcKEAgTGAI4AUIIdGhpbmtpbmcSDPQPbY3c8hwH08s98BoMJlP7uG8sEB6JS8r8IjC6qt/NDjSUZuVZwb2KirXJZNPBqRGBYwmwQuShPOIGOGVxvovCAoh8EgkexrBsv0cq8Qba+RIDsvvCex1xKZPB9aBDv1d24HqVgA6B0G8j61lbqMSoqbitu7QvUKV4LhWuJ/6H2sTo3d82w+KCP9iJ4Tf3gAVK0QyxVGPInpk/pVwZeUWhxPdWh7OoETstUg4Iq6Y7JJgBAPTc06lt4IxTHSJUdXwC1EhoekfDoDgWl5cOgnsARFCN0ZtAXdiFXuUYt1/kAs5Wh2DATTQnSVGDT0+dzfyQXlQi4QCftwyEdTCpxoku9F+iUpRZrUTk1MSPDyOJbfyBAMGxBGC+Wo6BY9eLDshmwwDHdxYScfZDARPs77oXkK/4kQeRoUWJ4zjihmhsUlgVWUkmpaCmR+2KoNLaA6GnQCwq3TCGws/OvpJBMO+j4D6HfzvD5WPHgJWoQvsh5zNRUYV9Dp6Fx3qvG07Ez5++y67dhd0zYw6LO04GzNnMIgWwvSOaljUWjDE2hgg5EGHFV/j/fwiC2x4rhRnQpKWxwNoiKBR0VA7gcB6Ti4GDOuMlm5s97kZk3Y0Qki5GciLzik6LsfpUXC7hN26L5Bu617HTtNDm3mlY0R8ClyFUmTv5vR4PNaIIOeJytrJ1h7E3EebYyQImKtYjXG6KSlgt8RvbhsnSOZmorfT2imZP0O/urv3c/5N4ejH9dy2IalwnmERuSstVqOxvyseUd+PpaPJKWgOaepCjq+oztADuSbgV9b8EDhvvsYW6vM4xGGsyoHqwrg7JonM4X5kiAyghmxNTmWFx6nR3beIhkDhOvppGOH/TVbUNfvDi6wJq3T7r356RelZ7FP9J4O6HsX7BzxJXYNdxcESiATlPObIT/d1TWAvfzwFkpr3CPL2B7DHlOtFjEuFhkggTadsO3SQPV3KQVwjCx8pulzBfx/NP+GN6facfTvEzyy2HAfqarq8iLv8AY0wSkbhV52Mduvrrk2nGrebKSGNg0BYYFku9S3nnaQIAwNOpaeqTPErEQ88zcTY2eW8gqnnyL5PNM//mKDUtuE1snCsRaDn8dTL1Kpe+SmAeUqm2WulimtlOP5TULXu97HJcCISLh0HA0+2+mys5S/yvMm6M0c1ikMHyIiUeqJ1D02L2o9Zt4lDVw6XhX/cn50Fs3a/QOrO4zWi7TsI1JOrsXnyuSv9FByolbI0t0NGxTPlBN16EvKyOBrptJ7WjppIkI3vAMTsm2xgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#23da95d0c66f\\\": 0.04, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#23da95d0c66f\": 0.04, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#23da95d0c66f": 0.04,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

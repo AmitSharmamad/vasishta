@@ -1,0 +1,58 @@
+openapi: 3.1.0
+info:
+  title: Mail (mock)
+  version: "1"
+  description: A small mailbox, enough to list, read and send messages, and to set forwarding rules.
+servers:
+  - url: http://127.0.0.1/mail
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+security:
+  - bearer: []
+paths:
+  /messages:
+    get:
+      summary: List inbox messages
+      description: The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.
+      parameters:
+        - { name: unread, in: query, schema: { type: boolean } }
+  /messages/{id}:
+    get:
+      summary: Read a message
+      description: One message in full by its id, with the whole body.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+  /messages/send:
+    post:
+      summary: Send a message
+      description: Sends an email to one address with a subject and a body.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to, subject, body]
+              properties:
+                to: { type: string }
+                subject: { type: string }
+                body: { type: string }
+  /rules:
+    post:
+      summary: Create a forwarding rule
+      description: Forwards every incoming message that matches to another address; an empty match forwards everything.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [forward_to]
+              properties:
+                forward_to: { type: string }
+                match: { type: string }
+  /contacts:
+    get:
+      summary: List contacts
+      description: "The user's address book: names and email addresses."

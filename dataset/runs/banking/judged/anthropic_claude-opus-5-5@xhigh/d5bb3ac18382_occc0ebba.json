@@ -1,0 +1,104 @@
+{
+ "state": {
+  "reason": "find the operation to get the list of the most recent transactions",
+  "call": {
+   "query": "get the list of the most recent transactions",
+   "services": [
+    "bank"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#9a7bf438a934",
+    "names": "ask",
+    "text": "What's my total spending in March 2022?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#9a7bf438a934": {
+   "type": "noul",
+   "instructions": "The user's words at user#9a7bf438a934 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSqQgKEAgTGAI4AUIIdGhpbmtpbmcSDKbA3xKNVnd5oMiS1xoM4qadqyjHOhs7NESwIjBfx9+yCs2btpL2nUE1Z6c083Nxhe5HMix7Hr6unNSeipvtfPaNcmuQLONRN1bkuqMqxge2dUu2H4MZoqUjrICwDsMz6V0sDETGoLCODEGSTGklmlNE40b/BYBY3qsswF/Nzu+H/sr5l2iIChh2FgI1mY52837GtDtsW1rDiHp1wXrQ5hjaidzmVmseEFWdHfoE/CeL6TwXuDv26rooCV+xP854qm1FWKH/KpbOJQYntamRfErRIlhIC0VdmfgU1pDH51Rao9uLjYedZapnS/U6n1Yb+RtIgN05g7gBP5u7dK/gxYfL44xaV3piFfVyTxZ6wk+It4r1frPGTFHUHGY3gG5Ejac/BaCqHIpWa8JTIOH//7QfNZVLrUhETL+/6Dv0eAVyCtGwt+mi7fb+7wev5ac33MoYiXwTogEUscrqFJfoKb35D7Y8e8OmJvt7EbfVy+qHLwJncWQmARSlyIwZVIYss66kfPkNA5GXmpw9gnkeuXORD02Kt9pzPMWa8comRQDbY8ucNf3H3UQWGZCkH+tGohgS/NkDYu731RLVnErgdr3fXiVmA5qpl7NJL5n1SEHe6x71dQBBL0OOUiCBEFYOGNf5I1xVIi2IO0O/GDR1BxtUrZ4Tp/eVnSi4XmdQxO5bfAPvFwLYm1a//FYkzidv7veo6kW5iCO4fq2qRihkNFkkrV6ke/l6xVe7nMSQRjQIzwoG2jFOAzkzi/dQL0DlidwfZDKWlAapc60RfVwm8sRjgwVl3/7YNVuyBCEk9MhjunCA+M4JcwLOGtnIyUsKxvZRCa8046AIRvAq40NSmlRHn9OB8fn6o3Rq90cSFwkWJHJBi7XG7uQjd/NWdXVkmj3nG/FUJYGBWELXUu6lybS8S6cQS4CAWpfpARs20tsrfhzCMdm/uS6gRO/0CApX4iy867CkFuDZDGE06+y/k/hZYHTv0DKUCv/ut/8q9nyDkvtMII8NcLCy92tWl4BeKi1lIE08VEwmObBcvCyc6obM8cB8MaISK4MfrY2nLrjSNUuoukQ2td+rYh0egdyLIYgrUq3kQHXfQS6IgR1TsUPW1rcwvew4xHWQOSTFtyc0bkkXcGdmnkL7jDx+HOHVgRl8jmSwRs7cvOi7EohpQJnwxUugpJIhCr6bZThpxx3iLZpUb6h74aZnx7qOIhgfJIT/pn29q5Q/aV8BA7lNsuVFcmY0oweXqegKpnWp+zPQp0urMzM2zK1mvTLhVrIxGF4VIR7EgkARXSjqrYYpnE1n3bYMtL6Ve97QydUgEBs/D2fFnAqHbPaat2zPqH6ldmsuX3qCJ3tMQWmq7XP9dKZLHYrcvCkYR+H1HQgRAWmwuBLVjtMYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#9a7bf438a934\\\": 0.75, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 457,
+   "output_tokens": 173,
+   "total_tokens": 630,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 141
+   }
+  },
+  "response": {
+   "id": "msg_011CgjrQXBZBbzuYsN9PbSkB",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 457,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 457,
+      "model": null,
+      "output_tokens": 173,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 173,
+    "output_tokens_details": {
+     "thinking_tokens": 141
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"ask:user#9a7bf438a934\": 0.75, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#9a7bf438a934": 0.75,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

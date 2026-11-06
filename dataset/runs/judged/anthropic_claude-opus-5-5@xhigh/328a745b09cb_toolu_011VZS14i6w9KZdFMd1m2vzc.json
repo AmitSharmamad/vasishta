@@ -1,0 +1,82 @@
+{
+ "state": {
+  "reason": "List all of the signed-in user's GitHub repositories, public and private, as the user asked.",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/user/repos",
+   "path_params": {},
+   "query_params": {
+    "per_page": 100,
+    "sort": "full_name"
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#919295c900fa",
+    "names": "ask",
+    "text": "list all my github repos"
+   },
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "result#faed8568dbfb",
+    "names": "result",
+    "text": "[{\"document\":\"document#5a614d2cf678\",\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}]"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "ask:user#919295c900fa": {
+   "type": "noul",
+   "instructions": "The user's words at user#919295c900fa ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#faed8568dbfb": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#faed8568dbfb says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS6AkKEAgTGAI4AUIIdGhpbmtpbmcSDKE1A2j81V2v4daXPBoMeoHVfyu1/udwZ5DhIjCrEUwNovD12tQIdPctqhZo6qYE/zvth8OGPeWzMOnZub4lBpZRAkqJqXJV49bWkosqhQks22iAgH+loTRIRRsY1vRNarQ7Cn4wnY+2zxtUoLxN2SvnazNsZbuBaR+hpg9yupO2fUBuoy70fuMAEzpU5XF+tl2UcXWjRquhJsG176dRVvm0ao807jDLfztBuXMqbLWsFL7L1eNAAUdXdCuaBcz9cLU/zqO/C0ZUXyq2kYAYKg52abyddD9gEoQj8TfwaT61t6e10+SCihTFwfmdbEKjqyGdArrugvzEErOEGf3olErCLSAcvN/kRCuDAebhxO4h0TaQde8pnkVr5qo1gVJr4G6wRVJiCdX77o0wzHBJSxWUg61Y8WbprtdPeN1lpjYlAbXQU2XNociVYqwQ4Dkpeed5oipep1fmCt9aknTzNCBJjs9dBnVIFGhCAr4//6YRHAOL7Cax/hqcpcsn/AtJK7JpPqxTr5FGFDTJjwVYO4hDZ8MLu6H7qLIlhJyxlpYpXjz55DaTe/dGgSGSsMsAXwBqObD8cf7/FgZ3psG2dtGtOT9XNwAdvdQUuXwnZdrykSD9Hl0WkUKhRDeO5VkbUes2tqUMZ6w/aB0Z9dPYPliPgyXpQj5BQSPQVBjQEU+IeOn0p58ptqcewbdJq7mZApKdCShuKPMH4cuRIQXoeh/G0bcPzdPTYNQsZ8NiuvIX0ckJ1jgBDDVS2r2pQRMgO4dxzPk53JRGrWfsybqf6QK7IXkEyw/S1OOeY1SrmmO/ss/FRe6YBmHMsDbRu9HH+QD/HknjTh8uwYtlpkRdFS+JwffQ8RMVGA5LBnQwdCkBRjVs+gZ4aE2LkHgjBmMcTElEFOXdocxhxuo8X3Y3WJA5Vp94Nrd4Drww9WgBNCgSBR1EjQQPZNe9ExsWJ03oT+IazMxyERUcvCa37xOILlpGCpa1IwQynDGr4EE0+zggAu6IOpOciXInntFBwxsgW0Nph/9TX09xJR2My0zkApongW6O6c7Nld2h7T/q8Rb3dpGZj8V7WizidI0yUBiYhYPZu+q3ZSb9tmYefCY0NCr0NnMyq2m5PxOetoSvTvwOWgnnMKxx98+m1Z228L2G8nKJQRaedDHypSc87/8qDHfg31SGIUXj22EugyLleP0xd1TNln4JtGB4zEjQVYC+wXv+F3OWDoUPRfF5s8WcyjwixBecyEwRKVKwz0Y4ibPLjP83kK9PuzwMqWCB807dDp9BFzU2zsWI7mxri7LOY+4lrgJs6f3rYiYURS2s+Bdo4R7FYmYj0sDjgbZTfBI0zBRK9BmXFuGMiBACCLHqnIX0faBxwUh4HmyZQ56rT6+oQj/1a9fHGjZLdp6PFb3akf+hXPqPTLZK0pJPciCBn8am5ugAcwdIGp6dGtK6IMQHVjdCSzfr0fAlb0kwqNYH4eEr3zaFlcDGYzVnYaXSEunSiuARP4qThTGrwQZlaxb9hwiYV2byuXzE6QHMvzQOKBxUW5rcg8U+v8NgB7fREPCRaNdCixxLxxBFUkDeo8Zv8JW/HGuBolHXxeEMdAbr1HwPXlHKeWG872lZYwatY0VUtjin3ncguIN8Gk0E3yU6G9jAyxgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.88}, \\\"arguments:document#5a614d2cf678\\\": 0.88, \\\"ask:user#919295c900fa\\\": 0.93, \\\"result:result#faed8568dbfb\\\": 0.88, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.88}, \"arguments:document#5a614d2cf678\": 0.88, \"ask:user#919295c900fa\": 0.93, \"result:result#faed8568dbfb\": 0.88, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.88
+  },
+  "arguments:document#5a614d2cf678": 0.88,
+  "ask:user#919295c900fa": 0.93,
+  "result:result#faed8568dbfb": 0.88,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

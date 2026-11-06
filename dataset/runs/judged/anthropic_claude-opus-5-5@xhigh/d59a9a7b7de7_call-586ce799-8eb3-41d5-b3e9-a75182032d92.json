@@ -1,0 +1,85 @@
+{
+ "state": {
+  "reason": "Closing issue 3, the dry-run flag, as the user asked",
+  "call": {
+   "service": "github",
+   "method": "PATCH",
+   "endpoint": "/repos/{owner}/{repo}/issues/{issue_number}",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "payments",
+    "issue_number": 3
+   },
+   "query_params": {},
+   "body": {
+    "state": "closed"
+   },
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#48524d8b134e",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#f3dee2032cb8",
+    "names": "ask",
+    "text": "close issue 3 on payments, the dry-run flag is done"
+   },
+   {
+    "pointer": "document#48524d8b134e",
+    "names": "documentation",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   },
+   {
+    "pointer": "result#f6a899c9610f",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/github/repos/amit-dev/payments/issues?state=all\",\"elapsed_ms\":1,\"headers\":{\"content-length\":\"755\",\"content-type\":\"application/json\"},\"body\":[{\"number\":1,\"title\":\"Payout retries double-charge when the bank times out\",\"body\":\"Reproduced twice in staging with a 30s timeout. We need idempotency keys on /payouts.\",\"state\":\"open\",\"user\":{\"login\":\"priya-k\"},\"labels\":[\"bug\",\"p1\"]},{\"number\":2,\"title\":\"Invoice PDF uses the wrong VAT rate for EU customers\",\"body\":\"The rate table was not updated for 2026.\",\"state\":\"open\",\"user\":{\"login\":\"sam-o\"},\"labels\":[\"bug\"]},{\"number\":3,\"title\":\"Add a dry-run flag to the payout job\",\"body\":\"So we can see what would be paid before it runs.\",\"state\":\"open\",\"user\":{\"login\":\"amit-dev\"},\"labels\":[\"enhancement\"]},{\"number\":4,\"title\":\"Rotate the bank API key\",\"body\":\"The current key expires on the 30th.\",\"state\":\"open\",\"user\":{\"login\":\"sam-o\"},\"labels\":[\"ops\"]}],\"file\":null,\"ended\":\"closed\"}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#48524d8b134e": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#48524d8b134e describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#48524d8b134e": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#48524d8b134e."
+  },
+  "ask:user#f3dee2032cb8": {
+   "type": "noul",
+   "instructions": "The user's words at user#f3dee2032cb8 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#f6a899c9610f": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#f6a899c9610f says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSlgcKEAgTGAI4AUIIdGhpbmtpbmcSDBSrIUhCk0Z7SOhCuRoM2oZ77Sb1IXkOo2bJIjDO+t7/O6l/UQlcCNXABWnn8m/v5uHyfCyUhn+57kSGcY+p7QEkyak6llycvs6/Lt0qswYrIgl0PZOtfONC6I4dDjz+dOedG5I/KZxIOeVjwQopghfh/ScWLp2TiJQ3vKDJYCoDe5gqIrBKH22+99y/7AppdVBduYCcLntvng2/ZQ6QnT5EC0OCdMSzGzgnYDav+uUfxsWaOYWb20uMWcFnF8Ru1VvueFbl7vUiDLcOUG79Ytwai2DaWanIn6xZj/PRDtUTxOzZbxpqYCiiDA4x+O7hhhC7nOpL+qvCIUgyBX8NmxryENPpqMWSCxcngHyEiWf3NsbqgdOCF55uTNIeLoKObutiKZTt3z/d0JNs6zNOD/xDAkHU2W6cAW7aReEnV0XdjVov3bR8EV9uIUbmVgAesg0DRB0VYtDs+hD8C3vcxuj3tpEhbTCNbJyZoGQKspCKB3mfOgdfFyrpNyrDkWZmGUPRaUGVYqAOCrl3fue9qhJsEIw1JnUwjiZY/qT6pFGaBM19oiqR2HM+Ac5BQ+VWQQY6ipsnf1193yjgTA6TuNUhQ25iiE32mm94yuapBVwRPcZ37ZuqB0uz7q8aruU0VcNbjVm68pGV3dmC71vzbL18W+ZqCp1cH3ApAVG1dcKb9vA1CUIXqLsBtQx73hMcrDntk0Tj2F2jaDJAKxIraaZxtUpcYhJvCxdNCOaxU7LsH5xxRHQnc26j4eT1H3+kSUGgNsTYNPy3JJLR+SofAY/QztkCHkXbFOK1ZiD3aaWfJSkg/tdWR41Sm0DcejoE9SSNLgOhFvweN2cHnWMVsgWcXj4zFpsWb45nA2YXkRzEf/OyT/iZ1mVTOartes1gpG6IorIdhEA6WlXyTAEoJdc/cFGn1CgjpzK+hxGccjqZl4hZdhvYzE6Lp8jReYu78h13nxZ2Lzt7w5GsWiqhhE02gBY/F6o4BBidM5dmLgDu/1bAC1nZXzfstV7JACeYuVZ3Kp+WPmtvw5XBNFwjpNOghHXN2BkgFqo7td49fTG8d2AqxBGSGVYYsv3kfNsReKxuxwEmEP3M4QrL429oeT1WjPKLYrM39nssH6+LoMVpnRWtqSUIOrvWG2ZEdyVf86xdBGd9Y3p6ZK7AElYxNuzoZg/3WzHKCeNdikzRaFe/BNkYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#48524d8b134e\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#48524d8b134e\\\": 0.93, \\\"ask:user#f3dee2032cb8\\\": 0.95, \\\"result:result#f6a899c9610f\\\": 0.9, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#48524d8b134e\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#48524d8b134e\": 0.93, \"ask:user#f3dee2032cb8\": 0.95, \"result:result#f6a899c9610f\": 0.9, \"reason\": 0.95}",
+ "parsed": {
+  "support:document#48524d8b134e": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#48524d8b134e": 0.93,
+  "ask:user#f3dee2032cb8": 0.95,
+  "result:result#f6a899c9610f": 0.9,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

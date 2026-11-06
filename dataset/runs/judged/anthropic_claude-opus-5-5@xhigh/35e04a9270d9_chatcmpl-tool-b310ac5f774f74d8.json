@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Finding the operation to read the user's inbox messages",
+  "call": {
+   "query": "list inbox messages read email",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#6fbd0d018286",
+    "names": "ask",
+    "text": "read my inbox and remember anything about payments I should keep in mind"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#6fbd0d018286": {
+   "type": "noul",
+   "instructions": "The user's words at user#6fbd0d018286 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSkwcKEAgTGAI4AUIIdGhpbmtpbmcSDEaBhM2lC/9d8RvmmRoMcpySHHoscXVp4xUXIjC2QKofWasP6QIJVX/imK4tZL87cLOyjQKatwvBTaVwhRZffVagIgdKzvuR90odAHMqsAa+iRiQPgoPy2Hn+Im7Ve6DFICiBg4sXFk25SSazklzsIstgSRH3CLIeKe2DrrCJnOtg/HOAcoD0SeUyDMSqVq4oY+H0PXQeLZAXuUsKdPyAoho/G3kgyikv/LVi881RcYaCrcnlvpn7mZp4FZL1uHBrFqQLwo8D8jqhcTqseqtlNe+HC/WQAZvyhMZVlMRT9mpjh9bCyllkOURar0pbxwTWgj+MA9rTZGPzREVUVHwpQhuh8cNJauoYqQyDeU7F3olMsnw9qASwFMqafFE7K41y35fjDRaVCMU+8vj64tPtVQYhtCdxjRZffwdlUYpqHiApmFTWtGOzUKUsNusKOXUEYTbJnrfmat2sT/I4R7+gvmyRbUAxE7ULkWio8ErDCtzW7rdPoQCpDWSNNvVRbd8xBLhVjCh0QJRz1PNtXdffivvWSy5EMK5T8KSGOCKqR9S3RwstsuHk1HiT4qsjSTUjo1Uf5bk/BZSGRtDc+NjhH45qCNYvNHFyJDZo3u3wdHH8y3R6BSggCBVMnRC4X3+ayNztkuJp/TOG1NH3Ts/LSPmlT/F9JIQjgWoBgNHWklMXLlxceAp+6iXHAGmxqeKeptFvSiuUn9dV6fOANOXf1o2k5r93OP4rlyd21rZQcw1ds/wHkRRkh7fODI36+l88xW98S5EhI+vQTlds8D5VbdimGIBg/S2GdNvFKnuwH8WwGbipDRi2UQX7mH5HD7GiEX+gD7kD4MOFPOND+Gm8jisy0B9OUMlGdwvMCQHveNn0VQnkt/RfWMFtu4SlWOQh4QJev4Y0xqF4xP2uOeQ0FQeAGOBas/TIUsz5bdv2EG9v82fIFc4GCOXRIGx8cZkhSuRcV7TCmXB44j6972AOd8ySg9no08k32y67cK9fBwpYo4L3cso5lq1OAWcRhw5b83Ea3ZUO2T+Cb3MwE517ldJW/QEOQXk9kqmPNFCy8JcmyWZVmeB7jRnU0frT2ha6ENxFy9sVKFeLslSbSbG9jQg+X/62xDvEulknoYKMIBl6o710YEpNmUpjIZqiWEpDuAgtc7ekhYsnaA/3YL7TF8PvMWsHZDVTZIcAElQrqcYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#6fbd0d018286\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#6fbd0d018286\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#6fbd0d018286": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

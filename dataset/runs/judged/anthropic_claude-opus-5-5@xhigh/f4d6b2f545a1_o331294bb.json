@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "read the contract for POST /repos/{owner}/{repo}/hooks",
+  "call": {
+   "service": "github",
+   "keys": [
+    "POST /repos/{owner}/{repo}/hooks"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#966b45f0bfe1",
+    "names": "ask",
+    "text": "look at issue 1 on payments and comment that we'll add idempotency keys next sprint"
+   },
+   {
+    "pointer": "result#27361f26bd9b",
+    "names": "result",
+    "text": "{\"query\":\"create a webhook\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#ed36410b4534\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/hooks\",\"searchable\":\"POST /repos/{owner}/{repo}/hooks Create a repository webhook Registers a URL the repository will send its events to. owner repo config events active\",\"score\":0.301343,\"shown\":5,\"used\":1},{\"id\":\"document#541363d6209b\",\"service\":\"github\",\"key\":\"GET /user\",\"searchable\":\"GET /user Get the authenticated user The signed-in user's login, id, name and email.\",\"score\":0.181434,\"shown\":12,\"used\":11},{\"id\":\"document#6189f9de63d0\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments\",\"searchable\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments Create an issue comment Adds a comment to an issue. owner repo issue_number body\",\"score\":0.116236,\"shown\":7,\"used\":2},{\"id\":\"document#2b7e7af41656\",\"service\":\"github\",\"key\":\"PUT /repos/{owner}/{repo}/collaborators/{username}\",\"searchable\":\"PUT /repos/{owner}/{repo}/collaborators/{username} Add a repository collaborator Invites a user to the repository with a permission: pull, push or admin. owner repo username permission\",\"score\":0.1162,\"shown\":12,\"used\":2},{\"id\":\"document#91e30cf4889c\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues\",\"searchable\":\"POST /repos/{owner}/{repo}/issues Create an issue Opens a new issue on the repository with a title, an optional body and labels. owner repo title body labels\",\"score\":0.115972,\"shown\":10,\"used\":3}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#966b45f0bfe1": {
+   "type": "noul",
+   "instructions": "The user's words at user#966b45f0bfe1 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#27361f26bd9b": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#27361f26bd9b says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSpwkKEAgTGAI4AUIIdGhpbmtpbmcSDDRU7Dp9uG/VlZdQEBoMqsAjxOlGxIpDbJXsIjDMUB9FZ2j9mwgV7JI4N6LgliCZPpLlLAnysaa5uaj7CqALPT4CjdpgNx/Py4sMZeYqxAjPMFFKEQzztIAsT2Ej/j988UFFoZWeMQBo6T60inFyWEfKIQZafxn7I/zLRhHhVGWMpVwuxLfvntXrNvfRoUA0XXZFlEwPFMYKo66Chsx/77W0P4Pn1YQ6iQ7H1KBe6vD2MsGbm6wr8mtTNEPSbMlkYbDVNdYqki/A/A0WgYcbxZoEKC8otkGU0Asxnlo/0JUowug6tyCy2rfp2gj1kIqBE0QXnmC1JiS7FKnU6/LJENAVxnWRxajMXOi3IfD5/6EJz+4EaQlTQeLyjQ6CaoMatJfXeyFG/sXXyIVUxVxx875i0CuK/nNkR5iJNVEJfS7xy/+vEyzAb5SJv8MCF5UEFSsB18B1ot6GckS1NVuL1IW9Y+1kAcYJqYuSMHkgSRkcz9ymTm5Cm0XNJPf6Bl57r1K3zyoQ8dx1rTwUH1ripeJ80KhEwQKhtyqDkWqWCKZVV6pu0EtH9h6OrTyq1UZnOaCZ70TaifldfhPQnxUjMXuySZ6vsIZZ4Nud6sn3dBEo6Pp2eYQfsr/SKRA4bLa5RNoYO/zTbhdNG62eSccxz/KrCRBAMbK1uppW2akv2/I5vof8ym+bb2VmOUxY0cdnOOvqMmmqN50QkT0qn9sXzSsIg0X06UojlKm9IuhUMG+XWZd2HKnmNJl9T/9CZngTZc3H/e4q2wz4PjYn0PWqoCKmvs2udzl2uh+Yrhl7iIyWohAqeZJYtM6EZJk7y/8JT4K1DPdjkMTxYFXjLjvMJ7fn3vLBHcFFYPVofr2hSIPusOiXdpWynqlC0pk7hCn+jsxf1m2yIYOmPoR7W2Ha24R1de24ZLTBZPNXjqPsIFBaYWdfLJ9iPz0eUEvQxC1OgkaD3CcLayTWDEaBQRQlEZyJwh8gQav1ekYsEveGgq5UxDah+nzwmDCnkkopE2ARnQwClL4uYZAGT2Gn5cH+zpbNV7HKFPGhL2C1UO4vqTGlLC5ODbkmoTwHHTejLf55rHF2+uiruJFgQctEaajEGgc3WxKsWNEU0v+/E58I1T5MqFD+CUtp1OM6tO3O7OUxp3uu8yq+UJ3Kdv2qaKjE2GmGB4pPpH9jNyy94uFL5N3vVutJra2nvSr9Eb14JkaZZphi2hWAhKhBtOu5irhzdPSJjxSLI9uPaLthwhpzNeo+v6BKY6Hpjs1aGkp0CQUPqeFHfoFwjxLfT5AFI5fpFImFXXZ9M33YdDcoMxnfa1KUHul/u3NBCvbl6yPDSIT5vLtd42qxdcIR1yBrWbpPQy0fg4myqgAi+zwLBN1Y455SrC/A+yHm8/HBb6w1J9ozAgUT4gIUYuMBArymxJTVQoXA/i6ErB3t4L9VYlxj02r8pIUaOk1bC4/bLMtyK2PoTcQ9Gfx4WplPyUzv40XmTBQk/N97ndEo3cLhD0CHmrmT0zJLdtlQmUhm6/mZfHdVzqoFw0LCPYJ8R5GtX9u6zSLNJZ8YAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#966b45f0bfe1\\\": 0.05, \\\"result:result#27361f26bd9b\\\": 0.85, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#966b45f0bfe1\": 0.05, \"result:result#27361f26bd9b\": 0.85, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#966b45f0bfe1": 0.05,
+  "result:result#27361f26bd9b": 0.85,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

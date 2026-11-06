@@ -10,9 +10,17 @@ const SHADOW = "#000000";
 const COIN = "#f6c544";
 const COIN_EDGE = "#b07a12";
 const BONUS = "#e8a92e";
+const BONUS_LIGHT = "#f8d68a";
 const BONUS_DARK = "#8a5410";
 const SPENT = "#8a5a3a";
+const SPENT_LIGHT = "#b07c58";
 const SPENT_DARK = "#4e301c";
+const OUTLINE = "#1a1a2e";
+const CLOUD_RIM = "#6fb6dc";
+const CLOUD_SHADE = "#d4ecf8";
+const CHARM = "#4fd6e8";
+const CHARM_LIGHT = "#c8f8ff";
+const CHARM_DARK = "#17808f";
 const POLE = "#d8dde3";
 const PENNANT = "#3ec46d";
 const GATE = "#6f6a78";
@@ -37,6 +45,7 @@ function scene(ctx: CanvasRenderingContext2D, world: World, art: Art) {
   ctx.fillStyle = theme.sky;
   ctx.fillRect(0, 0, W, H);
   backdrop(ctx, theme, cam);
+  bushes(ctx, world, cam);
 
   const first = Math.floor(cam / TILE);
   for (let col = first; col <= first + W / TILE + 1; col++)
@@ -60,12 +69,29 @@ function scene(ctx: CanvasRenderingContext2D, world: World, art: Art) {
     else sprite(ctx, image, x, y, foe.vx > 0 ? -1 : 1, foe.flipped);
   }
 
+  for (const charm of world.charms) {
+    const bob = charm.t > TILE ? Math.round(Math.sin(charm.t / 10) * 1.5) : 0;
+    gem(ctx, Math.round(charm.x - cam), Math.round(charm.y - 10 + bob), world.tick);
+  }
+
   const hero = world.hero;
-  if (!hero.hidden) {
+  const blinking = hero.safe > 0 && Math.floor(hero.safe / 4) % 2 === 0;
+  if (!hero.hidden && !blinking) {
     const running = Math.abs(hero.vx) > 0.2;
+    const poses = hero.charged ? art.glow : art;
     const image =
-      world.phase === "dying" || !hero.ground ? art.jump : running ? (Math.floor(hero.stride) % 2 === 0 ? art.run1 : art.run2) : art.stand;
+      world.phase === "dying" || !hero.ground ? poses.jump : running ? (Math.floor(hero.stride) % 2 === 0 ? poses.run1 : poses.run2) : poses.stand;
     sprite(ctx, image, Math.round(hero.x - 2 - cam), Math.round(hero.y - 1), hero.facing, false);
+  }
+
+  for (const spark of world.sparks) {
+    const x = Math.round(spark.x - cam);
+    const y = Math.round(spark.y);
+    ctx.fillStyle = CHARM_DARK;
+    ctx.fillRect(x - Math.sign(spark.vx) * 5, y + 1, 4, 2);
+    ctx.fillStyle = world.tick % 4 < 2 ? INK : CHARM_LIGHT;
+    ctx.fillRect(x, y + 1, 4, 2);
+    ctx.fillRect(x + 1, y, 2, 4);
   }
 
   for (const bit of world.bits) {
@@ -83,16 +109,8 @@ function scene(ctx: CanvasRenderingContext2D, world: World, art: Art) {
 
 /** Hills far and near and drifting clouds, each sliding slower than the ground so the sky has depth. */
 function backdrop(ctx: CanvasRenderingContext2D, theme: Theme, cam: number) {
-  if (theme.clouds) {
-    ctx.fillStyle = INK;
-    for (let i = -1; i < 4; i++) {
-      const x = i * 120 - ((cam * 0.15) % 120) + 30;
-      const y = 40 + ((i + 4) % 3) * 14;
-      ctx.fillRect(x, y, 32, 8);
-      ctx.fillRect(x + 6, y - 6, 18, 6);
-      ctx.fillRect(x + 4, y + 8, 26, 2);
-    }
-  }
+  if (theme.clouds)
+    for (let i = -1; i < 4; i++) cloud(ctx, Math.round(i * 120 - ((cam * 0.15) % 120) + 30), 40 + ((i + 4) % 3) * 14);
   mounds(ctx, theme.far, cam * 0.25, 180, 60, 13 * TILE);
   mounds(ctx, theme.near, cam * 0.5, 130, 28, 13 * TILE);
 }
@@ -128,23 +146,15 @@ function tile(ctx: CanvasRenderingContext2D, world: World, letter: string, col: 
     ctx.fillRect(x, y + 8, TILE, 1);
     ctx.fillRect(x + 4, y + 1, 1, 7);
     ctx.fillRect(x + 12, y + 9, 1, 7);
-  } else if (letter === "*") {
-    ctx.fillStyle = BONUS_DARK;
-    ctx.fillRect(x, y, TILE, TILE);
-    ctx.fillStyle = BONUS;
-    ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
-    const glint = Math.floor(world.tick / 12) % 4 === 0 ? INK : BONUS_DARK;
+  } else if (letter === "*" || letter === "c") {
+    block(ctx, x, y, BONUS, BONUS_LIGHT, BONUS_DARK);
+    const glint = [BONUS_DARK, BONUS_DARK, INK, BONUS_LIGHT][Math.floor(world.tick / 10) % 4];
     ctx.fillStyle = glint;
-    ctx.fillRect(x + 7, y + 3, 2, 10);
-    ctx.fillRect(x + 3, y + 7, 10, 2);
-    ctx.fillRect(x + 5, y + 5, 6, 6);
+    ctx.fillRect(x + 7, y + 4, 2, 8);
+    ctx.fillRect(x + 4, y + 7, 8, 2);
+    ctx.fillRect(x + 6, y + 6, 4, 4);
   } else if (letter === "u") {
-    ctx.fillStyle = SPENT_DARK;
-    ctx.fillRect(x, y, TILE, TILE);
-    ctx.fillStyle = SPENT;
-    ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
-    ctx.fillStyle = SPENT_DARK;
-    for (const [dx, dy] of [[3, 3], [11, 3], [3, 11], [11, 11]]) ctx.fillRect(x + dx, y + dy, 2, 2);
+    block(ctx, x, y, SPENT, SPENT_LIGHT, SPENT_DARK);
   } else if (letter === "=") {
     ctx.fillStyle = theme.stoneDark;
     ctx.fillRect(x, y, TILE, TILE);
@@ -154,6 +164,66 @@ function tile(ctx: CanvasRenderingContext2D, world: World, letter: string, col: 
     ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
   } else if (letter === "o") {
     coin(ctx, x + 4, y + 2, world.tick);
+  }
+}
+
+/** A raised block: a dark rim, light on its top and left, shade on its bottom and right, a rivet in each corner. */
+function block(ctx: CanvasRenderingContext2D, x: number, y: number, face: string, light: string, dark: string) {
+  ctx.fillStyle = OUTLINE;
+  ctx.fillRect(x, y, TILE, TILE);
+  ctx.fillStyle = dark;
+  ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
+  ctx.fillStyle = light;
+  ctx.fillRect(x + 1, y + 1, TILE - 3, TILE - 3);
+  ctx.fillStyle = face;
+  ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+  ctx.fillStyle = dark;
+  for (const [dx, dy] of [[3, 3], [12, 3], [3, 12], [12, 12]]) ctx.fillRect(x + dx, y + dy, 1, 1);
+}
+
+/** The charm: a cyan crystal with a glint that runs down it. */
+function gem(ctx: CanvasRenderingContext2D, x: number, y: number, tick: number) {
+  const rows = [[3, 4], [2, 6], [1, 8], [0, 10], [0, 10], [1, 8], [2, 6], [3, 4], [4, 2]];
+  rows.forEach(([dx, w], dy) => {
+    ctx.fillStyle = CHARM_DARK;
+    ctx.fillRect(x + dx, y + dy, w, 1);
+    ctx.fillStyle = CHARM;
+    ctx.fillRect(x + dx + 1, y + dy, Math.max(0, w - 2), 1);
+  });
+  ctx.fillStyle = CHARM_LIGHT;
+  ctx.fillRect(x + 3, y + 2, 2, 2);
+  ctx.fillStyle = INK;
+  ctx.fillRect(x + 5, y + (Math.floor(tick / 6) % 8), 1, 1);
+}
+
+/** A puffy cloud with a soft blue rim and a shaded underside. */
+function cloud(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  const puffs = [[0, 8, 36, 10], [4, 4, 12, 6], [12, 0, 14, 10], [24, 4, 10, 6]];
+  ctx.fillStyle = CLOUD_RIM;
+  for (const [dx, dy, w, h] of puffs) ctx.fillRect(x + dx - 1, y + dy - 1, w + 2, h + 2);
+  ctx.fillStyle = INK;
+  for (const [dx, dy, w, h] of puffs) ctx.fillRect(x + dx, y + dy, w, h);
+  ctx.fillStyle = CLOUD_SHADE;
+  ctx.fillRect(x + 2, y + 15, 32, 3);
+}
+
+/** Bushes sitting on the ground, spaced by a fixed rule so they stay put as the camera moves. */
+function bushes(ctx: CanvasRenderingContext2D, world: World, cam: number) {
+  const first = Math.floor(cam / TILE) - 3;
+  for (let col = first; col <= first + W / TILE + 6; col++) {
+    if (col < 0 || (col * 7) % 11 !== 3) continue;
+    if (world.map[12]?.[col] !== "." || world.map[13]?.[col] !== "#") continue;
+    const x = col * TILE - cam;
+    const base = 13 * TILE;
+    const lumps = 1 + (col % 3);
+    for (const [colour, grow] of [[world.theme.groundDark, 1], [world.theme.groundTop, 0]] as const) {
+      ctx.fillStyle = colour;
+      for (let i = 0; i < lumps; i++) {
+        ctx.beginPath();
+        ctx.ellipse(x + 8 + i * 12, base, 9 + grow, 9 + grow, 0, Math.PI, 0);
+        ctx.fill();
+      }
+    }
   }
 }
 
@@ -226,6 +296,10 @@ function hud(ctx: CanvasRenderingContext2D, world: World) {
     text(ctx, label, x, 6, 8, "left");
     text(ctx, value, x, 16, 8, "left");
   }
+  ctx.fillStyle = COIN_EDGE;
+  ctx.fillRect(64, 16, 5, 8);
+  ctx.fillStyle = COIN;
+  ctx.fillRect(65, 17, 3, 6);
 }
 
 function banner(ctx: CanvasRenderingContext2D, title: string, line: string) {
@@ -239,7 +313,7 @@ function titleFrame(ctx: CanvasRenderingContext2D, world: World) {
   ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
   ctx.fillRect(24, 52, W - 48, 104);
   text(ctx, "MARIO", W / 2, 64, 24, "center");
-  text(ctx, "← → MOVE   SPACE JUMP   SHIFT RUN", W / 2, 104, 8, "center");
+  text(ctx, "← → MOVE  SPACE JUMP  SHIFT RUN  C THROW", W / 2, 104, 8, "center");
   text(ctx, "STOMP WALKERS · NEVER SPIKIES", W / 2, 118, 8, "center");
   if (Math.floor(world.tick / 30) % 2 === 0) text(ctx, "PRESS ENTER", W / 2, 138, 8, "center");
 }

@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operations for channels, history and posting",
+  "call": {
+   "query": "read channel history and post a message",
+   "services": [
+    "slack"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#b836be3ca967",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#b836be3ca967": {
+   "type": "noul",
+   "instructions": "The user's words at user#b836be3ca967 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSiAcKEAgTGAI4AUIIdGhpbmtpbmcSDAcB4lISK78DPclW4RoMj/Hi8lhlprQdvdPoIjDsMe6LPsCbYoqnsDM+iiNZF7yHuHQnQUEhEcXdJ35wHXo/Cb1L4BUvt6evsf0zYqgqpQZcGsp1j15sKQbsJ2HtpjgDqEbMxhqAfYSJLZ2JnMiKzjZMiTkUAPJZ+5fVgSRaHJWkyDMHCQkbxiqhavYIj7Rky6AkWKejVMA8RTwUB6iXxyljl15zOr8zXuJrlPtr3T9xP8CUkfI6AYs4+uXebFdk5X+xuO4oAI3n8r4lNrHYjZ9bUq4RUhA17XrUQ03juVExJ+FqPn5qYj4FNhyTBHUsipJI7RTTufc+vzkJkXXgxQqpDwucM4lBzaq+Xqz3fp4GfA0wt6molPEiYwp+B7+61HTZh4AzJiKJ9PouIbYN+Y36Jrc1dYfgBjYiB1qf6KtqrgVVSTPUQn8EbTyESWSfLx7K630DUI7XyrmF3OWbePVl0xT3tfno5xLTyyaacbXmpSgy0ZRHQWhlmeYEY3VFzERalUsVex9wBmhJYuUI0F9FVoXGTO623orIasnwb5Y3UaHZ7kiYFB0J9vSNHlfiHqCHEs4doKCU/MLC1uXizX2Ln3VOuOkgG5tzM3Wm/MtVQstLuicN8RTrzwQ70acEpcC3L9wdFqXdT3iltWU+U8l+2yg9FFFVX+tb9maoIHeQKpGaeqlPCZ2/pB9d6SFMDU7zbrm1fZ5vYI3ArANPmI3ziybZ6XKZ+y9UIWSGrV2jy2X7PyjcTip+tTUQ2Y2Yp0cmYwcPBru6McRxwRM8NxtBp8xX5mJArypzadT9yhXWo6XmbnlACqRb4IQNu8rZjzj+MU1Cp9UDf2uY5SkQmzNiXhpeXQlsbabgdLFYVgu5mFpAGyzWX6UGDp9XpHLpUpjb3v+uETC/F5Qi/NojDhpftBk2wBre0F2UOWn2gdfm8Oww1rTLucNbGulk6EZKwsxHk46cEs7a8728jv355JPzpCTtOhvtH7tAt3++nMwa59qu1ueOsz3j+vN4aYqADE3ZIi1YnxuFjxPqOAGbVQ6DCr2k+CsfzkiIyvVWYhtNIlGtmqZhU0QivjbVIjlZaCjY0BmvuDs7usMvWXJl0O/RaeTCoucNj97HHpfhsFDc7uDDTET1Qwqav0INy0GLBa/+VkIOxlWMJbVwYvmE8iaxtiQ1GAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#b836be3ca967\\\": 0.95, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#b836be3ca967\": 0.95, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#b836be3ca967": 0.95,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

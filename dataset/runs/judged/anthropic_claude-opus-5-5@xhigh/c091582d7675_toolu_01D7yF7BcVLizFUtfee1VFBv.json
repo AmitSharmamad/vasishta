@@ -1,0 +1,56 @@
+{
+ "state": {
+  "reason": "Read the contract for getting one repository",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#b6f78d3a579b",
+    "text": "{\"summary\":\"Get a repository\",\"description\":\"One repository by owner and name: description, stars, open issues, language, default branch.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#b6f78d3a579b",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get a repository\",\"description\":\"One repository by owner and name: description, stars, open issues, language, default branch.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#b6f78d3a579b": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#b6f78d3a579b describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#b6f78d3a579b": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#b6f78d3a579b."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS6QgKEAgTGAI4AUIIdGhpbmtpbmcSDONPHH6rUwbGMI/pNRoMM17sla558ZvNC0L5IjB3X0wBi+MHqgo5kOeKFRgO2rYE+2oMCs2vM+KpoYv8I4/fytYQxMY2eq7D3HZrZ20qhggbR3DFLi0S/Ip4P3pFC8aobvazTbAbEeF8GMbDvI32vVA8mKw5zGMMq1tKOYLpf9FulZYX098YJUY+UT4DRm+uhdh400+T9deiCAF16ue4h1qAn7SZaZkVjRWMbhz5k6vdq5uev/yKnRgSQ4H8musLmRA1sAkxmDXoMgb4IbKzbqq3FdsgTbl48HZQ2N4pK64TdrDGtmAC8fB2O2V0xbKrIeGqtCjDtm5vG5571Gsnmf+wcUbsGlE2KPuI5tsyKJQm56s2+/ubQCJguaA1SfHQHSacnUqx45KhcbSlmDvxcYzOvqc9UV+zY3cbjYIZu0D542UUwuUajsOCxhMp12fsnY1Nc7vHnwjaQc026Jwv9tFkRugpqoqQdDhrIveXU1maBBrvgfOOCNSG0xw+XVKdOSjRujds38YMfFYRyiVD0DPnujF1a9aE8PsDQbbxUWY8t7n6ekRWmWw+O6D/vKrYh7AhERGWN/EWOysrG8hXGuiX36ztqrN7gNIHvoOEW+pVv0rLZiHPj8EQ3y32hBBnB1nn5/S+Vd8G1jHChuBh53r1HDV24Lxd2kmdYMSjYLuhghSmoh0fRl7+XP/YIgFjequgs2cFodquLsI5dGGZ5Z2XRmwrNdj0X9AP3uj4FrplcCJNahv50WoCLIbrUIAA0E7s6tbhyfW+aLznvN38j+m/PYxNypolsoIbWmEJ8uL7Nw2jmV4XqaKqQpaWjyMkUDvCyEXybWkXqI9bIM9y7iG6ImGNXvoZ8l3VzUzWHoYVkx1kDO//h0T5yOm2Eu0dVicW9xsdDEZurC6LOjIhTkvo5hOc2xLSiWC5pv2H07GqftvqZoJl8qGgs92HzA29fhrFn2Hr3JnCqEibXM+jH085/4ngY8MRNVY9XaNIZx0AHdo4/baVU6gCErcQa2mEry1Bo63778tUQr5NU8NR0/UsQ5Rbmslg79QJZN3TJpEM10Wpn2RMClnc7ax8gH1r89Wyxo9lnxcjnmkFAvYdJ2kwsh346I/t/V3Koe2l4qJiJ0tsiGB6AUHnk9Ir2mDKpcjf2VM3ghqq4fqLxu22mc4W6S7O8QFHrMKdCgmEJnhfFftAP8w0MvpHHDl2ud+1FZIak7SSeZprn9os4vk/WBRfBMCALYDy76gMdar6Y/n6B+zlZlxzeZkVCHgNBAY3z0o3+JJEwnOrkPv1v7UQn1xm3zZxs6VF+WzCMR2Z8d1DWVOOI2cX5zc8LHWzRJ4MPcoyLpgO8xf1xxtOA8+S1uAitVLb6vc+IEOzVfvGzbtSg0Ajw9gNxEj8qsXi7RNHC16p2yXFQaRx3hUCv686RuXMdhW7btKrmOKKnhA02LWhpNV5wAJvnYvuLiMtr5QssygbHlY5GAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#b6f78d3a579b\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#b6f78d3a579b\\\": 0.9, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#b6f78d3a579b\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#b6f78d3a579b\": 0.9, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#b6f78d3a579b": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#b6f78d3a579b": 0.9,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

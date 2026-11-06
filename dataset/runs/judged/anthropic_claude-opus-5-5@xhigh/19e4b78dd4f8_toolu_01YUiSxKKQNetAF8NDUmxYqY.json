@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find an installed operation to post the summary to #general",
+  "call": {
+   "query": "post a message to a channel",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#929e513f4fcb",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#929e513f4fcb": {
+   "type": "noul",
+   "instructions": "The user's words at user#929e513f4fcb ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSogcKEAgTGAI4AUIIdGhpbmtpbmcSDFqf5vfVE+T1BlrvXRoMAHk0r6FV2/ibfp26IjCJNpZxbHz6YFdiogw8odYFM7gdcNR48ULnj+VrbmyknYMOBk/Rr2P2OoPVkWxG0rYqvwaq4WDej8zZEfEVN/fPIrUQqZmN98nKokNmfXz25mamxJ8E95sJLtgZaNXKu6c334/JG0enLH5qBkO96AxzPJmSHhcQ1MWP5pEV8IXF3dYg6QS6inNfpzudFQFkT+sI/6OmvwD71jNUcfx5n1e1HCTR9T6ZIaHOP3gQy87DhNn5gbA6K5HYk0u2rGODCgt0LV8W6PlRGsn3WudiiiY2SvsbGPHS8VAeUr756U0384eOYV6k3yT7YE+AKJZTvwq+ga6o8ch6vXxo2w+X77lZug1+tfcokY7wDEK+0qEE6otBHCNMamL/7PSegZhkW8bX5QvshCrLqfZDlxg9NDY5nFZu4Yj6LRzToszK2+Y+5Y3/N4M5jfZRzuaH0IIZiDz/frmhXC5Nyrvm+QGDiDFHWXrUS2AWnEAkzB+yVRjOej6HYzRqc+PDnXZfLYOqWcOS2X0xbw7Vy2jGKw9QwMYeAzTjducIye5/rj51E2nS+2cjtnOEI7yxPLyO49Ao9OJK+FBYZ71DoqkaumoECSkMBLMn+jKvN8TqLlLdqP7AKLPJk3puU7qNPPZalh80A7T94lMNpB14ThcCvhBdgAT0+tl5NOM9X6jjyfuoonIPcqc+PLVRsryR2Ji4C0FyLoPg0WlfIKMkK/PQPhA2kR6cNa3/xt+jyGOzx0D4h0yUsRIbP8UFpAykiCanyAyo2CJkZSY3pBdqDjgkuhS45nEDo6ll6XFqFjkQKwTo9q5EL8VTu2Bba/dNU+HKI6bE3DW8YqiD8PsKM2QdAV6oTutO7AlgrrIxGxOfVzn67aVSRcABVONx+y7Lt9FqyaPd2MQGrYOBf5g6EMJXcBdvW9QiwSJVGgbZm1g/BX6SFGTu/wxRWMYn5RBu34sa0kfLRVXJ8YMNMmOqloDeTFiP6LyQm8aKfJ5ETvGdt+O1wD+JbEfCimcFWAVYLwyJMaGJg7MX8f9CeTUQYcFuSZUEkBJfa2RSfDzNah48W/yTrMoqCWHle8o+Y2hTee3NoFjy0hkDbz3vtmFrIP+ZgktxCJ42dfME55EZecV05thDlFQbjslxYNwoSf9sFXmTpivXezQMke+TYfhcEDTfAQSmVo1q6J0YAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#929e513f4fcb\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#929e513f4fcb\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#929e513f4fcb": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

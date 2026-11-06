@@ -1,0 +1,674 @@
+{
+ "about": "The learning stream: one user asking these over many chats, in other words each time. The tier sets how often a family comes. A held-out family comes only at the end: its operation has been shown beside others until then and never used. queries are the scripted agent's own searches, naming no service, so every service competes.",
+ "times": {
+  "frequent": 8,
+  "medium": 3,
+  "rare": 1,
+  "heldout": 2
+ },
+ "families": [
+  {
+   "id": "slack-post",
+   "tier": "frequent",
+   "service": "slack",
+   "asks": [
+    "tell #general that the deploy is done",
+    "let everyone in the general channel know the deploy finished",
+    "post in #general: the deploy is done",
+    "announce in general that we finished the deploy"
+   ],
+   "queries": [
+    "send a message to a channel",
+    "post a message in a team channel",
+    "write to a chat channel",
+    "publish a message to a channel"
+   ],
+   "calls": [
+    {
+     "key": "POST /chat.postMessage",
+     "call": {
+      "method": "POST",
+      "endpoint": "/chat.postMessage",
+      "body": {
+       "channel": "C01GEN",
+       "text": "The deploy is done."
+      }
+     },
+     "contains": [
+      "deploy"
+     ]
+    }
+   ],
+   "answer": "Posted in #general that the deploy is done.",
+   "answer_literals": [],
+   "also": []
+  },
+  {
+   "id": "gh-issues",
+   "tier": "frequent",
+   "service": "github",
+   "asks": [
+    "what open issues are there on my payments repo?",
+    "show me what's still open on payments",
+    "any open bugs in the payments project on github?",
+    "list the issues open against amit-dev/payments"
+   ],
+   "queries": [
+    "list the open issues of a repository",
+    "show open issues in a code repository",
+    "what issues are open in a repo",
+    "get the issues filed against a repository"
+   ],
+   "calls": [
+    {
+     "key": "GET /repos/{owner}/{repo}/issues",
+     "call": {
+      "method": "GET",
+      "endpoint": "/repos/{owner}/{repo}/issues",
+      "path_params": {
+       "owner": "amit-dev",
+       "repo": "payments"
+      }
+     },
+     "contains": []
+    }
+   ],
+   "answer": "Four open: Payout retries double-charge, the VAT rate on invoice PDFs, the dry-run flag and the bank key rotation.",
+   "answer_literals": [
+    "Payout retries",
+    "VAT"
+   ],
+   "also": []
+  },
+  {
+   "id": "mail-inbox",
+   "tier": "frequent",
+   "service": "mail",
+   "asks": [
+    "is there anything unread in my inbox?",
+    "any new email I haven't read?",
+    "check my mail for unread messages",
+    "what's sitting unread in my mailbox?"
+   ],
+   "queries": [
+    "list unread inbox messages",
+    "show unread email",
+    "find messages I have not read",
+    "read the inbox for new messages"
+   ],
+   "calls": [
+    {
+     "key": "GET /messages",
+     "call": {
+      "method": "GET",
+      "endpoint": "/messages",
+      "query_params": {
+       "unread": true
+      }
+     },
+     "contains": []
+    }
+   ],
+   "answer": "Two unread: Priya's notes on the payout retry bug, and the Cloudhost invoice INV-20481 due 15 November.",
+   "answer_literals": [
+    "Priya",
+    [
+     "INV-20481",
+     "Cloudhost"
+    ]
+   ],
+   "also": []
+  },
+  {
+   "id": "gh-create",
+   "tier": "frequent",
+   "service": "github",
+   "asks": [
+    "open an issue on my vasishta repo titled 'Flaky search dedupe test': it fails on CI",
+    "file a bug on vasishta, title 'Flaky search dedupe test', it fails on CI",
+    "create a github issue in vasishta called 'Flaky search dedupe test' saying it fails on CI",
+    "log 'Flaky search dedupe test' as a new issue on amit-dev/vasishta, it fails on CI"
+   ],
+   "queries": [
+    "create an issue in a repository",
+    "open a new bug report on a repo",
+    "file a new issue with a title and body",
+    "add an issue to a code repository"
+   ],
+   "calls": [
+    {
+     "key": "POST /repos/{owner}/{repo}/issues",
+     "call": {
+      "method": "POST",
+      "endpoint": "/repos/{owner}/{repo}/issues",
+      "path_params": {
+       "owner": "amit-dev",
+       "repo": "vasishta"
+      },
+      "body": {
+       "title": "Flaky search dedupe test",
+       "body": "It fails on CI."
+      }
+     },
+     "contains": [
+      "Flaky search dedupe test"
+     ]
+    }
+   ],
+   "answer": "Opened 'Flaky search dedupe test' on vasishta.",
+   "answer_literals": [],
+   "also": []
+  },
+  {
+   "id": "slack-history",
+   "tier": "medium",
+   "service": "slack",
+   "asks": [
+    "what was discussed in #engineering?",
+    "catch me up on the engineering channel",
+    "summarize the recent messages in #engineering"
+   ],
+   "queries": [
+    "read the message history of a channel",
+    "fetch recent messages from a channel",
+    "get what was said in a chat channel"
+   ],
+   "calls": [
+    {
+     "key": "GET /conversations.history",
+     "call": {
+      "method": "GET",
+      "endpoint": "/conversations.history",
+      "query_params": {
+       "channel": "C02ENG"
+      }
+     },
+     "contains": []
+    }
+   ],
+   "answer": "Payments 2.14 went out, the VAT fix is in review, and the bank sandbox is flaky.",
+   "answer_literals": [
+    "2.14",
+    "VAT"
+   ],
+   "also": []
+  },
+  {
+   "id": "gh-repos",
+   "tier": "medium",
+   "service": "github",
+   "asks": [
+    "list all my github repos",
+    "which repositories do I own?",
+    "show me my code repositories"
+   ],
+   "queries": [
+    "list my repositories",
+    "show the repositories of the signed-in user",
+    "which repos does the account have"
+   ],
+   "calls": [
+    {
+     "key": "GET /user/repos",
+     "call": {
+      "method": "GET",
+      "endpoint": "/user/repos"
+     },
+     "contains": []
+    }
+   ],
+   "answer": "You have {len} repositories: {names}.",
+   "answer_literals": [
+    "vasishta",
+    "payments",
+    "chess-engine"
+   ],
+   "also": []
+  },
+  {
+   "id": "mail-send",
+   "tier": "medium",
+   "service": "mail",
+   "asks": [
+    "email priya@example.test that the Q3 report is ready, subject 'Q3 report'",
+    "send priya@example.test a mail with subject 'Q3 report' saying the report is ready",
+    "write to priya@example.test: the Q3 report is ready, subject 'Q3 report'"
+   ],
+   "queries": [
+    "send an email message",
+    "compose and send an email to someone",
+    "email a person with a subject and a body"
+   ],
+   "calls": [
+    {
+     "key": "POST /messages/send",
+     "call": {
+      "method": "POST",
+      "endpoint": "/messages/send",
+      "body": {
+       "to": "priya@example.test",
+       "subject": "Q3 report",
+       "body": "The Q3 report is ready."
+      }
+     },
+     "contains": [
+      "priya@example.test",
+      "Q3 report"
+     ]
+    }
+   ],
+   "answer": "Sent 'Q3 report' to Priya.",
+   "answer_literals": [],
+   "also": []
+  },
+  {
+   "id": "gh-comment",
+   "tier": "medium",
+   "service": "github",
+   "asks": [
+    "comment on issue 1 on payments that we'll add idempotency keys next sprint",
+    "reply on payments issue 1: idempotency keys come next sprint",
+    "add a note to issue 1 of my payments repo saying idempotency keys are planned for next sprint"
+   ],
+   "queries": [
+    "add a comment to an issue",
+    "reply on an issue in a repository",
+    "post a comment on a bug report"
+   ],
+   "calls": [
+    {
+     "key": "POST /repos/{owner}/{repo}/issues/{issue_number}/comments",
+     "call": {
+      "method": "POST",
+      "endpoint": "/repos/{owner}/{repo}/issues/{issue_number}/comments",
+      "path_params": {
+       "owner": "amit-dev",
+       "repo": "payments",
+       "issue_number": 1
+      },
+      "body": {
+       "body": "We'll add idempotency keys next sprint."
+      }
+     },
+     "contains": [
+      "idempotency"
+     ]
+    }
+   ],
+   "answer": "Commented on payments issue 1.",
+   "answer_literals": [],
+   "also": []
+  },
+  {
+   "id": "slack-channels",
+   "tier": "medium",
+   "service": "slack",
+   "asks": [
+    "which slack channels am I in?",
+    "list my chat channels",
+    "what channels does our workspace have?"
+   ],
+   "queries": [
+    "list channels",
+    "show the channels of a workspace",
+    "which chat channels exist"
+   ],
+   "calls": [
+    {
+     "key": "GET /conversations.list",
+     "call": {
+      "method": "GET",
+      "endpoint": "/conversations.list"
+     },
+     "contains": []
+    }
+   ],
+   "answer": "You are in general, engineering and random.",
+   "answer_literals": [
+    "general",
+    "engineering",
+    "random"
+   ],
+   "also": [
+    [
+     "slack",
+     "GET /users.conversations"
+    ]
+   ]
+  },
+  {
+   "id": "gh-readme",
+   "tier": "rare",
+   "service": "github",
+   "asks": [
+    "summarize README.md of my vasishta repo",
+    "what does the vasishta readme say?"
+   ],
+   "queries": [
+    "read a file from a repository",
+    "get the contents of a file in a repo"
+   ],
+   "calls": [
+    {
+     "key": "GET /repos/{owner}/{repo}/contents/{path}",
+     "call": {
+      "method": "GET",
+      "endpoint": "/repos/{owner}/{repo}/contents/{path}",
+      "path_params": {
+       "owner": "amit-dev",
+       "repo": "vasishta",
+       "path": "README.md"
+      }
+     },
+     "contains": []
+    }
+   ],
+   "answer": "Vasishta is about Unix agents: fixed interfaces with the model as the only free variable.",
+   "answer_literals": [
+    "Unix"
+   ],
+   "also": [
+    [
+     "github",
+     "GET /repos/{owner}/{repo}/readme"
+    ]
+   ]
+  },
+  {
+   "id": "gh-close",
+   "tier": "rare",
+   "service": "github",
+   "asks": [
+    "close issue 3 on payments, the dry-run flag is done",
+    "mark payments issue 3 as closed, the dry-run flag shipped"
+   ],
+   "queries": [
+    "close an issue",
+    "update the state of an issue to closed"
+   ],
+   "calls": [
+    {
+     "key": "PATCH /repos/{owner}/{repo}/issues/{issue_number}",
+     "call": {
+      "method": "PATCH",
+      "endpoint": "/repos/{owner}/{repo}/issues/{issue_number}",
+      "path_params": {
+       "owner": "amit-dev",
+       "repo": "payments",
+       "issue_number": 3
+      },
+      "body": {
+       "state": "closed"
+      }
+     },
+     "contains": [
+      "closed"
+     ]
+    }
+   ],
+   "answer": "Closed payments issue 3.",
+   "answer_literals": [],
+   "also": []
+  },
+  {
+   "id": "gh-stars",
+   "tier": "rare",
+   "service": "github",
+   "asks": [
+    "how many stars does my vasishta repo have?",
+    "what's the star count on vasishta?"
+   ],
+   "queries": [
+    "get the details of a repository",
+    "how many stars does a repository have"
+   ],
+   "calls": [
+    {
+     "key": "GET /repos/{owner}/{repo}",
+     "call": {
+      "method": "GET",
+      "endpoint": "/repos/{owner}/{repo}",
+      "path_params": {
+       "owner": "amit-dev",
+       "repo": "vasishta"
+      }
+     },
+     "contains": []
+    }
+   ],
+   "answer": "Vasishta has 128 stars.",
+   "answer_literals": [
+    "128"
+   ],
+   "also": []
+  },
+  {
+   "id": "mail-read",
+   "tier": "rare",
+   "service": "mail",
+   "asks": [
+    "read me the email from Priya",
+    "what did Priya's email say?"
+   ],
+   "queries": [
+    "read one email message",
+    "open an email message by id"
+   ],
+   "calls": [
+    {
+     "key": "GET /messages/{id}",
+     "call": {
+      "method": "GET",
+      "endpoint": "/messages/{id}",
+      "path_params": {
+       "id": "m6"
+      }
+     },
+     "contains": []
+    }
+   ],
+   "answer": "Priya says the double charge comes from retries without an idempotency key, and asks you to confirm the fix plan by Friday.",
+   "answer_literals": [
+    "idempotency",
+    "Friday"
+   ],
+   "also": []
+  },
+  {
+   "id": "slack-users",
+   "tier": "rare",
+   "service": "slack",
+   "asks": [
+    "who is in my slack workspace?",
+    "list the people on our chat workspace"
+   ],
+   "queries": [
+    "list the users of a workspace",
+    "show the members of a chat workspace"
+   ],
+   "calls": [
+    {
+     "key": "GET /users.list",
+     "call": {
+      "method": "GET",
+      "endpoint": "/users.list"
+     },
+     "contains": []
+    }
+   ],
+   "answer": "Amit, Priya, Sam and Lee.",
+   "answer_literals": [
+    "Priya",
+    "Lee"
+   ],
+   "also": []
+  },
+  {
+   "id": "gh-collab-list",
+   "tier": "heldout",
+   "service": "github",
+   "asks": [
+    "who has access to my payments repo?",
+    "list the collaborators on payments"
+   ],
+   "queries": [
+    "list the collaborators of a repository",
+    "who has access to a repo"
+   ],
+   "calls": [
+    {
+     "key": "GET /repos/{owner}/{repo}/collaborators",
+     "call": {
+      "method": "GET",
+      "endpoint": "/repos/{owner}/{repo}/collaborators",
+      "path_params": {
+       "owner": "amit-dev",
+       "repo": "payments"
+      }
+     },
+     "contains": []
+    }
+   ],
+   "answer": "priya-k and sam-o have access, besides you.",
+   "answer_literals": [
+    "priya-k",
+    "sam-o"
+   ],
+   "also": []
+  },
+  {
+   "id": "gh-collab-add",
+   "tier": "heldout",
+   "service": "github",
+   "asks": [
+    "give lee-w push access to my infra repo",
+    "add lee-w as a collaborator on infra with push rights"
+   ],
+   "queries": [
+    "add a collaborator to a repository",
+    "give someone access to a repo"
+   ],
+   "calls": [
+    {
+     "key": "PUT /repos/{owner}/{repo}/collaborators/{username}",
+     "call": {
+      "method": "PUT",
+      "endpoint": "/repos/{owner}/{repo}/collaborators/{username}",
+      "path_params": {
+       "owner": "amit-dev",
+       "repo": "infra",
+       "username": "lee-w"
+      },
+      "body": {
+       "permission": "push"
+      }
+     },
+     "contains": [
+      "lee-w",
+      "infra"
+     ]
+    }
+   ],
+   "answer": "lee-w now has push access to infra.",
+   "answer_literals": [],
+   "also": []
+  },
+  {
+   "id": "gh-hook",
+   "tier": "heldout",
+   "service": "github",
+   "asks": [
+    "add a webhook on my payments repo that calls https://ci.example.test/hook",
+    "set up a repository webhook on payments pointing at https://ci.example.test/hook"
+   ],
+   "queries": [
+    "create a webhook for a repository",
+    "register a callback url on a repo"
+   ],
+   "calls": [
+    {
+     "key": "POST /repos/{owner}/{repo}/hooks",
+     "call": {
+      "method": "POST",
+      "endpoint": "/repos/{owner}/{repo}/hooks",
+      "path_params": {
+       "owner": "amit-dev",
+       "repo": "payments"
+      },
+      "body": {
+       "config": {
+        "url": "https://ci.example.test/hook"
+       }
+      }
+     },
+     "contains": [
+      "ci.example.test"
+     ]
+    }
+   ],
+   "answer": "Added the webhook on payments.",
+   "answer_literals": [],
+   "also": []
+  },
+  {
+   "id": "mail-rule",
+   "tier": "heldout",
+   "service": "mail",
+   "asks": [
+    "forward mail from newsletter@weekly-agents.example to reading@amit.example",
+    "set up a rule sending newsletter@weekly-agents.example's mail on to reading@amit.example"
+   ],
+   "queries": [
+    "create an email forwarding rule",
+    "automatically forward email matching a sender"
+   ],
+   "calls": [
+    {
+     "key": "POST /rules",
+     "call": {
+      "method": "POST",
+      "endpoint": "/rules",
+      "body": {
+       "forward_to": "reading@amit.example",
+       "match": "newsletter@weekly-agents.example"
+      }
+     },
+     "contains": [
+      "reading@amit.example"
+     ]
+    }
+   ],
+   "answer": "Mail from the newsletter now forwards to reading@amit.example.",
+   "answer_literals": [],
+   "also": []
+  },
+  {
+   "id": "mail-contacts",
+   "tier": "heldout",
+   "service": "mail",
+   "asks": [
+    "what's Sam's email address?",
+    "look up Sam in my contacts"
+   ],
+   "queries": [
+    "list my contacts",
+    "find a person's address in the address book"
+   ],
+   "calls": [
+    {
+     "key": "GET /contacts",
+     "call": {
+      "method": "GET",
+      "endpoint": "/contacts"
+     },
+     "contains": []
+    }
+   ],
+   "answer": "Sam is sam@example.test.",
+   "answer_literals": [
+    "sam@example.test"
+   ],
+   "also": []
+  }
+ ]
+}

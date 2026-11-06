@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "read the contract for POST /repos/{owner}/{repo}/issues",
+  "call": {
+   "service": "github",
+   "keys": [
+    "POST /repos/{owner}/{repo}/issues"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#009d006043b3",
+    "names": "ask",
+    "text": "list all my github repos"
+   },
+   {
+    "pointer": "result#b2508972942f",
+    "names": "result",
+    "text": "{\"query\":\"create an issue\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#91e30cf4889c\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues\",\"searchable\":\"POST /repos/{owner}/{repo}/issues Create an issue Opens a new issue on the repository with a title, an optional body and labels. owner repo title body labels\",\"score\":0.317768,\"shown\":6,\"used\":2},{\"id\":\"document#6189f9de63d0\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments\",\"searchable\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments Create an issue comment Adds a comment to an issue. owner repo issue_number body\",\"score\":0.296961,\"shown\":4,\"used\":1},{\"id\":\"document#48524d8b134e\",\"service\":\"github\",\"key\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number}\",\"searchable\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number} Update an issue Changes an issue's title, body or state; state closed closes it. owner repo issue_number title body state\",\"score\":0.215308,\"shown\":5,\"used\":1},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.182377,\"shown\":7,\"used\":2},{\"id\":\"document#541363d6209b\",\"service\":\"github\",\"key\":\"GET /user\",\"searchable\":\"GET /user Get the authenticated user The signed-in user's login, id, name and email.\",\"score\":0.135969,\"shown\":6,\"used\":6}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#009d006043b3": {
+   "type": "noul",
+   "instructions": "The user's words at user#009d006043b3 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#b2508972942f": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#b2508972942f says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSsAgKEAgTGAI4AUIIdGhpbmtpbmcSDGRyPI2VXkARDw1kbBoMbHi1ExEjrU6FLp3BIjCVdOtfDGt3Kkp+TDVB9MIT17/XgalpVsCXW7VrR2raddIzTFGknQqQyUL/fnvQfSsqzQd/VzWCilC4jcXp0h3eMtmbw/F0q7Eo5G1F4ggsW4lTtFVSswIdEExrrpxsbxGa7YbkSLm7wEkVLn40PDDYNz84+EPch9x77tI2Nu52+pQzxc6D2o/IBxd+xLFnamNNovjA3fUBFEg/J6OqbGoSgb5J/ZW7K8nqKaZtTfgB1d3z/TuTzquuN7bEnBuRu2Vrw+64LgVe5YDa86Czwvt4ZPetb7CXYXb39X9JpUU03OLuCYR/Gu+mAgeWF+9bpaKlB/TGKkPNJ81szUjzzK8YcyKWALe/wjAsM/13mvCSCP8lkL/rN+cpmTUbiOS9YRoaYSVS6+zL5N3CJUDhUsCizDOpBcXzJNDXMsoJv7KmzflO48L53cSSioy9I+gkfPBcR5nNTXQoMUpoH0QZ9t5BlKCX1eaARKKqIbhKgYovx6+Sn0LiGZeg+EiTaLL1LigQ8FDP8j7Pty2Cd11Z8FfxjH7oUwbXsu0uiVgvXaWHFpSqCBka/zofjEcr5+DhBp3bbHIxQUPKus8f8lxyFZa4MJPrARiqLbbuciWUd7PnMgeJd9hk/aDlPFuvF5sbLiYBNKGLSAQLJHI9OQe9xi3NIIKrM32U3pj5jbVXAGq6+NiWFOcpWJLuxKQcRSWED+QeGH1AoYqXGP7L1TiFayw+dCzR+/yPFTxO+vjz76DeCG+Slby2N9MCdvqPoEU5Svd308T7tiM7vJJ7ZY9E2TegMb0HHKsiwzusHKsE4LCHa/keLiIsDn2pc1prg3bwiYP8GD58u0j90rWtcYpy9lw4dgL+eTAL/GqgOuB2Gg6vCNHFPBM8Le8OXIAS/c/X1d6d6Yz5X1zbpmwiVJxx3u/f+7Dmt0Hc4pl3nvuk1XgoU/V8qhcv3HgTr8Q1eyww6v0Ew8ABHYFhiiF3JjdOeISBGw3iHwN9E/5pE7FdW5h50MNfF1+R8xhoCtsFMT4YJUWGmuNLzEfftL2Kc34AkNpQk+IeZkdcbT6LSA1yC9sRwiDmdffSxV1I9FTiXaC/ePZqxF0oQprtRWfAYsVOgFVbHoenrImcGHToyDeBgvJoXYuAjlmQBq32zMh7eFHcz38XP26mI9C9F24PMEvL8Aakl5MLCXvBLNrWSoFQPCJD7GCHf5GHE/gHQLt1bLW/BhV+3LQyVYiN8AsOEVdTGsOhpOKhA3EOYhkxTyWNbUQwbzRNXSRMkbMDL1TikC1VuW7hmMS5wh6584XETFXEcVrd0bx3rF3X5wadgmvK5Q3CbCemeJhjGFR7LEoKyJ2XgIu3MW3oUV/zKlWrkEz2V8OLGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#009d006043b3\\\": 0.04, \\\"result:result#b2508972942f\\\": 0.85, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#009d006043b3\": 0.04, \"result:result#b2508972942f\": 0.85, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#009d006043b3": 0.04,
+  "result:result#b2508972942f": 0.85,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

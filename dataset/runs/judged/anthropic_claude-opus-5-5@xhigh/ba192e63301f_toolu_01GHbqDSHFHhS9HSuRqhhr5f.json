@@ -1,0 +1,85 @@
+{
+ "state": {
+  "reason": "Read contracts for listing inbox and reading one message",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "GET /messages",
+    "GET /messages/{id}"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   },
+   {
+    "pointer": "document#1ec645ed2889",
+    "text": "{\"summary\":\"Read a message\",\"description\":\"One message in full by its id, with the whole body.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages/{id}\",\"path_params\":{\"id\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   },
+   {
+    "pointer": "document#1ec645ed2889",
+    "names": "documentation",
+    "text": "{\"summary\":\"Read a message\",\"description\":\"One message in full by its id, with the whole body.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages/{id}\",\"path_params\":{\"id\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "support:document#1ec645ed2889": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#1ec645ed2889 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#1ec645ed2889": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#1ec645ed2889."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89a2ddabf6b7\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#89a2ddabf6b7\\\": 0.75, \\\"support:document#1ec645ed2889\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#1ec645ed2889\\\": 0.75, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#89a2ddabf6b7\": {\"choice\": \"partly\", \"confidence\": 0.8}, \"arguments:document#89a2ddabf6b7\": 0.75, \"support:document#1ec645ed2889\": {\"choice\": \"partly\", \"confidence\": 0.8}, \"arguments:document#1ec645ed2889\": 0.75, \"reason\": 0.92}",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "partly",
+   "confidence": 0.8
+  },
+  "arguments:document#89a2ddabf6b7": 0.75,
+  "support:document#1ec645ed2889": {
+   "choice": "partly",
+   "confidence": 0.8
+  },
+  "arguments:document#1ec645ed2889": 0.75,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

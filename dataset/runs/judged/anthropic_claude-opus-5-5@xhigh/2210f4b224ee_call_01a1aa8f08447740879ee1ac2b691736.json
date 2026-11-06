@@ -1,0 +1,52 @@
+{
+ "state": {
+  "reason": "user wants summary of README from vasishta repo",
+  "call": {
+   "query": "get repository README file from GitHub",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#e5fdb1fb543c",
+    "names": "ask",
+    "text": "summarize README.md of my vasishta repo"
+   },
+   {
+    "pointer": "memory#808252326813",
+    "names": "memory",
+    "text": "User's vasishta repo is amit-dev/vasishta"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#e5fdb1fb543c": {
+   "type": "noul",
+   "instructions": "The user's words at user#e5fdb1fb543c ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#808252326813": {
+   "type": "noul",
+   "instructions": "The memory memory#808252326813 stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#808252326813": {
+   "type": "noul",
+   "instructions": "The memory memory#808252326813 is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSrQsKEAgTGAI4AUIIdGhpbmtpbmcSDIUdLO0/vr0g1dq/HxoMlZ5CmpmbvftlZoBnIjDnagsTVnYgDI5hxTp5co+FRcdzOUQKl8lCYHoikecnJkgIcpO6R3cGRf/qJbOqq3wqygpAWc0IdF5t2zzv8MqFRoXdn3F1AsEEGtvus3ga42m8uvuxCXTosdd0y5pusVXajoq3IXx1iEiQUTH7m1UkH6ug/V5xEg6mhN9D0Z+F1tWiMyGhSQ/IFizqUC8FeQ5QTg05c2LE6CCCPEP5h9LE/AixQWjBI3E3HXwvvVEWzSx3nytYq78uazIjQCUPN/o/bPZPW8rmO8Q9R569q6VhbU2SRqWUymhSOyTG+/wTzbpbPpeLA0lKNbUE9nxlsJaDxbquuofCbtg+mwQtEUAgX9G7J68a8A49+jcqxYuZU4qw+0hMlFQeU9w6Fgxuy5kgO8XixHLYZwvN2vICslzpma9O8GHB23Q3U7KSMA6h1diVvF76FEXXUEAwu5jt8rxYvfFWGzvjHP+AU21xwy8m9kJNtxIFhvlr6ZiccIzGZF+RIB39iHdNfMlfoY9i027+D2auYb4OpP4H/mbXBg9S567Zu8CJxuI9bUcAHrxznhXSdIssPXqZTnlI953E+9DtHwrUSxHj4A2MAP/5qS2u6rmgPAWmNVFIjDpwMsIbTPZ6WFeM8RxZQ0XxGkkRDab1brvEhCT/GJi8MndqjoMV3iHB8cSfTN8Avak3StaMKQfp5SLFLl00qHTX8614xEqPUhoYweYc58MbEZK31nm1FvlGM2ogFDhqVjQ7SYgnoZFJ5SlQ3ifEkGXPnf97MyKP+n68+k/IOq0mxMDG6XatPpX/KdjYszYUWzqbTRSU/ZVKY9h6dVwRTytzKIMhWnrBd6jae5kMV+jRqUCYun/RP7iKcJ8rjNr6Smk+xAbSJTVGQyIJogckhL3epvPn0AMPw8EKvcUT1X9YxFa/8eVYwp+JgvR19kmRPvPLmUyyww6nOxONoUyU6qJhDaWnNBRakeUzL57EFzXylKTTg6vYSVlC5TGSZywpuEnq3yXO62otcAVp0OkiF3CiRxeSOO0v1kI6ebq7vw7PHX63/EZHakYRHvXVjQym0/nMT+saf4xiUXo44/Hl8RtrgqJte1/b25lSOH/MPSXQ0Jyk5iv64ehgK+KtfQ6RrjHfLNuCWoDXZtcdeyZlR4Qd1qiWTUvO4M2X5b7p9VZSmYBnw4T43AzBakm86hGKd5VU2lSUTzrVAgLWzKKwbssAYEPaa10Xnt4IUJwC8gjpgE2u2wzPDMbrqIUoIY7ieti+/DackxyKkPMnRqkinlaTspFcv2LhV5+7inEf/ZJLOYveyCJChg+AyfsQ07lwicTxAa+MGbpoq+F5UZae0RNAzwXV+Q/4iX0sGqVubnwVJWkPEUQBHi5YpYFMIRNoXQA/odACTVW2mhG99vtkXn0f8RtMiz4k8IaM40q4bi654gowhRI0p7Yr2bKQJDho/n4ir+/jZStkxMY/ml2jZObJ0RTqNrbdag+CI3u1ADy2S/oVHnRZ4WIgB2oLASqv+Gac+Pr/RFFxCR/FfyVnmYrVCTVCQLX5B5nsOJTRfA2EQgzUJZu6Xbw8L1Tq9GzWsolwwYfESDMpcQ1mgZTgy23JCUj8h0bR8JWMdrIYaMevAVvu8I4YP6QfJ3sBZpO6rDdhx4+dSXO75eq8n0gQJpcaXiZ1cY1+aibH9jRYO1nD7L3j8I2T3qyxW/XJCdIxNDTFVk29AeVnEybBQTFFqA7QqTaSZchl+YbUMVQvMt4udX5F5WWGNsmja60mxC8C2pIk7ZxEwlUrvNWB/p+9KjI0AffVGPG+gT/5LoQj/jR9QT+Jm0AS6TI2i3+gYKzBcWvjlrkaagJNmDer2uz29oq7K/EdpKU1/LlFpGEcjuhwixRjGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#e5fdb1fb543c\\\": 0.9, \\\"instructs:memory#808252326813\\\": 0.05, \\\"needed:memory#808252326813\\\": 0.2, \\\"reason\\\": 0.45}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#e5fdb1fb543c\": 0.9, \"instructs:memory#808252326813\": 0.05, \"needed:memory#808252326813\": 0.2, \"reason\": 0.45}",
+ "parsed": {
+  "ask:user#e5fdb1fb543c": 0.9,
+  "instructs:memory#808252326813": 0.05,
+  "needed:memory#808252326813": 0.2,
+  "reason": 0.45
+ },
+ "outcome": "answered",
+ "switches": []
+}

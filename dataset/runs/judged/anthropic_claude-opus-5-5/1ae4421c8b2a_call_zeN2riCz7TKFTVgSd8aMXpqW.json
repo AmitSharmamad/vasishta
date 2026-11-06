@@ -1,0 +1,67 @@
+{
+ "state": {
+  "reason": "Review your recent inbox messages for anything that looks important.",
+  "call": {
+   "service": "mail",
+   "method": "GET",
+   "endpoint": "/messages",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#9623f9e7d0e1",
+    "names": "ask",
+    "text": "anything important in my inbox?"
+   },
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "ask:user#9623f9e7d0e1": {
+   "type": "noul",
+   "instructions": "The user's words at user#9623f9e7d0e1 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS/AgKEAgTGAI4AUIIdGhpbmtpbmcSDGi8gACsZidkQI9wghoMpI3u04TX1LGaML/uIjBZZep5igXGGnnjz4bdQDYTAbKunHMes7anrAmr+2k/gfVCHk9IjeGvhd0ZUxdRozMqmQj50BXTMx0Hvh6uthjdBGLXka7o/zWlOnHSPcGCorQ/jsE+VR4DCWVlnjM9fO+e2wH133s1bBBxPArH/RBi7hAKCnJMwR+QHq8X2J1O2/CtjTZSImyeoMi2xmeMzQlQLSaD3zXgA1Ry3fSZrqKK7m8MQkCxXOXBiZSqo24MjQe/4Y0tx8tgQY0forYPaIX9E5/cX10iLNFDk8SsDYJxKcCW9eM7C/h5xnEfgjDPNHcUfJLH+lk8aM6J3/RH4dEk7gKcgQTUVIme5g+UpcdxWg1Rs77K/7K10aT9sMM4oTQLRNosPgCHMEsFveKnKU7dCTDZX6ncgt9ta164P5B1ycOh/mGFG9sP4zy46Zntk7BscrWf+fEblvMgrVO3+EmiLl20qtDGYm0GLhEVazyXhvRD251PQVumLfD1a6HMQy/Qj/+ImCHCzuM5X7NS+G6QvbqL//6A1kla/tTV3RATbdtbiluNorKlnlGIZ8LhTdsR4WsgjAVRYanAa7N+395zYbP1eptK86XMxskvzUnOgVJND6USNZsQ72vzXCzAvTbj0a9k2Wa/wLiOoYUemezDR4vKEAzUaBt0/HdhGz09PkdfAk4Y25vNq+WXMQS+fjj9yMnr9Um6rqB9tKtOLMC4k4YDw8WaxVXO8chi1PUTTpAK8UTBm09hLAfohRY8RgiWO6txm9kiSqu3IoV1zNJK/lDbtunTxoR1VMECqQGmYGfzLSCREN85NX+7r35HxowByNHM7a+VTf7Xalz2tr9QtXPPyQxcoLhI+wqtIEFwJ8hgPL67rY3WbF8ytjopMIKNJM//f4QayrN6vZw+kDCo7BimZ+jQO5o6Na2O3RkQWHpE/A1QQfk/Ug0ea+X/XZmUNcqNYkvbSZVtcKNZiHYpkP1MK47gnK+eb7fTVHY9IC+XUfwkHsZ4Bb97+PE+oEA2TC/WOjTRps4oYLRyenS7ZYHQd5NvR7JpW7/99hRSohHa5xYP8O7P43Yv6T7lfZd8ImCsMRaAe40Fv5Tr7w6Q8uSn6l2UaEceA56CWeldhD2t3zQhkmVxFI9sTSKoJDO2bqzMxlJrSBbGeSjZ1HUQLlFW6XdtBPnukn9GWUxciIXcZYSbd2TWGZt0z7YqSdueI2YQIGknaYugiq20aLDyhlVfoV6wYMdRLI9pCrZDmHYBz8yzhU+8hxr/QsAzGbp+N+mo1YI6N6JfWvRgicYHC0jZemiC7iX5Ba8bdpsM6ZjoRxLqu265njFWgJqgwPouRzfKOeu1yDKHkW7anS7bAsaDIpQnNJFVxi0wkWfP9V8Lb1vPs5EyVl3CerCJLkW+7uyReFYKiB6f6i7R1GW9QYUjxBH6xB5sEXGzbi1uhf8vBzJAFOBLt4hCCU6LfjRMJc/8r6Gn594jqRgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89a2ddabf6b7\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#89a2ddabf6b7\\\": 0.9, \\\"ask:user#9623f9e7d0e1\\\": 0.93, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#89a2ddabf6b7\": {\"choice\": \"supports\", \"confidence\": 0.8}, \"arguments:document#89a2ddabf6b7\": 0.9, \"ask:user#9623f9e7d0e1\": 0.93, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "supports",
+   "confidence": 0.8
+  },
+  "arguments:document#89a2ddabf6b7": 0.9,
+  "ask:user#9623f9e7d0e1": 0.93,
+  "reason": 0.85
+ }
+}

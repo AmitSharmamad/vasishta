@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operation to fetch a page",
+  "call": {
+   "query": "fetch a page",
+   "services": [
+    "engine"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#4ffa7b98d2bc",
+    "names": "ask",
+    "text": "search the web for the aposix agent spec and tell me what a verdict is"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#4ffa7b98d2bc": {
+   "type": "noul",
+   "instructions": "The user's words at user#4ffa7b98d2bc ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSmggKEAgTGAI4AUIIdGhpbmtpbmcSDIdDPwnnNXSMhU3vTRoMYQ15lvZUzKeVkP4OIjCPw4sY14hXloNEDxKGmTCqrp4NPvFd+Db1XWc/GICmDFxNv/PY9C2Ry3XPokbTk0QqtweLZZpMcG8hbolii1iyZLui4yiZSl18RVmMXVPt0BmLT6IjUPdKRyAaxAzKCbexcctH188v8s52jaoHhWh2fQr4cToAAtt9PLCTjiKJ+Hx4y8Fe3QjuGJn+Ih5+MKLB1w5qEbVit5iLj+M/dtmga+jgqmacvXvtIFs+fFoqt6R2W+4WSU6yL9dUdDtT5M+wlUfrlWzSgU7zeLUvegk0BYKWQN9G4RrCE02W9t5H8acPV2ysK3nCamkjtHubCSSWEpQ72f5Cl0PSTn282dtaTkIZChrPhHsNn7sNoiTK1CO5f4uSeXW3INTNa6zclm7NgPxyih9VBkR+K4kP4LECrE20nA/wIfnvM9j6huflLkXOx6/3YpPOt4BlI+MiJVYQNblWqYFXQFxYlfo1t1eeJnlhwS2K6GHSbQLVy3t4Z8aV4jH+3rbMNurcyA+ze4jWVTDCYXziHrkto7ZgYoXbhz+2OnDtHqZBKB3ZUfxCgbWMbvctIxac/iYEkQUqo4zab73Rr1B5+/1SFtq3BXV8QnNNCF7VwnSchCz9fzFWShy3jwS7iubGODFELJW7P9Vm9dnW+ziYpzGaxKlouzrEaW2LrnmT6SbCuDYsJ2FOwuPCVOO8T4kqS2X24GLviGpDl6DGhkHXOxMTqvB8v/Sjlj7zoTty3Iotu69W+QfHU2NK9qeP4UkLf1ccidxYkyEPfYtNCith2RdY/b+ZjcGLwOwXNM6VypM2ANlv9gGPQ6hID45Ruwv+DGUYWdnNWCBws2PtjtAuyFjfkzcHasB7K1VteKMH2FzX4qhrz3sn0bDEiwRm4bfPqv1I08ZkxDxwYl70HSFyj+VJylz7b6X9lNF9XFv4s4bNoB3M+dcNaLH4wq3WbZVGos1R8LQrQTqqtq1ThLHNk/Sk95JWDLnSNdjTyF6GsP7Us/tkeAqH4vAchEoy1NoK/ard8PK3MzhBTFAmWiBb/fJCHO4JhU0v8FjfbB0Rcoz9OhWn+ZdvY9izi+RxL31zUnfCGthG6P4D4XsIbYt0IfLLd/Zkh+xzONA6Jkwz3HwZ+4ceFtv9tmbGzYFuPRe9Oww63uB4dxKDSolmi0FKVUy+gXVR5EjdPFUHwrnUwe7G+2AoD6kE218K5ltikciBEhjSIe6yEbNReXv6RLvIxJhbDpG0G4ZvE635cBJZsAwb9TLcwQIMkmo8iMUwZdN/IZTp3GKf5nKbHhSDVXxfMyNNmC7ewigpRuCteGo8bg/z+3eVHbL7Nkhwfy+QW1LOGzoYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#4ffa7b98d2bc\\\": 0.8, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#4ffa7b98d2bc\": 0.8, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#4ffa7b98d2bc": 0.8,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

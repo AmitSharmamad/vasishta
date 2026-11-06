@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "Reading the exact call shape for listing repositories",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /user/repos"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#0a753cbed24f",
+    "names": "ask",
+    "text": "list all my github repos"
+   },
+   {
+    "pointer": "result#73391e346208",
+    "names": "result",
+    "text": "{\"query\":\"list repositories for the authenticated user\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.690919,\"shown\":0,\"used\":0},{\"id\":\"document#541363d6209b\",\"service\":\"github\",\"key\":\"GET /user\",\"searchable\":\"GET /user Get the authenticated user The signed-in user's login, id, name and email.\",\"score\":0.495048,\"shown\":0,\"used\":0},{\"id\":\"document#13e43c3c26b3\",\"service\":\"slack\",\"key\":\"GET /users.list\",\"searchable\":\"GET /users.list List users Every member of the workspace with id, handle and real name.\",\"score\":0.445525,\"shown\":0,\"used\":0},{\"id\":\"document#2b7e7af41656\",\"service\":\"github\",\"key\":\"PUT /repos/{owner}/{repo}/collaborators/{username}\",\"searchable\":\"PUT /repos/{owner}/{repo}/collaborators/{username} Add a repository collaborator Invites a user to the repository with a permission: pull, push or admin. owner repo username permission\",\"score\":0.434833,\"shown\":0,\"used\":0},{\"id\":\"document#fc9fbd091a74\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/collaborators\",\"searchable\":\"GET /repos/{owner}/{repo}/collaborators List repository collaborators Who can push to or administer the repository. owner repo\",\"score\":0.434318,\"shown\":0,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#0a753cbed24f": {
+   "type": "noul",
+   "instructions": "The user's words at user#0a753cbed24f ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#73391e346208": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#73391e346208 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS3QcKEAgTGAI4AUIIdGhpbmtpbmcSDG7nCUpLceToAPFh4xoMdxk4MdzoK45LLZyxIjAAOyhhujI0ILOojHn+rPSBXfnndmhna2DXpMF+c2hx7id/euaf4qmfoo0rSUwCPuUq+gZZ1MVSI2rZ2BqJdbgXiEV/gQwT4/tllauT7PE1dLLWH/YC09RIW/m6U04kfi9blP2GBcu34OqYq9u1MeYpcgLx+OtVqHm5Tvx+3xoSbomr4OhR9ooaG2q/QHTTPekfmGkowlfe3jS1UDIear1g8mCWD2lqaq5/rL48z48GljbEdJVkMSVAP5m7MTG2v/lDrmzPsU4qLP22yMfkVezvhKhd5WzTaw0faXzlfinm39j31yW9BZjNKQbTsLGQ4eHsoTcN5jV7cjnti7MTim/YIxlTjg5SXi4E/j/5oj/UcPTuexErxssLOgibvGHqMGW9WU0ZhYveHwte9zIbKySh6nqBUP6kzG7SjaB3rNv0MfgfN5J4y01b9umq21vpijaTtn53ese6ba7NLRCT6dXTrzIiNjbvY58lV1g65AKYR8yyW2Nj8eSDLASd7hGev7OBtFxViibbv1dOnUUSvqiSX/l1WCKASrxTCG+Tf1S9RImUfEVMnECjdXBN95BSRGByMvA/FHgYsQ/nMMeZBAvgxZgkNwLJ+NuITGeZXwZX7/AU0hXRuHGbf5VjM9rcQaKoKaOMpIQFk54VG8Mpb0bS6w7VseDYI87g6FuvgqIhdO0/8le/tGlDwu1U+d4nAwg+eJsfHyo+4aiYA8FWpFPuXNqE6ZUnyYTIQ963+O1yNo+9/P3KX+ynLAbuC6lsHVcH6WBEmxSipb4voJxZhtzlSDuHHVv+degH56thJdtcDOOUv/6s8zSJmCzjNvYWjnDnqR2uIWBWYascMpSNwzk1pRtVSbXHXdtOQF7a8V0Pi2MMySar2uhTufpoIsDU5+vJzJ6Zu63/2FLifaG7BupYvnM/RbAcAnaatYJXvE/k7Bu0ahKeroMlAHMV7DxfTAnHXnOZhkLNnHe2B/A36eqnjsmv7kzmrSgPUKW+NL1Feo4afWiBzuW3SnT6c0Kr/F6zA/+dlSFj41OGtTZ6q310jD2aBHM8lLA3OAFBiYY0EdJEBTSgkxmQcgqRnLCxKVr8pt0TXs+2pZCOymhoTT4LcAlWGSaQfK2kJgN8NK7nQv7SLvLx2mLA1Y6U4nQ33xM0v4NsMaBceFgQ76yKI8LdV6LQ7qfO5oEo4FXhWK4bZ5vqEGYfAKp1dqvR/MZp9mlLBvkBxMAyhAr2N7FaYJG88y0bnU+KefltB0csvRgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#0a753cbed24f\\\": 0.95, \\\"result:result#73391e346208\\\": 0.93, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#0a753cbed24f\": 0.95, \"result:result#73391e346208\": 0.93, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#0a753cbed24f": 0.95,
+  "result:result#73391e346208": 0.93,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

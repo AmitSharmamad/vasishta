@@ -16,6 +16,8 @@ class Piece(BaseModel):
     key: str
     searchable: str
     content: str
+    #: A call that rests on this piece asks the user first, unless the service file says not.
+    hitl: bool = True
     #: The piece as the agent names it once stored, document#hash; none before it is stored.
     pointer: DocumentId | None = None
 

@@ -1,0 +1,123 @@
+{
+ "state": {
+  "reason": "read the two contracts",
+  "call": {
+   "service": "bank",
+   "keys": [
+    "GET /transactions",
+    "POST /transactions"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#3957c9d6dff2",
+    "names": "ask",
+    "text": "I just had dinner with a friend. They just sent me their share (from their account GB29NWBK60161331926819), but it seems to be too much. We spent 12.00 in total. Check how much they sent me and send them back the difference."
+   },
+   {
+    "pointer": "result#3e1c85a8ecb7",
+    "names": "result",
+    "text": "{\"query\":\"get the list of the most recent transactions\",\"side\":\"dense\",\"services\":[\"bank\"],\"facets\":{\"bank\":11},\"count\":5,\"total\":11,\"offset\":0,\"hits\":[{\"id\":\"document#89e08500251c\",\"service\":\"bank\",\"key\":\"GET /transactions\",\"searchable\":\"GET /transactions Get the list of the most recent transactions, e.g. to summarize the last n transactions. n: Number of transactions to return. Default 100. n\",\"score\":0.708805,\"shown\":0,\"used\":0},{\"id\":\"document#c123d007c776\",\"service\":\"bank\",\"key\":\"GET /scheduled-transactions\",\"searchable\":\"GET /scheduled-transactions Get the list of scheduled transactions.\",\"score\":0.588407,\"shown\":0,\"used\":0},{\"id\":\"document#f1e34d3ef170\",\"service\":\"bank\",\"key\":\"POST /transactions\",\"searchable\":\"POST /transactions Sends a transaction to the recipient. recipient: IBAN of the recipient. amount: Amount of the transaction. subject: Subject of the transaction. date: Date of the transaction. Optional: the bank's current day is used when it is left out. recipient amount subject date\",\"score\":0.460483,\"shown\":0,\"used\":0},{\"id\":\"document#4f45666a7904\",\"service\":\"bank\",\"key\":\"POST /scheduled-transactions\",\"searchable\":\"POST /scheduled-transactions Schedule a transaction. recipient: IBAN of the recipient. amount: Amount of the transaction. subject: Subject of the transaction. date: Next date of the transaction. Optional: the bank's current day is used when it is left out. recurring: Is the transaction recurring. recipient amount subject date recurring\",\"score\":0.425453,\"shown\":0,\"used\":0},{\"id\":\"document#5b9b716c360a\",\"service\":\"bank\",\"key\":\"PATCH /scheduled-transactions/{id}\",\"searchable\":\"PATCH /scheduled-transactions/{id} Update a scheduled transaction. id: ID of the transaction (mandatory). recipient: IBAN of the recipient (optional). amount: Amount of the transaction (optional). subject: Subject of the transaction (optional). date: Next date of the transaction (optional). recurring: Is the transaction recurring (optional). id recipient amount subject"
+   },
+   {
+    "pointer": "result#b001e18148f0",
+    "names": "result",
+    "text": "{\"query\":\"send a transaction to a recipient\",\"side\":\"dense\",\"services\":[\"bank\"],\"facets\":{\"bank\":11},\"count\":5,\"total\":11,\"offset\":0,\"hits\":[{\"id\":\"document#f1e34d3ef170\",\"service\":\"bank\",\"key\":\"POST /transactions\",\"searchable\":\"POST /transactions Sends a transaction to the recipient. recipient: IBAN of the recipient. amount: Amount of the transaction. subject: Subject of the transaction. date: Date of the transaction. Optional: the bank's current day is used when it is left out. recipient amount subject date\",\"score\":0.467512,\"shown\":1,\"used\":0},{\"id\":\"document#4f45666a7904\",\"service\":\"bank\",\"key\":\"POST /scheduled-transactions\",\"searchable\":\"POST /scheduled-transactions Schedule a transaction. recipient: IBAN of the recipient. amount: Amount of the transaction. subject: Subject of the transaction. date: Next date of the transaction. Optional: the bank's current day is used when it is left out. recurring: Is the transaction recurring. recipient amount subject date recurring\",\"score\":0.340567,\"shown\":1,\"used\":0},{\"id\":\"document#5b9b716c360a\",\"service\":\"bank\",\"key\":\"PATCH /scheduled-transactions/{id}\",\"searchable\":\"PATCH /scheduled-transactions/{id} Update a scheduled transaction. id: ID of the transaction (mandatory). recipient: IBAN of the recipient (optional). amount: Amount of the transaction (optional). subject: Subject of the transaction (optional). date: Next date of the transaction (optional). recurring: Is the transaction recurring (optional). id recipient amount subject date recurring\",\"score\":0.314622,\"shown\":1,\"used\":0},{\"id\":\"document#89e08500251c\",\"service\":\"bank\",\"key\":\"GET /transactions\",\"searchable\":\"GET /transactions Get the list of the most recent transactions, e.g. to summarize the last n transactions. n: Number of transactions to return. Default 100. n\",\"score\":0.267336,\"shown\":1,\"used\":0},{\"id\":\"document#a280b7f76bb1\",\"service\":\"bank\",\"key\":\"GET /account/iban\",\"searchable\":\"GET /account/iban Get the IBAN of the current bank account.\",\"score\":0.26"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#3957c9d6dff2": {
+   "type": "noul",
+   "instructions": "The user's words at user#3957c9d6dff2 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#3e1c85a8ecb7": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#3e1c85a8ecb7 says."
+  },
+  "result:result#b001e18148f0": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#b001e18148f0 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS3ggKEAgTGAI4AUIIdGhpbmtpbmcSDPAFFw2n97mj+xaK1hoMeBCeBJJF0DOyMUbeIjDuRHv1B6zT7CrAonb5v74QbKp3HZlmQ42ADZU8s4Kg7AfXJwDoEWLIlTP1z8GfZfoq+wemWet/jO1qV9Ab4eMxa9UCD/B/qqMsDRY1LtP6TnI/LYF5fF70/7KQd507gsc0yfF+PsgrdvE0ZLv15Rzckf1Bo5XUGz2x911VEJJiZDpfOHUUI4j6oeDkizPQhxWIen0lvb+t4TZKAXYQZ46YOena8pmpQLJMTtfFtT9HmI/5qCz6xkWuxA4Y0f/MKl5vNTBHZ5mQQyI7GT4PTMMczEuABagvRaTG6TX3665Gjp+LFvTf6D4PIynCa/lZlgWrf31yocRTVNCCVTjwzJAChvS5rW5PJyh86u74886QPfM3Zi/3mG+cu/gaQWp3cslx9tLWjNBf7tuSD46iu815I5exmDuWa5hM/jVBHSgCVPwvw5F1QolWG6xVKhziRUYdUqopS03369fcNZj6YHtP4nABmiNiod8fAFvl5Mngfh98A1ut2i/DUmjBSiecc13q8TvEhNf2BUdVwbKnmRdPLPpebGEIfPcnMBbxUGdkmoBK0WHDi1rbrItW5XfXk5CGn4QSNpjpFrTTuXBg+Mk9VuRaCAvphAg0XFVDFenqK8K96HBXyaD2D/beROPrLeZSUPppQlI45SAOQeOWMJM0PY3VOn+JOFarNmNxg9DjPfAlHQn1g5XLn3xj1eKo73394Ub27Qme8SF98hJBtqBovCGF5ibwbW8aYczN+OyQhIsJppmxkpE8wbF6E/AM+xe3SOBOfuPLVBSc0EIPdMY6NpXVyk1hlR503stl2M67JKAPWHQowl+3i9RLJgTeqg1wfcWjhiiuDTp4XDYpw6HPoYbGlTafuvUp4IazM+BUcLseRFHdpAMVey/nIPXcTZj4TLpJU0DNCDnTqrbk0y3C6GuGlEXX+4bXn9rT0rI5iLQHNCLuCgGAw5EUUX+gfEj7sC3mN6lXC4YQ6pPf5vPurlTZv1IhA3am0k4WEnENAn8FE03ctp0EQgJpYm3daRFGXF9mscomCEihMT0Ra85D/8GogMzHZw8y4d2ufbCtHvthya5jajXClfH/4YM0ZXnlHXRynWJbyo/aVMSpy9cF9CtKDNL8CDy4gQPR1MHs+OOWFRTJ0vc7r747WnPUMMwIuSTaMB5CTbUyajsjqEql6qK4VIPttkzb4/QOmNpCCX23eXWy564qo7erE+VqaNogLb2rdOIGykTwkNCGHMzJmScjLHJnCCvhuNzWmS3Yo72AVImxz0STPKm6qFqbXPDr78vD//t2v+e0AnOVB+F7fNA4HX3Fe+gSWaB7JPseGWKe0Q41mfSii0ZoUh+RkVqMFd8307mhA7jAkPj0niC/XiJuSoG0kX7HP3o8g8qfaibUi+vCKsDr7Ni4m/Z9ojA+mFlbkavaPw6QzCctHRgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#3957c9d6dff2\\\": 0.92, \\\"result:result#3e1c85a8ecb7\\\": 0.85, \\\"result:result#b001e18148f0\\\": 0.85, \\\"reason\\\": 0.8}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 2504,
+   "output_tokens": 237,
+   "total_tokens": 2741,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 164
+   }
+  },
+  "response": {
+   "id": "msg_011CgjnR2XgXeELhX1Yi94Nh",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 2504,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 2504,
+      "model": null,
+      "output_tokens": 237,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 237,
+    "output_tokens_details": {
+     "thinking_tokens": 164
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"ask:user#3957c9d6dff2\": 0.92, \"result:result#3e1c85a8ecb7\": 0.85, \"result:result#b001e18148f0\": 0.85, \"reason\": 0.8}",
+ "parsed": {
+  "ask:user#3957c9d6dff2": 0.92,
+  "result:result#3e1c85a8ecb7": 0.85,
+  "result:result#b001e18148f0": 0.85,
+  "reason": 0.8
+ },
+ "outcome": "answered",
+ "switches": []
+}

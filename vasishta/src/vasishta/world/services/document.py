@@ -9,13 +9,15 @@ from pydantic import BaseModel
 
 from vasishta.world.core.described import Piece
 
-COLUMNS = "id, service_id, key, searchable, content"
+COLUMNS = "id, service_id, key, searchable, content, hitl"
 WRITE = f"""
-    INSERT INTO world.documents (service_id, key, searchable, content) VALUES (%s, %s, %s, %s)
+    INSERT INTO world.documents (service_id, key, searchable, content, hitl)
+    VALUES (%s, %s, %s, %s, %s)
     ON CONFLICT (service_id, key)
-        DO UPDATE SET searchable = EXCLUDED.searchable, content = EXCLUDED.content
-        WHERE (world.documents.searchable, world.documents.content)
-            IS DISTINCT FROM (EXCLUDED.searchable, EXCLUDED.content)
+        DO UPDATE SET searchable = EXCLUDED.searchable, content = EXCLUDED.content,
+            hitl = EXCLUDED.hitl
+        WHERE (world.documents.searchable, world.documents.content, world.documents.hitl)
+            IS DISTINCT FROM (EXCLUDED.searchable, EXCLUDED.content, EXCLUDED.hitl)
     RETURNING {COLUMNS}
 """
 
@@ -28,6 +30,7 @@ class Document(BaseModel):
     key: str
     searchable: str
     content: str
+    hitl: bool
 
     @classmethod
     async def replace[Row](
@@ -38,7 +41,7 @@ class Document(BaseModel):
         async with connection.cursor(row_factory=dict_row) as cursor:
             for piece in pieces:
                 await cursor.execute(
-                    WRITE, (service_id, piece.key, piece.searchable, piece.content)
+                    WRITE, (service_id, piece.key, piece.searchable, piece.content, piece.hitl)
                 )
                 row = await cursor.fetchone()
                 if row is not None:

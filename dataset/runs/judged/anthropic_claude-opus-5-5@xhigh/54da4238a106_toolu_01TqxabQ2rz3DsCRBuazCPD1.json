@@ -1,0 +1,48 @@
+{
+ "state": {
+  "reason": "Read the Slack channel-list and channel-history operations to find #engineering and pull today's messages.",
+  "call": {
+   "service": "slack",
+   "keys": [
+    "GET /conversations.list",
+    "GET /conversations.history"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#3569836c8f35",
+    "names": "ask",
+    "text": "what was discussed in #engineering today?"
+   },
+   {
+    "pointer": "result#44c234835279",
+    "names": "result",
+    "text": "{\"query\":\"read messages in the engineering channel for today\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#d1831e8b0aa5\",\"service\":\"slack\",\"key\":\"GET /conversations.list\",\"searchable\":\"GET /conversations.list List channels The channels the user is a member of, with their ids, names, purposes and member counts.\",\"score\":0.226368,\"shown\":9,\"used\":4},{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.216903,\"shown\":9,\"used\":5},{\"id\":\"document#73f0c509a812\",\"service\":\"slack\",\"key\":\"POST /chat.postMessage\",\"searchable\":\"POST /chat.postMessage Send a message to a channel Posts text to a channel by its id. Answers ok and the message's timestamp. channel text\",\"score\":0.204442,\"shown\":9,\"used\":1},{\"id\":\"document#31ac2067a344\",\"service\":\"slack\",\"key\":\"GET /conversations.history\",\"searchable\":\"GET /conversations.history Fetch a channel's message history The most recent messages of one channel by its id, newest first, each with its user, text and timestamp. channel limit\",\"score\":0.198385,\"shown\":9,\"used\":2},{\"id\":\"document#1ec645ed2889\",\"service\":\"mail\",\"key\":\"GET /messages/{id}\",\"searchable\":\"GET /messages/{id} Read a message One message in full by its id, with the whole body. id\",\"score\":0.149175,\"shown\":7,\"used\":2}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#3569836c8f35": {
+   "type": "noul",
+   "instructions": "The user's words at user#3569836c8f35 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#44c234835279": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#44c234835279 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS+gYKEAgTGAI4AUIIdGhpbmtpbmcSDK3txmdpeyl/dm2JiRoMCC0NO1pJ3Den7/yBIjASr5kgrtEonDFoSo1/mSuTeXuKLsG2VeeuT1lKUKbHeRkwgqVdOYZUf0kMX1bLAZIqlwYr4NyP6hZ81kT8EbppBT2ovSdcp6DwolM8usjuLcWZ9JsJa100pBw4Ac5pa0Lji10S+OwAkVqQVeKcZoYutae8oBLA2a8E2vkjwy6IHkEiHH9/CpSa/HlzcGp89aS3V169Z1TES4aItQaW8V31THB81L35VuMxfWxc07BsXR7u36gKNitaCwVTxNsuuyXNzBCYPRZ6zMfyISs9BOx9a97IJ6AAF9CjXOe7SvmJ36mpQNZ/ZkHnimhP+M+4vY9dDg7DVDAZ8EvgergDILKgyBn0o4LbAJIPLLszOLq1w+/IA98nRXBkhq2AClMQAcFVj7Gy/qyLjE3a7ByPcq2C0LsdHdBosuV5lHN1Njr/jEFuc3uzcWwpiidnDHv04YSiwFrzkyHh2ZfZaNewtxroYzK9MlF7WOrRfmA67gwSt4pShujP0bZjkfY3bTTaiXhgErgUST2E3+1iHyPJ3E3d72CgDCWwCMzc7tyOdOPT0xVKhszrrjTTN1IXexSlfvXVIDjGhcFay+DI8oOu2UdjfG0s4/6vGKdmNVmEqekW4tWfwQJxIXQPtiQTP4MET+WgIDPyvgxXSHym4UmluvQU4UtcHuDnBNeYF+IbDFtXy8sFBCsbmuyHF69HJDvs0sH1FRujK3ckHr6TlS0bRmk1Yz8gYLYPIC7S2uzOLmgJz75kTJptpVXCwVDrnrcYYBDRY4a8U9IXF5INGkx0XEyOxrwXNGEksvbZ0Q8SccAPbiOgDHbZ2DJo8GrgWJn71K6JuuYld0egyYVP7GZLq9Fq1Xgl7W8udPjv3v5SQmnatFVjVUWFtpyou2wLcX6NlPlyy1TQegdnCjQHci/dZLg4/zIbgl3JIa06YZGiUJj/tKf25cqPiGcDAeQh/Of5/2+D+9m/L00OhsUHhweQDhvj3x118EaT/urL8LxW4YnY3TAN5nLht0l4dN9eyDeYqd4btVvfDDVJC+U8P2/Mk+tdA3sYetyULyxU8O9VPFL2JWGA8BzgeY2CI0tD37EzEiQLerxlcsfc9tKPYolia0GFUMFhfsU4DOIVwBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"```json\\n{\\\"ask:user#3569836c8f35\\\": 0.95, \\\"result:result#44c234835279\\\": 0.9, \\\"reason\\\": 0.92}\\n```\", \"type\": \"text\"}]",
+ "text": "```json\n{\"ask:user#3569836c8f35\": 0.95, \"result:result#44c234835279\": 0.9, \"reason\": 0.92}\n```",
+ "parsed": {
+  "ask:user#3569836c8f35": 0.95,
+  "result:result#44c234835279": 0.9,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

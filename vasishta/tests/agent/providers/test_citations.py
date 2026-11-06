@@ -1,10 +1,12 @@
 """The crossing: what a world call cites is resolved, checked by shape and judged before it runs."""
 
 import json
+from uuid import UUID
 
 import pytest
 from langchain.agents.middleware.types import InputAgentState
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langgraph.types import Command
 
 from tests.conftest import Connection, Shop
 from tests.world.fakes import USER, Outcomes, Scripted, Transaction, graph_over, host_for, step
@@ -32,15 +34,19 @@ def built(host: Host, connection: Connection, model: Scripted) -> Graph:
     return graph_over(host, connections, model, kept)
 
 
+async def answered(graph: Graph) -> dict[str, str]:
+    """What every tool answered so far in the chat, by call id."""
+    messages = (await graph.aget_state(CONFIG)).values["messages"]
+    return {
+        m.tool_call_id: unstamp(str(m.content))[1] for m in messages if isinstance(m, ToolMessage)
+    }
+
+
 async def turn(graph: Graph, text: str) -> tuple[str, dict[str, str]]:
     """One turn from the user's stamped words; their pointer, and what every tool answered."""
     first = heard(text)
     await graph.ainvoke(InputAgentState(messages=[first]), CONFIG)
-    messages = (await graph.aget_state(CONFIG)).values["messages"]
-    answers = {
-        m.tool_call_id: unstamp(str(m.content))[1] for m in messages if isinstance(m, ToolMessage)
-    }
-    return f"user#{unstamp(str(first.content))[0]}", answers
+    return f"user#{unstamp(str(first.content))[0]}", await answered(graph)
 
 
 def refusal(answers: dict[str, str], call_id: str) -> str:
@@ -104,3 +110,58 @@ async def test_a_memory_cited_stands_for_the_user_and_the_judgment_rides_the_res
     assert (held["outcome"], held["status"]) == ("answered", None)
     links = [(one["question"], one["answer"]) for one in held["judgment"]["links"]]
     assert links == [("instructs", "unjudged"), ("needed", "unjudged")]
+
+
+async def document(connection: Connection, service_id: UUID, key: str, *, hitl: bool) -> str:
+    """One more operation of the shop, as the model cites it."""
+    cursor = await connection.execute(
+        "INSERT INTO world.documents (service_id, key, searchable, content, hitl)"
+        " VALUES (%s, %s, %s, '{}', %s) RETURNING id",
+        (service_id, key, key, hitl),
+    )
+    row = await cursor.fetchone()
+    assert row is not None
+    return shown("document", row["id"])
+
+
+def decided(*, approve: bool) -> Command[object]:
+    """The resume as the chat sends it for LangChain's own pause shape."""
+    return Command(resume={"decisions": [{"type": "approve" if approve else "reject"}]})
+
+
+async def test_a_call_resting_on_a_flagged_document_holds_until_the_user_decides(
+    host: Host, connection: Connection, service_id: UUID
+) -> None:
+    make = await document(connection, service_id, "POST /x", hitl=True)
+    model = Scripted(replies=[AIMessage(content="first a word")])
+    graph = built(host, connection, model)
+    asked, _ = await turn(graph, "make one at the shop")
+    write = {"service": "shop", "method": "POST", "endpoint": "/x", "citations": [asked, make]}
+    model.replies.append(step("w1", "rest", reason="make one", **write))
+    _, answers = await turn(graph, "go")
+    assert "w1" not in answers
+    (pause,) = (await graph.aget_state(CONFIG)).tasks[0].interrupts
+    (request,) = pause.value["action_requests"]
+    assert (request["name"], request["args"]["endpoint"]) == ("rest", "/x")
+    assert request["description"] == f"Rests on {make}, which asks first"
+    model.replies.append(AIMessage("not then"))
+    await graph.ainvoke(decided(approve=False), CONFIG)
+    assert refusal(await answered(graph), "w1") == "the user declined this call"
+    model.replies.extend([step("w2", "rest", reason="make one", **write), AIMessage("made")])
+    await turn(graph, "do it anyway")
+    await graph.ainvoke(decided(approve=True), CONFIG)
+    assert json.loads((await answered(graph))["w2"])["status"] == 201  # it ran, once approved
+
+
+async def test_a_call_resting_on_an_unflagged_document_runs_without_a_pause(
+    host: Host, connection: Connection, service_id: UUID
+) -> None:
+    look = await document(connection, service_id, "GET /y", hitl=False)
+    model = Scripted(replies=[AIMessage(content="first a word")])
+    graph = built(host, connection, model)
+    asked, _ = await turn(graph, "look at the shop")
+    read = {"service": "shop", "method": "GET", "endpoint": "/y", "citations": [asked, look]}
+    model.replies.extend([step("r1", "rest", reason="look", **read), AIMessage("seen")])
+    _, answers = await turn(graph, "go")
+    assert (await graph.aget_state(CONFIG)).tasks == ()
+    assert json.loads(answers["r1"])["status"] == 201

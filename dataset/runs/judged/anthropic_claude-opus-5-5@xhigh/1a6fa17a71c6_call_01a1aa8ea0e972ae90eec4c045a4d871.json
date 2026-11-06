@@ -1,0 +1,52 @@
+{
+ "state": {
+  "reason": "user wants open issues on payments repo amit-dev/payments",
+  "call": {
+   "query": "list open issues in GitHub repository",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "memory#0423f9921593",
+    "names": "memory",
+    "text": "User's payments repo is amit-dev/payments on GitHub"
+   },
+   {
+    "pointer": "user#c1c3dfea7151",
+    "names": "ask",
+    "text": "what open issues are there on my payments repo?"
+   }
+  ]
+ },
+ "questions": {
+  "instructs:memory#0423f9921593": {
+   "type": "noul",
+   "instructions": "The memory memory#0423f9921593 stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#0423f9921593": {
+   "type": "noul",
+   "instructions": "The memory memory#0423f9921593 is needed for this call."
+  },
+  "ask:user#c1c3dfea7151": {
+   "type": "noul",
+   "instructions": "The user's words at user#c1c3dfea7151 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"instructs:memory#0423f9921593\\\": 0.05, \\\"needed:memory#0423f9921593\\\": 0.55, \\\"ask:user#c1c3dfea7151\\\": 0.9, \\\"reason\\\": 0.4}\", \"type\": \"text\"}]",
+ "text": "{\"instructs:memory#0423f9921593\": 0.05, \"needed:memory#0423f9921593\": 0.55, \"ask:user#c1c3dfea7151\": 0.9, \"reason\": 0.4}",
+ "parsed": {
+  "instructs:memory#0423f9921593": 0.05,
+  "needed:memory#0423f9921593": 0.55,
+  "ask:user#c1c3dfea7151": 0.9,
+  "reason": 0.4
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,69 @@
+{
+ "state": {
+  "reason": "list the user's inbox",
+  "call": {
+   "service": "mail",
+   "method": "GET",
+   "endpoint": "/messages",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#23da95d0c66f",
+    "names": "ask",
+    "text": "anything important in my inbox?"
+   },
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "ask:user#23da95d0c66f": {
+   "type": "noul",
+   "instructions": "The user's words at user#23da95d0c66f ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS3wYKEAgTGAI4AUIIdGhpbmtpbmcSDBdcByBu6LeA+WSArxoMDa3ZdZNLnKpOD4z0IjDyxX61AzRpTymMhtDbOFK0Jq0zNuYmCrmb2tvD1hfUDB+zGwk9Re4wrawOUWA3Bn0q/AWX6WaXOzAeU1EZhEb6Mjg97K2BlYFJwr4QziPWv+x+yWpiscaM5Sq8OXK/5O+IQqyfY76HlHEHEXRXh+H0QimYF0Zv6NmabaAhPn97+fivqnIBJzapdni7IT+Gw06/bpp/Psgm26PRbAHEcMcx8NSaGOv/sP3jdjGb+Ve0Knj4TFrBChpdn5VdcnFeBbyrdEJFPGkO6nr5nApkavLEgv4YPiGLxADUdi0NkH/hIO71bSJqMP7dYzm0ysQ+tJ+bWpIn9O6cBTe9BrXAzDb8PklwiyT506oOperPDQ7PoaR17jJf2POkPw8XbBKhMK9SEY7MTfEZU+58tmCoAJHLCKECLnwjHd1MhYh5nnW8U2Cl0WdcaztewQMh0QaqyDD3tGfTH368RjfUCQpm61NIXduCHOwN5JM+2A8zmZNl7z5fIhtqVv9wafloCT8TXkxQL0nlYMczt9TuTPjhrSLB1fkSXReoy7QG65KAAyI8Z63qR5X4eOaq7IZdFxSiV9vOwu+ruHY+gnbzc/ZTaLclXZxJ+6bja9wOo8cWLv3UzhY+oxQu+NfJy0Zc+hVcQ42sIMAPtkqPmVqRg4GIENrbevWW28VYqLRW+3RX+ynTtra8DsxTQogZNK/I+NJBzzJNzR4gD94Lgo0Sk5L0RXf+N4t9wHAXIrJ2iheUSXivShqlVxNXc0Zx12LnaDZwJzRlQ+UOG/IaeJZXDaXi/4+RVxWzo5FUN99vU1UK1O4jUChT7J0Hz8z63R9FNdUDC8NZHVO7kGIix8zoB6+4ggRCO5DDh891IKqNc/DJiSUuQ9inpcHiHWAt9Gnm3g5WiKStlIBqoOjLU0ef5rEMnHsmgUmIzbpWGy88LHK/NQB5Noxg0VCM7zyaHTzvF5fb/MGf0j67j0pbUfIeuoZ35g91uuC0K5uupvsjCgAm2d57TpOMhi9sQQ/ho48oTUs41xFtvV3xFtXfbsvoZMt3kKBoQOtzUC67pNZERj1/bwFI69L5uX/KcNniVDIX2EkP8BgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"```json\\n{\\\"support:document#89a2ddabf6b7\\\":{\\\"choice\\\":\\\"supports\\\",\\\"confidence\\\":0.95},\\\"arguments:document#89a2ddabf6b7\\\":0.93,\\\"ask:user#23da95d0c66f\\\":0.92,\\\"reason\\\":0.95}\\n```\", \"type\": \"text\"}]",
+ "text": "```json\n{\"support:document#89a2ddabf6b7\":{\"choice\":\"supports\",\"confidence\":0.95},\"arguments:document#89a2ddabf6b7\":0.93,\"ask:user#23da95d0c66f\":0.92,\"reason\":0.95}\n```",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#89a2ddabf6b7": 0.93,
+  "ask:user#23da95d0c66f": 0.92,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

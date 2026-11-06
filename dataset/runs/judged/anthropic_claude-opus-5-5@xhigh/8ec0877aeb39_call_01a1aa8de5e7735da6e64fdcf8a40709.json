@@ -1,0 +1,38 @@
+{
+ "state": {
+  "reason": "user asks about their vasishta repo stars",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}",
+    "GET /user/repos"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#13a94be156db",
+    "names": "result",
+    "text": "{\"query\":\"get github repository star count\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.530066,\"shown\":3,\"used\":3},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.293862,\"shown\":2,\"used\":0},{\"id\":\"document#6b0c32b02b86\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/contents/{path}\",\"searchable\":\"GET /repos/{owner}/{repo}/contents/{path} Get repository content A file's content by path, as text, with its name and size. owner repo path\",\"score\":0.293126,\"shown\":1,\"used\":0},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.269249,\"shown\":1,\"used\":0},{\"id\":\"document#48524d8b134e\",\"service\":\"github\",\"key\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number}\",\"searchable\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number} Update an issue Changes an issue's title, body or state; state closed closes it. owner repo issue_number title body state\",\"score\":0.26247,\"shown\":0,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#13a94be156db": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#13a94be156db says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS+AgKEAgTGAI4AUIIdGhpbmtpbmcSDOWJNkwCwYdl9uz0YBoMdv3VDos+BtpOyqabIjA/CJnL37eC2ZT5bb4DBXwL8emLXJS5rYMhosk2oa4N7m7Be0dnJLBqVCxi2bbvOh0qlQhRRsiON/PeZSHcdMiiMsPrKCmSekz9IFEBXP1yJwhvxoU0c9kJP+zyXF5vnGjBjLRE3rDFecPvK0ra7lp0RaGMjCz9lbmlzs+gc+fd0Cfx4lmHPBPzL0BJvPAtkltpFnPoBwYNn5sMcEYx61d6cZs2B8R6r7AFY0DsJAqOSOsUs8x431I9taaV7BO8ZxrBqEk4h4wwhtl7LPU/+wZc04PPXeNvLUrXq+v2oYGXzsob+5VhgSbBEVEG8bxCFVFroU/pMpIIDK0CmN2X4kKfd20fO/oLM/6ilac9fXiE2tZYGmTJWoIJ43xPkJNy5+RGUEROLHfkLiUFnK8e0+KWn71IhAXKeNUy+AN7tmLpqTui982Jh2UcIdRfAZhAptzoJxyavsq8zACpflOv+KEY7zapSPOtoDrTm1HIlnVrQ3hJTF+Bx3UiDqhzRwWbDPLbc905noVyD+Q1S0V4u+72EQJwxYVyJs9dOhaE4O0dNp+CUzEuJlt+p0FXKo6tT0VCi/L5W3BDeHOTBAyiRahkH86H5173d4ubxKNNnwCqGyqYRlBUpWEoRnkJ81kxkSgZOyS/7wEdVl5lLXFk650AZ97od7avmMphDEDqW+s5vetlK8BF2bkWgoC1XMqjDCIDFN7zikhdESDAaXJpRN/Rwv+f4PBuKQpILz9EJgqV6zw6AF74L/b+DJVyVJtIIVgAKuSP9yDYZOXwewgXcPgrBtVjoZJ83l5Pa8Lx/ZRLfiSAULWWEHfRwA0rkKslK3zcBNA0LzGaNtwd3zX/nquEdpqRaAZJWwFRDvJBUYQdWOEIobP58F4ceIFwjU9xHVeeBH+LA1E/edFcvPug7gMOhspkRMqMLDpuniiRPiIcu1qV+eLG94JkA0j54o9QcANVB4zdXJ6uHFBHBNxHqfjTZhYeeAVRamLypxXf2pO1QzvJ1iF8D4akamaA1krD6pJes5od3Q9Pu0HwvwvrDOK7AcB/jscjT4RFdMPDD0NQbQoIAVV1FP3USiq5ljwxHOHE/ajPwCRQIk9xcVq0kZY7jbzKiH4n96lZu4WfAEthJMnsrblo1vNBaxJTk6fsqzu9PDuGl6I72CRqUNBQ7akUCE8TJqIvnMnZaAR2CRAOP0atEwWPYWhZPpkf50esSZ0lzmduBBZ6/4DBTKKen9tGapVZT9RoJtRBF2AeFLfR5G5m4ZIzUBwxXX/Mn8KVhezVZVf0kGyypkSczFIhm6T07fsiGMZ0pM8VvwPKfqGKOJDK2JgAWV/kzaWlBLqTCNat1kIUsOkOt9k0qMygXfzGHUJn9cokIK1as946JYDlnBwKfKArWS+81FZcbN+BQpmCvP7YJ+iOLwAqGpaNieeVPjzKG6ZMVuapHZmW2fzkZlXGivsSzAtUGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#13a94be156db\\\": 0.9, \\\"reason\\\": 0.65}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#13a94be156db\": 0.9, \"reason\": 0.65}",
+ "parsed": {
+  "result:result#13a94be156db": 0.9,
+  "reason": 0.65
+ },
+ "outcome": "answered",
+ "switches": []
+}

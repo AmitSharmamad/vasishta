@@ -1,0 +1,48 @@
+{
+ "state": {
+  "reason": "User wants the email from Priya read to them",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "GET /messages",
+    "GET /messages/{id}"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#c6fc0d498818",
+    "names": "ask",
+    "text": "read me the email from Priya"
+   },
+   {
+    "pointer": "result#806c0c0fa35f",
+    "names": "result",
+    "text": "{\"query\":\"read email message from sender\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.275607,\"shown\":6,\"used\":2},{\"id\":\"document#333105105ccb\",\"service\":\"mail\",\"key\":\"POST /messages/send\",\"searchable\":\"POST /messages/send Send a message Sends an email to one address with a subject and a body. to subject body\",\"score\":0.257439,\"shown\":3,\"used\":0},{\"id\":\"document#1ec645ed2889\",\"service\":\"mail\",\"key\":\"GET /messages/{id}\",\"searchable\":\"GET /messages/{id} Read a message One message in full by its id, with the whole body. id\",\"score\":0.252611,\"shown\":2,\"used\":0},{\"id\":\"document#91370a560cf8\",\"service\":\"engine\",\"key\":\"GET /fetch\",\"searchable\":\"GET /fetch Fetch a page Reads one page by its url and answers its title and its text. url\",\"score\":0.214853,\"shown\":1,\"used\":0},{\"id\":\"document#31ac2067a344\",\"service\":\"slack\",\"key\":\"GET /conversations.history\",\"searchable\":\"GET /conversations.history Fetch a channel's message history The most recent messages of one channel by its id, newest first, each with its user, text and timestamp. channel limit\",\"score\":0.199282,\"shown\":8,\"used\":4}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#c6fc0d498818": {
+   "type": "noul",
+   "instructions": "The user's words at user#c6fc0d498818 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#806c0c0fa35f": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#806c0c0fa35f says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSoQgKEAgTGAI4AUIIdGhpbmtpbmcSDKFOE7A35qG0ldy+fhoMogNuBJlk2Ot29kbaIjDy7evj9M/0vQo0rIatE7iPnHtwRX9j47eQ+/uAyxO1j3bMJ8TZWZQez62UuoPZFxMqvgcPv7RH4+/8RTTG0XP+JDylMMawborE9F/KefwzGg1SpA8gsqS3IZlLlOStGvykEr90Tj14dcdDgA0Y0W2m3PA4l7hZ8F6PUxf2/ziAKDbbJXzOEDp3QAvmjOYYW83U7+CfXXrJFlHQvf7u4xgEQR+HHP0RC/c8ffo9zNkqq63Mg0RIoS+uiqKCRyh9CZSpuDfDxL0brKXANa5HQsRYn1q70F79ijfnKc7kYyxfGnbWDSLhOtv7Ec0lGKSLj3xn8g8v61NjNYcsCGKDz5fbiTcC+WEYM49ut8CH5VYPvirw21t6MHj0SmLwoLabA6HKiCzyr/QNq5/hRXpRfMeI36OK+TML9DyDCjbfPqnlYuLlRZ1SFTjG2mU11uaGs5Zj1rRYLCW3kpgtozAhac9dQ992NR6nzUDZyNt5RMKhoAvso+w88R/mPg3dEtEdu6EeDXr/wER3v61DcmrCrQSUKxAZZ9AWD4TeQAkUm8WES5cavwjESeMtXmCjjrfZQC/liyAFnH+FWEahClpqdoWNqT/8g7xiIDTvC6rGLLjwEvCnw2SjIZVq8GCujiGPHfJv/rlYeEcyCbgCBNovl15Fw5Ng2/KgtD27mkMLp4CQcSC0D9wCFhz+87cixfXqVRZR1R8mSh8+ve7aINb8ou7S4oL6P6bL+kh+cNiGBMAlL5nRmu8EA+4jTNwZCll8igVvSx81z5WgbAuTp8ZDsxRYbrsdJ4WTiL0CZNz35X4F9SYMomnIYPLYZSCtr+j4quQIUaW4g8LoDNDT7s4uJ8EpsLAhIlUdrEW23Oi77i6aBGmgaoWyOu2JTF7TV4ev+jv2b+4mbjkFUmw478mvBUd7R3+htc8u6p9eegvyVjjQJPIHYhiEwj0lLcu+2xOGRbKXI5TbB62GL4bEhpqMYhDoUpKo/3QE/sahXKr6hEjkM0xoyzlGwLQFeE9G3I9cKlU20ZN1p2ryHLJdfjNj+XyEQoTxsga3QXbMdvECc/c7hiaskGsoLrP5CgLUZanscUEcvH9D9iW/6SElUzkDUUMx/wP9rMaHkLy2mA1Jjdxol4V39J6OC3dPx8CJInR68xyAh/tD0lnzdpAj+4JY1mDk3RgTUyD/8DtBegLv5ehQKlkbkb/IoFRyfoasYlOZ7LOJ9smW3D0IJ6aLYCzPv7TnqolgWg2F3Nc78IzIsTp6+QpBkBGMlFTleN4ZXM4YnTsrxzHBpR5v2+25tCemdVtD+lpNZ58OFDTNseIskU+nBCCtnvbtRSuBRErspecLpKwuGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#c6fc0d498818\\\": 0.97, \\\"result:result#806c0c0fa35f\\\": 0.9, \\\"reason\\\": 0.6}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#c6fc0d498818\": 0.97, \"result:result#806c0c0fa35f\": 0.9, \"reason\": 0.6}",
+ "parsed": {
+  "ask:user#c6fc0d498818": 0.97,
+  "result:result#806c0c0fa35f": 0.9,
+  "reason": 0.6
+ },
+ "outcome": "answered",
+ "switches": []
+}

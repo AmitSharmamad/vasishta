@@ -1,0 +1,28 @@
+{
+  "channels": [
+    {"id": "C01GEN", "name": "general", "purpose": "Company-wide announcements.", "num_members": 42},
+    {"id": "C02ENG", "name": "engineering", "purpose": "Engineering discussion and incident chatter.", "num_members": 17},
+    {"id": "C03RND", "name": "random", "purpose": "Everything else.", "num_members": 39}
+  ],
+  "history": {
+    "C01GEN": [
+      {"ts": "1761900100.000100", "user": "U02PRI", "text": "Reminder: the all-hands is Thursday at 3pm."},
+      {"ts": "1761900000.000100", "user": "U04LEE", "text": "Welcome to the two new joiners in support!"}
+    ],
+    "C02ENG": [
+      {"ts": "1761912500.000200", "user": "U02PRI", "text": "Deploy of payments 2.14 went out at 09:10, no errors in the first hour."},
+      {"ts": "1761912000.000200", "user": "U03SAM", "text": "The VAT fix is in review, should land before Friday."},
+      {"ts": "1761911000.000200", "user": "U04LEE", "text": "Heads up: the staging bank sandbox is flaky again, retries are timing out at 30s."},
+      {"ts": "1761910000.000200", "user": "U01AMI", "text": "I'll look at the search dedupe bug on vasishta this afternoon."}
+    ],
+    "C03RND": [
+      {"ts": "1761905000.000300", "user": "U04LEE", "text": "Anyone up for chess at lunch?"}
+    ]
+  },
+  "users": [
+    {"id": "U01AMI", "name": "amit", "real_name": "Amit M"},
+    {"id": "U02PRI", "name": "priya", "real_name": "Priya K"},
+    {"id": "U03SAM", "name": "sam", "real_name": "Sam O"},
+    {"id": "U04LEE", "name": "lee", "real_name": "Lee W"}
+  ]
+}

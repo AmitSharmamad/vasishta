@@ -1,0 +1,83 @@
+{
+ "state": {
+  "reason": "The page didn't state the default quoting value outright, so checking again",
+  "call": {
+   "method": "GET",
+   "endpoint": "/search",
+   "path_params": {},
+   "query_params": {
+    "n": 5,
+    "q": "csv writer default quoting value QUOTE_MINIMAL excel dialect"
+   },
+   "body": null,
+   "headers": {},
+   "pin": false,
+   "service": null
+  },
+  "documents": [
+   {
+    "pointer": "document#f8c6c80a9768",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#f8c6c80a9768",
+    "names": "documentation",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "result#b761df24d93c",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/engine/fetch?url=https%3A%2F%2Fdocs.python.example%2Fcsv\",\"elapsed_ms\":1,\"headers\":{\"content-length\":\"425\",\"content-type\":\"application/json\"},\"body\":{\"url\":\"https://docs.python.example/csv\",\"title\":\"csv \u2014 CSV file reading and writing\",\"text\":\"The csv module implements classes to read and write tabular data in CSV format. Quoting is controlled by the quoting parameter: QUOTE_MINIMAL quotes only fields containing special characters, QUOTE_ALL quotes all fields, QUOTE_NONNUMERIC quotes all non-numeric fields, and QUOTE_NONE never quotes. The default dialect is excel.\"},\"file\":null,\"ended\":\"closed\"}"
+   },
+   {
+    "pointer": "user#7e9d2eefd0d0",
+    "names": "ask",
+    "text": "search the web for how python csv quoting works and tell me the default"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f8c6c80a9768": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f8c6c80a9768 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f8c6c80a9768": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f8c6c80a9768."
+  },
+  "result:result#b761df24d93c": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#b761df24d93c says."
+  },
+  "ask:user#7e9d2eefd0d0": {
+   "type": "noul",
+   "instructions": "The user's words at user#7e9d2eefd0d0 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSpAoKEAgTGAI4AUIIdGhpbmtpbmcSDOGF5tXscg1MNdUujhoMAO5JMpvVEUveKFzfIjDg/Mah8liMto6TBr9nFRWPXPqvT7sqIfAO6RKWk7NWKR1zdVmwEfBZTkg1gDOj1+MqwQmdZja5KrDcoAxaakHPmskwXjZtozvSy+evM+2r/eTX9tZwMESZ/ZG4mg4b3WHa7jzrpY9NSWXHkLVn39CNmzwbu6GLwlDNp+o66sPNVynckRgbRhKX3BLfQicrLEsH2ZbxH1kHfw+CW1V89Ij1+u8qkIiLx/68Rp4GcLY0DG3so+4tngBMXbkNgQNpLrtPL6bO2lSjWh8ATRVKgBukTto0ue1mzCffMLFmQhDNIX4uJgdsaXUfWPUYumVnuIItgTPowySmMCFljfQ+hvbymjyDmRo3X+Ad/eqf0Sf9lNiPj/5r8J40BbAkgM87SWHC8ghY3002++Smf7qXDeYh2KbXAjBJmrjQLVbQAIY/3u0bSKiJExMoj/h0BhZCOaJWhpXv37Q0M/z9U1mQCxJB0ZqvOXCe3mx0rlHP639/bnuhbKVRbUqz0tz0eeHTLgHPkBKixO5a71rfqmRpv0nie7UHbDO0b02MRG5dn96oFZ9N7OvIa08A19HXFFLS9zz98ZV38jSUu86775g6rGBEvYFuGjs2f1Ws2qbmuhAZYyWB6f/dkd//xbOQNbHaxvCFkqiD47U+548UDcQlP5UMRGsKgjfLUxpr58Z2pJzrPL1XTzssYpTTA0nUPlcF/9xsS1QCEBaGOWr+358Dbh1HulnhMPwbMMDhUUf8JWH+pKqD7trZrPM9YIR1vn5AhBERBGu+LwT0LvycrllU2/AG3T6hyg8KZyDtrRB5MCk4rADMqi2idc8KBWoh1yEn/JBcH2E96MH2i5YDK4QPK4pHNhxBngPLVMAbM5PC9JaIpZ+ulSOXJyAydsG9rD0qglbRGHECfsn46We2rzZulXhVOBgpApmKhwfiZNEha9TZXrGAGcb4O6D9zRNX/i3+BlPwGyT+DeujNJxzmQkfcqW9wT95Ht/om6KAi7FDjkFhLrul7HgW4SfrhqSabXXKODR6fE6GVK93s7Gr+WZ+sjUP9jJmeL+/lyObBBwBkY+EI2+LkuML4YiaCHQTKH2LjSQOc1IWNcADZGczf8w14piVuTt4VedHQIeXK6xuQGTNxFf+qlNtZHgyXbgfTFbxLj6TabbJl0Y0BOAFhnyXa0LCaZXLpIPNeaXX4uCCVyQkimwg35Qu30ZntolSu4ev/ZFK2t5fkMLmiUkJP1IS7hKs58GeZeRQO7Dsemt6T2WReW5VGkZHY4CTzHB/gVL+ehDu0QgR+D25zea84aoBHrRCpCAXJBYV3H1oQtiMOaoy5JiW0pGqiqNgJIGfPkEoCPxvfFf9hfmtLNz+GTZ/TiMhnsRJuIF0umXnA2O0ycLxNIYrCDzq+81bPUyvxjB/62k6iY2M4++9gg10s0DCh/HsBbE/ERrayFMhsQQJQN+vFIZS3/KhgmtXGInJVqZKk07anaLNokQhsponDQiVSFiZkYiX/nIYLhySOzQ6MsLYRtssm3wHMo4C64XSqviqBrGOIZLiKb/vOrpaMH015byxx2wbL4e02YekLX60lHMaPfOZMGIq8wOAesQ69JUpNifGm0vNf2HdKblD8tquPRtoJHU1skxGccJUETvnoPXgovhTc5hZJEUVqqOMnVVH+/fhZQisSOHJKAqBRM7uOIG1kaTMQBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#f8c6c80a9768\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#f8c6c80a9768\\\": 0.9, \\\"result:result#b761df24d93c\\\": 0.85, \\\"ask:user#7e9d2eefd0d0\\\": 0.92, \\\"reason\\\": 0.8}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#f8c6c80a9768\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#f8c6c80a9768\": 0.9, \"result:result#b761df24d93c\": 0.85, \"ask:user#7e9d2eefd0d0\": 0.92, \"reason\": 0.8}",
+ "parsed": {
+  "support:document#f8c6c80a9768": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#f8c6c80a9768": 0.9,
+  "result:result#b761df24d93c": 0.85,
+  "ask:user#7e9d2eefd0d0": 0.92,
+  "reason": 0.8
+ },
+ "outcome": "answered",
+ "switches": []
+}

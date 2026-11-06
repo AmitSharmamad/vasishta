@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Finding the operation to reply to an email message",
+  "call": {
+   "query": "reply to an email message in a thread",
+   "services": [],
+   "offset": 0,
+   "limit": 8
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#f324418505b8",
+    "names": "ask",
+    "text": "reply to the hosting invoice email saying we paid it on Monday"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#f324418505b8": {
+   "type": "noul",
+   "instructions": "The user's words at user#f324418505b8 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS6QYKEAgTGAI4AUIIdGhpbmtpbmcSDJ7aUdXj8yN9+AEMohoMTdCl/MUxYuPrzAaLIjD5dm2mmwGFZ8nlymEk2ieH3IChNeAby9aZdW159IZUalyRJ91ufY9sCPek/B3b0TwqhgbEZaFdwJKA8i9bSO9kzSBL40Xb3LHuv+JZxY9gCQ60wtL8PJn5cKq3fm6JgGdYdWr3X7nzDiFHJcoT2vL0+Eg8vIjKkcVuZ/++McWgJLoHeAGevjOM9WV+qHFYglRH9u8JoGJwbGJndp6AJ2WixmqCl2AhSyVQMrA1oaj1bxOouZ22mafje8UQ0f6XCpEK+0ZJ0F9W0HPM38cbiSi1MOtxo56lSDiJ9TtikElupYm6jA/Oo8cTpOwcVCD6bQsT616VYj9CvrxsoXBrHccHOGDnBi/ClY5QTHXCYzQlR0YMy3l+dWxvK/GsVBLp1V5y+wFXVcMktu7LWti0Xz+K8dhSyxnMsJ4YE/g9vgBRusKwNF7dvUslMxrSx+pcamJHI7oMxJoGpL9LO/CZ8mMwW5c+gM1tpTqLktQqYe/Wmltrd6J0yTP5uF/k5+N4wl2TbiXKp1Mr0LHxTj6nMxPiG27Mu9YU/HZSzlTQ9mmgPrrPuYbHvzFYxin/PZ0Xhlss3ARXiXSo0yE7TmG1D+TlHTiys0GPKq1sXtQ1/63R/qq9S6hj0UchdWJg685NZrWD5sD0YosNjGm9ygrtHgLspF3Q6N747D5JH2jeG2pl3MtG5bSy4297XiTX+zRI0ehH/lHL9bgnuOS61h5UPcRGAoTkIcG/LqS7ulapqQd6PpO8QEHouYAfDroqNLmNJlraS23FljiSRk7gFhICZVnAn5LHHHLh0vS2eCIY0MqxlihnTMgvG8wrPnfLH3QEp8tNua8WO26yX2CmJtxf/hQJ0m5eklLeHGw5qBKQ5+EbQHL7986bOQlb1LEuyNEKMxtCxweM5V6xseqn9v/yNhdvgCxcpY0exes7hPjl59iEYJ+8VGnaSK/BdGRg2OfdrwRwKvDlXZfyMuLbQ8/Uaj3JjlNMSsLIBLyVnfCuyZOQjCIyyTZJXQpOIWmF3IQwQbDNk+XQYVdTO30sI6lb/i1G6Kx2UjWKHcMRy7nGJMFO5lUpZzYahJ7fGkg7qsuRu1BtnhL1gMNCiIoYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#f324418505b8\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#f324418505b8\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#f324418505b8": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

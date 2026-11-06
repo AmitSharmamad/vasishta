@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Finding the operation to search the web",
+  "call": {
+   "query": "search the web for pages",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#7e9d2eefd0d0",
+    "names": "ask",
+    "text": "search the web for how python csv quoting works and tell me the default"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#7e9d2eefd0d0": {
+   "type": "noul",
+   "instructions": "The user's words at user#7e9d2eefd0d0 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSlAcKEAgTGAI4AUIIdGhpbmtpbmcSDLhzc9AJXzbv9/6dnRoMxEghWZjNcVmrlV9sIjBrgd4ZaJtYsCpcyMqvl9eNEhEvvDtAnb7Tru0MneqhiZLSH0j/a/OCs5wYg66ByMIqsQb60S3Kl5499r06+84fA6UhUIjnjwwy3ZfmUNEts0/lE7m218KqjiENyL37Y+BG+75EUAycTJHYwCgXdoIKjuAvtzV9yb7PdUKHt4xMt13DwOtlVUUmiPGtRamRMWLVc4i6mw4ojRc4kYG1Yc7pKhII4eBoKtZSYgsQ6GBprA0UjKFOUFB9Ie2hzUk73zL5L76uNVtz66bA3aNnP7aw0ghn7OObpDsDJDLp6SGH7U3ZkLQ4/YvAYmokhCUydaI+XOIOsZWztmsGl8/VuZe7+RxMihxxpvIRqnJbtnlQ15qaVNHMDfFx6JTfdaVaZ4QQDelQlt9mkx1s4dF2viuBuYYKUcbCsC4X8kAJcrZaj11o/MQdvg6h9v833jc9bXklgetYCoXSbw1ScfAgrDUCIDamdcQPYVa85vhsA+8ov7ARTV33xDfRCSPH3kirkgOMZxZsm1diHu5MbuFzcIntVy5DG/w/8G2c/LfltO7k8p51kqEYqjgmlxRtHOOPsQ/47gG8PEBwc5iG7f4KeWMz7L0jcbI5GmWJnyNBeUDRuHOH+GntDq9n37mgHXWUqRbl4U1ox9KYHdolKi1bY8xwvtIS7uHixxkcA2Y6ZI1oU1d27fN8WnPGB8SNhwruOIxyG6RSulS+Xi0pi7hh5lj8kOE6cuogH9FrXyaN3Il8cw1KuQPlZVZNZCS4FJsEfuO1oFQZgd4eOt0jC429zIhYeAKjOBXcuIVqWRZDCcfI5g/4Iw3W6jPjzB5FRhp15zdqjXjjf+0/XW0YSLTOPZa1NtCja+uVGKSpmI313G92iFkfI25lf2f/w7ob3uPHwnuzmWWsWl/uc3dYCxUkkAAkDZtVeNSf/fJOpB58hAZu6uIXS7LyUYpZCGoowTnwS8XNNAGJ8vIZmDl7Q4erWnkQ3zWXaXbmK7ej5wR/4okUvqsAUO4tNZ0uxUlug7unuQ5bvW3mQDRMxgWlGgYkUeMAVqYOC4SJt2f6ZqrSn7Nbhw7ZYbnZLw9BsmmzSg0DzdwYYY74qqK3fnUOHQDUoa4wkJnxabREnuq4ikpF1wRk+NHsnbNgnqH2bBndLDFm8u99R+sOGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#7e9d2eefd0d0\\\": 0.9, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#7e9d2eefd0d0\": 0.9, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#7e9d2eefd0d0": 0.9,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

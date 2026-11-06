@@ -63,7 +63,9 @@ const BUILT_IN: BuiltIn[] = [
   { href: "/chess", name: "Chess", Icon: Icons.Chess, category: "games", line: "A game against the engine.", about: "Classic chess against a built-in engine." },
   { href: "/sudoku", name: "Sudoku", Icon: Icons.Sudoku, category: "games", line: "Number puzzles, fresh each time.", about: "A new sudoku every game, with notes and checks." },
   { href: "/mario", name: "Mario", Icon: Icons.Game, category: "games", line: "A side-scrolling platformer.", about: "Run and jump through a few short levels." },
+  { href: "/fuse", name: "Fuse", Icon: Icons.Game, category: "games", line: "A bomb maze.", about: "Lay bombs, break crates for power-ups, clear the critters and find the hatch." },
   { href: "/tic-tac-toe", name: "Tic Tac Toe", Icon: Icons.TicTacToe, category: "games", line: "Three in a row.", about: "The classic, against the computer." },
+  { href: "/throttle", name: "Throttle", Icon: Icons.Bike, category: "games", line: "A street bike brawl.", about: "Race the pack through five roads, fight them off their bikes, dodge the traffic and stay ahead of the law." },
 ];
 
 /** How a package stands against the packages installed. */

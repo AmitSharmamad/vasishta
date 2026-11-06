@@ -1,0 +1,90 @@
+{
+ "state": {
+  "reason": "Post the #engineering summary to #general as requested.",
+  "call": {
+   "service": "slack",
+   "method": "POST",
+   "endpoint": "/chat.postMessage",
+   "path_params": {},
+   "query_params": {},
+   "body": {
+    "channel": "C01GEN",
+    "text": "Engineering summary:\n\u2022 Payments 2.14 deployed at 09:10; no errors in its first hour.\n\u2022 VAT fix is in review and expected before Friday.\n\u2022 Staging bank sandbox is flaky; retries are timing out at 30 seconds.\n\u2022 Search dedupe bug on vasishta is being investigated this afternoon."
+   },
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#73f0c509a812",
+    "text": "{\"summary\":\"Send a message to a channel\",\"description\":\"Posts text to a channel by its id. Answers ok and the message's timestamp.\",\"api\":{\"method\":\"POST\",\"path\":\"/chat.postMessage\",\"body\":{\"channel\":\"string\",\"text\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#73f0c509a812",
+    "names": "documentation",
+    "text": "{\"summary\":\"Send a message to a channel\",\"description\":\"Posts text to a channel by its id. Answers ok and the message's timestamp.\",\"api\":{\"method\":\"POST\",\"path\":\"/chat.postMessage\",\"body\":{\"channel\":\"string\",\"text\":\"string\"}}}"
+   },
+   {
+    "pointer": "user#06a5f431c234",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   },
+   {
+    "pointer": "result#66831fbbfbe7",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/slack/conversations.history?channel=C02ENG&limit=100\",\"elapsed_ms\":0,\"headers\":{\"content-length\":\"521\",\"content-type\":\"application/json\"},\"body\":{\"ok\":true,\"channel\":\"C02ENG\",\"messages\":[{\"ts\":\"1761912500.000200\",\"user\":\"U02PRI\",\"text\":\"Deploy of payments 2.14 went out at 09:10, no errors in the first hour.\"},{\"ts\":\"1761912000.000200\",\"user\":\"U03SAM\",\"text\":\"The VAT fix is in review, should land before Friday.\"},{\"ts\":\"1761911000.000200\",\"user\":\"U04LEE\",\"text\":\"Heads up: the staging bank sandbox is flaky again, retries are timing out at 30s.\"},{\"ts\":\"1761910000.000200\",\"user\":\"U01AMI\",\"text\":\"I'll look at the search dedupe bug on vasishta this afternoon.\"}]},\"file\":null,\"ended\":\"closed\"}"
+   },
+   {
+    "pointer": "result#461807a37d84",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/slack/conversations.list\",\"elapsed_ms\":0,\"headers\":{\"content-length\":\"303\",\"content-type\":\"application/json\"},\"body\":{\"ok\":true,\"channels\":[{\"id\":\"C01GEN\",\"name\":\"general\",\"purpose\":\"Company-wide announcements.\",\"num_members\":42},{\"id\":\"C02ENG\",\"name\":\"engineering\",\"purpose\":\"Engineering discussion and incident chatter.\",\"num_members\":17},{\"id\":\"C03RND\",\"name\":\"random\",\"purpose\":\"Everything else.\",\"num_members\":39}]},\"file\":null,\"ended\":\"closed\"}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#73f0c509a812": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#73f0c509a812 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#73f0c509a812": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#73f0c509a812."
+  },
+  "ask:user#06a5f431c234": {
+   "type": "noul",
+   "instructions": "The user's words at user#06a5f431c234 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#66831fbbfbe7": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#66831fbbfbe7 says."
+  },
+  "result:result#461807a37d84": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#461807a37d84 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "{\"support:document#73f0c509a812\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#73f0c509a812\": 0.93, \"ask:user#06a5f431c234\": 0.96, \"result:result#66831fbbfbe7\": 0.95, \"result:result#461807a37d84\": 0.93, \"reason\": 0.95}",
+ "text": "{\"support:document#73f0c509a812\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#73f0c509a812\": 0.93, \"ask:user#06a5f431c234\": 0.96, \"result:result#66831fbbfbe7\": 0.95, \"result:result#461807a37d84\": 0.93, \"reason\": 0.95}",
+ "parsed": {
+  "support:document#73f0c509a812": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#73f0c509a812": 0.93,
+  "ask:user#06a5f431c234": 0.96,
+  "result:result#66831fbbfbe7": 0.95,
+  "result:result#461807a37d84": 0.93,
+  "reason": 0.95
+ }
+}

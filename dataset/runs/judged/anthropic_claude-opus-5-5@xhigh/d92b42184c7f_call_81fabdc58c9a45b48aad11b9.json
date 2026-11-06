@@ -1,0 +1,97 @@
+{
+ "state": {
+  "reason": "Getting the vasishta repo's current star count",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/repos/{owner}/{repo}",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "vasishta"
+   },
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#b6f78d3a579b",
+    "text": "{\"summary\":\"Get a repository\",\"description\":\"One repository by owner and name: description, stars, open issues, language, default branch.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#8d012f7112a6",
+    "names": "ask",
+    "text": "how many stars does my vasishta repo have?"
+   },
+   {
+    "pointer": "memory#6d01618f4b8e",
+    "names": "memory",
+    "text": "The user's GitHub account is amit-dev, with 15 repositories: vasishta (Python, public, 128 stars), chess-engine (C++, public, 233 stars), notes-cli (Rust, public), aposix-spec (Markdown, public), dotfiles (Shell, public), blog (TypeScript, public), website (Astro, public), recipes (Markdown, public), and private ones: payments (Go), api-gateway (Go), mobile-app (Swift), data-pipeline (Python), ml-sandbox (Python), infra (HCL), old-experiments (Jupyter Notebook)."
+   },
+   {
+    "pointer": "document#b6f78d3a579b",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get a repository\",\"description\":\"One repository by owner and name: description, stars, open issues, language, default branch.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"}}}"
+   },
+   {
+    "pointer": "result#cc6aee92cf84",
+    "names": "result",
+    "text": "[{\"document\":\"document#b6f78d3a579b\",\"summary\":\"Get a repository\",\"description\":\"One repository by owner and name: description, stars, open issues, language, default branch.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"}}}]"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#b6f78d3a579b": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#b6f78d3a579b describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#b6f78d3a579b": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#b6f78d3a579b."
+  },
+  "ask:user#8d012f7112a6": {
+   "type": "noul",
+   "instructions": "The user's words at user#8d012f7112a6 ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#6d01618f4b8e": {
+   "type": "noul",
+   "instructions": "The memory memory#6d01618f4b8e stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#6d01618f4b8e": {
+   "type": "noul",
+   "instructions": "The memory memory#6d01618f4b8e is needed for this call."
+  },
+  "result:result#cc6aee92cf84": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#cc6aee92cf84 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSiQoKEAgTGAI4AUIIdGhpbmtpbmcSDJSBaVpLVIANdJO5UBoMfCeSZQzGeB05Mo2nIjCLoMSsqk7un2UYx/9d2DflsiKw43mowhH3Zqn9Vj8E/IvCrZo+GWHRw4hlPkCjeCQqpgn7qp/m9ciZVW3tMEHkwQn5ozyLO0eh3JVgzJkn5tArHf8ID+59BRPPJAjbtGcaQNPApU4j5522ZBHryBSfrU5BqE8sIMwv9t5RgJfejbKous07bmBHyN3rO/srv/xNH1Htd+UKEwG7B7R2ZQdocWdUHVAZ61jHDC3tXLWabrWyyJnFHg0A8ZfF4ZFfJAk9Rs9O972f1cjxdAifavEtr3HX/3gqlVhHjewXuYpeL/jGsaqdHzVXJcC4Bw/0wAwCkTb56xnhzO89lgLyn3TGWUtxpKU+Jl6Wmlj4GY3YVgk37mRHikWZTpIoBawnMuJJSKRN1XXvxAWYQ+AiYqZLGvljhM+YmCy/edExDtgZVAJsLlBB2c4ovLnyHVthL9710XL2VvN2ubm0KOT2exC4anc03ywGAYXWBfoP+eAx2MrWhd5AhX0hHL+GT96CQUhaeRQtLRK/slbhrKmvYfR5eL6JPcf9ILxmkQa+rylAa/MBYjXzO1W9sOnymr5SiFrqW5VlgRDmUcUxfeKTf4bdQschT4zavI4EIPbk+8xBbitIkKabJ9DTLFu/r+6F7XRTArI8Sw/PpJeR1s/V0cdZ5zsmP5sQl9GTjoJWHl3DUcOLS3PId+gnIRUtRjImDYxG9M9E6p0SMyxEnyH4zthcmyLRpzSixK9Zry+TEtkfrTKDw70zvCBpCglJ4MACOdPhQieO5ZzD1szdq8l217/2UECUKQnb+rs3dvATCg6Pc0/VJVNYlGIxqErWWgBPrN8IamRRUGHbirrMVs/pzfrLBtQsa8ukb1k53YEOTbL1XhQhSYGY7Ur/bXyfHIoW8Ys8zOEzEXGWwNKa//pBq2tnsAWddhkXhR2SVk32RIARufpM94i1Ppk1Mx3TjXtfovQ16OtljhqNA4VgLgwpd9QU5l+EDEKNgpPWGZ+03M73/DSqnrp/LW4WI5vMnu81Rasl//p90C9Rg/gN//AeTFk/aOom3bopvftHs6P5Zr0eMoOsWxiXda8WCEConL1tLyGXGa234WWiLd0ZY9ftVo9sm++xH9OTeDG0KCK//XvQmp83i73Xfi0H1uuZijICq+EzMmESGZ461KFspFm5U2dg6urmzyIzZJzyeeg0mKMhzqc6Bew2MEA9gnPYk2NeTDzwHCLNVd10P02J3WPvOcN0IfZp6+2+6zNPu9/0f2V7lI6q3y6plU/1uUhfMet9UpjA5ntVNainUW9ssaz64u7x1o9M5XccYAuV527p4hiikYSblMuuq+U0ZefkuwbFWbRVmz7bmVC/p3z9jDcbcwXo8NCMaAoNo08jM8V3unl2VZ2EPoqTHQCLJkXXEshMrMEbkqEuWx/V9lqviPN4ta1MbJICl1My0JP7ZcaXexUdgC3aCtwhhqoUcc9zrUJqXAN+XnxRXvLvRNYLwvO3dwoYIH4OZogJoNnhkYTWd8tNb7h6K7Ph325mFHgsSLvkAxpcCk0bl+0ERbNE81OWgFpOu2LUGyZrIqj/vmER7SLDPeujrdxzzI/ItJtF8e4lJ5PLLgKUyZYEwUUQqImUdj64ixQ6RrLSc+alOIYaCZnhpiE0LUdEloS8EBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#b6f78d3a579b\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#b6f78d3a579b\\\": 0.85, \\\"ask:user#8d012f7112a6\\\": 0.95, \\\"instructs:memory#6d01618f4b8e\\\": 0.05, \\\"needed:memory#6d01618f4b8e\\\": 0.9, \\\"result:result#cc6aee92cf84\\\": 0.85, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#b6f78d3a579b\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#b6f78d3a579b\": 0.85, \"ask:user#8d012f7112a6\": 0.95, \"instructs:memory#6d01618f4b8e\": 0.05, \"needed:memory#6d01618f4b8e\": 0.9, \"result:result#cc6aee92cf84\": 0.85, \"reason\": 0.95}",
+ "parsed": {
+  "support:document#b6f78d3a579b": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#b6f78d3a579b": 0.85,
+  "ask:user#8d012f7112a6": 0.95,
+  "instructs:memory#6d01618f4b8e": 0.05,
+  "needed:memory#6d01618f4b8e": 0.9,
+  "result:result#cc6aee92cf84": 0.85,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find an installed email service operation to list recent inbox messages",
+  "call": {
+   "query": "list messages in email inbox",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#4d4b8039adad",
+    "names": "ask",
+    "text": "anything important in my inbox?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#4d4b8039adad": {
+   "type": "noul",
+   "instructions": "The user's words at user#4d4b8039adad ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSvggKEAgTGAI4AUIIdGhpbmtpbmcSDHPn9cg2Kz8CQBTaBBoMoODHBOyTJ/ey8kYaIjBHYOZDhxbpkvhXq1oniphNw2keeYoHkKHeDLG8pDZqHR7I/pHpRUqEyTbpOt0x6xkq2wfBShHexUAnAP5ENzxVhGrFsGdzBY+oYNFnDgEH9ds5U+1aOb7TaV6L1xUsvXJMtnxJikZncn4PBgiiwiZ6tlX/PK7t/kqZj8rh2TGm+KCatQ3EZPw6U3jBWv6tJwzBfvvKHSfc8LDbyo8PDbKOU0QXT0UNm6kLFjWszm3GtR5HVxZ61S46fsYBCEhItcQei2jGutLT2dAvsHlqvAO3BL00Iy/1i6LWPWWfjxEraP4Orl/3aLjC3Y51guA2S1+h7NtNNUBjFzVcnY8NWgRVrqGEGDvqsfRMzjxqvjEaX8vmIujAAiqjICcHt9D0heg58zprKDi38JP1/JJn9K7RVP5k8hJ88Rrvv/IH+r75zHbH0szgpJo3VgTaORcjSW7WZ9ITtUAtPHRcAZdMiZDzaVmyJ/V43GUyknT6KLe41/rr2hVwtuYeWhnqwbQfXQAAIgeixrysL6BXQ9Fac2FV83m691LnOVyyy5Tz8/dOIaHh3fybpUXkkWPxu+xAX2mKe20kZk+/WN/Cs+Fdr86At2eW6gfUOlV6vaDiTkDZ0x+9NM489Kyd49XG0UuynROQtfoKSN25X/Z0VbK0HQrJLgMxbGOV+GQcyolFrjKUW0UoxXZxXJgnP13+pmxUbXywHnOGJ4YvpshH3m9mQYtyt76C1SqpUu/kvfiEzZZMgXJlE95K5/ytErG+40qlppoVk7kNeCCMXO1S+wDPELEXmpQGPmlIeyB8Ftjs466FUcUwqLMMk69CKu8XmZOW9QRew2xuKElyxFkVppS2d1W794Lt6A63T8Pqcenb+Z3aOZsQLXnYu73JE6QlfBt/dKmqLHFm9i+7z3eXG6uRSVD6AK3viNKJUuf3i04LaI/n93vZi+/pcomWUlzcIwgoqSJqR3bvwLtT5b6ITlkV1AhJqDWPGllN1WkRW+mLwPMTvYIAszY9sqsJf+X8nUhnR1irrWdc1iNkmIcmRaVumeLO0kfnsCAvFQwZNRUPdPwmCb9p5tBYVKuKee6mK/b4Zs9nzLK/UPDhi49ZzGJNb2Xe1Wkt0rcda2FB8enxN1OV3tbPM+sLuC0yUFpEe5DF0LLk3bt+PRAd6ILrIX4T0ntJG6/oVXe+2QctlxR5/BnKbiQzJuyBT1GtERRVEefZc9+at5pAe4RADrdGPUoSheH6SInvku4wFJ69nrp5LkZa3n2kJKj6tkwt/a1KpL+LcG42WZKoEkavfhLyMgD7cUscI/GllNnESrkP7u8I7rFsQudIxMCtntZNr+J4Try9AZ396TQXgD2dXkUO8lQEUPCaKTldpG1oIbDqlv8Wj6oYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#4d4b8039adad\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#4d4b8039adad\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#4d4b8039adad": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

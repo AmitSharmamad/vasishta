@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find an installed email service operation to list inbox messages",
+  "call": {
+   "query": "list messages in inbox email",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#cbc1bd08e856",
+    "names": "ask",
+    "text": "read my inbox and remember anything about payments I should keep in mind"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#cbc1bd08e856": {
+   "type": "noul",
+   "instructions": "The user's words at user#cbc1bd08e856 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSxwcKEAgTGAI4AUIIdGhpbmtpbmcSDASc2nsIbRF9B9IdiBoMR1CGor5QhmGD7N1PIjAxIqzmhdH1MphB2g4JP/MEQCnV0PEzAzjZ3Qg35IwVw490lwC+mBBOJVZJe4XqlVgq5AbNPk6bsJEhz47Y5lI8IgnXc+pyH2BkxxMRqgWBwr+yF8s5MHqNm7LzIFMPQlalzXJKwOb+Iyu75N5Z5EELodpNDEXy8dmS4LVd3xCdwDeNnZZ9BHmyJy0iX6vZEi4+BTCGbjpwRAdggJop1OUD+jv45NTN6nzv5XKVj9Pxa14go8G5Cyg1G00BN4d4xFBqiG7ijoHITN5xK3O99O1OdYMGEqr7s3hVZm6je6IdX3HPR1jyR5uAa3w+feNMAZy+GBVvfcv+qYYgxR5nfn0Vsi2aJg7XSEL1Hlzb0NFljVBH7QpgKeL8dVREJDYOtiI5rsc2M68+SccSUnUQO2QL12vRX1w2khuSzs2HJjcPAJwG31+opvmHhoYaNOMy1f/M20wjHqOW7qOfK/zRH4sRyGDsiN4gQZa4fPQtgvkS+nKBQHE0xZ6Ywv5nm+JQmvOiWcJ74iSICbnOjzVSjgGPcRwmIDHQUM7QwSX3tUb2sF+HbSym8kWbJtyIJJWj7smZN4oVtQMXtWEkvSh2bNXXSm8W9wEzvNLcr8LuAlR2dipCEfHbHF7/4YyVJpTKB9nE/PvW1f2z+LEYMSKW81saa623VzOQjZSUul/VBJNAnAlemx7XlJPyrOp/kVzPAy/xNDG5SIs7Rm4qCqCxmUzL+9rPNq+hPXtK7XKPWWwfewAFraZMaDtVWrooq3x31BKiSHnmkscY9TRxG372of20ykKIHIcqlgDNH8Kv1TnlSheOkDYZtCm9YKxRruNrvx+jEENtm/trcgwMcGPABGrlSJFaR9ExH/UCvRsK8mWSqqaH7uegxXDoSXRRtBVUCPnLtNskwQ/KXvzaFYMvdNuGaN4jot6+IWT7cAQRIRZK1lFeIJxoLO+mXaLbFV9kt/ZU7wclhFjAzNRfBn2jXy39J4hPkEYRhYf6OimhFPFoM2pIXs6Xe5ym1Ah56d4Xwfbta25eEy5c9AsOwQQq4c5LVhg6p9WQVXaY0VUuNzSxHUtUQgiNg90KJcv1cqd0PDW6FHIQ8iVqPxNJ7VHqk5hejl9jGbQM1v17Jec+9MpEtLGlAPBY/ShWCBuwyTfcpzWkYB5Y21OzWNUtAwe8UgSXmylVNQk1KumzvlCAgcnlRl+vumNLj7EZh7GxaM9c0fm5lWo1xSmOGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#cbc1bd08e856\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#cbc1bd08e856\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#cbc1bd08e856": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,83 @@
+{
+ "state": {
+  "reason": "Search the live web for the aposix agent spec and what a verdict means in it.",
+  "call": {
+   "method": "GET",
+   "endpoint": "/search",
+   "path_params": {},
+   "query_params": {
+    "q": "aposix agent spec verdict",
+    "n": 8
+   },
+   "body": null,
+   "headers": {},
+   "pin": false,
+   "service": null
+  },
+  "documents": [
+   {
+    "pointer": "document#f8c6c80a9768",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#f8c6c80a9768",
+    "names": "documentation",
+    "text": "{\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "user#680df4215978",
+    "names": "ask",
+    "text": "search the web for the aposix agent spec and tell me what a verdict is"
+   },
+   {
+    "pointer": "result#899f1520c23b",
+    "names": "result",
+    "text": "[{\"document\":\"document#f8c6c80a9768\",\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}},{\"document\":\"document#91370a560cf8\",\"summary\":\"Fetch a page\",\"description\":\"Reads one page by its url and answers its title and its text.\",\"api\":{\"method\":\"GET\",\"path\":\"/fetch\",\"query\":{\"url\":\"string\"}}}]"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f8c6c80a9768": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f8c6c80a9768 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f8c6c80a9768": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f8c6c80a9768."
+  },
+  "ask:user#680df4215978": {
+   "type": "noul",
+   "instructions": "The user's words at user#680df4215978 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#899f1520c23b": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#899f1520c23b says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS7QYKEAgTGAI4AUIIdGhpbmtpbmcSDGTSbBOoKQwcUmVf6RoMtmewexVB19nDMZpwIjBga1XZICUTkfKEkQoXOQ+Dm5vj209EKfXgzoyRZSmX/jzOg9DVtSjCyub5QeeHCHIqigZrlFoh7v9XOMzHwrcDWR5+UycWjCBBxOUIjTTZBm+PzLZJqaZClLAoCiEBO5DK9ZUVrAuujzfh9nxXpa3F7FGJiBssXrGYQ6bG3wTLBHgzsgMFVhEo0qvv2kJNgiCW1PpGuymNDrxOsRUFuFa794Yat7ssQlhZnAt48hB16rNxbW1pSw72GUoWFzl6Rur2CNFdGinMg76v+FBfEwKAdH3eIKVWApoV3PTVUgGVwO/lDp+lPrlB3dcEIJbCYLzUM6Kqbsmm76XzS9oyUz5uX20CED3EISZ0StqWnEuESIwsTZsf1pyfZA1GINOQOSttZbmdaG9Xu/ELBT49VcXOoOu1KsWykNrpWgbFYNHubN55WURFVUvX4yw+zVIv2QMjs2HP0M8wkClwkA2tzsWOdrR16O/BtArei21vcx4DgNnzpZk99OE0G9qnuzI6YofEzV+aUULD0PYfZwx7Q0QshdFkdrDRFFZ6N+596evg+pJ0lKwUwxB9TAZ3CDj3XLYE+YrTFqRHORo25Dn3RaWLxtJs/XrS3gWtThQi+DN5c8op+07i0d920saC28MPEKoCQze/9FWDGRbjYYfPJTdeCchyVKZjcxIUNu4Dxodkqou3IxVuiH7yBEVYcfqBcd2Zg4FfKY1YMHW9aRWrItrn6m7yAtckywlK7qGQ49gGKq0y7z6/EduSEc0eL5RWFxX8mK1lKVqlR0qpm/K1Uy1HPAy///TSD4Cm9TpgBxXCPtoDsyTqIxnDFpEsVE7qzWiStq0jOBNvRfIyJAq1ar3mFSh1ILTuGDB1MOdL1LWY9xOhIUt3bzpIk9LUAvQoGzPTnrVABolfu+nVo27Q76Zsh9U28paE7nMP8wnpcp+YQDWKEyTJuzB9osRpx6+pFCOSw7cONgXccHd4rwMDZ+TlNIWLHRh2raXStf2qY0ERJXuOB8lPAQI5/4JDeq0+1SGrpzSZmIV4xITcKTkZyzL6TJiHuBOTzsYP32kl3aXEwD8SWQAiaMjb1QsfXbpV+inDPk+d/PBwGdbOvMKYGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#f8c6c80a9768\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.93}, \\\"arguments:document#f8c6c80a9768\\\": 0.9, \\\"ask:user#680df4215978\\\": 0.95, \\\"result:result#899f1520c23b\\\": 0.82, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#f8c6c80a9768\": {\"choice\": \"supports\", \"confidence\": 0.93}, \"arguments:document#f8c6c80a9768\": 0.9, \"ask:user#680df4215978\": 0.95, \"result:result#899f1520c23b\": 0.82, \"reason\": 0.92}",
+ "parsed": {
+  "support:document#f8c6c80a9768": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#f8c6c80a9768": 0.9,
+  "ask:user#680df4215978": 0.95,
+  "result:result#899f1520c23b": 0.82,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

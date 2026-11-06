@@ -1,0 +1,35 @@
+{
+ "state": {
+  "reason": "Find the connected email service and the operation for checking important inbox messages.",
+  "call": {
+   "query": "email inbox list recent messages search important or priority emails",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#9623f9e7d0e1",
+    "names": "ask",
+    "text": "anything important in my inbox?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#9623f9e7d0e1": {
+   "type": "noul",
+   "instructions": "The user's words at user#9623f9e7d0e1 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSpwYKEAgTGAI4AUIIdGhpbmtpbmcSDHHA4COw3iYv/MYLzBoMtj4egmzwiK2iina6IjB4PXvso/UEIpl55R2PP/RV4dfo3KD4eK47hxLlb4RJYpcwbJtnKRgKF5EbsJ1G0k0qxAXF4J8IuaUEd1vV3aBC7NJM30SAf3XaGO6SXlDM6tbIusAL4koQRpl9JTI+jxCepo8rqEhvmrohsLNAZsZLh+Tuvu116MrFAcjkShUmh7WkHY+dUaO0xPg98fb1dHbCW/49aOs+v8bMt8bv7z5MoW9jAVvqxampyePI6AyKmrXYLy/1uV142EN0btAd9A84xn62PX6Hy3iCW9BO1TePWQWa+tqpA8uuH+LtH4fJGp1KlqBOJXvYrVo3liaD4AJqd8mkwdILQuUvbXYRr8QV7cpIEV9z3kkW7O3ezwM1849Xc5mjWBD5yWhds0RZGOZAaNed+5GLUZVJoUjzzqwL8GPrx9FGXGZtpFMS05pgyNtb2VaIrRksLV1N50FXCMzFkJAEitg2eyqhWXK8ZkSFWoFub3fq4NDLq6IkzT1Ba2O/4jjqA0vzyQCuBeYaMU4YqLMU1PNQXj3p/JVebtR3dv6sM8i/Wxx0F/bbq0lKXVHnhaVbevph5wVmdIuJzd8a6xZgYGDenFkLxmWdK3WbUtb8fpoVGeAnD6of3wIM7aTXl53064Zrac/BL1ACNOrCgAcYMB9Es3jRDwFa8NdjOA8VNyQpu7ASAUucXM70efINmLbIr2flgZIE0u0r0lG3q72MWEjvanVLz/TE8sxEAP1KS/dgh+EId/Ad0gmbvMUzKtQFzSflQOA636a420lHUtDkWeEkdyo2fvWui6QOEz9uaLEZNYxeMXu16GWL7hg4q5qkCI3ImF0vWmul9RlAeByd0x7U8CGELRxAL7MMiwVKNpxW/bF+abgl7xY11J4hlrW0ne7m6mPfzLecloNyoLczM6eK/u2eeL14VjU4QGUhIINRq/cAOrTpYCTacm3VYrV8An7A8vA+YMupxZYvsfJthwGhWuaea7cuml1jnV8q7TNHiIMLtWJvhhiFStP/ZJ6OyfIYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#9623f9e7d0e1\\\": 0.95, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#9623f9e7d0e1\": 0.95, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#9623f9e7d0e1": 0.95,
+  "reason": 0.92
+ }
+}

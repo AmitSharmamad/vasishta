@@ -122,7 +122,7 @@ def test_a_change_is_denied_only_when_every_cited_ask_failed() -> None:
 async def test_a_judge_that_does_not_answer_leaves_the_call_unjudged() -> None:
     pinned = Judge(model="jev-1.13.0", url=HttpUrl("http://127.0.0.1:9"), key=SecretStr("k"))
     document = Document(
-        id=uuid4(), service="vendor", key="GET /orders", content=json.dumps(CONTENT)
+        id=uuid4(), service="vendor", key="GET /orders", content=json.dumps(CONTENT), hitl=False
     )
     call = RestCall(service="vendor", method="GET", endpoint="/orders")
     silent = pinned.model_copy(update={"timeout_s": 0.5})

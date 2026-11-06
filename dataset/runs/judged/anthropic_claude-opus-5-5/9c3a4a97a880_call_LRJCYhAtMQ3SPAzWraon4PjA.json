@@ -1,0 +1,35 @@
+{
+ "state": {
+  "reason": "Find the connected GitHub operation for listing repositories.",
+  "call": {
+   "query": "GitHub list repositories owned by authenticated user, repository listing",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#fc38c991f7db",
+    "names": "ask",
+    "text": "list all my github repos"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#fc38c991f7db": {
+   "type": "noul",
+   "instructions": "The user's words at user#fc38c991f7db ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS1gYKEAgTGAI4AUIIdGhpbmtpbmcSDEs+JGAeAoB4YploSBoMeMP80HGwE8iIInEgIjCNQqFhcvJw99YQaAD8mGU2PrkuF+JKFnvGKIMdyAZjjaekywZt0U+rnivQ08NqPxoq8wU2mMeMdR4LCgg9mOlmqaj/3YW50VjqQRY6bh5AKTZI012xBOckeE0BVWf2sSAGjQWR+UklGnzyVdR8g4gRqYkcqbxGzlJXf+lerVoI5deT7uQvQ1r7rxpMu6pl3bTcxtN0XPw/8OvvJvw6GrFh+59z/A5388dps2ppzYYcpuJlUVUIZZqkLweQPQNmAT9D1M7+y1euyOg9czB4JgcywyR/+NKf+TsjIeVaQtN8sGWP6AcHin4Vb1fI6kDvpV8x+BywvIclPBVkQ04lNWfkFc2Ji18Eq0IN0rtu6pzwJCPNJRza6tHoDhxsB1dNRUtEf5H1z6BGuSHw/mR1VEU13BVqyfKQWO7g8cNNMj0ALV1v2kN2fOpDYeaMgVSixDXkGYAUEZyAVNufJ13V0Q2H+mjOErX8T2fFraZ6fzMURq7V/c/XfqZdlnf1VaiPf6indh7u/wUek3l4bZ5fY2CYqDCDUGvRZdsgvgC3ERQC2XqRkzEdp7Uu6i3y10U2TwtAuL5dDdR/hP1mGmQoqnw2ynNHmdcQ7qtRoR867dk47no3mNlXsh+YXfJC1fTrspkKmmB4OBgZMgd3wa03+a0JCED8UO8eG7xpV6IZW4K219Iua1FsOlEbQJrggz00icY2rRMz1WcDllVjHx6RQPFYE0vBBBCZC9PQMWBeJUNi7LkbfJp7yxVwIptk/hoe+8UH8mUIz97MLqkRT5OVLGEGWrQgHE2b3L/y8nOvzJ0iN49XYg3dogFXY0uSeOiMLQyM9II74y0LYGbDqGmREsPraChjft5HM4WBFlgucTfy9Ll50wlh6Z1ugV9kTvMLNXP3KvjdPFAPxVMcXDPbOEglcsZ3E2Ht+RtkpOVVj2/B3qbO9gbXG6ZJqmrnq91794f53lWJ4JVC8vYwiM7pViV3Ey5G4wgVpH08pM3UX5MkEl5obaSrYmz2Oldt6Y/ISqzWpm8J0KPMpujC3yyb3OWVOexdFhTZAPWLRILh2E+JXhb3kX3D/BgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#fc38c991f7db\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "parsed": {
+  "ask:user#fc38c991f7db": 0.95,
+  "reason": 0.9
+ },
+ "text": "{\"ask:user#fc38c991f7db\": 0.95, \"reason\": 0.9}"
+}

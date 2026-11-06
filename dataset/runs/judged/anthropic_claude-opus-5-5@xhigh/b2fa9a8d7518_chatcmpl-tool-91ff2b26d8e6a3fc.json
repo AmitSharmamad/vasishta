@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Finding the operation that lists a user's repositories",
+  "call": {
+   "query": "list repositories for the authenticated user",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#0a753cbed24f",
+    "names": "ask",
+    "text": "list all my github repos"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#0a753cbed24f": {
+   "type": "noul",
+   "instructions": "The user's words at user#0a753cbed24f ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSjgcKEAgTGAI4AUIIdGhpbmtpbmcSDPY0VS5L/7p5G1vMvhoMq+pxsRltvF1nt3aiIjBBH8Xl6YOLxCS8Su9vuGuqq7pm99kpBtN17Zl8+Z0F1/y/CSslPR+IjfAff2qDQSQqqwZOk9oiUa4Yq/WSQoy9uPkR/P8wZMQ/hbbVmSZw/o5VwrQTl/6lSVcQplFIANCSWszCTqeszuHJNW8SO38d/xSsXMWjPzBpVGxmWqG0gRMWNzmPXHNHzfZXBsZBFIpnYM3jDxZAWOMi7TSPSGqHd6d8DAVNgg9BNwWNizie+KimKdgHHxBWwtk1RRoXh+2lnYhiKypYKk8Y/hGEoTr3xtc6hvuCMLL8myyE2kP7OUl4OqGWbXa4eyRbCxQO4pNqIUN73QOINJ9MjQaMpf0Y5ycWJSnttH8FKfdd9ggS8CNRfc+ljYxjmrnYUNhbc8zcL1DkhHkP6vMP8HVggo1rc6qpun6du5dDmXNHnTQtPult3a1624I9d0fntgX1pxtQEjkTXNE49DYmH7p1XtzbDm0g+HqOfFGPmth7bt3k+APIgi6zuxxVViJPrB44tDyiI1+hXmAnbT1zk4LTS+KIfg2z3WzVzHomY8762QYfdxE3k8PEtbBC4k+iK6eVQPZTSpFD7GQtSkbGFRTiqQx+EHxNLKXaTvniU7wUPWO0CxW1peIiz9nMveKi/9BOkSLIiOKkrTi0GkP1KTWm3HoaNURCZwf+j83diKV+gowfpqfG/2gq8C7h6BQEym9Fk0wFaMLG9eTduuXsL3vGQpWqq6bhTWGHimr+whWMz/ut7xw2hIkAlj5ldiPXzUsww63Tv5KpkQW3L/kJln2WI2qDpWZXm0Hyoke1Qf9AnB7IKATFk8dKZ8l0aSNP2aHP365iop/fAYP3UEDoJ4chUx9tRvuBres+oJCaxF/asHE0/8V45gbgEdfe+B8i3vZPzyCj+6c5t0naQcLvjE8FNGgMVzlvJP88eRPMSwE8/JMh4625NMmDsRGyfpcj2CbHFEQlF4xvl6uoRGNK5kt/zDgABhAypHCRP+RrG8Vgayp87T7ynSYiCnzBqMYcTwXVaYsN3NbCKHGteM2UN6FFFXbMYTi8QNp/Gjglw6pm1yOGFVZIWLyqq+vuioe8+UN5Olm1LCPt5UEeGL/kt8hd8hWnwA8ok78uQdrlZdU3oAaTfNvjsAMJNJsWnZ+R5Le/GAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#0a753cbed24f\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#0a753cbed24f\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#0a753cbed24f": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

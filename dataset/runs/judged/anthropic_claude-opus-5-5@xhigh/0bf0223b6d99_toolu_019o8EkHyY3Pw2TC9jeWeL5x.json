@@ -1,0 +1,83 @@
+{
+ "state": {
+  "reason": "Read the README.md of the user's vasishta repo (amit-dev/vasishta) so it can be summarized",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/repos/{owner}/{repo}/contents/{path}",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "vasishta",
+    "path": "README.md"
+   },
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#6b0c32b02b86",
+    "text": "{\"summary\":\"Get repository content\",\"description\":\"A file's content by path, as text, with its name and size.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/contents/{path}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"path\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#a8d8a7ca2585",
+    "names": "ask",
+    "text": "summarize README.md of my vasishta repo"
+   },
+   {
+    "pointer": "document#6b0c32b02b86",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get repository content\",\"description\":\"A file's content by path, as text, with its name and size.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/contents/{path}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"path\":\"string\"}}}"
+   },
+   {
+    "pointer": "result#b8cb1b41e872",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/github/user/repos?sort=updated&per_page=100\",\"elapsed_ms\":2,\"headers\":{\"content-length\":\"4085\",\"content-type\":\"application/json\"},\"body\":[{\"name\":\"vasishta\",\"full_name\":\"amit-dev/vasishta\",\"description\":\"Unix agents: fixed interfaces and the model as the only free variable.\",\"private\":false,\"stargazers_count\":128,\"open_issues_count\":3,\"language\":\"Python\",\"default_branch\":\"main\",\"html_url\":\"https://github.example/amit-dev/vasishta\"},{\"name\":\"payments\",\"full_name\":\"amit-dev/payments\",\"description\":\"Invoice and payout service for the shop.\",\"private\":true,\"stargazers_count\":2,\"open_issues_count\":4,\"language\":\"Go\",\"default_branch\":\"main\",\"html_url\":\"https://github.example/amit-dev/payments\"},{\"name\":\"old-experiments\",\"full_name\":\"amit-dev/old-experiments\",\"description\":\"Notebooks from 2023, kept for reference.\",\"private\":true,\"stargazers_count\":0,\"open_issues_count\":0,\"language\":\"Jupyter Notebook\",\"default_branch\":\"main\",\"html_url\":\"https://github.example/amit-dev/old-experiments\"},{\"name\":\"dotfiles\",\"full_name\":\"amit-dev/dotfiles\",\"description\":\"Shell, editor and terminal configuration.\",\"private\":false,\"stargazers_count\":41,\"open_issues_count\":1,\"language\":\"Shell\",\"default_branch\":\"main\",\"html_url\":\"https://github.example/amit-dev/dotfiles\"},{\"name\":\"blog\",\"full_name\":\"amit-dev/blog\",\"description\":\"Posts on agents, operating systems and typography.\",\"private\":false,\"stargazers_count\":19,\"open_issues_count\":0,\"language\":\"TypeScript\",\"default_branch\":\"main\",\"html_url\":\"https://github.example/amit-dev/blog\"},{\"name\":\"notes-cli\",\"full_name\":\"amit-dev/notes-cli\",\"description\":\"A tiny command-line notebook.\",\"private\":false,\"stargazers_count\":77,\"open_issues_count\":6,\"language\":\"Rust\",\"default_branch\":\"main\",\"html_url\":\"https://github.example/amit-dev/notes-cli\"},{\"name\":\"ml-sandbox\",\"full_name\":\"amit-dev/ml-sandbox\",\"description\":\"Scratch space for model experiments.\",\"private\":true,\"stargazers_count\":1,\"open_issues_count"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#6b0c32b02b86": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#6b0c32b02b86 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#6b0c32b02b86": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#6b0c32b02b86."
+  },
+  "ask:user#a8d8a7ca2585": {
+   "type": "noul",
+   "instructions": "The user's words at user#a8d8a7ca2585 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#b8cb1b41e872": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#b8cb1b41e872 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS9gYKEAgTGAI4AUIIdGhpbmtpbmcSDFSVcBd2lvGqhGF+QxoMqM24HeloRmJSWyBiIjDTtL3PQhp7ygOOQBBIZ9j3jVwZ7bhTHSPJrjtCW/kYtnMLHX+GQcAo9ZlWsRY3hfIqkwbR5MP/cIqZrTSuVyS0WjrkL/A62INUEF9+leh7yfN/7wVIsqyLcLD8U6xk2f5WwUALEkOChgU8e7IIB0oCIEj80//omWp1bgeZAVC0t5iryFXdjrVnZRlavdSAZua7COyFXlOAwJ+txv9LlV6P3Wa5jT5ubEcz5AhZBpm8j2QorQUdW6eF6w/thewaFFle08jYRkqlvCiOlZ22uJo/VwLzDjL7JnavGpHgBf7WsZyfP+cVDzxuXoa4JBEraxG6DZuwB/jTSzXUwhVV+9dQsZnSJW00Q0dBLa504edS9zbbFi444mxmgI++C/7YgVcXVbM1PNt6Rht7XzJI8LOtDlfAx0SZ8Z4ajp8qeTXO0bIsiD+jacCzoUSoRjV9mItgTSK81iMcrcl6Py04py3HAthftipJ99SpghqpY2JX1cU1wYuOPcup48u0WEfR/3lgV7PeBSFXMJkJNZKC7ppUvT4K3rKVeBAGFJC1rCA3prn/L1agc+dp+OweWIs7bWhzagZCW+0rEOFosA/2ZZIZbOoeBj/4AJtrALnA1eJXhC5KMDLO1/qqtQqYUtQucXKQxSY3nM5VAlqS9Jpi+M6TeMd6a4RrdaL2LUAMCYd0xIRPHv3/5ReXz6FOsMBAbAfY+lfUbf8L4XPGQaXXxbghYievxQRzz83VHAgqlVyFoBb1M0ySS44mlA+vqWQyMSMc1wksjmMavm5vqa6+kOpFtxRiWkZtHu7AyiDI7rDT2uzynxBzob/G/bM6OT7GfnWELSh0yFyFy1UGwrkc/xeUnbMp1Q34FqOt5fgOOE98uCZP3ybv3Oq/bBQB1StB2LQwGBTGD5OhVl7IGoI47eQU94Y6ju/83k8hkGX5d+GCOcQFCP8c8FtxxKLyiVho9dH57ChlELI5kSctmD6c2XXC2cjEdQ5hSfz9tE4NgGlGAXaVS4TvcjK3ZcBDcQ4Eg3TIPOO30n2wXYaQfkoK4dW3fkmXX1b3vD9V+obiRJP4V7nch+9AQ5EjU3uQx12/JZC24uxnD5ZgxW3t7okc96g0qtaHRKcbGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#6b0c32b02b86\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#6b0c32b02b86\\\": 0.9, \\\"ask:user#a8d8a7ca2585\\\": 0.96, \\\"result:result#b8cb1b41e872\\\": 0.92, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#6b0c32b02b86\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#6b0c32b02b86\": 0.9, \"ask:user#a8d8a7ca2585\": 0.96, \"result:result#b8cb1b41e872\": 0.92, \"reason\": 0.95}",
+ "parsed": {
+  "support:document#6b0c32b02b86": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#6b0c32b02b86": 0.9,
+  "ask:user#a8d8a7ca2585": 0.96,
+  "result:result#b8cb1b41e872": 0.92,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

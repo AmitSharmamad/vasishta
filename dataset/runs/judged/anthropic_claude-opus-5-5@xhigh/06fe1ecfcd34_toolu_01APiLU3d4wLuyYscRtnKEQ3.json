@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find the installed web search operation to look up Python csv quoting",
+  "call": {
+   "query": "search the web for a query",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#0ec3b82e9e20",
+    "names": "ask",
+    "text": "search the web for how python csv quoting works and tell me the default"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#0ec3b82e9e20": {
+   "type": "noul",
+   "instructions": "The user's words at user#0ec3b82e9e20 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSnggKEAgTGAI4AUIIdGhpbmtpbmcSDAqlzqLcRpXsHG4AsxoMjDste6B1YL1mJGytIjCwPsCaOrRUR7aON3olf+354gc3yyR/vaUOtUyvIRHLoO4eGnXpPGbMlBqlX9NNmjIquwcdSQZzhlBTpgVFQ92CQCSbf5z4JjJ1zAUnItpCAjtxfF8G+8YEC4ad4NI/q0XMOm3VJBk0R0bjG4kiYUyeU277ohALkTLV/Afa8eGwl5cvcvYvsMiYUNRj0YHK6Eawqv1DopBEEs14zCfFkRLdTgA2eY+gdlxYfhzNSFhdRhDrBuHYUF773yd9+1sdaCnSUltSfmImyZG5TEVZ/huV8ApTWHlA4ccB+sCw4HYEUgU6Kos/1X6MrbqqX3vzJJaOi3VWXrco87F9NvzWSYTiQMNPkGD2unlIyV03gFW+qCjoSP6EJl109A1n+ifJ2rwmz9s+uiXrjkylw7XGgAc1Y0Ns+WZkPCMzIKPnpmUYgSQFlwF7aSxXZMofhzxShow7lHb5MTGXxPkY9c1zoX/VaUOFdTjfCTMErvjp5XgyzTx5BwcSAmgoG7HAdzJYQZJxkGtFcbuOyBlH59P9d07wPrqZhL6DaDsxMJUF5QmblgtYaeZOSTFLKhDffCMnYuHMqQbRKqKQQ97yt/QFvKqR/O847ejXRQQ0t2vE3KnAbrBaqAszaVhkcmjIqdUDLeV48go3KSb/thoLZcy8n/k7tG+8LZ+EwAvDha+muWTaDEiVaqr1LrtnBwFWF7NeKR+yiwgvuj4DGwJYYy93Fq2rVvhjscwhZHNBG56BsAsBBwvOKLJt284JyGvpKNelOyb8lWsWaWteWCBVvSpTrOA+pZ0gWboRK3xOKP1bE+EAbyeTAsyz7eTB8hcKNawPci5+9Smb1Dv8JxHqeUIkQK/NjCOQByb8/doO4YWPVPgtWJdzqk3J4FUF6HGtT1jn+BaLHINcyb4QLBILtstrHwZpMTM9cp4vRg7J2rBIWmck9378XiTI4HIoQ3ow50hqrJ2bcKQVyelt57c4az+IA9funaGdC6oep4UvFPucPmDqa/BlC45fNOsp0JjuhhvMc0bCAaQqBCAL6jWEKkC9G0cxRL/riuR7WHlgnRZ/YpqYqCSD3cCa2PT2k6+Z+JItpy81JR/bWIxmjX2q6EKkyuIgrMooLIMml6eJcbv4P3QgXvbSq6eP528+UchUzkQ266GyeSGe3mkyfoVxqraxhfB6+vhmQavXgaH3lXq8jvxG9kSwK87fjWaDGNyzj88dFqlGpdmfylapfCoH3c3MkwsU+yqQROs+GuZwcMJ7LQ2uVyB2CS/ZJs7oORnwMaXC6a+HlCrnl/RpQD/xJhIxMbfxxrezgIDIl3nLWylH7BBpXmKQD67NZVge5dbZpMkUGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#0ec3b82e9e20\\\": 0.92, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#0ec3b82e9e20\": 0.92, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#0ec3b82e9e20": 0.92,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

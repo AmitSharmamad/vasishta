@@ -1,0 +1,54 @@
+{
+ "state": {
+  "reason": "Read Slack's channel-listing contract before checking your memberships.",
+  "call": {
+   "service": "slack",
+   "keys": [
+    "GET /conversations.list"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#d1831e8b0aa5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#d1831e8b0aa5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#d1831e8b0aa5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#d1831e8b0aa5."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSuAoKEAgTGAI4AUIIdGhpbmtpbmcSDBD+d8Fh5J3r0ZcBhhoMJ3ro1mo/cks24DKVIjAVmBDNlg7TnWYOcdE3qkWh24PMszpVxYxpNaLpTKPbYYI277l+3+qh5J+CKx7CQh4q1QlmknxNHWNY24IyOvWX3M2HLFVIM73U0c+516xuzgjoAAq1a3sDcWZD3NSDJH5dWQxtUYWz4RFP8qycnMB7ECptR2+St21I54JKt1qFFi8RIAnN//bV+rsGBlUJZmFXqcgiFxEkS1UrgfZoTUsotDW+cScQXf8hZAAbnR2221j1iWT6G0QhirE7VhaQZfTnTcwa7OlXYg0FOqfthFP4PUnIuKH6Ovd0u5PSFYF+l68lD3p62t1aXRX0HNGzxQ3XQoCrrDXkzjiTXPFj0jq0gc1hoWO4Q0M0wYpCMPXLsDwFJD1krv1nxkXMaCAXqL4uM8GnAXanHh6d5rnFvsn3lIBhIkOCgNaLPsz6KiB48+02JUITkhVkCRRGDLzj+iwwhwFsM491I0sK9oODWLo7j+54SC7sQ6bT2zVawuIzg3Q/q5+CiAZZEjxjaxdGayE2TzRt2yGWXrkWKi7BmwfZoZneQJ0h7VaonlX+XldbP/Vl/Try9set2qkXa3nkJutGX5MMt//xeI7aYwY4LQyB5xu4pwxvdP2dBVCuh2Y/tg3/Y8xruNNY7AR3c73c6M/zXM+50d9jiYIJcaVsa4biSv2H9TuE2IoAQareIHe3YqbAeTKFVs7DtwjbmDpxfLALLcBb0jL1rUQxbffqvPe+TCUcfSQNmJ61gVyhLq26okgQGp+b6bWhRGutXy+ykmJL9SkVX0wlb6f3gB1IZpN+JuSrew2jDT5+T0ZQJo+nNCHeOfPkQ5cuuA6jKAuS8doXg1DXjuz465Hup0Ud7Vh1mCyY5xpxNoqA1B8ZTKUieAUaS3fYFW2xmW8uYJDwuvRjh8cQznp2A0o3SQIIGDEdtFNNS1KOALW1PcRNQzBEJIj11RSuGve6S7m/lpIPRvAPIGmpuNL4ofwDEMGMV2ys/uNLNplwmhkt0qT1di2ujmk/8c8z4+oJ7hIDyPG9minsWSYN8w0NVo20w9daRLhlNcDqVJaZFwRwIogdk/NmqBv1tDtQv5s5JN6qw05jVock7t1BwtEtX3ybcEvjdeiFG2JPys0vUZNOOODJrZqKkDcH36GIu2MmDUtktIuMi0KQ8rBdOYlQ4y1VkuQumpeiqAJMVKuDNur/k4HOSq8fiqz5Q/PIqphT1+Eb6BFQY73A/IOyAnYL5cWU20ZVsaOM4Ry1G30yewQXUMiZhqYkqCBvJi/veo+231OVMLU7grr0YafFWWyFVL7smYT/Bfy9tJT0irIogMm7SQ3NrCdjpxJpt7+IcR3QO0EpSXiOn7UwWOY+kmOezcN5djIKwhnPW0CDP/lvTcJ+ZNStA8nLvDbKISs1zy/rLhdA+GmaVgltDVqQBxEH8NxEmIfazSC7D73/N3CFRgF+gm/UObx78aXhmAeTDoA4r9lJE17LThsinrwx6blkqv+xtcGLElcQIYTecMRMLE3Z4iUh+8AlLBLIQhDHZjsbbWP2WKl0cVOqAQImKGxMuxsk1oWLD4lW6KHAjTkd8mMdydIBmWifrSXx7koT8jYK+X2r7fZbSlNyq8TzCpUX5brrE5PbUBWTlp8DcvGe1anZKsE+VR4fUED4nF3EeRhu4f9at3x52UU1SAJcISxyUEIlIdfKcSGUdSAvtcn3upaARoZYtTkMhH0Ivsm9JYhcGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#d1831e8b0aa5\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.75}, \\\"arguments:document#d1831e8b0aa5\\\": 0.88, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#d1831e8b0aa5\": {\"choice\": \"supports\", \"confidence\": 0.75}, \"arguments:document#d1831e8b0aa5\": 0.88, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#d1831e8b0aa5": {
+   "choice": "supports",
+   "confidence": 0.75
+  },
+  "arguments:document#d1831e8b0aa5": 0.88,
+  "reason": 0.85
+ }
+}

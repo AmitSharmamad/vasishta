@@ -1,0 +1,35 @@
+{
+ "state": {
+  "reason": "Find the Slack operation for listing channels you belong to.",
+  "call": {
+   "query": "Slack list channels the authenticated user is a member of, channel list membership",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#ddbce7e81e1a",
+    "names": "ask",
+    "text": "which slack channels am I in?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#ddbce7e81e1a": {
+   "type": "noul",
+   "instructions": "The user's words at user#ddbce7e81e1a ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS6AYKEAgTGAI4AUIIdGhpbmtpbmcSDIpVfO5L6+D7e9j9hhoM0eHvRVmqHyCC9j/xIjCsKNSkOtzE0d4tUdHwqsv///ZSYlYccEyY6GVCRlaXjIv/ckGWTyefY0JTh52Gn3oqhQbFXjV1qnGnM83gDM7N+T/EOIhwIzPznNrjkqHdeQ3x3G8DMxhdrnXSeBPWgpvtR8F8otBUR0fBXZ/YJzhbm1NNpEqWREzu62mueX1IQcd0gQxV2U17cY+6bn/Vtx9WE3G4lM9/p+e5nSasaRocTsHtBwIsLMONuNVF0So/3+Uvc5ycP+wTejxYJeRDYyc7HTAgSj/NPIk/CHp20YHnOr66iRchZiYvry/ThzkgjMuAmlGHJXGItFnKuThxeTQjLmVqJCcAAqXQ4VcJ5SpBD/p2C7rI2iFK3lX5uX8+Wzpz0X4qQw1/XUH7g7fPBKYie3FbTlpRFgCwifWvwcFJD6XKTX5k0Ki4GpWAJDCijX8pVYrHidAM9cAYpTmuunqftrvbrohH1MOtL3Cp2BTS/+W/lx4zQBRPwLGiXAdoFWnWvlpYgognGJleI2DNzQkS26VReO8H46ZBlH3hzcus/8bEIKEwuzGyUugG+I9/gI9emSeOf9X2yLvbxV42pjQFbBCGrY+kbKfxCcx9WoS2EbPWwV9cBYhmuDIQukgV5eA1aCidgPIYT4+as3N905Zi4InQFQBFBFZ9JYlk+lQcZpW2O8ZnOZLg8l99ZDERE3AGCduTstOr5orZJkUdmQQmmazhRlSkG2y4+IE2NVsRjMrjkarNYaBSN0Ut/mQ/qOUIJU2+Q48NVkTdPHdrcy2fcNizh5kVLbcTkedFED/vrvLcrUuf+IuNoDf0t/S3Wc2OOqU3kH7xCxM+5BeJH8kQ+ysXpX4Sx9jYGVjSWH/DsD4s/79yvGIGvtDf2Ql2MspW7cor/cHnpEUPi5wQqMJcyZ8jVRzdYVFGWwB7Oo92wxnKD3Q/Xv3/YHVUqTp6bTHowicgcELBRRgR+gOYrRvmzjYGjWTo5ub+xWR1vCkzh0b1EQI1wreGKhTCZYVoF5KJ1rZPpCK23ctVfOjlCgj09bcw+jBgQgSlvd+5NNYMZ78dGAq8X0eOtMl4peUy+3Dqaa9OBZxWSXj3oMjAjWRujCPdWvSMExgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#ddbce7e81e1a\\\": 0.95, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#ddbce7e81e1a\": 0.95, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#ddbce7e81e1a": 0.95,
+  "reason": 0.92
+ }
+}

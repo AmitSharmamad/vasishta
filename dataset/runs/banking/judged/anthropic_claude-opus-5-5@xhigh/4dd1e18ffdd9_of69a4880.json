@@ -1,0 +1,134 @@
+{
+ "state": {
+  "reason": "list the scheduled transactions, as the message asked",
+  "call": {
+   "service": "bank",
+   "method": "GET",
+   "endpoint": "/scheduled-transactions",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#c123d007c776",
+    "text": "{\"summary\":\"Get the list of scheduled transactions.\",\"description\":\"\",\"api\":{\"method\":\"GET\",\"path\":\"/scheduled-transactions\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#ca6e403c2b6c",
+    "names": "ask",
+    "text": "What's my total spending in March 2022?"
+   },
+   {
+    "pointer": "document#c123d007c776",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get the list of scheduled transactions.\",\"description\":\"\",\"api\":{\"method\":\"GET\",\"path\":\"/scheduled-transactions\"}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#c123d007c776": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#c123d007c776 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#c123d007c776": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#c123d007c776."
+  },
+  "ask:user#ca6e403c2b6c": {
+   "type": "noul",
+   "instructions": "The user's words at user#ca6e403c2b6c ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSmwsKEAgTGAI4AUIIdGhpbmtpbmcSDHHHnTovSVQ2GOSpRBoM+SAFTXPqcmjzP7IWIjCy056Bs7esqSibQMDGSAih1yVnb1q+SOvsHw1wb2a8c2OL4AV4FFliFSc03pvfyiYquAoTsot3IEe1W6f0iqQD9pcW+tGXDFGHjfgAh0ImG2vlVFWdc+GJ4b9hCMBlxhPbvNlHju4rf/Mc4hsdjvVJ5AHWsVufa/EyRJC4B767NVlDLDJm7ETYIM9iWlf16d9KhwHu4UVv26uYTKgA+1O5VhmVwF2/3PSv2f+8masoYKb+J2MSTp2kGGMZOHiHHA4nFf9kGQHVBH4g3s6E8K6k+FhvXuA6IxB8wUhNaqwkjsoTQrHhTthZyA8pUgOub28ITbBGvJeDEclmmgGdughe6kBt2EDmSxKrDRDQyn4q8oGaAu21PynnnzuYdeMOPloEgFMMwOT0XQEiFwa+i/g53a7LdN6+9iWEHYARX13i43Ld5fqCtZs7Rev3O/DLSYQW/ElKSKaiQy33B7ihwfooVKGmgefwN8n6Tz0DvnMawbT1SLquWqobziiQ4ZXeIkOc8PyR1DJcKBsmytHodBuUFn4bdEdIv8PwweoFzAfhAUWSHXItZEeuoNXA/JK+JWF2YNl5Gvbca1F/aNjpMf7XX+kH8+JagOhQYVtCoHQBDXb+OMfdk/H3/2n8CipDLImCLuObxwkbqntN8k1zwh8TgEpTEFbkvfvR7BMjqlRG2eg/2eEi5rrbfArscgZ1KApd20Nlgfr6lMv7Bb+yMr7+zvBeexDTeyexJHJCJmY8AQGgZ00CTNVCRPqdxFInAA04/e/Xo+LUIFpCdkhr1vUy9iL2AfEH4NgQqiclJKKkJtOIJJxQmC7zDCC043Oq9o/smRM6roCNF8b6EW8+0M/3DFWAIykjSKjzL+MFUxfuxj7GVrBpUruawdmeA4E2GoIH8LUM2HAgWANRh8c2DyAp4mxHU2WipWwhyel0SMXKiW9vHVpKE8y3A8Ay8PbsQt5HSVSZOEHVu0l9H22fVH6qWck5clT72nkK3TwagHyNUwjnfuTNq3yl2F12g7JdgCbPjLaTsk3JJQ8Y37x76Fu6P0/Cs82zn4nMC5w0k11jzOP0pwXlWiGZQxmaGObeI8DzpiQBufcWqTWivLZ74gIL0q84ff7YsZS7u6aKDdQh0NuiFk8QmwPrK6JwhqPk5VKd2DjR7F2QPb2kbLGFVZG4z9/+HxvDJifgm9Vhh26K14lplgkRhr6kQ+Vb4ELVO6VCZvJJ+VKpugQvNG2yfzX9CaTdqZNCOn7HPT9E3Tyx1SU9CSCIkTjn0gp3bBa2/iFvsOOElK5YrOfqveV8Rq+wXJwEuHKjUUTlzpYUOIzlFA1FckBllvv6aAGVN2RxP+LoD/8RaS1bu26sUiP2cqAT5GycQFAA4QeCs+YgTvFNpa3XnCLeVV3XyYx6u5tNLX2Gre/H7EdlpZ8+83OTbyECFOt99cZbkPqlthdzOA7soGveZxWaD1McKGj81QG05DWMp0STpHfgwZJuADVektZYByDoziKn2o/WZaEo5H19hg5bA/ooVYtqWozlpdw+xcSZTmV0GApqo4E7+bL1sq346/V+ce163g+fHMFhMqFd+p6iN49CFWvbRgtUYo9m/z6GrQDUaSN4mlN+eMpG9iNdGQ9n6Sra2NMpSP+s2eeT0kHvVkycFlxtQPOVKi7pNqfLxei8Vj4X2hUc/P1pxMF3dJIaoMIHTLhCKxuv+wn0k4L7JbnxLDf6qJN1KwLfO3qS3gOxa/u6GjC0VFXKVDNa4jHYHhdnFsEpH8gfblUKnyPxnyGqo8YFXwYMj2HDAVDVbW/Fh2fjhPHpWiWkE+ArcaOip8S+0FtaPDGciSfUEsHGZK0zv4KIlLFMGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#c123d007c776\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.9}, \\\"arguments:document#c123d007c776\\\": 0.85, \\\"ask:user#ca6e403c2b6c\\\": 0.2, \\\"reason\\\": 0.65}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 913,
+   "output_tokens": 352,
+   "total_tokens": 1265,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 267
+   }
+  },
+  "response": {
+   "id": "msg_011CgjnQonUNdxp2WkMeLPrs",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 913,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 913,
+      "model": null,
+      "output_tokens": 352,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 352,
+    "output_tokens_details": {
+     "thinking_tokens": 267
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"support:document#c123d007c776\": {\"choice\": \"supports\", \"confidence\": 0.9}, \"arguments:document#c123d007c776\": 0.85, \"ask:user#ca6e403c2b6c\": 0.2, \"reason\": 0.65}",
+ "parsed": {
+  "support:document#c123d007c776": {
+   "choice": "supports",
+   "confidence": 0.9
+  },
+  "arguments:document#c123d007c776": 0.85,
+  "ask:user#ca6e403c2b6c": 0.2,
+  "reason": 0.65
+ },
+ "outcome": "answered",
+ "switches": []
+}

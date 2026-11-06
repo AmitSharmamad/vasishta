@@ -1,0 +1,18 @@
+# The runs' bulk: per-run events, judge inputs and trees, the files the agent was handed, logs.
+# runs.jsonl, the CSV tables and report.md are the dataset and stay.
+runs/events/
+runs/actions/
+runs/trees/
+runs/files/
+runs/*.log
+# The same for a suite's own runs folder.
+runs/*/events/
+runs/*/actions/
+runs/*/trees/
+runs/*/files/
+runs/*/*.log
+__pycache__/
+# Training, kept on this Mac only: its scripts, sequences and adapters, and the harness's way to a student.
+train/
+harness/local.py
+runs/banking/handed.txt

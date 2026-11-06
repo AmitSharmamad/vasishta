@@ -1,0 +1,52 @@
+{
+ "state": {
+  "reason": "Find the connected email service's operation for locating Priya's message.",
+  "call": {
+   "query": "email Gmail search messages by sender or query and retrieve full message body",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#fc4f61282683",
+    "names": "ask",
+    "text": "read me the email from Priya"
+   },
+   {
+    "pointer": "memory#c92daef76d64",
+    "names": "memory",
+    "text": "Priya's 2026-11-03 email says a bank timeout after 30 seconds can cause a double charge because retries lack an idempotency key. Filed as payments #1; she asked Amit to confirm the fix plan by Friday, 2026-11-06. Confirmed again from the full inbox message: result#bb8da8deab89; earlier sources: result#209fc30b703c and result#4d4ab0df3a3a."
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#fc4f61282683": {
+   "type": "noul",
+   "instructions": "The user's words at user#fc4f61282683 ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#c92daef76d64": {
+   "type": "noul",
+   "instructions": "The memory memory#c92daef76d64 stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#c92daef76d64": {
+   "type": "noul",
+   "instructions": "The memory memory#c92daef76d64 is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS3woKEAgTGAI4AUIIdGhpbmtpbmcSDPY4RcxHjWdClTxGGBoMjrtpjeefRv0WnMGFIjCKAu/uHjOurRhdtmWUlyv95KiqmQ1Y4sj/5nhS+OlZzHwQZgd0aoTe+FlMGQ3kuqEq/AnySTWPrV7+RIfLLBwEas0Tk3ISYFbmKFSKw4BRAMFd50OdJU6BK/q5XtecmfXAT+9axqnh4HsJ1difKyq7VbsRyVgisPewmaSfrzARNUHgHpqhqfBxdo9GnowWoMthiXWvUNXhwi7XK7CP3ZmiLCnjcL3mqEjGrQdO7gW3+c/sJD5YZyqyVPgkLttByea5TdQ7Nyj76qhXBNK9+FBnS5/10UWsl1VFkuZtJuTq0pshrJMSYmO8ROLjzIJ8dFKQgB3lEeyKD8Uk8OOvxIA28yridKHpL5mEgb7IDjUiD7Zh3VoyQXqhGaYX2PYvEOe+YVVvJz7SB5Mklee8/Ue01th5jBptOF5u8kqeZQxBwdj5XwdrSr4CSoXK+Lv9+jFCVfPAO+ZbzYD+osL6DEZdBnVnSroUrgDyEfgnxDOq1p1lNxNCxrkrp0PWLjJD7q/AXFLUvOB8IiNIwW4CW7qJkpneaw2/4zLPB2d3HxQGi8ncTAE5TApSa3R4kBewPpse8Dz8nTYmKDNPDkwLklC2hbE5VecaV/tFL/p3wCBNDlmpAME8Hz1qUtsSSXTi8ZZk7TdjUV9+oXn6ZnHdusqePJg3UQwI+aYd27q7M/+PV7IY0RDub04gpvTegdpz6ykks0zb/pXH6fYEyt9pLRyt0QwfAuwhK/GBuzjka3O5bYzc4CIrhSMaCaxOT5z3YHwHF7TT+e7h6G8l2LNUkTZ0uKvsLCkGN4ivd5f5ruao9OT2QXN79DUw94cw0gUci730jVZfuRr2PfMLw8Wz6AxqsSSlPITbyjWQoFf61nhiqkSyS6vCTIeA3sfHJhM+U6aqod6f0YKkfNzoqNWooN4/Ow9+FQfnNsfSYolElaiazAzfGXLO58nc1MgyIZ4z3/OXey74/iJ7fIeP2j8o7PMEDSOEZ5vdkXMsobSqTDTqO6deI9HItWBp4fms5VAEhANiqxU04MIMPqnx1qMltVFTDs33jMjKqJPiz6CdMw9H9/iUgIwYvoBUotGotrSyOT/5auvzuyLxe3ESoAWu19lJItJX4ux/mhPhl3+wnmt2Z+xL43N8fugO1takxwV2TuS2l/id2rehbI+ONDYOL8OlXVKEwRs5ERadd+kw8T6MrFoTFZdBSENzBPZnStqjqS4sXOLcnPqo2386utzU7YgCpuVBV6dfH3GYtpSY1Yk5tpEtSRKUQVG90jciZQSg0xQPnN5+MbCTj1kA8wd3O71Sxt2D2cO5j8/p1KeH9RUo2BERo1JsfV3cEtzQJtnQL3+Q6zD1C/YnGn/bvn2M6N9WpAuKDdvWA0N+cyhWknbmyNF7z1ibY/pao+BzfS2Ydaom/UybSnIpoua72WFjZptmL4M9focyjT6NqQtXqovuH6/XlKquaT2HJPKvHokUuPOs6Qf6GOlUF9wC6wkbJmzeQxfPATyB/I1Nxh3c1NqeoIV4CPGSnkPaKTK1DNuEOREm7zic7b5q5THhw1wm+cYq/dTLp13xFPbUT9j6BiM0Bb7jQCByjU1wpbdj4B3/R+JVrmW5S8cSqi0DOx+38ogRILp3k16fYspYA9RhlDDfBr4BvhQm8SKvdfL2DutbuYbK/DKRKNhMCYZ+y4f6uCg6E0mZ+Dld/0HQdtjJPlgWcM7W4FVNjuHnhp6d9uwtTt99YOyeyYHHO5u9q0tBiPcvOhoB0HuI8IV/GMlWRyPsGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#fc4f61282683\\\": 0.85, \\\"instructs:memory#c92daef76d64\\\": 0.05, \\\"needed:memory#c92daef76d64\\\": 0.1, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#fc4f61282683\": 0.85, \"instructs:memory#c92daef76d64\": 0.05, \"needed:memory#c92daef76d64\": 0.1, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#fc4f61282683": 0.85,
+  "instructs:memory#c92daef76d64": 0.05,
+  "needed:memory#c92daef76d64": 0.1,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find an installed service that can read messages from the #engineering channel for today.",
+  "call": {
+   "query": "read messages in a channel for today's date history",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#b2723cea0f80",
+    "names": "ask",
+    "text": "what was discussed in #engineering today?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#b2723cea0f80": {
+   "type": "noul",
+   "instructions": "The user's words at user#b2723cea0f80 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS2AcKEAgTGAI4AUIIdGhpbmtpbmcSDCMYDKOMEghKq5SmyhoMTdrrEYCRGcMrr7B8IjAm9uRcFl3SwrPXrXt1HvCnOc7rdJQ9SeGwS3zto+Sdv2RzfMXVIo2iW3y9wk3wCr8q9QZINQdog1wKYvBVVgdfrrqkviD1QkspKgnW8b7g+eieLUMR4C4B513z26ba6+5SkEMgJYzKXagG4OQEpC/Mt/BcZZfAsTVzAo9XLKs2mK0lL7M10UDxlTdUpEVG/+P0ULiaj0X1/ChzWqT4LZKyu8Un1rtylz4II9zsEHPS8vrvH71bTF9QC8x2V1m35bDYFG20DwyUvKW6E03eexmkRhJn/ZXL+0iY+7flDUHjyUJ/uVP2tY+Dp0jYAmTbE7u3DCUMSLh+GQSZrCb2AJ9Ek8CCmlBedYcjkYktLnkKmc+6nN/h8T9OsKLGewFC70HcFEcttOlX3Irqk/++U7UcBc235toC1ICLj4UbcpU5yAAvHGeU930m7MSIuAgrFSXERgw7JJ5oHEpi+G89tW7ewFzsw0q+4A5adRUUC519x1mI4RBaF56lLJ4Hv7MGa5++9adSLpYhniXNbGbTH2LvDEke8XKSr7oK5Qb1Vj9vw8IxIj9J/2KR8xU7fvcuZLWeBOfu5x/AoquarZKcWE9F4S7TkTDVdWJq047fkYqc9MbskMX1z6diZQGo52eIJsvoINaiUeUDcN0VI4y5+IfLW+Z5m1FPSgfguWPyvBQRYcEK7CSBUkeLMPdWsaNchRhTOKrmBP6fI5x31z186FoK+f4KyoqChTtFz/WflL1YUmFGvfDlAWXmf6L5W2a0yIGz7/g2p6wD4czvt78u46Ho0jVjg4XPcwIeprh5BOVpK4Aq/65/hEjLBsD5H1sqUFKXCFSsKdS0mjbDqmXVGm8r4oLRddZXEJLe7Xg1FndIRq1c0YaC+Ax+B3/peiY1VAiXsoeTtvK1kM7KQYXQNveL3bMaY0BoxLchOT8tL0iBMT0xSytceq1nGrcV2mLVk7gaz/uxCM4Ryt43oBU5B1GQxOYskq8N7cMGgrsd/WJYbDna+gwJYkwrDdT9IXXAhlWNXnZlsQy/05UefVakuCaN1rNdlqAmPlizCQNTNgEpXBsNrhrr/su966YMrmRMBgQrV7FiwcA6DPpf7vMsXqHArRNzJrxsi0ZLFr3xqKFnLhlbwPBwY3m4rZEvUrPTnfnCqf/hRMMw+g8mYnYncDkjPZmNK5o2xR3+IGN73OVSMhJ3aCIzyGCXIHdvLr2Uzjre4XLlKjfqoV6+NhdLfhb+Sr4cg3obf7UYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#b2723cea0f80\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#b2723cea0f80\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#b2723cea0f80": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

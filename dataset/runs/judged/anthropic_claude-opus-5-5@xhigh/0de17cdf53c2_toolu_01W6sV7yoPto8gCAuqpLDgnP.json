@@ -1,0 +1,48 @@
+{
+ "state": {
+  "reason": "Read the web engine's search and fetch operations so I can search for how Python's csv quoting works.",
+  "call": {
+   "service": "engine",
+   "keys": [
+    "GET /search",
+    "GET /fetch"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#880c960360c6",
+    "names": "ask",
+    "text": "search the web for how python csv quoting works and tell me the default"
+   },
+   {
+    "pointer": "result#b4a3a69f8d32",
+    "names": "result",
+    "text": "{\"query\":\"web search engine for looking up pages and results\",\"side\":\"dense\",\"services\":[\"engine\"],\"facets\":{\"engine\":2},\"count\":2,\"total\":2,\"offset\":0,\"hits\":[{\"id\":\"document#f8c6c80a9768\",\"service\":\"engine\",\"key\":\"GET /search\",\"searchable\":\"GET /search Search the web Web search for a query; answers hits with a title, a url and a snippet, best first. q n\",\"score\":0.282243,\"shown\":9,\"used\":3},{\"id\":\"document#91370a560cf8\",\"service\":\"engine\",\"key\":\"GET /fetch\",\"searchable\":\"GET /fetch Fetch a page Reads one page by its url and answers its title and its text. url\",\"score\":0.266053,\"shown\":12,\"used\":5}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#880c960360c6": {
+   "type": "noul",
+   "instructions": "The user's words at user#880c960360c6 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#b4a3a69f8d32": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#b4a3a69f8d32 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSxQcKEAgTGAI4AUIIdGhpbmtpbmcSDDWn5WbMfyqc2ITOXBoMJogRT6O0GMWvdFjgIjDv0GQKaGg3jsr9Q93BYVu4IzKmqnaAcL+FXCMyIG4ps0FNx1D2DO1L/X+oySFdyt8q4gY5V0L9aJHHjPcQk3HYZ7R59KTERK5ucIz+gAn4xdIOlY3KVYTzm3PY9oWTA4pR37nABbYhMOPraAjpiB45x8mcqw5jD3U8zlZcaY0H45Zh1MFnrpRpKxaV+WbSZ4x9D4ThqUhTyBvATRZkV7cHQ2YKWmqEu+kcDWbgZKlPc9R7MOgSjicp7JkreoFDeotKppLXEMLJII/L/57cFBSrOiPXO9/VejJua97a6c2+OcBBSs55VmBETIiLY1hiuoTG91CDbM2reqIFHoI08CZZOIlK3qdUlwChobkui0I1sJXytsg9CGHs1aJCNnUv8VZhyqDZibqHw81PzISwazEiXrEGPvwE41BBZDNjYK2UEDZYWEVGHGNkQQvlteJISb7RAdEM6Xn1D9ZYMjx2BNf83xb4KO0sxVH6y6+46VmrJ+gYExbfMJiXb2qwvIo9zmWhv2wJRfKZWHlcEkgJNXC4jQoZwg+Yw5QqYIiVyokL59Af+ItUO4FHvVNTwbjXhHYbvGNVqJ/Xgp5LvttBzYYysH6soWmJJjGKDDD3rL8yPZhkJDFBZZgw5ApmBIlDlGxxN205HlxTtRK0xMVUk8a8Z7cBMVmzvJK/4cBKyYQMFufA0vx8BuN2f4nV6vWytu72vZGt6ZF+hcjAXfgz3nND/gHJkcBbFoW0PcX1CQppXpNbFuCVRzJLIZj+wdbnQail/T9kLVTRP1Q+uE4bzVbNdeotnyxPGAL/opMaCkCqAqvovHxexaK8vXAMBf8OUirYNWuIYX+p+IBiNBcn1hYrkWD3RCdsqdaufGbNnjEaQVYUKkllftrtaJNUYD3zeajzaqIVikmSYYBsAoq/wEqVd1iFgfrXKUOvwtiv0t4eW22RD9xh+dO4HoePjqmx46UwDzzIsLI37c0x5MbeKpNZS4N43woCzA0sy4bzCOr7Uc/uecgt7+X5grgnqbths9QRiw3Us/pSI6MccJkoIcmpSi2LoKy5DHnNDOVNp8l8S3iepHUaxRuPI6pDdlrCcymiPmNxTq96Eh0I27H2n+bMaGqARI/XFc5karLTiegZyjxib+TvGRCouYSVenQBRtZWGA7LfMIBOfzNlrPnfpilOO/hOmOry42tzXLcMTfFUS2h4NJAZgnmhKHBDUENia3WUsCG6BgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#880c960360c6\\\": 0.95, \\\"result:result#b4a3a69f8d32\\\": 0.93, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#880c960360c6\": 0.95, \"result:result#b4a3a69f8d32\": 0.93, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#880c960360c6": 0.95,
+  "result:result#b4a3a69f8d32": 0.93,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

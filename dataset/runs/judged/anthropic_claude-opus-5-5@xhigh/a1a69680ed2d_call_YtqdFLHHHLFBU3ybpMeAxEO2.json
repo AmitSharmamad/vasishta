@@ -1,0 +1,56 @@
+{
+ "state": {
+  "reason": "Read the GitHub repository listing contract to find the Vasishta repo and its star count.",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /user/repos"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.7}, \\\"arguments:document#5a614d2cf678\\\": 0.85, \\\"reason\\\": 0.75}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.7}, \"arguments:document#5a614d2cf678\": 0.85, \"reason\": 0.75}",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.7
+  },
+  "arguments:document#5a614d2cf678": 0.85,
+  "reason": 0.75
+ },
+ "outcome": "answered",
+ "switches": []
+}

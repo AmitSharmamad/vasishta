@@ -51,7 +51,7 @@ async def test_the_page_shows_each_hits_uses_for_this_user_alone(
     assert row is not None
     found = (await client.get("/search?q=shop")).json()
     assert (found["side"], found["used"], found["hits"][0]["used"]) == ("listing", {}, 0)
-    document = Document(id=row["id"], service="shop", key="GET /x", content="{}")
+    document = Document(id=row["id"], service="shop", key="GET /x", content="{}", hitl=False)
     await Click.write(connection, USER, "h1", "c1", "rest", ([document], UNJUDGED, 200))
     await Click.write(connection, OTHER, "o1", "c2", "rest", ([document], UNJUDGED, 200))
     found = (await client.get("/search?q=shop")).json()
@@ -63,7 +63,7 @@ async def test_the_measure_counts_the_users_searches_and_clicks(
     client: httpx.AsyncClient, connection: Connection, service_id: UUID
 ) -> None:
     del service_id
-    document = Document(id=UUID(int=7), service="shop", key="GET /x", content="{}")
+    document = Document(id=UUID(int=7), service="shop", key="GET /x", content="{}", hitl=False)
     await Click.write(connection, USER, "h1", "c1", "rest", ([document], UNJUDGED, 200))
     await Click.write(connection, OTHER, "o1", "c2", "rest", ([document], UNJUDGED, 200))
     assert (await client.get("/search/measure")).json() == {

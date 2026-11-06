@@ -1,0 +1,62 @@
+{
+ "state": {
+  "reason": "Reading the contract for fetching a file's contents from a repo",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}/contents/{path}"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#10e60bcc214d",
+    "names": "ask",
+    "text": "summarize README.md of my vasishta repo"
+   },
+   {
+    "pointer": "memory#6d01618f4b8e",
+    "names": "memory",
+    "text": "The user's GitHub account is amit-dev, with 15 repositories: vasishta (Python, public, 128 stars), chess-engine (C++, public, 233 stars), notes-cli (Rust, public), aposix-spec (Markdown, public), dotfiles (Shell, public), blog (TypeScript, public), website (Astro, public), recipes (Markdown, public), and private ones: payments (Go), api-gateway (Go), mobile-app (Swift), data-pipeline (Python), ml-sandbox (Python), infra (HCL), old-experiments (Jupyter Notebook)."
+   },
+   {
+    "pointer": "result#9edee784cef2",
+    "names": "result",
+    "text": "{\"query\":\"get repository file contents README\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#6b0c32b02b86\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/contents/{path}\",\"searchable\":\"GET /repos/{owner}/{repo}/contents/{path} Get repository content A file's content by path, as text, with its name and size. owner repo path\",\"score\":0.47745,\"shown\":1,\"used\":0},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.369763,\"shown\":3,\"used\":2},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.30313,\"shown\":5,\"used\":2},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.302268,\"shown\":5,\"used\":2},{\"id\":\"document#00e0c2ecb506\",\"service\":\"github\",\"key\":\"DELETE /repos/{owner}/{repo}\",\"searchable\":\"DELETE /repos/{owner}/{repo} Delete a repository Deletes the repository permanently. Cannot be undone. owner repo\",\"score\":0.297542,\"shown\":1,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#10e60bcc214d": {
+   "type": "noul",
+   "instructions": "The user's words at user#10e60bcc214d ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#6d01618f4b8e": {
+   "type": "noul",
+   "instructions": "The memory memory#6d01618f4b8e stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#6d01618f4b8e": {
+   "type": "noul",
+   "instructions": "The memory memory#6d01618f4b8e is needed for this call."
+  },
+  "result:result#9edee784cef2": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#9edee784cef2 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSzQkKEAgTGAI4AUIIdGhpbmtpbmcSDLR5RculFwf3LO419BoMRImkbZxSWBj5JotUIjB1LXWsifMgUg4fL0TMP+klmWlrQi1bhccYBBi6N8y8NnJc/sGWpbUcT7kG6zkDmmcq6givgLCxTIN43vMriexUt5S+vjwyd34/o2qNBKm6J9dM2bWQUODRTUVqsSR4EKKNDGRMrCf7oYsT+IoAy0O8Ng2NtjkDOJlNg8Lmy+qzvud4WodGJLFuuHJh/PiUkcay4mSYibaYe6vnDbag6jE/3fFid+QrlmBwlHRmnRLz0q8YYUpMXxbHjJocgnvzms2u+ty91Od0UkY9LY9Vjh6UDtTh4xWoNM0EE6/drkJaU+n2ZBpCW/eD7NopYw4M1+zc+Q8suh9BpSO+OkTG8rBpF1J7lviSLFQQ5zsuK3DK9mxzZNTFfg6HaaR40FreDK2aCkaqW+Vxn/OK0Ds3fqy1UR5B4xRTVm4gBKcJrtl267jE4c0kBbIvLBPID1rvu+T23Ha6+lOTpFok4t+0LO110pX0f0rm/2RjgL9AdryRbz5Hwx06Zm3L6XJ4l4wQfqs3tdNzjvmnWqIT863295wKV9FoFfuss0+6tgJlpCNKZMtphoyKHBIIR7SvKJVXwuSyf255iDr+hA5GlrSfRyO4a0DNFr8zqNJu8SGuMJVyJSiK5+gPv2IIsCyWtL1RTXC53DsZQlD1U4ceo3ud1lXOw566G8UqlcIETtKeTz9FaTLPIP6kjKQxPzaGLaumqEgNEhE/OMEVTkUPNTMDuoSHuuCr4he3gyrxlM+xzpKh9yddF3+dLJu66JG1QpuePNSqpWXKh1cI+xrAU9Z+A0m7tV+vbA95TRoE+4lfBJtyM8zTyMNMRLEOHH/Ssq3FqzgZ76cwIoduxcgtaLAgPzOZcgsWK7CwvH7BUQioULhm4E+vSpf39zuw8dL2kYg2JrGI6wf0dZEeHnD8AQUam5M+ZLgd12mW/5F3zt2hzzn8R/ZTdBmur5vxgryUO05zGEUwAU7jLHEtrSBECOOf5i2NzBRr610170aQcrjICkwr/gC8oVy89dSu52GfrP7oAXDGGjHINCrtoLGxBDA/otNIST5FgLDliDeb2JfVsK/d891T0Dw8EMB5XISu3XllCbzcJt3tqfUFQQTAVo50xEcI6nNjONDa3Rp8IVZXOHy6Vg+vr6bSteu/gunL6qFgccET+awtTyFCQGHNQYPqHWtVClvp0FdjCFQ67V6szKgE5d90KL2gnnv4hVE1aj5nHPAKOm5UPbM0WxaBpdylKwatL7V1Ic8Nv8YuJa3QOg3kJZuRF/tgvhDU959AYEcXbVmqCXghVnrsUDmuHwOOf96h1lU0gGWqirADOFx1pBu78EorZLO7QAJRF5gTVH43SKjtZU7lnjM3eAzUJbL2EHq0CmPdOTUy9L1gzzeSil5NQKVeyiH3AYk7JdbXxA2Zh0qaDlqDjOTnXRCxhwV02e6bFX1H6F7lS/7y+3YV3o9wJ66rDGhOklrAtLIXFgpwuVFgu4/kaQrW+mYYEBp/HwfTKSlfYOB8CipfziD66eDcCYc4aZ67BrWP+L/PBIXGdEeod2CQ2rziKF7WJ/139ceo9ccCvbjfZ/HLGvz25BgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#10e60bcc214d\\\": 0.93, \\\"instructs:memory#6d01618f4b8e\\\": 0.05, \\\"needed:memory#6d01618f4b8e\\\": 0.2, \\\"result:result#9edee784cef2\\\": 0.9, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#10e60bcc214d\": 0.93, \"instructs:memory#6d01618f4b8e\": 0.05, \"needed:memory#6d01618f4b8e\": 0.2, \"result:result#9edee784cef2\": 0.9, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#10e60bcc214d": 0.93,
+  "instructs:memory#6d01618f4b8e": 0.05,
+  "needed:memory#6d01618f4b8e": 0.2,
+  "result:result#9edee784cef2": 0.9,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

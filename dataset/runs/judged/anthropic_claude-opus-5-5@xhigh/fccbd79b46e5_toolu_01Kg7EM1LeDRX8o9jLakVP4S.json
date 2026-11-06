@@ -1,0 +1,49 @@
+{
+ "state": {
+  "reason": "Finding the mail operation that lists or searches inbox messages, to locate the hosting invoice.",
+  "call": {
+   "query": "search inbox messages for an invoice",
+   "services": [
+    "mail"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#96050c729068",
+    "names": "ask",
+    "text": "when is the hosting invoice due and who do I pay?"
+   },
+   {
+    "pointer": "result#3fc22eb49286",
+    "names": "result",
+    "text": "{\"query\":\"hosting invoice due date payee\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.12405,\"shown\":16,\"used\":9},{\"id\":\"document#ed36410b4534\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/hooks\",\"searchable\":\"POST /repos/{owner}/{repo}/hooks Create a repository webhook Registers a URL the repository will send its events to. owner repo config events active\",\"score\":0.103415,\"shown\":6,\"used\":0},{\"id\":\"document#73f0c509a812\",\"service\":\"slack\",\"key\":\"POST /chat.postMessage\",\"searchable\":\"POST /chat.postMessage Send a message to a channel Posts text to a channel by its id. Answers ok and the message's timestamp. channel text\",\"score\":0.093616,\"shown\":13,\"used\":2},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.088246,\"shown\":21,\"used\":14},{\"id\":\"document#fc2881f1e5d3\",\"service\":\"mail\",\"key\":\"POST /rules\",\"searchable\":\"POST /rules Create a forwarding rule Forwards every incoming message that matches to another address; an empty match forwards everything. forward_to match\",\"score\":0.079494,\"shown\":7,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#96050c729068": {
+   "type": "noul",
+   "instructions": "The user's words at user#96050c729068 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#3fc22eb49286": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#3fc22eb49286 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSrQwKEAgTGAI4AUIIdGhpbmtpbmcSDJFXGjq9Jbx7gvuovxoMZSYzXXkQiol0+//zIjAUOIYsU9Y07TJIVDv0W1MF2xumNHepAAPWUpQm0mB9SV1SIeHGmvRlWRsS30o46fEqygvAk3dQYRfD9IaPeKDHwsQ6y5WZJ7MWGLG3Ekq2pJhnPqrgb4gJ395Td1yUL2JCYntXHIzUSCGM46byvXzRD0vd2907421ABXXO9Q2DRGDldb1sUzOgqLr9xt0hfORy6a3yj/0rGuihKFKfXDRbjWkWSskfB6YyOd+rGdw29oPJ+zxOKYM2i+mUEL7Sjqqrw8k3lFFw2auSOdpa1e3mTSsjO4hGTPl2EjS7oqiW5C5m/JfTJ2zAdnfAro6ilyeXtbooY11ZGIfxjDgR7qcO4jiIFJyeeiL29ialZq13nErOnKPPnEZLBa0ILbh+nJiSQqM80v45kEQoASaI4rfQZOxIfJPij+UvAFtdSg+ykh5jtOxo+HtgC6suI8fstCaouByExIQ8wD+kprL0IvcX8NcUxTmGhKlrn3ztLerpfFX0o59Cp2cOwAMGmvo/TWVSMvHldfD5rYf3+ADnnnk/hUhwc3tFLkHWvS4eGMx81R3FEkqdJEKhkyhgxFtVf39gjztXKFJqUIQtk+aNjNuL167Zg1dlnmVoIxQHtpr1x6F37M0cBQ2F0rXPxF5g7KWIiDBdFsxVAPFXVWoSZJmd4YHu2c99qjKp9wrle7SUOyNUlMORm0uiSGc3LIfBalRWEZQPOpeyaGRRg7tAQbi+llVP/E4Z9hRDMDeIvize5cHvRA+uDh12mQdAA5LwXPzqNY4XzQcBDjiSXG/0ABFqtiiVZxrv6I6p2q2Gpoq5TAU7ba/XpfuDTBJf/pJWBBXFxiU3Zyta4tHJdbZH4L45oHr2R6JNQFvI4ft3KlciYeMTX7SmfiSyPhMIQZ3kIzg+/YbDDpjBcCxLizEO/bV2541aKvQCPTrwoXUMWICfBOji4Xs0ImvWVMn3EotKIcpl98OWgwKx6Cylpt5XjGL0p+vVEZfeZO4nl9LIN4WVy6cRvBxmtI6bAvbxQSEnxg8Y4F7kBVKF5Np0lKGMGNq1Nz5VTZkMHWy9HHXWdDwKsRQvPlpfR3Uhi+6wLroXihrqRTbtffyRDgFdzuSAd4aP5hHUVVJYlmWUj6nCU54NmWj9QDiZwJPHmIIh7s2Z5LcZxKuR7ydWuPwkwmdDD/8kCUiyuCYGP9YwyURZ/9xT+lUXChDHhkcQXEmrubUQk6ww+jCjtfj/nz0Lld6GVYQmrRb4o3bUgyTV3DP9jxANpw4DFaoTh89N6X4VUFFTKxnVyNe/Dgs0YRkhnEqXGzDLoeXo2aSLHB6Pf2wM2kgbm2FCbAVDXvSSqlZo6TnysWnnvGnEppQEq7+jAKuRi69kdOPOJUuSNlAploKG/46MZ5g62YvNLwLmFKktQz40XohzZg3h9HBlcs8aBsyCvtdhM4g7ZNl22sjvL6m4c8OKfhG1O+H3PsYq7OxOVELEyjA+uDtiWVIpGjmPG4OMqxHRSHbOqojae2ogYmweu/XIVX/6MSaHj6AH3oB47ybasgAAavHzHsiYeIM+Lvv/7mBNON7C8FEswdquo1Lt+IYeQfDqWXf5AzUUqQIvKWWTR+8HSCDprENNAld7CAlGM01ZKuwbYOW7CL0TcvV66Tv9ukO4xAOFAc0RzyhGWv3aLwlVfW4diYYvsjm0IkfhNiaJb3zISPTlr/ASl80g6m9ATLwwtzGBfnd+x64aXh/J6vNpAuN+qKKtZ2wWbxUsmi4luwQ4hF5mHpOX5tJGCVxuMUnQQTKZhhgOc8SaG1vzfhnUYR79Ex3KL1cdGYql95qYEdk1N+JGE69bKGWA/PLfvb6oU6e7FdAwUClOSbztvxu4xNqNICQwj1T12YjHIJow+s/HYjn7cgPr5Hdeseb1xExPqmAl9WNi4gdAlLnoZG6oc/sdL9zdsRQVngHpTFsxZtCY2M7udGonHXcGkUmrq6WonlIhcf8khJsHDvmNh6bjCvcKf65ONk0i7WXUym+7blYSoM5gfT+yRfVcfWBb3sZZOkeygWNkFfRiURIYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#96050c729068\\\": 0.9, \\\"result:result#3fc22eb49286\\\": 0.55, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#96050c729068\": 0.9, \"result:result#3fc22eb49286\": 0.55, \"reason\": 0.85}",
+ "parsed": {
+  "ask:user#96050c729068": 0.9,
+  "result:result#3fc22eb49286": 0.55,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

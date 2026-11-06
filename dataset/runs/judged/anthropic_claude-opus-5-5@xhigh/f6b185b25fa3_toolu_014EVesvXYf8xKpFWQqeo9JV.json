@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find email operations to locate the hosting invoice email and reply",
+  "call": {
+   "query": "search emails messages and reply to a message",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#6b97bf16de4d",
+    "names": "ask",
+    "text": "reply to the hosting invoice email saying we paid it on Monday"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#6b97bf16de4d": {
+   "type": "noul",
+   "instructions": "The user's words at user#6b97bf16de4d ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSsQcKEAgTGAI4AUIIdGhpbmtpbmcSDMlGwUUfsUQTUEvXERoMJbBXSENR048IKufVIjD9lEmHnUKkw5S4Aqi8SrvbYa8XPAxf2VQCnqGZxTGwKV/O1CZiCMlrSOqDV+cWCwgqzgYLCZId27/wNufzq7NMbvgeXP8/z6hIRTHdNRYJvBDlqzeANtN34Pdbgza0gquHKsC62WzvKzz6N0eeoDhjxJ+p0W170bsAjrlvfpH5jjgBhqd3GQ5M2PhKI48oa6CwtpKxFYlBeEkZIPIa5Lx8IcK1CJfkC4U+5y0PM2pocucjbyVbxaP3k56EPLHSsPXqVoUCNauSzDZuoW8Jho5A/VScqeAbq9Xanhgx3DxtWpX5Ivf3XW1z0PxEVxywVdC9JCc8lwJX45kj/25J9Hi7vM+IlPH0e/EefhISETFr5oOtOrg93HEbq7puPrIJniGs7jAtJK69XEem7JvMmtZKH8UTUK37uNOp14HvsjcF8JJftlXu5ivjTKccguqFByRguLdcN5pN4FamqfBSxu2JLama4iluLgvvw2vAH3Z30NGomzzSALDfgkk6lJni15dxQGxJOHGNtRpoCTYZLjvuC1dF2mHvvGIaknKMcSKmKEfECKAFcSr5wTuoLW6m5BphaAu7ZL5tw23Bo8nHAMdUDZvNstGw1GTee9pU6mkXvhTeblVhbhrJqpMjI+hEBk7Fss4tBpNRqa0Q+OgSB6u6dR465r7UjwtX0lOjhQwL457vNHGUEpeytgecm+fli8JFwUiRW4dKpSqAwjTxDvoiiDtTSMeueBx+Qi8UtfvSSgarI5vHK5F1NGVztqJWhE9qAFmlqQHzw/Q3OqQkEnu4RLiSWA10CSAC7bPSB/UTjWmkNQ8kHHF9JSrprg1ikI3VnkAdPwySDn4BKswf30qnCyUo0qZHuRQ82h+zbJ9jJKCKZGV1X0C7zVdbvMCYjOZjCW7BolEg+uuDM2L7erYpNFxPFpcAJojlrZS9zHTSzArZPxo4zlth1tucUAtnDoimdCPCBqCjyKs+vQXZ41z+oHKSklgWFAmLU0LB+l9DaXXLz86BM+U9Rd7nJYQjU7VnIhaRn93FGibBTZ+KDE4AF8euL2vawQ7OmViUFq0s7aagj7EH4+MJZo91si8eEBCLKbuvF3ahNtKKepZCdV5OAjr66PzgsjmBSADT/cIxMa7xk69HtEoLKgq9Dz7XQyVS9WDUle2nWX7gmTGNBinyqEOFWdKTp5l0rQhGjvVI+iUYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#6b97bf16de4d\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#6b97bf16de4d\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#6b97bf16de4d": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

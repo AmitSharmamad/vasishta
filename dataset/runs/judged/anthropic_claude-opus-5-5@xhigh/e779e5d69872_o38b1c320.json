@@ -1,0 +1,58 @@
+{
+ "state": {
+  "reason": "read the contract for listing issues",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /user",
+    "GET /repos/{owner}/{repo}/issues"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#2cf1f332c23f",
+    "names": "ask",
+    "text": "what open issues are there on my payments repo?"
+   },
+   {
+    "pointer": "result#71f6122ab591",
+    "names": "result",
+    "text": "{\"query\":\"list the issues of a repository\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.334913,\"shown\":8,\"used\":2},{\"id\":\"document#91e30cf4889c\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues\",\"searchable\":\"POST /repos/{owner}/{repo}/issues Create an issue Opens a new issue on the repository with a title, an optional body and labels. owner repo title body labels\",\"score\":0.308624,\"shown\":7,\"used\":3},{\"id\":\"document#00e0c2ecb506\",\"service\":\"github\",\"key\":\"DELETE /repos/{owner}/{repo}\",\"searchable\":\"DELETE /repos/{owner}/{repo} Delete a repository Deletes the repository permanently. Cannot be undone. owner repo\",\"score\":0.28086,\"shown\":5,\"used\":2},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.269563,\"shown\":9,\"used\":2},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.26481,\"shown\":8,\"used\":2}]}"
+   },
+   {
+    "pointer": "result#f6456dd37c68",
+    "names": "result",
+    "text": "{\"query\":\"get the authenticated user\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#541363d6209b\",\"service\":\"github\",\"key\":\"GET /user\",\"searchable\":\"GET /user Get the authenticated user The signed-in user's login, id, name and email.\",\"score\":0.697559,\"shown\":8,\"used\":7},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.218839,\"shown\":10,\"used\":2},{\"id\":\"document#2b7e7af41656\",\"service\":\"github\",\"key\":\"PUT /repos/{owner}/{repo}/collaborators/{username}\",\"searchable\":\"PUT /repos/{owner}/{repo}/collaborators/{username} Add a repository collaborator Invites a user to the repository with a permission: pull, push or admin. owner repo username permission\",\"score\":0.146877,\"shown\":8,\"used\":1},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.114304,\"shown\":9,\"used\":2},{\"id\":\"document#fc9fbd091a74\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/collaborators\",\"searchable\":\"GET /repos/{owner}/{repo}/collaborators List repository collaborators Who can push to or administer the repository. owner repo\",\"score\":0.110068,\"shown\":5,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#2cf1f332c23f": {
+   "type": "noul",
+   "instructions": "The user's words at user#2cf1f332c23f ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#71f6122ab591": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#71f6122ab591 says."
+  },
+  "result:result#f6456dd37c68": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#f6456dd37c68 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSpwoKEAgTGAI4AUIIdGhpbmtpbmcSDG+oYhTtHNQdEcgvVxoMsA+heJYZCL0fSsRiIjA7eoD/0ZrreuVLWY+xrYFho25dm3k7JueC5p0aWIrKLTZtdcMqxlsqyfaI50z9Y4AqxAkLFLky+KOkAXVz/CZof4S9akWfM3q1jtaHCkPBJz8qhjOK/08rv4VLSaJtm5lteMm8dknMsNrF8ExjOskUlIqU0wsztZfHWfD3qkbk7kpICki5YIzNcJyUfn9ge0ScxgC+zjvAjcrPiG+9VCyB2kNw80vzumePd0ZTwxto9nlGomdiKb9PbhUZ2k4V6t4FjAgAyzUY+cTXonkX/YHjgUAEck2kpH3Tbr0b8n0qrq2kW4KmW5IXeC+BXMdPE7G3IdRpEYCR/0/Cy+rLBjCobMgwEY6WId4xdWUaFNTU7N6C3jxnYuzSQUdZtuEJk3qGc63m2Vg6UfDhVP+Sij8R4UEs96pXZuAfSvFTXOq5yCZJ1MekVF2nopAehzhLcRkDLtMeodcWucTEU9QtA/Lk2AedJOwTiQsYCqsTOaygLsmnJkqleVM1bc1movMr+cCrJ8QsxT8aBOxuUe8vs5A9E5GkoKv9+6zVxMH5gkA7q9g6MYXZ+1mCe9/Nc2DQh3De9wn/E4SNbaqgeoLicWb28D3g1gQA8Ol0bkjV6uP4rwqOWF1fMd9Lzwv89nS8SlSMemL4oBHVnjglfInoLVg+mcr5W2uFiKSCrbXc7mM+zPg2jpYXwQ0NAwCCod0VV5nj8LDXuxS6rci3t6dbHfWMySKp6y2U3H9rnJamWClw+XhOhiiC1YVXJ3HoUJ70MQdmXEUjYCJknJuNKPGnUPC+awitr8RhvSKMAfrhMh5w8aPqnBu44+3cy+p5ZwJf4hRFc/pviS7Y7ktGi/WD2UlzYGXnhadHPDKPwqRziiUTF5fEHLv9Fh52MLWa8OHKG4/TwWvLSEYPXSe1sWoyzrbF3AYBtTCWnmSAwfm6jRdvIZRM6sYdG7b+ehIi+nmaNK0p+V0WUFfrE7VZpjMZkadixSv45jf7BgwMMS3QfHx0fjScQrfPBp4I0bjnszV8IEJb104VjXJ2AU/qF6e97KiExEgg4DHf50vlxnOFBXdxccBTnSL2lDjWBh1sCDn7NdF1rpoRWofJW3KazGw+sZrjSoCs+7dPXJzl+lfBa/jK5GehAfLzEDYzAOWhmZ7OZq5h83hvGWYbBjftKTGBhnRxKojpgNnbTXeMIduIDR/5kWr4ffjG5WVM7dcQltvwCLIAajqTpaBAus6HX/1TecAUmPwxhEmKtEhrtAeCYZaPmCmKL5XslHP1x7JFFHf+/SZG+k7MBNkiWQ4OQ/QDtbrBLrhAeGTs8RbbOmlPeyNRHAma+xXaPqhB4AbfgRzX9CE3aXm4Pz3/ii/q95tmLPFFNZaCZEPio+7TzH5eo8DVIyaVrn0XVNzbKoMyvrH78vFH5LTwX6PRPrZTSmWuA2Q/JcPRPQFyU6OYuH5JYNf2c3G1LHkmzMa9TXlGC7Ie2ImjzbUFkrbPa3Sp69oT9nCEMaPZBGBGaoq+tneLxYXzjHJehKlfePceKAzvHr/qv8v1UDIY2CbhSriODu2motvWfdSBKTXb6th8WlKja562h3qK+LwEbAp42LGE25qpcLT+kgH/ogv7NblxeXr6zdfxoNqQ9s4fVFI+XM2UWSvCO7o1qiIPY6RTc2t2HJ8uxAt4seTGsVMGGTKd6KzVChS/IMQHFKXODRgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#2cf1f332c23f\\\": 0.93, \\\"result:result#71f6122ab591\\\": 0.9, \\\"result:result#f6456dd37c68\\\": 0.88, \\\"reason\\\": 0.68}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#2cf1f332c23f\": 0.93, \"result:result#71f6122ab591\": 0.9, \"result:result#f6456dd37c68\": 0.88, \"reason\": 0.68}",
+ "parsed": {
+  "ask:user#2cf1f332c23f": 0.93,
+  "result:result#71f6122ab591": 0.9,
+  "result:result#f6456dd37c68": 0.88,
+  "reason": 0.68
+ },
+ "outcome": "answered",
+ "switches": []
+}

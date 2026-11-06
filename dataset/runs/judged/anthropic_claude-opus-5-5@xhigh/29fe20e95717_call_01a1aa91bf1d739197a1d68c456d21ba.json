@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "user asks which slack channels they are in",
+  "call": {
+   "service": "slack",
+   "keys": [
+    "GET /conversations.list"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#357d386b97af",
+    "names": "ask",
+    "text": "which slack channels am I in?"
+   },
+   {
+    "pointer": "result#b5909a25e3db",
+    "names": "result",
+    "text": "{\"query\":\"which slack channels am I in list my channels\",\"side\":\"dense\",\"services\":[\"slack\"],\"facets\":{\"slack\":4},\"count\":4,\"total\":4,\"offset\":0,\"hits\":[{\"id\":\"document#d1831e8b0aa5\",\"service\":\"slack\",\"key\":\"GET /conversations.list\",\"searchable\":\"GET /conversations.list List channels The channels the user is a member of, with their ids, names, purposes and member counts.\",\"score\":0.487963,\"shown\":2,\"used\":1},{\"id\":\"document#31ac2067a344\",\"service\":\"slack\",\"key\":\"GET /conversations.history\",\"searchable\":\"GET /conversations.history Fetch a channel's message history The most recent messages of one channel by its id, newest first, each with its user, text and timestamp. channel limit\",\"score\":0.297535,\"shown\":1,\"used\":0},{\"id\":\"document#73f0c509a812\",\"service\":\"slack\",\"key\":\"POST /chat.postMessage\",\"searchable\":\"POST /chat.postMessage Send a message to a channel Posts text to a channel by its id. Answers ok and the message's timestamp. channel text\",\"score\":0.223503,\"shown\":2,\"used\":0},{\"id\":\"document#13e43c3c26b3\",\"service\":\"slack\",\"key\":\"GET /users.list\",\"searchable\":\"GET /users.list List users Every member of the workspace with id, handle and real name.\",\"score\":0.191004,\"shown\":2,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#357d386b97af": {
+   "type": "noul",
+   "instructions": "The user's words at user#357d386b97af ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#b5909a25e3db": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#b5909a25e3db says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS6wcKEAgTGAI4AUIIdGhpbmtpbmcSDD5B77rC2k/NjJxvJhoM0Q4DjHNOi/gXMsojIjBGP3ElEDadBr0VA81/SRwFHK0nqUUk2AlDui/1HEmG7OUslOW86lv7ZE7YZtF75f8qiAeFRZUyOG8HekNPRPPzBN3MI0nd0mNK0ctoaVTHdSJGVGmVuMy/Gt/VGIET20qkTrGQ1j1hjyQitZLISk0+c2ItDP+KQTBnCO9NRpyhpGDIgFNdj9K0hRAU0H/4FnqtsxFpaPTgQSQ5sWVW/ffsfiZBfoKSJbRCWoiyZO25V/oDPICE5r7tLal3m7aJ2/q7k0zJoIyK1fPX71IwMQEMAC/Xv1AjjOJHPitC2RTbgFH2b2Ft/Hmz/+O411HbhQ6s0tDRq2Sorub8eAHGdgwoBQJ1diMOTONfPFQNDKVwaa+xfIyIHYHwZG2GJey5BfYHHNCZUwf7xhiUD18/Fz4b2NE+wlN2C7djyf1nKUCo/TPrYYZ3R14SFAxQ2yVzoAWxzWMWHLJSZzz8cvJoW9NcCZrcCDdEDF5LYJuifriFks5GkWVVlMG+4dU7s6IhjVWCkmwfmlvE3zRAm9cJ3IX0xzZwrIesja2fnseapZ2AKlHOYFuC3bwN4v7XY6Ok0PM4lhrUhM/Lq363keUjOFUHAWr7wSsSndmI9QjGBaT08CX+RH8LBkvaFQuP6vLN/A4DYLY6jz1hhQUENvHu3BkjPZL5A1aw40LxLvNk0JWOtRMWpcYrE7WhTCST/KL4l8h9m/MD4GMg+27r5nyE2NKyftO8mZZspkzmSQ79MbIBYAr8WKgSD+hx90Omc51EAtFjPeyd9gCXsFySSG9lJ84rSzuDqYdFXv+q9oLASOkmslmVwbw3+jv2gejso1hO656YB0Sf56wv0HY65nRydqWUwGIciXOS6YoxNr5DM7guT216GZ5JE0dLJydVcX6kRUYGGpUl780XfD3fyJsrHcVTrwnpE39Jcgu9G9Yopyj80w9BcDUc/pfU58AD+jNNu9JUrqVJJ/kdau5x7w6dsqrWLP3SzJgh0gCnt2G3mXRvWcvx9395nG6aLItgVvYe2/xbqp/fGdSvrP+fLgwhupDGhOX6pbcp16xMVm6smJy60bo8nUrqt2n7Of04y6NP2E1l0mdSDQ6zUjmEw1EltSz5WZHnDjXsDqQHqSwjR+y42StiT4O+4uiZwJRSzJ8+K3fedlGq523OmHeZdGWDs70iwc41y/76lpY2Qem9WJ02+9YFWCq3QdVHFb5oxrLAjku5aLXQNo8nq69yMIHxVK9n8J+S5C+tnHTEt395xBOK5gLA9BSiOCl/gRdLGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#357d386b97af\\\": 0.97, \\\"result:result#b5909a25e3db\\\": 0.88, \\\"reason\\\": 0.7}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#357d386b97af\": 0.97, \"result:result#b5909a25e3db\": 0.88, \"reason\": 0.7}",
+ "parsed": {
+  "ask:user#357d386b97af": 0.97,
+  "result:result#b5909a25e3db": 0.88,
+  "reason": 0.7
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,48 @@
+{
+ "state": {
+  "reason": "User wants open issues on payments repo; need contracts to find repo then list issues",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /user/repos",
+    "GET /repos/{owner}/{repo}/issues"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#605a4ebe32a1",
+    "names": "result",
+    "text": "[{\"id\":\"memory#0380824de76d\",\"kind\":\"fact\",\"body\":\"User's vasishta repo is amit-dev/vasishta on GitHub\",\"similarity\":0.47929395744368364,\"shown\":0,\"used\":0},{\"id\":\"memory#808252326813\",\"kind\":\"fact\",\"body\":\"User's vasishta repo is amit-dev/vasishta\",\"similarity\":0.3937595322796337,\"shown\":0,\"used\":0}]"
+   },
+   {
+    "pointer": "result#70f1bdc07d48",
+    "names": "result",
+    "text": "{\"query\":\"list open issues in repository\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.506088,\"shown\":4,\"used\":4},{\"id\":\"document#91e30cf4889c\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues\",\"searchable\":\"POST /repos/{owner}/{repo}/issues Create an issue Opens a new issue on the repository with a title, an optional body and labels. owner repo title body labels\",\"score\":0.411373,\"shown\":1,\"used\":0},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.407587,\"shown\":2,\"used\":0},{\"id\":\"document#ed36410b4534\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/hooks\",\"searchable\":\"POST /repos/{owner}/{repo}/hooks Create a repository webhook Registers a URL the repository will send its events to. owner repo config events active\",\"score\":0.324426,\"shown\":1,\"used\":0},{\"id\":\"document#48524d8b134e\",\"service\":\"github\",\"key\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number}\",\"searchable\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number} Update an issue Changes an issue's title, body or state; state closed closes it. owner repo issue_number title body state\",\"score\":0.324398,\"shown\":1,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#605a4ebe32a1": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#605a4ebe32a1 says."
+  },
+  "result:result#70f1bdc07d48": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#70f1bdc07d48 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS3QgKEAgTGAI4AUIIdGhpbmtpbmcSDNGOf+7076U8OwNnRxoMRV7IkOpAUeJvEEvkIjAJjzwMwvnmb8TTN+biW5kB1GhiFhH4mwxRxH9U0o/REeGDkaPKsB8D86V9t8Ibu9Aq+gdaQzlRIDgnTnu1bgosJhTjF3TUfyDOPvryuHiJZaLKh3uH7/z4VukWnW67XHNuXCylxFTc8f+QObgwn0YpCZ2w/uZSOv7kNifhYzWeEw8MGjxYhu9aWMqsGMKCyleRnQ/yY/TZNigoDwaJfoZ/GHbW1ks5ZMwo6VIhHNerjMuguD3NzvMEiK4pW2nBqLoFzgYf2zVJ3HgSR44vQFOY/6yBZgpzyEjkfhqLBhphwwx9u0ZfkBzusIMIOSAGr07v7gJ+Bx2g8VME6yGB4kG4ydxEalUhksXDi3x1zHW+jfRzX3tdufWvBssnPew8kaCRn4mjjy5tNiy25czf02eKUoee+N7ugVbN/Or/XIAhAtHwZ5nGmm7UiPWqRml3sQMqCq/uB7LBJmynFywaOXMN2ebLD0kb5DxYZh6OZMxiGGrnMbmPWYyHpx4q5gij6a7qUT0uhSn52Er8YZ5Z/mAlKcun+GObTtfqeEztYfm2ztQ3ztWh7I/mXzBS57nVMxw33PPuLxwkEj99prPNe25n38HrrAlAwPlLex0jzFILnwN8xCkVqnEq6sL38ElCLX3Zi7L8HqTbfyPEFGzRQVHMI6tdb+B5j0oiuist2OMWmrKa/1hBdB5XFxm2Acu+hHOBBVCWfyNh0LcnwP2jbWR93a6ZL4Fbb5J5k+dZiuuDG2k9emaJwS0uOx0v0NHt1aZ8QNvWHP2pJQ1YD/+DV0E0L+oyKWFo3ItaRr/+bR+71Bjt7Z3f8Z2fvIGzolrd8gycl8wgjMNcLmP9EsXmrLmRMzk7rxZX7fhkAYR1twAUv6hdiJ2QEFvYRrZ4tNfa+SvVEeOlM8q5Idg2HEx2/wWZ/xg2SwaeeccnRMkq+xPQ80Ln9OTfijguq/jDpRmth4sk71aRbfkt3fc09vpcKmw3VUph955BaQnPIsJOb7z/vxv29jmg6HsBXQLLYLstynTdQjjIQztqv2yD10f/LWo39H7sXl1zlptU5/JNm+zorgLZRzQvh0uIVdAM8vVSDHJh4OK7ZFwVaOaGGOOnsNp+Fne3SeYyxOgchLy1iPClnQcFXRSV/IB2hqdnPpCivx2g/Ypw42m3XWHhfd9fgZd49iDPQiDKW3smcmNAVqxk/E+80LIQ7Xguy7pwK3h+olaC18kglloXDQFZQnwoZ+0bY3zeugkwgGrNtPNeZjwpdBLAVFqFDpTUWY22ETwTDrT7sT8WFyzx6mG+6kd3RYbzsQNoFv7W9AVtECVfV9hiB9KfpspWkWgXZUBFOYiLbdMfyU4kp9eULBZE8UY33RisbsgmUzalVfEzqYBgcFjmrokhfZyOjZyDuQYyvKuyLvBRL4FC6GefQSfTBhQYGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#605a4ebe32a1\\\": 0.05, \\\"result:result#70f1bdc07d48\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#605a4ebe32a1\": 0.05, \"result:result#70f1bdc07d48\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "result:result#605a4ebe32a1": 0.05,
+  "result:result#70f1bdc07d48": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

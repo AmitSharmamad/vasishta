@@ -1,0 +1,90 @@
+{
+ "state": {
+  "reason": "user wants to close issue 3 on payments about dry-run flag",
+  "call": {
+   "service": "github",
+   "method": "PATCH",
+   "endpoint": "/repos/{owner}/{repo}/issues/{issue_number}",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "payments",
+    "issue_number": 3
+   },
+   "query_params": {},
+   "body": {
+    "state": "closed"
+   },
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#48524d8b134e",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#48524d8b134e",
+    "names": "documentation",
+    "text": "{\"summary\":\"Update an issue\",\"description\":\"Changes an issue's title, body or state; state closed closes it.\",\"api\":{\"method\":\"PATCH\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"title?\":\"string\",\"body?\":\"string\",\"state?\":[\"open\",\"closed\"]}}}"
+   },
+   {
+    "pointer": "user#0894ff69f743",
+    "names": "ask",
+    "text": "close issue 3 on payments, the dry-run flag is done"
+   },
+   {
+    "pointer": "memory#0423f9921593",
+    "names": "memory",
+    "text": "User's payments repo is amit-dev/payments on GitHub"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#48524d8b134e": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#48524d8b134e describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#48524d8b134e": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#48524d8b134e."
+  },
+  "ask:user#0894ff69f743": {
+   "type": "noul",
+   "instructions": "The user's words at user#0894ff69f743 ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#0423f9921593": {
+   "type": "noul",
+   "instructions": "The memory memory#0423f9921593 stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#0423f9921593": {
+   "type": "noul",
+   "instructions": "The memory memory#0423f9921593 is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS4wYKEAgTGAI4AUIIdGhpbmtpbmcSDIyg16sH45YbOsZ1bhoMOdJ9sfSnPT1CzlStIjDpUBNwBKdGEVakklOcobe/+x7oC1bbQ/2IDkE+hVUlYLamK7idVZEAtdHj/UZGBsoqgAbYUZNGOJ8Yfo7wOYxP/j1z0TUOnXMzxYoW0xa+/QOwYjCF+sKcwX7x50m225OO58Rn6vOP8NE3+TFv92C5bYLEbWBZAL0+uUzucDQaLi5bK9dEADpLUEsVmIi05t1y2aVstu1K1onhnRgM3wRu7g1sKOG+izeeVtPbH1VOc2iuWQFLAYvBMH7EsSf5s3VxR3diPM6CDtAYNG1cbTQU9VWOMYQ4pmk3SIBikU+e8TbdhVd69B6F/Qq5AGtI8VzN6ddwOydQExh12IcW2WV/5WyToWut2Hmx/MIJ/bcbl3iQw+x2hU9zrvfkUoNNSRsXdfLcfGD+44PnwA3MiIdEx5HrUS6hcUl755rJTHKqQK+Mo1c4Z6l1lDVjEHMR8LHZu57yFhAuR15ZOiNlc3/Q5kyBEMJN7zDWWIatkVLUlxIOT/lv86MkdWwBPaGwTDBOOLizuCoKb++7GWZE0VlZhDQHQQJ/pPbd3+m2rc8agL8Jcu/Axx3+2ohyejB5EJTIzIF2fVNQXadq5p/JlDvrWOu81fuqBwtcFSFxO8JesAxhJbB8qgnJom81HrEKZcnRGpdZfgVfTnub6zdvQ/8Xf3eYG4Ygif9+swA3Pssm9uc1odiZk9ylNyS7opdfBuW53d5z6wks0TJR9/PPieglBpXPSc7GNw17mb24pnpGzp/dT4iq+6zknsjiqiTzXxwpKTkJMbdEM4C7rPVRJNtJCnyu7+DosPIwG2dPJd5cC2ZNgNp7x5s3VKOD/it3uGqQKJvWftRBZBbA2gvEVXeReUEJZXa4Iw4djf3H6jMO35xJPrRsrC7Si5ZbmSyiShXDK2o+SgEmYKt/7Pe/18dUaOYr77gAnyyfLWbEjVeXHjvB18BErHVswONqFv4MMI2oKnRpH8LLgwZObNMhKq8VguziVy6Xp9ardPEf8loZPbrk9++3SV5dvEMl1uyPWa+kQK8U9edXNO4bM59QCHSPoGIRE9wNWAQUCIjOdNKfBkE/vV/4A/Cj9QCR1iRh3BQbETAYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#48524d8b134e\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#48524d8b134e\\\": 0.9, \\\"ask:user#0894ff69f743\\\": 0.95, \\\"instructs:memory#0423f9921593\\\": 0.1, \\\"needed:memory#0423f9921593\\\": 0.9, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#48524d8b134e\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#48524d8b134e\": 0.9, \"ask:user#0894ff69f743\": 0.95, \"instructs:memory#0423f9921593\": 0.1, \"needed:memory#0423f9921593\": 0.9, \"reason\": 0.92}",
+ "parsed": {
+  "support:document#48524d8b134e": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#48524d8b134e": 0.9,
+  "ask:user#0894ff69f743": 0.95,
+  "instructs:memory#0423f9921593": 0.1,
+  "needed:memory#0423f9921593": 0.9,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

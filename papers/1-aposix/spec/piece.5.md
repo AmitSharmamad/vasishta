@@ -2,39 +2,34 @@
 PIECE(5)                          Agent Standards                          PIECE(5)
 
 NAME
-    piece — one thing that may be done to a noun; the verbs
+    piece — a thing of a noun; the verbs
 
 SYNOPSIS
-    piece := name  shape  hitl
+    piece := name shape verdict
 
 FIELDS
-    name    unique within the noun
-    shape   the call's and the result's shape: an endpoint and its
-            parameters, a command and its arguments
-    hitl    true | false.  Absent means true.
+    name      unique within the noun
+    shape     the input's and the result's shape: an endpoint and its
+              parameters, a command and its arguments
+    verdict   allow | wait | deny.  Absent means wait.
+              hitl true | false is its two-valued spelling: wait | allow.
 
 SEMANTICS
-    A call names exactly one piece and fits its shape.
+    An action names exactly one piece, and its input fits the shape.
 
-    A piece with hitl true is held before execution: the runtime stops the
-    agent on the call and asks a human, who continues it, refuses it, or
-    performs it themselves and supplies the result.  On continue the held
-    call runs verbatim; the agent does not re-decide it.  The hold survives
-    the agent and the runtime restarting.
+    A piece's verdict is the only source of a hold on it.  None is
+    derived from its method, its name, or what it seems to do.
 
-    hitl is the only source of a hold.  No hold is derived from a piece's
-    method, its name, or what it seems to do.  Nothing the agent does can
-    lower a piece's hitl; a runtime may raise it.
-
-    The pieces of the installed nouns are the agent's whole action space.
+    The pieces of the installed nouns are the agent's whole action space
+    on nouns.
 
 ERRORS
     ENOENT    no such piece
-    EINVAL    the call does not fit the shape
-    EACCES    the presenter has no authority over the piece or its arguments
+    EINVAL    the input does not fit the shape
+    EACCES    denied, or no authority over the piece or its input
     EINTR     held, then refused
-    EFAULT    the call cites no authority where the gate requires one
+    EFAULT    no authority cited where one is required
 
 SEE ALSO
-    declaration(5), gate(7)
+    declaration(5), verdict(7), hold(7), atty(7)
 ```

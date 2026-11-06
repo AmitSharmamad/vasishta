@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find the installed service and operation that reports a GitHub repo's star count.",
+  "call": {
+   "query": "get repository star count stargazers for a user's repo",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#83434e654e00",
+    "names": "ask",
+    "text": "how many stars does my vasishta repo have?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#83434e654e00": {
+   "type": "noul",
+   "instructions": "The user's words at user#83434e654e00 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS5AkKEAgTGAI4AUIIdGhpbmtpbmcSDBnZNE0UuXM8M/DnKBoMmtf6BBWrjBS3rezBIjCzQx8y6KggQOnpMKWQxbViaE0WNy70+NI4uz/p/7nVgftLkTsrDV60ioUff9pp20AqgQmSkkt4VFUsoFCQJtXMKhDJXKiE/IG0aUmUsaH2ZersxWrc0fIq6rDo4ZldICqu3k5ZRq+ylEECWfUsVigID2aX/wZSj4XKrKKFTOdqZPydfbbI6wcHW0rxeTHmfhriaeRnWT9NwKJpTHsIqKTbjbrbfnujHGNH74WOWJgXONOuLzDFH5wfLiNcQlCRF1Sh+VfBhNlaxOuUsJaGwhwwpH7QjWiHG9Xq+GFVHy3E5Jwb7pwkuMkXnD8rpyLayMUtkHKlXIGkbG6x7eC3cfj/QSm330FpP7YGnTBu2cOOk7mXgWSoI4dmnKcN7HbV+WBuf7yND0ku6XioIiMhk4ybIRqr1fYg1lmgcaQCPth1Z+h/67Yg/SDqMmIwl05TyTWa7k/vT7wljva1ocAcbGJiAiDV8wO8WX5ShymHxTL0x4uf5HrfstEbVMwEW8kwlv0qvb35LV/ly6vD7CxUeB0J3r5aiIX5nnQQhT8fD1DVQmeKcuOuK3w/Rh23oc5w5CupcOxvSeO5loN9ozIfKCwoeW2l3Us2utd0IxaN6l9gP6z9a62M/vgxTc4N6+1HBCFjKqeKxS8b67/PHzhu5K24z2NLaq2ZGxtbwCRpfxAnZOfK+gXlDavdGhoS9ZPt4IB6oQhuVZqhjoQBevBs0+DhwMYql7D91QRHm2OtPAei6WbldTER15QcZGnPuns/D9ONZU7bibiQ/saaIOkfqFdffoON00cnZu9hskoM7EPyGhbTcs13cnNAZlbae4Jxwm5ugpPI4KkdehKfP7zPKPlqmLVaop6Kw2X3MjN2f+Y5rzMWoK3h7pXxJ9Alv1zuQLn9uTMGBs0GfxzPCrjvsLbcZsVLoJ90Qt3ZmGKEAceehin0V2RnUksU5XAqBA0ep8/SA4ezgo/P227mNWVLkmya4d/N6XAZ71hBddsylSvtrd6NGH+LiGWQtq0MQyiEDXkN/rT4HhGZiMtlGKoSP2C7Kp+Yt5l4VjhG6UKNTLHTP+DOVu3rBJ0u4OAL7fJ1Z8Kr80gavQqeo++KMr4ic7NlCXnaQioUF/kWXE1mZVHJB2tDvyM5NTyDHeilnp5xppsI6n8Rq10SU9EtZDYY9icU/H7duPCbUfLUDKlXaGtv08hoKNxBqHeIaliKUOyIdnSn7R0AMoIkbeF+UywuraT/930SczKi35O4gt+gsrSPJczjNneI5H5A1ZehSzCzVw6QwgVqrCDtZ8Pt8uUZVWuKZpvgpgK1O2v6+uFKkmFj4TU3ElqSaWB+kF3lkMeX5tjwlA7zQhYKG8TiwQfjFGRHrOoCYqwjfdYRgOMkPkGW3gV6tqZp9R8izt3/iKX1mnpdyDOohZMRyL+5rCgD6uP2WhnjrwHziIHfTmI8ZXl2Vmx2MYA4a2ZNCGLEjBXE9eGzMRDjn4Dvut7WwcJqGodO2+Dfnsb7VSesUCGw2DriZAkzn5EQHlZQKRj7u5kBkMgQqP9agPHv5rCWpYw8IRjVqiytJL9lCQ/Amj8RhexDuzyFYe1UNbU1Oc4BFfCeWOJ5VCD3GAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#83434e654e00\\\": 0.93, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#83434e654e00\": 0.93, \"reason\": 0.85}",
+ "parsed": {
+  "ask:user#83434e654e00": 0.93,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

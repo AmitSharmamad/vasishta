@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operation to send an email",
+  "call": {
+   "query": "send an email",
+   "services": [
+    "mail"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#199d33daaeee",
+    "names": "ask",
+    "text": "reply to the hosting invoice email saying we paid it on Monday"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#199d33daaeee": {
+   "type": "noul",
+   "instructions": "The user's words at user#199d33daaeee ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSrAgKEAgTGAI4AUIIdGhpbmtpbmcSDPe1Mkyn6Yv2MVd8IxoMSgyWhVZlB7kTtwp9IjB5WktQaS2h+074n0w5huQU6+lZeAlz+hXLZmn0NudTVD0YwN3BsjCcyYq3c3lnx7MqyQexwK2QpGi680692ZdhxAxlYWDcV93HaEyc3648iR7DDCLlO9wfxLK5aUyXtWWuy2DML2criVHcTsWuTJzC4L7J+zImb9aCnukmf+dNbLmxKv60ZpmuY6598IYKuYpHchOew0i9ajSCAe4MrqYT6pDsyWUK2zxBvTbxLulnb6800IraxPcCkmSqtz7Q0a3tKzB9Lo3nl8lvVHl1aVpvuBGax+Z6Qy5LV3Q/u9DCDq0KrlBXB41OdQ5nNkU6CHwr/nThcebYd6KO+4kfy81n9z/lxSkbsMiNBpTBRbjRGYwSAbCdqmqUvnxwgcW8PenHwDLq2CRNKEPeYL7zsenAQwozDBwlAYP2RdQiAvbqEzO+pIVU2TQfhfEQBi0p9FPOCXbOrfFp6fjbff29nA9oXoRLDDjmx7Falu1f2fKykBJQ7FObM3xDSE2u72k4AMWpcswX299QBTo82vmPUAQcBw3w506p10VYReAYv1eRgfM7bK9cg/PIeq1sqYlgEvyTbSGcWFiHeSENKDjghZ1eALNysqWp0MkXIu2uONAE5C9KDuVHmQH+mbtGGjDuU1HxEZWxpdQUZBkU1EYDTU9cTfA+2V2bD4LsTgnnVtE9/TFUajNHedTiNLvZJ4YYkpVBJkSXQ5SR4h3+1X0VGujXTS63t2n0ULPXP/f64tnanoJuQE6vGqbra03Q84WWRT8HqF20axibMr1k/JC/RhQ/cw8X8hKWxErt4Qv1eJyrUJm5eFqPo1rArbbPZhMshcYP+Wa9kc2AKmQ1MHvIiuCzWS1W1CTbCxEAnpQxTezoy/JnYe1lcrnrki0pooU6+/Sap1RhUVIKzCRhSmek28wkMmHlYaU8s8k1LmL+f1WQ8Hl/PS++iUSsl3VAFepxHCbgZhIJk2OpBdEhUWLZiRsu2biGzDTfHX/r3kMLn/tsx2RWw+wsF+TvOl0jZXBEBn7CLCPQBj1APc5q1+gAItSf8ynCi9yZry5iNEmSNvyrKqWmyES4iy9DMflGHxZvm8wDkXkivhQjCvBF+PZPR5XGFq3Qtg8OYaMFEXmWrYT4HQJv0I8SSfbw48KreSBdFso6iFCNM0WGwfiJnx78ZjsuT1JzzOvvYt0Ul56Xwzya3nmjHWYtslqMNf9xkw3mrQqWMize/RyVjS2r1rIaryKeqGkOo/Bsf8PBBIgDnFwkKBqUgGCIj48L9MuhjGsbqzh6FeLR1ctPwH0VHrIB7BwLw869Gqkfu3hVe9wNs9ry6WlZE5IPah9D0e6Wzdm3TmLpW3p3XXwRN4T/UjwYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#199d33daaeee\\\": 0.85, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#199d33daaeee\": 0.85, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#199d33daaeee": 0.85,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

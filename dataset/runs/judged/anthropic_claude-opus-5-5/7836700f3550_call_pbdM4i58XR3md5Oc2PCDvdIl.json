@@ -1,0 +1,54 @@
+{
+ "state": {
+  "reason": "Read the GitHub repository-listing operation and its pagination options.",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /user/repos"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS2wgKEAgTGAI4AUIIdGhpbmtpbmcSDFcVqJE36+P+ZnNsFRoMiW6uPXdbYRXgcQtEIjBDj/b4dI3kqefbyXQ/+SeOobfuppas6wdYjs7dKtQZDPZE+cYxtVCcdRTsHfyaFD8q+AduHzKZTUohix7sbKcBfCmsZDu6cbsIUzPDnGmEZfBqzBOpq54WgkFvtZTz6S42h6OqXCg6f/fnbCgFlq6hHn1zS4zQ0AM/K/wCBVSnKjOejgiucmn9lWLSizQU6C2YdUrK/22/v9n8Uy0BNvKfbqhdYo3y/OPC7dsdG8RHVao7vFTFdekFe4lmFmC2z0xaITHj9oY6caGIgd2oGmb4cOwyuS7pO3OO1xeRk1L7cAIjeJ4rGUSxLRMVTknVMQUmbkJxtenI8LTRhfPKmOKp9xetekpaf2Td+m41osFYb2TX1JBHa9pgWmugZbx6iyr4MvvI1ylDhwNTxAnPNf7bIt5loPdRCHK7KCTaVj0PfyAJqE++2lQ0M0JhkIGy80K89sd9tt3jLAO/YssfNB/y2drO9n7SFaoZMADjV2nnDprw9Z/Fk13loVz6shy2a58TZXf+BBu6gcpiLIw/Ie/cjS6Qp+a+GAtv//j087QJ80iOTEYTLAQAJpSGj7eLivpUE7CyFzx9DnbYIAhOgOhIU8mfsHdP2RjBmQrQAlFFTHd0g60Nup7WDhm/PrdoomFby06nqLvzxkp/6X2wit5JMaTZ15RfKjhkyjVVqykTO4qQvwL7wSOi317b/m36q1NDsHL9N9rBiOZJC1yC1bkuEG4Q97sU/SgCSVGUqtyXafQXC7cG+X5alOrVqo+Q7BzTdRyeGqRcc5XGHfnsBp3Yyv6DZTFHqbWkGMXCSP/rYaS0MqYiR0BwD/uU4QjyiefBmUezvpms3FtsFf1V9eFKNL4J/oDDcka8+D8p4TOMGhSyA1QtAnVuHl2SibsLgclyTDJpk4tEppDhCRQN0Ss/UVXHP2b62HSc3fX37fcDkrQ+Rbcz0k+2AWbxJ14Es2weQZTVhOlS9zCbjF02gYFapx7J/85FUYk9MtmfqPV+z6txjtZhNor8HvLKirNcoFz0KcNAjaGeMeY53Po1sJs1Bj+TQqx8yBgLNtbZaJ9OwkON1ih7h92iUJYw9rsubAFHtJ6WHbvCQYbtSzHFVfCaD3RaTnpaBvSi/avb8WM/I7A/Zil32kiu/Y57L1z+RbI0Kc4r42kJTvh5IqBQc/E2XkFbOlmY3loTHCXMeIFLZxqP36644/SXVfnlSOxuCWbknpdvHdg4U1O9jRU3k1qTQCPStK1cnibJlvvs9eH2SFjoSeaokfxBa5zkBZ5PAsPbt/WWdI4p/CvTSSGOHdBvpIHx+o5I/5Be6DdeGY8z/LTP/fvmUKnwbd0AWAHOPR2L4B+jWUPb4zVBAJBko1GBNbBuqXh272zsVMYcVCd990RHtSfd6HU15i+o0s60oE/VSQt7sx+pY1MrQxgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.6}, \\\"arguments:document#5a614d2cf678\\\": 0.9, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.6}, \"arguments:document#5a614d2cf678\": 0.9, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.6
+  },
+  "arguments:document#5a614d2cf678": 0.9,
+  "reason": 0.85
+ }
+}

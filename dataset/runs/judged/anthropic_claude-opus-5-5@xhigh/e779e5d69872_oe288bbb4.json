@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operation that reads the signed-in user",
+  "call": {
+   "query": "get the authenticated user",
+   "services": [
+    "github"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#2cf1f332c23f",
+    "names": "ask",
+    "text": "what open issues are there on my payments repo?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#2cf1f332c23f": {
+   "type": "noul",
+   "instructions": "The user's words at user#2cf1f332c23f ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS1AcKEAgTGAI4AUIIdGhpbmtpbmcSDIYns4aQzj08FThKZBoMrwQMXwS+z8h9m1+PIjDYw8rJqEZpWN19LOVvNg70S0PbGW7eTqdtyFd9aZfTy8ucjvGHsxWZWTFfpzomAZMq8QZxTkxmtMe5cFZTnDlamYIo6ofU/gsZjiibup1+tTeLHFDmFFCZCFID+Ie2VBo9BSQamZfKMDmid8uNP6Hwl4xNXZUBEn5MHgCnNvOCQzh54DGz/O0wiQ6tsnu5b3wtPP/aVUtbF3bva/+7bqEmO7eQNQ4UQC2Wn+HjZm7L/EuZa3LGA8+vk8JRocttat43w4RnT+f0Ufmmpc/YLWhVwQij8t+11VSt+AqI54e16F75BEPk4E4tS7jGJ+hT1qmF1acEemQrg1aNzx2uKwptTpM2SGmUVM02uBV9cuvUjrJWRM8b6+EEvM3Ec+GGDZ2vZO5bVuMx9QGVOhyfauyb4s1lUSk/Iqc1PLgIhHFmVIe/3jXNW9AM8JV49sqZFCJhv2ekUQkFWpj6ZGEAYNp9/1tNcuP0/xPiq46W+W/xPOAK6kLOtZlkRpW9NZRVXtAy4TTGRrSKigmZ8qFTvNjBSlgGeUJ/nBzwBiw+27Jf2lLjhdi+P/p6RfCLvIGzQ4yoJdaaFB7scM9SIP7U+T0tmptMPOCSKvXMuCTaAnt4I8Fhv4gjxi8Ky727Bft9r9xlqHXmnMEeZaaNzwALj6e55Kl75uxhhTVXPGWP79zTZBsN4k1E9w6ysItYTFgfCvNmn+H/OsDHDPC/iFLWLxL5f2XnD9VbwXBbhNo0wmTVVS9n4L0iA4EQ3j1HQooPybdRVVM46/wjWZg9ESnOzHOPWB7+k6UF1QMUQMH0AkEdoxyc1ruCeKWwzBY1stXOCbCEeGDQuVEpV9Yon1/Je4oytWRArv5iDWAiS8MMByMe3xRTNAOyYZElw7grfGcVCV2ydhFRG+o9szL/Jxdq1sAsDVCzsgPX6x2MiVp4LwoSem5KZJgAwI6EcnxDXJ0ih+qdm6jPcDm2sh0a8kZVQGawX9ktf8Oo+WBwTp+//E9xkYk+bsxAzD3oj3rwmZX8eMUsnsLkmY3YD3qr/1xCMKIaNdHgEEslLsrmhTVMoi8BnInnMP6HFnqahztaCfKgpSxES6C8TNGSdVb2EF2OuoO+UcJkeciySubyxIv1M0ymexYCO2VKgdvNUxTByDflF20vNSGyQntlNnhT/gRDelsEdhNwhvVZFDxqcwbgimwIECacMHbxI73yTZIrz5oxpEPO5g2GJzQiJpxqXAHeFLOIknpiVxgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#2cf1f332c23f\\\": 0.82, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#2cf1f332c23f\": 0.82, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#2cf1f332c23f": 0.82,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

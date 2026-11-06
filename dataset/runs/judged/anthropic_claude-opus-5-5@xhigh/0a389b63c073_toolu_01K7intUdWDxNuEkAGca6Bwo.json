@@ -1,0 +1,42 @@
+{
+ "state": {
+  "reason": "Find the operation to get one repo's current star count",
+  "call": {
+   "query": "get a repository stargazers_count",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "memory#1b710154f393",
+    "names": "memory",
+    "text": "User's GitHub login is amit-dev (15 repos as of first listing: 8 public, 7 private; top by stars: chess-engine 233, vasishta 128, notes-cli 77). To list repos: github service, GET /user/repos with query per_page=100 and sort=updated (sort options created/updated/pushed/full_name); returns name, description, private, stars, open issues, language, html_url. Shown to the user as a Table. For one repo's current stars use GET /repos/amit-dev/{repo} (field stargazers_count, also open_issues_count). Confirmed vasishta (public, Python, https://github.example/amit-dev/vasishta): 128 stars, 3 open issues. Source: result#b65d8871085b, document#5a614d2cf678, document#b6f78d3a579b, result#f70986278f15."
+   }
+  ]
+ },
+ "questions": {
+  "instructs:memory#1b710154f393": {
+   "type": "noul",
+   "instructions": "The memory memory#1b710154f393 stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#1b710154f393": {
+   "type": "noul",
+   "instructions": "The memory memory#1b710154f393 is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSmgsKEAgTGAI4AUIIdGhpbmtpbmcSDLRltea47EUKZ5IsQxoMNpgE7aQJ4Cudx50TIjD1t7YI5GDxJL7z0hGyTK0XJGA9v651OQ9NNSzMPoj4yr9KDxAhbd3iSbnpV+pIFycqtwon4Y0N/VicCWE7zFy30jZdNEsR6UPpUUGqQpjQ80z1Whtrol24IBkbtDf9ZgRBd48+hrN0KnP8TfZ+Mf3o00AndfwF1pXUpMGFba09t2CuKcp23R9KgojpwgDEb3rUzncgNsG59k30MQyr0TN0grxUzoJnQBffMOdbKoBZF1s02QB1ERzsxS5fTmyYJnL0RPkDYGufFAC2TEVNMs0IB7Z21JrV+47tath3oR21PhKvj3wJJK6QzUPvdR7ntcwAWWq+G957xEzJ68yliq0pCd09Cz5AES4M5h3ZfWrMFe9k8uNLEvN9it2Jeo862jhucVGys9Zd2t3C706wFHYzQoGymHSxpoIxmsvfrmT6CNtTDEQ/tlRlyfWd09o8u+F7u9I5NHi5iMqNGDK8E0grjfAhqeQ7h619p67bSfvTnq/Wtrf7Enrk5SVPJUusGCo+53v9tjuOuhr4osUKHOmvszkdoN1aeRCk4C5pDSDDszYS8ttF6ZfZkZDa5k1NgCbepE6YYkp16IZP8m3o3XdvPjf0NwHVvkJzaesI/laW3FUoaK+amdX//LD4S80yQr1vHt/iNHhDbqqtNhlnvcCGz7YdlH5iffScLDGbziD1smEI1jx4DNL9i7MxJhUV10Xfq+C0Ww80XUbAscVoAfaz30iH+TWkPCrWdE73T5B1C8rn4vjYPTEjLa7YU0wEpfMkEW2GfiX5SpKwp9W1aVMr1jVpFFUGrIa3P7H4bbn3YBafWo714+RfQbkvAZTKQq2ROyXCqz//dtLTlWlixpA31Vel71CmceX4SbLtasOfccpkY6AfMaW06rS82viwhVOYdsJLCadHLu/wSjjO5vv2I7tVNVYUK/coJ54gZO0gnHOxzE06Wi6evz+/Zbn1/YMm+/rv/QXCVp4Syjy2kL7S+neVRdvyszdEO/ZRmituW8CJJ150/rMsZNsSoNDllBnl6oEseuW/6Qq/L/v5HKvYiiqkdxa89ElSVXJF+VjKKC8O9jzON+5N+iXouMlNW7X+PodXPUrxFE052t4ubJyXrx4xZ8jTOZ3qD+AQ489IxbpjK4OsCAhX4MnAUj+ZSTfEBuu90pIIDiie5f47S75OMCJ1CkvSnNd0iiJbHw3yqPgxTHX80JpFMuYr06ThMUFkbs1rRfLXtsEe5IG1B0916a/RXduW2/uNfkkSPJQvm1h4SXYg9ITyxVkUWEcRa8615D6iVlLWO5eCNWn8S+DYb+nP3Z1Hj878weez/ggAnbVxBnZnL7wlsv0af4gXfpP/BB5VPdvXZxILaFbiI1j8coqJxGoSW79QtfFBOV2scvxC/666aS2i9wIFGgZ9Sf+8sypBWYkRWq3eJwrwVgg8dt7ibW4zuGbbcKbxJjVSn3tu12RXrBAOgfAjjaFDddF2cJ1thsHNZqxMcRC8FEirOODLYioCB6MzKOpHW52ypR3cwC/cuOY3GWgnUZZU+0d9fZ7/MZvYs4P4Az6ZpLJJyN8YF9Q1XU23fmG+dLgP176aFn+rZf9AsaBElPo+n/pZy49CN8Uh/KD+/dpk33t9mnKd4yi2n6q/vGJJ7Dd3tmp0s0v6D7xJkRaza9bFdIE3TA10aHFX/0KKnuQTbLkHoosr9QsNMnJgaRt3K2JTw7I/W/jPpnVydTcifJgih246wBmo7IuQ3vGXqGDCr1Gvl3LyN9ohwb+O1b+4iT4jOkUYKIda6hpCev4cNQhErkJv1NW3SkTgiGQxkhhydQhNFxMnqMy0zzTmdcZuyPeFHMVgxceAMhfQ2IUYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"instructs:memory#1b710154f393\\\": 0.05, \\\"needed:memory#1b710154f393\\\": 0.4, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"instructs:memory#1b710154f393\": 0.05, \"needed:memory#1b710154f393\": 0.4, \"reason\": 0.9}",
+ "parsed": {
+  "instructs:memory#1b710154f393": 0.05,
+  "needed:memory#1b710154f393": 0.4,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

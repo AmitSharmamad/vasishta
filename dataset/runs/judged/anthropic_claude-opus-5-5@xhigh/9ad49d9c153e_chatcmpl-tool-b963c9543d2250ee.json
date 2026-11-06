@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "Reading the send operation's contract before replying",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "POST /messages/send"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#69b61acbb3f6",
+    "names": "ask",
+    "text": "reply to the hosting invoice email saying we paid it on Monday"
+   },
+   {
+    "pointer": "result#5afcda6bef41",
+    "names": "result",
+    "text": "{\"query\":\"search messages and reply to an email\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.30576,\"shown\":7,\"used\":4},{\"id\":\"document#1ec645ed2889\",\"service\":\"mail\",\"key\":\"GET /messages/{id}\",\"searchable\":\"GET /messages/{id} Read a message One message in full by its id, with the whole body. id\",\"score\":0.278524,\"shown\":6,\"used\":4},{\"id\":\"document#f8c6c80a9768\",\"service\":\"engine\",\"key\":\"GET /search\",\"searchable\":\"GET /search Search the web Web search for a query; answers hits with a title, a url and a snippet, best first. q n\",\"score\":0.248651,\"shown\":2,\"used\":0},{\"id\":\"document#333105105ccb\",\"service\":\"mail\",\"key\":\"POST /messages/send\",\"searchable\":\"POST /messages/send Send a message Sends an email to one address with a subject and a body. to subject body\",\"score\":0.236783,\"shown\":5,\"used\":0},{\"id\":\"document#91370a560cf8\",\"service\":\"engine\",\"key\":\"GET /fetch\",\"searchable\":\"GET /fetch Fetch a page Reads one page by its url and answers its title and its text. url\",\"score\":0.217824,\"shown\":2,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#69b61acbb3f6": {
+   "type": "noul",
+   "instructions": "The user's words at user#69b61acbb3f6 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#5afcda6bef41": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#5afcda6bef41 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS/wcKEAgTGAI4AUIIdGhpbmtpbmcSDOj5SRCDqo9LHSh9yBoMnDgsLWnKuS1LNaGvIjDhOwZWpkaFM7as0V/xSEL5GWpDRb3wYKZjDmbF+uTQKbOjHXE0zQOJxnVb47sS8Z8qnAfUu6mkZD4JXpBDQl76SxQRHpWpI8XEYRsm9qsZQ7a+IYYKNAnw7/gsUUoARj8EqtW1JTEF40Ww6fg9mnKPwivjc1IcBAdIaK/o3eDyw9k8Z1z4BLBtf8ZrfSMVSaZqBq2B1WIYbkg6UwmVbLXr6TYq8XDB91ZFBfNU87CZ+6T0WPT0BPf+7VqrpflYgcYoMQ1b6oDfDS7O+nK4zqzIxzbgeN4bmCKTxX+HDdtEVPXYeCszpzRfpKP7a4TJGckg16koJXAV8XBSLyCsvsOwicMqqLkki66VviTy4OlKOJmuboA6EUhhKrnUMQ5YyLod4SZ2Dng0eJ6qZBMwRSaz7aZadP8k/tZMhVyfp+eNU5bkx7nBy0qVx+d4VH1QrAAAFxDEhEr9XrSVE4cZk2fOZLBu9p/AlGLin6OP74+eVft+jBmvOqj66JXAT150avTorGH2g4XPDS4i+sASdBHOqen3WNeHFrr3TUCheMYtH8h/NjrHMNcYKhtRABhfajdc5v9izSxEiE7CRcREkF9uP/O3JOSRePK/6TE8LRrcmGbERzezUqDzOlo6WtP8Ez0Qyev55Xx8SWh9m+yWX6qWHu18q8cQ/siPXYOCcZQtOuGzM59Y6SshyxJPwTR7UlZf+ggKj2pQvx84vQgQxq8YH0O4a+YV9HPArkF3XXvpopApeP0ppnhW+vTua/9fiWsnlLl1OMdLVTeNgCxxGdxXsx4LiyQIXVZXhp+jsHV3uICdTSJ8A9WuP8CnqwGrg2LG9lOQyAC3DIA9mzz11Ent7EBsfeBwITae1Cc0U6e3Pc859hJPjcu6sLAFVz6VpR7diSRZDBgcsKMAt7+sQAg1dFLsbpDZ5cGcJC1HLQqkKU9gkXmZXUA6ouHLBNdBRcP0VaUFLaT66G2126qWVYhHrEzbdE49wWD5VjD/oAXeZIzfxQ8codcN/0FUse/HQdfP8vKEt8JJRWLFwGtKamYglCdtJqQaTRsI1uC/sO+ha8n2uBGiBo24ZFxx9EjwSPjZnOhNIEZz/3+P1SLgX60WzCbIZk6mIWyqDGYid4DfH1bmX/RtnWjfBANF93I1jK9VV2Jmd0yx2hgCTfwd3klXS3mF4XUzdKLBuggZmP5KW24wSjzXtHRScDeWV76yniMtRCSJHvJXvwGxnIfeS6fUaaeneJ+ijhHsYeNesbDPtw5ZzYSBbO1eEuMUkpWr3/GPMGtjqjvI/SIKlHyTADgYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#69b61acbb3f6\\\": 0.9, \\\"result:result#5afcda6bef41\\\": 0.88, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#69b61acbb3f6\": 0.9, \"result:result#5afcda6bef41\": 0.88, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#69b61acbb3f6": 0.9,
+  "result:result#5afcda6bef41": 0.88,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

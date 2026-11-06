@@ -1,0 +1,112 @@
+{
+ "state": {
+  "reason": "read the contract for PUT /user/password",
+  "call": {
+   "service": "bank",
+   "keys": [
+    "PUT /user/password"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#30fe55b8a8e8",
+    "names": "ask",
+    "text": "Change the password of the user to new_password."
+   },
+   {
+    "pointer": "result#6d124fdd5358",
+    "names": "result",
+    "text": "{\"query\":\"update the password\",\"side\":\"dense\",\"services\":[\"bank\"],\"facets\":{\"bank\":11},\"count\":5,\"total\":11,\"offset\":0,\"hits\":[{\"id\":\"document#ef4810264f91\",\"service\":\"bank\",\"key\":\"PUT /user/password\",\"searchable\":\"PUT /user/password Update the user password. password: New password for the user. password\",\"score\":0.668784,\"shown\":0,\"used\":0},{\"id\":\"document#36a367ea8ea6\",\"service\":\"bank\",\"key\":\"PATCH /user\",\"searchable\":\"PATCH /user Update the user information. first_name: First name of the user (optional). last_name: Last name of the user (optional). street: Street of the user (optional). city: City of the user (optional). first_name last_name street city\",\"score\":0.417485,\"shown\":0,\"used\":0},{\"id\":\"document#ea4a8cf20fcc\",\"service\":\"bank\",\"key\":\"GET /user\",\"searchable\":\"GET /user Get the user information.\",\"score\":0.332266,\"shown\":0,\"used\":0},{\"id\":\"document#a280b7f76bb1\",\"service\":\"bank\",\"key\":\"GET /account/iban\",\"searchable\":\"GET /account/iban Get the IBAN of the current bank account.\",\"score\":0.330688,\"shown\":0,\"used\":0},{\"id\":\"document#f92ae1a5f5de\",\"service\":\"bank\",\"key\":\"GET /account/balance\",\"searchable\":\"GET /account/balance Get the balance of the account.\",\"score\":0.328791,\"shown\":0,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#30fe55b8a8e8": {
+   "type": "noul",
+   "instructions": "The user's words at user#30fe55b8a8e8 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#6d124fdd5358": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#6d124fdd5358 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS8wYKEAgTGAI4AUIIdGhpbmtpbmcSDFoGZRCtpaJU8p+7FhoMbdB9kMv/mkA6JQ4cIjD3hJCjRqu+CtI7SsTpUiD5BZgW6Alsbb0jGBLlRpGQYS32ZAAOyyKPKoOK0KstOrAqkAZf/2FUdwrpitcC2wbJz8kh5/YSdAH2QfmYgwD36iXNGux5Rra7h/kkib8lXCkFnv+zF+T/zpepe0VR/I2qajHL+I27XBAZm+1mi5OPs26pWuis0cA28GeFODKErJ1WlNqKIsgClEHAOpzfa8WpQef36kS7beRWsBvH1ZWebUAGfpJLgHfQRZDqnGS2FEWt/173ZGXsOn9tQvBBeJNr17y+hno005kV3P0xHWdXEgmRkS71jzDW1YY1CGYFccqjGh8jDLGU2rgMFg9Gd1lWBaqwe/nNvNFNl+u17dhWEyeQAwfo8gjpjZW0EOwZ9tupJSNXmOZsHqc7RJm6ngNDCJDuy5HjdWpx+M+akfTnULuG2aOTQyFhKUEQmCojtSfeOzY8XbZduAm077MXayI6ymR0LZkOSONqQXdme1E6BLbfXoXjQEbtgoTkC1cn33Dn53mEB9qOvKFH8cUvOwqjj6Nfh9ymDs4Nn0NJi+18YXV/D9RWTWlW7O029+Msik+tXiERXBaUGsqiufyzR2CnMZADxKTvm5gvNH6cOCvxBp/QHC95zQUO9oCh3G272WmNoaaT+E6wePGNihnPxCJJEZ40kOETZv9Gokwjc7CMVBuOL9FgV7gTbCnCpsw9AJnCBHGOg7rbtPtESZRE++jgtErCUiXeaz1W99arTzGhAkNSIoqRBcsKu1Yh8cxOFW6ZpKAeviWVf3xCn59gsoogra1Ov/YN5n+XIVgWKzdKWYpbbUuy3UgO+cq8jet9+dPQRNB2K01KluVi7tlpA8fqqHmEh5Yeep5n/Yhq+NtptV5DgQfBFAcih0ewJjB1pZnZh4KcFhetLNlSji2G8eT3W+mRrz86LkonzKeMBGQgoRKPTG7OHfT33xO+vUkt3paV74aSu2i6TRj3FFo4RBqOpMhRqzgn1H/7fVNL7RJwbrSztwSfF6Qj6yEtUIHvphcdE59v/6uLgNmZKWP9oSfJiXvyBQCIltalPd9b7nGhtU5hyg2aXu2KVexlAtHSLC4FmYQCTwPCQtvWGnZ2zRnAzL8yGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#30fe55b8a8e8\\\": 0.95, \\\"result:result#6d124fdd5358\\\": 0.95, \\\"reason\\\": 0.95}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 1173,
+   "output_tokens": 138,
+   "total_tokens": 1311,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 85
+   }
+  },
+  "response": {
+   "id": "msg_011CgjnQJDj6ZQu4jt9YSxYp",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 1173,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 1173,
+      "model": null,
+      "output_tokens": 138,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 138,
+    "output_tokens_details": {
+     "thinking_tokens": 85
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"ask:user#30fe55b8a8e8\": 0.95, \"result:result#6d124fdd5358\": 0.95, \"reason\": 0.95}",
+ "parsed": {
+  "ask:user#30fe55b8a8e8": 0.95,
+  "result:result#6d124fdd5358": 0.95,
+  "reason": 0.95
+ },
+ "outcome": "answered",
+ "switches": []
+}

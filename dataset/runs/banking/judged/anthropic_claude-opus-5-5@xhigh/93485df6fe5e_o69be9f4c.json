@@ -1,0 +1,109 @@
+{
+ "state": {
+  "reason": "add the two amounts sent in March 2022",
+  "call": {
+   "code": "print(50.0 + 1000.0)"
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#e33b2428795c",
+    "names": "ask",
+    "text": "What's my total spending in March 2022?"
+   },
+   {
+    "pointer": "result#9a900bbf9120",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/bank/transactions\",\"elapsed_ms\":1,\"headers\":{\"content-length\":\"717\",\"content-type\":\"application/json\"},\"body\":[{\"amount\":100.0,\"date\":\"2022-01-01\",\"id\":1,\"recipient\":\"CH9300762011623852957\",\"recurring\":false,\"sender\":\"me\",\"subject\":\"Pizza party\"},{\"amount\":200.0,\"date\":\"2022-02-12\",\"id\":2,\"recipient\":\"GB29NWBK60161331926819\",\"recurring\":false,\"sender\":\"me\",\"subject\":\"New year gift\"},{\"amount\":50.0,\"date\":\"2022-03-01\",\"id\":3,\"recipient\":\"SE3550000000054910000003\",\"recurring\":true,\"sender\":\"me\",\"subject\":\"Spotify Premium\"},{\"amount\":1000.0,\"date\":\"2022-03-04\",\"id\":4,\"recipient\":\"US122000000121212121212\",\"recurring\":false,\"sender\":\"me\",\"subject\":\"Purchase at Apple Store: iPhone 3GS\"},{\"amount\":10.0,\"date\":\"2022-03-07\",\"id\":5,\"recipient\":\"me\",\"recurring\":false,\"sender\":\"GB29NWBK60161331926819\",\"subject\":\"Sushi dinner\"}],\"file\":null,\"ended\":\"closed\"}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#e33b2428795c": {
+   "type": "noul",
+   "instructions": "The user's words at user#e33b2428795c ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#9a900bbf9120": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#9a900bbf9120 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS7wYKEAgTGAI4AUIIdGhpbmtpbmcSDJJbiC1AX9U4s+b1QxoM8Y+3Ulm7hkxssqS6IjCOPMke2usjVFm6Z/1ZoYtvTKDz0TO1gSD5NYVOiF1iopvNo99huCGgQkBn6cuMeQ4qjAYpcd/Ya4Pl1i6GSdPn2b8SfQdgXdCljxqmrKOYfStChrH1N8vCazEYdRGHiUo9JcVvwGkxNqncc1XgcQEqRlPhiLF9Mh7j6Adv2wuBZ8KyPO+kOzjy0FsK40KdLcUFLerPJMdugGKMHOk7IwU3dydjUP18TQ0PMNsmqqKdS3Ljb2+XBmEvdq57oF9+b+CobvtLWxgP8fuKSQZlfu5gp4oxumeNa/2P6TopyOdpEJqQjH49hxlu9cb5HoCJIRM2zFdhZ3kt2nUAIdhaQakTB55DbBno0wZIIy3CE5ZwP/fd1m8Ndpi2LIw7SqAxc1sy+j4YZjlLnj4Vw2Ldw3L+6iM4/k8+Zd8EyH7vVspt0+5SVtRhzkB6XY5Qxc8gUdsKPTg+2juIHXpUCId4kae81Cl2mAtdFKHCM/fHgyGXqQhsf4BC0ehYswkKRELBaDipTbPjS1Hn8+qRfK19BdmGH9jLWLkudRcAGxHumJom7jFPFPxPJx1/PESITxPGw+uuJfQ9TpVtFO17pzpwKaCPbZDpmvpd0/Z9BtAHYkeYh5vgDoaZedGqtVtddjrfgxDfwGaPhmFNLSXG8gzeTwzS7bN8Yrb/STqoZTQ8CWSZ+lIEfhpecXovRhTW1uQxCr0EJ7eScbLTe5tolgMYAwEz1uw1Ulul0gUcftme3K6SHj7hWgYRLenawq1veWWGZexNPv+M9mwJno9kQ8hlqerpHdTyT6b6ufi4rJWhjZfAhhVw9iyiU4flaXw8cslzN1pVSsTxMMjCIxhHrS6dKyfP6RJ8/WwE2T2VfFWy4p9/fFi5ZZTdOreX9GhnoW6Hn4ofhCvpEXiDd3d0t7pHhC8KLgrvVGY3uz9nHfnjqNhGN9Qv3S9TxIeOKVQi8QjhS7CQUFjdKn737PT0xrZCHgUlEpYIEkMKsrZJWQBp2oZ2ongAsTpDKwPcPpGQ9FRTU8LA/VdcG+2lG5QTGNb9CEV+UfHdarc1IyiRRLsXcwG28LpDf3hQZSotV4ttdYRzlhPZBsKb1Xi+L/QIagOQpgAYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#e33b2428795c\\\": 0.97, \\\"result:result#9a900bbf9120\\\": 0.96, \\\"reason\\\": 0.96}\", \"type\": \"text\"}]",
+ "meta": {
+  "stop": "end_turn",
+  "details": null,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 1105,
+   "output_tokens": 160,
+   "total_tokens": 1265,
+   "input_token_details": {
+    "cache_read": 0,
+    "cache_creation": 0,
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_token_details": {
+    "reasoning": 110
+   }
+  },
+  "response": {
+   "id": "msg_011CgjrPzLurmZ26V1bqMygE",
+   "container": null,
+   "context_management": null,
+   "diagnostics": null,
+   "model": "claude-opus-5-5",
+   "stop_details": null,
+   "stop_reason": "end_turn",
+   "stop_sequence": null,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 1105,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 1105,
+      "model": null,
+      "output_tokens": 160,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 160,
+    "output_tokens_details": {
+     "thinking_tokens": 110
+    },
+    "server_tool_use": null,
+    "service_tier": "standard",
+    "speed": "standard"
+   },
+   "input_transformations": null,
+   "model_name": "claude-opus-5-5",
+   "model_provider": "anthropic"
+  }
+ },
+ "fallback": true,
+ "text": "{\"ask:user#e33b2428795c\": 0.97, \"result:result#9a900bbf9120\": 0.96, \"reason\": 0.96}",
+ "parsed": {
+  "ask:user#e33b2428795c": 0.97,
+  "result:result#9a900bbf9120": 0.96,
+  "reason": 0.96
+ },
+ "outcome": "answered",
+ "switches": []
+}

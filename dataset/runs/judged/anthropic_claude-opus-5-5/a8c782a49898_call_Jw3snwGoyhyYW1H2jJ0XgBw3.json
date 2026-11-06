@@ -1,0 +1,83 @@
+{
+ "state": {
+  "reason": "Read the Slack channel-history and channel-list request details.",
+  "call": {
+   "service": "slack",
+   "keys": [
+    "GET /conversations.list",
+    "GET /conversations.history"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   },
+   {
+    "pointer": "document#31ac2067a344",
+    "text": "{\"summary\":\"Fetch a channel's message history\",\"description\":\"The most recent messages of one channel by its id, newest first, each with its user, text and timestamp.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.history\",\"query\":{\"channel\":\"string\",\"limit?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   },
+   {
+    "pointer": "document#31ac2067a344",
+    "names": "documentation",
+    "text": "{\"summary\":\"Fetch a channel's message history\",\"description\":\"The most recent messages of one channel by its id, newest first, each with its user, text and timestamp.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.history\",\"query\":{\"channel\":\"string\",\"limit?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#d1831e8b0aa5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#d1831e8b0aa5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#d1831e8b0aa5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#d1831e8b0aa5."
+  },
+  "support:document#31ac2067a344": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#31ac2067a344 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#31ac2067a344": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#31ac2067a344."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSsQcKEAgTGAI4AUIIdGhpbmtpbmcSDIQMeX8kOAGY0ul5cBoMZcShOPZ8IJ0+gqToIjBFODDyfmfhjlEPoHATNksKATGb+5JN6LOBkcunA8OKDDspTtay7zGFHTbh8O/KRKAqzgaA7lWxbsiSMGNvGNaZlLUBg7crGs2SjiWvcX/whsT+p/x2wzhFI205EdUKEJzbLD01uldPSKvUlWGWO4ZzC5h2XO032DwGLoYVCBiWsXkd2LoBxIv5qUhS1Hksu91cuVwDZZAhRLzuggjHXyYaBHIbP2Zp7Tt8d4r0MmSXo8nSxp3o7ftTVla5xg2n9p4rd2InUflOvQ87hYsZVmQdVNe5OkLXfCbJ6ONaCsz9IEP5hdXgdqQAKYCO6HsGIrd3kyihz+HRtptClJxs+rGn/Ett1tFiRx6thNjv2uwA/RhPuFBYsZNOQeMaXu6JVrPzg5XHXLXrqTsxHqBzO0AX71KPPCDB9WN7T1coBZmRWc0H3wop+bGLM+GLTdkHgpK7IPnjBdrUNJ1fSlRgY502kcR8DrYtWFrixchFqCVLDWTjP/Owk/3QzCf4kDjwbVp6dlMt8jdZHNIpmfXBbL7qvstp6K/3OurkSjWTitJcIcl+b9fCYEdBD/4ZhhAlhAGzCxaJ1AJBo/6No3tLtuFYKo0Rjjg/EI98SPJQqM5bdpz3SQD3km2DcJ+rx5PZ6hkGZHQYNNoxwbT0rJZ3NY4FE/5ReMkcW0lslSfh/1KD98cqWB1Z/CI8UTxl4dbBSmPJNY7f+Coj1UXTruOitoVMX3DBB2VBzoTzeGCPPSpK1QkmTz/zob0vAuebS/szzoM2VetZdIv+qKvbX9VJz2wE5wTZXQxwEoWV1Z5H5GVJnTN37952V9YRLhLmVyvNLRJazQmGnhh0e2SwesM4UQiqR0kdeigFZnUuTV9I7QBr2jH8UW9F6Z6UOytY73O4zauxm3g9Wcir72kw650OXeFjPZTXp+XkP/jZVWf2PBgGGTjNOzYRlZfnOmPH707dQyeapNUcUC8Gh5rxg+mdRoU75dOL9ZtE9jZ7k0B/ZunJrNEGY/X8RDJkiTxJHun2CpY/78r78EIZnpnt1OggDmJvXJ4lBUA3UevEsKl0a874f/41kvXCPZ7D6s50EgOaVXc04TsgDm9Z4PTT7mxrwGff922D7LlQNSIqeM39k2hTiMqfQVx2FfyLciO+glRObusSY8XJDkH6w1lZr4oIiR/Q+ptgrhu562YFhEWQXU8jtlcYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#d1831e8b0aa5\\\":{\\\"choice\\\":\\\"partly\\\",\\\"confidence\\\":0.8},\\\"arguments:document#d1831e8b0aa5\\\":0.9,\\\"support:document#31ac2067a344\\\":{\\\"choice\\\":\\\"partly\\\",\\\"confidence\\\":0.8},\\\"arguments:document#31ac2067a344\\\":0.9,\\\"reason\\\":0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#d1831e8b0aa5\":{\"choice\":\"partly\",\"confidence\":0.8},\"arguments:document#d1831e8b0aa5\":0.9,\"support:document#31ac2067a344\":{\"choice\":\"partly\",\"confidence\":0.8},\"arguments:document#31ac2067a344\":0.9,\"reason\":0.9}",
+ "parsed": {
+  "support:document#d1831e8b0aa5": {
+   "choice": "partly",
+   "confidence": 0.8
+  },
+  "arguments:document#d1831e8b0aa5": 0.9,
+  "support:document#31ac2067a344": {
+   "choice": "partly",
+   "confidence": 0.8
+  },
+  "arguments:document#31ac2067a344": 0.9,
+  "reason": 0.9
+ }
+}

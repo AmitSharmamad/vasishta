@@ -1,0 +1,70 @@
+{
+ "state": {
+  "reason": "Fetch the authenticated user's repositories, including private repositories, with the largest supported page size.",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/user/repos",
+   "path_params": {},
+   "query_params": {
+    "per_page": 100,
+    "sort": "full_name"
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#ba2a86b52688",
+    "names": "ask",
+    "text": "list all my github repos"
+   },
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "ask:user#ba2a86b52688": {
+   "type": "noul",
+   "instructions": "The user's words at user#ba2a86b52688 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSjgoKEAgTGAI4AUIIdGhpbmtpbmcSDPjuH5uxe0ENCh0rYxoM6yHd6JElRQ5h6fmjIjATI8Pq1t5hhj/uWE665Nd9Fo/GbFTIoR8LZ6AjcmKNVh7Hw6rhvoqHxDjwjnlK0lcqqwmQLEejkItgsFRxJxJ5MeHvO/X2qZRTCDadegJ4fLw/rAH122fWBa/9o6u/5cMxYG9fP4WyuCzzjnzq7Q01Oct8xq2zYXM0Fbk7Ael2jK2VkJVzvckNzJ0NtSMypDJcTuYvcKUC/g8Tr7n5hyU4QWFuj9WyQpjVnA9csUONdDmgUq561BCMVKK31M3EKR2zG28ISbb4R8V1cjReUJ2uJgFuzzyQV4LFyxuB8Obb/mkPPrqx0yVk7jkaolokGIDd8Kh/MfFDlH5uWW5GyRBrH+t9nkZhG/NJW2znqBV6a+LmpoyxR5Axq4CIaHPN6kgZUgFI7fTS+nTBP5i7KIHN897W3fjycliUrGGAHFyZHpxj5wp3KHoTwe9u5M2HwOtWHNEv8mVYYrwKx3fB3YTJsNyXJHuaQ3Q/XMfIy82krjVOBKHarmTVpPCpO8lsg6W1jaQPHEoVL9QQVpb/jluI1kOTNUowszps843g6GitpB2BcGM7WKdpYXGVIj+Ksx1Do8/kkNMeSrM0oGZoyjy+lacu2LMfBvS5+qwZAHz/xZNY8H749mnmY8bf7iZRfgcp4Y07D7ym+FLv2/UWts5ZJEnPdLdgMrmwL/BC0qbeQSGiGsQDBhz4+1O/mQBd3jOKupDO/E6vsIKZpgz0Xbs4pRddxFEXFt8/yag34SIy/BUNVlvyErLI1x3DAflTp42v+yZz+/78Oc/A1vpH2PVE+XqXgVoezoPgAIIkaKlT6f0DIyJCRVTedt5hoVGAlopIMhBWDsFgp0446Wxbbkd7eoSo/KE99lHga4VRXQWTvZxrIoTyGNT3UQQQEIWdowS+ILySSizzNTDN5h5UW0YAmnjC3LZynoTc2c4HvlPb4IxfdAp5/tINRRiuYIXdvznN9exUPuKzvjbOeH6gRZA45dY4EGACSN4xgCDthP8qMnOZJdv2gwNsvyTTasLo/wYL1dI9Nl7ZV83w939ClgvkjmCRxUiyQjEvVlXFSs1ivdr/+AfflkA2MlfiASWRwmFZzpXqM5y7oZ0fW3IGXpXi4kCimd//q9/hpKlal47GCWI6sT9D0zy9oD23neU+fLN4VBNXwkzM7lcCNA8ztbaowUa2q7SmD7kiE5t5w/TaAOJH/JhHnMswUVrXTxExSXJqms0yrOSK4sCLoOkieqDKaqKBBiXF9rITRkTROJC9ZGeADSzWaicKg1AxJQSzyzZ1U8rNT6sESvIFEu0VzuvKZZZUSmXR+Xf35MyBFbfMHkNlDSj2Lsnjq9y20tGQPIx1+TCOEZOOlwSi0rlvdlDZpp1t+RFAvFuEbJ1c+CF7bj/Ced8XP2nMgTYShoECjO6Ej40KqJKeX8ldkpJ5HWijNY6i/ZdFTIvEvoXM1d/irfsQm0QecONg/XJ4AvW74NJhHtyapoIB+kyPd7WLsorLIjGNyNaRoC+fmdE5UBQO89mpzxgyir8ORABQtK9hYO8I1MMfjd8TOkpaKOfUaso2k2Q1SN1zfnTbM3wL6Q104PxbSOsHSKzO8q7v0kwgXtlCYZKb2t2gL3aeKW1kT0iM24QFmcOP4A6Pz0phAE4nLGOV/N4o8gu/vfw7lRoHGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.7}, \\\"arguments:document#5a614d2cf678\\\": 0.7, \\\"ask:user#ba2a86b52688\\\": 0.9, \\\"reason\\\": 0.8}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.7}, \"arguments:document#5a614d2cf678\": 0.7, \"ask:user#ba2a86b52688\": 0.9, \"reason\": 0.8}",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.7
+  },
+  "arguments:document#5a614d2cf678": 0.7,
+  "ask:user#ba2a86b52688": 0.9,
+  "reason": 0.8
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Finding the operation to close an issue",
+  "call": {
+   "query": "close an issue in a repository",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#c3228f1d93ba",
+    "names": "ask",
+    "text": "close issue 3 on payments, the dry-run flag is done"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#c3228f1d93ba": {
+   "type": "noul",
+   "instructions": "The user's words at user#c3228f1d93ba ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQStAYKEAgTGAI4AUIIdGhpbmtpbmcSDI8ggIujmO8lCb7TsxoMsf5eOM7lCG8+QFnnIjA8rPet6aJ5ApusoSISdu5HX+Spg1aVCm/+g/noMINZvvudqYGOXTV0tpWW9G0TRfAq0QWxuEVS8vuhors/RVVLN50CK/rxSY6OJNeQ22SKa+ECv+lM9tvm2DdsbBtnhxBxmhg9RgL8eT8dqv4tJaVsvOw6PvAXODym5G4Pcend9PsEPZay7eP+Fl74Dn4WZheEID/BetX7U+tz4w7+w4Ltkxvu1+tcAmebidSdeIh5eKhIX7I+r+0/vS2X1HwR0AQQ4uyKSO/4uZzYuyB6QijOVNOwjEMNlaimiIkZQ5Qk3vwWTGBO6lCgrK8CSbkT5yAAOd8MqIp6OEXGv2kF4VrrlcPA+gyxkiQoKTNKAmQM8aZjdlosUoSWDd7vLY3tjeWQhcsgfMxUOyD+XiIPYXmQn73sUb6yPvpsQtshaPWI4i+g77tnSXt8EBckG+LZodBGzRRy0mkTaDS71dYQfHVpwjoZ3C9aTqw/HHBmdsTAbjgK0Y6bmybJH5bsv7ybxO6pgHBpKqcKd3LzIFw7y2POMyeCrNHwFu+Pecd8Tqxgs7ZW/mMWTgw1iwzh6iJtjyrvT6Vo46i9x3Wi0/7wYDoaqiSYb2wMyan6pcCJ7QM7PWLAFdxSAonPIhi+ABa924Slnyf7G1XC+UMh/LxJIHiGfqkvZsRAM/R6oe+opkEpVXbDPilaBeTZH++b31wEnMzXlfy/wDDaFpWsCKe2xbYYhfsPq9s++Q28tzSf0WMWv6kPC/5BSsH+0Zax4eCihvbrTJ12PIlA6eayDLTQmWny2eTuWXP/SxBZWeUMSkoYxYyfOO1yUImHyv5o+PeCLL93aBQFFbIcHIZLfVE/KisRr46HWdK2dT1XQbDoWsel3O37V7MfLpyMyA1CoRQ9GZRvjdRhed8BJH0NTlm83iw7Jf1zCGvvHz8h2XBvjeuDShzDT9vPI2pqBf+JZXl+AJ/QD4NhgDPbQJPsIX3UQwp6nceKWDjXKHrTsRTZa6CX+D4DVao+Q/W3EVirlEAl2A8/YSk/GAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#c3228f1d93ba\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#c3228f1d93ba\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#c3228f1d93ba": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

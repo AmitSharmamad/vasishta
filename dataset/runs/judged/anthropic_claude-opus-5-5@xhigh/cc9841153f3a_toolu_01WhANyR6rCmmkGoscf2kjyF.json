@@ -1,0 +1,56 @@
+{
+ "state": {
+  "reason": "Read the contract for fetching a file from a repo",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}/contents/{path}"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#6b0c32b02b86",
+    "text": "{\"summary\":\"Get repository content\",\"description\":\"A file's content by path, as text, with its name and size.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/contents/{path}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"path\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#6b0c32b02b86",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get repository content\",\"description\":\"A file's content by path, as text, with its name and size.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/contents/{path}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"path\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#6b0c32b02b86": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#6b0c32b02b86 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#6b0c32b02b86": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#6b0c32b02b86."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS7QoKEAgTGAI4AUIIdGhpbmtpbmcSDDYfkRB/4eoZvI46lhoMYZledVjb5v6shFpNIjASUYFtmDFNBmdmZC3jALHdVbu6TjooebClqRQ4c+IJJY7OuG4uZyEpnUYthGNpZ98qigoDJKwd+yEYLCmdeQTumlbOax4KXdBjmyAKjmrB283a0qv1GKwCzl+n3xD67Q3mrMpbPEgXRL5l5w4D1Obrmv/vUeE5IqT7LNVO/Ybuc0eySardXDuyLL2KWwT2iSE7N+Y8YjHQIaVEm8cNiYcTejNIhw/hL1VnrbpIH6m7y8DE904Qdw3AV2j5eg18bbSg76rZ5aAEh0n/DUhvqUWXCPBrQhOcQ+tb5AgnGIhJJu31EnPHHaY6MJZPJFDwrEryS8J/bdXZtr4PeP55JWYcrynJvyqHBi4VgkIQ+XhmjIkTvulSWuQyIK5Aft/v+J4f0ekyhX50A7iFLGYmY0rTx2m5WDMqRgvVqXbUi77tTMnOW8+/vpQIMZfmljKHkxNLu+QQElW8AE0eZ79f2KU/30bcOqaZmFa9AmBWERu9Z/IRJRb8BGz8SK08VNw2A+6x3vJy921YFtK0FsXAisEUIcNKWcYUxnlAWtX7sLtK4XMlppR3Zd7FO8lR83zLjPsl0txlsOlNgdkH/uOU7QeBbqBdJKXMQE0sGviSrlw8LEskxxRlwwKKZkhuxBKzX9MN58bYUyeMf5kABaJkh1/Lj3J4RRKeL9MyPOCBhkP4ACOEROdcY2wNXMXg/xz7OexmPOQNy4/dB4fjCjPCKAPzfC6VmoU8OCNicsRrOx6aOCM5K9A32Gtk6JdlZ2cl4KJbpruOEuHAzfQj5TAiM4m7tQvSWnYU1fRgrWnNFqQ1exgBoAVjBtBxkfyJ13Ul306EVj1AfHOTGlrcSF1a4BQ899qpVCEPlHlVgZ/W6UPFHc9lLYjOBRQDn/0AVt8x9WAj/an1pXGavnAbMCcynlB4e/GLfZvbiAra9MBbM7P66GzqjcUHoYxlrxZSxWMAqkV8DDzE0/0k+qwyImlvQVItCcfk2m8qDpnFS7QQ5nXUZzSbx7NhsRlt6shoDMGCEFzx2cyfhuBJGnizzzQm9OBNy/ROnT4ocvrXGEcpQibh50hTi0LSfU/q+JvV8javok7BWfX8tvMlJg9WImTG3+HflVhcs4QgQUSQrC7waNwc8C7naZI6/lWmNDXQesZmHWDlqnEazl4O/NF+JBQllA2yV4ZehGNZN6MedYRPLptrfAqHI8EltIwkdoLR9ytK9IY/Tb8oCKx/n+6H+W21sXlbdm0HHCb9dQkdn+fJ6h6uUgfB9Rjo4xLwdQGEcy4OcMfYxO0SC1G0iO84O5n1RCRasY4VZ+tcxcLB/cOB5GirhJ8rAftfZ7hHXJbD27M0iqnF7588uU2ME4UfB4gHeomST51KNMYqohJFNKNAuPInHvWwvdWzsSu4n2UR2paiGEbjd9v6V8oVLui+LLSKCK+6/64xbLRHBJFm7C6HE7phQK2D6Zg7J2ZFhIkA6y1ucZSLxjjxJrawzgv+Zr5JkRG/oK3RKZ1OvQtZx0leP1w6Zz+98K1ISJUl2cmEmoht4vGfSmxPF0G044GWpAgjWsMHuUkbP7F91RoxBYoUzuuJKbkNB4X1M4gQccjQ6OASYUUR1kdERxpyHZ6DATtA7Ni9ZdHIxtvZcB4d33PktHjnOcNcqH3VdEQMfSSlPI2knTGbK7IWdqFavEA7g4B1Es3OAbc4iZmHaGGufI5Qf+XztpQp/DKRRsrf+B0RHVRatO2LSwYCXDB9xa6gx//b6YPpDFi1XtPGdDUeAzQ58128vZ6nb1REjG2UvFTmIeIYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#6b0c32b02b86\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.8}, \\\"arguments:document#6b0c32b02b86\\\": 0.88, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#6b0c32b02b86\": {\"choice\": \"supports\", \"confidence\": 0.8}, \"arguments:document#6b0c32b02b86\": 0.88, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#6b0c32b02b86": {
+   "choice": "supports",
+   "confidence": 0.8
+  },
+  "arguments:document#6b0c32b02b86": 0.88,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

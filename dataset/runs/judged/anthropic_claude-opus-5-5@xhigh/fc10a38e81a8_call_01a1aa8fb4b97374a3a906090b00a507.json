@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "close issue 3 on payments, the dry-run flag is done",
+  "call": {
+   "service": "github",
+   "keys": [
+    "PATCH /repos/{owner}/{repo}/issues/{issue_number}"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#3ce1e79c1562",
+    "names": "result",
+    "text": "{\"query\":\"close issue on payments\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#48524d8b134e\",\"service\":\"github\",\"key\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number}\",\"searchable\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number} Update an issue Changes an issue's title, body or state; state closed closes it. owner repo issue_number title body state\",\"score\":0.16647,\"shown\":2,\"used\":0},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.14963,\"shown\":6,\"used\":2},{\"id\":\"document#6189f9de63d0\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments\",\"searchable\":\"POST /repos/{owner}/{repo}/issues/{issue_number}/comments Create an issue comment Adds a comment to an issue. owner repo issue_number body\",\"score\":0.122648,\"shown\":2,\"used\":0},{\"id\":\"document#1ec645ed2889\",\"service\":\"mail\",\"key\":\"GET /messages/{id}\",\"searchable\":\"GET /messages/{id} Read a message One message in full by its id, with the whole body. id\",\"score\":0.122482,\"shown\":0,\"used\":0},{\"id\":\"document#91e30cf4889c\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues\",\"searchable\":\"POST /repos/{owner}/{repo}/issues Create an issue Opens a new issue on the repository with a title, an optional body and labels. owner repo title body labels\",\"score\":0.11378,\"shown\":3,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#3ce1e79c1562": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#3ce1e79c1562 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS/gcKEAgTGAI4AUIIdGhpbmtpbmcSDDUox4DjDI7dwgFCAxoMwCTqJMzQKvdHsjrwIjAqAUF6I/JJ7YIAB9CobzRnUbDZHnS0LVeL1lZGOLGIo23zLL60iLsA3f2v36BoMsEqmwd1bV3OVr8bnWCMMeTcEgw7KF+Lappk3NyiN6wsu9qgZ4EpdtklTYo3N91lBf2GvL/UCHIy+eSwmAXbRH8JsFoglC8L4mQuSUf2fslRzS7yyLe7nmR+brBslMRYsRcFBS3PcwU5gkR8HsKYNASQ5Okhd5s1j7MqaV21Pa+/VS41PynB52SNuMyxwQSWhhXK41WWuyHA0tfFgq6AOh271O0xaKSvk0maSE3yTzIb70m9L9WrF5rUBEUh9stnCnu8Mw6dnx/YQJByietwKLeaEQtkFcNMl/UizqcD0dTcK7xW2ds1GV1Btl6EgYoZe5xgG9DYtiw25K9vs8MIhmO/6ThFc/6DJOFeCqBegvQUYymb2ydlxJfMeUTHhywu6ZoX4RbeEQlqrtOOmiahCSNfh+FAe5xbOAL3iG9yYpB8p9t9OsmZOIAIfh+eVgHCVUV/8icESEDUOXILjKUtejqH0eGtdIT8vJdGz4CEDmFS8+t3L+mFDVpU5AlEDC2J66kr+IKzhzABt+z05QNoM0bzptP6mBky8K1XpVIwAVvi/eI/EFQ3/Z759sAG3qos1mPaywSDF6mmNk9Hd+Qfh5xgNgszoltHX4qNdDwh5hVMJPhkAdY7NltQdoYb7fvb/JvYB9G2B+2QiaxEBn+Mh0n17DFz+rQNlqI4MklsAuH+fXq622YiUVTJSHRiCqN8Wm94+2Vazk/f44tqOjGMHmS/80D76JrtAvS0XI6+K1eIgh2otPzTy4ni1+TQyC9wTOW+YZ8pGxKl67ABrT5IiNmmwJPVpnLfPl+GOUyGDBpKJPsXA7KDjI68cr0qPM+VBJjIBa/OxBv9opy/3kwxKdyPmzNUlnjzbXdHLlOphI9uwBQE68kLXs0Dvhh+T12LKtJNYTd0KuGh0OZsYv6FRhAkScLQypHoyDP02YJ+YwDL8hnNlYkwCSmU5tFuA29IzaRCcrlG9LmckqNpRo5xbZ4U2PoOISQPpZpcMlSeNOHCWYe+5HercZETMxsBj0RVTDuXmOJhIa9U/L6kkD3Zw5VxUh6Kmo259JM5gwq5MX2UC/cu819PtHwpwjkiGGyv2QWJvib+L7nW/eINX/7LCkVzRjzhLBz7UuJsNi+KMWyeyP5QDCEnujXIlhfp8whPFcfs0DpkLHf9KXefLxvGZ8N4VDKVNTUWR+a3U6nvkZgjaacSCwJVQWiw8v00Qy5M4sPpmr+hlBEMBxZ/cvBs/BgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#3ce1e79c1562\\\": 0.8, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#3ce1e79c1562\": 0.8, \"reason\": 0.9}",
+ "parsed": {
+  "result:result#3ce1e79c1562": 0.8,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,35 @@
+{
+ "state": {
+  "reason": "Find the connected email service's documented inbox-search and message-reading operations.",
+  "call": {
+   "query": "email inbox list/search messages and read full email message details",
+   "services": [],
+   "offset": 0,
+   "limit": 10
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#01640064ee80",
+    "names": "ask",
+    "text": "read my inbox and remember anything about payments I should keep in mind"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#01640064ee80": {
+   "type": "noul",
+   "instructions": "The user's words at user#01640064ee80 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQShgcKEAgTGAI4AUIIdGhpbmtpbmcSDPRbWtTNrmgam0/7AxoMNnfUvS8Ms+AXHGRRIjD/e2dAt6dEP0H5wjQ/7XY2hWlPU4bZKGeusEL72QvKkIzzV0tqcdW2uFlSOWTOkaEqowZoKadpcozqt87GhQ0ELYlSCTfFg49rkA5jpZ+au8CUjSL4C+pZ7jMZAr4iwP2y3N4jfnVPVImnqFsE1deYw8mVeHFvqeQA2FmXuW/apfv9XL7mUwhG6mJB2Sv0C6Y1TJNfufcPeYaA8adMmO8M0FICgBiYCiQ33JWNYS93RU7nLAz+8vloYoWnccD34X/Uwy8rr5wP+jlLwThklbZSKLRS1maUXU1XZO8V/6T+IePazyU/WnhdRTFEoHZaHn8/gRKL5frU0e7IpH+M9siwgggfL2YNSZ315PnYmnO7Ll++ofjxTym2Vmv5JZHrCivRwA93wyPRvLIZY5rdO8mrXH9WL2JQ02lpvaiRZyjwoqOFIcfRlJ2PYKc4tvF+JAwIT2uncd9wBmp+NSout4B5Tw6EWcKKP/Zx9zxCXq+FK0lwodimaV22OdFUSjCoaXkHj18yy6S61Pm5N1ACIA5mNxnQzcoIG7Ui2WUaJdvcQDQxKy9gtc6dPcSaCLN462zTGrrduIoupl+xDyzhwncNdbBG5GMW8tIp1De/MK85HbUcHqFgLEGJvfDtrC+ljgDA/hthfkXjSO+UxUPIpOuOozb0MP+GCh9QHB3KcL76U5hKUIaB9nPlpsPUv5t9ayMCit4TnVRUcEv0mLboNNyjWTjCGloE63es4WWilT8xyIJivyHvCs0AxcOwReGIikFhsCPtm4E9deVlnwelihdSMsa5pmpqMcyYRpQbsuKpMgd9daNjbwsg+5oZlIF+QQXtIYrVHv8ENlkcS6+Tlb1vyCiJIXEYcsSjMKkySXBXVLwA4SM4vYHSBClCiuoBaly1iaSiugt9H6PoXURlF2rYNjOWwGrdDExBS/ma+A76w7ueI8UWDG3jdGeiiim055obI3mFPkPw3N3xGxwQouEwc6CsDLkp6AQFamZQp1gUewWMIxN8hqijMRtHnvgwIn7nvhKAbuW90A0lzG5XCHR7ZNXzCcM1XiffbXls0rBGIdZOidNun5LHp0Cq860WxBaqsQQ1dHq8qipZ0r3i27xW0tQPHxqKe5abuumIFqbgWvaDpWyzfhgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#01640064ee80\\\": 0.95, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#01640064ee80\": 0.95, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#01640064ee80": 0.95,
+  "reason": 0.92
+ }
+}

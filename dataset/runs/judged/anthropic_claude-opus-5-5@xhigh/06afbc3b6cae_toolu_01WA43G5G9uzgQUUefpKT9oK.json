@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find the Slack operation that lists the channels the user belongs to",
+  "call": {
+   "query": "list conversations channels the user is a member of",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#e62a76a1d008",
+    "names": "ask",
+    "text": "which slack channels am I in?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#e62a76a1d008": {
+   "type": "noul",
+   "instructions": "The user's words at user#e62a76a1d008 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSygcKEAgTGAI4AUIIdGhpbmtpbmcSDIYlrJ/n1uhqy5dyFRoMdg/pB9uu3egXXW40IjC59fiRyEw46ECP5V4Iep45+GrGcTcin3ViS1oWA2Zw3PjCbdUbBSuLTteX36jqvZ4q5wa/yZPDOuq4VcuxR0MegEg3KJXwx2gj5SJDlVRWvoXPbOJaAQXKgTMcCo/voZrjGmNoYSfYXzS6mj7qJg/F2wM2vex5gE8GvG2oB1FzM9B7YQOVKIKAkdbacxhMN3eMyIySvE3d/+O4VY4/sBPczNsgy5YofWdY6aex+X1QBHUE/kZ/Rg5S8gaz7Af8JKTRe8Ujo++ZzVh3C59UScWhUhqHc6W/JDG7zWcjsw++nKBdT4BIaEJskhonltwHNZCTJY0/uJSOjRHnD/mTJj+8fZOHe6YoWO25WiU0klPn8JNTaUuWADaQ6dWOARphS1EUeAkTRJeekDCovhjIlql0whIwiAkzxVY38C6opeQ4B0YPCgQFdA1tMmrjHDM7hA1WtKDTm/J4xS+GXPsvAebxsTxgIiXtLoZr3GdP/8rtb/xdWf7YSxrntAGS4gZbV80lQ5IFgA8AK/bmcCM8nfPooaOJVKbdF5uR46kHCvqOoGBQp75IzoOzwL1TLj38w9WWsAaYJA54zU8kN2KovueNGYraUT1log+/DNFG+jFZLCRIeUH4PsCbmgMY0yL+WtHj8+oq++913plrJATm0YMuxBRYKI4NZMmmIEgE4J8mdYXjNjJyfdmgu2sAywexslFv7v5j3HevssxT85P9rI+lgoCx2HvjAd1oUe2ZkFIh8oOM4p1MJODqVV8LsjlDa/Irf03MThQMP+CKWfMV5Rays9mF7xa9Mpx68B6JYyp/c4k2pZcPo7fgmyfePfNH+nCno3szRrzyCwms3qzV/lUZ/R1bLhs/3N76ZptOF7eRg/qWRq10X14c6w0IbHq10WOhdoZ6OfhA+GtfZhP9tqdFN3zd+dY5pkkuoPXQtzym+GG+J++WYBcfuMlekZewdSjpFqaRmExkdr9lHK66Xn77Ixw/dn++TK3rx5sBkqnj37hzlmEMMzE1PnlN+SzAadxuJQYEXusL9tRGe1OWV3u5SbaArDAjERqJmUBtXAY1ZkkTmbg3Wxra7Y7YnjmdF+dDzj6I19bKFiEU39+uv/JxQ1bXPLNvZa33I8U3hOv+1rzdRRJnEJnIlkyLxhha4ITx33v5gRiP7/PwSNOgOjV40WSgtUJfWO48wGKSdpVLIRcPCAbBs4etUbmlDjfOIyQ0I/MPyB9wZAzLGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#e62a76a1d008\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#e62a76a1d008\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#e62a76a1d008": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

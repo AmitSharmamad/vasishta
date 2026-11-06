@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Checking whether any installed service holds hosting invoices or billing for the user.",
+  "call": {
+   "query": "hosting invoice due date payee billing",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#dafcc1436dbc",
+    "names": "ask",
+    "text": "when is the hosting invoice due and who do I pay?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#dafcc1436dbc": {
+   "type": "noul",
+   "instructions": "The user's words at user#dafcc1436dbc ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS0wcKEAgTGAI4AUIIdGhpbmtpbmcSDL7RkE8nvz3WZ3NzHRoMEKz0RWjGJnpdOeGrIjCJ4aE2tGdhceqc3y+HbNIHxiORLo7Nr/+Z83ntAcznOggL56rzeACMloJ1Nj1ovZEq8AYahgFPYNv32xZUQ2oUlsriYd4oiAdAJ3PdFwHoMHYJA+82hDvLKicjmXRHQOz+XtKnlCF6HDznDRyPbk4dZ17s5nxsRP+Y3wmw7HxY0H3fqGzYzO4JrNE+sNnY6vzcVxhrhBuGNPFN3xqxS8//c9oSth86BipVBRi1azW/Ao6xXYUmh/zVlDooYkTeKmuZ328vAopLRs7OhWof23RgiU0pFKxDojrBraFfvpEytrmFPgBwe3Xavh/LxFfn0GTNSAU/Xg/0y7s1kkqpZ5I7JdPs9FF1OhQJf3fbMZipGDSLATOiLDE/yh0vNicib0b2fcXkw8yt8CBGm1yPvvFfx7TNEAsJipR/HbOnqFW0923Ytwhub11hsDbLC1CyohMPfQLpjxqlCseMqRnJeCyyBzfdyOHCLmEMBVlaRLN3krT3qrDPVmdW6pxDUltCwFx8EQbctDu58l4Dy87DTV0niczBWtxZAhxF3soHyu50eUZF9X1woulGD3STqicRv6eOk2d5Wu2aMg0LE1ue7JqZOgN3dImkVnOmdh3ggqroJnIXEBRbRDELxyBYRnB/ZtqO9y82bFneFI8n9eGda+470Di4Pfbu5fVa9uf+9djXoiOQRM6YYrik+ZzW41hkeCtGxP2ASLMHEm6dl4YBVKgTcRwngDpob0B1P/QhaqNB7YMOwPfjllC+vom1RcEQ7QGrHKUU7hAGoG0sNhJqVyqgm5FFPv5wHWuq7j1Yk4qqowRi756OosRm98hOAB3bA/65x3iXxwvBhjBz/xRPlo4VKHUETYP3ClBKiPovIvNkFiciJINJ1I5Xi0eIhNHaivnW4yxOYQViaVb2faTUTwP5OdSBGyL4jcipieKc1EyhvxegWw1s2gozEJOBG/YAvtmvK7Fi7v3RufwOAtRI14Sr+zRC7/JYWL8ej4oi4Eo3p+i97DzPa9/Ge6SacantyigQqOc6/QrUMyqMr9m9IzJ6XTnPniJVmGF3uepEr/HgZ5mQb/OJjVcnYLwOOAX4pYWSl6uRrFbSPgVMrcMmXrikqWpTgX3bDaV1VarEUb247hq71u6G5usjT2W51KKQkFBF16/gkHqhY3RMYPiONdWQ+bNhZVIj+pfvLXLVmCQKkJEUmGFvJKm+6al6djVfZg/toWk4Ou6reFtY1mkH7Sma9HqrGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#dafcc1436dbc\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#dafcc1436dbc\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#dafcc1436dbc": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,54 @@
+{
+ "state": {
+  "reason": "Read the Slack channel-list contract before retrieving your membership.",
+  "call": {
+   "service": "slack",
+   "keys": [
+    "GET /conversations.list"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#d1831e8b0aa5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#d1831e8b0aa5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#d1831e8b0aa5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#d1831e8b0aa5."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSwQsKEAgTGAI4AUIIdGhpbmtpbmcSDAQDOObAum+5FzAB8hoM+6dbPcV7CsAiXz29IjAoXj+tW57yK5ie8KeQAxcKebleiU40JlhL2HDB8exa+bTRrq+QOjQeOUYdyzYoXesq3gpaHl8xIyvRHUaNjPLoUUJ/BfxnPxz/e3PqiG+5g7ZdiI9IW1UFe2r9nv1NOFbEQNGRhYk4ulfVD8R7TYbkWC3RbOPYjHAFWCEYomgTpTPwy/HUHmdwBButVVN/RUkHOJcP+EvUP1gfKPctl2n/umouqQnfGrhXd2PjoH/1i4KKuNMSuUDBf3KQat8+/4UX+Lxrj1WbxTUreE4BKAC8a653Re+rQpNHYITB+HTlxDvwjfk2ImWz5Y3ox41Mnu9VlVt6Ty7gC7HffzkBlX/LQiKFIkY7iSHsvQuyrX8NIjOZjqwrXCwgsa7LTiSZZv5B1lxRhoG9nI0gYSsTeKQWfjBbmXFcY7ItqYeNqVUrBf6ENAbRYbf7LmrJxZNv82+wUI/DB2TsGy3Zv1HqhwzN7a+uswGw1mSVb7su0Kz4arNn1Lm0cImGKmMUH4+9k+vRRODESwNFkhbTLLdeCxUzfSSEdEjnNkzz/W2XNBgxSUCDNHrk3+Dc5eaHU9QPx1cboXlnqatZ34LdFd390aG1hxAAwqdnCftN2qG324rrWOBP0LUDhpZ4JcQkd17hjln+bt8lK/+AFssEagqML8sURAgUhWDEJVkKryALxEPwyj82+BbqQkAMFa0+pCWet10/MkOgTRKYf+c5rC51YwU7Xd/Ifb3wv2iYgHM46ANJEMXBRvUmAkqxeyETdkB2WK5yU9Ll5UI+/cTLKADWqJgdeBnk0NMO5zy9Cmjck1mxE+aeZvzZbtaZRCvR2dp01Jwivyak43BSu6fdChDyOphIQqq+2BZFTUpbi5uKcuYL8IE5G/xgBHeiqbkL4JB/gQ2Ywmw6XcvvsgfcmCX6xspkNoz5nFWoMR7sIB1KWzEUXbDn2V8chIaMbILPm7Dz47A2p6XbPDV+vI4nMfS0dMEvZakKHlo6odvMkKSlZB/vH3fMoPojbrt8ggf0OSbZDNVJRSmzGO/KZt2Lscvgjia4nNQTYtg9jIq4EunX9a1PRySbaxR1fA2RarbIHtq4tGlanfyYNRXM/JfNY5PkS1b93t2OdcJm7kKTZWGnxi4hah1cRpqnK/4gZJvpwk5QGx6ijZMMspbPKloXr4WVgIJvQthnSjPU5s4vrWQLfnenmBgyNjE4XfjcputA5vWrUaQz8enuDARpCEIoj8QqmliKDRDv3Wj64CIwUnfZxfMqH0MzOJkjJwV53RxzjjhVX9/24KW7712ctMN4mSi2Y1cK9Afb/IEbES+KJAhGwb2N4UTUE7G5LcNLgQy3hMRM3A6uObQGQdk2VuqcztHV922ikSZtmxBbdhI9lUlYMzPTUGMUJkaHMGWCDafRzzXK7r57Dxa8NMg0lSqqk+Wy9tKhonDFwDChdXkhvDW7psv51l9c1b+04uwAe2rPISYjPngKtTEiB82jhrL6jkoz59ffeamylb1PW41OamJ8isovp6NolvVVTELG5+mExEMSdRuT5uzSX2AUqwF+oGL7gSac7iukYgwG8VJRtG8dab7EBM8hMoNQ1abAERoRzTYM/B3MZvfG17VS8wE1rTrjPFFI8KRgKBAtiGcwHonxPbS0DnLpJoyzOYfri1emcWIyuNcEXyXv9nQSezOnTDrWvJ7HvKTqNg74KgvRXeNBv7ZeuZ6pD5iGIwdgao44ALhRyHfyS9edTMozsgaUee4JvmXByrN2NLZPeZanvGLTPnCbeKMwfET7HC6IR+4ZROoZ6EpbDscabBKEzbv/YaIZjoryV0n4fiSEGwFm+nCQPbi0RoZuVpirjYXK8QAutWPzeLcDoja//jkxDpVkSsXQoj5AwqJi4WSmjNkp8R83Z6wMlVoYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#d1831e8b0aa5\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.75}, \\\"arguments:document#d1831e8b0aa5\\\": 0.88, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#d1831e8b0aa5\": {\"choice\": \"supports\", \"confidence\": 0.75}, \"arguments:document#d1831e8b0aa5\": 0.88, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#d1831e8b0aa5": {
+   "choice": "supports",
+   "confidence": 0.75
+  },
+  "arguments:document#d1831e8b0aa5": 0.88,
+  "reason": 0.85
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "state": {
+  "reason": "Get the channels Slack currently shows you as a member of.",
+  "call": {
+   "service": "slack",
+   "method": "GET",
+   "endpoint": "/conversations.list",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   },
+   {
+    "pointer": "user#ddbce7e81e1a",
+    "names": "ask",
+    "text": "which slack channels am I in?"
+   },
+   {
+    "pointer": "memory#11ed526af49c",
+    "names": "memory",
+    "text": "The user's standup channel on Slack is C01GEN (#general)."
+   }
+  ]
+ },
+ "questions": {
+  "support:document#d1831e8b0aa5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#d1831e8b0aa5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#d1831e8b0aa5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#d1831e8b0aa5."
+  },
+  "ask:user#ddbce7e81e1a": {
+   "type": "noul",
+   "instructions": "The user's words at user#ddbce7e81e1a ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#11ed526af49c": {
+   "type": "noul",
+   "instructions": "The memory memory#11ed526af49c stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#11ed526af49c": {
+   "type": "noul",
+   "instructions": "The memory memory#11ed526af49c is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS8wYKEAgTGAI4AUIIdGhpbmtpbmcSDLTuYNDP+RGg/CWwFxoMiDdVA4bzM5QLj4CVIjDXq4qVJ0IAqTiMEzfyCGcl9JPf79zmLshI+thhHsmEXDOGI1RBwCSFxNfVFWwZ33QqkAbOLRCnvbc+KY8jZkldx6VegDLDgUmEtG29hMKnFi4mtKAHEUPjNFk4hVomLbeKP+JCt8wTr6x5rx1f4gJn22XwyRcwqkKIezeMi5H2UUC8+6Nd0lBazpG0NZ/Upo1YgMJ3gCalXZMdqs4bwrjbtB6vvAm/LIYLKYhWfT/YmttAAtzQ7H7wAwZEMojnWn6YhCwC3RmSSKnu79fsBe86KjvW6+q95dghKNEtkaEOVv55HLe5hVxebsgxR07N3iJwVDpkNGrEbGU164YIAeo44DuFBoyrVaFDE3eDRyxEbT4jcwXsCHxE9gtfw4VAFIWCfldvBtPoZM/ViyqVhTLtBTb6X/3ro2O7Nj0ZGsljwZqGWMK/wNDKg2+gIMcmDzerD9+myKalz5OpddEc4uO8lK1aOAYJi0YYBv+s9+R0H6xbgdHMcssQd6jNBm4WQnhv+SR2QFgF8jhpglT02kw57aZYMjwhnC7Dg+ad+GuZt2JU01TQ3YF4AtQPcN8rvZFhYpyudeT23pKU5XguPHSXVsR0/5WskuI7wxkvELObHSeRrDpYfjpkC+76kQGbqy7jH06XFtTt0/zYSbqkTgU5jl8vNr7N+Xn1kz/Iv4u1M+cte6F8AM/9GT/jo2JJ73ROt3f5vSvsS/Ew4yvbQni4CReKSpyUyK2p3EzeauC96fcx9k+OoMEB0NPdwZDKS8I3VrV5j3GjNGvHQLi6cuHqEZ5e/GH4KdXF1FQ1Dn5h8phCsSbKDobgJD2E1uSiBT7njGSANX0LsrBRO/5fcOmUvjXnQ3h2G+cfFd568nHCb8FmYH+d/OD9/t+3OXVPc2HOOcMU3qTN54sJCE1CSAJbcn7P2r7wUd5Nr7/L2dPITwv0WSlcF1//xc8txoLrHAUkjK7YRWcOZopJDYZd1S57ZJ7orY/OkjOezdrlFCL0t7fVAQMqzypJsAplxOK6DxjGg9eewL1QeXuxQOv7EmyHInyyWjcyeVJCXXQzFRWhy3hYMbm/EwM/hu3Q6zJV2bJdCIf4AGjNMbUNvhTJeSoWYcCaGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#d1831e8b0aa5\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.93}, \\\"arguments:document#d1831e8b0aa5\\\": 0.88, \\\"ask:user#ddbce7e81e1a\\\": 0.96, \\\"instructs:memory#11ed526af49c\\\": 0.04, \\\"needed:memory#11ed526af49c\\\": 0.04, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#d1831e8b0aa5\": {\"choice\": \"supports\", \"confidence\": 0.93}, \"arguments:document#d1831e8b0aa5\": 0.88, \"ask:user#ddbce7e81e1a\": 0.96, \"instructs:memory#11ed526af49c\": 0.04, \"needed:memory#11ed526af49c\": 0.04, \"reason\": 0.93}",
+ "parsed": {
+  "support:document#d1831e8b0aa5": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#d1831e8b0aa5": 0.88,
+  "ask:user#ddbce7e81e1a": 0.96,
+  "instructs:memory#11ed526af49c": 0.04,
+  "needed:memory#11ed526af49c": 0.04,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

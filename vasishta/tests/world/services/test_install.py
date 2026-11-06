@@ -12,6 +12,7 @@ from tests.world.fakes import USER, Embedder, host_for
 from vasishta.agent.tools.world.install import install
 from vasishta.agent.tools.world.uninstall import uninstall
 from vasishta.host import Host
+from vasishta.world.core.described import Piece
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.security.auth import Auth
 from vasishta.world.security.encryption import Encryption
@@ -108,6 +109,25 @@ async def test_install_writes_everything_the_spec_declares(
     row = await cursor.fetchone()
     assert row is not None
     assert row["n"] == 3
+
+
+async def test_a_flipped_flag_is_a_change_and_the_document_loses_its_vector(
+    host: Host, connection: Connection
+) -> None:
+    await one(host, connection, call("example", SPEC))
+    service = await Service.get(connection, "example")
+    before = await Document.for_service(connection, service.id)
+    assert all(d.hitl for d in before)  # cut from a spec, so every operation asks first
+    pieces = [
+        Piece(key=d.key, searchable=d.searchable, content=d.content, hitl=d.key != "GET /things")
+        for d in before
+    ]
+    changed = await Document.replace(connection, service.id, pieces)
+    assert [(d.key, d.hitl) for d in changed] == [("GET /things", False)]
+    cursor = await connection.execute("SELECT count(*) AS n FROM world.embeddings")
+    row = await cursor.fetchone()
+    assert row is not None
+    assert row["n"] == 2  # the flipped document lost its vector; the other two kept theirs
 
 
 async def test_a_dry_run_reports_and_writes_nothing(

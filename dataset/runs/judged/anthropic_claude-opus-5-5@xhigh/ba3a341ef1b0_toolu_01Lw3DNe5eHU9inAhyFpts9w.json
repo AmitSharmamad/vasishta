@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "read the contract for getting a file's content from a repo",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}/contents/{path}"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#4134f7d43e97",
+    "names": "result",
+    "text": "{\"query\":\"get repository README contents\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.349174,\"shown\":3,\"used\":2},{\"id\":\"document#6b0c32b02b86\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/contents/{path}\",\"searchable\":\"GET /repos/{owner}/{repo}/contents/{path} Get repository content A file's content by path, as text, with its name and size. owner repo path\",\"score\":0.330691,\"shown\":2,\"used\":0},{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.281908,\"shown\":5,\"used\":2},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.279999,\"shown\":5,\"used\":2},{\"id\":\"document#00e0c2ecb506\",\"service\":\"github\",\"key\":\"DELETE /repos/{owner}/{repo}\",\"searchable\":\"DELETE /repos/{owner}/{repo} Delete a repository Deletes the repository permanently. Cannot be undone. owner repo\",\"score\":0.279969,\"shown\":1,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#4134f7d43e97": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#4134f7d43e97 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS4wYKEAgTGAI4AUIIdGhpbmtpbmcSDFBQ1XY7uuTTD1gzhhoM9Nf75p+eJmKXhZPUIjBZaQhJXBtPyaMPxcgigZqJwi45jngSEW6fu0pgOvZ4zn+pIG+yK7XlmsaK+S4v0dsqgAbybUklHLHaSY09n67jzyjpjoxbf37AJ6buqN38qaO5/RI2pda7pxwrNuLno/dPkBW9Y88g3EwFhZ6SbiHM0Nci6el9125DbiYgqaiZeFYWw+azHjzRBPRAv/s0Nf2TvXdEusQ/IeamWSI30ch9QED5W4FDC5UPX0g9SeyRf9uqxgYbtjTp/9Nw/RcyH+iQGhBlikdEP/IwXlmYO2GgUzud3AoNQw0P0AhhF1POEwCBDGEHneRrEIwFIIO9dSu5nElb+uTXOjH4+8Sw2EarJ5uphiZ/HCtXpHa0UItPXodUqvJh35ZQP/LqvTucdXuig2c1b80ROfCE8CWpAh7PdTrlft0vVGZo+ti/15D2bNMyNc9vK3bCtl8jVJndImvKaea/2R5jwsgzsgE94+EAf5VYdQBNfv6xzV/QLWT1on/FO5bDRXj85ZbmASDXHquKTkjcjm0vj7Hjdj2yDUSGAICoGNNj5Z0iXsB9LLAJEHJCNZo/kk85GnLFGt4MKDdYEPhUBYGVZfePtziLLFmEj85j6OyiEFbQ8T8CfgPMSvG3xto3gqUAtp4GZQ1jbpZQBt2JtvSSGb0FBS8rRtO//yY0lAENWVwZq1LR8/turiZI/NVAdgFnL3KMZzEIBwB8LX5Pzvt/qTIfKrszzkC0WCIkNacE71XP0mnqE5InzzIKYxg7VlPRSe6q21eunW+Sxmc4u7wViwhF9b9MwNqZ6mAW28KyCr/BloR2QE4qR4a5Sk3k0SDdIWMx7kj4VDJZxuuAVVB5Kv6WQysharfb+F+DUzYoTWLEw7px1YZUcZsOBHVTN8CQ79GAN1jPeAt3yCna2+rXHgu4W/IVMPKqTBMT1iic8kLe1o/+yun4tPcShRYTO/wFmg5qw1r38QExwx5IJo+WN7CV0qZWXeqvSPXUcJZx95viZQojWiUo00ZGJu/OvAmaktofI6wzPOsmhTnYR1Tzks6sBNJvoIl6H+ziYRuoLRN8YWe53Mwj4kNgh1XD0cm1RMCeBtXrV5iZSa8YAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#4134f7d43e97\\\": 0.9, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#4134f7d43e97\": 0.9, \"reason\": 0.93}",
+ "parsed": {
+  "result:result#4134f7d43e97": 0.9,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

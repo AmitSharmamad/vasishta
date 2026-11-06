@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operations to list messages and send one",
+  "call": {
+   "query": "list messages and send a reply",
+   "services": [
+    "mail"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#199d33daaeee",
+    "names": "ask",
+    "text": "reply to the hosting invoice email saying we paid it on Monday"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#199d33daaeee": {
+   "type": "noul",
+   "instructions": "The user's words at user#199d33daaeee ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSjwcKEAgTGAI4AUIIdGhpbmtpbmcSDJ7izPWrKNdgNIF0phoMmyFnneQosRlZ6QynIjDRu33nCgGAiy8iiAqVO0PmlsTtupWuubhYWOHRG8INX4QI9QvUDJh85ENINIZ0KpUqrAZ3v/ATBcYztpQcQPW14TSQNQs+34XKe1srquWkyC5cvbC7zPWhqwBvYTESn5SdUy5kEfZqJncJemdA9/rrvz6mIcOIeOsFWT8v7FG1D+SX/l1h6ueu0m5UfewSh80B6N7/yYyYSwV1JOsXFiCjjvCvcxqoMs4z+3GIwfcKTIrxCNYIvI3hjxCS3DP/j4SzwSaRofaWLCA8aM6atEw33sKjvO++CJeN4c6SxJ5AzRWWC78j2Rvz6JgT7WSfc6rnbLaoXqr3L0FdkYBP+AGlFPuAgawokDQSN0jmL0c8fApmQVrcYNj9C8LTw43YEPTrMpeVYpB21daea1fXPi2YCfmQMWDKz8bfXn+2cQWHpfPa4oyY1klcl1GEuNNPP6ZFXd/8JafWAqwxW+bbeuB/MZy8zorrgjiUFoqhXKxHsrsbDYEIFEmwxQIKFdSSmNRyn6O4xYA/G2bqyfWbtOIGL9NpfZ4eyTddACY6j0+qcz64rqZBCCaaediG+lK3DGr5UsKrOHAporjOn+sSasZ0fzIgSRt9d5O/D6xgnvtfQFru0m5u6GU6A4iesdgimmz2nWUSA0i0dPq75iNHn0cLrNvTfpXMuOOIZEUh9NeR+YIu2rMIIwWfKFFe7ZjU0dmyqBF2Wbjd4xSqnaOYzw1JB0SLmvX+LXGZq6w7Rgx04j7iXt9bWQNeQnUb3+D1nQhsli0fyqc7ydSWOu287Erqhld1ESmpU3bm1xnWn0LvRlgcncSFRcuGWsNuoNXjnUEvJwl/APhwG/C+O2eh27B2cDfHB2VxAZgKTEWsEeu9Oi96wsgYmdUGSAclfsUzPvxduDNbtsRMiB8ZViCVsJeaaZ+UzUvGAzZX04BZIBA3OEZfsVbuSomz1raldu9UctJiJ7N2QzJU4WzGp1W+bhuDw6xLE9ULEt5e7g95wCTkNFnCTp3EZJZNNdOY8S7dFcgTLd/HhzBpjHmhniKx9FfpDuD5Z6YQdGd8rI1p4nU+yPE0HqzazO7mo19H/boLosZk7tWvxD72oqby5lk9g+KGCmbIc3PuVqLRLuawDu14DJqF2/pq8epfPlVXdnE4/RgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#199d33daaeee\\\": 0.93, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#199d33daaeee\": 0.93, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#199d33daaeee": 0.93,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

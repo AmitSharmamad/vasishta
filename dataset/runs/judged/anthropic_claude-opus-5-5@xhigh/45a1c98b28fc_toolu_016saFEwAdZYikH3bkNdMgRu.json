@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find an operation to get a repository's star count",
+  "call": {
+   "query": "get a repository's details including stargazers count",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#b07a150082c4",
+    "names": "ask",
+    "text": "how many stars does my vasishta repo have?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#b07a150082c4": {
+   "type": "noul",
+   "instructions": "The user's words at user#b07a150082c4 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSkAcKEAgTGAI4AUIIdGhpbmtpbmcSDNrUaHaPpciUwpSzrBoMBtz6tT8F9qzQ6k+NIjBfOPMeRm0E+CBGsOz1231AeVR3eXWDeWd9CEJVOX9bKiru+reDxQCDcWjTB0zh1C8qrQbq6QBCDfp4p+8yEr7ngmkGa94rSixJNfzAB4vnM3CbjKpwSi+9x7xdT8J5fm8PFGjQ0lbY2FMzx31U6pbU/b/gqjUoc3LspMPUT/l496WqOsCmUjPog4BCBaMD6Jt4w9hsNrwVnPa+S3IK/lFRna7kpybb2M9IT5J8OLBpFSvvZJHF8HZaB8/M/NFEm5vz9jfOvb9poDjffgaazWigibUZlZmmcrESPMqsdsiTpj+vz2+fPDghevQmA3/BrtvJGLCxoBdSDf3CdRS43S+qY155y8lPZy7ofrcESKgZ3s+GiL0MfSeVjNqyMpiYiNOgZt/L5voulAsg2hv90rpIbV5M/d1XtyhWuTpk/zeqhGIlhZgGLjgd9XN5ipUiOE2WFiO5agoPhO/V8aEM7YbepKuj2qLGOquZc4AisbYndanrjutujN/CAFuLm3TMF0PfGqQrbkrJ6PC3QxVdaJ/LnEqgbOHTaFj8s3ipaS+dYDNtwkA7H1ZKsqaMPJJ/E4XSRS9BI83AD71GjWCqkhHkRLFblMRlZWOn+PuQG4nIJ8Az2AXYdVJ9z1EDuqzN8t3qNwGHaLJHirbP2KWwBXmWZmkC7BuhZcK+QrvM9qnmX6wWpRCuaB5c1P1ZpTxFQlWllCmQP1lQQSAKhQPd9FYI9kR82x89oCOOsQj310gFcs4UxXi1dcQ6uKQhM83NKtvhHIEVSpOBhHPkeleH+dOy6TMQ0wAreU0zAF4AGo1ntjxcCmTN5e8tZ5q76NJOPH2bw346iCO6GAZC47rCIgl/rHz9vun7L7U89IazOEaqHmNA++esEbFGp0fQnRqO/HEnVUicSOmP+K3c0QSR/XREXWQLVckecKU/bqFCbEObYqVd44DcwHOCqMFE0yRs4CqC3zmMxrQGHqYoEhsPh/vs+3kC6zw99BxZ3OZlhcmcL0v1GPdmq6YHZfah8ctkMDcF6Qpy2N/eEPgrwJUYogqeu33jRzE8i6yb2jTVQIZfrikcw2H/IpC5g9CwPmVzA2kdMYbiv1XNBGKB8mSFZ5nb3ZMM9ot5b0BuiqPPYaubCijvJWFGaHA+EvCn03oI1QUYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#b07a150082c4\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#b07a150082c4\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "ask:user#b07a150082c4": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

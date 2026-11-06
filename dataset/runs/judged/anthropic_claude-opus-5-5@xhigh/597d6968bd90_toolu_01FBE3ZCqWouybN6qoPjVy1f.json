@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find the installed issue tracker operations to read issue 1 on payments and add a comment.",
+  "call": {
+   "query": "get issue and add comment to issue",
+   "services": [],
+   "offset": 0,
+   "limit": 10
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#299668602dba",
+    "names": "ask",
+    "text": "look at issue 1 on payments and comment that we'll add idempotency keys next sprint"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#299668602dba": {
+   "type": "noul",
+   "instructions": "The user's words at user#299668602dba ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSrQcKEAgTGAI4AUIIdGhpbmtpbmcSDOMy47XY+wa8+CrJcRoMUrHZli4y9IDvQLOpIjDvTbfXu12qGMBxu4c6cRWeqJbM6Ac5bnJhbZhN+P4Hm1FlFGj/NgINXPhQ261wkt8qygY/hW2ZfpiGGas21hBlpJPc4cei95C7eJgjY1xZkcOh7faquy9XmDXkag+nhksfJ5w50E8iPxnhOURjprI8BvSMHCSUERscrp+a5xRP/Z0mvDe2NNpC4JqywsOJ5JjGewQtJ5jK7cRy6CoNdvCJ7TJv3nLZjaf+Sbbi5HtBsAA4lxqoyhF1OHeV32C73RqEg4IZBDRJugI2GhXDKD0kbKIGvUSeGHIZkNE95PMzCdORBjcRnFgwOHyWwEuGeVYUub+VRnwrQHaSGsVPjzDya4AWvHe5x8XNft76hQ1rQMAaur3ELanDWs8u6D7dZRHQ5GiUaawsE0nFlF0TAj6mqBDpnRIzjNH+GIonCUUn5zdKmpuIGqR6eEopcuAOMoD9XTzvU9ie9c93SON96lMhQzdmyRZFJzePWj0BB1dy/ymp4GiNoXU+BtlDwOKa6oZpzyHh2wI/CkmAm13F+ntV3Xl6P1BVdNJNmQoZ/OQWDP1S7Ms7RfgXahbkQcteXmd8VH5a/8aSwk9OoSUH8v9GklNEmTGPuJ2UeoZyiM7OouZAWt6g+dQ9VTev38fO3q33/0jyYnDWFVe5qM+5ZyAEo4ZdyTcicwjTyvCMRkOHo3oKHYbOBsavVsVVJNZRD6LuFgHjdwJxdnigndbu7unkjtr5lnz0Pj8/RXEamxPyRHpB9BiD0SsUKIjrSQVCCkGKpQJdEtgM1aNJ99DmwAEjAlWWJ31kQDTggY1OipAfKIfGgTCwK7m8/C2jfcDYiwcphZISBxIMlsqcP8zm/4RvOl1Gf/ZX4M7/BywAQlgwW45i0Wxyn28ZvOiRDDfmRxcaGdGzNNO5/oBME/sPoRr9S2kN1erf7deO/XvTvtWBUB+QaUyUswUynoq1YuthY7GEBInXEsTfQXcpyp7KLEC2VFFvQUcyGun0GE/pdRJ7mlPuYPf/uEveaQuoceenP6a2spc/6mEdRcPJwFUhTUCKEm6NQhd7zkwfLDk1lafZn2SZfyC5HdB7kmAAqw+sdEc3TGBQ8nTds0RPs87EYDzknbepfkHMyK8BYiiJY2vYW+qJH0BusPpqCWbx7T0+Cf9OKGFSzTiz2rekJutkCZoDCZcuX1Z1to5odRt4ThgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#299668602dba\\\": 0.95, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#299668602dba\": 0.95, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#299668602dba": 0.95,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

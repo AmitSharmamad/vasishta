@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "Read the contract of the GitHub operation that lists the signed-in user's repositories, so the call to list all their repos is shaped correctly.",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /user/repos"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#919295c900fa",
+    "names": "ask",
+    "text": "list all my github repos"
+   },
+   {
+    "pointer": "result#aaaea96b28b9",
+    "names": "result",
+    "text": "{\"query\":\"list the authenticated user's GitHub repositories\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.719259,\"shown\":1,\"used\":1},{\"id\":\"document#ed36410b4534\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/hooks\",\"searchable\":\"POST /repos/{owner}/{repo}/hooks Create a repository webhook Registers a URL the repository will send its events to. owner repo config events active\",\"score\":0.419426,\"shown\":0,\"used\":0},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.408605,\"shown\":0,\"used\":0},{\"id\":\"document#6b0c32b02b86\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/contents/{path}\",\"searchable\":\"GET /repos/{owner}/{repo}/contents/{path} Get repository content A file's content by path, as text, with its name and size. owner repo path\",\"score\":0.387327,\"shown\":0,\"used\":0},{\"id\":\"document#541363d6209b\",\"service\":\"github\",\"key\":\"GET /user\",\"searchable\":\"GET /user Get the authenticated user The signed-in user's login, id, name and email.\",\"score\":0.36748,\"shown\":1,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#919295c900fa": {
+   "type": "noul",
+   "instructions": "The user's words at user#919295c900fa ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#aaaea96b28b9": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#aaaea96b28b9 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSswYKEAgTGAI4AUIIdGhpbmtpbmcSDODpXRtMfvZ3xJRGJxoMuIxTzuVmpw4tJd9NIjCUVlRyiBINF9NQkIKNnVeTqNB3JFIoYPpRHs2PRnLj+sOLL+TITtBuzNTLddwu2M0q0AWqhCa4w29y6zKBdONDHSST0eMkKw+bQP1QAe8oUVjdOcFb/PiWpT7ERh/O8pPNqB6Lo5M6bSwoB/qghy5NMJnWmGLsARGhPvQLScAiaUQcnr3Ux7tz+Ceq5xKlVNR6Q2Pga498unEv7c2zRokzav/KHBJJMIjyP9LOvE4m/8bmQEPzXDgKJyFcV/avqVQEcV68bkATPelStBuhKd7LgodZYK0uXUujBR9zCdiPdNo2+ATxViGUxsXRgZjwXx0Er9nqil73rbAphVXgcC1Fwwt6qw4CLPFjJvrsrawLD8ymkwxOHBWuot9a3XvQTSqgyiZ1iTO2xhgcIdHnbtoHi5GefJXzaZfU7eFD+F5xbaga1o59lug6RvxGgaOIW+xU63LsBtelNZSKLkocF6notGk17dlIClobEPk+4M13zlj4qHsvmrFHXQOYv1GyV1v4rTcDF15GEXmAEeMWzNy5y/qmkKROmQPa3aD5JzLwUtDXB0W/ViZEDW2fvk0lqcA13k7UsOwy2zVXO1puWpnoHBFGWXZDdzywlC/o5boSjrCUYDHd6lg6do4ABKJAPgvDQdrN0kJuMwgu3Ywxg5HCyiYOAjZmzaNVrVlz0loetUMVpJYeXzsgqvM/fllQVPLqkRtF0/0c2dcUUgVUf5otKvHO9aLp6xIQNhA3zO4JE5Z87CCJZCfsNOKd3f/ky2MsWwD5jpdzYNUBjD8hzKehOkbbn311XjLzoE0ZflqNSEd3RQA/PLuwi2DDYByUh6C9H8skuwN+io5NhaH1w/3IpbKOgyzpwApTUSp31pBYureh7pSqBRXk9bb/UI16EwR/YcNEZh8yT8Lj+F0fzQ9WOnekd2s1CiSx2O+pFVNVEqlHy50Kd5Lv1jNew60uJNl5XK0d2JmSXKuf3/2I7TZMt26K4/m8bID7RrOeHNa92R7zI+MvUujqxX4pEjM4Eab62ekYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#919295c900fa\\\": 0.95, \\\"result:result#aaaea96b28b9\\\": 0.93, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#919295c900fa\": 0.95, \"result:result#aaaea96b28b9\": 0.93, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#919295c900fa": 0.95,
+  "result:result#aaaea96b28b9": 0.93,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

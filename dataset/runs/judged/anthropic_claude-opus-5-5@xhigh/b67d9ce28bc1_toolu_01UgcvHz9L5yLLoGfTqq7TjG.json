@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find the installed email service so I can check the user's inbox for anything important.",
+  "call": {
+   "query": "list inbox messages email, unread important messages",
+   "services": [],
+   "offset": 0,
+   "limit": 10
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#12e11d36a87c",
+    "names": "ask",
+    "text": "anything important in my inbox?"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#12e11d36a87c": {
+   "type": "noul",
+   "instructions": "The user's words at user#12e11d36a87c ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS+gcKEAgTGAI4AUIIdGhpbmtpbmcSDO3NUbP9cLrsZk6IQhoMbilHEgoXFXsIBuW/IjAQRjL67LZhRBkMDWtJJo0doe195zNfL6orYp+U0xilH0XOWwHK972xy7nr2SLke9YqlwflrOa/PIk5GZovhVElQfkt9kAKYG4S1Nr8MEiFu+I/CGr4o3v1dUj1sJqR/rVdClpATMfHiMB6dCwFm6DGcy7mkNKEHbqvDfOSMdHDMneXZCy2zSBWNcPYqmIWDt+53sucDd/sFBT3xJ+JX+Ht0Uk8PIRR+ki1c9BCeQhwR7ANRJ1YjJZOFLGxTX9XXo5rya8pR27U2pQM0xKVrWxCLfktVNMK32f+xX/my5gil9DuJZHn+3WSohKaNBucUBFQz6u//1UuxrKG46WdvZN8IiMh48sAsfSYu+mBZFDve64Cqy4pi4k87SNu43GKTvSCkIDQB2STkpg0rWwfXXU2HuCxW1STHLlwIXlcmGx9rMHJkcFnOfFeusMXVUd6vbkjwoY05TNQYCC+2PyMeapzXWKyAjZjBJwFKfO3H/AA+LI/z1km3eVDIVJFHB7Bg0VFZhoxfTmBA+Reoy3I3yOq9HSAeepQnWye5sRPt8o3X5MbOJS5ih488t0OgUYa32A+Lr59meT+M4mCH/n2HbpXyXDnXQwAKUXUtLyZfhOp2ntNXLwMiXKcFjlyBmkCqOL+FbBT9lo9fb9sZhB6El8O0+SdeV41cUMmQfSllnokFLqTR9pM/XI8siMsINk2Dn9ggy9Z0wwJfUNRPN5Ok/DW9YXdOAjAaml6sSj3zDUUvTg9jzgxU0tzv+WFh+34wQ/SggZHsjUmZVE3Wqs+fyhQY2HrUbV6HQgXDiyEAw3aXGhiTEQt+ntWvaiZmGEm0WRB2hJxxby2qRL1UMfLRjZLQUUgUm5p++9wJZ1rbpyMwfrdLm1Zy4/YCInYhto3TS+cGDoDg+0wwAPU2KRQQCvfeLMHZp4DzwhwzC9v4qZOomT3eYvZj/Ua8wGN/4dyxspExieOkYyke+bI3AwLRFMDDdIypEyqXGiJKe1EzLYW1z85L1So/6R9BP/iMloAPvlRCc0rPMEmCv6rFfk5EGZGptP67QI92jXisxtvGVGGEge7ibBb4fA/svOmw1A7zc5KaJ31GON2otTmbsWH60xeesf5xhzLo6XrCSQiBVUIoBCnluL+TE5fkDzJSK52uLcgA3H8nLAQ7Ur/RE4+3V1iNWFA1LDRoOyswLnjpoLI3Ri/ohN07NRLZrPejpp12XkNCbdX6oLRQ0rkDtrbwLdUG0tbNtgP82ysWbFlecUDVddJ38dVwYk/5NU7d3rKTMYU7Q0a6wqXjR7cGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#12e11d36a87c\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#12e11d36a87c\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#12e11d36a87c": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

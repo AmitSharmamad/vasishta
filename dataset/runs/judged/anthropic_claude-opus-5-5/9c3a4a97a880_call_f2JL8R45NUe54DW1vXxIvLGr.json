@@ -1,0 +1,70 @@
+{
+ "state": {
+  "reason": "List your GitHub repositories, including private ones you have access to as owner.",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/user/repos",
+   "path_params": {},
+   "query_params": {
+    "per_page": 100,
+    "sort": "full_name"
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#fc38c991f7db",
+    "names": "ask",
+    "text": "list all my github repos"
+   },
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "ask:user#fc38c991f7db": {
+   "type": "noul",
+   "instructions": "The user's words at user#fc38c991f7db ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSrQcKEAgTGAI4AUIIdGhpbmtpbmcSDPsVY9tyMfj7iaWN3xoMsBhR+Nbu2WvbteHuIjCxgHlzUIAQBJooAYtmno9f5w9sqyNCssGYm39yEcXboMwv/w5TEgpV/nuP+zBv5HMqygZ+W56pmEbJAs230CxSVR9gx9a/0obX+KkyY/90K6sJhFka91ClEWT5kBGQ9NHACD9tIsExG4gdhKNqut9D8KjL8NHPKLQCbMIqz4H6UVYiOSb2Mm+v3ceVPxnRSt06PlY5g1aX5LP1dUUkjHuvYCUs0+CdeTvYDGzfvY6NAF3eF73AwJEPLMW+JWmW+feLhADDwNDaRQ2fajmErdRr/pXCMWMNzB0wd9yX8rF3jLSanXihpjC9Ctpwssb+CGRaNpyH4Uf2oFaRC0PmGicrErJq9tDidCOF4rYh2B2uZWrdAGE4lGCcfKxHZvyiRmgw9XvlboZQtx5GkU6B1DQW4i1+q8ECpnfIItzkH19VKVzKNxW+N4MlJk8BsTrQyaVaC0mSGeTMquCf4HyStI29qLPHK3/2P+4rXisDnS4V14qVrxQ/MdJAcjrU+cOTo51kgP3PS9GY3dLTUBoXNiU2oJ7l/rVl5ynpna9ciDWasOK3OEfKuGsHkkj9P6au0XnhWoHqgJ88AbaWBILGBhNs256Yc5PXSELLFpR1EBs9xq3P3uyKWKwHorMTnSV11lqH8oQ2MYEKhFkNe4a2Ion499NmW9NnpvExzsSpY6zO9F6Vt8vu9T+QPK6n5fE6TVDMFkmtHaJDTZs2jCsuosjPoVxHlv1v1dtH1wjtMptWS3a/2c5zIi+5w20bgO4srBZ6Yqvsuf9PgtIvSrFE5vBxvsKIRxKrQ64/pyYQDYvsgCyF1xkF8gTgpdjQiibaSEguUYodqvuZgikdYOwPpErDgjIAbm8mQIteZbAwFgQuGe3nZCpkZoI57EXbdI5z5yMXZMh/Dz3eluUfWimmLOftwjEDNqv93J5PUmtpqvmAJK5YqgrTMeMn/hZQPxWSUSd96GMVmTtnhv13HqNezVdXVm/LobAnLlf18calbnK4RtzzNnPhUQgzQXak5Ob5OC4TV75hWTajHZi+m+G03yrBqTy9GFkpHkHzKivEnNG8IHlvQPC7fSMJ4oIfyVBi4PoQvQh/Qnf/lkElLMcvSOAv5BoVF8BFzGo5ptyESHyv7kSKBaAD+6AIjfNEm8ryprhxm2FK0EZMqfxNl57Hb5ewR2hze3kZCRS/yvNe9RgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.9}, \\\"arguments:document#5a614d2cf678\\\": 0.88, \\\"ask:user#fc38c991f7db\\\": 0.92, \\\"reason\\\": 0.88}\", \"type\": \"text\"}]",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.9
+  },
+  "arguments:document#5a614d2cf678": 0.88,
+  "ask:user#fc38c991f7db": 0.92,
+  "reason": 0.88
+ },
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.9}, \"arguments:document#5a614d2cf678\": 0.88, \"ask:user#fc38c991f7db\": 0.92, \"reason\": 0.88}"
+}

@@ -1,0 +1,85 @@
+{
+ "state": {
+  "reason": "Commenting on issue 1 that idempotency keys are planned for next sprint",
+  "call": {
+   "service": "github",
+   "method": "POST",
+   "endpoint": "/repos/{owner}/{repo}/issues/{issue_number}/comments",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "payments",
+    "issue_number": 1
+   },
+   "query_params": {},
+   "body": {
+    "body": "Thanks for reproducing this. We'll add idempotency keys on /payouts next sprint, which should stop the double-charge on retries after a bank timeout."
+   },
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#6189f9de63d0",
+    "text": "{\"summary\":\"Create an issue comment\",\"description\":\"Adds a comment to an issue.\",\"api\":{\"method\":\"POST\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}/comments\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"body\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#6189f9de63d0",
+    "names": "documentation",
+    "text": "{\"summary\":\"Create an issue comment\",\"description\":\"Adds a comment to an issue.\",\"api\":{\"method\":\"POST\",\"path\":\"/repos/{owner}/{repo}/issues/{issue_number}/comments\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\",\"issue_number\":\"integer\"},\"body\":{\"body\":\"string\"}}}"
+   },
+   {
+    "pointer": "result#6a535ff09265",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/github/repos/amit-dev/payments/issues?state=all\",\"elapsed_ms\":2,\"headers\":{\"content-length\":\"755\",\"content-type\":\"application/json\"},\"body\":[{\"number\":1,\"title\":\"Payout retries double-charge when the bank times out\",\"body\":\"Reproduced twice in staging with a 30s timeout. We need idempotency keys on /payouts.\",\"state\":\"open\",\"user\":{\"login\":\"priya-k\"},\"labels\":[\"bug\",\"p1\"]},{\"number\":2,\"title\":\"Invoice PDF uses the wrong VAT rate for EU customers\",\"body\":\"The rate table was not updated for 2026.\",\"state\":\"open\",\"user\":{\"login\":\"sam-o\"},\"labels\":[\"bug\"]},{\"number\":3,\"title\":\"Add a dry-run flag to the payout job\",\"body\":\"So we can see what would be paid before it runs.\",\"state\":\"open\",\"user\":{\"login\":\"amit-dev\"},\"labels\":[\"enhancement\"]},{\"number\":4,\"title\":\"Rotate the bank API key\",\"body\":\"The current key expires on the 30th.\",\"state\":\"open\",\"user\":{\"login\":\"sam-o\"},\"labels\":[\"ops\"]}],\"file\":null,\"ended\":\"closed\"}"
+   },
+   {
+    "pointer": "user#96f5efdd5790",
+    "names": "ask",
+    "text": "look at issue 1 on payments and comment that we'll add idempotency keys next sprint"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#6189f9de63d0": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#6189f9de63d0 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#6189f9de63d0": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#6189f9de63d0."
+  },
+  "result:result#6a535ff09265": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#6a535ff09265 says."
+  },
+  "ask:user#96f5efdd5790": {
+   "type": "noul",
+   "instructions": "The user's words at user#96f5efdd5790 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSywkKEAgTGAI4AUIIdGhpbmtpbmcSDBKVFrCDJa76wffVHhoMD1KkqD7/mf7oGLBYIjCiegrknFYW/0qDpCKkwG0kmC4q1ZQPasA1ooB2yTbE+98Q5LjHRIfwB0Vja4ZtFTMq6Ai3NGW7U18sRv9mlJjAXXpPoOwMMFpchzAwmIQhAbeXqpeIgvt+PJqwTyljhgCQlx1/vvvgK8O/Sfyt4msOLtldzJsTEmsZ/HtfnMND2a2ULw4sdt2N849lzcS/H9e2advDkMF7FQOcUPyVnmi+D6MOMj2g4g64yVz9AeqrDFgMhNz9xLM7ZO2DlGtQLObSYg5G2ky9y35lqjuYH3IIhSuNOy/CUg2q2BnVz6zoH2QeXl3UYS4DJideWLxDJIEkunOeW7yIb5ePrQrOsBEeSW1JjnChuylZBVwgE+2T+FPQlEuv0d38mKq+UV820QfaqB0qwFazQ4Rg02SdTfEKfq0qrfEql40XKQYvKZXNtMVX5Zx5h2vpu+7dtJ1zYuksI7p7onhMxAuklRQxgQYY+qXytL3zyxjBlQkKzQwoKFQMSXrmQ56Hn53FxYoZhR/eX7a8JZ1GAuhUez4lQ0FL1g4yRdOORubjLaXgP0E+/TxTUmH9FwvvwdpZuH9EGw5SYKaOjy2gcHCjWvyvBlk46/7t+kpFGCwDPaiMXRiwTFspV59BbyHXPRjjpXbqO2OMS02sAJbX2k3V2z6YPm2HcnNMHcMdio5BviEZM4PzqLDDp1JjE9jMaC0xWgdXRbDEzSy1fjMk7PQYKUFNzS3aMsIZ+oIBJKrDo9KoS7VHVIYlAPHCb6DfoOSryFXsovd9aWXmjXHskuCx/G+iH5XhIU7L4KQ94ivvNcYzlJqx45tL+EfRbBt85w87hRFCyWUx1sBfPjvKymrNeCqycp0eRaNk2egK1yuXyyUaJ5gfmD06Qmur3lAQYAACC1TLKMaFqXZF8m4L1pWlcrvkVJ37HesotxyXkexzIYCLX/ERvQ1dfhl7t038HCku4TE5gHtjiOWUb9KpIyAiuw8qRk3f3n891KSVPpPSciimORUW9ZfXjRH/p2cuJO4JUdpBdEN7aRzGqVQkz5kmnlnTl8f7VnI4wxNJV9t47/iBH0HHYhFW95F7fmymmDPFiGD80uP2x4OuHDFQv+tPsHyPTI66ZXdAXN35L84PNIu2ChFh9ahvE8gt8P9j7gZ4C0YsjDj2jxHxVFdidF9airzp2MI3L3p3ldktuvQNJEk02D8X2sx8wMPoJkKqF2nRkpZVtEvJQVbwnxnPb/eWYSk+Tki+JQPTORIbPEKWrkjSwqneUHtUb/Zeoye24oGZZHKJSoilbo9ReXTRjKPXSKJRLPiwtE4BVO1NEMRY/56APk4KQEMb5kGuxwfXE2tv1sIT5prXbSLMk9ZoY7vbX/8eWy8NIHaTLyEtT3IKfqWF9wdplgxNnoORgQEcNc9vLkHCY3kxXTslnjwMe00AmNupXd7OvZjd0UGI0ClGyVaO6iTqj5tLIwlVTaDMYMAKMOFhV3iPnqpm4uLTNJrugpwT50TcP98zxQOYWP9w/gfnBQ/gx7IjFxwzZDxu/OfKajfxrUiZKkQvX+4Pha+vDbi4wSJRP2A/XAMl2NbqWFQYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#6189f9de63d0\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.95}, \\\"arguments:document#6189f9de63d0\\\": 0.88, \\\"result:result#6a535ff09265\\\": 0.88, \\\"ask:user#96f5efdd5790\\\": 0.9, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#6189f9de63d0\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#6189f9de63d0\": 0.88, \"result:result#6a535ff09265\": 0.88, \"ask:user#96f5efdd5790\": 0.9, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#6189f9de63d0": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#6189f9de63d0": 0.88,
+  "result:result#6a535ff09265": 0.88,
+  "ask:user#96f5efdd5790": 0.9,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

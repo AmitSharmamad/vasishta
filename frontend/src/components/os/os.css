@@ -1417,7 +1417,8 @@ body:has([data-os-desktop][data-halo][data-halo-layout][data-contents="solid"]) 
 [data-halo] :is([data-dock-tile], [data-app-icon])[data-app="spreadsheet"] { --app: #2f9e6a; }
 [data-halo] :is([data-dock-tile], [data-app-icon])[data-app="text-editor"] { --app: #5b8def; }
 [data-halo] :is([data-dock-tile], [data-app-icon])[data-app="excalidraw"] { --app: #8a63e6; }
-[data-halo] :is([data-dock-tile], [data-app-icon]):is([data-app="chess"], [data-app="sudoku"], [data-app="mario"], [data-app="tic-tac-toe"]) { --app: #d0742f; }
+[data-halo] :is([data-dock-tile], [data-app-icon]):is([data-app="chess"], [data-app="sudoku"], [data-app="mario"], [data-app="fuse"], [data-app="tic-tac-toe"]) { --app: #d0742f; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="throttle"] { --app: #d0742f; }
 [data-halo] :is([data-dock-tile], [data-app-icon])[data-app="github"] { --app: #8c93a3; }
 [data-halo] :is([data-dock-tile], [data-app-icon])[data-app="slack"] { --app: #c2477a; }
 /* App icons are flat: no shadow under the tile (a tint plus a shadow reads as 3D). Floating things keep theirs. */

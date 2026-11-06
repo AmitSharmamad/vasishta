@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find how to read channel messages from #engineering",
+  "call": {
+   "query": "read message history of a channel",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#1885f6602faf",
+    "names": "ask",
+    "text": "summarize #engineering and post the summary to #general"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#1885f6602faf": {
+   "type": "noul",
+   "instructions": "The user's words at user#1885f6602faf ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS/AYKEAgTGAI4AUIIdGhpbmtpbmcSDITabwOiZJaQHzaGqhoM10SqSp4wtyVO7g4EIjBHcr8Sk0y6XqLQGY1WCzolvGRvvHESYAOBvq3XI4XLmrzKIRuxYYwF7AxRzWW+IYAqmQZRqnJXxynFTNePbKOqHgl7JZIGZPspVsD4gdD6OPHIWOBsNO1nB/CYFasXHBVDNvGrZ729v5jDMiu0UQp1NDHwfp7shzlHJSlYmyTFgER44S2L96t+ORJPq71bSFGNF2yKsxwGo4+BvkZ50w+yKAqw5n1OsNAej2ixZQvl57SFOMcmVP1e0T01MgPyNzzZdYV4ASvu1ks7iAD9OgVt1HhQvKvrxozU6pQle31aDuTpQ+YZMLz2IymQjCt/pj91bOEdBjEJffyR6evSj8vBlzNPObFbUXW5IXZ+xJ1gTu5d4agKpYjWFT5rZ0WApIZrlOtcM4+A8lBw6ip72nerFdFC35VqLOkG39e1xLAN+PjtwNNbE9sqnk1tsuNdIMeV602r/DBMLm9XDgyACkfKuyuo3BMwYniISj2JSFfI6Vs2SOjUW+2aah3GvjCfMI5G3i1lKohLoIwkvJqjG7qF49Guo14VK7sT9aMpUs7e0ppK4pJ1bH/dZhaE+Wvn3W3w6pZmXsbKxE+qSNbp9Ld2oOXy5YimTU7olpoCCXRMaL2lCqdSdiVbU3+5ebBDpZWSIUs2zfRcme8GZFthsJmmqlSAk6Pw4wlcR6Xq38859oyzw8OxBy4GxD/W6UrB1pMxgy8OcJ7hFrkLQmHMN1pkg/Ew+RFKO3KArMpftf3MCwpgvFfef1mTlo0XZDN6lUpV3sXjrvcdDp7WkltCdFbmdDjF6pQbPuJrlvQUw5QT0OySYYwcrMdcIgYTxPjzgN4MCtxmB2gQk9VYZayO16Dno869wwI6M4fkrVSxIcmFfkSmO+iQ+vVTtxBiJIg7G3Vo0sljzAiKaAO/j7tqRb0yWj7edOQx68g4ZuFnoRR2rBxTG7DIan4jBmQU7Ts3FdZq67vdvZpf+SQP/IHtc51fBoh9P6FVnlbFmGmMa+Jz7lrf7sUgIRk3aYW8Hn2i8GfgT4iQd9RE7QNm5J60Sd9PSx9UNJimI3/l8VeY30NGqn114mv7HRYTay8dUOb4m0rxufIcloobYyfZLwAlqbe7Pw724W1bmCwcy30ZGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#1885f6602faf\\\": 0.95, \\\"reason\\\": 0.92}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#1885f6602faf\": 0.95, \"reason\": 0.92}",
+ "parsed": {
+  "ask:user#1885f6602faf": 0.95,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

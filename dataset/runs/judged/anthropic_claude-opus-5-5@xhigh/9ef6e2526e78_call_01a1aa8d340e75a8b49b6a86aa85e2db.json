@@ -1,0 +1,71 @@
+{
+ "state": {
+  "reason": "user wants list of github repos",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/user/repos",
+   "path_params": {},
+   "query_params": {
+    "per_page": 100
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   },
+   {
+    "pointer": "user#d56b9018c07e",
+    "names": "ask",
+    "text": "list all my github repos"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "ask:user#d56b9018c07e": {
+   "type": "noul",
+   "instructions": "The user's words at user#d56b9018c07e ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSywcKEAgTGAI4AUIIdGhpbmtpbmcSDJBGeI1GI9YaymO4pRoMhutKmg0AjquFmR83IjCvmo/Y2KXDb4ebwiGTJpikpL7cXGmv5rOFoO3PtFEokvTDmZ+4eU8QiOvGx3D2bOsq6AZ2fTYkbYkRscDqObbPuk85kxbSyohttYAWN72XBCDe2uXEDFrpOxZTi9BDNJf52TsOEQpCa+ZzkfyTFSj3D5riX3T+q4yDGfR7yLc3+3kadUBUJKApPvhNcxdXoxFHzKnmBSNXNXzxsInw60yawVzhwGcKf7x4aIdyHDea3n70QSk1eN8dXJ5TDC1FsndjNOZteBOANknCUZfz045HHzP6vRPeiXFe3UyOHsSjhtusLoVz2/DfLv+yyKlBzwJZhJEmYKDDd7TxCB9brEp2+Zo8ASqisWCnH5fCfhJHgS7pBRspwsOeE8tA5eHE9sggRNOyISABPeRBnJe/Ws5VVWhgLcDk0afEqMjgGiHNEy79Qf+uAoQAiwIlOtXaiEyCoBjG6i7GJrIJdrMHE7ShOnprzvaMHWOSuYXGxsTxD/Xar/JfTU0C0a3Pz1z24YWD7VKumcvrllzsxL+Dqi3QS584V5WWs7+VvdydU7fYYGoE2jZbHl4iDuTpYvYvXVfg1CjUmXPS5amPd91fiHuRvbh4XU7xAIFjgyptKf8TmVpNQ5eQ/YxjTsBsA2OvqR93B3Lk0jHJ/v7ZJR45FqHUjUCDo8MGG7j+ecOegXzVUDz6eSZwzytrG7T8lciUGw8021UGA9Tm7svKyWtLC5pO5cUfHU6H3DHQBxe+1I+AbmD7lo7t/4oDl7JyLUFNM+EUJxmmd3jqIscAjuLlgV3sLK3BPoHeG6WNhkwFL2OqOv6aTusqt8XQL0jW7YBq4C/enSwQTt47prVTDWahnFTQTXaLgUnApx97GTjUWGqN6GWPlkLVOhD1YsdD3zDQvwJRQxcEUeer5sAxkuZiOVKgXjgIk0XgVVsCVs2JY83ng8UHqhZP61GB7L/7U+fvGRIeHDRkMST5LkhKCwkS34u/O0hquheKRnkQWWZegZh8dSD+GnVGil1vN6FAWjluTHHw4w7N4zUUhHGS72OJGzh4YZR4zMm1Zlp7bLatj/ltgoiz5NqVsjRCSF2IxAJQ0VtZWtyQgOHb05b2gr/JmFOPlvXDDyU4d2Pop50raroDzNlxTDmR3qDe/gUjsD+e32mFKByIdNLZqSVBzeRqfteXCDl8ihFH9X0XeZ3la3k9s2K5rd6Iq47ip/4g4NVl+DwOThE4mbm/W4l0oxgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.93}, \\\"arguments:document#5a614d2cf678\\\": 0.9, \\\"ask:user#d56b9018c07e\\\": 0.95, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.93}, \"arguments:document#5a614d2cf678\": 0.9, \"ask:user#d56b9018c07e\": 0.95, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#5a614d2cf678": 0.9,
+  "ask:user#d56b9018c07e": 0.95,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

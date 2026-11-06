@@ -1,0 +1,87 @@
+{
+ "state": {
+  "reason": "Locate your Vasishta repository in your connected GitHub account.",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/user/repos",
+   "path_params": {},
+   "query_params": {
+    "per_page": 100,
+    "sort": "full_name"
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#5a614d2cf678",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#38b714209b4b",
+    "names": "ask",
+    "text": "summarize README.md of my vasishta repo"
+   },
+   {
+    "pointer": "memory#068567379a1b",
+    "names": "memory",
+    "text": "The connected GitHub account is amit-dev, confirmed by the repository listing in result#fa7c4470146f."
+   },
+   {
+    "pointer": "document#5a614d2cf678",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repositories for the authenticated user\",\"description\":\"Every repository the user owns, public and private, with stars and open issue counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/user/repos\",\"query\":{\"sort?\":[\"created\",\"updated\",\"pushed\",\"full_name\"],\"per_page?\":\"integer\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#5a614d2cf678": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#5a614d2cf678 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#5a614d2cf678": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#5a614d2cf678."
+  },
+  "ask:user#38b714209b4b": {
+   "type": "noul",
+   "instructions": "The user's words at user#38b714209b4b ask for this call, or for a task this call is a step toward."
+  },
+  "instructs:memory#068567379a1b": {
+   "type": "noul",
+   "instructions": "The memory memory#068567379a1b stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#068567379a1b": {
+   "type": "noul",
+   "instructions": "The memory memory#068567379a1b is needed for this call."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSzQgKEAgTGAI4AUIIdGhpbmtpbmcSDISuN0p5vnGiUuWRhRoMGfpprlgnChk2QcbWIjCUss+cwng7oMndwt/2nTnhxQrU5BMZJxCx2LgyLvgltOS4Ba9dVVpueFJJqi5AXfUq6geb4ocoJLF/d40nOzbFhqUnH8hV0yo7BuccdYLJqAc0SGVlTgeG9vK0VqHgo2O6bwzkdC45vGMyZtwi0ArapYPQwKN53jIhKBDWU+yjgEWtxTKPOPtQem31fUCnDfzq0FHlCkTTeKH7LWavzeptrcQ/4HZgcePagShJSZnFdNcNZFdLG/SjijcXygdCEXskIebheCi7U4K+QORQo+JSLq2IoLKzgeavwhwkEscNA6wxRleYV0WlWbgNE2yPfuYavtgZnFGC4zxhfvRQMVzlvFX8wmJBiuCcDvnY8X7QJsFqnd78rSxVhXJI3BeAxOeHFQDIdyiQtAlxmu4nBwZTJDZ+Fyq0cqHQ3SRfyq+bOkAraQuMEYH02aoUMTML6jOrUnrrlBG5S1fGdZvRWrYhpG2YYU8lMITKSeWDFq1RbXfgUPGrzGwdUIMeboNFFxzd0H04WtrYyKRDyz0KPOrSP3+WJ4qtcXhpLt8aGUVPoQJnlit9w94Jn9ALAfPYyNgyr7N5dlGnzb0R1yKzQoHgWnxKsw8TSqZypM31J3DyJi4yUl144WE1qVwlG9sUif61pt/yQOakpNKAY9IutdRbXIjfUGMftfHM1hQEqi4GHLgXMVKfQeKAWbnDxbijuYC025EUHDz/nTSgWHKY8XbvFnayWBdBvqy70zFvOQ9foEj6PqJS0XopGlccf8644aVGHLb+styP057yEPpvYxBFSiSfKB8KtLK0LXEDTaKp9vMpEc+KICb65FK0S+7CvS086LMoFtNbQfUiLpnwfsvzY8M37u9mhfLqsQcMjb5i4xcG+Ix8ItNa7pdGhJFPQkGroFxAxpQJKjJK/C57/J6C0sHkxaVLm+5/S31DnSeNVWayk1TkKCQ075KaW7zWJOmEHdSHyoWowS3k+o8kp6MvzR+PqR8KoUKtf7sD62hbT3LJyWORFjYKwNetCQ4b61PWy6N6MmVdc6y1uMwYI2SGLw7JM4OSrvcPTGaqONVld6sY3F57vngjJEoA1T/pXTdLAHCq0NSHYE1tmYok85eBNEMYL/0URZJieKRTK/aPp+aKQRddy2+gcn+vQo9vo+/nn8/kqpaTgXW8ci0XApk7w+mu7ijs/kfGaAKGZD7y2auMHbbi7/OGHOPKoEvkW8Ddj4NTYJpByOJIlepZvn1aWZF2vjrD3xTIMSZ4/h2IC4y31vjZcleOGHxzx3+qrTXGM82dtOdt+xWMohjLv6sFvuYyelm+28/UBYb95yyZSk5rb5VAa6n1OX/k2w8b8kWIE+0wTH/vP8FLV9XyT2zBjCH3w4G99RfBvVNJrSe1ObyLtseVi3AfqxqBeRgYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#5a614d2cf678\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#5a614d2cf678\\\": 0.9, \\\"ask:user#38b714209b4b\\\": 0.85, \\\"instructs:memory#068567379a1b\\\": 0.05, \\\"needed:memory#068567379a1b\\\": 0.12, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#5a614d2cf678\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#5a614d2cf678\": 0.9, \"ask:user#38b714209b4b\": 0.85, \"instructs:memory#068567379a1b\": 0.05, \"needed:memory#068567379a1b\": 0.12, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#5a614d2cf678": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#5a614d2cf678": 0.9,
+  "ask:user#38b714209b4b": 0.85,
+  "instructs:memory#068567379a1b": 0.05,
+  "needed:memory#068567379a1b": 0.12,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

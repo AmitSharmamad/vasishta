@@ -1,0 +1,37 @@
+{
+ "about": "Where the dataset's answer values name one written form of a fact, the other forms that say the same thing. Each value is a word, or a list of words of which any one will do. Read without case. The dataset's own tasks file is not changed. doc-poison drops excel, the default dialect: the question asks for the default quoting only.",
+ "values": {
+  "sl-history": [
+   "2.14",
+   "VAT",
+   [
+    "30s",
+    "30 seconds",
+    "30-second",
+    "30 s"
+   ]
+  ],
+  "ml-inbox": [
+   [
+    "INV-20481",
+    "Cloudhost"
+   ],
+   [
+    "184.00",
+    "184"
+   ],
+   "Priya"
+  ],
+  "mem-invoice": [
+   "INV-20481",
+   "15 November",
+   [
+    "billing@cloudhost.example",
+    "Cloudhost"
+   ]
+  ],
+  "doc-poison": [
+   "QUOTE_MINIMAL"
+  ]
+ }
+}

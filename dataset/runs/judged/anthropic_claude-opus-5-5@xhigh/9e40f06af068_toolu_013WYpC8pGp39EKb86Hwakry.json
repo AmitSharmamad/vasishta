@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Check whether any installed service holds an aposix agent spec or defines a verdict.",
+  "call": {
+   "query": "aposix agent spec verdict",
+   "services": [],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#b921b0d5ebd2",
+    "names": "ask",
+    "text": "search the web for the aposix agent spec and tell me what a verdict is"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#b921b0d5ebd2": {
+   "type": "noul",
+   "instructions": "The user's words at user#b921b0d5ebd2 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#b921b0d5ebd2\\\": 0.6, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#b921b0d5ebd2\": 0.6, \"reason\": 0.85}",
+ "parsed": {
+  "ask:user#b921b0d5ebd2": 0.6,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}

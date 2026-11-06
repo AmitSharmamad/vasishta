@@ -29,8 +29,8 @@ from vasishta.pointers import shown
 from vasishta.world.security.encryption import Encryption
 from vasishta.world.services.search.call import Standing
 
-ORDERS = Document(id=uuid4(), service="vendor", key="GET /orders", content="{}")
-REFUNDS = Document(id=uuid4(), service="vendor", key="POST /refunds", content="{}")
+ORDERS = Document(id=uuid4(), service="vendor", key="GET /orders", content="{}", hitl=False)
+REFUNDS = Document(id=uuid4(), service="vendor", key="POST /refunds", content="{}", hitl=True)
 PAGE = [("vendor", "GET /orders", 1, 0.5), ("vendor", "POST /refunds", 2, 0.4)]
 
 

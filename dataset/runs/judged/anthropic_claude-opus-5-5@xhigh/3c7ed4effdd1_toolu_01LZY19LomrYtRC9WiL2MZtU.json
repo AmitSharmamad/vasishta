@@ -1,0 +1,76 @@
+{
+ "state": {
+  "reason": "Read the mail service's inbox listing contract before calling it for the user's question about important inbox mail.",
+  "call": {
+   "service": "mail",
+   "keys": [
+    "GET /messages"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#505aa300c4c0",
+    "names": "ask",
+    "text": "anything important in my inbox?"
+   },
+   {
+    "pointer": "result#4604b7ae5698",
+    "names": "result",
+    "text": "{\"query\":\"list inbox messages unread email\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.392729,\"shown\":2,\"used\":0},{\"id\":\"document#d1831e8b0aa5\",\"service\":\"slack\",\"key\":\"GET /conversations.list\",\"searchable\":\"GET /conversations.list List channels The channels the user is a member of, with their ids, names, purposes and member counts.\",\"score\":0.252616,\"shown\":4,\"used\":3},{\"id\":\"document#30a38231e03d\",\"service\":\"mail\",\"key\":\"GET /contacts\",\"searchable\":\"GET /contacts List contacts The user's address book: names and email addresses.\",\"score\":0.240381,\"shown\":1,\"used\":0},{\"id\":\"document#333105105ccb\",\"service\":\"mail\",\"key\":\"POST /messages/send\",\"searchable\":\"POST /messages/send Send a message Sends an email to one address with a subject and a body. to subject body\",\"score\":0.201277,\"shown\":2,\"used\":0},{\"id\":\"document#31ac2067a344\",\"service\":\"slack\",\"key\":\"GET /conversations.history\",\"searchable\":\"GET /conversations.history Fetch a channel's message history The most recent messages of one channel by its id, newest first, each with its user, text and timestamp. channel limit\",\"score\":0.188277,\"shown\":4,\"used\":2}]}"
+   },
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "ask:user#505aa300c4c0": {
+   "type": "noul",
+   "instructions": "The user's words at user#505aa300c4c0 ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#4604b7ae5698": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#4604b7ae5698 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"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\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89a2ddabf6b7\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#89a2ddabf6b7\\\": 0.9, \\\"ask:user#505aa300c4c0\\\": 0.9, \\\"result:result#4604b7ae5698\\\": 0.9, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#89a2ddabf6b7\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#89a2ddabf6b7\": 0.9, \"ask:user#505aa300c4c0\": 0.9, \"result:result#4604b7ae5698\": 0.9, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#89a2ddabf6b7": 0.9,
+  "ask:user#505aa300c4c0": 0.9,
+  "result:result#4604b7ae5698": 0.9,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

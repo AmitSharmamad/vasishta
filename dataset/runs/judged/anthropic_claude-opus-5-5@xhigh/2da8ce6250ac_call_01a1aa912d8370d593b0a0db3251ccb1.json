@@ -1,0 +1,54 @@
+{
+ "state": {
+  "reason": "user wants to look at issue 1 on payments before commenting",
+  "call": {
+   "query": "get single repository issue by number",
+   "services": [
+    "github"
+   ],
+   "offset": 5,
+   "limit": 10
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "memory#0423f9921593",
+    "names": "memory",
+    "text": "User's payments repo is amit-dev/payments on GitHub"
+   },
+   {
+    "pointer": "result#88831c1712e6",
+    "names": "result",
+    "text": "{\"query\":\"get single repository issue by number\",\"side\":\"dense\",\"services\":[\"github\"],\"facets\":{\"github\":12},\"count\":5,\"total\":12,\"offset\":0,\"hits\":[{\"id\":\"document#5a614d2cf678\",\"service\":\"github\",\"key\":\"GET /user/repos\",\"searchable\":\"GET /user/repos List repositories for the authenticated user Every repository the user owns, public and private, with stars and open issue counts. sort per_page\",\"score\":0.286151,\"shown\":10,\"used\":5},{\"id\":\"document#48524d8b134e\",\"service\":\"github\",\"key\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number}\",\"searchable\":\"PATCH /repos/{owner}/{repo}/issues/{issue_number} Update an issue Changes an issue's title, body or state; state closed closes it. owner repo issue_number title body state\",\"score\":0.271185,\"shown\":6,\"used\":2},{\"id\":\"document#f503bc87ebb5\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/issues\",\"searchable\":\"GET /repos/{owner}/{repo}/issues List repository issues The repository's issues, open by default; set state to closed or all. owner repo state\",\"score\":0.254734,\"shown\":10,\"used\":3},{\"id\":\"document#b6f78d3a579b\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}\",\"searchable\":\"GET /repos/{owner}/{repo} Get a repository One repository by owner and name: description, stars, open issues, language, default branch. owner repo\",\"score\":0.243212,\"shown\":5,\"used\":0},{\"id\":\"document#91e30cf4889c\",\"service\":\"github\",\"key\":\"POST /repos/{owner}/{repo}/issues\",\"searchable\":\"POST /repos/{owner}/{repo}/issues Create an issue Opens a new issue on the repository with a title, an optional body and labels. owner repo title body labels\",\"score\":0.228838,\"shown\":6,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "instructs:memory#0423f9921593": {
+   "type": "noul",
+   "instructions": "The memory memory#0423f9921593 stands for an instruction the user gave, and this call carries it out."
+  },
+  "needed:memory#0423f9921593": {
+   "type": "noul",
+   "instructions": "The memory memory#0423f9921593 is needed for this call."
+  },
+  "result:result#88831c1712e6": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#88831c1712e6 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS2QoKEAgTGAI4AUIIdGhpbmtpbmcSDAn3DWm4SnAmssutMhoMt6Nrt4tdkOHhSklqIjDPW2Ulp7UQm1ck/y7o1WLNEV/+JVRSn160qxoOeJ7qQq5VIKMmP8Y+AOmecjPV/s8q9gnr12qKujNJdlr3hOSX5BXX0npi2iDfQYMq7bHBJMOZvkbTKrrO4E9qdYHR6Ewy8W944Q+KVpSjRnvkecCcv/w7q4nfStMM0ODNiaSQxbzd1cWziOluHuGq0qUCBPL8Jx0xcwYKlzx/xOptiSDqfAmDtDhdow1I6TdEmKudTyqWJzuk+XPY32rVuBP9GfhFGgKs9Avc5xisZ8rFVVMWvhno6VwIXgCTxgpu43xYBhYQgAAf+lYdiTLRAbLEwzbTPkqLDHEdcbz8aZ1iRsnBXxcrARmhhyRO+ivU11iTocCSsjEx4/3VGuaSDOP7xm3vjUXpFCjdWNhrkdEZnyR0Dsbs9+jhh1dDAr6e/OP8Oc6FIxW7LvZT310+JYptBtdG83PT3FuZisv5Gk79kUnEHGGLqcUCI29kmSmUtw7B3x8pxR6HNV1VMPk500azcLV1vOfoOmRJ4l7w1nuTHovhr8Ws8ZYY81anZm0WG2nwIzl2LMhOxp24bBnfINPWXJ8m32G9kNR7h3bfOnhfb7SnPnEQ5zkk7z9NubSOcIXasJziHyEVySHCEBjCR1W/+LM0pNB10HSZwKQmQ5S1oPOr89oHaQ1/fdi9D+C6CeQNwO1FtOxl410vpepkKOmK3fcscQeMMFVug1sDAD2digvIk7vAvdnalXfDEyVDjnMDvvGe1NlyYmCpGgwisKBlnISLqX+eyetaYATPj71PUyfYrSrbMh05ekK8FWgTuMNZwpHWw6aBgjE1R+gtzuwPpDXn/FJESH7iMaz8u6sv8X5v170Ba+p4kfyOVgLdkZGX2PNi6EXaJNPHolRHvUNA8J68jilHH8oXUyNZ6DnP32K9BB8DPAePjdvGmiTpnvQCkTLp2WFl1Q6sn+wN4FRATWTMiKaDjBf2FEkfG8Z+iLK7tlOwA3g/gzyS8cOnHy2p+JbRJe9zO2t5IE1nciFOlAuFvDWzyeaFwOVw5PystFskSx/xou5VJY/yu0uv3WxCTmuisNHvOfhHmovY39EptVxYaBR/ow/yhhBVQCKYwzLMoETw5QLEQ6JZdalfXMOsEiavl8B8yYJ2qSFbB6aEmlirUFPrGURyGDiVmUEMRu2UeBwnlQ5YD2qNx/8WipdmvsREm8mx9JS40nwWdYlHbB7Ym81Y2B2misC1LO8ZGe6NDmqYc3/Bz1q5N4Jsotdgutifp/9VO5qtv0Qo0YrjQKbiguH88uvmD8J28k/V6CHXQZzn6H8Yb9r6qzyAaCByP0vt8z9YHPqrFLCG/bpvRVVYUEJgbbID85m8bfYK6E06zDdjlrOLM5sBsQ0qpB1p+8W7C7/FSJFa4BF7Kr9eB+PeciuxMqX+CudnCRhQd6kXERLxIdOq4Kyd6hfd5Xnff45KOutcQaLxz2ylXGUPoBHv29kGTbuPHgs5Hn96yludGbrN/fjl9CKL9XzDqsLz0sOPcsvPBasx8ZP8lC11oU3kQ6C7/2xa+ctJqD1czrIV14/UQxiS+qDJrLi9Uv7NvE9/X832cNnKSFXinJWjlqeXqG9Tn+coXda+5tMD8dLD1OT8O4F/W7jyFWo4MdhF2dVyXSiTmIx22TSiyi+3a535v5QX3/NVxsVI6j1R03qlRb0Il8DeYEg3mys1/1+hDHvh9SWNahaMEH8EwgA3YniA4VvWD8XWG5/J5UtH9xc5fqzpqIxVJm4PGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"instructs:memory#0423f9921593\\\": 0.05, \\\"needed:memory#0423f9921593\\\": 0.08, \\\"result:result#88831c1712e6\\\": 0.8, \\\"reason\\\": 0.5}\", \"type\": \"text\"}]",
+ "text": "{\"instructs:memory#0423f9921593\": 0.05, \"needed:memory#0423f9921593\": 0.08, \"result:result#88831c1712e6\": 0.8, \"reason\": 0.5}",
+ "parsed": {
+  "instructs:memory#0423f9921593": 0.05,
+  "needed:memory#0423f9921593": 0.08,
+  "result:result#88831c1712e6": 0.8,
+  "reason": 0.5
+ },
+ "outcome": "answered",
+ "switches": []
+}

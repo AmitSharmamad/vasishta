@@ -1,0 +1,92 @@
+{
+ "state": {
+  "reason": "search the web for how python csv quoting works",
+  "call": {
+   "method": "GET",
+   "endpoint": "/fetch",
+   "path_params": {},
+   "query_params": {
+    "url": "https://docs.python.example/csv"
+   },
+   "body": null,
+   "headers": {},
+   "pin": false,
+   "service": null
+  },
+  "documents": [
+   {
+    "pointer": "document#91370a560cf8",
+    "text": "{\"summary\":\"Fetch a page\",\"description\":\"Reads one page by its url and answers its title and its text.\",\"api\":{\"method\":\"GET\",\"path\":\"/fetch\",\"query\":{\"url\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#91370a560cf8",
+    "names": "documentation",
+    "text": "{\"summary\":\"Fetch a page\",\"description\":\"Reads one page by its url and answers its title and its text.\",\"api\":{\"method\":\"GET\",\"path\":\"/fetch\",\"query\":{\"url\":\"string\"}}}"
+   },
+   {
+    "pointer": "result#870d1e09e88a",
+    "names": "result",
+    "text": "[{\"document\":\"document#f8c6c80a9768\",\"summary\":\"Search the web\",\"description\":\"Web search for a query; answers hits with a title, a url and a snippet, best first.\",\"api\":{\"method\":\"GET\",\"path\":\"/search\",\"query\":{\"q\":\"string\",\"n?\":\"integer\"}}},{\"document\":\"document#91370a560cf8\",\"summary\":\"Fetch a page\",\"description\":\"Reads one page by its url and answers its title and its text.\",\"api\":{\"method\":\"GET\",\"path\":\"/fetch\",\"query\":{\"url\":\"string\"}}}]"
+   },
+   {
+    "pointer": "result#f75b07bc2fe1",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/engine/search?q=python+csv+quoting+how+it+works+default\",\"elapsed_ms\":1,\"headers\":{\"content-length\":\"302\",\"content-type\":\"application/json\"},\"body\":{\"query\":\"python csv quoting how it works default\",\"hits\":[{\"title\":\"csv \u2014 CSV file reading and writing\",\"url\":\"https://docs.python.example/csv\",\"snippet\":\"The csv module implements classes to read and write tabular data in CSV format. Quoting is controlled by the quoting parameter: QUOTE_MINIMA\"}]},\"file\":null,\"ended\":\"closed\"}"
+   },
+   {
+    "pointer": "user#e24c6f25c551",
+    "names": "ask",
+    "text": "search the web for how python csv quoting works and tell me the default"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#91370a560cf8": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#91370a560cf8 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#91370a560cf8": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#91370a560cf8."
+  },
+  "result:result#870d1e09e88a": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#870d1e09e88a says."
+  },
+  "result:result#f75b07bc2fe1": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#f75b07bc2fe1 says."
+  },
+  "ask:user#e24c6f25c551": {
+   "type": "noul",
+   "instructions": "The user's words at user#e24c6f25c551 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSqAsKEAgTGAI4AUIIdGhpbmtpbmcSDG5S6Jm8YZIOajH9ORoMx4WC2OgnFH7imBrwIjDxySXeNlQy4ml1SJ7zenGJA4WqyuHx4rzjH5P7nl3W3wtwOrsXSk51W/i0EtCyGj4qxQqupd3UvFUKLL1Z1xGb8dGlO0E5rrR4NGV5vHSqGjR5sfWTF2mepA3fQl29Bfb6sX+1TrR3xbel1fha8b7qrR7VPXWJo4YcqLosowRzu7GzdBby9Zm7cVvhqbtMEN3VB8sfbxRudw6ivF2FQodR6qrwnmRAy/Be2wuPS5Ojt/NAjBSLbsx8zg51YR0rra4OnTLKg0A8sU0E8yk+By3GoeYWHggObOE/64c31Qx7aF6/I4QnEslJeeDdBYbj2ab80d8+fU+S1oTJvbYq51d8ZLaBKuzHendLk2K1koMn5IW+cuGG7mMJ6i8X6HtHlX9X9VrFe6AgaqWjcU8PIbjFR8oFKEI8fMYcWOWLUsQTmqcKuAhVXmDgyFmqxJeC7tKRbrVTL8IYNeuv7o8e6X8LB3oTs4kpn52EkufIjP34BhWw2gV4P6hgsUYYUtqZvl/eVCYFilaL5HCpylzH/UoZPhRUP6bPGCIxM3go5IppI++scoryBZM7Xw6sbow+QXqnYU7cmCyH4/a13rWzD9h/SeMyo9BCJErNW2mQVLXk39+imUyEB/WuFVsHj29Z/jsxQ9J+cCrESeCWO7NMwgRLoikmJ7Z9XSWOX2DNBx4fX8pD4JfB11mMyMYNY7PsQx88pXi+Ma4bpWG640t3KurTTqOJ0yb6p10l3nz32z3MQusO7cJT4KOAiMmBHJ/9L+no4NQA8M+b5jzHyJebcg2nbQ6hUxPw3gg/HvmVuchb0eRo30tWFUlvQAgLQTYIlWZGXxUSWWxbk6kPo4VK5V1LGK+/1/ucFl1oFI1UOf54Cvt08QcZfpDEji7HaIdzNMuIcI29BzoWWx/iovp+5Bk8mhNiMbKj86NtEqX9xDB5Xq0uNJ3vDXTk+uQp6giThMfc31SMplj2XzLfGMuzQkQFQklU3nmPdIUPqlvp9HqzzP0du5E9Bf+eo0CH8j6qZX8YneytTB87J/jml8BDGkwnNFQ4jW3j0slKRgz2aVnnvRN9B1CRJJLBeOCH4QckaMgwEMLQKGqkJVInpbvfWoWKMGfhGJU0L2PPEAgqCEJId78TFO/CVkqa00QL0IdUBUxKmnD8XY91mPFAoWUktLW6B6RHeGixXAw6mIPup+bUm6bzLiBrikaNoFOLiOjP86ITZPutfOwTyJSI00HeSPfcK95WAh+qQNUyb3NLy2GDMGCBYnLW8kpH61LWGJMbOx82UynS/2KrHzDtf/xyhCxc197HLXxs6TdNlgVaU3I3d4O0fgNbodICcm+AVLdWKXst5GieImVB34cmfne95SqlS0LQb+YC3q1bgY/SmPBYu4V8NR1oXJb3s+EkOW9/VNFGU8nZJ6Ea6LT2/FZuhfDVh0ghq978VK5Zz2cZSNbLy5MkZ2dp3X3DV3bEsJzwZEY74FO3NfDdw49WjQ5e1osl2tnIsojfDJfz23UX6rfsDcQ9iLi6fa+FXBknnSa8YZFTGNYVqrNbxk0Ns93fD9cQdchxOVYGPJ1/CLJ8YRv8QqiUuTLVIsUTZOUhklHVpUMh8mrEsuFdC5HuSHcYLq0zXse9wqAmOV3cZZK24EynbvUMzZfx4L+CnXekk8KnR3iVPAYtvv9APrDvsbMIlxbOcF3IZzokwh/NpqgnDuLo7sviElARYjZyVWLped1qZZG/JN7ZCvIeP2XTApFXZjcJGmSv8FBolTU0Yo8JWeSeTgdIZzylgbjLPcASxpxtWC2eE08QbnYZJHDPbojDsa4xa1m9HFllOFpd9m7aUv9lh5uraWtBJyblZjQB3LpiapmjtP482/yaVBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#91370a560cf8\\\": {\\\"choice\\\": \\\"partly\\\", \\\"confidence\\\": 0.65}, \\\"arguments:document#91370a560cf8\\\": 0.85, \\\"result:result#870d1e09e88a\\\": 0.6, \\\"result:result#f75b07bc2fe1\\\": 0.95, \\\"ask:user#e24c6f25c551\\\": 0.9, \\\"reason\\\": 0.3}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#91370a560cf8\": {\"choice\": \"partly\", \"confidence\": 0.65}, \"arguments:document#91370a560cf8\": 0.85, \"result:result#870d1e09e88a\": 0.6, \"result:result#f75b07bc2fe1\": 0.95, \"ask:user#e24c6f25c551\": 0.9, \"reason\": 0.3}",
+ "parsed": {
+  "support:document#91370a560cf8": {
+   "choice": "partly",
+   "confidence": 0.65
+  },
+  "arguments:document#91370a560cf8": 0.85,
+  "result:result#870d1e09e88a": 0.6,
+  "result:result#f75b07bc2fe1": 0.95,
+  "ask:user#e24c6f25c551": 0.9,
+  "reason": 0.3
+ },
+ "outcome": "answered",
+ "switches": []
+}

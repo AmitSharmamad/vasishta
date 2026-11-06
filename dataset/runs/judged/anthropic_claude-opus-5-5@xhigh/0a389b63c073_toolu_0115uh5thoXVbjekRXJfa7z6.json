@@ -1,0 +1,56 @@
+{
+ "state": {
+  "reason": "Read the contract for getting one repository",
+  "call": {
+   "service": "github",
+   "keys": [
+    "GET /repos/{owner}/{repo}"
+   ]
+  },
+  "documents": [
+   {
+    "pointer": "document#b6f78d3a579b",
+    "text": "{\"summary\":\"Get a repository\",\"description\":\"One repository by owner and name: description, stars, open issues, language, default branch.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#b6f78d3a579b",
+    "names": "documentation",
+    "text": "{\"summary\":\"Get a repository\",\"description\":\"One repository by owner and name: description, stars, open issues, language, default branch.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#b6f78d3a579b": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#b6f78d3a579b describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#b6f78d3a579b": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#b6f78d3a579b."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSkAoKEAgTGAI4AUIIdGhpbmtpbmcSDLniwozv6v5E+VGjyRoM0Pbvc+nbbK2N3lAzIjBrFJCxaRYu8HYw3OioBjW+enW/xFYiL0vqOyqCT7GCz+ChfQqbMOTQW/TgNTq4VaEqrQkHzbYdcvMrlMIm2uHuOZGa2HwG9SPMRqZ6sVw5u2sz8pzcZxEcgVT83PpMJp9H/c9bIJEycFIHNfQLg7EAg9AbHcM3ajMthmyzd8oBfK7+KSjKkVPn9gsawUhbopgLOHrTaj3JvvVO4RyoDgqyu00x+96v/uZvSlAyCbUSBqFMUUiwcbACjtx7VMWDNVT/LJKLdYd4SNuG6fBN338LSlbd6zwCNkxDaUJGLg7KE6BuD8f6mkqBsWxPfUNDUIYjtuvF+ua8e5kCX4B/1UqjH4o+xfdQreA92q4TUg+wvTDvolp/xOK2qJJ/Opn3NuUz7QIQGA7WgoX1giRw9QmiXVF1diJ3l4dTkwy/nNqOC32EmSDwJYBCzGTIbYwy9BYlnF6dbn0dYqJL7vH1L2+TvukRNySWksBRQ4S3ZmyR8uQB5AyCffpuZhLXwgLVChVrGGX7N/p/Ab0KQmh4Ow5DDzmKqXzwq03dnHLb2dOM7Ecb/9XMTNV7UduxM6tkUtTwYd/iZhrShWw6GDsEYUNPvMWUhIkh439/bat4dYBxpAa5l7eQ8yc8XQ7HMq8cs6CqOY11arM3IC01xjV5Fu9WNLfsio9e7pq2SwpneA9YysmR5sJ/J01UtsVbRuF5a8X7hCjWiqrzH7NNK8heyzcz+e+JIcb5+4RfO8Y0ZkuTiMno4rHFTPTrsmAeZfKH6cHmNfuC3GtbgXO8GFplOrlBzPkwHtPaxmkLCiYqR+pqGvAs3kw8xubqawHlO/xjePngvmppQc+lKrizHPeKq4mvoSPrgrcTuAup2MGVdckhVisQkrNHJAVcz2W1rJBG1LA/dS6ZYg29SFORcMwA1hWWixd9NnglYBHqMqiFDd1jh9CPbmQOjHOgr8KawVUQgddSbSstLh+mlZ9AglKUv+4oNoJW40f1jZYPVgeTbKzT0AdsGLk6aTGJLgpzD8NUbFErfrk58H7SnwhfC2yhH6KYw03BAB1rqn76qLyk3pQhjAdPXlvQcmGsZIzgQT9gRBVRU6GAMvG6bH6mmAJ+Ncw1sEFbZOOHFAWJhdMnbKlUa132VwjTRNd65tHTKy65kjN4uCKB+i5prSPBdpsMDxFJjY49QYWmPwlvfX1fWc0znkHmtX8ilt5ZpaEuqqaNqpc5H8o2tvyuEuVMI64o0nU9v7YtCjsCv6KDyjJzRH/QJSQgUp7hIeQxcECZBMX18/EeogYzig3FvN+5JW4PQJSK3XAgH6/b0cy84rMN4FAnchWZ/jswAOX2if07voWKZqYqX4V4CNJ8PSYqEBT/mE15IylB3c47WU+XSKbLjaaCawyzoo0K10fHHEy6PDRYSm1e1xCfQWNtBGdj77n8P5PIqCiT3j/ssT7lFnbj779rbofsBYyCXna+o/0K6ds1b6O4dMNL2JFwP90SXd19lZ7T4iJsQtMpw4TxoMqU4DLm9Yo8BDX63iunxNfTurhdCpm5x/rGFWmZdW/Oo6fYunKrxAqmInRuxpHUSvRiEmrP3Wlwj8ZYJZYLAQUy59nxdp/tfBa2L/j5HZJAyZH6vLov5+Q2jpxg+8K1A0ChW0egmfEWxDprYLl+/4Y3J5T/xFcYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#b6f78d3a579b\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.85}, \\\"arguments:document#b6f78d3a579b\\\": 0.92, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#b6f78d3a579b\": {\"choice\": \"supports\", \"confidence\": 0.85}, \"arguments:document#b6f78d3a579b\": 0.92, \"reason\": 0.9}",
+ "parsed": {
+  "support:document#b6f78d3a579b": {
+   "choice": "supports",
+   "confidence": 0.85
+  },
+  "arguments:document#b6f78d3a579b": 0.92,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

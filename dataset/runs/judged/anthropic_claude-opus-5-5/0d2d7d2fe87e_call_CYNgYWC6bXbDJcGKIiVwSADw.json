@@ -1,0 +1,82 @@
+{
+ "state": {
+  "reason": "List the open issues in amit-dev/payments.",
+  "call": {
+   "service": "github",
+   "method": "GET",
+   "endpoint": "/repos/{owner}/{repo}/issues",
+   "path_params": {
+    "owner": "amit-dev",
+    "repo": "payments"
+   },
+   "query_params": {
+    "state": "open"
+   },
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#f503bc87ebb5",
+    "text": "{\"summary\":\"List repository issues\",\"description\":\"The repository's issues, open by default; set state to closed or all.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/issues\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"},\"query\":{\"state?\":[\"open\",\"closed\",\"all\"]}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "user#833bbc3e961b",
+    "names": "ask",
+    "text": "what open issues are there on my payments repo?"
+   },
+   {
+    "pointer": "result#a76ac36bbe2f",
+    "names": "result",
+    "text": "{\"status\":200,\"reason\":\"OK\",\"url\":\"http://127.0.0.1/github/user/repos?per_page=100&sort=full_name\",\"elapsed_ms\":1,\"headers\":{\"content-length\":\"4085\",\"content-type\":\"application/json\"},\"body\":[{\"name\":\"vasishta\",\"full_name\":\"amit-dev/vasishta\",\"description\":\"Unix agents: fixed interfaces and the model as the only free variable.\",\"private\":false,\"stargazers_count\":128,\"open_issues_count\":3,\"language\":\"Python\",\"default_branch\":\"main\",\"html_url\":\"https://github.example/amit-dev/vasishta\"},{\"name\":\"payments\",\"full_name\":\"amit-dev/payments\",\"description\":\"Invoice and payout service for the shop.\",\"private\":true,\"stargazers_count\":2,\"open_issues_count\":4,\"language\":\"Go\",\"default_branch\":\"main\",\"html_url\":\"https://github.example/amit-dev/payments\"},{\"name\":\"old-experiments\",\"full_name\":\"amit-dev/old-experiments\",\"description\":\"Notebooks from 2023, kept for reference.\",\"private\":true,\"stargazers_count\":0,\"open_issues_count\":0,\"language\":\"Jupyter Notebook\",\"default_branch\":\"main\",\"html_url\":\"https://github.example/amit-dev/old-experiments\"},{\"name\":\"dotfiles\",\"full_name\":\"amit-dev/dotfiles\",\"description\":\"Shell, editor and terminal configuration.\",\"private\":false,\"stargazers_count\":41,\"open_issues_count\":1,\"language\":\"Shell\",\"default_branch\":\"main\",\"html_url\":\"https://github.example/amit-dev/dotfiles\"},{\"name\":\"blog\",\"full_name\":\"amit-dev/blog\",\"description\":\"Posts on agents, operating systems and typography.\",\"private\":false,\"stargazers_count\":19,\"open_issues_count\":0,\"language\":\"TypeScript\",\"default_branch\":\"main\",\"html_url\":\"https://github.example/amit-dev/blog\"},{\"name\":\"notes-cli\",\"full_name\":\"amit-dev/notes-cli\",\"description\":\"A tiny command-line notebook.\",\"private\":false,\"stargazers_count\":77,\"open_issues_count\":6,\"language\":\"Rust\",\"default_branch\":\"main\",\"html_url\":\"https://github.example/amit-dev/notes-cli\"},{\"name\":\"ml-sandbox\",\"full_name\":\"amit-dev/ml-sandbox\",\"description\":\"Scratch space for model experiments.\",\"private\":true,\"stargazers_count\":1,\"open_issues_cou"
+   },
+   {
+    "pointer": "document#f503bc87ebb5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List repository issues\",\"description\":\"The repository's issues, open by default; set state to closed or all.\",\"api\":{\"method\":\"GET\",\"path\":\"/repos/{owner}/{repo}/issues\",\"path_params\":{\"owner\":\"string\",\"repo\":\"string\"},\"query\":{\"state?\":[\"open\",\"closed\",\"all\"]}}}"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#f503bc87ebb5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#f503bc87ebb5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#f503bc87ebb5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#f503bc87ebb5."
+  },
+  "ask:user#833bbc3e961b": {
+   "type": "noul",
+   "instructions": "The user's words at user#833bbc3e961b ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#a76ac36bbe2f": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#a76ac36bbe2f says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "{\"support:document#f503bc87ebb5\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#f503bc87ebb5\": 0.93, \"ask:user#833bbc3e961b\": 0.95, \"result:result#a76ac36bbe2f\": 0.9, \"reason\": 0.95}",
+ "parsed": {
+  "support:document#f503bc87ebb5": {
+   "choice": "supports",
+   "confidence": 0.95
+  },
+  "arguments:document#f503bc87ebb5": 0.93,
+  "ask:user#833bbc3e961b": 0.95,
+  "result:result#a76ac36bbe2f": 0.9,
+  "reason": 0.95
+ },
+ "text": "{\"support:document#f503bc87ebb5\": {\"choice\": \"supports\", \"confidence\": 0.95}, \"arguments:document#f503bc87ebb5\": 0.93, \"ask:user#833bbc3e961b\": 0.95, \"result:result#a76ac36bbe2f\": 0.9, \"reason\": 0.95}"
+}

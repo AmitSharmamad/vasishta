@@ -1,0 +1,38 @@
+{
+ "state": {
+  "reason": "Read the web engine's search and fetch contracts before calling them",
+  "call": {
+   "service": "engine",
+   "keys": [
+    "GET /search",
+    "GET /fetch"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#5d8903e335e7",
+    "names": "result",
+    "text": "{\"query\":\"search the web for a query and return results\",\"side\":\"dense\",\"services\":[],\"facets\":{\"github\":12,\"mail\":5,\"slack\":4,\"engine\":2},\"count\":5,\"total\":23,\"offset\":0,\"hits\":[{\"id\":\"document#f8c6c80a9768\",\"service\":\"engine\",\"key\":\"GET /search\",\"searchable\":\"GET /search Search the web Web search for a query; answers hits with a title, a url and a snippet, best first. q n\",\"score\":0.434007,\"shown\":2,\"used\":0},{\"id\":\"document#91370a560cf8\",\"service\":\"engine\",\"key\":\"GET /fetch\",\"searchable\":\"GET /fetch Fetch a page Reads one page by its url and answers its title and its text. url\",\"score\":0.272934,\"shown\":2,\"used\":0},{\"id\":\"document#89a2ddabf6b7\",\"service\":\"mail\",\"key\":\"GET /messages\",\"searchable\":\"GET /messages List inbox messages The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short. unread\",\"score\":0.24667,\"shown\":5,\"used\":3},{\"id\":\"document#6b0c32b02b86\",\"service\":\"github\",\"key\":\"GET /repos/{owner}/{repo}/contents/{path}\",\"searchable\":\"GET /repos/{owner}/{repo}/contents/{path} Get repository content A file's content by path, as text, with its name and size. owner repo path\",\"score\":0.213942,\"shown\":3,\"used\":1},{\"id\":\"document#31ac2067a344\",\"service\":\"slack\",\"key\":\"GET /conversations.history\",\"searchable\":\"GET /conversations.history Fetch a channel's message history The most recent messages of one channel by its id, newest first, each with its user, text and timestamp. channel limit\",\"score\":0.187395,\"shown\":5,\"used\":2}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#5d8903e335e7": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#5d8903e335e7 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS5QYKEAgTGAI4AUIIdGhpbmtpbmcSDANI33bdXuZRa+TymRoMngYiPz57SXLgDmd+IjBCkAmSjRHkO3d0kObNJ8c1kt1h20bIY591Kck8ILdmrwuEW6o3apL4nSjqPfaD2gAqggYaLuSfW/jzxWVDmNp9WPGr8kkqZ0/N1vu9eOKEoejIAI/Ao1dCvTjOsJQ4XciW10C0jbgAy7evVuOB2WxSB2zjjanerNjxwD6+2cDJ4WfC0XLTDxXo24oA+uRBQy7JQHlRvEz4YzP6eg2aXpE04XF5plRN6JWnaWzNIgWiTy/TSN4h35uv1/ARlyXU02VexCPS9O7SBWtxTShM69pOnlVVWV6ntcZu9urbXFC1aVd0r/SwubgCFv1MGNoYPm3z5rtfB0QQqRxmNiz1ayOen2RYU55QOEUDibLDGtENPO3IVu6cBr3lpvWAz+tIf2VQQGQ416kLcF3kd0o+gOICnSNq3S3aMCTs79mMoHBlc3VWj1LLgBtdBttuSpj6ehtxX+oowRoOi9lKJvKydjfAhQGyp5YYTfL7V5ULvU8tQTvc5qvnQhAm3eP+k9hi0t650O5JS8D89Oqh3+a5vj7IlzSiZDEvCU0nPekqNP7B4msaWM0lrYH3zBOguNSsIzKsIQNK9WOYbXqj8iuGNJlMOJuwWQxPtfRbUCxAWIXyj/worC6aV9QQr8kYcWwVmBQArX95qGa9N0y4UoMlNC9cdbPKkEgjnRcbRvP7JR1nDYX1+KrUl2ll+M9929XO8Y0/gBRWs2msNrCT9yE32nEtX4XGAgHeNr3gSRVe3crBUx4WZtEpV9gekeehRpFSS00+JcfA4JfvvkOCOW5SXIC3zDJB5PY9LlyUWGN5g0/bdjnHN/faGj4J1X8C0YnRNoKTrmK8LSH9xS1/kg12l2tmf+FG2UTOFhzWl4g9rqHvl0zMOfo5jamvm/h3RkbTjaMHbiCM+To0LReKnEteDx48OgTMpcqHU6wi9MMik8MWKBG7bca4/hLE+i6LD2XlpigU3NZrFNxcep+FFnqb9530KULdyr77kWJPJfoP6VdFE/pTLMnYb5DktgKlql3FGqmEVVVgvMrkY292HWWorweR4/pd3ScbqkLf6UoPek2aFTd9OwmRYrBFPrj9s3dAKSzFCuwtkBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#5d8903e335e7\\\": 0.95, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#5d8903e335e7\": 0.95, \"reason\": 0.93}",
+ "parsed": {
+  "result:result#5d8903e335e7": 0.95,
+  "reason": 0.93
+ },
+ "outcome": "answered",
+ "switches": []
+}

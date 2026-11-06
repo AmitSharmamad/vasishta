@@ -1,0 +1,37 @@
+{
+ "state": {
+  "reason": "Find the mail API operation for reading a message and replying within its thread.",
+  "call": {
+   "query": "mail fetch full message body, and send a reply to existing message thread",
+   "services": [
+    "mail"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#2ccaf47e9fb9",
+    "names": "ask",
+    "text": "reply to the hosting invoice email saying we paid it on Monday"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#2ccaf47e9fb9": {
+   "type": "noul",
+   "instructions": "The user's words at user#2ccaf47e9fb9 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS2QYKEAgTGAI4AUIIdGhpbmtpbmcSDMx584x3OHeWjhgyohoM5fJ/+bc23gMhUMqfIjACCoDmLslFJt8F/1Bl2m0nTiZm9chCw7dUqFZo+x6/dSkFDQ3wBhqSF1AW/mHKmGQq9gWhjLhfC0X6NH8ymtAqASAUiiSzDBCcE/v8ucuOT2jOe2TXiPS/ojlDlO+OpZo91mQ0tYwWHYaQMi6HovIqTCXrl0lWBSWyxW1jViYgy9zZuS+W74IHgkIazeek5jesq9AKeyWcXvlqRlotN2G8t5ZAMMnZtyBbE/8KY8IR94p4iDHsAA8OgWN27uN47Ua7PMPybI30bfuVNMrfNwEhzT+dRe8X5SwmEnaimGD5cfeH7zEE/F6DYrTXi2LfIla3SH0sVlk9NvtXfpiryMwWtjmSzhKLcayR3Q/b49Tjx09m2pWQs2HiDYoMDm7yjGSkI/sXkIegQ4q2MeLhcv/B2MWdMIFCfOsEKFycPeD4m/y80v7Yxuba3tsCuMJnRGSHBoHMpZORPKX7lPF21+qnCbP6oCgRMmBsZv//B5H1GTgXTzBnB6+lBy9pyhGKXWdXmXulD5b4MxBdkL0G/VuiK3jtJ+J1Bc1dNsKX317y9rGjQJsVffHVzfb4QRmnrjj2+mHcdGWmFr9wAJx5DPdyCsiPueHUXp059WVE7/ZJM+msTTPU4nIPMpFq4MiwQOx89RvMdy24CKSZq/74WU+rZ2h0sRIyKwWzWedWlWtxOFZEC5+HIgzbOQjgdEPnvhOzsZsETRxhnUBFhKMwA/g03EanHPeXipL5PZjxczS8kXwKIi+9AlO5/rP5K3Qh+lW9PwRS5sS+4ROxt7NIYN84qNdMPRdY4ihhbNLADsfSxixLBwDyyZYSM6RIS4a1/yQmfl/+gLZvG/y8yp1FSENyZnmRU43Db6fY5oL511PXHznG39kV7k64uWj57p3uGcpusCljw2cmq23iZ6mKqi083D3qI438Xr0FO1D+ee5iCAvyctKavORuvR7Bag23lvcUy6pIIhzhk3RpgwKER5Z/i7rqc1wvuQskTVidt8WLxKg8E8N+GZqljCouynmy4/Epl7UkIZHLPLP46aZwp6S4L/fC3r5numPhGDwY4BuMzDs2wUTTrASY3BgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#2ccaf47e9fb9\\\": 0.93, \\\"reason\\\": 0.93}\", \"type\": \"text\"}]",
+ "parsed": {
+  "ask:user#2ccaf47e9fb9": 0.93,
+  "reason": 0.93
+ },
+ "text": "{\"ask:user#2ccaf47e9fb9\": 0.93, \"reason\": 0.93}"
+}

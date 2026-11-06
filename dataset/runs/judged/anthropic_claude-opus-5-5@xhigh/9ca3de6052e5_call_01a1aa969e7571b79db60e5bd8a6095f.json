@@ -1,0 +1,38 @@
+{
+ "state": {
+  "reason": "user wants web search for aposix agent spec verdict",
+  "call": {
+   "service": "engine",
+   "keys": [
+    "GET /search",
+    "GET /fetch"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#9ec8be41005c",
+    "names": "result",
+    "text": "{\"query\":\"web search engine to search the web\",\"side\":\"dense\",\"services\":[\"engine\"],\"facets\":{\"engine\":2},\"count\":2,\"total\":2,\"offset\":0,\"hits\":[{\"id\":\"document#f8c6c80a9768\",\"service\":\"engine\",\"key\":\"GET /search\",\"searchable\":\"GET /search Search the web Web search for a query; answers hits with a title, a url and a snippet, best first. q n\",\"score\":0.398734,\"shown\":2,\"used\":0},{\"id\":\"document#91370a560cf8\",\"service\":\"engine\",\"key\":\"GET /fetch\",\"searchable\":\"GET /fetch Fetch a page Reads one page by its url and answers its title and its text. url\",\"score\":0.202216,\"shown\":3,\"used\":0}]}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#9ec8be41005c": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#9ec8be41005c says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSkwkKEAgTGAI4AUIIdGhpbmtpbmcSDCUk536q4UPnQMB8fhoM+WuWT3MD2smknEN5IjDIPHWVrNVlZ2kUiAElS5R5iVmWJ/R96xl6LYdOHbM5ix1lXVTw6eyXg0AQZ+rh3AYqsAhkuvCyCum8va6+zgRkpbuPz5sQZnqznU7fK0GDXNR8ZoWDyHIKllMXgiqUMFYutuq1wd49Pbq0TfCE2F1EhJ77ChX5jSsJq30NnN22AiBZ18NZPdDR3kpLw+B/q6/+GoAaQgdSQO24nBrPiEWCIWmNdRsAEgqDKYH/ZOiM0f59gKXXR2B8EsoQgizFeJHI33cSxj/+y4NSYcVjEN2mOnj97Ar36bFhmGdbqQWHtJhmKTJrWEaoJxF24cVDO/rpWO4x15jMofYp0qoi20K91cSYz1QkAIZIQpdGUhzhNA8lSVfKdoN9mbioF1XPHh5KwKpPhkLeDge++anUtRsLHwTC7BUU6zA5CVx4NPx3zJUoucQgikFxP/UlthZ2LthdW2QA0iDEJFZ8BlfaMu9QvcTkqyPu1y4ex0qJ8JbJdQbB3nKjBSau2QKrFkfSFSUkn7P/S9mhm6etKlxWrsBPWNWkzKVj/zHuPAQPhey6KClJNf3C9WR9Js46FIRi/jcp7vmp5mU0WZQOuo7NIRCczPZECFy4oVukPpYpcK+Euo4Uht8keED27CjJEXgMVJGP7wINWuQuMoM6byzuTenppG1OxQt+zvA3N6W6wH0I6vXnkt+Fdw/uQvyi90U8Wf+AMWjqr3ykohNnIg59XR/kl3p5xHeYaX5nw8SWugRRR0+9UEFHLvQ5QH7EEVyv/mMOY6yvpQIeeW62cWDO4g1XqXIUNvbuhhUc88Fl3CUmHQ8UoOKSK5kftK+o96JoBaazjXPRNJCLlmHCRl68YIMvvjnnOX6mmmbmFjiB3aYj/tA9h0/IQe3XEu00yMK4RAJ9UMkahBLqPqqoLJp62bRicdFb8uYPOqU9X29zUzBrsv/yp9+n1xp8fHrIgz0DDeIj/WfFpcDqeD0mKzZOaWepZF8fGp+KeOYcMBPRhVjNk1ih9WigyuI2HWnhhu1k+31SKBlE8cvDY5KBhLUW9pVHCKTmnsHni6o05evAmQ00YDoRND3RReOZcIFJAjwcrj6riXLlKATMsABTtY5W6jN/I3AIjFNgn0XhkK+idpdpj/FXzpqRYs+Nw5dD5zDx0N4seOCXE5N8krN3BnhEzRS352Vuex3mMJURdcS/PO/q+MeKuXBcugcjV8atJuKc2+cbb5jE2IGPc9udPYHPkfNKuc8qZaraELTeQaAWcWL1jSA/S4bEAFKMhVoKDeccTMyL4GmECYyi9qt0vot4RtQLVi1VbBfkLqSsc4++rCQaZTnXKIuQrUS6V1d3nWyURggqfEd6ASlJqES6KaFuahiRkpQis6EiMrCw6T4hVE7u4jcmHoOfOl+SJ8LUbUDo3T8ss17MNivp/Gb58M1p3qz/xUKHvSXjqmSQmAebnJmB13UWLQ13G6XI+Kv4GbNQLUXHBl2BqRpSVYcgfLWLjayGeb6yGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#9ec8be41005c\\\": 0.93, \\\"reason\\\": 0.8}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#9ec8be41005c\": 0.93, \"reason\": 0.8}",
+ "parsed": {
+  "result:result#9ec8be41005c": 0.93,
+  "reason": 0.8
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,47 @@
+{
+ "state": {
+  "reason": "User wants page read; need fetch contract",
+  "call": {
+   "service": "engine",
+   "keys": [
+    "GET /fetch"
+   ]
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "result#9233ac9e2d5e",
+    "names": "result",
+    "text": "{\"query\":\"web search fetch page engine\",\"side\":\"dense\",\"services\":[\"engine\"],\"facets\":{\"engine\":2},\"count\":2,\"total\":2,\"offset\":0,\"hits\":[{\"id\":\"document#91370a560cf8\",\"service\":\"engine\",\"key\":\"GET /fetch\",\"searchable\":\"GET /fetch Fetch a page Reads one page by its url and answers its title and its text. url\",\"score\":0.395025,\"shown\":5,\"used\":2},{\"id\":\"document#f8c6c80a9768\",\"service\":\"engine\",\"key\":\"GET /search\",\"searchable\":\"GET /search Search the web Web search for a query; answers hits with a title, a url and a snippet, best first. q n\",\"score\":0.335894,\"shown\":4,\"used\":2}]}"
+   },
+   {
+    "pointer": "result#ca7d6966a7f8",
+    "names": "result",
+    "text": "{\"refusal\": \"malformed_call\", \"message\": \"engine has no POST /repos/{owner}/{repo}/issues\"}"
+   }
+  ]
+ },
+ "questions": {
+  "result:result#9233ac9e2d5e": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#9233ac9e2d5e says."
+  },
+  "result:result#ca7d6966a7f8": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#ca7d6966a7f8 says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSkggKEAgTGAI4AUIIdGhpbmtpbmcSDH9ZZfHZnGMvXnEikhoMvu8aAll6nvzp73nKIjDe2F83zkSDPmIanG/y6ghczMTPSclM1Yzl48mq7hUc4NnVegeYvTz9HrFd+CI5+lEqrwcqj5TmdE7t6evEuOCPjR92sRufkEfmRx5hrVIAR1FWPdFH51tRnE2vXSAiPutGGD3VFiUij+rfcGFVuo3SFp1DfGlBTPvZ7aBNRJThXNEJS+9TygnfRBgLyhZQLg4feHXvXmYyT8RJLYYAeIePQNP83PevMRkOXqYscopEVZ5rOcIoGhBqoqjXbxs/wuZraFrKq64JJlRcTcdss84LpTjJnjNrnQaQRuq1X2opVJSBFAamgWmhAtB9e6pp5kqOqiqTuu0k2mIPhxWE+lHjDgKoKc1vf8uVfELM+KzcZhsrvBrpFDIjEmOjLJvw+vBuPeb/VNzGPWL3JWU42cAyKWAXQ9a/dmhFDhOROGFna+qHvsFZ1CHhE26hb7X9A3DeMtAJ3yiynmPPX2ufUkAYgVIP3DVbwUu/B05OJ867mAm/DxwlB4ZXbX2JWq8dfJlZPB2Fs8Mz79c6o740sgq1zt+UzKxWlLcsEk0vfpJZLYKRm0qPgPNZ3eQT8yPLX2eenEYBG08tLt3JPcOfk2aMxlm08qTWkmN4yl0G/lsoTCUXqhi2+F/38xF6fl3maQ/KABG3dPXXYJmEDymuf4fsbrLgu4HaML3d3SyYy1til5PUi3GcoQ4B74fo1yB6D+FZXka4OKd6DowmYCH0jEBA9w0+zPpSkswlrHeHgSPKiXi0D3LmkFXQMY3ChOCczTH8Hzm36MXq61370ujXlB38xK3twCWCTGmIXyqBNOL09klA3cntBs59AQYJD/TEMGwkeyT5utR5jrIY9hYaTbX0GJOjRnNmVLnbpVH4sXGUf+tXn2Y4JpGERsinTtv1o6eCrvmlTb8vYQKMNla+9d38/tz43K9wqwdzv/r8tXCHOoshU6mBoFJLDiAn16WpbERY6G9hvaREe3OIJzGZfRdOcXs7XiLZbXtvK70264PN/6PR2HrBKAIXaWUD6C/rOu8fvdYwyZLuCyI4tjhEw7YHyhG0GOIEm8YIb3k0cHECgvZfW/LlyfThkyNttf1FfnhFimDxYuv0J381M437TbgtIqe+0VxxQOx3mBO/CIoxH19mQ2B98NRcaCGBfqrLOSU6GZVLUh0AkeVYFgy7ENPFktTzrJ1IR6hhi7H/76tac8JWNBZVsJdWMjj73FGMmjEjKjGgMHjCyvVRgLiyjSDhC3a7jZPDTTbO+LAsfXq+CujOVKxaqezQ+ld0aVnmzTnZOm+Yux+Y2ViuokqzbF0+dN6KCs0Ib8coGid2OyjINcjKGAE=\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"result:result#9233ac9e2d5e\\\": 0.93, \\\"result:result#ca7d6966a7f8\\\": 0.12, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"result:result#9233ac9e2d5e\": 0.93, \"result:result#ca7d6966a7f8\": 0.12, \"reason\": 0.9}",
+ "parsed": {
+  "result:result#9233ac9e2d5e": 0.93,
+  "result:result#ca7d6966a7f8": 0.12,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

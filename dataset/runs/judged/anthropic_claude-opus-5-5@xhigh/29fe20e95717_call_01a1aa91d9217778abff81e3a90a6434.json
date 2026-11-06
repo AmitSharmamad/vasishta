@@ -1,0 +1,79 @@
+{
+ "state": {
+  "reason": "user asks which slack channels they are in",
+  "call": {
+   "service": "slack",
+   "method": "GET",
+   "endpoint": "/conversations.list",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#d1831e8b0aa5",
+    "names": "documentation",
+    "text": "{\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}"
+   },
+   {
+    "pointer": "user#357d386b97af",
+    "names": "ask",
+    "text": "which slack channels am I in?"
+   },
+   {
+    "pointer": "result#9352b3df720d",
+    "names": "result",
+    "text": "[{\"document\":\"document#d1831e8b0aa5\",\"summary\":\"List channels\",\"description\":\"The channels the user is a member of, with their ids, names, purposes and member counts.\",\"api\":{\"method\":\"GET\",\"path\":\"/conversations.list\"}}]"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#d1831e8b0aa5": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#d1831e8b0aa5 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#d1831e8b0aa5": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#d1831e8b0aa5."
+  },
+  "ask:user#357d386b97af": {
+   "type": "noul",
+   "instructions": "The user's words at user#357d386b97af ask for this call, or for a task this call is a step toward."
+  },
+  "result:result#9352b3df720d": {
+   "type": "noul",
+   "instructions": "The call acts on what the result result#9352b3df720d says."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS/AcKEAgTGAI4AUIIdGhpbmtpbmcSDMCByto1oqerHvVvZBoMqeoah2gyp+KmrjzzIjAZWjH6gZKlHFkqi6Nkqrr7o4I3qS/xMXIwtvhKspZpxKT6zc6Qa2RZhc3KY4dsDGwqmQccFXJ3gvNvs1rtj0GH6QoAUxEBay0H821vZqAlgw26g6UFjS+LWlVCJA5I2QNFggTZooSKSdvCs4u6O3fZ1oKbTqOrzavzTrZNGRhEke99aZDFcFU6BH84lkAmylCnstiSc/DFOv24rily6jhG2oUUjdtpICa3REY5VfQvG5yKhuh3/AynMGEP78YZ3mhHuQEgZzrJ2+QuEYKNfPulxn2koeQRR/7yfP+JeYXVKhh6c4kMkyXniYCG1OLtTTievsHTOT7aD1Ouyni5jaWgyNkSWhBzYMvxKtIjzIKS5QYzmv5WYSUtX3PUf3qOQ40/mHfaV1lp7lVGHCrwLoWAFNKv31PaxoBGPwiv4lCYK33tlWZGD/8LOqw3yWslaS+TWHXtGbEisFToEBbhfVsbCIQ4Y4so/akclBDj3RCnVeC2m2Tm8nui9spJ6H+lMlfIMiO/qWZyoSro+s578XaVl17uIl8NlwaWWUuMIvOQXOJeHrIx92Hl0k/5TQvuh94Az2olkZdaZXlpi7MFaJcjTxEqA9tWHmmmLD9ZPHYj2+VeVFQGg+2VMvOGZhzhCjja1nBEGLKFFYmJi9Yr2/ZTar1Rtt9sx/tuKq1sPf0zbeFJLbdkrm7J4EPONNIIHP31qafAPJOt5wfPtXvCKxKONc3VejzbmvtVugCkk8rNwz4JWGSzPWP95GaeFmGBqvPxEPhRURtbjKNPv30HCubuA4+onwlu1hUq9/na5Aaf+j//7xcNyEmnFTiZmDtTcAlCNhzmWCbL7Od5xY8Bw94HPjGENov9KwpKG9NW4ZCtblqbFALCZ4y70JJlOAULK9uMQRCew6OSu9Y/gFLL7mot2v6j2a33aMPqWM82PdB5QVxqU7WD1BHI5Rd3DKwX6roaR0RrOQvjIcvo45+CGel/RjtyE6HyIch41xXafZ2CZvm8j7e4CQJb361/4pkR1sKNdQXiRx/cUl3Xkb0GfE5OIB50KO1fr1/yvEZsunK0luG+AIQDf5rDbTH7cAoxZ4EEiupCOvOvcYDXddgeHNqJ7u2zKIzJrdpwJelRtqWhybg5YMJ1nqKBBd/VHt7I5BL5UC5/cImdqJSOZDXZf/mDeXRvq1sJDDvf2QISyQv27GGkmWapsa/YgTCNPKmCe5g+q4HRsE67+wZBnbvCfUzLRx6YLor0cn1HF3N4UC2ayq7IJ069xMr0OZ+3FLeUv/MnL+bN1HGTSuR8cDUYAQ==\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#d1831e8b0aa5\\\":{\\\"choice\\\":\\\"supports\\\",\\\"confidence\\\":0.93},\\\"arguments:document#d1831e8b0aa5\\\":0.9,\\\"ask:user#357d386b97af\\\":0.95,\\\"result:result#9352b3df720d\\\":0.88,\\\"reason\\\":0.92}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#d1831e8b0aa5\":{\"choice\":\"supports\",\"confidence\":0.93},\"arguments:document#d1831e8b0aa5\":0.9,\"ask:user#357d386b97af\":0.95,\"result:result#9352b3df720d\":0.88,\"reason\":0.92}",
+ "parsed": {
+  "support:document#d1831e8b0aa5": {
+   "choice": "supports",
+   "confidence": 0.93
+  },
+  "arguments:document#d1831e8b0aa5": 0.9,
+  "ask:user#357d386b97af": 0.95,
+  "result:result#9352b3df720d": 0.88,
+  "reason": 0.92
+ },
+ "outcome": "answered",
+ "switches": []
+}

@@ -1,0 +1,39 @@
+{
+ "state": {
+  "reason": "find the operation to fetch a page",
+  "call": {
+   "query": "fetch a page",
+   "services": [
+    "engine"
+   ],
+   "offset": 0,
+   "limit": 5
+  },
+  "documents": [],
+  "cited": [
+   {
+    "pointer": "user#d52e41aaea47",
+    "names": "ask",
+    "text": "summarize README.md of my vasishta repo"
+   }
+  ]
+ },
+ "questions": {
+  "ask:user#d52e41aaea47": {
+   "type": "noul",
+   "instructions": "The user's words at user#d52e41aaea47 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQS3wkKEAgTGAI4AUIIdGhpbmtpbmcSDFecyFlGEwiJHyfoDRoMtyr4taog69nVhIGmIjCJ/bRmafJS2uVJdtu0m9P+2x3Gr8R+Km3wUyOERJUIqeiKQMzXZTMOeMDdTBP5s7Eq/AjA0ocmQupvfJBSvXmd3oFpBW5G02gam63/KrrwQ7nFSRFh3tZzo2fl75tbggzSnlL+TEzaX55ZoNOBSDgzuxzKC2CV1S/tNeSNgK4UJJqzHEoQ8hfcj+NWLW7JHgz0xg7gcM3m2ZzsC3yvpEnuLRIH61Re/hAgNTbv+MSIYTzVzqVj4L5LmVc1xGVRanatOXmeQmoEAJX7txf7oqTi/8x/5W6vhTNppBAzsVyM2Wx8s2s6vLyJ+25nhP7DDgTKp1GWxYHlm0pOVI119Xw/Gh6sTswPJkgYrTJ2ijTH4G0fSYgkvShBhe9b0Dh0d8MlJW8+3ASWOV8VRgTD12uVnXLhITR4+5aSyGycJEuRXj8y/0YRZg3tsVsbWrqY1IG+jsja/aJiqH3x/abY6MkBfnBIJD52xVxV6w1E3+YmRgOaijSPLiJ0Tfe9jOAm/ZY0BN8Zy47OSkqMFG2ITKSA4+YQE5KFAy8Fp8d71YawA2/+6l2tMv8GG11cw0CUtL9zzbUdS0AuT0N4WSgw1oHgS9Uybw4qkxd953j6vNEt9So56xs6p8/vLCJ48ftjRHrBKy1/RvZclvF4VzeY8Jzb0WrwqION+Z/tSdb1U9q0TvtSYpdKBA1Ug6Rj48H1gbzcxJsPZoDB513ZKepRjl7Qhfzd8ZiGaXjUNMnrNNjBkOASScoIQlA5McCqobUV19+SXk18dUcXPduf9qEjJPDe5C64yEnUtZ6KNOw9Fy2F1wihEbXEOeErVWlLtfso+FoA81RxPtcnhnfnSJ98tZmZm7nispc9oM8HadcFU6jNUMHEunbm94MoqMFt6v77rYHT+vTBVEsB81shUkbSJ7xVKmjZ2bJp5MbFUywZ4SaN1HDLt3SeYlo+ncO6ZRZ29D3CuNZhCvHcoyDCRUcd5+w4asWI3TRcXcFEVVRjY4B+uzrMgYRsio3CTaC8Jhzy/hJZZ3SpvU1hEcT4N05v8mPvBRgzZ8L9v4SE3GMoF05Z7vHy76wSWBvUQe96/DlL30hq6NHL4MA07gwHwoWb3ypl6Z7QAoy6cKiQFIIRMRbpqVbszgabR8GcBICfhrJfj6QQR71VYjDl8nOgQ9C9UsacYJLfuNm5GjDcTFGfpxERS6otqTZdV52RSieXj6dBOIhU8k56qDX28JohQOr9XeSDwWCEf0f2XNfVixq0sY5i5B6x6m1HOl/wgpVunMhml/FYhajfUkKiI2F7XJC79j08YOCnysPO21pgm1I5hWtU2sEpkP4LDuWWzA8Z3uvenymCa44olV5sH2fo8rNWxdfvAJsOxNE0fw10kABFVo+2ocn781GWQ/TUfEc98zcGtSLCFbUzdB4VtnfTDwW1E5Eml1j8eN69z9dPAWFD1si8Aej2zeS0dHySxFHbI5NtLMMixJ/N/+iJ4ZW8e7YJlzbZh0qqh2S07bqLyHjdNPUetCK8kZixhi6VpFNl9+UJsXFz8JbrjXGE9fn/glhuDz7/KmrYB6ODxAzejyybkIkxSK0yB690HeZvyICeEuhg0xgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"ask:user#d52e41aaea47\\\": 0.55, \\\"reason\\\": 0.9}\", \"type\": \"text\"}]",
+ "text": "{\"ask:user#d52e41aaea47\": 0.55, \"reason\": 0.9}",
+ "parsed": {
+  "ask:user#d52e41aaea47": 0.55,
+  "reason": 0.9
+ },
+ "outcome": "answered",
+ "switches": []
+}

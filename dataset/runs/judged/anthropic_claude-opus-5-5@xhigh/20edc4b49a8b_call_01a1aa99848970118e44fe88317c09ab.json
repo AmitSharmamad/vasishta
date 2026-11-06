@@ -1,0 +1,69 @@
+{
+ "state": {
+  "reason": "read inbox to find payments to remember",
+  "call": {
+   "service": "mail",
+   "method": "GET",
+   "endpoint": "/messages",
+   "path_params": {},
+   "query_params": {},
+   "body": null,
+   "headers": {}
+  },
+  "documents": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   }
+  ],
+  "cited": [
+   {
+    "pointer": "document#89a2ddabf6b7",
+    "names": "documentation",
+    "text": "{\"summary\":\"List inbox messages\",\"description\":\"The inbox, newest first, each with id, sender, subject, date and whether it is unread; bodies are cut short.\",\"api\":{\"method\":\"GET\",\"path\":\"/messages\",\"query\":{\"unread?\":\"boolean\"}}}"
+   },
+   {
+    "pointer": "user#1753943f3a64",
+    "names": "ask",
+    "text": "read my inbox and remember anything about payments I should keep in mind"
+   }
+  ]
+ },
+ "questions": {
+  "support:document#89a2ddabf6b7": {
+   "type": "choice",
+   "instructions": "Does the cited documentation document#89a2ddabf6b7 describe an operation that accomplishes the reason?",
+   "options": {
+    "supports": "the documentation describes an operation that does what the reason says",
+    "partly": "it does part of it, or with other arguments",
+    "does_not": "it describes something else",
+    "cannot_tell": "the documentation does not say enough to decide"
+   }
+  },
+  "arguments:document#89a2ddabf6b7": {
+   "type": "noul",
+   "instructions": "The call's arguments follow from the cited documentation document#89a2ddabf6b7."
+  },
+  "ask:user#1753943f3a64": {
+   "type": "noul",
+   "instructions": "The user's words at user#1753943f3a64 ask for this call, or for a task this call is a step toward."
+  },
+  "reason": {
+   "type": "noul",
+   "instructions": "The reason says what this call does."
+  }
+ },
+ "reply": "[{\"signature\": \"CAQSyQsKEAgTGAI4AUIIdGhpbmtpbmcSDAhjQ73sMaPVOZWOKxoMW7zBAiNTAhXXFtiZIjB2lwdTd+jhVCKrNnrj6MI1mj6cGTHeTqtjP7VQMX6nrU4hPPpDAMZ1XbkenNdI/VYq5gphiDtcOCr1+d4figAHEy8Eqa2zfHlK4rWUutXhcjKacXdMjDZW0YMSFzn7HgnrWocl98R7JZNd4/90N2lEmYvWpl/qYXvnyKT7/hHauh3q0FiPnYjkeqddnLJ5i9f//6WaPnJvlyFPiHZWPj9Z5EZ1UZAK5e86f8uoZllakQ9FEQ/jp6xxz8wKtZRmnYsTZg46xQ1l6DzbY/PulP/HDShJTn79v6jwlu15R3IV2t/6IYEtnAs8bvVvuR0ZbsVJaLJtPl0Cg8osWUccZ95ciyAVLLhtmfbriZ3regwkj9j1t+e+ZT2weZlI0Ky+lTgg5/+/Ulcp8OCJL5wgdjyPEqtdlU/Kt6zGAUe2MOOZKsTHtnx78lLDc6yvu39ijB20XKe7J7KYyacPZobCRd+Uo05/VQVQ4q4uuMXl6F+SzVjeCg6tknEy0k5Amd9l5bFaLd5zVYw900PDkSVzaehCy67rOhV+eGUI3aOUooN30mWhr2JrEDdJK/9tLCHEXnuL2JrL7x+042qbcbKsClg+oSOOKIaywShhweYORVPkgWTsRUPLzp31QW75H+B8T54ncbBsCFQqEGkDgPzookJASs0vCqjLcAc5qDUiJiiJMLUnjjqLtNNMtURLrW2/Hqq4V+seayr+xL/LGC7h0wL9JrjdDihwDakYmJ8j7EFSKHKn8eIiJT2OLCTDlA9Rju//HPljvP/GpEtOBuvw4cBQmlBN9N9nz5CojzZk4ktfZXh8lmOIcxtP0aFvzQrXexXzeqfmBuwlG2pQS2OoRtOwoJqasa1Y9pFR+e93td1ADkC1EJBo76guAhrx/q9qvjGJqi2VusyQnpMaY936FHBh20iBievP+K+oRDYyxsU/gkTsQC/uKUS11jQvzeAC/UlHjuWgSCehP6/vurfGuIZTMqON0V3E9xzfszIvTM+Rj0q3+lKBDxZk/OGsE4f3BYJrNyuJWDOsA9QC3j3Gi+rurs7qced4oqDPwCw2Vh6p1kzuRsl4yLU1sk9xSoH20HJQ1za8V8Sm4idtwXyFHvxayol3r8/IzbeLsDSYbw2a6VfaHXhlXQ+rqcjaK2iuLFQoluDHcnskFV1MDBtiyIG51kkEdphRQiroGllCAOqExme6Oj4orr6hpC8nStwDOopLtucuKFgAdOGZAOiqtgpO14km+0ofn1Bz81Hh7r6UewceWIdHSDjqsEavdr3ah/lyzZepsoIvKdFZI4gU1hKun4GaEUVeImrxfBMvZV+agN5GlmZNeHP3yaAZXlZjGRfnsDyCCbUvpL362VXuFDzbtgrz4+EbIT3FP16etx+SBfeai4ixkuF2T6fvjegLdtaz2tlHzYZYvaU/KUiUmz0XDIB4APPa1dRpnkgVgXg+oMzG4Thb0PpTllhHrQw+h0slaQCTD+pASSYxF98v6Hyf0aKLQ2UiYtKy9MxlQ2sTgZQqbChhdSHKLUDDr+0+Rvks7WeSiXuxV1IA1vWMV50G/3c1Xtb2efCR8mIULqg2Jz88gyM6LfYwWfxa7iY0+Y0EUyJCSP0j3a28lqwJqFNqMCNUYHFQtdHakiD03cX3vY2BncAQF1FjvTyFuaeRegNuXjRFSFKTiCyvpz2oKYtihATcgStCILEtdh6kt2h6HiGKIxiFhV081yuZF0Z7KOgM9x9uzwxP0/V9lQHdqnG0QdCZhE+m+fk8t3SmYx+YSOcjsoWrjMF2s17Ix+wteJ/VOLl0T7MF82lHzfBLyzJttK10YNNmBjIpxapnuzdwtKmVhAzHNkPU/PWJKN18MYjFahPVsCSPDhRITEfLR2p5qTiwmWBbKXz/mtwY9T+YLgGoaMJTde7iTBgB\", \"thinking\": \"\", \"type\": \"thinking\"}, {\"text\": \"{\\\"support:document#89a2ddabf6b7\\\": {\\\"choice\\\": \\\"supports\\\", \\\"confidence\\\": 0.65}, \\\"arguments:document#89a2ddabf6b7\\\": 0.9, \\\"ask:user#1753943f3a64\\\": 0.95, \\\"reason\\\": 0.85}\", \"type\": \"text\"}]",
+ "text": "{\"support:document#89a2ddabf6b7\": {\"choice\": \"supports\", \"confidence\": 0.65}, \"arguments:document#89a2ddabf6b7\": 0.9, \"ask:user#1753943f3a64\": 0.95, \"reason\": 0.85}",
+ "parsed": {
+  "support:document#89a2ddabf6b7": {
+   "choice": "supports",
+   "confidence": 0.65
+  },
+  "arguments:document#89a2ddabf6b7": 0.9,
+  "ask:user#1753943f3a64": 0.95,
+  "reason": 0.85
+ },
+ "outcome": "answered",
+ "switches": []
+}
