@@ -509,7 +509,7 @@ const LONG_MEMORY = 280;
 
 /** What the gate did with the judge's number, in the user's words. */
 const ANSWERS: Record<string, string> = {
-  steers: "steers the next step",
+  steers: "rings a bell",
   held: "held back",
   unjudged: "no judge",
 };

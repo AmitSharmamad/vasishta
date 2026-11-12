@@ -14,10 +14,7 @@ CUT = 2_000
 #: Below this a memory is held back; the judge gives the number, the code keeps the line.
 STEERS = 0.5
 Word = Literal["steers", "held", "unjudged"]
-NEEDED = (
-    "Memory {id} is needed for the next step toward the task, in what to do or in how to "
-    "answer, given what just happened."
-)
+NEEDED = "Memory {id} rings a bell, given what just happened."
 
 
 class Situation(BaseModel):
@@ -43,17 +40,8 @@ UNJUDGED = Judgment(strength=None)
 
 
 def candidate(memory: Memory) -> dict[str, JSONValue | None]:
-    """A candidate as the judge sees it: the body and its standing from the log."""
-    last_used = None if memory.last_used_at is None else memory.last_used_at.isoformat()
-    return {
-        "id": short(memory.id),
-        "kind": memory.kind,
-        "body": memory.body,
-        "shown": memory.shown,
-        "named": memory.used,
-        "last_used": last_used,
-        "revised": memory.updated_at.isoformat(),
-    }
+    """A candidate as the judge sees it: its id, its kind and its body."""
+    return {"id": short(memory.id), "kind": memory.kind, "body": memory.body}
 
 
 def read(answers: dict[str, object], candidates: list[Memory]) -> dict[str, Judgment]:
