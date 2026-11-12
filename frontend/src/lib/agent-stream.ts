@@ -130,9 +130,10 @@ export async function readChat(id: string, signal?: AbortSignal): Promise<AgentE
 }
 
 /** The chat's running turn from its first event, as it streams: `GET /chats/{id}/turn`.
- *  None when no turn runs. Leaving it only stops the reading; the turn runs on. */
-export async function followChat(id: string, signal?: AbortSignal): Promise<Turn | null> {
-  const res = await fetch(`/api/agent/chats/${encodeURIComponent(id)}/turn`, { signal });
+ *  None when no turn runs. With `wait`, the server holds the call that many seconds for the
+ *  chat's next turn to begin. Leaving it only stops the reading; the turn runs on. */
+export async function followChat(id: string, signal?: AbortSignal, wait = 0): Promise<Turn | null> {
+  const res = await fetch(`/api/agent/chats/${encodeURIComponent(id)}/turn?wait=${wait}`, { signal });
   const body = res.body;
   if (!res.ok || !body) return null;
   const events = async function* (): AsyncGenerator<AgentEvent> {

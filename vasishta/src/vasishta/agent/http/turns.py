@@ -1,18 +1,40 @@
 """The turns that are running: each made apart from its readers, followed or stopped by chat."""
 
 import asyncio
-from collections.abc import AsyncIterator
+import logging
+from collections.abc import AsyncIterator, Callable, Coroutine
 from dataclasses import dataclass, field
 from functools import partial
 from typing import Annotated, Self
+from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
+from langchain.agents.middleware.types import InputAgentState
+from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.runnables import RunnableConfig
+from langgraph.types import Command
 
 from vasishta.agent.http.users import Me, who
 from vasishta.agent.providers.langchain.agent import Graph
-from vasishta.agent.providers.langchain.owner import config_for, owns
+from vasishta.agent.providers.langchain.interrupts import Arrivals, carrying
+from vasishta.agent.providers.langchain.owner import CHAT, config_for, owns
+from vasishta.agent.providers.langchain.pointers import words
 from vasishta.world.core.refusals import Refusal, Refused
+
+#: What a turn takes in: the user's message or their decision, or nothing when a result wakes it.
+Payload = InputAgentState | Command[object]
+#: How a chat's turn is begun: what it takes in, to the frames it makes.
+Again = Callable[[Payload], AsyncIterator[str]]
+#: The longest a reader may wait for a chat's next turn, in seconds: under what a proxy gives.
+WAIT_MOST = 25
+LOG = logging.getLogger(__name__)
+
+
+def said(payload: Payload) -> str | None:
+    """The user's message a turn begins with, as saved; none when no message begins it."""
+    began = [] if isinstance(payload, Command) else payload["messages"]
+    return next((words(one.content) for one in began if isinstance(one, HumanMessage)), None)
 
 
 async def kept(
@@ -36,8 +58,10 @@ class Turn:
 
     #: How many messages the chat had saved before this turn.
     before: int
-    #: The user's message it began with, as saved; none when a decision began it.
+    #: The user's message it began with, as saved; none when a decision or a late result began it.
     said: str | None
+    #: How the chat's next turn is begun, when a late result arrives with none running.
+    again: Again
     frames: list[str]
     grew: asyncio.Condition
     ended: asyncio.Event
@@ -45,12 +69,12 @@ class Turn:
     task: asyncio.Task[None]
 
     @classmethod
-    def run(cls, events: AsyncIterator[str], before: int, said: str | None) -> Self:
+    def run(cls, again: Again, payload: Payload, before: int) -> Self:
         """The turn begun, apart from any reader."""
         frames: list[str] = []
         grew, ended = asyncio.Condition(), asyncio.Event()
-        task = asyncio.create_task(kept(events, frames, grew, ended))
-        return cls(before, said, frames, grew, ended, task)
+        task = asyncio.create_task(kept(again(payload), frames, grew, ended))
+        return cls(before, said(payload), again, frames, grew, ended, task)
 
     async def read(self) -> AsyncIterator[str]:
         """Every frame from the first, then each new one as it is made, until the turn ends."""
@@ -70,6 +94,12 @@ class Turns:
     graph: Graph
     #: The turns now running, by chat.
     running: dict[str, Turn] = field(default_factory=dict)
+    #: The late results that arrived for a chat and no model call has taken yet.
+    waiting: dict[str, list[ToolMessage]] = field(default_factory=dict)
+    #: What goes on for a chat apart from its turn, a call not waited on; stopping cancels it.
+    calls: dict[str, set[asyncio.Task[None]]] = field(default_factory=dict)
+    #: Who waits for a chat's next turn to begin.
+    watching: dict[str, list[asyncio.Future[None]]] = field(default_factory=dict)
 
     def routes(self) -> APIRouter:
         """The running turns, one line per route."""
@@ -79,42 +109,109 @@ class Turns:
         route("/chats/{chat_id}/stop", self.stop, methods=["POST"])
         return router
 
-    def begin(
-        self, chat_id: str, events: AsyncIterator[str], before: int, said: str | None
-    ) -> StreamingResponse:
-        """A turn begun apart from its response, which only reads it; one at a time for a chat."""
+    def begin(self, chat_id: str, again: Again, payload: Payload, before: int) -> Turn:
+        """A turn begun apart from any response; one at a time for a chat."""
         if chat_id in self.running:
             raise Refused(Refusal.NOT_LIVE, "this chat is still working on its last turn")
-        turn = Turn.run(events, before, said)
+        turn = Turn.run(again, payload, before)
         self.running[chat_id] = turn
         turn.task.add_done_callback(partial(self.finished, chat_id))
-        return self.stream(chat_id, turn)
+        for seen in self.watching.pop(chat_id, []):
+            if not seen.done():
+                seen.set_result(None)
+        return turn
 
     def finished(self, chat_id: str, task: asyncio.Task[None]) -> None:
-        """A turn that ended, or was stopped, is no longer running."""
-        del task
-        del self.running[chat_id]
+        """A turn that ended is no longer running; unless stopped, what waits begins the next."""
+        turn = self.running.pop(chat_id)
+        if self.waiting.get(chat_id) and not task.cancelled():
+            self.aside(chat_id, self.wake(chat_id, turn.again))
 
     def stream(self, chat_id: str, turn: Turn) -> StreamingResponse:
         return StreamingResponse(
             turn.read(), media_type="text/event-stream", headers={"X-Chat": chat_id}
         )
 
-    async def of(self, chat_id: str, me: Me) -> Turn:
+    def config(self, chat_id: str, user_id: UUID) -> RunnableConfig:
+        """What the chat's running turn runs under: whose it is, and where its late results go."""
+        again = self.running[chat_id].again
+        lent = Arrivals(partial(self.apart, chat_id, again), partial(self.taken, chat_id))
+        return carrying(config_for(chat_id, user_id), lent)
+
+    def aside(self, chat_id: str, work: Coroutine[object, object, None]) -> None:
+        """Work for a chat that outlives its turn, kept until it ends."""
+        task = asyncio.create_task(work)
+        self.calls.setdefault(chat_id, set()).add(task)
+        task.add_done_callback(partial(self.over, chat_id))
+
+    def over(self, chat_id: str, task: asyncio.Task[None]) -> None:
+        """Let done work go; work that failed says so in the log, since no caller waits on it."""
+        self.calls[chat_id].discard(task)
+        if not task.cancelled() and task.exception() is not None:
+            LOG.error("work left running for a chat failed", exc_info=task.exception())
+
+    def apart(
+        self, chat_id: str, again: Again, work: Coroutine[object, object, ToolMessage]
+    ) -> None:
+        """A call not waited on, run apart from the turn that made it."""
+        self.aside(chat_id, self.late(chat_id, again, work))
+
+    async def late(
+        self, chat_id: str, again: Again, work: Coroutine[object, object, ToolMessage]
+    ) -> None:
+        """The call's result, when its run ends, waits for the chat; a chat at rest is woken."""
+        result = await work
+        self.waiting.setdefault(chat_id, []).append(result)
+        await self.wake(chat_id, again)
+
+    async def wake(self, chat_id: str, again: Again) -> None:
+        """A turn begun on what waits for the chat, when none runs and it waits on no one."""
+        held = await self.graph.aget_state(RunnableConfig(configurable={CHAT: chat_id}))
+        idle = chat_id not in self.running and not any(task.interrupts for task in held.tasks)
+        if idle and self.waiting.get(chat_id):
+            before = len(held.values.get("messages", []))
+            self.begin(chat_id, again, InputAgentState(messages=[]), before)
+
+    def taken(self, chat_id: str) -> list[ToolMessage]:
+        """What arrived for the chat, handed to the model call about to be made."""
+        return self.waiting.pop(chat_id, [])
+
+    async def began(self, chat_id: str, wait: float) -> None:
+        """Wait for the chat's next turn to begin, this many seconds at most."""
+        seen: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+        self.watching.setdefault(chat_id, []).append(seen)
+        try:
+            await asyncio.wait_for(seen, wait)
+        except TimeoutError:
+            self.watching[chat_id].remove(seen)
+
+    async def of(self, chat_id: str, me: Me, wait: float) -> Turn:
         """The chat's running turn, for its own user; another's chat, or none running, refuses."""
         held = await self.graph.aget_state(config_for(chat_id, me.id))
         if not owns(me.id, held.metadata):
             raise Refused(Refusal.MALFORMED_CALL, f"no chat {chat_id}")
+        if chat_id not in self.running and wait:
+            await self.began(chat_id, wait)
         if chat_id not in self.running:
             raise Refused(Refusal.NOT_LIVE, "no turn of this chat is running")
         return self.running[chat_id]
 
-    async def follow(self, chat_id: str, me: Annotated[Me, Depends(who)]) -> StreamingResponse:
-        """GET /chats/{chat_id}/turn: the running turn's events from its first, as they come."""
-        return self.stream(chat_id, await self.of(chat_id, me))
+    async def follow(
+        self,
+        chat_id: str,
+        me: Annotated[Me, Depends(who)],
+        wait: Annotated[float, Query(ge=0, le=WAIT_MOST)] = 0,
+    ) -> StreamingResponse:
+        """GET /chats/{chat_id}/turn?wait=: the running turn's events from its first.
+
+        With `wait`, the chat's next turn to begin within that many seconds.
+        """
+        return self.stream(chat_id, await self.of(chat_id, me, wait))
 
     async def stop(self, chat_id: str, me: Annotated[Me, Depends(who)]) -> dict[str, str]:
-        """POST /chats/{chat_id}/stop: the running turn cut where it is."""
-        turn = await self.of(chat_id, me)
+        """POST /chats/{chat_id}/stop: the running turn cut where it is, its late calls with it."""
+        turn = await self.of(chat_id, me, 0)
         turn.task.cancel()
+        for call in self.calls.get(chat_id, ()):
+            call.cancel()
         return {"stopped": chat_id}

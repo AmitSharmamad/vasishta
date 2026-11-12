@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -257,16 +258,14 @@ class Chats:
         user_id: UUID,
         before: int,
     ) -> StreamingResponse:
-        first = None if isinstance(payload, Command) else payload["messages"][0]
-        said = words(first.content) if isinstance(first, HumanMessage) else None
-        events = self.events(chat_id, payload, graph, user_id)
-        return self.turns.begin(chat_id, events, before, said)
+        again = partial(self.events, chat_id, graph=graph, user_id=user_id)
+        return self.turns.stream(chat_id, self.turns.begin(chat_id, again, payload, before))
 
     async def events(
         self, chat_id: str, payload: InputAgentState | Command[object], graph: Graph, user_id: UUID
     ) -> AsyncIterator[str]:
         """LangGraph's two streams folded into events, one frame each; a failure ends it."""
-        config = config_for(chat_id, user_id)
+        config = self.turns.config(chat_id, user_id)
         try:
             async for mode, data in graph.astream(payload, config=config, stream_mode=MODES):
                 for event in folded(mode, data):

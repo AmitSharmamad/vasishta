@@ -37,6 +37,7 @@ import {
   argsOf,
   NO_USAGE,
   pointerOf,
+  stillRunning,
   StreamError,
   type Attachment,
   type Entry,
@@ -67,6 +68,10 @@ import { isPause } from "./work";
 import { showInstall } from "@/lib/installs";
 import { isGlobal, showPause } from "@/lib/pauses";
 import { chatHref } from "@/components/os/links";
+
+/** How many seconds the server holds one ask for a chat's next turn: under the 25 it allows
+ *  and the 30 a proxy gives a call that has not answered. */
+const FOLLOW_WAIT = 20;
 
 /** The models a composer may offer: the server's default and the ones a turn may name. */
 export type ModelChoices = {
@@ -172,16 +177,18 @@ export function fold(prev: Entry[], event: AgentEvent): Entry[] {
       const next = [...prev];
       for (let i = next.length - 1; i >= 0; i--) {
         const entry = next[i];
+        // A call the agent did not wait for is answered twice: at once, that it runs, and
+        // later with its result, which takes the first answer's place on the row.
         if (
           entry?.kind === "tool" &&
-          entry.result === undefined &&
+          (entry.result === undefined || stillRunning(entry.result)) &&
           entry.callId === event.id
         ) {
           next[i] = {
             ...entry,
             result: event.result,
             judgment: event.judgment ?? undefined,
-            endedAt: Date.now(),
+            endedAt: stillRunning(event.result) ? undefined : Date.now(),
           };
           return next;
         }
@@ -618,6 +625,34 @@ function ChatConsole({
     // Once per chat, as it opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  /** A call the agent did not wait for is still running. Its result begins a turn on its own,
+   *  with no message from this page, so the page asks for the chat's next turn, the server
+   *  holds the call until one begins, and the page asks again while a run is still owed. */
+  const owed =
+    !busy && entries.some((e) => e.kind === "tool" && e.result !== undefined && stillRunning(e.result));
+  useEffect(() => {
+    if (!owed || !id) return;
+    const controller = new AbortController();
+    let followed = false;
+    void (async () => {
+      while (!controller.signal.aborted) {
+        const live = await followChat(id, controller.signal, FOLLOW_WAIT).catch(() => undefined);
+        if (live === undefined) return;
+        if (live) {
+          followed = true;
+          await runTurn(() => live, controller);
+          return;
+        }
+      }
+    })();
+    // A turn being followed reads on this controller, so only the asking is ended here.
+    return () => {
+      if (!followed) controller.abort();
+    };
+    // While a run is owed, for the chat in view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [owed, id]);
 
   const send = (message: string, files: Attachment[]) => {
     // Words typed while a call is held close it: the server answers it as not run.

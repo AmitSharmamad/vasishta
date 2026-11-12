@@ -14,8 +14,9 @@ def test_the_reason_comes_first_and_a_world_call_carries_its_citations() -> None
     for one in SIGNATURES:
         fields = list(one.shape.model_fields)
         first = FIRST if one.traits is not None else FIRST[:1]
-        assert fields[: len(first)] == first, one.name
-        assert fields[len(first) :] == list(one.call.model_fields), one.name
+        rides = [*first, "wait"] if one.traits is not None and one.traits.lasts else first
+        assert fields[: len(rides)] == rides, one.name
+        assert fields[len(rides) :] == list(one.call.model_fields), one.name
         required = one.shape.model_json_schema()["required"]
         assert required[: len(first)] == first, one.name
 

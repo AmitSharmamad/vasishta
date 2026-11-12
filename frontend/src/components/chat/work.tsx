@@ -17,7 +17,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "reac
 import { Icons } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
-import { pointerOf, sentenceOf, envelopeOf, type Attachment, type Entry, type Fold } from "@/lib/chat-stream";
+import { pointerOf, sentenceOf, envelopeOf, stillRunning, type Attachment, type Entry, type Fold } from "@/lib/chat-stream";
 import { stillness } from "@/lib/appearance";
 import { readTree } from "@/lib/pointer-tree";
 import { cn } from "@/lib/utils";
@@ -218,7 +218,7 @@ export function WorkBlock({
   // Distinct memories: the same one shown again at the next call counts once.
   const memories = new Set(entries.flatMap((e) => (e.kind === "memories" ? e.memories.filter((m) => m.injected).map((m) => m.id) : []))).size;
   const outcomes = tools.map((t) => {
-    if (t.result === undefined) return { failed: false, text: "" };
+    if (t.result === undefined || stillRunning(t.result)) return { failed: false, text: "" };
     const { body } = pointerOf(t.result);
     const failed = !envelopeOf(body).ok;
     return { failed, text: outcomeOf(t.name, body, failed) };

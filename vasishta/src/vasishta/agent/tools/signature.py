@@ -49,6 +49,18 @@ class Reason(BaseModel):
     )
 
 
+class Wait(BaseModel):
+    """What a call on a tool that lasts may carry: whether its result is waited for."""
+
+    wait: bool = Field(
+        default=True,
+        description="Leave out to wait for the result, as every call does. Say false only for a "
+        "run that will take long while you have other work that does not need its result: the "
+        "call answers at once that it is running, and its result reaches you on its own when the "
+        "run ends, even after you have answered. Until that result arrives the run is not done.",
+    )
+
+
 @dataclass(frozen=True)
 class Asked:
     """One call as it arrived: its reason, the call itself, and the pointers it rests on."""
@@ -57,6 +69,8 @@ class Asked:
     call: BaseModel
     #: Whole pointers, as the model wrote them; a kernel tool's call carries none.
     citations: list[str] = field(default_factory=list)
+    #: False on a call whose result is not waited for; only a tool that lasts takes it.
+    wait: bool = True
 
 
 @dataclass(frozen=True)
@@ -76,7 +90,8 @@ class Signature:
         given = self.shape.model_validate(fields).model_dump()
         reason: str = given.pop("reason")
         citations = [str(one) for one in given.pop("citations", [])]
-        return Asked(reason, self.call.model_validate(given), citations)
+        wait: bool = given.pop("wait", True)
+        return Asked(reason, self.call.model_validate(given), citations, wait)
 
 
 def malformed(error: ValidationError | ValidationErrorV1) -> str:
@@ -95,8 +110,13 @@ def signature(
     run: Callable[..., Awaitable[object]],
     traits: Traits | None,
 ) -> Signature:
-    """The shape is the call with the reason first; a world call's carries its citations too."""
-    bases = (call, Cites, Reason) if traits is not None else (call, Reason)
+    """The shape is the call with the reason first; a world call's carries its citations too.
+
+    A call on a tool that lasts may also say it is not waited for.
+    """
+    bases: tuple[type[BaseModel], ...] = (call, Reason)
+    if traits is not None:
+        bases = (call, Wait, Cites, Reason) if traits.lasts else (call, Cites, Reason)
     shape = create_model(call.__name__, __base__=bases)
     return Signature(name, description, call, run, traits, shape)
 

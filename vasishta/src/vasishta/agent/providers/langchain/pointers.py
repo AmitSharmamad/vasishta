@@ -229,14 +229,13 @@ def pruned(message: AIMessage, covered: set[str]) -> AIMessage | None:
 
 def shown(messages: list[AnyMessage], gone: set[str]) -> list[AnyMessage]:
     """What the model sees: hidden results left out, their calls pruned, its answers unstamped."""
-    covered = {
-        message.tool_call_id
-        for name, message in results(messages)
-        if name in gone and isinstance(message, ToolMessage)
-    }
+    answers = [(name, one) for name, one in results(messages) if isinstance(one, ToolMessage)]
+    hidden = {one.tool_call_id for name, one in answers if name in gone}
+    # A call answered twice, at once and when its run ended, keeps its place while either shows.
+    covered = hidden - {one.tool_call_id for name, one in answers if name not in gone}
     out: list[AnyMessage] = []
     for message in messages:
-        if isinstance(message, ToolMessage) and message.tool_call_id in covered:
+        if isinstance(message, ToolMessage) and unstamp(words(message.content))[0] in gone:
             continue
         remaining = pruned(message, covered) if isinstance(message, AIMessage) else message
         if isinstance(remaining, AIMessage):

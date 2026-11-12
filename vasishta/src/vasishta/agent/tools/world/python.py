@@ -22,7 +22,7 @@ def always(call: BaseModel) -> bool:
     return isinstance(call, PythonCall)
 
 
-TRAITS = Traits(reads=always, sends_out=False, untrusted=False)
+TRAITS = Traits(reads=always, sends_out=False, untrusted=False, lasts=True)
 
 
 async def python[Row](

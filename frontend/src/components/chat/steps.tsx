@@ -37,6 +37,7 @@ import {
   refsOf,
   sentenceOf,
   sizeOf,
+  stillRunning,
   targetsOf,
   type Attachment,
   type Entry,
@@ -102,11 +103,14 @@ export function Step({
   const [dismissed, setDismissed] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const { target, hidden } = usePointers();
-  const pending = entry.result === undefined;
+  // A call the agent did not wait for has only answered that it runs: its row stays on the
+  // wire, whatever the turn does, until its real result takes that answer's place.
+  const apart = entry.result !== undefined && stillRunning(entry.result);
+  const pending = entry.result === undefined || apart;
   // A call that stopped for the user's say is done waiting once the say came:
   // it re-runs as its own row, so this one never gets a result and must not
   // read as still on the wire while the rest of the turn streams.
-  const running = pending && busy && !awaited;
+  const running = apart || (pending && busy && !awaited);
   const { hash, kind, body } = pointerOf(entry.result ?? "");
   const stamp = hash && kind ? `${kind}#${hash}` : null;
   const envelope = pending ? null : envelopeOf(body);

@@ -479,6 +479,14 @@ export function pointerOf(result: string): { hash: string | null; kind: string |
   return named ? { hash, kind, body: at === -1 ? "" : result.slice(at + 1) } : { hash: null, kind: null, body: result };
 }
 
+/** Whether a tool's result is what a call the agent did not wait for answers at once: the run
+ *  goes on, and its real result arrives later for the same call. */
+export function stillRunning(result: string): boolean {
+  // The server writes that answer one way (`Running` in interrupts.py), so its opening tells it
+  // apart without parsing every result on every render.
+  return pointerOf(result).body.startsWith('{"running":true');
+}
+
 /** The hash out of a pointer as the model writes it, `kind#hash`; a bare hash is its own. */
 /** A row's hash, as its pointer names it: its id's first twelve hex characters (pointers.py prefixed). */
 export function hashOfId(id: string): string {
