@@ -33,7 +33,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ChatRow } from "@/lib/agent";
-import type { ModelChoices } from "@/components/chat/console";
+import { EmbeddedChat, type ModelChoices } from "@/components/chat/console";
 import { FILES } from "@/components/chat/render/files";
 import { RenderWindow, type OpenWindow } from "@/components/chat/render/session";
 import { Icons, type IconType } from "@/lib/icons";
@@ -64,7 +64,6 @@ import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
 import { HaloLights, haloAttrs, haloStyle } from "./halo";
 import { ZenGarden } from "./zen";
-import { DesktopHome } from "./desktop-home";
 import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
 import { OsWindow } from "./window";
 import { RetroEggs } from "./retro";
@@ -100,11 +99,14 @@ export function Desktop({
   chat,
   chats,
   unread,
+  models,
+  prompt,
 }: {
   chat: string | null;
   chats: ChatRow[];
   unread: number;
   models: ModelChoices | null;
+  prompt: string | null;
 }) {
   const router = useRouter();
   useDesktopLook();
@@ -526,16 +528,10 @@ export function Desktop({
           data-os-ground
           // A click on the desktop itself brings it forward: every window minimises, none closes.
           onPointerDown={() => wins.some((w) => !w.hidden) && home()}
-          className={cn("absolute isolate", tuck ? "inset-0 max-md:bottom-15" : BESIDE_DOCK[dock])}
+          className={cn("absolute isolate flex flex-col [&_.h-dvh]:h-full", tuck ? "inset-0 max-md:bottom-15" : BESIDE_DOCK[dock])}
         >
-          {/* Nothing in front: the way back into a conversation. */}
-          {wins.some((w) => !w.hidden) ? null : (
-            <DesktopHome
-              chats={chats}
-              onAsk={(text) => go({ kind: "window", href: chatsCommand(null, text, true) })}
-              onChat={(id) => go({ kind: "chat", chat: id, hash: "" })}
-            />
-          )}
+          {/* The chat on the ground, as the Chats app draws a new one: it stays mounted under the windows. */}
+          <EmbeddedChat chat={null} models={models} prompt={prompt} onChat={() => {}} />
         </main>
 
         <span data-os-aura aria-hidden className="z-[5]" />

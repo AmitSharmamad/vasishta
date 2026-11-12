@@ -6,6 +6,7 @@
 import { redirect } from "next/navigation";
 import {
   AgentError,
+  instructions,
   listChats,
   listNotifications,
   readChat,
@@ -38,18 +39,20 @@ export default async function DesktopPage({ searchParams }: Ctx) {
     }
   }
   let models: ModelChoices | null = null;
+  let prompt: string | null = null;
   let chats: ChatRow[] = [];
   let unread = 0;
   try {
     const shown = await settings();
     models = { startup: shown.model, switchable: shown.models, window: shown.window_tokens };
+    prompt = await instructions();
     chats = (await listChats(0, 24)).chats;
     unread = (await listNotifications("unread")).length;
   } catch (error) {
     if (!(error instanceof AgentError)) throw error;
     if (error.status === 401) return <LoginScreen unreachable={null} />;
   }
-  // The chats live in the Chats app's windows (components/os/apps/chats.tsx), which the
-  // desktop opens on the chat or draft the address names.
-  return <Desktop chat={chat} chats={chats} unread={unread} models={models} />;
+  // The ground holds a new chat; the chats the address names open in the Chats app's windows
+  // (components/os/apps/chats.tsx).
+  return <Desktop chat={chat} chats={chats} unread={unread} models={models} prompt={prompt} />;
 }

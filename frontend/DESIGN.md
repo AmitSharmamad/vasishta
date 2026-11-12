@@ -291,10 +291,10 @@ Reuse before inventing.
 
 ## 11. The desktop
 
-The product is a desktop (`/os`). **Chats is the main app**: it opens on start, filling the desktop, on the chat the address names or the tabs you had open. Everything else opens as a window over it. The desktop's background holds no app; clicking it shows the desktop.
+The product is a desktop (`/os`). **Chats is the main app**: it opens on start, filling the desktop, on the chat the address names or the tabs you had open. Everything else opens as a window over it. The desktop's ground holds a chat of its own; clicking it shows the desktop.
 
-- **The empty desktop is never a dead end.** When no window is visible it shows, centred: "What should we do?" (H1), one **Ask Vasishta** box (`h-11`, pill, the only input), and "Pick up where you left off" with the 3 latest chats. Enter opens Chats in a new tab and sends the message in one step; a recent chat opens in its tab. The recents are read again each time the desktop shows.
-- **"Ask Vasishta" in the spotlight (Ctrl K) sends straight away**, as the desktop box does. "Ask in a new chat" from a menu only fills the box, because its draft is a starting phrase for you to finish. It disappears as soon as any window is shown and never sits over one (`desktop-home.tsx`).
+- **The desktop holds a chat.** Under every window the ground is a new chat drawn exactly as a new tab in Chats is: the greeting, the box with + and the model picker, and a few things to try. It stays mounted under the windows, so a turn started there keeps running.
+- **"Ask Vasishta" in the spotlight (Ctrl K) sends straight away**, by opening Chats in a new tab. "Ask in a new chat" from a menu only fills the box, because its draft is a starting phrase for you to finish.
 
 - **Top bar:** Vasishta menu, the window in front ("Chats", "Library · Sandbox"), what waits on you; search (Ctrl K), clock, account.
 - **Dock:** Chats first, then the primitives (Library, Terminal, pinned services, Settings, Apps). Everything else lives in the app grid and the spotlight.
