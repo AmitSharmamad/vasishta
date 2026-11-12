@@ -1,5 +1,6 @@
 // One timer: its fires, newest first, one row each, the rows shared with a
-// webhook's page. A server leaf over GET /timers/{id}/events.
+// webhook's page. A server leaf over GET /timers/{id}/events. It lives in the
+// Clock, the frontend's word for the timers.
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -25,7 +26,7 @@ type Ctx = { params: Promise<{ id: string }> };
 function TimerHeader({ label, description, actions }: { label: string; description?: string; actions?: React.ReactNode }) {
   return (
     <PageHeader
-      back={{ href: "/admin/subscriptions?kind=timers", label: "Subscriptions" }}
+      back={{ href: "/clock", label: "Clock" }}
       title={label}
       meta={description}
       actions={actions}
@@ -76,7 +77,7 @@ export default async function TimerPage({ params }: Ctx) {
           <EmptyState
             title="This timer doesn’t exist"
             action={
-              <Link href="/admin/subscriptions?kind=timers" className="text-sm text-foreground hover:underline">
+              <Link href="/clock" className="text-sm text-foreground hover:underline">
                 Back to timers
               </Link>
             }

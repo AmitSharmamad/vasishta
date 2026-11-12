@@ -29,7 +29,7 @@ export function SubscriptionHeader({
 }) {
   return (
     <PageHeader
-      back={{ href: "/admin/subscriptions", label: "Subscriptions" }}
+      back={{ href: "/webhooks", label: "Webhooks" }}
       title={label}
       meta={description ?? (hook ? firesIt(hook, service) : undefined)}
       actions={hook ? <SubscriptionActions id={hook.id} label={hook.label} state={hook.state} /> : undefined}

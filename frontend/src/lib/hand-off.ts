@@ -10,7 +10,7 @@
 // replayed), so a flight always means "this just happened".
 
 /** The pages a hand-off lands on — rail hrefs. */
-export type Dest = "/memories" | "/admin/subscriptions" | "/services";
+export type Dest = "/memories" | "/webhooks" | "/clock" | "/services";
 
 export type Flight = {
   /** Where it lifts off (out) or lands (in) in the chat. */
@@ -114,11 +114,11 @@ export function destOf(
     case "recall":
       return { dest: "/memories", direction: "in" };
     case "webhook":
-      return rec?.state === "live" || rec?.state === "pending_handshake" ? { dest: "/admin/subscriptions", direction: "out" } : null;
+      return rec?.state === "live" || rec?.state === "pending_handshake" ? { dest: "/webhooks", direction: "out" } : null;
     case "schedule":
-      return rec?.state === "live" ? { dest: "/admin/subscriptions", direction: "out" } : null;
+      return rec?.state === "live" ? { dest: "/clock", direction: "out" } : null;
     case "unschedule":
-      return { dest: "/admin/subscriptions", direction: "out", dissolve: true };
+      return { dest: "/clock", direction: "out", dissolve: true };
     case "install": {
       const rows = Array.isArray(rec?.rows) ? rec.rows : [];
       const wrote = rows.some((r) => {

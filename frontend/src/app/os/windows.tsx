@@ -25,8 +25,10 @@ import NotificationsPage from "@/app/admin/notifications/page";
 import SettingsPage from "@/app/admin/settings/page";
 import AppearancePage from "@/app/appearance/page";
 import AboutPage from "@/app/about/page";
-import SubscriptionPage from "@/app/admin/subscriptions/[id]/page";
-import SubscriptionsPage from "@/app/admin/subscriptions/page";
+import ClockPage from "@/app/clock/page";
+import TimerPage from "@/app/clock/[id]/page";
+import WebhookPage from "@/app/webhooks/[id]/page";
+import WebhooksPage from "@/app/webhooks/page";
 
 type Search = Promise<Record<string, string>>;
 type Part = Record<string, string>;
@@ -132,8 +134,10 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
   { at: "tools", title: "Tools", show: () => ({ page: <ToolsPage /> }) },
   { at: "tools/:tool", title: "Tools", show: (part) => ({ page: <ToolPage params={Promise.resolve({ tool: part.tool! })} /> }) },
   { at: "chat/:session/review", title: "Run review", show: (part) => ({ page: <ReviewPage params={Promise.resolve({ session: part.session! })} /> }) },
-  { at: "admin/subscriptions", title: "Subscriptions", show: (_, search) => ({ page: <SubscriptionsPage searchParams={search} /> }) },
-  { at: "admin/subscriptions/:id", title: "Subscription", show: (part) => ({ page: <SubscriptionPage params={Promise.resolve({ id: part.id! })} /> }) },
+  { at: "webhooks", title: "Webhooks", show: (_, search) => ({ page: <WebhooksPage searchParams={search} /> }) },
+  { at: "webhooks/:id", title: "Webhook", show: (part) => ({ page: <WebhookPage params={Promise.resolve({ id: part.id! })} /> }) },
+  { at: "clock", title: "Clock", show: (_, search) => ({ page: <ClockPage searchParams={search} /> }) },
+  { at: "clock/:id", title: "Timer", show: (part) => ({ page: <TimerPage params={Promise.resolve({ id: part.id! })} /> }) },
   { at: "admin/notifications", title: "Notifications", show: (_, search) => ({ page: <NotificationsPage searchParams={search} /> }) },
   { at: "admin/settings", title: "Settings", show: () => ({ page: <SettingsPage /> }) },
   { at: "appearance", title: "Appearance", show: () => ({ page: <AppearancePage /> }) },

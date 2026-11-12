@@ -1410,7 +1410,7 @@ body:has([data-os-desktop][data-halo][data-halo-layout][data-contents="solid"]) 
 
 /* More apps, for the app grid. */
 [data-halo] :is([data-dock-tile], [data-app-icon])[data-app="search"] { --app: #5b8def; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="subscriptions"] { --app: #e0a43a; }
+[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="webhooks"] { --app: #e0a43a; }
 [data-halo] :is([data-dock-tile], [data-app-icon])[data-app="help"] { --app: #5b8def; }
 [data-halo] :is([data-dock-tile], [data-app-icon])[data-app="system-monitor"] { --app: #2f9e6a; }
 [data-halo] :is([data-dock-tile], [data-app-icon])[data-app="youtube"] { --app: #e05a4f; }

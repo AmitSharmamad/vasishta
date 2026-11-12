@@ -344,6 +344,8 @@ export type NotificationRow = {
   message: string;
   read_at: string | null;
   received_at: string;
+  /** The timer that fired it; none when a webhook's event did. */
+  timer_id: string | null;
 };
 
 /** `GET /notifications` (unread) or `GET /notifications/all`, newest event first. */

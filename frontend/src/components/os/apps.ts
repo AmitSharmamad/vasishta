@@ -30,7 +30,7 @@ export const APPS: App[] = [
  *  Tools) is Settings', never the Library's. */
 export const PLACES: App[] = [
   { href: "/sandbox", label: "Sandbox", Icon: Icons.Sandbox },
-  { href: "/admin/subscriptions", label: "Subscriptions", Icon: Icons.Subscriptions },
+  { href: "/webhooks", label: "Webhooks", Icon: Icons.Webhook },
 ];
 
 /** The pages that are part of Settings: wherever they are opened from, they open
@@ -140,11 +140,11 @@ export const FRAMES: Record<string, Frame> = {
     filter: "q",
     view: "list",
   },
-  "admin/subscriptions": {
-    places: [
-      { href: "/admin/subscriptions", label: "Webhooks", Icon: Icons.Webhook },
-      { href: "/admin/subscriptions?kind=timers", label: "Timers", Icon: Icons.Timer },
-    ],
+  webhooks: {
+    filter: "q",
+    view: "list",
+  },
+  clock: {
     filter: "q",
     view: "list",
   },

@@ -14,13 +14,15 @@ import { cn } from "@/lib/utils";
 
 const GLYPH: Record<Dest, IconType> = {
   "/memories": Icons.Memory,
-  "/admin/subscriptions": Icons.Webhook,
+  "/webhooks": Icons.Webhook,
+  "/clock": Icons.Timer,
   "/services": Icons.Services,
 };
 
 const NOUN: Record<Dest, [string, string]> = {
   "/memories": ["memory", "memories"],
-  "/admin/subscriptions": ["subscription", "subscriptions"],
+  "/webhooks": ["webhook", "webhooks"],
+  "/clock": ["timer", "timers"],
   "/services": ["service", "services"],
 };
 

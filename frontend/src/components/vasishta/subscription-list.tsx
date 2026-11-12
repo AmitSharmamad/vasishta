@@ -3,8 +3,8 @@
 // the state, each with its word in a tooltip), what is the trigger's own stays
 // words (its name, when it was added or when it fires), and a state that
 // needs you says so in words ("Failed, check it"). One list for webhooks, one
-// for timers, a page of rows at a time; the leaf (app/admin/subscriptions)
-// filters and sorts them and names the pages' addresses. Each row carries its
+// for timers, a page of rows at a time; the leaves (app/webhooks, app/clock)
+// filter and sorts them and names the pages' addresses. Each row carries its
 // right-click menu (WebhookMenu, TimerMenu), beside the actions it repeats.
 import type { TimerRow, WebhookRow } from "@/lib/agent";
 import { cronToEnglish } from "@/lib/cron";
@@ -19,7 +19,6 @@ import { TimerActions, TimerMenu } from "@/components/vasishta/timer-actions";
 import { firesDoes } from "@/components/vasishta/timer-line";
 
 const PER_PAGE = 20;
-const BASE = "/admin/subscriptions";
 
 /** What a fire does, in sentence case. */
 const does = (kind: string) => {
@@ -82,7 +81,7 @@ export function Webhooks({ rows, names, rawPage, pageHref }: { rows: WebhookRow[
     >
       {shown.map((hook) => {
         const service = names.get(hook.service_id);
-        const href = `${BASE}/${hook.id}`;
+        const href = `/webhooks/${hook.id}`;
         return (
           <WebhookMenu key={hook.id} id={hook.id} label={hook.label} state={hook.state} href={href} service={service}>
             <RecordRow
@@ -132,7 +131,7 @@ export function Timers({ rows, rawPage, pageHref }: { rows: TimerRow[]; rawPage?
       {shown.map((timer) => {
         const cron = timer.config.cron;
         const when = cronToEnglish(cron);
-        const href = `${BASE}/timers/${timer.id}`;
+        const href = `/clock/${timer.id}`;
         return (
           <TimerMenu key={timer.id} id={timer.id} label={timer.label} state={timer.state} href={href} cron={cron}>
             <RecordRow

@@ -20,7 +20,7 @@ import { EventFold } from "@/components/vasishta/event-fold";
 import { firesIt, SubscriptionHeader } from "@/components/vasishta/subscription-header";
 
 export const metadata: Metadata = {
-  title: "Subscription · Vasishta",
+  title: "Webhook · Vasishta",
   description: "Every event this webhook received, newest first.",
 };
 
@@ -77,8 +77,8 @@ export default async function SubscriptionPage({ params }: Ctx) {
           <EmptyState
             title="This webhook doesn’t exist"
             action={
-              <Link href="/admin/subscriptions" className="text-sm text-foreground hover:underline">
-                Back to subscriptions
+              <Link href="/webhooks" className="text-sm text-foreground hover:underline">
+                Back to webhooks
               </Link>
             }
           />

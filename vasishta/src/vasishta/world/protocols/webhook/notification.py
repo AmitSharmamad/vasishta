@@ -11,8 +11,9 @@ from pydantic import BaseModel
 from vasishta.world.core.refusals import Refusal, Refused
 
 COLUMNS = "id, event_id, message, read_at"
-#: Every row carries its event's arrival, so a list reads newest first and shows when.
-WITH_EVENT = "SELECT n.id, n.event_id, n.message, n.read_at, e.received_at"
+#: Every row carries its event's arrival, so a list reads newest first and shows when,
+#: and its timer when a timer fired it.
+WITH_EVENT = "SELECT n.id, n.event_id, n.message, n.read_at, e.received_at, e.timer_id"
 WRITE = f"""
     WITH n AS (
         INSERT INTO world.notifications (event_id, message) VALUES (%s, %s) RETURNING {COLUMNS}
@@ -46,6 +47,7 @@ class Notification(BaseModel):
     message: str
     read_at: datetime | None
     received_at: datetime
+    timer_id: UUID | None
 
     @classmethod
     async def write[Row](

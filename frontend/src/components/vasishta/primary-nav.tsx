@@ -10,7 +10,7 @@
 // of the collapsed strip — in both widths, so collapsing only hides the labels
 // and nothing shifts sideways. Each part's padding below is set to put it there.
 //
-// New chat, subscriptions, memories, journey, then Recents, a header over the
+// New chat, webhooks, clock, memories, journey, then Recents, a header over the
 // chats, always listed while the rail is wide. At its foot the bell, then who is signed in: that row
 // opens the profile menu (who, and the way out); Settings sits above the bell
 // and stays put: on a settings page (General, services, tools, search, web) it
@@ -57,7 +57,9 @@ type NavLink = {
 // feeds it, then the runtime and the agent's own state, then configure/prove.
 export const LINKS: NavLink[] = [
   { href: "/chat/new", label: "New chat", Icon: Icons.NewChat },
-  { href: "/admin/subscriptions", label: "Subscriptions", Icon: Icons.Subscriptions },
+  { href: "/webhooks", label: "Webhooks", Icon: Icons.Webhook },
+  // Clock is the frontend's word for the timers (GET /timers, the schedule tool).
+  { href: "/clock", label: "Clock", Icon: Icons.Timer },
   { href: "/memories", label: "Memories", Icon: Icons.Memory },
   { href: "/journey", label: "Timeline", Icon: Icons.Journey },
   { href: "/services", label: "Services", Icon: Icons.Services, menu: true },

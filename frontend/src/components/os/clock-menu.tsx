@@ -83,7 +83,7 @@ export function ClockMenu({ unread, onOpen }: { unread: number; onOpen: (href: s
               <Button
                 key={timer.id}
                 variant="ghost"
-                onClick={() => onOpen("/admin/subscriptions?kind=timers")}
+                onClick={() => onOpen(`/clock/${timer.id}`)}
                 className="h-auto flex-col items-start gap-0 px-2 py-1 text-left whitespace-normal"
               >
                 <span className="text-ui text-foreground">{timer.label}</span>
