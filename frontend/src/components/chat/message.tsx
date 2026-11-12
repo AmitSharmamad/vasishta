@@ -35,7 +35,7 @@ import {
   type InjectedMemory,
   type Usage,
 } from "@/lib/chat-stream";
-import { useDrawn } from "@/lib/pauses";
+import { isGlobal } from "@/lib/pauses";
 import type { PermissionDecision } from "@/lib/permission";
 import { usePrefs } from "@/lib/prefs";
 import { ContinuedLine, OpeningCard } from "./continued";
@@ -850,9 +850,9 @@ export function AccessCard({
 /** A model step's tool calls waiting on the user under the permission mode.
  *  Each call reads as the model made it; one call takes Approve / Reject, several
  *  take a say each (or all at once) and go back together, in call order — a
- *  rejected call reaches the model as refused and is not retried. While the
- *  desktop's dialog asks for it (lib/pauses.ts), it shows the calls and points
- *  there. Decided, or left behind by a newer message, it settles into the calls
+ *  rejected call reaches the model as refused and is not retried. A call that
+ *  changes the whole machine is asked in the desktop's dialog (lib/pauses.ts),
+ *  and the card only points there. Decided, or left behind by a newer message, it settles into the calls
  *  and what was said. */
 export function PermissionCard({
   entry,
@@ -866,7 +866,8 @@ export function PermissionCard({
   onDecide: (decisions: PermissionDecision[]) => void;
 }) {
   const live = isLast && entry.decided === undefined;
-  const drawn = useDrawn(entry);
+  // A call that changes the whole machine is asked in the desktop's dialog only.
+  const drawn = entry.calls.some(isGlobal);
   const { checks } = usePointers();
   const [picked, setPicked] = useState<(PermissionDecision | undefined)[]>(() => entry.calls.map(() => undefined));
   const send = (decisions: PermissionDecision[]) => {
@@ -974,7 +975,7 @@ export function PermissionCard({
         )
       }
     >
-      {only ? (
+      {drawn ? null : only ? (
         install ? (
           <InstallPreview install={install} review={only.review} checks={checks} />
         ) : uninstall ? (

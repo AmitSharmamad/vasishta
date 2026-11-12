@@ -5,8 +5,8 @@
 // that changes nothing outside it) is asked on its card alone. A tiny external
 // store read through useSyncExternalStore, like installs.ts. The chat console
 // writes it while a pause is live and clears it once answered; the desktop draws
-// it as a dialog (components/os/pause-window.tsx) and says so, so the chat's card
-// points to the dialog instead of asking a second time.
+// it as a dialog (components/os/pause-window.tsx), the one place it is asked; the
+// chat's card only points to the dialog.
 import { useSyncExternalStore } from "react";
 import type { Entry } from "./chat-stream";
 import type { PermissionDecision } from "./permission";
@@ -29,8 +29,6 @@ export function isGlobal(call: { tool: string; args: unknown }): boolean {
 
 const listeners = new Set<() => void>();
 let state: Pause | null = null;
-/** The pause the desktop's dialog is drawing: none while it is tucked away, or with no desktop. */
-let drawn: string | null = null;
 
 function changed() {
   for (const listener of listeners) listener();
@@ -39,13 +37,6 @@ function changed() {
 export function showPause(next: Pause | null) {
   if (state?.key === next?.key && state?.entry === next?.entry) return;
   state = next;
-  changed();
-}
-
-/** The desktop's dialog says which pause it draws, or none once it is hidden or gone. */
-export function drawPause(key: string | null) {
-  if (drawn === key) return;
-  drawn = key;
   changed();
 }
 
@@ -60,7 +51,3 @@ export function usePause(): Pause | null {
   return useSyncExternalStore(subscribe, () => state, () => null);
 }
 
-/** Whether the desktop's dialog is asking for this entry, so its card need not. */
-export function useDrawn(entry: Entry): boolean {
-  return useSyncExternalStore(subscribe, () => drawn !== null && state?.key === drawn && state.entry === entry, () => false);
-}

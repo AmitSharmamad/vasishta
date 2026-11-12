@@ -3,9 +3,8 @@
 // What the chat waits on you for, as a desktop dialog in plain words
 // (lib/pauses.ts): the calls held for your say that reach past the chat, one at
 // a time or several with a say each. The answer goes back the chat's own way, so
-// the chat's card settles with it; while the dialog is up the card points here.
-// Hide tucks the dialog away and the card asks again; Waiting on you in the top
-// bar brings the dialog back.
+// the chat's card settles with it; the card only points here. Hide tucks the
+// dialog away; Waiting on you in the top bar brings it back.
 import { useEffect, useState } from "react";
 import type { TimerRow } from "@/lib/agent";
 import { hashOf } from "@/lib/chat-stream";
@@ -13,7 +12,7 @@ import { cronToEnglish } from "@/lib/cron";
 import { Icons } from "@/lib/icons";
 import { Mark } from "@/lib/marks";
 import type { PermissionDecision } from "@/lib/permission";
-import { drawPause, type Pause } from "@/lib/pauses";
+import type { Pause } from "@/lib/pauses";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ToolGlyph } from "@/components/chat/tool-icons";
@@ -163,11 +162,6 @@ function useTimers(wanted: boolean): TimerRow[] {
 }
 
 export function PauseWindow({ pause, onHide }: { pause: Pause; onHide: () => void }) {
-  // Drawn, the dialog is where you answer; the chat's card waits on it until it is hidden.
-  useEffect(() => {
-    drawPause(pause.key);
-    return () => drawPause(null);
-  }, [pause.key]);
   const calls = pause.entry.calls;
   const timers = useTimers(calls.some((c) => c.tool === "unschedule"));
   // Which names are packages, for an uninstall: the packages installed as the dialog opened.
