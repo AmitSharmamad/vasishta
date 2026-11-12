@@ -62,4 +62,8 @@ uv run --project vasishta python dataset/clicklog/cli.py --embedder openai-small
 uv run --project vasishta python -m pytest dataset/clicklog/tests -q
 ```
 
+The with-log arm ranks by the server's rule: a document the user's calls rested on after a search
+like this one scores a quarter more. How alike is alike belongs to the embedder: `cli.py alike`
+measures it on the gate's real queries, and `EMBEDDERS` in `lab/config.py` keeps the number.
+
 Output lands in `dataset/clicklog/runs/`, which git ignores.

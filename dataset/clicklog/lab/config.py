@@ -43,6 +43,11 @@ def database(embedder: str) -> str:
     return "vasishta_clicklog_" + embedder.replace("-", "_")
 
 
+def corpus_names() -> set[str]:
+    """Every service of the experiment by name: a word equal to one scopes a search."""
+    return {*LISTED["services"], *LISTED["live"], *LISTED["own"]}
+
+
 def use(embedder: str) -> str:
     """Point this process at the experiment's database and embedder; the database's name back."""
     if embedder not in EMBEDDERS:
@@ -66,6 +71,8 @@ def use(embedder: str) -> str:
         os.environ["VASISHTA_EMBEDDER_URL"] = chosen["url"]
         os.environ["VASISHTA_EMBEDDER_MODEL"] = chosen["model"]
         os.environ["VASISHTA_EMBEDDER_KEY"] = os.environ[OPENAI_KEY]
+        if "alike" in chosen:
+            os.environ["VASISHTA_EMBEDDER_ALIKE"] = chosen["alike"]
     return name
 
 

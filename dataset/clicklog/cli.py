@@ -4,7 +4,7 @@
 
 Free, calling nothing: `dry`, `setup --schema-only`, `run --dry-run`, `stream --dry-run`,
 `removal --dry-run`, `score`, `curves`.
-Calling the embedder: `setup`, `stream-setup`, `run`, `stream`. Calling a model: `run` or `stream` on
+Calling the embedder: `setup`, `stream-setup`, `run`, `stream`, `alike`. Calling a model: `run` or `stream` on
 anything but `oracle`, and `removal`.
 """
 
@@ -64,6 +64,9 @@ def main() -> None:
     stream.add_argument("--dry-run", action="store_true", help="say what would run and about how many calls; run nothing")
 
     commands.add_parser("curves", help="read the streams back: reads the database and the kept vectors, calls nothing")
+
+    alike = commands.add_parser("alike", help="how alike two searches must be to count as one, for this embedder; calls it once per query")
+    alike.add_argument("--dry-run", action="store_true", help="say how many queries and characters; embed nothing")
 
     args = parser.parse_args()
     from lab import config
@@ -131,6 +134,27 @@ def main() -> None:
             print(json.dumps({"database": database, **streams.planned(plan, streams.recorded())}, indent=1))
             return
         print(f"{len(asyncio.run(streams.main(plan)))} chats")
+    elif args.command == "alike":
+        from lab import alike as alikeness
+
+        labels = alikeness.queries(alikeness.gate_records())
+        if args.dry_run:
+            print(json.dumps({"queries": len(labels), "characters": sum(map(len, labels))}, indent=1))
+            return
+        from harness.run import host_for
+        from lab import corpus
+        from lab.embed import cached
+        from lab.stub import Lab
+
+        async def calibrated() -> list[dict[str, object]]:
+            host = cached(await host_for(Lab(corpus.DECOYS)))
+            try:
+                return await alikeness.measured(host)
+            finally:
+                await host.http.aclose()
+                await host.pool.close()
+
+        print(json.dumps(asyncio.run(calibrated()), indent=1))
     elif args.command == "curves":
         from lab.replay import report as read_back
 

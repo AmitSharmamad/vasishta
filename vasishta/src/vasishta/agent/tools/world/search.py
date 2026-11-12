@@ -1,5 +1,6 @@
 """Search: find the operations of installed services that do what the agent needs."""
 
+from functools import partial
 from uuid import UUID
 
 from psycopg import AsyncConnection
@@ -20,7 +21,8 @@ DESCRIPTION = (
     "Quotes, a leading minus or OR make the search literal, matching words instead of meaning: "
     '"exact phrase", -word to exclude, a OR b. Each hit is one document: its id, the service, '
     "its key, what search matched on, a score, and from your past chats how many were shown it "
-    "and how many went on to use it; the counts weigh the score and are hints, never grounds. "
+    "and how many went on to use it. A document you used after a search like this one scores "
+    "higher; the counts are hints, never grounds. "
     "The answer says how many match in all, how many per service, and which services it "
     "searched. Page with offset. Read a hit in full with fetch, "
     "and cite the document, document#id, in `citations` when you call the operation."
@@ -37,5 +39,7 @@ TRAITS = Traits(reads=reads, sends_out=False, untrusted=False)
 async def search[Row](
     host: Host, connection: AsyncConnection[Row], user_id: UUID, call: SearchCall
 ) -> Found:
-    """The ranking, weighed by what this user's chats were shown and went on to use."""
-    return await rank(host, connection, call, await Click.standings(connection, user_id))
+    """The ranking, lifted by what this user's calls rested on after searches like this one."""
+    embedder = host.config.embedder
+    past = partial(Click.lifted, connection, user_id, embedder.model, embedder.alike)
+    return await rank(host, connection, call, await Click.standings(connection, user_id), past)

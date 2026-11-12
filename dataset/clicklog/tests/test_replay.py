@@ -5,7 +5,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from lab.embed import Cached
-from lab.replay import by_fact, by_tier, carries, habits, measured, mistakes, rank_of, real_uses, score_of
+from lab.alike import pairs, queries, table
+from lab.replay import by_fact, by_tier, carries, habits, lifted_sql, measured, mistakes, rank_of, real_uses, score_of
 from vasishta.host import Host
 from vasishta.kernel.memory.memory import HALF_LIFE_DAYS, PRIOR
 
@@ -115,3 +116,26 @@ async def test_a_text_is_embedded_once(monkeypatch, tmp_path) -> None:
     assert await host.embed(["b", "ccc"]) == [[1.0], [3.0]]
     assert asked == [["aa", "b"], ["ccc"]]
     assert embed.loaded("m") == {"aa": [2.0], "b": [1.0], "ccc": [3.0]}
+
+
+def test_the_replay_asks_the_servers_own_lift_with_only_a_moment_added() -> None:
+    from vasishta.kernel.citation.log import LIFTED
+
+    assert "k.at < %(before)s" in lifted_sql()
+    assert lifted_sql().replace("k.at < %(before)s AND ", "") == LIFTED
+
+
+def test_two_queries_are_alike_by_cosine_and_labelled_by_the_operations_they_needed() -> None:
+    search = lambda text: {"tool": "search", "outcome": "answered", "args": {"query": text}}  # noqa: E731
+    records = [
+        {"gold_operations": [["slack", "POST /x"]], "calls": [search("post a note"), search("later one")]},
+        {"gold_operations": [["slack", "POST /x"]], "calls": [search("slack write a note")]},
+        {"gold_operations": [["mail", "GET /y"]], "calls": [search("read mail")]},
+    ]
+    labels = queries(records)
+    assert labels == {"post a note": {("slack", "POST /x")}, "write a note": {("slack", "POST /x")}, "read": {("mail", "GET /y")}}
+    vectors = {"post a note": [1.0, 0.0], "write a note": [0.9, 0.1], "read": [0.0, 1.0]}
+    found = pairs(labels, vectors)
+    assert sorted(one for _, one in found) == [False, False, True]
+    row = next(r for r in table(found) if r["threshold"] == 0.9)
+    assert (row["caught"], row["precise"], row["pairs"]) == (1.0, 1.0, 1)

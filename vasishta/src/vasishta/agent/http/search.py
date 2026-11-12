@@ -1,6 +1,7 @@
 """The documents as the user reads them: a search across services, its measure, one document."""
 
 from dataclasses import dataclass
+from functools import partial
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
@@ -69,9 +70,11 @@ class Documents:
         """GET /search?q=&services=a,b&offset=&limit=: the user's ranking, with each hit's uses."""
         names = [name.strip() for name in services.split(",") if name.strip()]
         call = SearchCall(query=q, services=names, offset=offset, limit=limit)
+        embedder = self.host.config.embedder
         async with self.connections() as connection:
             standings = await Click.standings(connection, me.id)
-            found = await rank(self.host, connection, call, standings)
+            past = partial(Click.lifted, connection, me.id, embedder.model, embedder.alike)
+            found = await rank(self.host, connection, call, standings, past)
         used = {shown("document", hit.id): hit.used for hit in found.hits if hit.used}
         return Results(**found.model_dump(), used=used)
 

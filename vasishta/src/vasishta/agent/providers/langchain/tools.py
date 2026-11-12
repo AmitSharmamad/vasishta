@@ -36,14 +36,14 @@ def went(result: object) -> str:
 
 
 def seen(result: object) -> dict[str, object]:
-    """What a search showed, for the crossing to log: its query, its side, and each hit's place."""
+    """What a search showed, for the crossing to log: query, side, each hit's place, its vector."""
     if not isinstance(result, Found):
         return {}
     places = [
         (one.service, one.key, result.offset + place, one.score)
         for place, one in enumerate(result.hits, 1)
     ]
-    return {"query": result.query, "side": result.side, "shown": places}
+    return {"query": result.query, "side": result.side, "shown": places, "vector": result.vector}
 
 
 @dataclass(frozen=True)

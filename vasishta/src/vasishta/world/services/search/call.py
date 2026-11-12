@@ -1,6 +1,6 @@
 """What search and fetch take, what search answers, and what the logs say of a document."""
 
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -42,8 +42,11 @@ class Standing(BaseModel):
     used: int = 0
 
 
-#: Per document by service and key, what the ranker is handed; it does not know who counted.
+#: Per document by service and key, what each hit carries; the ranker does not know who counted.
 Standings = Mapping[tuple[str, str], Standing]
+#: Given a search's vector, the documents by service and key to lift for it: what the ranker asks
+#: of the past, and all it knows of it.
+Past = Callable[[list[float]], Awaitable[set[tuple[str, str]]]]
 
 
 class Hit(BaseModel):
@@ -55,7 +58,7 @@ class Hit(BaseModel):
     key: str
     #: What search matched on, as the protocol wrote it.
     searchable: str
-    #: The side's score, weighed by the document's standing.
+    #: The side's score, lifted when the user's calls rested on it after a search like this one.
     score: float
     #: From the logs: the user's chats a search showed this document in, and those that used it.
     shown: int = 0
@@ -76,3 +79,5 @@ class Found(BaseModel):
     total: int
     offset: int
     hits: list[Hit]
+    #: The query's vector, for the log to keep; none for a literal or a listing. Never sent out.
+    vector: list[float] | None = Field(default=None, exclude=True)

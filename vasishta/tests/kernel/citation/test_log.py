@@ -3,7 +3,7 @@
 import asyncio
 import logging
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -18,6 +18,7 @@ from tests.world.fakes import (
     body_of,
     host_for,
     reply,
+    vector,
 )
 from vasishta.agent.providers.langchain.citations import Citations, Crossing
 from vasishta.host import Host
@@ -126,6 +127,88 @@ async def test_standings_count_each_chat_once_and_only_a_use_that_held_up(
     latest = await Impression.latest(connection, "k2", [("vendor", "POST /refunds")])
     assert latest == {("vendor", "POST /refunds"): ("s3", 2)}
     assert await Impression.latest(connection, "k3", [("vendor", "GET /orders")]) == {}
+
+
+MODEL = "the-embedder"
+ALIKE = 0.9
+ORDERS_AT = ("vendor", "GET /orders")
+ASKING = "the orders please"
+
+
+async def after_a_search(
+    connection: Connection,
+    chat: str,
+    *,
+    tool: str = "rest",
+    status: int = 200,
+    judged: Judgment = UNJUDGED,
+) -> None:
+    """A search asking for the orders, and one call that cited the document it showed."""
+    await Impression.write(connection, USER, chat, f"s-{chat}", ASKING, "dense", PAGE)
+    await Impression.asked(connection, USER, chat, f"s-{chat}", MODEL, vector(ASKING))
+    cited = ([ORDERS], judged, status)
+    seen = {ORDERS_AT: (f"s-{chat}", 1)}
+    await Click.write(connection, USER, chat, f"c-{chat}", tool, cited, seen)
+
+
+async def lifted(connection: Connection, text: str = ASKING, user: UUID = USER) -> set[object]:
+    return set(await Click.lifted(connection, user, MODEL, ALIKE, vector(text)))
+
+
+async def test_a_cited_document_is_lifted_for_a_search_like_the_one_that_found_it(
+    connection: Connection,
+) -> None:
+    assert await lifted(connection) == set()
+    await after_a_search(connection, "k1")
+    assert await lifted(connection) == {ORDERS_AT}  # the other document it showed was not cited
+    assert await lifted(connection, "zzzz qqqq") == set()  # a search asking something else
+    assert await lifted(connection, user=OTHER) == set()  # another user's search
+    assert await Click.lifted(connection, USER, "another-model", ALIKE, vector(ASKING)) == set()
+
+
+@pytest.mark.parametrize("tool", ["fetch", "search"])
+async def test_a_document_only_read_is_not_lifted(connection: Connection, tool: str) -> None:
+    await after_a_search(connection, "k1", tool=tool)
+    assert await lifted(connection) == set()
+
+
+async def test_a_call_the_world_refused_or_the_judge_was_against_lifts_nothing(
+    connection: Connection,
+) -> None:
+    await after_a_search(connection, "k1", status=404)
+    assert await lifted(connection) == set()
+    said_no = Judgment(support="does_not", probability=0.9, arguments_follow=0.1)
+    await after_a_search(connection, "k2", judged=said_no)
+    assert await lifted(connection) == set()
+
+
+async def test_the_last_call_decides_so_a_document_that_stopped_working_comes_back_down(
+    connection: Connection,
+) -> None:
+    await after_a_search(connection, "k1")
+    await connection.execute(
+        "UPDATE agent.click_log SET at = now() - interval '2 days' WHERE chat_id = 'k1'"
+    )
+    await after_a_search(connection, "k2", status=410)
+    await connection.execute(
+        "UPDATE agent.click_log SET at = now() - interval '1 day' WHERE chat_id = 'k2'"
+    )
+    assert await lifted(connection) == set()
+    await after_a_search(connection, "k3")
+    assert await lifted(connection) == {ORDERS_AT}
+
+
+async def test_a_search_leaves_what_it_asked_for_and_a_listing_leaves_nothing(
+    host: Host, connection: Connection
+) -> None:
+    citations = Citations(host, Transaction(connection).connections)
+    went = {"outcome": "answered", "query": ASKING, "side": "dense", "shown": PAGE}
+    asked = crossed("s1", "search", {**went, "vector": vector(ASKING)})
+    await citations.logged(asked, [], [], None)
+    await citations.logged(crossed("s2", "search", {**went, "vector": None}), [], [], None)
+    cursor = await connection.execute("SELECT call_id, model FROM agent.searches")
+    assert await cursor.fetchall() == [{"call_id": "s1", "model": host.config.embedder.model}]
+    assert [seen.call_id for seen in await Impression.of(connection, "k1")].count("s2") == len(PAGE)
 
 
 async def test_work_left_for_later_that_fails_is_said_in_the_log(

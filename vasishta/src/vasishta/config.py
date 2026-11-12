@@ -25,6 +25,9 @@ class Embedder(BaseModel):
     model: str
     url: HttpUrl
     key: SecretStr | None = None
+    #: How alike two searches' vectors must be to count as one search asked again: a cosine, whose
+    #: scale is the model's, so another model sets its own. Measured on real reworded queries.
+    alike: float = 0.7
 
 
 class Judge(BaseModel):
@@ -131,6 +134,7 @@ def load() -> Config:
             "model": "VASISHTA_EMBEDDER_MODEL",
             "url": "VASISHTA_EMBEDDER_URL",
             "key": "VASISHTA_EMBEDDER_KEY",
+            "alike": "VASISHTA_EMBEDDER_ALIKE",
         }
     )
     judge = given(

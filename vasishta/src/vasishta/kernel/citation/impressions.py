@@ -14,6 +14,12 @@ WRITE = """
         (user_id, chat_id, call_id, query, side, service, key, position, score)
     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
 """
+#: What one search asked for, as the vector it ranked with, under the model that made the vector.
+ASKED = """
+    INSERT INTO agent.searches (user_id, chat_id, call_id, model, vector)
+    VALUES (%s, %s, %s, %s, %s)
+    ON CONFLICT DO NOTHING
+"""
 #: Per document, the search of one chat that last showed it: which call, and where it stood.
 LATEST = """
     SELECT DISTINCT ON (service, key) service, key, call_id, position
@@ -61,6 +67,19 @@ class Impression(BaseModel):
         ]
         async with connection.cursor() as cursor:
             await cursor.executemany(WRITE, rows)
+
+    @classmethod
+    async def asked[Row](
+        cls,
+        connection: AsyncConnection[Row],
+        user_id: UUID,
+        chat_id: str,
+        call_id: str,
+        model: str,
+        vector: list[float],
+    ) -> None:
+        """What this search asked for, kept so that a later search can find the searches like it."""
+        await connection.execute(ASKED, (user_id, chat_id, call_id, model, str(vector)))
 
     @classmethod
     async def latest[Row](

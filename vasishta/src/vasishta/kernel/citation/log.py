@@ -40,6 +40,20 @@ STANDINGS = f"""
     SELECT service, key, coalesce(seen.shown, 0) AS shown, coalesce(took.used, 0) AS used
     FROM seen FULL JOIN took USING (service, key)
 """
+#: The documents a user's calls rested on after a search like this one: among the clicks those
+#: searches led to, each document's last, when it was a use. A search or a fetch only read it.
+LIFTED = f"""
+    SELECT service, key FROM (
+        SELECT DISTINCT ON (k.service, k.key) k.service, k.key, ({USE}) AS held
+        FROM agent.searches s
+        JOIN agent.click_log k ON k.chat_id = s.chat_id AND k.search_call_id = s.call_id
+        WHERE s.user_id = %(user_id)s AND s.model = %(model)s
+          AND 1 - (s.vector <=> %(vector)s::vector) >= %(alike)s
+          AND k.tool NOT IN ('search', 'fetch')
+        ORDER BY k.service, k.key, k.at DESC
+    ) latest
+    WHERE held
+"""
 #: The first status the world refuses with.
 REFUSED = 400
 #: What a tool answers when the world did not refuse and there is no status: a read, a clean run.
@@ -123,6 +137,21 @@ class Click(BaseModel):
             )
             for row in rows
         }
+
+    @classmethod
+    async def lifted[Row](
+        cls,
+        connection: AsyncConnection[Row],
+        user_id: UUID,
+        model: str,
+        alike: float,
+        vector: list[float],
+    ) -> set[tuple[str, str]]:
+        """What this user's calls rested on after a search like the one with this vector."""
+        values = {"user_id": user_id, "model": model, "alike": alike, "vector": str(vector)}
+        async with connection.cursor(row_factory=dict_row) as cursor:
+            await cursor.execute(LIFTED, values)
+            return {(str(row["service"]), str(row["key"])) for row in await cursor.fetchall()}
 
     @classmethod
     async def within[Row](cls, connection: AsyncConnection[Row], chat_ids: list[str]) -> list[Self]:

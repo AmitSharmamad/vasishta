@@ -260,8 +260,14 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
                 await Log.not_needed(connection, made.chat_id, made.reply, unneeded)
 
     async def shown(self, connection: AsyncConnection[DictRow], made: Crossing) -> None:
-        """One impression per hit the search showed, all under the search's call."""
+        """One impression per hit the search showed, under the search's call; what it asked for."""
         query, side = str(made.went.get("query", "")), str(made.went.get("side", ""))
         await Impression.write(
             connection, made.user_id, made.chat_id, made.call_id, query, side, places(made.went)
         )
+        vector = made.went.get("vector")
+        if isinstance(vector, list):
+            model = self.host.config.embedder.model
+            await Impression.asked(
+                connection, made.user_id, made.chat_id, made.call_id, model, vector
+            )

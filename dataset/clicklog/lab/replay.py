@@ -27,32 +27,22 @@ OWN = ("reason", "citations")
 # -- search --
 
 
-def standings_sql() -> str:
-    """The server's standings for one user, as they stood before a moment."""
-    from vasishta.kernel.citation.log import USE
+def lifted_sql() -> str:
+    """The server's own lift, as it stood before a moment: its query, with the moment added."""
+    from vasishta.kernel.citation.log import LIFTED
 
-    return f"""
-    WITH seen AS (
-        SELECT service, key, count(DISTINCT chat_id) AS shown
-        FROM agent.search_log WHERE user_id = %(user)s AND at < %(before)s GROUP BY service, key
-    ), took AS (
-        SELECT service, key, count(DISTINCT chat_id) AS used
-        FROM agent.click_log WHERE user_id = %(user)s AND at < %(before)s AND {USE} GROUP BY service, key
-    )
-    SELECT service, key, coalesce(seen.shown, 0) AS shown, coalesce(took.used, 0) AS used
-    FROM seen FULL JOIN took USING (service, key)
-    """
+    return LIFTED.replace("WHERE s.user_id", "WHERE k.at < %(before)s AND s.user_id")
 
 
-async def standings_before[Row](connection: AsyncConnection[Row], user: str, before: Any) -> dict[tuple[str, str], Any]:
-    from vasishta.world.services.search.call import Standing
+async def lifted_before[Row](connection: AsyncConnection[Row], user: str, model: str, alike: float, vector: list[float], before: Any) -> set[tuple[str, str]]:
+    values = {"user_id": UUID(user), "model": model, "alike": alike, "vector": str(vector), "before": before}
+    cursor = await connection.execute(lifted_sql(), values)
+    return {(str(r["service"]), str(r["key"])) for r in await cursor.fetchall()}
 
-    cursor = await connection.execute(standings_sql(), {"user": UUID(user), "before": before})
-    return {(str(r["service"]), str(r["key"])): Standing(shown=int(r["shown"]), used=int(r["used"])) for r in await cursor.fetchall()}
 
-
-async def ranked_for[Row](connection: AsyncConnection[Row], model: str, vectors: dict[str, list[float]], args: dict[str, Json], known: set[str]) -> list[tuple[UUID, float]] | None:
-    """The side's ranking for a search as the model wrote it; none when its vector was not kept."""
+async def ranked_for[Row](connection: AsyncConnection[Row], model: str, vectors: dict[str, list[float]], args: dict[str, Json], known: set[str]) -> tuple[list[tuple[UUID, float]], list[float] | None] | None:
+    """The side's ranking for a search as the model wrote it, with the query's vector when it took
+    one; none when its vector was not kept."""
     from vasishta.world.services.search.dense import dense
     from vasishta.world.services.search.lexical import lexical
     from vasishta.world.services.search.query import Query
@@ -63,11 +53,11 @@ async def ranked_for[Row](connection: AsyncConnection[Row], model: str, vectors:
     ids = await scope(connection, named or list(query.named))
     side = chosen(query)
     if side == "lexical":
-        return await lexical(connection, ids, query.text, REACH)
+        return await lexical(connection, ids, query.text, REACH), None
     if side == "listing":
-        return await listing(connection, ids, REACH)
+        return await listing(connection, ids, REACH), None
     vector = vectors.get(query.text)
-    return None if vector is None else await dense(connection, ids, model, vector, REACH)
+    return None if vector is None else (await dense(connection, ids, model, vector, REACH), vector)
 
 
 def rank_of(hits: list[Any], wanted: set[tuple[str, str]]) -> int | None:
@@ -78,7 +68,7 @@ def rank_of(hits: list[Any], wanted: set[tuple[str, str]]) -> int | None:
     return None
 
 
-async def search_rows[Row](connection: AsyncConnection[Row], model: str, vectors: dict[str, list[float]], records: list[dict[str, Json]], other: tuple[str, str] | None = None) -> list[dict[str, Json]]:
+async def search_rows[Row](connection: AsyncConnection[Row], model: str, alike: float, vectors: dict[str, list[float]], records: list[dict[str, Json]], other: tuple[str, str] | None = None) -> list[dict[str, Json]]:
     """One row per search that ran: the first wanted document's place with the log and without."""
     from vasishta.world.services.search.search import installed, load
 
@@ -96,11 +86,13 @@ async def search_rows[Row](connection: AsyncConnection[Row], model: str, vectors
             at = (await cursor.fetchone())["at"]
             if at is None:
                 continue
-            ranked = await ranked_for(connection, model, vectors, call["args"], known)
-            if ranked is None:
+            found = await ranked_for(connection, model, vectors, call["args"], known)
+            if found is None:
                 continue
+            ranked, vector = found
             bare = await load(connection, ranked, {})
-            live = await load(connection, ranked, await standings_before(connection, record["user"], at))
+            lifted = set() if vector is None else await lifted_before(connection, record["user"], model, alike, vector, at)
+            live = await load(connection, ranked, {}, lifted)
             row = {k: record.get(k) for k in ("kind", "arm", "variant", "seed", "which", "position", "tier", "family", "occurrence", "phase", "done")}
             row.update(first=first, rank_none=rank_of(bare, wanted), rank_log=rank_of(live, wanted))
             if other is not None:
@@ -321,11 +313,11 @@ def habits(records: list[dict[str, Json]]) -> list[list[Json]]:
     return [[arm, which, c["n"], c["slack"], c["mail"], c["own"]] for (arm, which), c in sorted(out.items())]
 
 
-async def checks[Row](connection: AsyncConnection[Row], model: str, vectors: dict[str, list[float]], records: list[dict[str, Json]]) -> dict[str, Json]:
+async def checks[Row](connection: AsyncConnection[Row], model: str, alike: float, vectors: dict[str, list[float]], records: list[dict[str, Json]]) -> dict[str, Json]:
     """Whether the replay agrees with the server. A disagreement is a bug here, never a finding.
 
-    The standings as they stand now against the server's own query, per user. Each document's place
-    in the replayed ranking against the place the search log says it was shown at. And the memory
+    The lift as it stands now against the server's own query, per user. Each document's place in
+    the replayed ranking against the place the search log says it was shown at. And the memory
     score as replayed now against the server's own ordering, per user.
     """
     from vasishta.kernel.citation.log import Click
@@ -334,11 +326,13 @@ async def checks[Row](connection: AsyncConnection[Row], model: str, vectors: dic
 
     users = sorted({r["user"] for r in records})
     far = datetime.fromisoformat("2999-01-01T00:00:00+00:00")
-    standings_agree = 0
+    lifts_agree = 0
     for user in users:
-        mine = await standings_before(connection, user, far)
-        server = await Click.standings(connection, UUID(user))
-        standings_agree += mine == server
+        asked = next((vectors[r["ask"]] for r in reversed(records) if r["user"] == user and r["ask"] in vectors), None)
+        if asked is None:
+            continue
+        mine = await lifted_before(connection, user, model, alike, asked, far)
+        lifts_agree += mine == await Click.lifted(connection, UUID(user), model, alike, asked)
     known = await installed(connection)
     placed = same = 0
     for record in records:
@@ -349,10 +343,13 @@ async def checks[Row](connection: AsyncConnection[Row], model: str, vectors: dic
                 "SELECT service, key, position, at FROM agent.search_log WHERE chat_id = %s AND call_id = %s", (call["chat"], call["id"])
             )
             shown = await cursor.fetchall()
-            ranked = await ranked_for(connection, model, vectors, call["args"], known) if shown else None
-            if ranked is None:
+            found = await ranked_for(connection, model, vectors, call["args"], known) if shown else None
+            if found is None:
                 continue
-            live = await load(connection, ranked, await standings_before(connection, record["user"], min(r["at"] for r in shown)))
+            ranked, vector = found
+            at = min(r["at"] for r in shown)
+            lifted = set() if vector is None else await lifted_before(connection, record["user"], model, alike, vector, at)
+            live = await load(connection, ranked, {}, lifted)
             places = {(h.service, h.key): i for i, h in enumerate(live, 1)}
             for row in shown:
                 placed += 1
@@ -380,7 +377,7 @@ async def checks[Row](connection: AsyncConnection[Row], model: str, vectors: dic
             in_kind = [bodies[m.body] for m in server if m.kind == kind and m.body in bodies]
             orders += 1
             agree += in_kind == sorted(in_kind, key=lambda k: (-scores[k], theirs.index(k)))
-    return {"users": len(users), "standings agree": standings_agree, "places": placed, "places agree": same, "memory orderings": orders, "memory orderings agree": agree}
+    return {"users": len(users), "lifts agree": lifts_agree, "places": placed, "places agree": same, "memory orderings": orders, "memory orderings agree": agree}
 
 
 async def report() -> str:
@@ -393,7 +390,7 @@ async def report() -> str:
     from lab.stream import recorded
 
     config = settings(inject=True)
-    model = config.embedder.model
+    model, alike = config.embedder.model, config.embedder.alike
     vectors = loaded(model)
     records = recorded()
     kinds: dict[str, list[dict[str, Json]]] = defaultdict(list)
@@ -403,7 +400,7 @@ async def report() -> str:
     async with await psycopg.AsyncConnection.connect(config.dsn.get_secret_value(), row_factory=dict_row) as connection:
         await connection.execute("SET default_transaction_read_only = on")
         if kinds["learning"]:
-            rows = await search_rows(connection, model, vectors, kinds["learning"])
+            rows = await search_rows(connection, model, alike, vectors, kinds["learning"])
             parts += [
                 "## S2. Does the ranking learn?\n",
                 "The first search of each chat. `none` is the ranking without the log, `log` with it.\n",
@@ -413,7 +410,7 @@ async def report() -> str:
                 "",
             ]
         if kinds["habit"]:
-            rows = await search_rows(connection, model, vectors, kinds["habit"])
+            rows = await search_rows(connection, model, alike, vectors, kinds["habit"])
             parts += ["## S4. Is it the user's own?\n", table(["arm", "user's habit", "ambiguous asks", "by slack", "by mail", "by their own habit"], habits(kinds["habit"])), ""]
         if kinds["stale"]:
             parts += ["## M3. The same mistake twice\n", table(["arm", "variant", "time tried", "chats", "stale value reached the world", "memory changed", "task done"], by_fact(mistakes(kinds["stale"]))), ""]
@@ -423,7 +420,7 @@ async def report() -> str:
                 rows = await memory_rows(connection, vectors, kinds[kind], watch)
                 parts += [title, "Mean place among the user's memories before each chat: by nearness, by the server's score, by real uses only.\n", table(["arm", "variant", "memory", "round", "chats", "nearness", "server", "real uses"], by_memory(rows)), ""]
         if records:
-            parts += ["## The replay against the server\n", "A disagreement here is a bug in the replay, never a finding.\n", "```", json.dumps(await checks(connection, model, vectors, records), indent=1), "```", ""]
+            parts += ["## The replay against the server\n", "A disagreement here is a bug in the replay, never a finding.\n", "```", json.dumps(await checks(connection, model, alike, vectors, records), indent=1), "```", ""]
     text = "\n".join(parts) + "\n"
     RUNS.mkdir(parents=True, exist_ok=True)
     (RUNS / "streams.md").write_text(text)

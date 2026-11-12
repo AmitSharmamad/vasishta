@@ -72,8 +72,8 @@ COMMENT ON COLUMN agent.memory_log.held_up IS 'the click: whether that call held
 CREATE INDEX memory_log_by_memory ON agent.memory_log (memory_id);
 CREATE INDEX memory_log_by_turn ON agent.memory_log (chat_id, turn);
 
--- The search log: each document a search showed the model, by query and position. The click log
--- is read against it, so a document shown often and used seldom stands apart from one seldom shown.
+-- The search log: each document a search showed the model, by query and position. A click points
+-- back at the search that showed its document, so what was asked and what was used stay joined.
 
 CREATE TABLE agent.search_log (
     user_id  uuid        NOT NULL REFERENCES agent.users ON DELETE CASCADE,
@@ -91,6 +91,21 @@ COMMENT ON COLUMN agent.search_log.side IS 'which side ranked: meaning, words, o
 COMMENT ON COLUMN agent.search_log.position IS 'the hit''s place in the whole ranking, from 1, the page''s offset counted in';
 CREATE INDEX search_log_by_document ON agent.search_log (user_id, service, key);
 CREATE INDEX search_log_by_chat ON agent.search_log (chat_id, at DESC);
+
+-- What each search asked for, as the vector it ranked with: a later search finds the searches like
+-- it here, and through the click log the documents the calls after them rested on.
+
+CREATE TABLE agent.searches (
+    user_id uuid        NOT NULL REFERENCES agent.users ON DELETE CASCADE,
+    chat_id text        NOT NULL,
+    call_id text        NOT NULL,
+    model   text        NOT NULL,
+    vector  vector      NOT NULL,
+    at      timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (chat_id, call_id)
+);
+COMMENT ON COLUMN agent.searches.model IS 'the embedder that made the vector: only vectors of one model can be compared';
+CREATE INDEX searches_by_user ON agent.searches (user_id, model);
 
 -- The click log: each document a call cited, the judge's word on that document, what the world
 -- answered, and the search of the chat that last showed the document before the call.

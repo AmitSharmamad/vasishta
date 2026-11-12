@@ -21,7 +21,7 @@ from vasishta.world.security.encryption import Encryption
 from vasishta.world.services.install import InstallCall, Spec
 from vasishta.world.services.search.call import FetchCall, SearchCall, Standing
 from vasishta.world.services.search.query import Query
-from vasishta.world.services.search.search import LEAST, MOST, rank
+from vasishta.world.services.search.search import rank
 
 Connection = psycopg.AsyncConnection[DictRow]
 
@@ -217,7 +217,7 @@ async def test_two_identical_calls_answer_byte_for_byte(host: Host, connection: 
     assert to_json(first) == to_json(second)
 
 
-async def test_a_standing_weighs_a_hit_within_bounds_and_rides_on_it(
+async def test_a_standing_rides_on_a_hit_and_moves_nothing(
     host: Host, connection: Connection
 ) -> None:
     call = SearchCall(query="list the orders", services=["shop"], limit=3)
@@ -229,14 +229,13 @@ async def test_a_standing_weighs_a_hit_within_bounds_and_rides_on_it(
         (first.service, first.key): Standing(shown=30, used=0),
         (last.service, last.key): Standing(shown=0, used=10),
     }
-    weighed = await rank(host, connection, call, standings)
-    by_key = {hit.key: hit for hit in weighed.hits}
+    counted = await rank(host, connection, call, standings)
+    assert [(hit.key, hit.score) for hit in counted.hits] == [
+        (hit.key, hit.score) for hit in plain.hits
+    ]
+    by_key = {hit.key: hit for hit in counted.hits}
     assert (by_key[first.key].shown, by_key[first.key].used) == (30, 0)
-    assert by_key[first.key].score == pytest.approx(first.score * LEAST, abs=1e-5)
-    assert by_key[last.key].score == pytest.approx(last.score * MOST, abs=1e-5)
-    scores = [hit.score for hit in weighed.hits]
-    assert scores == sorted(scores, reverse=True)
-    assert to_json(weighed) == to_json(await rank(host, connection, call, standings))
+    assert (by_key[last.key].shown, by_key[last.key].used) == (0, 10)
     listed = await rank(host, connection, SearchCall(query="shop"), standings)
     assert listed.side == "listing"
     assert {hit.score for hit in listed.hits} == {0.0}

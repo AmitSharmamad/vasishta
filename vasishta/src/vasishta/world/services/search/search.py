@@ -1,6 +1,7 @@
-"""Rank: read the query, scope, one side, load and weigh the hits, page. Read: pieces by key."""
+"""Rank: read the query, scope, one side, load and lift the hits, page. Read: pieces by key."""
 
 from collections import Counter
+from collections.abc import Collection
 from uuid import UUID
 
 from psycopg import AsyncConnection
@@ -13,6 +14,7 @@ from vasishta.world.services.search.call import (
     FetchCall,
     Found,
     Hit,
+    Past,
     SearchCall,
     Side,
     Standing,
@@ -27,10 +29,8 @@ from vasishta.world.services.service import Service
 REACH = 100
 #: A score leaves with this many decimals, so equal ranks print equal wherever they run.
 DECIMALS = 6
-#: Added to both counts of a document's use rate, so one seen in few chats keeps its rank.
-PRIOR = 3
-#: How far the rate may move a score: never below half, never above a quarter more; words first.
-LEAST = 0.5
+#: What a document the user's calls rested on after a search like this one scores: a quarter more,
+#: so that it rises among its near neighbours and no further; words first.
 MOST = 1.25
 LOAD = """
     SELECT d.id, s.name AS service, d.key, d.searchable
@@ -87,51 +87,54 @@ def chosen(query: Query) -> Side:
 
 
 async def side[Row](
-    host: Host, connection: AsyncConnection[Row], service_ids: list[UUID] | None, query: Query
+    host: Host,
+    connection: AsyncConnection[Row],
+    service_ids: list[UUID] | None,
+    query: Query,
+    vector: list[float] | None,
 ) -> Ranked:
-    """The chosen side's ranking of the documents in scope, best first."""
-    which = chosen(query)
-    if which == "lexical":
+    """The chosen side's ranking of the documents in scope, best first, given the query's vector."""
+    if chosen(query) == "lexical":
         return await lexical(connection, service_ids, query.text, REACH)
-    if which == "dense":
-        (vector,) = await host.embed([query.text])
+    if vector is not None:
         return await dense(connection, service_ids, host.config.embedder.model, vector, REACH)
     return await listing(connection, service_ids, REACH)
 
 
-def weighed(score: float, standing: Standing) -> float:
-    """The side's score times the document's use rate, held within bounds; a zero or less stays."""
-    if score <= 0:
-        return score
-    rate = (standing.used + PRIOR) / (standing.shown + PRIOR)
-    return score * min(max(rate, LEAST), MOST)
+def weighed(score: float, *, lifted: bool) -> float:
+    """The side's score, a quarter more for a lifted document; a zero or less stays."""
+    return score * MOST if lifted and score > 0 else score
 
 
-def hit(row: DictRow, score: float, standing: Standing) -> Hit:
-    """One loaded row as a hit: its score weighed by its standing, the standing shown beside it."""
+def hit(row: DictRow, score: float, standing: Standing, *, lifted: bool) -> Hit:
+    """One loaded row as a hit: its score, lifted or not, and its standing shown beside it."""
     return Hit(
         id=row["id"],
         service=str(row["service"]),
         key=str(row["key"]),
         searchable=str(row["searchable"]),
-        score=round(weighed(score, standing), DECIMALS),
+        score=round(weighed(score, lifted=lifted), DECIMALS),
         shown=standing.shown,
         used=standing.used,
     )
 
 
 async def load[Row](
-    connection: AsyncConnection[Row], ranked: Ranked, standings: Standings
+    connection: AsyncConnection[Row],
+    ranked: Ranked,
+    standings: Standings,
+    lifted: Collection[tuple[str, str]] = frozenset(),
 ) -> list[Hit]:
-    """The hit for each ranked id, weighed and ranked again; ties break as the sides break them."""
+    """The hit for each ranked id, lifted and ranked again; ties break as the sides break them."""
     async with connection.cursor(row_factory=dict_row) as cursor:
         await cursor.execute(LOAD, ([document_id for document_id, _ in ranked],))
         rows = {row["id"]: row for row in await cursor.fetchall()}
     hits = []
     for document_id, score in ranked:
         row = rows[document_id]
-        standing = standings.get((str(row["service"]), str(row["key"])), Standing())
-        hits.append(hit(row, score, standing))
+        document = (str(row["service"]), str(row["key"]))
+        standing = standings.get(document, Standing())
+        hits.append(hit(row, score, standing, lifted=document in lifted))
     return sorted(hits, key=lambda one: (-one.score, one.service, one.key))
 
 
@@ -140,14 +143,17 @@ async def rank[Row](
     connection: AsyncConnection[Row],
     call: SearchCall,
     standings: Standings | None = None,
+    past: Past | None = None,
 ) -> Found:
-    """The scope the call names, else the query's; one side within it, weighed; then the page."""
+    """The scope the call names, else the query's; one side within it, lifted; then the page."""
     known = set() if call.services else await installed(connection)
     query = Query.of(call.query, known)
     names = call.services or list(query.named)
     service_ids = await scope(connection, names)
-    ranked = await side(host, connection, service_ids, query)
-    hits = await load(connection, ranked, standings or {})
+    vector = (await host.embed([query.text]))[0] if chosen(query) == "dense" else None
+    ranked = await side(host, connection, service_ids, query, vector)
+    lifted = await past(vector) if past is not None and vector is not None else set()
+    hits = await load(connection, ranked, standings or {}, lifted)
     page = hits[call.offset : call.offset + call.limit]
     return Found(
         query=call.query,
@@ -158,6 +164,7 @@ async def rank[Row](
         total=len(hits),
         offset=call.offset,
         hits=page,
+        vector=vector,
     )
 
 
