@@ -129,6 +129,26 @@ export async function readChat(id: string, signal?: AbortSignal): Promise<AgentE
   return list.map((data) => eventOf({ event: String(data.kind), data })).filter((e): e is AgentEvent => e !== null);
 }
 
+/** The chat's running turn from its first event, as it streams: `GET /chats/{id}/turn`.
+ *  None when no turn runs. Leaving it only stops the reading; the turn runs on. */
+export async function followChat(id: string, signal?: AbortSignal): Promise<Turn | null> {
+  const res = await fetch(`/api/agent/chats/${encodeURIComponent(id)}/turn`, { signal });
+  const body = res.body;
+  if (!res.ok || !body) return null;
+  const events = async function* (): AsyncGenerator<AgentEvent> {
+    for await (const item of parseSse(body)) {
+      const event = eventOf(item);
+      if (event) yield event;
+    }
+  };
+  return { id: Promise.resolve(res.headers.get("x-chat") ?? id), events: events() };
+}
+
+/** The chat's running turn cut where it is: `POST /chats/{id}/stop`. */
+export async function stopChat(id: string): Promise<void> {
+  await fetch(`/api/agent/chats/${encodeURIComponent(id)}/stop`, { method: "POST" });
+}
+
 /** One file up to the agent's server, its facts back; the path is what a message cites. */
 export async function uploadFile(file: File): Promise<Kept> {
   const res = await fetch(`/api/agent/files?name=${encodeURIComponent(file.name)}`, {

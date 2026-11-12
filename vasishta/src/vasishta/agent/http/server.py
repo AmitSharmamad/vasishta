@@ -21,6 +21,7 @@ from vasishta.agent.http.services import Services
 from vasishta.agent.http.settings import Shown
 from vasishta.agent.http.timers import Timers
 from vasishta.agent.http.tools import Tools
+from vasishta.agent.http.turns import Turns
 from vasishta.agent.http.webhooks import Webhooks
 from vasishta.agent.providers.langchain.agent import Graph, graphs, saver
 from vasishta.config import Config, load
@@ -93,7 +94,9 @@ def fitted(
     built.include_router(Shown(host.config).routes(), dependencies=guard)
     built.include_router(Documents(host, connections).routes(), dependencies=guard)
     built.include_router(Memories(connections).routes(), dependencies=guard)
-    built.include_router(Chats(connections, graph, named or {}).routes(), dependencies=guard)
+    turns = Turns(graph)
+    built.include_router(Chats(connections, graph, turns, named or {}).routes(), dependencies=guard)
+    built.include_router(turns.routes(), dependencies=guard)
     built.include_router(Journey(connections, graph).routes(), dependencies=guard)
     built.include_router(Tools(host, connections).routes(), dependencies=guard)
     built.mount("/webhooks", webhooks.inbound)

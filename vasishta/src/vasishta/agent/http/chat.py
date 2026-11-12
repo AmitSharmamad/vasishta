@@ -33,6 +33,7 @@ from vasishta.agent.http.events import (
 )
 from vasishta.agent.http.memories import gated, weighed
 from vasishta.agent.http.threads import serde, threads
+from vasishta.agent.http.turns import Turns
 from vasishta.agent.http.users import Me, who
 from vasishta.agent.providers.langchain.agent import Graph
 from vasishta.agent.providers.langchain.owner import config_for, owns
@@ -176,6 +177,8 @@ def frame(event: Event) -> str:
 class Chats:
     connections: Connections
     graph: Graph
+    #: The turns now running: a turn is made apart from the response that reads it.
+    turns: Turns
     #: The same agent on each model a turn may name; the default rides `graph`.
     graphs: Mapping[str, Graph] = field(default_factory=dict)
 
@@ -209,18 +212,22 @@ class Chats:
         return ChatList(count=len(page.rows), total=page.total, offset=offset, chats=page.rows)
 
     async def read(self, chat_id: str, me: Annotated[Me, Depends(who)]) -> list[Event]:
-        """GET /chats/{chat_id}: the chat so far as events, and what it waits on, if anything."""
+        """GET /chats/{chat_id}: the chat as events and what it waits on, less a running turn."""
         held = await self.graph.aget_state(config_for(chat_id, me.id))
         if not held.values or not owns(me.id, held.metadata):
             raise Refused(Refusal.MALFORMED_CALL, f"no chat {chat_id}")
         pauses = tuple(pause for task in held.tasks for pause in task.interrupts)
         async with self.connections() as connection:
             log = await Log.weighed(connection, chat_id)
-        return [*replayed(chat_id, held.values["messages"], log), *asked(pauses)]
+        running = self.turns.running.get(chat_id)
+        if running is None:
+            return [*replayed(chat_id, held.values["messages"], log), *asked(pauses)]
+        said: list[Event] = [] if running.said is None else [Said(content=running.said)]
+        return [*replayed(chat_id, held.values["messages"][: running.before], log), *said]
 
     async def open(self, message: Message, me: Annotated[Me, Depends(who)]) -> StreamingResponse:
         """POST /chats: a new chat and its first turn; the chat's id rides the X-Chat header."""
-        return self.turn(pointer(), self.payload(message), self.on(message.model), me.id)
+        return self.turn(pointer(), self.payload(message), self.on(message.model), me.id, 0)
 
     async def resume(
         self, chat_id: str, body: Message | Decision, me: Annotated[Me, Depends(who)]
@@ -231,24 +238,29 @@ class Chats:
         if held.values and not owns(me.id, held.metadata):
             raise Refused(Refusal.MALFORMED_CALL, f"no chat {chat_id}")
         pauses = [pause for task in held.tasks for pause in task.interrupts]
+        before = len(held.values.get("messages", []))
         resume = resumed(body, pauses)
         if resume is not None:
-            return self.turn(chat_id, resume, graph, me.id)
+            return self.turn(chat_id, resume, graph, me.id, before)
         if isinstance(body, Decision):
             raise Refused(Refusal.NOT_LIVE, "this chat waits on nothing")
-        return self.turn(chat_id, self.payload(body), graph, me.id)
+        return self.turn(chat_id, self.payload(body), graph, me.id, before)
 
     def payload(self, message: Message) -> InputAgentState:
         return InputAgentState(messages=[heard(worded(message))])
 
     def turn(
-        self, chat_id: str, payload: InputAgentState | Command[object], graph: Graph, user_id: UUID
+        self,
+        chat_id: str,
+        payload: InputAgentState | Command[object],
+        graph: Graph,
+        user_id: UUID,
+        before: int,
     ) -> StreamingResponse:
-        return StreamingResponse(
-            self.events(chat_id, payload, graph, user_id),
-            media_type="text/event-stream",
-            headers={"X-Chat": chat_id},
-        )
+        first = None if isinstance(payload, Command) else payload["messages"][0]
+        said = words(first.content) if isinstance(first, HumanMessage) else None
+        events = self.events(chat_id, payload, graph, user_id)
+        return self.turns.begin(chat_id, events, before, said)
 
     async def events(
         self, chat_id: str, payload: InputAgentState | Command[object], graph: Graph, user_id: UUID

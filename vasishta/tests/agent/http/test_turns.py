@@ -1,0 +1,128 @@
+"""A turn runs apart from its reader: it ends without one, is followed late, and is stopped."""
+
+import asyncio
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+
+import httpx
+from langchain.agents.middleware import AgentMiddleware, AgentState
+from langchain.agents.middleware.types import ModelRequest, ModelResponse
+from langchain_core.messages import AIMessage
+
+from tests.agent.http.test_chats import saved
+from tests.conftest import Connection, Shop
+from tests.world.fakes import Outcomes, Scripted, Transaction, graph_over, host_for, signed_in
+from vasishta.agent.http.server import application
+from vasishta.agent.providers.langchain.pointers import Pointers
+from vasishta.agent.providers.langchain.tools import pauses
+from vasishta.world.security.encryption import Encryption
+
+
+class Waiting(AgentMiddleware[AgentState[None], None, None]):
+    """Before each model call: says the model was asked, and goes on only once it is let go."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.asked = asyncio.Event()
+        self.free = asyncio.Event()
+
+    async def awrap_model_call(
+        self,
+        request: ModelRequest[None],
+        handler: Callable[[ModelRequest[None]], Awaitable[ModelResponse[None]]],
+    ) -> ModelResponse[None]:
+        self.asked.set()
+        await self.free.wait()
+        return await handler(request)
+
+
+async def client(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection, waiting: Waiting
+) -> httpx.AsyncClient:
+    """The app over a model with two replies, each held until the test lets it go."""
+    host = host_for(shop.app, encryption, Outcomes(), files=folder)
+    connections = Transaction(connection).connections
+    model = Scripted(replies=[AIMessage(content="hello"), AIMessage(content="again")])
+    kept = [pauses(), Pointers(host.config.window_tokens), waiting]
+    graph = graph_over(host, connections, model, kept, await saved(connection))
+    return await signed_in(application(host, connections, graph))
+
+
+async def begun(http: httpx.AsyncClient, waiting: Waiting) -> str:
+    """A chat whose first turn has ended, and the model held again for the turn after it."""
+    waiting.free.set()
+    chat = (await http.post("/chats", json={"text": "hi"})).headers["x-chat"]
+    waiting.free.clear()
+    waiting.asked.clear()
+    return chat
+
+
+async def ended(http: httpx.AsyncClient, chat: str) -> None:
+    """Wait for the chat's running turn to end, by following it until none is running."""
+    while (await http.get(f"/chats/{chat}/turn")).status_code == httpx.codes.OK:
+        pass
+
+
+def kinds(read: list[dict[str, str]]) -> list[str]:
+    return [event["kind"] for event in read]
+
+
+async def test_a_turn_runs_to_its_end_when_its_reader_leaves(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection
+) -> None:
+    waiting = Waiting()
+    async with await client(shop, encryption, folder, connection, waiting) as http:
+        chat = await begun(http, waiting)
+        leaving = asyncio.create_task(http.post(f"/chats/{chat}", json={"text": "and you"}))
+        await waiting.asked.wait()
+        leaving.cancel()
+        waiting.free.set()
+        await ended(http, chat)
+        read = (await http.get(f"/chats/{chat}")).json()
+        assert kinds(read) == ["message", "answer", "message", "answer"]
+        assert read[-1]["content"].endswith("again")
+
+
+async def test_a_running_turn_is_followed_from_its_first_event_and_takes_no_other_turn(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection
+) -> None:
+    waiting = Waiting()
+    async with await client(shop, encryption, folder, connection, waiting) as http:
+        chat = await begun(http, waiting)
+        idle = await http.get(f"/chats/{chat}/turn")
+        assert (idle.status_code, idle.json()["refusal"]) == (409, "not_live")
+        turn = asyncio.create_task(http.post(f"/chats/{chat}", json={"text": "and you"}))
+        await waiting.asked.wait()
+        read = (await http.get(f"/chats/{chat}")).json()
+        assert kinds(read) == ["message", "answer", "message"]
+        assert read[-1]["content"].endswith("and you")
+        busy = await http.post(f"/chats/{chat}", json={"text": "one more"})
+        assert (busy.status_code, busy.json()["refusal"]) == (409, "not_live")
+        late = asyncio.create_task(http.get(f"/chats/{chat}/turn"))
+        waiting.free.set()
+        followed = await late
+        assert followed.headers["x-chat"] == chat
+        assert "event: answer" in followed.text
+        assert followed.text == (await turn).text
+        assert (await http.get(f"/chats/{chat}/turn")).status_code == httpx.codes.CONFLICT
+
+
+async def test_a_stopped_turn_ends_where_it_is_and_the_chat_takes_the_next(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection
+) -> None:
+    waiting = Waiting()
+    async with await client(shop, encryption, folder, connection, waiting) as http:
+        chat = await begun(http, waiting)
+        turn = asyncio.create_task(http.post(f"/chats/{chat}", json={"text": "and you"}))
+        await waiting.asked.wait()
+        assert (await http.post(f"/chats/{chat}/stop")).json() == {"stopped": chat}
+        assert "event: answer" not in (await turn).text
+        stopped = await http.post(f"/chats/{chat}/stop")
+        assert (stopped.status_code, stopped.json()["refusal"]) == (409, "not_live")
+        assert kinds((await http.get(f"/chats/{chat}")).json()) == ["message", "answer", "message"]
+        waiting.free.set()
+        await http.post(f"/chats/{chat}", json={"text": "go on"})
+        read = (await http.get(f"/chats/{chat}")).json()
+        assert kinds(read) == ["message", "answer", "message", "message", "answer"]
+        missing = await http.post("/chats/nothing/stop")
+        assert (missing.status_code, missing.json()["refusal"]) == (422, "malformed_call")

@@ -281,6 +281,7 @@ Reuse before inventing.
 - A tab is `h-8`, 128 to 224px wide, `rounded-md`. The tab in front is `bg-background shadow-card`; the others are muted and wash on hover. Its close shows on the tab in front, and on hover or focus for the rest. A middle click closes it.
 - A tab's dot tells what its chat is doing: ink and breathing while it works, saffron when it waits on you. No dot when idle.
 - Every open tab stays mounted, so a chat behind keeps running. One new (unnamed) chat per window; New brings it forward.
+- A turn runs on the server, apart from the page. Closing the tab or reloading does not end it: the chat opened again reads what was saved and follows the turn from its first event. Only Stop ends a turn. A message sent while a turn runs is refused with a note.
 - Right-click a tab: Open in new window, Copy link, Close tab. Several Chats windows can be open; a chat opened from anywhere goes to the Chats window in front.
 - The tabs a browser had open come back on the next visit.
 - **Closing the last Chats window only hides it**, like a Mac app: its tabs and running chats survive and come back as they were from the dock. Closing an extra Chats window (or "Close all windows") still closes it.

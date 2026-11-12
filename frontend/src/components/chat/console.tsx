@@ -23,9 +23,11 @@ import { Page, PageBody, PageHeader } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import {
+  followChat,
   openChat,
   readChat,
   resumeChat,
+  stopChat,
   uploadFile,
   type AgentEvent,
   type Turn,
@@ -381,6 +383,8 @@ function ChatConsole({
   const stick = useRef(true);
   const count = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+  /** The chat the turn in flight runs on, as the server named it: what Stop stops. */
+  const runningRef = useRef<string | null>(null);
   const loading = useRef(new Set<string>());
   const viewRef = useRef(view);
   useEffect(() => {
@@ -475,12 +479,12 @@ function ChatConsole({
     rename(`/chat/${encodeURIComponent(chat)}`);
   };
 
-  /** Stream one turn and fold its events; the stop button aborts it. */
-  const runTurn = async (open: (signal: AbortSignal) => Turn) => {
+  /** Stream one turn and fold its events. The turn runs on the server apart
+   *  from this page: the controller only ends the reading, when the page goes. */
+  const runTurn = async (open: (signal: AbortSignal) => Turn, controller = new AbortController()) => {
     setBusy(true);
     setSpan({ sentAt: Date.now() });
     follow(true);
-    const controller = new AbortController();
     abortRef.current = controller;
     // Events fold in batches, one store write a frame: a token at a time, each
     // its own synchronous render, would hold the main thread for the whole turn.
@@ -506,7 +510,12 @@ function ChatConsole({
     };
     try {
       const { id: named, events } = open(controller.signal);
-      void named.then(adopt).catch(() => {});
+      void named
+        .then((chat) => {
+          runningRef.current = chat;
+          adopt(chat);
+        })
+        .catch(() => {});
       for await (const event of events) {
         queue.push(event);
         if (event.kind !== "continued") {
@@ -539,10 +548,8 @@ function ChatConsole({
     } catch (error) {
       flush();
       if ((error as Error).name === "AbortError")
-        push({
-          kind: "note",
-          text: "stream detached — the turn may still finish server-side; the next message rejoins this chat.",
-        });
+        // The page went; the turn runs on. Opening the chat again reads it and follows the turn.
+        updateTranscript(viewRef.current, (t) => ({ ...t, loaded: false }));
       else if (error instanceof StreamError && error.status === 409)
         push({ kind: "note", text: error.message });
       else
@@ -553,6 +560,7 @@ function ChatConsole({
     } finally {
       flush();
       abortRef.current = null;
+      runningRef.current = null;
       setEntries(settle);
       setSpan((prev) => ({ ...prev, doneAt: Date.now() }));
       setBusy(false);
@@ -562,12 +570,15 @@ function ChatConsole({
   /** A kept chat replayed on open: the same events, folded the same way. The
    *  store is keyed by the chat's id, so the result lands even when the effect
    *  was cleaned up meanwhile (dev strict mode runs it twice); the loading set
-   *  keeps the second run from reading again. */
+   *  keeps the second run from reading again. A turn still running on the
+   *  server is followed from its first event: it is joined before the chat is
+   *  read, since the read leaves a running turn out, and once it ends the chat
+   *  is read again as it was saved. */
   useEffect(() => {
     if (!id || transcriptOf(id).loaded || loading.current.has(id)) return;
     loading.current.add(id);
     void (async () => {
-      try {
+      const replay = async () => {
         const events = await readChat(id);
         const usage = events.reduce(
           (sum, e) => (e.kind === "usage" ? tally(sum, e) : sum),
@@ -582,6 +593,15 @@ function ChatConsole({
           window,
           loaded: true,
         }));
+      };
+      try {
+        const controller = new AbortController();
+        const live = await followChat(id, controller.signal);
+        await replay();
+        if (live) {
+          await runTurn(() => live, controller);
+          if (!controller.signal.aborted) await replay();
+        }
       } catch (error) {
         updateTranscript(id, (t) => ({
           ...t,
@@ -595,6 +615,8 @@ function ChatConsole({
         loading.current.delete(id);
       }
     })();
+    // Once per chat, as it opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const send = (message: string, files: Attachment[]) => {
@@ -742,7 +764,8 @@ function ChatConsole({
     }));
 
   const stop = () => {
-    abortRef.current?.abort();
+    const chat = runningRef.current;
+    if (chat) void stopChat(chat);
   };
 
   /** An idea picked on the new chat: a ready one sends; one that needs a
