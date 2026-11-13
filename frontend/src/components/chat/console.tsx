@@ -393,6 +393,16 @@ function ChatConsole({
   const abortRef = useRef<AbortController | null>(null);
   /** The chat the turn in flight runs on, as the server named it: what Stop stops. */
   const runningRef = useRef<string | null>(null);
+  /** The messages sent while a turn ran that the agent has not taken in yet, oldest first. The
+   *  ref is what the stream's loop reads; the state is what is drawn. */
+  const [queued, setQueued] = useState<string[]>([]);
+  const queuedRef = useRef<string[]>([]);
+  const wait = (texts: string[]) => {
+    queuedRef.current = texts;
+    setQueued(texts);
+  };
+  /** How many of the turn's waiting messages this page drew itself, as it sent the turn. */
+  const drawnRef = useRef(0);
   const loading = useRef(new Set<string>());
   const viewRef = useRef(view);
   useEffect(() => {
@@ -525,6 +535,14 @@ function ChatConsole({
         })
         .catch(() => {});
       for await (const event of events) {
+        // A message that waited for the turn has gone in: its bubble leaves the wait and lands
+        // here, where the agent took it. One this page already drew, on a send that swept the
+        // wait into the talk, is not drawn again.
+        if (event.kind === "message" && queuedRef.current.length) wait(queuedRef.current.slice(1));
+        else if (event.kind === "message" && drawnRef.current > 0) {
+          drawnRef.current -= 1;
+          continue;
+        }
         queue.push(event);
         if (event.kind !== "continued") {
           timer ??= setTimeout(flush, 16);
@@ -569,6 +587,7 @@ function ChatConsole({
       flush();
       abortRef.current = null;
       runningRef.current = null;
+      drawnRef.current = 0;
       setEntries(settle);
       setSpan((prev) => ({ ...prev, doneAt: Date.now() }));
       setBusy(false);
@@ -631,10 +650,9 @@ function ChatConsole({
    *  agent did not wait for, or on a message sent while its last turn was on its final step. So
    *  the page asks for the chat's next turn, the server holds the call until one begins, and
    *  the page asks again while a run is still owed. */
-  const [expecting, setExpecting] = useState(false);
   const owed =
     !busy &&
-    (expecting || entries.some((e) => e.kind === "tool" && e.result !== undefined && stillRunning(e.result)));
+    (queued.length > 0 || entries.some((e) => e.kind === "tool" && e.result !== undefined && stillRunning(e.result)));
   useEffect(() => {
     if (!owed || !id) return;
     const controller = new AbortController();
@@ -643,7 +661,6 @@ function ChatConsole({
       while (!controller.signal.aborted) {
         const live = await followChat(id, controller.signal, FOLLOW_WAIT).catch(() => undefined);
         if (live === undefined) return;
-        setExpecting(false);
         if (live) {
           followed = true;
           await runTurn(() => live, controller);
@@ -667,6 +684,10 @@ function ChatConsole({
         ? [...prev.slice(0, -1), { ...held, decided: "cancelled" }]
         : prev;
     });
+    // What a stopped turn left waiting goes in ahead of this message, so it is drawn ahead of it.
+    for (const text of queuedRef.current) push({ kind: "user", text });
+    drawnRef.current = queuedRef.current.length;
+    wait([]);
     push({
       kind: "user",
       text: message,
@@ -686,20 +707,16 @@ function ChatConsole({
    *  before its next model call; a turn already on its last step ends first, and the next one
    *  begins on the message. Its events arrive on the stream this page already reads. */
   const tell = (chat: string, message: string, files: Attachment[]) => {
-    push({
-      kind: "user",
-      text: message,
-      attachments: files.length ? files : undefined,
-    });
-    setExpecting(true);
+    wait([...queuedRef.current, message]);
     const outgoing = {
       text: message,
       files: files.map((f) => f.staged_file),
       model: prefs.model,
     };
-    void tellChat(chat, outgoing).catch((error) =>
-      push({ kind: "error", text: String((error as Error).message ?? error) }),
-    );
+    void tellChat(chat, outgoing).catch((error) => {
+      wait(queuedRef.current.filter((text) => text !== message));
+      push({ kind: "error", text: String((error as Error).message ?? error) });
+    });
   };
 
   /** The user's word on a call held for a credential: connected, so the
@@ -896,6 +913,18 @@ function ChatConsole({
         <div className="shrink-0 pb-5" />
       ) : (
         <div className="rise shrink-0">
+          {queued.length ? (
+            <ul className="flex flex-col items-end gap-2 px-4 pb-3" aria-label="Messages waiting for the agent">
+              {queued.map((text, i) => (
+                <li key={i} className="flex max-w-[85%] flex-col items-end gap-1 md:max-w-[75%]">
+                  <span className="rounded-xl bg-secondary px-4 py-2 text-prose break-words whitespace-pre-wrap text-muted-foreground">
+                    {text}
+                  </span>
+                  <span className="label-sm">Waiting for the next step</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <Composer
             draft={draft}
             onDraftChange={setDraft}

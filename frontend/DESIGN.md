@@ -281,7 +281,7 @@ Reuse before inventing.
 - A tab is `h-8`, 128 to 224px wide, `rounded-md`. The tab in front is `bg-background shadow-card`; the others are muted and wash on hover. Its close shows on the tab in front, and on hover or focus for the rest. A middle click closes it.
 - A tab's dot tells what its chat is doing: ink and breathing while it works, saffron when it waits on you. No dot when idle.
 - Every open tab stays mounted, so a chat behind keeps running. One new (unnamed) chat per window; New brings it forward.
-- A turn runs on the server, apart from the page. Closing the tab or reloading does not end it: the chat opened again reads what was saved and follows the turn from its first event. Only Stop ends a turn. A message sent while a turn runs waits for it: the agent takes it in before its next step, or begins its next turn on it.
+- A turn runs on the server, apart from the page. Closing the tab or reloading does not end it: the chat opened again reads what was saved and follows the turn from its first event. Only Stop ends a turn. A message sent while a turn runs waits for it: the agent takes it in before its next step, or begins its next turn on it. Until then it sits above the box, muted, marked "Waiting for the next step"; it joins the talk at the point the agent took it in.
 - A run the agent did not wait for keeps its row working, timer running, after the turn has ended; its result lands on that same row when it arrives. The turn that result begins starts on its own, and the chat shows it without a reload.
 - Right-click a tab: Open in new window, Copy link, Close tab. Several Chats windows can be open; a chat opened from anywhere goes to the Chats window in front.
 - The tabs a browser had open come back on the next visit.

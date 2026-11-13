@@ -3,9 +3,11 @@
 from datetime import datetime
 from typing import Literal
 
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from pydantic import BaseModel, Field, JsonValue
 
+from vasishta.agent.providers.langchain.interrupts import TAKEN
+from vasishta.agent.providers.langchain.pointers import words
 from vasishta.agent.providers.langchain.window import opened, opening
 from vasishta.kernel.citation.judge import Judgment
 from vasishta.pointers import ResultId, bare
@@ -252,6 +254,12 @@ class ChatList(BaseModel):
     total: int
     offset: int
     chats: list[ChatRow]
+
+
+def entered(node: str, state: object) -> list[Said]:
+    """The user's messages that waited for the turn, said as each is taken into the chat."""
+    messages = state.get("messages", []) if node == TAKEN and isinstance(state, dict) else []
+    return [Said(content=words(one.content)) for one in messages if isinstance(one, HumanMessage)]
 
 
 def moved(chat_id: str, one: dict[str, object], text: str | None) -> Continued:

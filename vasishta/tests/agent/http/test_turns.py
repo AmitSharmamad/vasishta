@@ -18,6 +18,9 @@ from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import pauses
 from vasishta.world.security.encryption import Encryption
 
+#: Seconds for a message sent to a running turn to reach its place in the wait.
+QUEUED = 0.3
+
 
 class Waiting(AgentMiddleware[AgentState[None], None, None]):
     """Before each model call: says the model was asked, and goes on only once it is let go."""
@@ -153,6 +156,8 @@ async def test_a_message_sent_while_a_turn_runs_goes_in_before_its_next_model_ca
         assert (decided.status_code, decided.json()["refusal"]) == (409, "not_live")
         waiting.free.set()
         assert (await more).text == (await turn).text
+        said = [block for block in (await turn).text.split("\n\n") if "event: message" in block]
+        assert ("and say so" in said[0], len(said)) == (True, 1)
         read = (await http.get(f"/chats/{chat}")).json()
         assert kinds(read) == ["message", "tool_call", "tool_result", "message", "answer"]
         assert read[3]["content"].endswith("and say so")
@@ -177,3 +182,22 @@ async def test_a_message_sent_on_a_turns_last_model_call_begins_the_next_turn(
             True,
             True,
         )
+
+
+async def test_a_message_left_waiting_by_a_stopped_turn_goes_in_ahead_of_the_next(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection
+) -> None:
+    waiting = Waiting()
+    async with await client(shop, encryption, folder, connection, waiting) as http:
+        turn = asyncio.create_task(http.post("/chats", json={"text": "first"}))
+        await waiting.asked.wait()
+        chat = (await http.get("/chats")).json()["chats"][0]["id"]
+        left = asyncio.create_task(http.post(f"/chats/{chat}", json={"text": "second"}))
+        await asyncio.sleep(QUEUED)
+        await http.post(f"/chats/{chat}/stop")
+        await asyncio.gather(turn, left)
+        waiting.free.set()
+        await http.post(f"/chats/{chat}", json={"text": "third"})
+        read = (await http.get(f"/chats/{chat}")).json()
+        assert kinds(read) == ["message", "message", "message", "answer"]
+        assert [e["content"].split("\n", 1)[1] for e in read[:3]] == ["first", "second", "third"]

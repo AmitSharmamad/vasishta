@@ -28,6 +28,7 @@ from vasishta.agent.http.events import (
     Thinking,
     ToolCall,
     ToolResult,
+    entered,
     moved,
     thinking,
     usage,
@@ -166,7 +167,9 @@ def folded(mode: str, data: object) -> list[Event]:
     return [
         event
         for node, state in (data if isinstance(data, dict) else {}).items()
-        for event in (asked(state) if node == "__interrupt__" else done(node, state))
+        for event in (
+            asked(state) if node == "__interrupt__" else [*entered(node, state), *done(node, state)]
+        )
     ]
 
 
@@ -263,7 +266,7 @@ class Chats:
         config = self.turns.config(chat_id, user_id)
         try:
             stream = graph.astream(payload, config=config, stream_mode=MODES)
-            async for mode, data in given(payload, stream):
+            async for mode, data in given(self.turns.running[chat_id].early, stream):
                 for event in folded(mode, data):
                     yield frame(event)
             held = await graph.aget_state(config)

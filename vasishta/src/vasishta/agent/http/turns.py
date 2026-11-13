@@ -17,7 +17,7 @@ from langgraph.types import Command
 
 from vasishta.agent.http.users import Me, who
 from vasishta.agent.providers.langchain.agent import Graph
-from vasishta.agent.providers.langchain.interrupts import Arrivals, Arrived, carrying
+from vasishta.agent.providers.langchain.interrupts import TAKEN, Arrivals, Arrived, carrying
 from vasishta.agent.providers.langchain.owner import CHAT, config_for, owns
 from vasishta.agent.providers.langchain.pointers import words
 from vasishta.world.core.refusals import Refusal, Refused
@@ -37,19 +37,14 @@ def messages(payload: Payload) -> list[HumanMessage]:
     return [one for one in carried if isinstance(one, HumanMessage)]
 
 
-def said(payload: Payload) -> str | None:
-    """The user's message a turn begins with, as saved; none when no message begins it."""
-    return next((words(one.content) for one in messages(payload)), None)
-
-
 async def given[Item](
-    payload: Payload, stream: AsyncIterator[Item]
+    early: list[Arrived], stream: AsyncIterator[Item]
 ) -> AsyncIterator[Item | tuple[str, object]]:
-    """A graph's stream with what the turn was given put first: a graph streams no input.
+    """A graph's stream with what waited for the turn put first: a graph streams no input.
 
-    So a turn that a late result begins says that result as its first event.
+    So a late result or a waiting message that a turn begins on is said as its first event.
     """
-    yield "updates", {"input": payload}
+    yield "updates", {TAKEN: {"messages": early}}
     async for item in stream:
         yield item
 
@@ -75,8 +70,10 @@ class Turn:
 
     #: How many messages the chat had saved before this turn.
     before: int
-    #: The user's message it began with, as saved; none when a decision or a late result began it.
+    #: The user's message it was sent with, as saved; none when a decision or an arrival began it.
     said: str | None
+    #: What waited for the chat and went in as this turn began.
+    early: list[Arrived]
     #: How the chat's next turn is begun, when a late result arrives with none running.
     again: Again
     frames: list[str]
@@ -86,12 +83,16 @@ class Turn:
     task: asyncio.Task[None]
 
     @classmethod
-    def run(cls, again: Again, payload: Payload, before: int) -> Self:
-        """The turn begun, apart from any reader."""
+    def run(cls, again: Again, payload: Payload, before: int, early: list[Arrived]) -> Self:
+        """The turn begun, apart from any reader; what waited goes in ahead of its own message."""
+        own = messages(payload)
+        said = words(own[-1].content) if own else None
+        if not isinstance(payload, Command):
+            payload = InputAgentState(messages=[*early, *payload["messages"]])
         frames: list[str] = []
         grew, ended = asyncio.Condition(), asyncio.Event()
         task = asyncio.create_task(kept(again(payload), frames, grew, ended))
-        return cls(before, said(payload), again, frames, grew, ended, task)
+        return cls(before, said, early, again, frames, grew, ended, task)
 
     async def read(self) -> AsyncIterator[str]:
         """Every frame from the first, then each new one as it is made, until the turn ends."""
@@ -135,7 +136,9 @@ class Turns:
                 raise Refused(Refusal.NOT_LIVE, "this chat is still working on its last turn")
             self.waiting.setdefault(chat_id, []).extend(carried)
             return self.running[chat_id]
-        turn = Turn.run(again, payload, before)
+        # What still waits goes in with a message; a decision leaves it for the next model call.
+        early = [] if isinstance(payload, Command) else self.waiting.pop(chat_id, [])
+        turn = Turn.run(again, payload, before, early)
         self.running[chat_id] = turn
         turn.task.add_done_callback(partial(self.finished, chat_id))
         for seen in self.watching.pop(chat_id, []):
@@ -192,8 +195,7 @@ class Turns:
         idle = chat_id not in self.running and not any(task.interrupts for task in held.tasks)
         if idle and self.waiting.get(chat_id):
             before = len(held.values.get("messages", []))
-            arrived = InputAgentState(messages=[*self.waiting.pop(chat_id)])
-            self.begin(chat_id, again, arrived, before)
+            self.begin(chat_id, again, InputAgentState(messages=[]), before)
 
     def taken(self, chat_id: str) -> list[Arrived]:
         """What arrived for the chat, handed to the model call about to be made."""

@@ -19,6 +19,8 @@ from vasishta.agent.providers.langchain.tools import ANSWERED
 
 #: The key a turn's config carries its arrivals under; a run with none waits on every call.
 ARRIVALS = "arrivals"
+#: The node whose updates carry what was taken into the chat: LangChain names a hook's node so.
+TAKEN = "Interrupts.before_model"
 #: What a tool call answers, as LangChain's loop takes it.
 Answer = ToolMessage | Command[object]
 #: What arrives for a chat while its turn runs: a late result, or a message of the user's.
