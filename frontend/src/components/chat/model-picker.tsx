@@ -61,7 +61,7 @@ export function ModelPicker({
           <span className="min-w-0 truncate">{current}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="end" className="w-64">
+      <DropdownMenuContent side="top" align="end" className="max-h-[min(20rem,var(--radix-dropdown-menu-content-available-height))] w-64">
         <DropdownMenuRadioGroup
           value={value ?? DEFAULT}
           onValueChange={(next) => onChange(next === DEFAULT ? null : next)}

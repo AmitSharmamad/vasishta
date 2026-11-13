@@ -145,6 +145,23 @@ export async function followChat(id: string, signal?: AbortSignal, wait = 0): Pr
   return { id: Promise.resolve(res.headers.get("x-chat") ?? id), events: events() };
 }
 
+/** A message for a chat whose turn is running: `POST /chats/{id}`. The server holds it for
+ *  that turn, which takes it in before its next model call. The reply is that turn's stream,
+ *  left unread here: the page that sent it already reads the turn. */
+export async function tellChat(id: string, message: Outgoing): Promise<void> {
+  const res = await fetch(`/api/agent/chats/${encodeURIComponent(id)}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(message),
+  });
+  if (res.ok) {
+    await res.body?.cancel();
+    return;
+  }
+  const payload = await res.json().catch(() => null);
+  throw new StreamError(String(payload?.detail ?? `the agent replied HTTP ${res.status}`), res.status);
+}
+
 /** The chat's running turn cut where it is: `POST /chats/{id}/stop`. */
 export async function stopChat(id: string): Promise<void> {
   await fetch(`/api/agent/chats/${encodeURIComponent(id)}/stop`, { method: "POST" });

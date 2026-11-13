@@ -8,7 +8,7 @@ from datetime import datetime
 from typing import Self
 from uuid import UUID
 
-from fastapi import Request
+from fastapi.requests import HTTPConnection
 from psycopg import AsyncConnection
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field, SecretStr, field_validator
@@ -219,7 +219,7 @@ def digest(token: str) -> bytes:
     return hashlib.sha256(token.encode()).digest()
 
 
-async def who(request: Request) -> Me:
+async def who(request: HTTPConnection) -> Me:
     """Who the guard found this request to be; a route that acts for them asks for this."""
     found = request.state.me
     assert isinstance(found, Me)

@@ -21,6 +21,8 @@ from vasishta.agent.providers.langchain.tools import ANSWERED
 ARRIVALS = "arrivals"
 #: What a tool call answers, as LangChain's loop takes it.
 Answer = ToolMessage | Command[object]
+#: What arrives for a chat while its turn runs: a late result, or a message of the user's.
+Arrived = HumanMessage | ToolMessage
 
 
 @dataclass(frozen=True)
@@ -28,7 +30,7 @@ class Arrivals:
     """What a turn lends its calls: where one runs apart, and where what has arrived is taken."""
 
     apart: Callable[[Coroutine[object, object, ToolMessage]], None]
-    taken: Callable[[], list[ToolMessage]]
+    taken: Callable[[], list[Arrived]]
 
 
 class Running(BaseModel):

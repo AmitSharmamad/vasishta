@@ -30,6 +30,7 @@ export const APPS: App[] = [
  *  Tools) is Settings', never the Library's. */
 export const PLACES: App[] = [
   { href: "/sandbox", label: "Sandbox", Icon: Icons.Sandbox },
+  { href: "/applications", label: "Applications", Icon: Icons.AppGrid },
   { href: "/webhooks", label: "Webhooks", Icon: Icons.Webhook },
 ];
 
@@ -174,6 +175,10 @@ export const FRAMES: Record<string, Frame> = {
       { value: "az", label: "A to Z" },
       { value: "size", label: "Largest" },
     ],
+    view: "grid",
+  },
+  applications: {
+    filter: "q",
     view: "grid",
   },
   tools: { view: "list" },

@@ -11,6 +11,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, Request, Response
+from fastapi.requests import HTTPConnection
 from psycopg import AsyncConnection
 
 from vasishta.agent.http.seeds import sown
@@ -140,7 +141,7 @@ class Users:
             return await Me.read(connection, token, self.now(), self.reserved, missing)
 
     async def signed_in(
-        self, request: Request, token: Annotated[str, Cookie(alias=COOKIE)] = ""
+        self, request: HTTPConnection, token: Annotated[str, Cookie(alias=COOKIE)] = ""
     ) -> Me:
         """Who the cookie's token is, on every guarded route; kept on the request for the route."""
         me = await self.whom(token)

@@ -1,4 +1,4 @@
-"""The documents as the user reads them: a search across services, its measure, one document."""
+"""The documents as the user reads them: a search, its measure, a service's, one document."""
 
 from dataclasses import dataclass
 from functools import partial
@@ -33,6 +33,24 @@ ONE = f"""
 """
 
 
+#: One service's documents by name, each by the id search shows and its key, in key order.
+LISTED = """
+    SELECT d.id, d.key
+    FROM world.documents d JOIN world.services s ON s.id = d.service_id
+    WHERE s.name = %s
+    ORDER BY d.key
+"""
+
+
+class Entry(BaseModel):
+    """One document in its service's folder: the id the model sees and its key."""
+
+    model_config = {"frozen": True}
+
+    id: DocumentId
+    key: str
+
+
 class Rendered(BaseModel):
     """One document as the row holds it: the id the model sees, key, searchable, content."""
 
@@ -51,11 +69,12 @@ class Documents:
     connections: Connections
 
     def routes(self) -> APIRouter:
-        """The search, its measure, and one document, one line per route."""
+        """The search, its measure, one service's documents and one document, one line per route."""
         router = APIRouter()
         route = router.add_api_route
         route("/search", self.find, methods=["GET"])
         route("/search/measure", self.measured, methods=["GET"])
+        route("/services/{name}/documents", self.listed, methods=["GET"])
         route("/documents/{document}", self.one, methods=["GET"])
         return router
 
@@ -82,6 +101,16 @@ class Documents:
         """GET /search/measure: how often what search showed the user was what their calls used."""
         async with self.connections() as connection:
             return await Measure.of(connection, me.id)
+
+    async def listed(self, name: str) -> list[Entry]:
+        """GET /services/{name}/documents: the service's documents; none for an unknown name."""
+        async with (
+            self.connections() as connection,
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            await cursor.execute(LISTED, (name,))
+            rows = await cursor.fetchall()
+        return [Entry.model_validate(row) for row in rows]
 
     async def one(self, document: str) -> Rendered:
         """GET /documents/{document}: the document's row, by the id search shows."""

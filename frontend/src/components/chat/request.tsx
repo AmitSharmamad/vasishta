@@ -7,7 +7,6 @@
 // query or a script — and, when there is more to say, a params band under a
 // hairline: path and query pairs, headers, a body, the text of a statement.
 // No fills; the card around it is the only edge. Nothing here reads a result.
-import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { Icons, type IconType } from "@/lib/icons";
 import { Mark } from "@/lib/marks";
@@ -23,7 +22,6 @@ import {
   targetsOf,
   type Pair,
 } from "@/lib/chat-stream";
-import { searchHref } from "@/lib/search-url";
 import { cronToEnglish } from "@/lib/cron";
 import { cn } from "@/lib/utils";
 import { PointerChip } from "./pointers";
@@ -54,17 +52,12 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
   const targets = targetsOf(name, args);
   switch (name) {
     case "search": {
-      const { query, services } = searchQueryOf(args);
+      const { query } = searchQueryOf(args);
       return (
         <InputBand
           label="Query"
           aside={
             <>
-              {query ? (
-                <Link href={searchHref({ q: query, services })} className="inline-flex items-center gap-1 text-foreground hover:underline">
-                  Open in Search <Icons.Open className="size-3" aria-hidden />
-                </Link>
-              ) : null}
               <CopyText text={query} what="query" />
             </>
           }

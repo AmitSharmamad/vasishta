@@ -104,7 +104,7 @@ export function SearchResults({
                       ) : null}
                     </p>
                     <Link
-                      href={docHref({ id: h.id, q: args.query })}
+                      href={docHref({ id: h.id })}
                       className="mt-1 block text-sm leading-6 font-medium text-foreground after:absolute after:inset-0 after:content-[''] group-hover/hit:underline"
                     >
                       {h.title}

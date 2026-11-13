@@ -17,7 +17,7 @@ from langgraph.types import Command
 
 from vasishta.agent.http.users import Me, who
 from vasishta.agent.providers.langchain.agent import Graph
-from vasishta.agent.providers.langchain.interrupts import Arrivals, carrying
+from vasishta.agent.providers.langchain.interrupts import Arrivals, Arrived, carrying
 from vasishta.agent.providers.langchain.owner import CHAT, config_for, owns
 from vasishta.agent.providers.langchain.pointers import words
 from vasishta.world.core.refusals import Refusal, Refused
@@ -31,10 +31,27 @@ WAIT_MOST = 25
 LOG = logging.getLogger(__name__)
 
 
+def messages(payload: Payload) -> list[HumanMessage]:
+    """The user's messages a payload carries; a decision or a late result carries none."""
+    carried = [] if isinstance(payload, Command) else payload["messages"]
+    return [one for one in carried if isinstance(one, HumanMessage)]
+
+
 def said(payload: Payload) -> str | None:
     """The user's message a turn begins with, as saved; none when no message begins it."""
-    began = [] if isinstance(payload, Command) else payload["messages"]
-    return next((words(one.content) for one in began if isinstance(one, HumanMessage)), None)
+    return next((words(one.content) for one in messages(payload)), None)
+
+
+async def given[Item](
+    payload: Payload, stream: AsyncIterator[Item]
+) -> AsyncIterator[Item | tuple[str, object]]:
+    """A graph's stream with what the turn was given put first: a graph streams no input.
+
+    So a turn that a late result begins says that result as its first event.
+    """
+    yield "updates", {"input": payload}
+    async for item in stream:
+        yield item
 
 
 async def kept(
@@ -94,8 +111,9 @@ class Turns:
     graph: Graph
     #: The turns now running, by chat.
     running: dict[str, Turn] = field(default_factory=dict)
-    #: The late results that arrived for a chat and no model call has taken yet.
-    waiting: dict[str, list[ToolMessage]] = field(default_factory=dict)
+    #: What arrived for a chat and no model call has taken yet: a late result, or a message
+    #: sent while its turn ran.
+    waiting: dict[str, list[Arrived]] = field(default_factory=dict)
     #: What goes on for a chat apart from its turn, a call not waited on; stopping cancels it.
     calls: dict[str, set[asyncio.Task[None]]] = field(default_factory=dict)
     #: Who waits for a chat's next turn to begin.
@@ -110,9 +128,13 @@ class Turns:
         return router
 
     def begin(self, chat_id: str, again: Again, payload: Payload, before: int) -> Turn:
-        """A turn begun apart from any response; one at a time for a chat."""
+        """A turn begun apart from any response; while one runs, a message waits for it instead."""
         if chat_id in self.running:
-            raise Refused(Refusal.NOT_LIVE, "this chat is still working on its last turn")
+            carried = messages(payload)
+            if not carried:
+                raise Refused(Refusal.NOT_LIVE, "this chat is still working on its last turn")
+            self.waiting.setdefault(chat_id, []).extend(carried)
+            return self.running[chat_id]
         turn = Turn.run(again, payload, before)
         self.running[chat_id] = turn
         turn.task.add_done_callback(partial(self.finished, chat_id))
@@ -170,9 +192,10 @@ class Turns:
         idle = chat_id not in self.running and not any(task.interrupts for task in held.tasks)
         if idle and self.waiting.get(chat_id):
             before = len(held.values.get("messages", []))
-            self.begin(chat_id, again, InputAgentState(messages=[]), before)
+            arrived = InputAgentState(messages=[*self.waiting.pop(chat_id)])
+            self.begin(chat_id, again, arrived, before)
 
-    def taken(self, chat_id: str) -> list[ToolMessage]:
+    def taken(self, chat_id: str) -> list[Arrived]:
         """What arrived for the chat, handed to the model call about to be made."""
         return self.waiting.pop(chat_id, [])
 

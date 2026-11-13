@@ -18,8 +18,8 @@
 // side pane's own view for its type.
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import type { FileRow, MemoryRow } from "@/lib/agent";
-import { hashOfId } from "@/lib/chat-stream";
+import type { FileRow, MemoryRow, Rendered } from "@/lib/agent";
+import { hashOf, hashOfId } from "@/lib/chat-stream";
 import { fileUrl } from "@/lib/files";
 import { Icons, type IconType } from "@/lib/icons";
 import { cn } from "@/lib/utils";
@@ -136,6 +136,13 @@ function FileApp({ app, view, raw, props }: { app: AppHref; view: string | null;
     return (
       <Staged raw={raw!}>
         <MemoryText id={props.id} />
+      </Staged>
+    );
+  }
+  if (props && view === "Document" && typeof props.id === "string") {
+    return (
+      <Staged raw={raw!}>
+        <DocumentText id={props.id} />
       </Staged>
     );
   }
@@ -288,3 +295,31 @@ function MemoryText({ id }: { id: string }) {
   return <TextView key={read.url} url={read.url} file={{ staged_file: name, name, content_type: "text/markdown", bytes: read.bytes }} />;
 }
 
+/** A service's document in Text Editor: its content as a JSON file, through the text view a file
+ *  opens in, read from the agent by the id search shows. */
+function DocumentText({ id }: { id: string }) {
+  // The content as a file the text view fetches: an object URL, let go when the window moves on.
+  const [read, setRead] = useState<{ url: string; bytes: number } | null | false>(null);
+  useEffect(() => {
+    let alive = true;
+    let made: string | null = null;
+    fetch(`/api/agent/documents/${encodeURIComponent(id)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((doc: Rendered | null) => {
+        if (!alive) return;
+        if (!doc) return setRead(false);
+        const body = JSON.stringify(JSON.parse(doc.content), null, 2);
+        made = URL.createObjectURL(new Blob([body], { type: "application/json" }));
+        setRead({ url: made, bytes: body.length });
+      })
+      .catch(() => alive && setRead(false));
+    return () => {
+      alive = false;
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [id]);
+  if (read === false) return <Failed label="This document is gone: its service was removed, or it never was." />;
+  if (read === null) return <Loading label="Loading document…" />;
+  const name = `${hashOf(id)}.json`;
+  return <TextView key={read.url} url={read.url} file={{ staged_file: name, name, content_type: "application/json", bytes: read.bytes }} />;
+}

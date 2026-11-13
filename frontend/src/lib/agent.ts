@@ -432,9 +432,12 @@ export async function search(q: string, services: string[] = [], offset = 0, lim
 /** One document's row: the id the agent sees in hits, the key, what search matches on, and the content the agent reads, JSON text. */
 export type Rendered = { service: string; id: string; key: string; searchable: string; content: string };
 
-/** `GET /documents/<id>` — the id search shows, twelve hex characters. */
-export async function document(id: string): Promise<Rendered> {
-  return (await call(`/documents/${encodeURIComponent(id)}`)).json();
+/** One document in its service's folder: the id search shows, and its key. */
+export type Entry = { id: string; key: string };
+
+/** `GET /services/<name>/documents` — the service's documents in key order; none for an unknown name. */
+export async function documents(name: string): Promise<Entry[]> {
+  return (await call(`/services/${encodeURIComponent(name)}/documents`)).json();
 }
 
 // --- memories ----------------------------------------------------------------

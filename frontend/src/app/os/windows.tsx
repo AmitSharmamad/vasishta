@@ -8,7 +8,7 @@
 // own server modules import. So the desktop's page imports this module too
 // (app/os/page.tsx), and every client part these pages use is the desktop's.
 import type { ReactNode } from "react";
-import { AgentError, instructions, listApps, listChats, listFiles, listMemories, listServices, listTimers, listWebhooks, settings, type AppRow, type ChatRow, type FileRow } from "@/lib/agent";
+import { AgentError, documents, instructions, listApps, listChats, listFiles, listMemories, listServices, listTimers, listWebhooks, settings, type AppRow, type ChatRow, type FileRow } from "@/lib/agent";
 import type { ModelChoices } from "@/components/chat/console";
 import { gateFace, gateOfStanding } from "@/lib/gate";
 import { readHelp } from "@/lib/help";
@@ -17,8 +17,6 @@ import type { DesktopAppData } from "@/components/os/apps/desktop-app";
 import { ServicesApp } from "@/components/os/apps/services";
 import ReviewPage from "@/app/chat/[session]/review/page";
 import JourneyPage from "@/app/journey/page";
-import DocPage from "@/app/search/doc/[id]/page";
-import SearchPage from "@/app/search/page";
 import ToolPage from "@/app/tools/[tool]/page";
 import ToolsPage from "@/app/tools/page";
 import NotificationsPage from "@/app/admin/notifications/page";
@@ -93,6 +91,16 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
     },
   },
   {
+    at: "applications",
+    title: "Applications",
+    // The services as folders, or one service's documents (`service`).
+    show: async (_, search) => {
+      const { service } = await search;
+      const [list, entries] = await Promise.all([listServices(), service ? documents(service) : []]);
+      return { app: { kind: "applications", services: list.services, service: service ?? null, documents: entries } };
+    },
+  },
+  {
     at: "installer",
     title: "Installer",
     // A .agent file to install (`item`), or an installed package to uninstall by its name (`remove`).
@@ -129,8 +137,6 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
   { at: "about", title: "About Vasishta", show: () => ({ page: <AboutPage /> }) },
   { at: "help", title: "Help", show: async () => ({ app: { kind: "help", help: await readHelp() } }) },
   { at: "journey", title: "Timeline", show: (_, search) => ({ page: <JourneyPage searchParams={search} /> }) },
-  { at: "search", title: "Search", show: (_, search) => ({ page: <SearchPage searchParams={search} /> }) },
-  { at: "search/doc/:id", title: "Document", show: (part, search) => ({ page: <DocPage params={Promise.resolve({ id: part.id! })} searchParams={search} /> }) },
   { at: "tools", title: "Tools", show: () => ({ page: <ToolsPage /> }) },
   { at: "tools/:tool", title: "Tools", show: (part) => ({ page: <ToolPage params={Promise.resolve({ tool: part.tool! })} /> }) },
   { at: "chat/:session/review", title: "Run review", show: (part) => ({ page: <ReviewPage params={Promise.resolve({ session: part.session! })} /> }) },

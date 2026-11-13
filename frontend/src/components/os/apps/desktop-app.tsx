@@ -6,7 +6,7 @@
 // action's answer only when the calling page already ships it, and these
 // apps have no page of their own to ship them. Importing them here puts them
 // in the desktop's own bundle.
-import type { AppRow, ChatRow, FileRow, MemoryRow } from "@/lib/agent";
+import type { AppRow, ChatRow, Entry, FileRow, MemoryRow, ServiceRow } from "@/lib/agent";
 import type { ModelChoices } from "@/components/chat/console";
 import type { Listed } from "@/lib/store";
 import type { Help } from "@/lib/help";
@@ -14,6 +14,7 @@ import { FilesBrowser } from "./files";
 import { InstallerApp } from "./installer";
 import { PackageApp, type Opened } from "./package-app";
 import { SandboxBrowser } from "./sandbox";
+import { ApplicationsApp } from "./applications";
 import { StoreApp } from "./store";
 import { MonitorApp, type Running } from "./monitor";
 import { MediaApp } from "./media-app";
@@ -33,6 +34,7 @@ export type DesktopAppData =
   | { kind: "chats"; models: ModelChoices | null; prompt: string | null; chats: ChatRow[] }
   | { kind: "files"; memories: MemoryRow[] }
   | { kind: "sandbox"; files: FileRow[]; apps: AppRow[] }
+  | { kind: "applications"; services: ServiceRow[]; service: string | null; documents: Entry[] }
   | { kind: "installer"; file: { path: string; name: string } | null; remove: string | null }
   | { kind: "store"; catalog: Listed[] }
   | { kind: "package"; name: string; entry: string; file: Opened | null }
@@ -59,6 +61,7 @@ export function DesktopApp({ app }: { app: DesktopAppData }) {
   if (app.kind === "chats") return <ChatsApp models={app.models} prompt={app.prompt} chats={app.chats} />;
   if (app.kind === "files") return <FilesBrowser memories={app.memories} />;
   if (app.kind === "sandbox") return <SandboxBrowser files={app.files} apps={app.apps} />;
+  if (app.kind === "applications") return <ApplicationsApp services={app.services} service={app.service} documents={app.documents} />;
   if (app.kind === "store") return <StoreApp catalog={app.catalog} />;
   if (app.kind === "installer") return <InstallerApp key={app.remove ?? app.file?.path ?? ""} file={app.file} remove={app.remove} />;
   if (app.kind === "package") return <PackageApp name={app.name} entry={app.entry} file={app.file} />;

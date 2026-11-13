@@ -19,6 +19,7 @@ dependencies = [
     "apscheduler>=3.11,<4",
     "langchain-ollama>=1.1.0",
     "langchain-anthropic>=1.7.7",
+    "cronsim>=2.8",
 ]
 
 [project.scripts]
@@ -94,6 +95,10 @@ plugins = ["pydantic.mypy"]
 [[tool.mypy.overrides]]
 module = "apscheduler.*"
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "vasishta.world.timer.scheduler"
+disallow_subclassing_any = false  # Cron builds on apscheduler's trigger, which ships no types
 
 [tool.importlinter]
 # vasishta is a namespace package; its portions are the roots the graph is built from.

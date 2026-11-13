@@ -26,6 +26,8 @@ export const DEFAULT_APPS = {
   Installer: "/installer",
   // Not a catalog component either: a memory (`{ id }`), read in Text Editor as markdown.
   Memory: "/text-editor",
+  // Nor this: a service's document (`{ id }`), read in Text Editor as JSON.
+  Document: "/text-editor",
 } as const;
 export type AppView = keyof typeof DEFAULT_APPS;
 export type AppHref = (typeof DEFAULT_APPS)[AppView];

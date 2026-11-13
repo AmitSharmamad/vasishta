@@ -1,5 +1,7 @@
 """A fire is one event and its outcome; a live row is a job, armed at boot, gone when disarmed."""
 
+from datetime import UTC, datetime
+
 import pytest
 
 from tests.conftest import Connection
@@ -9,7 +11,7 @@ from vasishta.world.protocols.webhook.event import Event
 from vasishta.world.protocols.webhook.notification import Notification
 from vasishta.world.protocols.webhook.outcome import Action, Notify
 from vasishta.world.security.encryption import Encryption
-from vasishta.world.timer.scheduler import arm, armed, disarm, fire
+from vasishta.world.timer.scheduler import Cron, arm, armed, disarm, fire
 from vasishta.world.timer.timer import Timer, TimerConfig, words
 
 SAYS_HI = TimerConfig(cron="*/5 * * * *", outcome=Notify(message="hi"))
@@ -68,3 +70,12 @@ async def test_live_rows_are_jobs_and_a_disarmed_one_is_not(
     arm(host, connections, live)
     arm(host, connections, live)
     assert len(host.scheduler.get_jobs()) == 1
+
+
+def test_weekday_four_is_thursday_as_cron_counts_it() -> None:
+    wednesday = datetime(2026, 11, 11, 12, 0, tzinfo=UTC)
+    first = Cron("30 19 * * 4").get_next_fire_time(None, wednesday)
+    assert first == datetime(2026, 11, 12, 19, 30, tzinfo=UTC)
+    assert Cron("30 19 * * 4").get_next_fire_time(first, first) == datetime(
+        2026, 11, 19, 19, 30, tzinfo=UTC
+    )

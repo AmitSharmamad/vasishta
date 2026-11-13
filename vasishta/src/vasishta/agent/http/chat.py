@@ -34,7 +34,7 @@ from vasishta.agent.http.events import (
 )
 from vasishta.agent.http.memories import gated, weighed
 from vasishta.agent.http.threads import serde, threads
-from vasishta.agent.http.turns import Turns
+from vasishta.agent.http.turns import Payload, Turns, given
 from vasishta.agent.http.users import Me, who
 from vasishta.agent.providers.langchain.agent import Graph
 from vasishta.agent.providers.langchain.owner import config_for, owns
@@ -251,12 +251,7 @@ class Chats:
         return InputAgentState(messages=[heard(worded(message))])
 
     def turn(
-        self,
-        chat_id: str,
-        payload: InputAgentState | Command[object],
-        graph: Graph,
-        user_id: UUID,
-        before: int,
+        self, chat_id: str, payload: Payload, graph: Graph, user_id: UUID, before: int
     ) -> StreamingResponse:
         again = partial(self.events, chat_id, graph=graph, user_id=user_id)
         return self.turns.stream(chat_id, self.turns.begin(chat_id, again, payload, before))
@@ -267,7 +262,8 @@ class Chats:
         """LangGraph's two streams folded into events, one frame each; a failure ends it."""
         config = self.turns.config(chat_id, user_id)
         try:
-            async for mode, data in graph.astream(payload, config=config, stream_mode=MODES):
+            stream = graph.astream(payload, config=config, stream_mode=MODES)
+            async for mode, data in given(payload, stream):
                 for event in folded(mode, data):
                     yield frame(event)
             held = await graph.aget_state(config)

@@ -28,6 +28,7 @@ import {
   readChat,
   resumeChat,
   stopChat,
+  tellChat,
   uploadFile,
   type AgentEvent,
   type Turn,
@@ -626,11 +627,14 @@ function ChatConsole({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  /** A call the agent did not wait for is still running. Its result begins a turn on its own,
-   *  with no message from this page, so the page asks for the chat's next turn, the server
-   *  holds the call until one begins, and the page asks again while a run is still owed. */
+  /** A turn may begin on its own, with no message from this page: on the result of a call the
+   *  agent did not wait for, or on a message sent while its last turn was on its final step. So
+   *  the page asks for the chat's next turn, the server holds the call until one begins, and
+   *  the page asks again while a run is still owed. */
+  const [expecting, setExpecting] = useState(false);
   const owed =
-    !busy && entries.some((e) => e.kind === "tool" && e.result !== undefined && stillRunning(e.result));
+    !busy &&
+    (expecting || entries.some((e) => e.kind === "tool" && e.result !== undefined && stillRunning(e.result)));
   useEffect(() => {
     if (!owed || !id) return;
     const controller = new AbortController();
@@ -639,6 +643,7 @@ function ChatConsole({
       while (!controller.signal.aborted) {
         const live = await followChat(id, controller.signal, FOLLOW_WAIT).catch(() => undefined);
         if (live === undefined) return;
+        setExpecting(false);
         if (live) {
           followed = true;
           await runTurn(() => live, controller);
@@ -674,6 +679,26 @@ function ChatConsole({
     };
     return runTurn((signal) =>
       id ? resumeChat(id, outgoing, signal) : openChat(outgoing, signal),
+    );
+  };
+
+  /** A message sent while the turn runs. The server holds it for that turn, which takes it in
+   *  before its next model call; a turn already on its last step ends first, and the next one
+   *  begins on the message. Its events arrive on the stream this page already reads. */
+  const tell = (chat: string, message: string, files: Attachment[]) => {
+    push({
+      kind: "user",
+      text: message,
+      attachments: files.length ? files : undefined,
+    });
+    setExpecting(true);
+    const outgoing = {
+      text: message,
+      files: files.map((f) => f.staged_file),
+      model: prefs.model,
+    };
+    void tellChat(chat, outgoing).catch((error) =>
+      push({ kind: "error", text: String((error as Error).message ?? error) }),
     );
   };
 
@@ -750,11 +775,16 @@ function ChatConsole({
 
   const submit = () => {
     const text = draft.trim();
-    if (!text || busy || uploading) return;
+    if (!text || uploading) return;
+    // While a turn runs, a message waits for it; not before the server has named the chat the
+    // turn runs on, and not once the work has moved to another chat.
+    const running = runningRef.current;
+    if (busy && (!running || running !== id)) return;
     const files = attachments;
     setDraft("");
     setStaged({ view, files: [], error: null });
-    void send(text, files);
+    if (busy && running) tell(running, text, files);
+    else void send(text, files);
   };
 
   /** Files up to the server, one POST each; their paths ride the next message. */

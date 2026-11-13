@@ -507,7 +507,7 @@ export function Desktop({
               <Icon />
             </DockTile>
           ))}
-          <span className={cn("bg-border max-md:hidden", dock === "bottom" ? "mx-1 my-auto h-7 w-px" : "mx-auto my-1 h-px w-7")} aria-hidden />
+          <span className={cn("bg-border max-md:hidden", dock === "bottom" ? "mx-1 my-auto h-10 w-px" : "mx-auto my-1 h-px w-10")} aria-hidden />
           <DockTile
             label="Settings"
             running={wins.some((w) => inSettings(w.at))}
@@ -542,7 +542,7 @@ export function Desktop({
             tuck ? "inset-0 max-md:bottom-15" : BESIDE_DOCK[dock],
           )}
           // The stage's panel, docked on the right, takes its width from the windows (and the dock's, when it sits there).
-          style={split ? { right: dock === "right" ? `calc(${panel}px + 5rem)` : panel } : undefined}
+          style={split ? { right: dock === "right" ? `calc(${panel}px + 7rem)` : panel } : undefined}
         >
           {wins.map((w) => (
             <OsWindow
@@ -655,11 +655,11 @@ const DOCKED = new Set(["chat", "chats", ...[...DOCK, ...PLACES].map((app) => ap
  *  composer's. Under the pointer its tiles grow a little, most where it is, as
  *  a dock's do; arrow keys walk it with one tab stop. On a phone it lies along
  *  the foot as the tab bar. Still under reduced motion. */
-/** Where the windows sit beside the dock: the dock's own band (5rem) is left clear on its side; on a phone the dock is the foot's tab bar. */
+/** Where the windows sit beside the dock: the dock's own band (7rem) is left clear on its side; on a phone the dock is the foot's tab bar. */
 const BESIDE_DOCK: Record<Dock, string> = {
-  left: "inset-y-0 right-0 left-20 max-md:bottom-15 max-md:left-0",
-  right: "inset-y-0 left-0 right-20 max-md:bottom-15 max-md:right-0",
-  bottom: "inset-x-0 top-0 bottom-20 max-md:bottom-15",
+  left: "inset-y-0 right-0 left-28 max-md:bottom-15 max-md:left-0",
+  right: "inset-y-0 left-0 right-28 max-md:bottom-15 max-md:right-0",
+  bottom: "inset-x-0 top-0 bottom-28 max-md:bottom-15",
 };
 
 /** Where the dock floats, by the side Settings › Appearance gives it. */
@@ -744,7 +744,7 @@ function Dock({ side, tuck, children }: { side: Dock; tuck: boolean; children: R
       onBlur={() => tuck && go()}
       onKeyDown={walk}
       className={cn(
-        "absolute z-20 flex items-center gap-2 rounded-[22px] border border-border bg-popover/95 p-2 shadow-raised",
+        "absolute z-20 flex items-center gap-3 rounded-[32px] border border-border bg-popover/95 p-3 shadow-raised max-md:gap-2",
         DOCK_AT[side],
         tuck && "transition-[translate] duration-300 ease-(--motion-ease) motion-reduce:transition-none",
         !shown && TUCKED[side],
@@ -787,14 +787,14 @@ function DockTile({
           aria-label={label}
           aria-current={front ? "true" : undefined}
           onClick={onClick}
-          className="group/tile relative size-11 rounded-[13px] p-0 hover:bg-transparent"
+          className="group/tile relative size-16 rounded-[19px] p-0 max-md:size-11 max-md:rounded-[13px] hover:bg-transparent"
         >
           <span
             data-dock-tile
             data-dock-temporary={temporary ? "" : undefined}
             data-app={label.toLowerCase().replace(/\s+/g, "-")}
             className={cn(
-              "grid size-11 place-items-center rounded-[13px] bg-secondary text-foreground transition-[scale,background-color] duration-200 ease-(--motion-ease) group-hover/tile:bg-wash motion-reduce:transition-none [&_svg]:size-5!",
+              "grid size-16 place-items-center rounded-[19px] bg-secondary text-foreground transition-[scale,background-color] duration-200 ease-(--motion-ease) group-hover/tile:bg-wash motion-reduce:transition-none [&_svg]:size-7! max-md:size-11 max-md:rounded-[13px] max-md:[&_svg]:size-5!",
               side === "bottom" ? "origin-bottom" : side === "right" ? "origin-right" : "origin-left",
               "max-md:origin-bottom",
               running || front ? "text-foreground" : "text-muted-foreground",
@@ -809,8 +809,8 @@ function DockTile({
               className={cn(
                 "absolute rounded-full bg-foreground transition-[height,width] duration-200 ease-(--motion-ease)",
                 side === "bottom"
-                  ? cn("-bottom-[7px] left-1/2 h-1 -translate-x-1/2", front ? "w-4" : "w-1")
-                  : cn("top-1/2 w-1 -translate-y-1/2", side === "right" ? "-right-[7px]" : "-left-[7px]", front ? "h-4" : "h-1"),
+                  ? cn("-bottom-[10px] left-1/2 h-1 -translate-x-1/2", front ? "w-4" : "w-1")
+                  : cn("top-1/2 w-1 -translate-y-1/2", side === "right" ? "-right-[10px]" : "-left-[10px]", front ? "h-4" : "h-1"),
                 "max-md:top-auto max-md:-bottom-1 max-md:left-1/2 max-md:h-1 max-md:-translate-x-1/2 max-md:translate-y-0",
                 front && "max-md:w-4",
               )}

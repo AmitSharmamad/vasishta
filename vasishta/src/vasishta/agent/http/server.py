@@ -19,6 +19,7 @@ from vasishta.agent.http.notifications import Notifications
 from vasishta.agent.http.search import Documents
 from vasishta.agent.http.services import Services
 from vasishta.agent.http.settings import Shown
+from vasishta.agent.http.terminal import Terminal
 from vasishta.agent.http.timers import Timers
 from vasishta.agent.http.tools import Tools
 from vasishta.agent.http.turns import Turns
@@ -99,6 +100,7 @@ def fitted(
     built.include_router(turns.routes(), dependencies=guard)
     built.include_router(Journey(connections, graph).routes(), dependencies=guard)
     built.include_router(Tools(host, connections).routes(), dependencies=guard)
+    built.include_router(Terminal(host.config).routes(), dependencies=guard)
     built.mount("/webhooks", webhooks.inbound)
 
 

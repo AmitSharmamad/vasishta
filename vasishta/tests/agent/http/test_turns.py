@@ -11,8 +11,9 @@ from langchain_core.messages import AIMessage
 
 from tests.agent.http.test_chats import saved
 from tests.conftest import Connection, Shop
-from tests.world.fakes import Outcomes, Scripted, Transaction, graph_over, host_for, signed_in
+from tests.world.fakes import Outcomes, Scripted, Transaction, graph_over, host_for, signed_in, step
 from vasishta.agent.http.server import application
+from vasishta.agent.providers.langchain.interrupts import Interrupts
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import pauses
 from vasishta.world.security.encryption import Encryption
@@ -44,6 +45,19 @@ async def client(
     connections = Transaction(connection).connections
     model = Scripted(replies=[AIMessage(content="hello"), AIMessage(content="again")])
     kept = [pauses(), Pointers(host.config.window_tokens), waiting]
+    graph = graph_over(host, connections, model, kept, await saved(connection))
+    return await signed_in(application(host, connections, graph))
+
+
+async def working(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection, waiting: Waiting
+) -> httpx.AsyncClient:
+    """The app over a model that makes one call and then answers, held before each reply."""
+    host = host_for(shop.app, encryption, Outcomes(), files=folder)
+    connections = Transaction(connection).connections
+    look = step("b1", "bash", reason="look around", script="echo here")
+    model = Scripted(replies=[look, AIMessage(content="did both")])
+    kept = [pauses(), Pointers(host.config.window_tokens), waiting, Interrupts()]
     graph = graph_over(host, connections, model, kept, await saved(connection))
     return await signed_in(application(host, connections, graph))
 
@@ -83,7 +97,7 @@ async def test_a_turn_runs_to_its_end_when_its_reader_leaves(
         assert read[-1]["content"].endswith("again")
 
 
-async def test_a_running_turn_is_followed_from_its_first_event_and_takes_no_other_turn(
+async def test_a_running_turn_is_followed_from_its_first_event(
     shop: Shop, encryption: Encryption, folder: Path, connection: Connection
 ) -> None:
     waiting = Waiting()
@@ -96,8 +110,6 @@ async def test_a_running_turn_is_followed_from_its_first_event_and_takes_no_othe
         read = (await http.get(f"/chats/{chat}")).json()
         assert kinds(read) == ["message", "answer", "message"]
         assert read[-1]["content"].endswith("and you")
-        busy = await http.post(f"/chats/{chat}", json={"text": "one more"})
-        assert (busy.status_code, busy.json()["refusal"]) == (409, "not_live")
         late = asyncio.create_task(http.get(f"/chats/{chat}/turn"))
         waiting.free.set()
         followed = await late
@@ -126,3 +138,42 @@ async def test_a_stopped_turn_ends_where_it_is_and_the_chat_takes_the_next(
         assert kinds(read) == ["message", "answer", "message", "message", "answer"]
         missing = await http.post("/chats/nothing/stop")
         assert (missing.status_code, missing.json()["refusal"]) == (422, "malformed_call")
+
+
+async def test_a_message_sent_while_a_turn_runs_goes_in_before_its_next_model_call(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection
+) -> None:
+    waiting = Waiting()
+    async with await working(shop, encryption, folder, connection, waiting) as http:
+        turn = asyncio.create_task(http.post("/chats", json={"text": "look"}))
+        await waiting.asked.wait()
+        chat = (await http.get("/chats")).json()["chats"][0]["id"]
+        more = asyncio.create_task(http.post(f"/chats/{chat}", json={"text": "and say so"}))
+        decided = await http.post(f"/chats/{chat}", json={"approve": True})
+        assert (decided.status_code, decided.json()["refusal"]) == (409, "not_live")
+        waiting.free.set()
+        assert (await more).text == (await turn).text
+        read = (await http.get(f"/chats/{chat}")).json()
+        assert kinds(read) == ["message", "tool_call", "tool_result", "message", "answer"]
+        assert read[3]["content"].endswith("and say so")
+
+
+async def test_a_message_sent_on_a_turns_last_model_call_begins_the_next_turn(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection
+) -> None:
+    waiting = Waiting()
+    async with await client(shop, encryption, folder, connection, waiting) as http:
+        turn = asyncio.create_task(http.post("/chats", json={"text": "hi"}))
+        await waiting.asked.wait()
+        chat = (await http.get("/chats")).json()["chats"][0]["id"]
+        more = asyncio.create_task(http.post(f"/chats/{chat}", json={"text": "and you"}))
+        waiting.free.set()
+        assert "hello" in (await turn).text
+        assert (await more).status_code == httpx.codes.OK
+        await ended(http, chat)
+        read = (await http.get(f"/chats/{chat}")).json()
+        assert kinds(read) == ["message", "answer", "message", "answer"]
+        assert (read[2]["content"].endswith("and you"), read[3]["content"].endswith("again")) == (
+            True,
+            True,
+        )

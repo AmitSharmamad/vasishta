@@ -11,7 +11,7 @@ import { find } from "@/app/os/actions";
 import type { ChatRow, Hit } from "@/lib/agent";
 import { Icons } from "@/lib/icons";
 import { Mark } from "@/lib/marks";
-import { docHref, searchHref } from "@/lib/search-url";
+import { docHref } from "@/lib/search-url";
 import { Working } from "@/components/motion";
 import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
 import { askHref } from "@/components/app/link-menu";
@@ -150,8 +150,8 @@ export function Spotlight({
             ) : null}
             <CommandGroup heading={asking ? <span className="flex items-center gap-2">What services can do <Working /></span> : "What services can do"}>
               {hits.map((hit) => (
-                <Menu key={hit.id} items={menuOf(docHref({ id: hit.id, q: words }))}>
-<CommandItem value={`doc ${hit.id}`} onSelect={() => go(docHref({ id: hit.id, q: words }))} className="items-start">
+                <Menu key={hit.id} items={menuOf(docHref({ id: hit.id }))}>
+<CommandItem value={`doc ${hit.id}`} onSelect={() => go(docHref({ id: hit.id }))} className="items-start">
                   <Mark slug={hit.service} className="mt-1" />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate font-mono text-xs text-foreground">{hit.key}</span>
@@ -160,10 +160,6 @@ export function Spotlight({
                 </CommandItem>
 </Menu>
               ))}
-              <CommandItem value="search" onSelect={() => go(searchHref({ q: words }))}>
-                <Icons.Search />
-                <span className="truncate">Search all for “{words}”</span>
-              </CommandItem>
             </CommandGroup>
           </CommandList>
         )}

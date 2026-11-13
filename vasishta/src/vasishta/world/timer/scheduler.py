@@ -3,11 +3,22 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
-from apscheduler.triggers.cron import CronTrigger
+from apscheduler.triggers.base import BaseTrigger
+from cronsim import CronSim
 
 from vasishta.host import Connections, Host
 from vasishta.world.protocols.webhook.event import Event
 from vasishta.world.timer.timer import Timer
+
+
+class Cron(BaseTrigger):
+    """A cron line as the job's trigger, its weekdays counted as cron counts them."""
+
+    def __init__(self, line: str) -> None:
+        self.line = line
+
+    def get_next_fire_time(self, previous_fire_time: datetime | None, now: datetime) -> datetime:
+        return next(CronSim(self.line, previous_fire_time or now))
 
 
 async def fire(host: Host, connections: Connections, timer_id: UUID) -> None:
@@ -28,9 +39,12 @@ def arm(host: Host, connections: Connections, timer: Timer) -> None:
     """The row's job, replacing the one it had; coalesced, so a late loop fires it once."""
     if host.scheduler.get_job(str(timer.id)) is not None:
         disarm(host, timer)
-    trigger = CronTrigger.from_crontab(timer.config.cron, timezone=UTC)
     host.scheduler.add_job(
-        fire, trigger, args=[host, connections, timer.id], id=str(timer.id), coalesce=True
+        fire,
+        Cron(timer.config.cron),
+        args=[host, connections, timer.id],
+        id=str(timer.id),
+        coalesce=True,
     )
 
 

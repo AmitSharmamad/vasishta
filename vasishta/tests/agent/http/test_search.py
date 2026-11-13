@@ -74,3 +74,15 @@ async def test_the_measure_counts_the_users_searches_and_clicks(
         "mean_position": None,
         "followed": 0,
     }
+
+
+async def test_a_services_documents_list_by_key_and_an_unknown_name_lists_none(
+    client: httpx.AsyncClient, connection: Connection, service_id: UUID
+) -> None:
+    cursor = await connection.execute(
+        "SELECT id, key FROM world.documents WHERE service_id = %s ORDER BY key", (service_id,)
+    )
+    rows = await cursor.fetchall()
+    listed = (await client.get("/services/shop/documents")).json()
+    assert listed == [{"id": shown("document", row["id"]), "key": row["key"]} for row in rows]
+    assert (await client.get("/services/nothing/documents")).json() == []

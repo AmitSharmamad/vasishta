@@ -1,6 +1,8 @@
 """What the three timer tools take and answer; the model names a timer as timer#hash."""
 
-from apscheduler.triggers.cron import CronTrigger
+from datetime import UTC, datetime
+
+from cronsim import CronSim, CronSimError
 from pydantic import BaseModel, Field, field_validator
 
 from vasishta.pointers import TimerId, TimerPointer
@@ -20,7 +22,10 @@ class ScheduleCall(BaseModel):
     @field_validator("cron")
     @classmethod
     def parses(cls, line: str) -> str:
-        CronTrigger.from_crontab(line)
+        try:
+            CronSim(line, datetime.now(UTC))
+        except CronSimError as error:
+            raise ValueError(str(error)) from error
         return line
 
 
