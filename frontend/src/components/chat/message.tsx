@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import { Icons } from "@/lib/icons";
+import { serviceHref } from "@/lib/gate";
 import { handOff } from "@/lib/hand-off";
 import { Count } from "@/components/motion";
 import { Button } from "@/components/ui/button";
@@ -894,7 +895,7 @@ export function PermissionCard({
         action={
           one && allowed ? (
             <Button variant="ghost" size="sm" asChild className="h-7 text-muted-foreground">
-              <Link href={`/services/${encodeURIComponent(one)}`}>Open {one}</Link>
+              <Link href={serviceHref(one)}>Open {one}</Link>
             </Button>
           ) : null
         }

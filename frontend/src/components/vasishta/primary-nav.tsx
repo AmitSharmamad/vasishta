@@ -62,7 +62,6 @@ export const LINKS: NavLink[] = [
   { href: "/clock", label: "Clock", Icon: Icons.Timer },
   { href: "/memories", label: "Memories", Icon: Icons.Memory },
   { href: "/journey", label: "Timeline", Icon: Icons.Journey },
-  { href: "/services", label: "Services", Icon: Icons.Services, menu: true },
   { href: "/tools", label: "Tools", Icon: Icons.Tools, menu: true },
   // Notifications stays off the rail: the bell opens it.
   { href: "/admin/notifications", label: "Notifications", Icon: Icons.Notifications, hidden: true },

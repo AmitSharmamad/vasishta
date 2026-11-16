@@ -14,7 +14,7 @@ SERVICE = {
         "prefix": "Bearer",
         "allowed_hosts": ["api.example.test"],
     },
-    "pieces": [
+    "documents": [
         {
             "key": "GET /things",
             "searchable": "List things",

@@ -116,7 +116,7 @@ export function outcomeOf(name: string, body: string, failed: boolean): string {
       return found.total === 0 ? "no hits" : `${plural(found.hits.length, "hit")} of ${found.total}`;
     }
     case "fetch": {
-      const docs = piecesOf(body).length;
+      const docs = documentsOf(body).length;
       return plural(docs, "doc");
     }
     case "install":
@@ -841,36 +841,36 @@ function SearchHit({ hit }: { hit: Hit }) {
   );
 }
 
-/** The fetch reply: one piece per key, as written. */
-function piecesOf(body: string): { [key: string]: Json }[] {
+/** The fetch reply: one document per key, as written. */
+function documentsOf(body: string): { [key: string]: Json }[] {
   const list = parseJson(body);
   return Array.isArray(list) ? list.map(asRecord).filter((c): c is { [key: string]: Json } => c !== null) : [];
 }
 
 function docs(ctx: Ctx): { status: ReactNode; views: View[] } {
-  const pieces = piecesOf(ctx.body);
+  const documents = documentsOf(ctx.body);
   return {
-    status: ok(`${pieces.length} piece${pieces.length === 1 ? "" : "s"}`),
+    status: ok(`${documents.length} document${documents.length === 1 ? "" : "s"}`),
     views: [
       {
-        key: "pieces",
-        label: "Pieces",
+        key: "documents",
+        label: "Documents",
         long: ctx.body.length > LONG,
         render: () => (
           <div className="grid gap-4 divide-y divide-border-muted [&>*:not(:first-child)]:pt-4">
-            {pieces.map((piece, i) => {
-              // Each piece opens with its pointer, document#id, the one a call cites; the
+            {documents.map((doc, i) => {
+              // Each document opens with its pointer, document#id, the one a call cites; the
               // rest is the operation as the service's documentation wrote it.
-              const pointer = typeof piece.document === "string" ? piece.document : null;
-              const { document: _document, ...rest } = piece;
+              const pointer = typeof doc.document === "string" ? doc.document : null;
+              const { document: _document, ...rest } = doc;
               void _document;
-              const content = String(piece.content ?? "");
-              const parsed = piece.content === undefined ? rest : parseJson(content);
+              const content = String(doc.content ?? "");
+              const parsed = doc.content === undefined ? rest : parseJson(content);
               return (
-                <div key={pointer ?? String(piece.key ?? i)} className="grid gap-2">
+                <div key={pointer ?? String(doc.key ?? i)} className="grid gap-2">
                   <p className="flex items-center gap-2 font-mono text-xs">
-                    {pointer ? <PointerChip pointer={pointer} own /> : <span className="text-foreground">{String(piece.key)}</span>}
-                    {piece.writes === true ? <span className="text-muted-foreground">· writes</span> : null}
+                    {pointer ? <PointerChip pointer={pointer} own /> : <span className="text-foreground">{String(doc.key)}</span>}
+                    {doc.writes === true ? <span className="text-muted-foreground">· writes</span> : null}
                   </p>
                   {parsed !== null && typeof parsed === "object" ? (
                     <JsonTree value={parsed} />
@@ -1036,7 +1036,7 @@ function installed(ctx: Ctx): { status: ReactNode; views: View[] } {
     { key: "rows", label: "Services", long: rows.length > 8, render: () => <ServiceOutcomes outcomes={outcomes} word={checked ? "check out" : "installed"} /> },
   ];
   if (judged.length) {
-    views.push({ key: "pieces", label: "Pieces", long: judged.length > 12, render: () => <RecordGrid columns={["service", "key", "unit", "effect", "flag"]} rows={judged} /> });
+    views.push({ key: "documents", label: "Documents", long: judged.length > 12, render: () => <RecordGrid columns={["service", "key", "unit", "effect", "flag"]} rows={judged} /> });
   }
   return { status, views };
 }

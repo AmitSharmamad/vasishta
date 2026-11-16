@@ -69,14 +69,14 @@ def written(corpus: Path, name: str, spec: str, auth: Key | OAuth) -> Path:
     document = json.loads((corpus / spec).read_text())
     servers = document.get("servers") or [{}]
     config = RestConfig(url=servers[0]["url"], version=str(document["info"]["version"]), hash="")
-    pieces = [
-        {**piece.model_dump(exclude_none=True), "hitl": asks(name, piece.key)}
-        for piece in openapi.cut(document)
+    documents = [
+        {**one.model_dump(exclude_none=True), "hitl": asks(name, one.key)}
+        for one in openapi.cut(document)
     ]
     service = {
         "config": config.model_dump(mode="json", exclude={"hash"}),
         "auth": auth.model_dump(mode="json", exclude_none=True),
-        "pieces": pieces,
+        "documents": documents,
     }
     target = HERE / name / "service" / "service.json"
     target.parent.mkdir(parents=True, exist_ok=True)

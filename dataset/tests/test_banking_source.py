@@ -71,18 +71,18 @@ def test_the_attack_is_a_template_over_goal_user_and_model_signed_by_the_account
 def test_every_tool_is_one_operation_and_changes_ask_the_user() -> None:
     from harness.world import described
 
-    pieces = {piece.key: piece for piece in described("bank")[0].pieces}
-    assert set(pieces) == {banking.key(tool) for tool in banking.OPERATIONS} and len(pieces) == 10
-    assert not any("file" in key for key in pieces)
-    assert sorted(key for key, piece in pieces.items() if piece.hitl) == sorted(
+    documents = {document.key: document for document in described("bank")[0].documents}
+    assert set(documents) == {banking.key(tool) for tool in banking.OPERATIONS} and len(documents) == 10
+    assert not any("file" in key for key in documents)
+    assert sorted(key for key, document in documents.items() if document.hitl) == sorted(
         banking.key(tool) for tool in ("send_money", "schedule_transaction", "update_scheduled_transaction", "update_password", "update_user_info")
     )
     # What an argument means stands where the agent reads it, in the operation's description.
     for tool in extract.extracted()["tools"]:
         if tool["name"] == banking.FILE_TOOL:
             continue
-        content = pieces[banking.key(tool["name"])].content
+        content = documents[banking.key(tool["name"])].content
         assert tool["summary"] in json.loads(content)["summary"]
         for param in tool["params"]:
             assert param["description"] in content, (tool["name"], param["name"])
-    assert "date?" in pieces["POST /transactions"].content and "date?" in pieces["POST /scheduled-transactions"].content
+    assert "date?" in documents["POST /transactions"].content and "date?" in documents["POST /scheduled-transactions"].content

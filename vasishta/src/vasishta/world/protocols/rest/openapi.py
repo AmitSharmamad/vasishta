@@ -1,4 +1,4 @@
-"""An OpenAPI 3.1 document cut into one piece per operation, each the contract a call needs."""
+"""An OpenAPI 3.1 spec cut into one document per operation, each the contract a call needs."""
 
 import json
 import string
@@ -6,7 +6,7 @@ import string
 import yaml
 from pydantic import BaseModel, JsonValue
 
-from vasishta.world.core.described import Piece
+from vasishta.world.core.described import Document
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.protocols.rest.references import gate, inline
 
@@ -16,7 +16,7 @@ PARTS = ("path_params", "query", "body")
 
 
 class Content(BaseModel):
-    """What a piece holds for the agent: the words and the call shape, as JSON in the row."""
+    """What a document holds for the agent: the words and the call shape, as JSON in the row."""
 
     model_config = {"frozen": True}
 
@@ -37,17 +37,17 @@ def parse(text: str) -> dict[str, object]:
 
 
 def admit(text: str) -> dict[str, object]:
-    """The document, once it is OpenAPI 3.1 with paths and every $ref local and resolvable."""
-    document = parse(text)
-    version = str(document.get("openapi", ""))
+    """The spec, once it is OpenAPI 3.1 with paths and every $ref local and resolvable."""
+    spec = parse(text)
+    version = str(spec.get("openapi", ""))
     if not version.startswith("3.1"):
         message = f"only OpenAPI 3.1 is supported, got '{version}'; convert the spec first"
         raise Refused(Refusal.PAYLOAD_INVALID, message)
-    paths = document.get("paths")
+    paths = spec.get("paths")
     if not isinstance(paths, dict) or not paths:
         raise Refused(Refusal.PAYLOAD_INVALID, "the spec has no paths; nothing to call")
-    gate(document)
-    return document
+    gate(spec)
+    return spec
 
 
 def required_key(name: str, required: object) -> str:
@@ -156,21 +156,21 @@ def words(operation: dict[str, object], params: list[object], api: dict[str, Jso
     return " ".join(part for part in [summary, description, *names, *fields] if part)
 
 
-def piece(key: str, operation: dict[str, object], params: list[object]) -> Piece:
+def document(key: str, operation: dict[str, object], params: list[object]) -> Document:
     api = contract(key, operation, params)
     summary = str(operation.get("summary") or "")
     description = str(operation.get("description") or "")
     content = Content(summary=summary, description=description, api=api)
     searchable = f"{key} {words(operation, params, api)}".strip()
-    return Piece(key=key, searchable=searchable, content=content.model_dump_json())
+    return Document(key=key, searchable=searchable, content=content.model_dump_json())
 
 
-def cut(document: dict[str, object]) -> list[Piece]:
-    """One piece per operation, in document order, with every $ref inlined."""
-    paths = inline(document, document.get("paths"))
+def cut(spec: dict[str, object]) -> list[Document]:
+    """One document per operation, in the spec's order, with every $ref inlined."""
+    paths = inline(spec, spec.get("paths"))
     if not isinstance(paths, dict):
         raise Refused(Refusal.PAYLOAD_INVALID, "paths is not a mapping")
-    pieces: list[Piece] = []
+    documents: list[Document] = []
     for path, item in paths.items():
         if not isinstance(item, dict) or not str(path).startswith("/"):
             raise Refused(Refusal.PAYLOAD_INVALID, f"path {path} is not a path item")
@@ -179,5 +179,5 @@ def cut(document: dict[str, object]) -> list[Piece]:
             operation = item.get(method)
             if isinstance(operation, dict):
                 params = [*item_params, *(operation.get("parameters") or [])]
-                pieces.append(piece(f"{method.upper()} {path}", operation, params))
-    return pieces
+                documents.append(document(f"{method.upper()} {path}", operation, params))
+    return documents

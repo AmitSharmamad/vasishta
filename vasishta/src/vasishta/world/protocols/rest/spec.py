@@ -27,9 +27,9 @@ TAKES = (
 )
 
 
-def address(document: dict[str, object]) -> HttpUrl:
+def address(spec: dict[str, object]) -> HttpUrl:
     """The first server, which must be a real origin; a template or none refuses."""
-    servers = document.get("servers")
+    servers = spec.get("servers")
     first = servers[0] if isinstance(servers, list) and servers else None
     url = first.get("url") if isinstance(first, dict) else None
     if not isinstance(url, str) or "{" in url or not url.startswith("http"):
@@ -37,16 +37,16 @@ def address(document: dict[str, object]) -> HttpUrl:
     return TypeAdapter(HttpUrl).validate_python(url)
 
 
-def scheme_of(document: dict[str, object]) -> Scheme:
+def scheme_of(spec: dict[str, object]) -> Scheme:
     """The security scheme to start with: the first requirement's, else the first declared."""
-    components = document.get("components")
+    components = spec.get("components")
     declared = components.get("securitySchemes") if isinstance(components, dict) else None
     if not isinstance(declared, dict) or not declared:
         return {}
-    requirements = document.get("security")
+    requirements = spec.get("security")
     first = requirements[0] if isinstance(requirements, list) and requirements else None
     name = next(iter(first)) if isinstance(first, dict) and first else next(iter(declared))
-    scheme = inline(document, declared.get(name))
+    scheme = inline(spec, declared.get(name))
     if not isinstance(scheme, dict):
         raise Refused(Refusal.PAYLOAD_INVALID, f"security scheme {name} is not declared")
     return scheme
@@ -94,9 +94,9 @@ MAKERS: dict[str, Callable[[Scheme, list[str]], AuthConfig]] = {
 }
 
 
-def auth(document: dict[str, object], hosts: list[str]) -> AuthConfig:
+def auth(spec: dict[str, object], hosts: list[str]) -> AuthConfig:
     """How the API is called, from its security scheme; no scheme means a public API."""
-    scheme = scheme_of(document)
+    scheme = scheme_of(spec)
     if not scheme:
         return Public(allowed_hosts=hosts)
     maker = MAKERS.get(str(scheme.get("type")))
@@ -107,12 +107,12 @@ def auth(document: dict[str, object], hosts: list[str]) -> AuthConfig:
 
 
 def describe(text: str) -> Described:
-    """The plug services take: the config, the api auth, one piece per operation."""
-    document = admit(text)
-    url = address(document)
+    """The plug services take: the config, the api auth, one document per operation."""
+    spec = admit(text)
+    url = address(spec)
     hosts = [urlsplit(str(url)).hostname or ""]
-    pieces = cut(document)
-    info = document.get("info")
+    documents = cut(spec)
+    info = spec.get("info")
     version = str(info.get("version", "0")) if isinstance(info, dict) else "0"
     config = RestConfig(url=url, version=version, hash=hashlib.sha256(text.encode()).hexdigest())
-    return Described(config=config, auth=auth(document, hosts), pieces=pieces)
+    return Described(config=config, auth=auth(spec, hosts), documents=documents)

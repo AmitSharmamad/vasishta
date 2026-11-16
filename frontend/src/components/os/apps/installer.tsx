@@ -11,6 +11,7 @@
 // other way round: what goes with the package, and Uninstall as the one approval.
 import { useEffect, useState } from "react";
 import type { AppRow } from "@/lib/agent";
+import { serviceHref } from "@/lib/gate";
 import { Icons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Working } from "@/components/motion";
@@ -126,7 +127,7 @@ function Installer({ file }: { file: { path: string; name: string } | null }) {
       title: "A service the agent can call",
       line: [signsIn ? `Signs in with ${signsIn}` : "Needs no sign-in", `${facts.documents} documents the agent can search`].join(" · "),
       note: !signsIn ? "" : done ? "Connect it so the agent can call it." : "You connect it after it is in.",
-      action: done && signsIn ? { label: "Connect", onClick: () => go(`/services?open=${encodeURIComponent(facts.name)}`) } : null,
+      action: done && signsIn ? { label: "Connect", onClick: () => go(serviceHref(facts.name)) } : null,
     });
   }
   if (facts?.app) {

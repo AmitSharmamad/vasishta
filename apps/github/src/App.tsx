@@ -126,7 +126,7 @@ export function GitHubApp() {
         <p className="text-lg font-semibold">{trouble.connect ? "GitHub isn’t connected yet" : "Couldn’t reach GitHub"}</p>
         <p className="max-w-md text-ui text-muted-foreground">{trouble.message}</p>
         {trouble.connect ? (
-          <Button className="bg-success text-background hover:bg-success/90" onClick={() => router.push(`/services?open=${SERVICE}`)}>
+          <Button className="bg-success text-background hover:bg-success/90" onClick={() => router.push(`/applications?open=${SERVICE}`)}>
             Connect GitHub
           </Button>
         ) : null}

@@ -314,7 +314,7 @@ body:has([data-os-desktop][data-hue="ember"]),
 /* The surfaces in that hue: the same steps as the slate (inset → page → card →
    popover), each lifted a touch toward the colour. Inks stay as they are, so
    contrast holds on every one. */
-body:has([data-os-desktop]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"]):not([data-hue="graphite"])) {
+body:has([data-os-desktop]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"]):not([data-hue="graphite"])) {
   --background: oklch(0.18 calc(var(--os-chroma) * 0.4) var(--os-hue));
   --color-canvas: oklch(0.18 calc(var(--os-chroma) * 0.4) var(--os-hue));
   --card: oklch(0.21 calc(var(--os-chroma) * 0.42) var(--os-hue));
@@ -324,7 +324,7 @@ body:has([data-os-desktop]:not([data-look="parchment"], [data-look="retro"], [da
   --inset: oklch(0.16 calc(var(--os-chroma) * 0.36) var(--os-hue));
   --field: oklch(0.155 calc(var(--os-chroma) * 0.36) var(--os-hue));
 }
-:root[data-mode="light"] body:has([data-os-desktop]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"]):not([data-hue="graphite"])) {
+:root[data-mode="light"] body:has([data-os-desktop]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"]):not([data-hue="graphite"])) {
   --background: oklch(0.985 calc(var(--os-chroma) * 0.12) var(--os-hue));
   --color-canvas: oklch(0.985 calc(var(--os-chroma) * 0.12) var(--os-hue));
   --card: oklch(0.993 calc(var(--os-chroma) * 0.08) var(--os-hue));
@@ -341,31 +341,31 @@ body:has([data-os-desktop]:not([data-look="parchment"], [data-look="retro"], [da
    Lines: fine contour arcs. Grid: a hairline grid that fades out toward the
    edges. Dark draws them deep, light draws them pale, and every pool of
    colour is kept soft (well under the text's contrast), so ink reads on all. */
-:is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="mesh"] {
+:is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="mesh"] {
   background-image:
     radial-gradient(70% 60% at 0% 0%, oklch(0.38 var(--os-chroma) var(--os-hue) / 0.25), transparent 70%),
     radial-gradient(55% 55% at 100% 8%, oklch(0.32 calc(var(--os-chroma) * 0.8) calc(var(--os-hue) + 45) / 0.2), transparent 70%),
     radial-gradient(70% 70% at 70% 100%, oklch(0.34 var(--os-chroma) calc(var(--os-hue) - 30) / 0.18), transparent 70%),
     linear-gradient(oklch(0.17 calc(var(--os-chroma) * 0.25) var(--os-hue)), oklch(0.15 calc(var(--os-chroma) * 0.2) var(--os-hue)));
 }
-:is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="horizon"] {
+:is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="horizon"] {
   background-image:
     radial-gradient(130% 80% at 50% 112%, oklch(0.62 var(--os-chroma) var(--os-hue) / 0.25), oklch(0.42 calc(var(--os-chroma) * 0.9) var(--os-hue) / 0.13) 38%, transparent 72%),
     linear-gradient(oklch(0.14 calc(var(--os-chroma) * 0.2) var(--os-hue)), oklch(0.19 calc(var(--os-chroma) * 0.35) var(--os-hue)));
 }
-:is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="grain"] {
+:is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="grain"] {
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
     radial-gradient(90% 80% at 20% 10%, oklch(0.3 var(--os-chroma) var(--os-hue) / 0.23), transparent 70%),
     linear-gradient(150deg, oklch(0.21 calc(var(--os-chroma) * 0.5) var(--os-hue)), oklch(0.14 calc(var(--os-chroma) * 0.3) calc(var(--os-hue) + 30)));
 }
-:is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="lines"] {
+:is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="lines"] {
   background-image:
     repeating-radial-gradient(ellipse 150% 100% at 15% 125%, transparent 0 38px, oklch(0.6 var(--os-chroma) var(--os-hue) / 0.16) 38px 39px),
     radial-gradient(80% 70% at 15% 100%, oklch(0.3 var(--os-chroma) var(--os-hue) / 0.17), transparent 70%),
     linear-gradient(oklch(0.16 calc(var(--os-chroma) * 0.2) var(--os-hue)), oklch(0.17 calc(var(--os-chroma) * 0.25) var(--os-hue)));
 }
-:is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="grid"] {
+:is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="grid"] {
   background-image:
     radial-gradient(85% 75% at 50% 35%, transparent 35%, oklch(0.16 calc(var(--os-chroma) * 0.2) var(--os-hue)) 100%),
     linear-gradient(oklch(0.7 var(--os-chroma) var(--os-hue) / 0.08) 1px, transparent 1px),
@@ -376,12 +376,12 @@ body:has([data-os-desktop]:not([data-look="parchment"], [data-look="retro"], [da
 }
 /* A photograph (lib/wallpapers.ts): the picture itself, filling the desktop,
    under a faint veil in dark so the bars and the chat's words sit calm on it. */
-:is([data-os-desktop], [data-os-swatch])[data-os-photo]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"]) {
+:is([data-os-desktop], [data-os-swatch])[data-os-photo]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"]) {
   background-image: linear-gradient(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.18)), var(--os-photo);
   background-size: cover;
   background-position: center;
 }
-:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch])[data-os-photo]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"]) {
+:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch])[data-os-photo]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"]) {
   background-image: var(--os-photo);
 }
 /* The colour's own dot in Settings: the hue itself, mid-light, so it reads on either mode. */
@@ -390,46 +390,46 @@ body:has([data-os-desktop]:not([data-look="parchment"], [data-look="retro"], [da
 }
 
 /* A swatch is small: its lines and grid are drawn closer. */
-[data-os-swatch]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="lines"] {
+[data-os-swatch]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="lines"] {
   background-image:
     repeating-radial-gradient(ellipse 150% 100% at 15% 125%, transparent 0 11px, oklch(0.6 var(--os-chroma) var(--os-hue) / 0.22) 11px 12px),
     linear-gradient(oklch(0.16 calc(var(--os-chroma) * 0.2) var(--os-hue)), oklch(0.17 calc(var(--os-chroma) * 0.25) var(--os-hue)));
 }
-[data-os-swatch]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="grid"] {
+[data-os-swatch]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="grid"] {
   background-size: auto, 10px 10px, 10px 10px, auto, auto;
 }
 
 /* Light: the same backgrounds drawn pale. */
-:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="mesh"] {
+:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="mesh"] {
   background-image:
     radial-gradient(70% 60% at 0% 0%, oklch(0.9 var(--os-chroma) var(--os-hue) / 0.26), transparent 70%),
     radial-gradient(55% 55% at 100% 8%, oklch(0.92 calc(var(--os-chroma) * 0.8) calc(var(--os-hue) + 45) / 0.23), transparent 70%),
     radial-gradient(70% 70% at 70% 100%, oklch(0.91 var(--os-chroma) calc(var(--os-hue) - 30) / 0.2), transparent 70%),
     linear-gradient(oklch(0.985 calc(var(--os-chroma) * 0.1) var(--os-hue)), oklch(0.975 calc(var(--os-chroma) * 0.12) var(--os-hue)));
 }
-:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="horizon"] {
+:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="horizon"] {
   background-image:
     radial-gradient(120% 60% at 50% 118%, oklch(0.84 var(--os-chroma) var(--os-hue) / 0.25), oklch(0.93 calc(var(--os-chroma) * 0.6) var(--os-hue) / 0.13) 42%, transparent 75%),
     linear-gradient(oklch(0.99 calc(var(--os-chroma) * 0.05) var(--os-hue)), oklch(0.975 calc(var(--os-chroma) * 0.1) var(--os-hue)));
 }
-:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="grain"] {
+:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="grain"] {
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
     radial-gradient(90% 80% at 20% 10%, oklch(0.92 var(--os-chroma) var(--os-hue) / 0.26), transparent 70%),
     linear-gradient(150deg, oklch(0.97 calc(var(--os-chroma) * 0.2) var(--os-hue)), oklch(0.985 calc(var(--os-chroma) * 0.08) calc(var(--os-hue) + 30)));
 }
-:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="lines"] {
+:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="lines"] {
   background-image:
     repeating-radial-gradient(ellipse 150% 100% at 15% 125%, transparent 0 38px, oklch(0.55 var(--os-chroma) var(--os-hue) / 0.14) 38px 39px),
     radial-gradient(80% 70% at 15% 100%, oklch(0.92 var(--os-chroma) var(--os-hue) / 0.2), transparent 70%),
     linear-gradient(oklch(0.99 calc(var(--os-chroma) * 0.05) var(--os-hue)), oklch(0.98 calc(var(--os-chroma) * 0.08) var(--os-hue)));
 }
-:root[data-mode="light"] [data-os-swatch]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="lines"] {
+:root[data-mode="light"] [data-os-swatch]:not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="lines"] {
   background-image:
     repeating-radial-gradient(ellipse 150% 100% at 15% 125%, transparent 0 11px, oklch(0.55 var(--os-chroma) var(--os-hue) / 0.22) 11px 12px),
     linear-gradient(oklch(0.99 calc(var(--os-chroma) * 0.05) var(--os-hue)), oklch(0.98 calc(var(--os-chroma) * 0.08) var(--os-hue)));
 }
-:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"])[data-wallpaper="grid"] {
+:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch]):not([data-look="parchment"], [data-look="retro"], [data-look="jarvis"], [data-look="minimal"], [data-look="notebook"], [data-look="zen"], [data-look="arch"])[data-wallpaper="grid"] {
   background-image:
     radial-gradient(85% 75% at 50% 35%, transparent 35%, oklch(0.99 calc(var(--os-chroma) * 0.05) var(--os-hue)) 100%),
     linear-gradient(oklch(0.4 var(--os-chroma) var(--os-hue) / 0.08) 1px, transparent 1px),
@@ -1690,3 +1690,120 @@ body:has([data-os-desktop][data-look="zen"]) {
   [data-zen-cloud] { display: none; }
 }
 :root[data-motion="reduce"] [data-zen-cloud] { display: none; }
+
+/* ── Arch: a tiling desktop on Arch Linux ────────────────────────────────────
+   Settings › Appearance › Look › Arch. Dark whatever the mode, its tokens on
+   the body so menus and dialogs wear it too. Near-black ground, Arch blue
+   (#1793d1) for the main action, focus and the edges of what floats; saffron
+   still means only what waits on you. Square corners, 1px blue edges, a solid
+   status bar with a blue rule under it, and the whole interface in JetBrains
+   Mono, a face Arch users set in their terminals. Its tokens sit after the
+   faces, so the mono wins over a picked typeface. */
+body:has([data-os-desktop][data-look="arch"]) {
+  --radius: 0.125rem;
+  --arch-blue: #1793d1;
+  --color-canvas: #0f1115;
+  --color-ink: #e6edf3;
+  --color-dim: #a7b1bd;
+  --color-faint: #8f99a5;
+  --color-line: #3a4350;
+  --color-accent: #e9b25c; /* saffron: what waits on you */
+  --color-success: #5fd38d;
+  --color-warning: #f0a35e;
+  --color-danger: #ff7b72;
+  --color-paused: #c39bff;
+  --color-info: #4fb6ec;
+  --color-accent-foreground: #0f1115;
+  --background: var(--color-canvas);
+  --foreground: var(--color-ink);
+  --card: #161a20;
+  --card-foreground: var(--color-ink);
+  --popover: #1b2028;
+  --popover-foreground: var(--color-ink);
+  --primary: var(--arch-blue);
+  --primary-foreground: #0b0d10;
+  --secondary: #222831;
+  --secondary-foreground: var(--color-ink);
+  --muted: #161a20;
+  --muted-foreground: var(--color-dim);
+  --destructive: var(--color-danger);
+  --destructive-fill: #c4342b;
+  --border: rgb(23 147 209 / 0.22);
+  --input: rgb(23 147 209 / 0.6);
+  --field: #0b0d10;
+  --ring: var(--arch-blue);
+  --wash: rgb(23 147 209 / 0.1);
+  --wash-foreground: var(--color-ink);
+  --inset: #0b0d10;
+  --border-muted: rgb(23 147 209 / 0.14);
+  --shadow-card: 0 0 0 1px rgb(23 147 209 / 0.12);
+  --shadow-raised: 0 0 0 1px rgb(23 147 209 / 0.45), 0 16px 32px -8px rgb(0 0 0 / 0.75);
+  --shadow-field: inset 0 0 0 1px rgb(23 147 209 / 0.2);
+  --shadow-bar: 0 1px 0 0 var(--arch-blue);
+  --font-stack: var(--os-arch), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-prose: var(--os-arch), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-mono: var(--os-arch), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+body:has([data-os-desktop][data-look="arch"]) ::selection {
+  background: rgb(23 147 209 / 0.4);
+  color: var(--color-ink);
+}
+
+/* The ground: near-black, a faint blue light from the top corner and a fine dot grid. */
+:is([data-os-desktop], [data-os-swatch])[data-look="arch"] {
+  background-color: #0f1115;
+  background-image:
+    radial-gradient(ellipse 70% 60% at 85% 0%, rgb(23 147 209 / 0.16), transparent 70%),
+    radial-gradient(circle, rgb(23 147 209 / 0.14) 1px, transparent 1.5px);
+  background-size: 100% 100%, 24px 24px;
+}
+[data-os-swatch][data-look="arch"] {
+  background-size: 100% 100%, 8px 8px;
+}
+
+/* The status bar: solid, a blue rule under it, the brand in Arch blue. */
+[data-os-desktop][data-look="arch"] [data-os-bar] {
+  position: relative;
+  z-index: 2;
+  background-color: #0b0d10;
+  box-shadow: 0 1px 0 0 var(--arch-blue);
+}
+[data-os-desktop][data-look="arch"] [data-os-bar] > button[aria-label^="Overview"] > span:last-child {
+  color: var(--arch-blue);
+}
+[data-os-desktop][data-look="arch"] [data-os-bar] > button[aria-label^="Overview"] > span:first-child {
+  border-radius: 0;
+  background: var(--arch-blue);
+}
+
+/* Windows: tiles with a 1px blue edge and no rounding, as a tiling manager draws them. */
+[data-os-desktop][data-look="arch"] [data-os-window] {
+  border-radius: 0;
+  border: 1px solid rgb(23 147 209 / 0.55);
+  box-shadow: 0 16px 32px -12px rgb(0 0 0 / 0.7);
+}
+[data-os-desktop][data-look="arch"] [data-os-titlebar] {
+  background-color: #0b0d10;
+  box-shadow: 0 1px 0 0 rgb(23 147 209 / 0.3);
+}
+
+/* The dock: a square case of square keys. */
+[data-os-desktop][data-look="arch"] [data-os-dock] {
+  border-radius: 0;
+  border: 1px solid rgb(23 147 209 / 0.45);
+  background-color: #0b0d10;
+}
+[data-os-desktop][data-look="arch"] [data-os-dock] [data-dock-tile] {
+  border-radius: 0;
+}
+[data-os-desktop][data-look="arch"] [data-os-dock] button[aria-current] [data-dock-tile] {
+  box-shadow: inset 0 -2px 0 0 var(--arch-blue);
+}
+
+/* The composer: a square frame with the blue edge. */
+[data-os-desktop][data-look="arch"] [data-os-ground] [data-slot="composer"] {
+  border-radius: 0;
+  border: 1px solid rgb(23 147 209 / 0.55);
+  background-color: #161a20;
+}

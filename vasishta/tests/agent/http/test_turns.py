@@ -117,6 +117,7 @@ async def test_a_running_turn_is_followed_from_its_first_event(
         waiting.free.set()
         followed = await late
         assert followed.headers["x-chat"] == chat
+        assert "no-transform" in followed.headers["cache-control"]
         assert "event: answer" in followed.text
         assert followed.text == (await turn).text
         assert (await http.get(f"/chats/{chat}/turn")).status_code == httpx.codes.CONFLICT

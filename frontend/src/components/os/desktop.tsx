@@ -744,7 +744,7 @@ function Dock({ side, tuck, children }: { side: Dock; tuck: boolean; children: R
       onBlur={() => tuck && go()}
       onKeyDown={walk}
       className={cn(
-        "absolute z-20 flex items-center gap-3 rounded-[32px] border border-border bg-popover/95 p-3 shadow-raised max-md:gap-2",
+        "absolute z-20 flex items-center gap-3 rounded-[28px] border border-border bg-popover/95 p-3 shadow-raised max-md:gap-2",
         DOCK_AT[side],
         tuck && "transition-[translate] duration-300 ease-(--motion-ease) motion-reduce:transition-none",
         !shown && TUCKED[side],
@@ -787,14 +787,14 @@ function DockTile({
           aria-label={label}
           aria-current={front ? "true" : undefined}
           onClick={onClick}
-          className="group/tile relative size-16 rounded-[19px] p-0 max-md:size-11 max-md:rounded-[13px] hover:bg-transparent"
+          className="group/tile relative size-14 rounded-[17px] p-0 max-md:size-11 max-md:rounded-[13px] hover:bg-transparent"
         >
           <span
             data-dock-tile
             data-dock-temporary={temporary ? "" : undefined}
             data-app={label.toLowerCase().replace(/\s+/g, "-")}
             className={cn(
-              "grid size-16 place-items-center rounded-[19px] bg-secondary text-foreground transition-[scale,background-color] duration-200 ease-(--motion-ease) group-hover/tile:bg-wash motion-reduce:transition-none [&_svg]:size-7! max-md:size-11 max-md:rounded-[13px] max-md:[&_svg]:size-5!",
+              "grid size-14 place-items-center rounded-[17px] bg-secondary text-foreground transition-[scale,background-color] duration-200 ease-(--motion-ease) group-hover/tile:bg-wash motion-reduce:transition-none [&_svg]:size-6! max-md:size-11 max-md:rounded-[13px] max-md:[&_svg]:size-5!",
               side === "bottom" ? "origin-bottom" : side === "right" ? "origin-right" : "origin-left",
               "max-md:origin-bottom",
               running || front ? "text-foreground" : "text-muted-foreground",

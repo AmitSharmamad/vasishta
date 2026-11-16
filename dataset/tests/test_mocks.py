@@ -30,15 +30,15 @@ async def test_every_read_of_every_spec_answers(mocks: Mocks, client: httpx.Asyn
     fill = {"owner": "amit-dev", "repo": "payments", "path": "README.md", "id": "m6", "issue_number": "1", "username": "priya-k"}
     query = {"channel": "C02ENG", "q": "csv", "url": "https://docs.python.example/csv"}
     for name in SERVICES:
-        for piece in described(name)[0].pieces:
-            method, endpoint = piece.key.split(" ", 1)
+        for document in described(name)[0].documents:
+            method, endpoint = document.key.split(" ", 1)
             if method != "GET":
                 continue
             path = endpoint
             for key, value in fill.items():
                 path = path.replace("{" + key + "}", value)
             response = await client.get(f"/{name}{path}", params=query, headers=headers(token))
-            assert response.status_code == 200, (piece.key, response.text)
+            assert response.status_code == 200, (document.key, response.text)
 
 
 async def test_changes_move_the_state_and_are_logged(mocks: Mocks, client: httpx.AsyncClient) -> None:

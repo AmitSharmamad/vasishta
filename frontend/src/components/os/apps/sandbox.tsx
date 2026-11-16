@@ -21,6 +21,7 @@ import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
 import { FRAMES, appFor } from "../apps";
 import { useOpenHref } from "../open";
 import { SidePane } from "../side-pane";
+import { appKeyOf } from "../window";
 import { DEFAULT_APPS, appHref, type AppView } from "./media";
 
 type View = "grid" | "list";
@@ -41,6 +42,21 @@ function shown(file: FileRow): Shown {
   const found = viewOf({ content_type: file.content_type, name: label });
   const view = found && found in DEFAULT_APPS ? (found as AppView) : null;
   return { ...file, label, ext, view, app: view ? appFor(DEFAULT_APPS[view]).label : null };
+}
+
+/** The icon of the app a file opens in, in that app's colour, as the dock wears it. */
+function AppIcon({ href }: { href: string }) {
+  const { Icon } = appFor(href);
+  return (
+    <span
+      data-app-icon
+      data-app={appKeyOf(href)}
+      aria-hidden
+      className="grid size-13 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground [&_svg]:size-6"
+    >
+      <Icon />
+    </span>
+  );
 }
 
 const attachment = (f: Shown) => ({ staged_file: f.path, name: f.label, content_type: f.content_type, bytes: f.bytes });
@@ -165,12 +181,16 @@ export function SandboxBrowser({ files, apps = [] }: { files: FileRow[]; apps?: 
                     f.path === chosen && "bg-info/15 ring-1 ring-info/40 hover:bg-info/15",
                   )}
                 >
-                  <span
-                    className="relative grid h-13 w-10.5 shrink-0 place-items-end justify-center rounded-sm bg-foreground/85 pb-2 font-mono text-xs font-bold text-background"
-                    aria-hidden
-                  >
-                    {f.ext}
-                  </span>
+                  {f.view ? (
+                    <AppIcon href={DEFAULT_APPS[f.view]} />
+                  ) : (
+                    <span
+                      className="relative grid h-13 w-10.5 shrink-0 place-items-end justify-center rounded-sm bg-foreground/85 pb-2 font-mono text-xs font-bold text-background"
+                      aria-hidden
+                    >
+                      {f.ext}
+                    </span>
+                  )}
                   <span className="line-clamp-2 w-full text-center text-xs leading-snug break-all">{f.label}</span>
                 </Button>
               </Menu>

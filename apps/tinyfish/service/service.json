@@ -19,7 +19,7 @@
   "place": "header",
   "name": "X-API-Key"
  },
- "pieces": [
+ "documents": [
   {
    "key": "POST /v1/automation/run",
    "searchable": "POST /v1/automation/run Run browser automation synchronously Execute a browser automation task synchronously and wait for completion. Returns the final result once the automation finishes (success or failure). Use this endpoint when you need the complete result in a single response. Note: Runs created via this endpoint cannot be cancelled. If you need cancellation support, use `/v1/automation/run-async` or `/v1/automation/run-sse` instead. url goal browser_profile api_integration agent_config capture_config webhook_url use_vault use_profile profile_id credential_item_ids proxy_config output_schema",

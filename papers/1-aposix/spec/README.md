@@ -40,7 +40,7 @@ The check is the two right-hand columns: a page defines only what is in "Defines
 | verdict(7) | `vasishta/agent/tools/signature.py`, `traits.py` (`confirms`), the `pauses()` middleware in `providers/langchain/tools.py` |
 | hold(7) | `http/tools.py` (a dict in memory), LangGraph `interrupt()` in `providers/langchain/tools.py` and `signin.py` |
 | errno(3) | `vasishta/world/core/refusals.py` |
-| piece(5), declaration(5) | `apps/*/service/service.json` (`config`, `pieces`, `auth`), `apps/*/manifest.json` |
+| piece(5), declaration(5) | `apps/*/service/service.json` (`config`, `documents`, `auth`), `apps/*/manifest.json` |
 | protocol(7) | `vasishta/agent/tools/world/{rest,fetch,search,bash,python,webhook,schedule}.py`, each with its `TRAITS` |
 | aposix(7) | all of the above |
 | runtime(7) | `vasishta/agent/http/credentials.py`, `http/tools.py`, the middleware in `providers/langchain/` |

@@ -80,17 +80,17 @@ def test_a_cycle_is_cut_not_refused() -> None:
     assert "cyclic" in hook["properties"]["parent"]["$comment"]
 
 
-def test_one_piece_per_operation_with_its_contract() -> None:
-    pieces = cut(SPEC)
-    assert [p.key for p in pieces] == [
+def test_one_document_per_operation_with_its_contract() -> None:
+    documents = cut(SPEC)
+    assert [p.key for p in documents] == [
         "GET /repos/{owner}/{repo}/hooks",
         "POST /repos/{owner}/{repo}/hooks",
     ]
-    listed = json.loads(pieces[0].content)
+    listed = json.loads(documents[0].content)
     assert listed["summary"] == "List hooks"
     assert listed["api"]["path_params"] == {"owner": "string", "repo": "string"}
     assert listed["api"]["query"] == {"per_page?": "integer"}
-    created = json.loads(pieces[1].content)
+    created = json.loads(documents[1].content)
     assert created["description"] == "Makes a webhook."
     assert created["api"]["body"] == {
         "url": "string",
@@ -98,12 +98,14 @@ def test_one_piece_per_operation_with_its_contract() -> None:
         "active?": "boolean",
         "parent?": {},
     }
-    assert pieces[0].searchable == "GET /repos/{owner}/{repo}/hooks List hooks owner repo per_page"
-    assert pieces[1].searchable == (
+    assert (
+        documents[0].searchable == "GET /repos/{owner}/{repo}/hooks List hooks owner repo per_page"
+    )
+    assert documents[1].searchable == (
         "POST /repos/{owner}/{repo}/hooks Create a hook Makes a webhook."
         " owner url events active parent"
     )
-    assert all(p.hitl for p in pieces)  # a spec declares no flag, so the shape's default holds
+    assert all(p.hitl for p in documents)  # a spec declares no flag, so the shape's default holds
 
 
 def test_types_are_written_the_way_a_call_needs_them() -> None:

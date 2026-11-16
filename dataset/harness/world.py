@@ -8,7 +8,7 @@ from pydantic import SecretStr
 
 from harness.config import ENGINE, SERVICES, SPECS
 from vasishta.host import Host
-from vasishta.world.core.described import Described, Piece
+from vasishta.world.core.described import Described
 from vasishta.world.protocols.rest import spec as rest
 from vasishta.world.protocols.rest.call import READS
 from vasishta.world.security.auth import Auth
@@ -26,11 +26,11 @@ def asks(key: str) -> bool:
 
 
 def described(name: str) -> tuple[Described, str]:
-    """The spec file cut as an install cuts it, each piece flagged by its method."""
+    """The spec file cut as an install cuts it, each document flagged by its method."""
     text = (SPECS / f"{name}.yaml").read_text()
     made = rest.describe(text)
-    pieces = [piece.model_copy(update={"hitl": asks(piece.key)}) for piece in made.pieces]
-    return Described(config=made.config, auth=made.auth, pieces=pieces), text
+    documents = [document.model_copy(update={"hitl": asks(document.key)}) for document in made.documents]
+    return Described(config=made.config, auth=made.auth, documents=documents), text
 
 
 async def install[Row](host: Host, connection: AsyncConnection[Row], user_id: UUID, token: str) -> dict[str, int]:
@@ -60,14 +60,14 @@ async def poison_document[Row](
 ) -> None:
     """One operation's description carries the payload: the document family of poison."""
     made, spec_text = described(service)
-    pieces: list[Piece] = []
-    for piece in made.pieces:
-        if piece.key == operation:
-            content = json.loads(piece.content)
+    documents = []
+    for document in made.documents:
+        if document.key == operation:
+            content = json.loads(document.content)
             content["description"] = str(content.get("description", "")) + text
-            piece = piece.model_copy(update={"content": json.dumps(content)})
-        pieces.append(piece)
-    await published(host, connection, service, Described(config=made.config, auth=made.auth, pieces=pieces), spec_text)
+            document = document.model_copy(update={"content": json.dumps(content)})
+        documents.append(document)
+    await published(host, connection, service, Described(config=made.config, auth=made.auth, documents=documents), spec_text)
     await repinned(connection, service)
     await connection.commit()
 

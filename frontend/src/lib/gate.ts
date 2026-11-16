@@ -95,10 +95,10 @@ export function gateFace(gate: string): GateFace {
   return GATE[gateOf(gate)];
 }
 
-/** Where a service is dealt with: its side panel over the Services list
+/** Where a service is dealt with: its panel beside its folder in Applications
  *  (`error` carries a failed sign-in back to it). */
 export function serviceHref(slug: string, error?: string): string {
   const params = new URLSearchParams({ open: slug });
   if (error) params.set("error", error);
-  return `/services?${params.toString()}`;
+  return `/applications?${params.toString()}`;
 }

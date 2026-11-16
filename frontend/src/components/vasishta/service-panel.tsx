@@ -5,7 +5,7 @@
 // reads the service and where it stands from the agent's server, its auth row
 // and its webhooks, and hands the finished parts to a frame: the client
 // `ServiceSheet` by default, or the caller's own (the desktop draws them
-// inside its Services window). `?error=` from the sign-in route shows at the top.
+// inside its Applications window). `?error=` from the sign-in route shows at the top.
 // `serviceMenu` is a service row's right-click menu, for both lists that draw one.
 import {
   AgentError,

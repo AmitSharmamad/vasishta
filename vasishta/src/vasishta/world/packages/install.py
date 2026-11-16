@@ -35,7 +35,7 @@ def summary(package: Package, *, written: bool) -> Installed:
     return Installed(
         name=package.name,
         auth="none" if service is None else service.file.auth.type,
-        documents=0 if service is None else len(service.file.pieces),
+        documents=0 if service is None else len(service.file.documents),
         written=written,
         version=package.manifest.version,
         app=package.manifest.app is not None,

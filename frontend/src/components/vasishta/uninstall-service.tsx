@@ -37,7 +37,7 @@ export function UninstallService({ slug }: { slug: string }) {
       toast.success(`${slug} uninstalled`, {
         description: "Its docs, credential and webhooks were removed too.",
       });
-      router.push("/services");
+      router.push("/applications");
       router.refresh();
     } catch (e) {
       const message = e instanceof Error ? e.message : "could not uninstall the service";

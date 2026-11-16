@@ -14,7 +14,8 @@ import { gateFace, gateOfStanding } from "@/lib/gate";
 import { readHelp } from "@/lib/help";
 import { catalog } from "@/lib/store";
 import type { DesktopAppData } from "@/components/os/apps/desktop-app";
-import { ServicesApp } from "@/components/os/apps/services";
+import { Pane } from "@/components/os/pane";
+import { ServicePanel } from "@/components/vasishta/service-panel";
 import ReviewPage from "@/app/chat/[session]/review/page";
 import JourneyPage from "@/app/journey/page";
 import ToolPage from "@/app/tools/[tool]/page";
@@ -93,11 +94,18 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
   {
     at: "applications",
     title: "Applications",
-    // The services as folders, or one service's documents (`service`).
+    // The services as folders, the one open (`open`) in its panel beside them,
+    // or one service's documents (`service`). `error` is a failed sign-in, back from its route.
     show: async (_, search) => {
-      const { service } = await search;
+      const params = await search;
+      const { service, open, error } = params;
       const [list, entries] = await Promise.all([listServices(), service ? documents(service) : []]);
-      return { app: { kind: "applications", services: list.services, service: service ?? null, documents: entries } };
+      const rest = new URLSearchParams(params);
+      rest.delete("open");
+      rest.delete("error");
+      const close = rest.size ? `/applications?${rest.toString()}` : "/applications";
+      const panel = open ? <ServicePanel key={open} slug={open} error={error || undefined} closeHref={close} frame={(parts) => <Pane {...parts} close={close} />} /> : null;
+      return { app: { kind: "applications", services: list.services, service: service ?? null, documents: entries, open: open ?? null, panel } };
     },
   },
   {
@@ -116,7 +124,6 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
     },
   },
   { at: "store", title: "Store", show: async () => ({ app: { kind: "store", catalog: await catalog() } }) },
-  { at: "services", title: "Services", show: (_, search) => ({ page: <ServicesApp search={search} /> }) },
   { at: "monitor", title: "System Monitor", show: async () => ({ app: { kind: "monitor", running: await running() } }) },
   { at: "terminal", title: "Terminal", show: () => ({ app: { kind: "terminal" } }) },
   { at: "music", title: "Music", show: async () => ({ app: { kind: "music", files: await sandboxFiles() } }) },

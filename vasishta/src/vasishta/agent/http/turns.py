@@ -28,6 +28,9 @@ Payload = InputAgentState | Command[object]
 Again = Callable[[Payload], AsyncIterator[str]]
 #: The longest a reader may wait for a chat's next turn, in seconds: under what a proxy gives.
 WAIT_MOST = 25
+#: What tells a proxy between the server and the page to pass each event on as it is made,
+#: neither compressing the stream nor holding it until it ends.
+AS_MADE = {"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"}
 LOG = logging.getLogger(__name__)
 
 
@@ -154,7 +157,7 @@ class Turns:
 
     def stream(self, chat_id: str, turn: Turn) -> StreamingResponse:
         return StreamingResponse(
-            turn.read(), media_type="text/event-stream", headers={"X-Chat": chat_id}
+            turn.read(), media_type="text/event-stream", headers={"X-Chat": chat_id, **AS_MADE}
         )
 
     def config(self, chat_id: str, user_id: UUID) -> RunnableConfig:

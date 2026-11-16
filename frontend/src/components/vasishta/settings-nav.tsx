@@ -2,7 +2,7 @@
 
 // The settings pages' own nav, beside the page (Shell draws it on any settings
 // path): the rail never changes, Settings at its foot is the active row, and
-// this column lists General, Services, Tools, Search and Web, the way GitHub,
+// this column lists General, Appearance and Tools, the way GitHub,
 // Vercel and Stripe keep their main nav and give settings a sub-nav. On a
 // phone it is a row of link tabs under the page title instead (SettingsTabs).
 import Link from "next/link";

@@ -243,7 +243,7 @@ async def test_a_standing_rides_on_a_hit_and_moves_nothing(
     assert standing >= {(first.key, 30, 0), (last.key, 0, 10)}
 
 
-async def test_fetch_answers_each_piece_as_written_in_the_order_asked(
+async def test_fetch_answers_each_document_as_written_in_the_order_asked(
     host: Host, connection: Connection
 ) -> None:
     keys = ["GET /warehouses", "GET /orders"]

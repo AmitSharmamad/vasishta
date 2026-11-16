@@ -22,6 +22,7 @@ import { useState, type ReactNode } from "react";
 import { keepPackage } from "@/app/os/actions";
 import type { AppRow } from "@/lib/agent";
 import { sizeOf } from "@/lib/files";
+import { serviceHref } from "@/lib/gate";
 import { Icons, type IconType } from "@/lib/icons";
 import { Mark } from "@/lib/marks";
 import type { Listed } from "@/lib/store";
@@ -152,7 +153,7 @@ export function StoreApp({ catalog }: { catalog: Listed[] }) {
       // A package with no app of its own (a service alone) has nothing to open: it is connected in Services.
       if (l.pkg && !l.pkg.app) {
         return (
-          <Button size={size} variant="secondary" onClick={() => go(`/services?open=${encodeURIComponent(l.pkg!.name)}`)} className={cn(!big && "rounded-full px-4")}>
+          <Button size={size} variant="secondary" onClick={() => go(serviceHref(l.pkg!.name))} className={cn(!big && "rounded-full px-4")}>
             Settings
           </Button>
         );
@@ -421,7 +422,7 @@ function Detail({
                   line={[signsIn ? `Signs in with ${signsIn}` : "Needs no sign-in", `${pkg.service.documents.toLocaleString("en")} documents the agent can search`].join(" · ")}
                   action={
                     done && signsIn ? (
-                      <Button variant="outline" size="sm" onClick={() => go(`/services?open=${encodeURIComponent(pkg.name)}`)}>
+                      <Button variant="outline" size="sm" onClick={() => go(serviceHref(pkg.name))}>
                         Connect
                       </Button>
                     ) : null

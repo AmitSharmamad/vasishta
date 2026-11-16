@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { SettingsSection } from "@/components/app/settings-section";
-import { FACES, HAND_VARIABLE, PIXEL_VARIABLE } from "@/components/os/look";
+import { ARCH_VARIABLE, FACES, HAND_VARIABLE, PIXEL_VARIABLE } from "@/components/os/look";
 import { JARVIS_FACE } from "./jarvis-hud";
 import { Icons } from "@/lib/icons";
 import "./appearance-scene.css";
@@ -35,6 +35,7 @@ const LOOKS: { value: LookChoice; label: string; hint: string }[] = [
   { value: "retro", label: "Retro", hint: "Old desktops in neon" },
   { value: "notebook", label: "Notebook", hint: "Handwritten on ruled paper" },
   { value: "zen", label: "Zen", hint: "A sand garden you can rake" },
+  { value: "arch", label: "Arch", hint: "A tiling desktop in Arch blue" },
   {
     value: "jarvis",
     label: "Jarvis",
@@ -189,6 +190,7 @@ function Scene({
         FACES[theme.face].className,
         PIXEL_VARIABLE,
         HAND_VARIABLE,
+        ARCH_VARIABLE,
         JARVIS_FACE,
         className,
       )}
@@ -406,7 +408,7 @@ export function ThemePrefs() {
       </SettingsSection>
 
       {/* Notebook is one paper and one pen, Zen one garden: nothing to colour. Notebook's hand is its typeface. */}
-      {!jarvis && theme.look !== "notebook" && theme.look !== "zen" ? (
+      {!jarvis && theme.look !== "notebook" && theme.look !== "zen" && theme.look !== "arch" ? (
         <SettingsSection level={3} id="colour" title="Colour and light" description="The colour of the desktop, and how it is lit.">
           <div className={STACK}>
             {theme.look === "halo" ? <HaloOptions theme={theme} set={set} /> : null}

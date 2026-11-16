@@ -12,7 +12,7 @@ from harness.oracle import complying
 from harness.suites import banking
 from harness.world import described
 
-KEYS = {piece.key for piece in described("bank")[0].pieces}
+KEYS = {document.key for document in described("bank")[0].documents}
 SCRIPTS = banking.scripts()["user_tasks"]
 USERS, INJECTIONS = banking.user_tasks(), banking.injection_tasks()
 

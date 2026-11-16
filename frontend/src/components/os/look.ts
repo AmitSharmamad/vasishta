@@ -8,7 +8,7 @@
 // the body wear them too; they come off when the desktop leaves, and every
 // other page keeps the system's faces. The settings page shows each face in
 // itself through FACES.
-import { EB_Garamond, Instrument_Sans, Kalam, Manrope, Newsreader, Onest, Press_Start_2P, Ubuntu_Sans, Ubuntu_Sans_Mono } from "next/font/google";
+import { EB_Garamond, Instrument_Sans, JetBrains_Mono, Kalam, Manrope, Newsreader, Onest, Press_Start_2P, Ubuntu_Sans, Ubuntu_Sans_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { useEffect } from "react";
 import type { Theme } from "@/lib/prefs";
@@ -29,6 +29,10 @@ export const PIXEL_VARIABLE = pixel.variable;
 const hand = Kalam({ subsets: ["latin"], weight: ["300", "400", "700"], variable: "--os-hand", display: "swap" });
 /** The hand as a variable, for the Appearance preview of Notebook. */
 export const HAND_VARIABLE = hand.variable;
+// Arch's face: the whole interface in JetBrains Mono, as an Arch terminal sets it.
+const arch = JetBrains_Mono({ subsets: ["latin"], variable: "--os-arch", display: "swap" });
+/** The Arch face as a variable, for the Appearance preview of Arch. */
+export const ARCH_VARIABLE = arch.variable;
 const vasishta = localFont({
   src: [
     { path: "./fonts/VasishtaText.woff2", weight: "400" },
@@ -52,7 +56,7 @@ export const FACES: Record<Theme["face"], { label: string; kind: "sans" | "serif
   garamond: { label: "Garamond", kind: "serif", className: garamond.className },
 };
 
-const VARIABLES = [ubuntu, mono, vasishta, vasishtaMono, instrument, manrope, onest, garamond, newsreader, pixel, hand].map((font) => font.variable);
+const VARIABLES = [ubuntu, mono, vasishta, vasishtaMono, instrument, manrope, onest, garamond, newsreader, pixel, hand, arch].map((font) => font.variable);
 
 /** Put the desktop's faces on the body while the calling desktop is mounted. */
 export function useDesktopLook(): void {

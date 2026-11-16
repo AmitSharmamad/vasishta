@@ -1,4 +1,4 @@
-"""Rank: read the query, scope, one side, load and lift the hits, page. Read: pieces by key."""
+"""Rank: read the query, scope, one side, load and lift the hits, page. Read: documents by key."""
 
 from collections import Counter
 from collections.abc import Collection
@@ -8,7 +8,7 @@ from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 
 from vasishta.host import Host
-from vasishta.world.core.described import Piece
+from vasishta.world.core.described import Document
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.services.search.call import (
     FetchCall,
@@ -44,7 +44,7 @@ LISTING = """
     ORDER BY s.name, d.key
     LIMIT %(limit)s
 """
-PIECES = """
+DOCUMENTS = """
     SELECT d.id, d.key, d.searchable, d.content, d.hitl FROM world.documents d
     WHERE d.service_id = %s AND d.key = ANY(%s)
 """
@@ -170,12 +170,12 @@ async def rank[Row](
 
 async def read[Row](
     connection: AsyncConnection[Row], service_id: UUID, call: FetchCall
-) -> list[Piece]:
-    """The pieces for these keys, in the order asked; a key the service lacks refuses."""
+) -> list[Document]:
+    """The documents for these keys, in the order asked; a key the service lacks refuses."""
     async with connection.cursor(row_factory=dict_row) as cursor:
-        await cursor.execute(PIECES, (service_id, call.keys))
-        pieces = {
-            row["key"]: Piece(
+        await cursor.execute(DOCUMENTS, (service_id, call.keys))
+        documents = {
+            row["key"]: Document(
                 key=row["key"],
                 searchable=row["searchable"],
                 content=row["content"],
@@ -184,7 +184,7 @@ async def read[Row](
             )
             for row in await cursor.fetchall()
         }
-    missing = [key for key in call.keys if key not in pieces]
+    missing = [key for key in call.keys if key not in documents]
     if missing:
         raise Refused(Refusal.MALFORMED_CALL, f"{call.service} has no {', '.join(missing)}")
-    return [pieces[key] for key in call.keys]
+    return [documents[key] for key in call.keys]

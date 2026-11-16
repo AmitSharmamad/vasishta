@@ -1,6 +1,6 @@
 // The right half of a list window: the chosen record's name and standing, its
 // body, and its actions at the foot, closing back to the list by its address.
-// Services opens a service in it, and the Store a package.
+// Applications opens a service in it, and the Store a package.
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icons } from "@/lib/icons";

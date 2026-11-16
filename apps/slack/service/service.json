@@ -30,7 +30,7 @@
   "header": "Authorization",
   "prefix": "Bearer"
  },
- "pieces": [
+ "documents": [
   {
    "key": "POST /admin.apps.approve",
    "searchable": "POST /admin.apps.approve Approve an app for installation on a workspace. token app_id request_id team_id",

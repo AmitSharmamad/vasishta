@@ -1,4 +1,4 @@
-"""Fetch: read operations in full, each piece's content as the protocol wrote it."""
+"""Fetch: read operations in full, each document's content as the protocol wrote it."""
 
 from uuid import UUID
 
@@ -7,7 +7,7 @@ from pydantic import BaseModel, JsonValue, TypeAdapter
 
 from vasishta.agent.tools.traits import Traits
 from vasishta.host import Host
-from vasishta.world.core.described import Piece
+from vasishta.world.core.described import Document
 from vasishta.world.services.search.call import FetchCall
 from vasishta.world.services.search.search import read
 from vasishta.world.services.service import Service
@@ -25,21 +25,21 @@ def reads(call: BaseModel) -> bool:
 
 
 TRAITS = Traits(reads=reads, sends_out=False, untrusted=False)
-#: A piece's content is JSON text in the row; the model reads it as the data it is.
+#: A document's content is JSON text in the row; the model reads it as the data it is.
 CONTENT = TypeAdapter[JsonValue](JsonValue)
 
 
-def shown(piece: Piece) -> JsonValue:
-    """One piece as the agent reads it: its pointer first, then its content as written."""
-    content = CONTENT.validate_json(piece.content)
-    document = piece.model_dump(mode="json")["pointer"]
+def shown(document: Document) -> JsonValue:
+    """One document as the agent reads it: its pointer first, then its content as written."""
+    content = CONTENT.validate_json(document.content)
+    pointer = document.model_dump(mode="json")["pointer"]
     if isinstance(content, dict):
-        return {"document": document, **content}
-    return {"document": document, "content": content}
+        return {"document": pointer, **content}
+    return {"document": pointer, "content": content}
 
 
 async def fetch[Row](
     host: Host, connection: AsyncConnection[Row], user_id: UUID, call: FetchCall
 ) -> list[JsonValue]:
     service = await Service.get(connection, call.service)
-    return [shown(piece) for piece in await read(connection, service.id, call)]
+    return [shown(document) for document in await read(connection, service.id, call)]

@@ -43,7 +43,7 @@ export type Theme = {
    *  Slate: the solid desktop, no transparency. Parchment: paper by torchlight.
    *  Retro: the old desktops in neon, an arcade after dark, with a few things to find.
    *  Minimal: a page and its words, as Notion keeps it: no backgrounds, no shadows, no colour. */
-  look: "halo" | "slate" | "glass" | "parchment" | "retro" | "notebook" | "zen" | "minimal";
+  look: "halo" | "slate" | "glass" | "parchment" | "retro" | "notebook" | "zen" | "minimal" | "arch";
   /** Halo: how strongly the desktop is lit. */
   haloLight: "subtle" | "balanced" | "vivid";
   /** Halo: whether the light shows faintly through the windows. */

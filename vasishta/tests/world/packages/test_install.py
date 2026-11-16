@@ -144,7 +144,7 @@ async def test_installing_again_replaces_and_a_boot_leaves_the_package_alone(
     assert await package_rows(connection) == [("things", "1.3.0", "index.html")]
     assert (host.config.apps / "things" / "index.html").read_bytes() == b"<p>new</p>"
     assert not (host.config.apps / "things" / "app.js").exists()
-    assert [len(seen) for seen in embedder.seen] == [2, 1, 1]  # the unchanged pieces embed once
+    assert [len(seen) for seen in embedder.seen] == [2, 1, 1]  # the unchanged documents embed once
     await registered(host, connection)
     assert await package_rows(connection) == [("things", "1.3.0", "index.html")]
     assert len(await listed(connection)) == len(APPS) + 1

@@ -84,7 +84,7 @@ def reached(name: str, described: Described) -> list[str]:
     return [
         f"Reaches {', '.join(described.auth.allowed_hosts)} and no other host",
         f"Signs in with {described.auth.type}",
-        f"{len(described.pieces)} documents",
+        f"{len(described.documents)} documents",
     ]
 
 

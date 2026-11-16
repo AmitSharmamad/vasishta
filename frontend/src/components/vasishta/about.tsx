@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Working } from "@/components/motion";
 
-const LOOKS: Record<string, string> = { halo: "Halo", minimal: "Minimal", slate: "Slate", glass: "Glass", parchment: "Parchment", retro: "Retro", notebook: "Notebook", zen: "Zen" };
+const LOOKS: Record<string, string> = { halo: "Halo", minimal: "Minimal", slate: "Slate", glass: "Glass", parchment: "Parchment", retro: "Retro", notebook: "Notebook", zen: "Zen", arch: "Arch" };
 const MODES: Record<string, string> = { dark: "Dark", light: "Light", system: "System" };
 
 /** The people who make Vasishta. */

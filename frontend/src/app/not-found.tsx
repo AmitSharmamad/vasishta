@@ -23,7 +23,7 @@ export default function NotFound() {
                 <Link href="/">Go home</Link>
               </Button>
               <Button asChild variant="outline" size="sm">
-                <Link href="/services">Browse services</Link>
+                <Link href="/applications">Browse services</Link>
               </Button>
             </>
           }

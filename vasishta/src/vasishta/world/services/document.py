@@ -7,7 +7,7 @@ from psycopg import AsyncConnection
 from psycopg.rows import dict_row
 from pydantic import BaseModel
 
-from vasishta.world.core.described import Piece
+from vasishta.world.core import described
 
 COLUMNS = "id, service_id, key, searchable, content, hitl"
 WRITE = f"""
@@ -34,14 +34,21 @@ class Document(BaseModel):
 
     @classmethod
     async def replace[Row](
-        cls, connection: AsyncConnection[Row], service_id: UUID, pieces: list[Piece]
+        cls, connection: AsyncConnection[Row], service_id: UUID, documents: list[described.Document]
     ) -> list[Self]:
-        """Exactly these pieces: a changed piece loses its vectors, a dropped key its row."""
+        """Exactly these documents: a changed document loses its vectors, a dropped key its row."""
         changed: list[Self] = []
         async with connection.cursor(row_factory=dict_row) as cursor:
-            for piece in pieces:
+            for document in documents:
                 await cursor.execute(
-                    WRITE, (service_id, piece.key, piece.searchable, piece.content, piece.hitl)
+                    WRITE,
+                    (
+                        service_id,
+                        document.key,
+                        document.searchable,
+                        document.content,
+                        document.hitl,
+                    ),
                 )
                 row = await cursor.fetchone()
                 if row is not None:
@@ -52,7 +59,7 @@ class Document(BaseModel):
             )
             await cursor.execute(
                 "DELETE FROM world.documents WHERE service_id = %s AND NOT (key = ANY(%s))",
-                (service_id, [piece.key for piece in pieces]),
+                (service_id, [document.key for document in documents]),
             )
         return changed
 

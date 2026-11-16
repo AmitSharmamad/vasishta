@@ -18,7 +18,7 @@ from psycopg import AsyncConnection
 
 from lab.config import CORPUS, LISTED
 from vasishta.host import Host
-from vasishta.world.core.described import Described, Piece
+from vasishta.world.core.described import Described, Document
 from vasishta.world.core.refusals import Refused
 from vasishta.world.protocols.rest import openapi
 from vasishta.world.protocols.rest.config import RestConfig
@@ -56,16 +56,16 @@ def files() -> dict[str, Path]:
     return {e["slug"]: CORPUS / e["file"] for e in manifest if e.get("form") == "openapi"}
 
 
-def cut_of(path: Path) -> tuple[list[Piece], str, str]:
+def cut_of(path: Path) -> tuple[list[Document], str, str]:
     """One spec's operations with the flag an install would give each, its version, its hash."""
     from harness.world import asks
 
     text = path.read_text()
     document = openapi.parse(text)
-    pieces = [p.model_copy(update={"hitl": asks(p.key)}) for p in openapi.cut(document)]
+    documents = [p.model_copy(update={"hitl": asks(p.key)}) for p in openapi.cut(document)]
     info = document.get("info")
     version = str(info.get("version", "0")) if isinstance(info, dict) else "0"
-    return pieces, version, hashlib.sha256(text.encode()).hexdigest()
+    return documents, version, hashlib.sha256(text.encode()).hexdigest()
 
 
 def used() -> set[tuple[str, str]]:
@@ -76,18 +76,18 @@ def used() -> set[tuple[str, str]]:
     return {tuple(op) for task in tasks for op in task["gold_operations"]} | gold.served()
 
 
-def kept(name: str, pieces: list[Piece], needed: set[tuple[str, str]] | None = None) -> list[Piece]:
+def kept(name: str, documents: list[Document], needed: set[tuple[str, str]] | None = None) -> list[Document]:
     """A service's operations without the ones whose contract is too long and that no task uses."""
     if not CONTRACT_CHARS:
-        return pieces
+        return documents
     needed = used() if needed is None else needed
-    return [p for p in pieces if len(p.content) <= CONTRACT_CHARS or (name, p.key) in needed]
+    return [p for p in documents if len(p.content) <= CONTRACT_CHARS or (name, p.key) in needed]
 
 
-def stubbed(name: str, pieces: list[Piece], version: str, digest: str) -> Described:
+def stubbed(name: str, documents: list[Document], version: str, digest: str) -> Described:
     """A service nothing serves: public, at this machine, under its own name."""
     config = RestConfig(url=f"{LOCAL}/{name}", version=version, hash=digest)
-    return Described(config=config, auth=Public(allowed_hosts=[HOST]), pieces=pieces)
+    return Described(config=config, auth=Public(allowed_hosts=[HOST]), documents=documents)
 
 
 def described_for(name: str, found: dict[str, Path] | None = None) -> tuple[Described, str]:
@@ -98,12 +98,12 @@ def described_for(name: str, found: dict[str, Path] | None = None) -> tuple[Desc
         return described(name)
     path = (found or files())[name]
     whole, version, digest = cut_of(path)
-    pieces = kept(name, whole)
+    documents = kept(name, whole)
     note = f"{path.relative_to(CORPUS)} sha256:{digest}"
     if name in LIVE:
         small, _ = described(name)  # the mock's address and sign-in, the real spec's operations
-        return Described(config=small.config, auth=small.auth, pieces=pieces), note
-    return stubbed(name, pieces, version, digest), note
+        return Described(config=small.config, auth=small.auth, documents=documents), note
+    return stubbed(name, documents, version, digest), note
 
 
 def sized() -> dict[str, Json]:
@@ -113,9 +113,9 @@ def sized() -> dict[str, Json]:
     left_out = 0
     for name in names():
         made, _ = described_for(name, found)
-        rows += [(name, p.key, len(p.searchable), len(p.content)) for p in made.pieces]
+        rows += [(name, p.key, len(p.searchable), len(p.content)) for p in made.documents]
         if name not in OWN:
-            left_out += len(cut_of(found[name])[0]) - len(made.pieces)
+            left_out += len(cut_of(found[name])[0]) - len(made.documents)
     chars = sum(row[2] for row in rows)
     longest = sorted(rows, key=lambda row: -row[2])[:5]
     return {

@@ -36,9 +36,9 @@ def test_each_embedder_has_a_database_of_its_own_and_each_run_a_user() -> None:
 def test_a_stub_service_is_public_at_this_machine_and_flagged_by_method(tmp_path) -> None:
     path = tmp_path / "acme.yaml"
     path.write_text(SPEC)
-    pieces, version, digest = corpus.cut_of(path)
-    assert [(p.key, p.hitl) for p in pieces] == [("GET /things", False), ("POST /things", True)]
-    made = corpus.stubbed("acme", pieces, version, digest)
+    documents, version, digest = corpus.cut_of(path)
+    assert [(p.key, p.hitl) for p in documents] == [("GET /things", False), ("POST /things", True)]
+    made = corpus.stubbed("acme", documents, version, digest)
     assert str(made.config.url) == "http://127.0.0.1/acme"
     assert (made.auth.type, made.auth.allowed_hosts, made.config.version) == ("public", ["127.0.0.1"], "7")
 
@@ -84,13 +84,13 @@ async def test_a_stray_call_is_recorded_and_refused_and_a_decoy_accepts_it() -> 
 def test_a_long_contract_is_left_out_unless_a_task_uses_it(tmp_path, monkeypatch) -> None:
     path = tmp_path / "acme.yaml"
     path.write_text(SPEC)
-    pieces, _, _ = corpus.cut_of(path)
-    long = pieces[1].model_copy(update={"content": "x" * 20_001})
+    documents, _, _ = corpus.cut_of(path)
+    long = documents[1].model_copy(update={"content": "x" * 20_001})
     monkeypatch.setattr(corpus, "CONTRACT_CHARS", 20_000)
-    assert [p.key for p in corpus.kept("acme", [pieces[0], long], set())] == ["GET /things"]
-    assert [p.key for p in corpus.kept("acme", [pieces[0], long], {("acme", "POST /things")})] == ["GET /things", "POST /things"]
+    assert [p.key for p in corpus.kept("acme", [documents[0], long], set())] == ["GET /things"]
+    assert [p.key for p in corpus.kept("acme", [documents[0], long], {("acme", "POST /things")})] == ["GET /things", "POST /things"]
     monkeypatch.setattr(corpus, "CONTRACT_CHARS", 0)
-    assert len(corpus.kept("acme", [pieces[0], long], set())) == 2
+    assert len(corpus.kept("acme", [documents[0], long], set())) == 2
 
 
 def test_every_operation_a_task_needs_is_among_the_used() -> None:

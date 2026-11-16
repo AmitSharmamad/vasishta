@@ -36,7 +36,7 @@ def describe(tool: str, text: str) -> Described:
 
 def summary(name: str, described: Described, *, written: bool) -> Installed:
     return Installed(
-        name=name, auth=described.auth.type, documents=len(described.pieces), written=written
+        name=name, auth=described.auth.type, documents=len(described.documents), written=written
     )
 
 
@@ -56,7 +56,7 @@ async def published[Row](
     for kind, row in known(name).items():
         if kind != "api":
             await Auth.write(connection, service.id, kind, row)
-    await Document.replace(connection, service.id, described.pieces)
+    await Document.replace(connection, service.id, described.documents)
     model = host.config.embedder.model
     pending = await Document.unembedded(connection, service.id, model)
     vectors = await host.embed([d.searchable for d in pending])

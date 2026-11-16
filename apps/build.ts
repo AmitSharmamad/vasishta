@@ -139,14 +139,14 @@ async function listed(folder: string, target: string): Promise<Listed> {
     app?: { opens: string[]; default_for?: string[] };
   };
   const service = manifest.service
-    ? (JSON.parse(await readFile(join(folder, manifest.service), "utf8")) as { auth: { type: string }; pieces: unknown[] })
+    ? (JSON.parse(await readFile(join(folder, manifest.service), "utf8")) as { auth: { type: string }; documents: unknown[] })
     : null;
   const data = await readFile(target);
   return {
     name: manifest.name,
     version: manifest.version,
     description: manifest.description,
-    service: service ? { auth: service.auth.type, documents: service.pieces.length } : null,
+    service: service ? { auth: service.auth.type, documents: service.documents.length } : null,
     app: manifest.app ? { opens: manifest.app.opens, default_for: manifest.app.default_for ?? [] } : null,
     file: relative(DIST, target),
     bytes: data.length,

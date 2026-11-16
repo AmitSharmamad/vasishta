@@ -56,7 +56,7 @@ const SNAPPED: Record<Exclude<Snap, "free">, string> = {
 
 /** The app an address shows, by the name its dock tile and icon wear (data-app): the Library's
  *  places and Settings' pages are their app's; any other app is its label in kebab case. */
-function appKeyOf(href: string): string {
+export function appKeyOf(href: string): string {
   const win = windowOf(href);
   if (win === "library") return "library";
   if (inSettings(href)) return "settings";

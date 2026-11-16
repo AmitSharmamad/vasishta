@@ -87,8 +87,8 @@ export function SlackApp() {
         </span>
         <p className="text-lg font-medium">{trouble.connect ? "Slack isn’t connected yet" : "Couldn’t reach Slack"}</p>
         <p className="max-w-md text-ui text-muted-foreground">{trouble.message}</p>
-        {trouble.connect ? <Button onClick={() => router.push(`/services?open=${SERVICE}`)}>Connect Slack</Button> : null}
-        {trouble.scope ? <Button onClick={() => router.push(`/services?open=${SERVICE}`)}>Sign in to Slack again</Button> : null}
+        {trouble.connect ? <Button onClick={() => router.push(`/applications?open=${SERVICE}`)}>Connect Slack</Button> : null}
+        {trouble.scope ? <Button onClick={() => router.push(`/applications?open=${SERVICE}`)}>Sign in to Slack again</Button> : null}
       </div>
     );
   }

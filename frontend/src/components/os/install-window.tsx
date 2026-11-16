@@ -17,6 +17,7 @@ import type { AppRow } from "@/lib/agent";
 import type { Installing } from "@/lib/chat-stream";
 import type { Install } from "@/lib/installs";
 import { Icons } from "@/lib/icons";
+import { serviceHref } from "@/lib/gate";
 import { Mark } from "@/lib/marks";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -164,7 +165,7 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
                   </Button>
                 ) : null}
                 {installed && !removing && (s.documents ?? 0) > 0 ? (
-                  <Button variant="outline" size="sm" onClick={() => go(`/services?open=${encodeURIComponent(s.name)}`)}>
+                  <Button variant="outline" size="sm" onClick={() => go(serviceHref(s.name))}>
                     Connect
                   </Button>
                 ) : null}

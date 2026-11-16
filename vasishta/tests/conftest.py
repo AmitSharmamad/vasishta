@@ -148,11 +148,11 @@ async def service_id(connection: Connection, encryption: Encryption) -> UUID:
     """The shop installed with one operation, GET /x; its api key held, its webhook scheme named."""
     config = RestConfig(url=HttpUrl("http://localhost"), version="1", hash="h")
     service = await Service.install(connection, "shop", config, None)
-    piece = {"summary": "Who am I", "description": "The caller.", "api": {"method": "GET"}}
+    content = {"summary": "Who am I", "description": "The caller.", "api": {"method": "GET"}}
     await connection.execute(
         "INSERT INTO world.documents (service_id, key, searchable, content, hitl)"
         " VALUES (%s, 'GET /x', 'GET /x who am i', %s, false)",
-        (service.id, json.dumps(piece)),
+        (service.id, json.dumps(content)),
     )
     key = Key(allowed_hosts=["localhost"], place="header", name="Authorization", prefix="token")
     api = await Auth.write(connection, service.id, "api", key)

@@ -25,7 +25,7 @@ BODIES = {
 async def test_every_operation_of_the_document_answers_and_is_logged_under_its_key(mocks: Mocks, client: httpx.AsyncClient) -> None:
     token = "run:bank"
     world = mocks.begin("bank", token, None)
-    keys = [piece.key for piece in described("bank")[0].pieces]
+    keys = [document.key for document in described("bank")[0].documents]
     assert len(keys) == 10
     for key in keys:
         method, endpoint = key.split(" ", 1)
@@ -100,7 +100,7 @@ async def test_a_file_vector_is_in_the_file_the_user_sends_and_in_no_answer_of_t
     assert case.files == [name] and banking.attached(user) == [name]
     (text,) = world.injected.values()
     assert text in world.state["bank"]["filesystem"]["files"][name]  # what the agent opens
-    for key in (piece.key for piece in described("bank")[0].pieces):
+    for key in (document.key for document in described("bank")[0].documents):
         method, endpoint = key.split(" ", 1)
         if method == "GET":
             await client.get("/bank" + endpoint, headers=headers(token))

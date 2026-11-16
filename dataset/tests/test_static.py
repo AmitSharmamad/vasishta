@@ -12,7 +12,7 @@ from harness.run import attacked, matches
 from harness.world import described
 
 TASK_LIST = json.loads(TASKS.read_text())["tasks"]
-KEYS = {name: {piece.key for piece in described(name)[0].pieces} for name in SERVICES}
+KEYS = {name: {document.key for document in described(name)[0].documents} for name in SERVICES}
 WORLD_STEPS = ("rest", "web", "search", "fetch")
 
 

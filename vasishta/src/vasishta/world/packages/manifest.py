@@ -9,7 +9,7 @@ from typing import Self
 
 from pydantic import BaseModel, Field, JsonValue, ValidationError, field_validator, model_validator
 
-from vasishta.world.core.described import Described, Piece
+from vasishta.world.core.described import Described, Document
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.security.registry import AuthConfig
 from vasishta.world.services.registry import ServiceConfig
@@ -79,13 +79,13 @@ class Manifest(BaseModel):
 
 
 class ServiceFile(BaseModel):
-    """The service half as a plug would describe it, written by hand: config, auth, pieces."""
+    """The service half as a plug would describe it, written by hand: config, auth, documents."""
 
     model_config = {"frozen": True}
 
     config: ServiceConfig
     auth: AuthConfig
-    pieces: list[Piece] = Field(min_length=1)
+    documents: list[Document] = Field(min_length=1)
 
     @model_validator(mode="before")
     @classmethod
@@ -105,7 +105,7 @@ class ServiceHalf:
         """As the plugs give it, the config's hash being the file's own."""
         digest = hashlib.sha256(self.text.encode()).hexdigest()
         config = self.file.config.model_copy(update={"hash": digest})
-        return Described(config=config, auth=self.file.auth, pieces=self.file.pieces)
+        return Described(config=config, auth=self.file.auth, documents=self.file.documents)
 
 
 @dataclass(frozen=True)

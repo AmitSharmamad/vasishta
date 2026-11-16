@@ -32,7 +32,7 @@ import { QueryField } from "./tools/search";
  *  channel's word (Request, Query, Code, Script, Statement…) with copy-as at
  *  its right, then the input drawn as that channel would show it — a search
  *  field, a request line, an editor, a terminal prompt, a brief. */
-/** The services an install names: each a name and the file of its pieces. */
+/** The services an install names: each a name and the file of its documents. */
 export function specsOf(value: unknown): { name: string; file: string }[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {

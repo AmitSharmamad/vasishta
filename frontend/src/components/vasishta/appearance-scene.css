@@ -7,13 +7,13 @@
    each change at once. */
 
 /* The theme colour on the scene's surfaces, as the desktop takes it. */
-[data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-look="notebook"]):not([data-look="zen"]):not([data-hue="graphite"]) {
+[data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-look="notebook"]):not([data-look="zen"]):not([data-look="arch"]):not([data-hue="graphite"]) {
   --background: oklch(0.18 calc(var(--os-chroma) * 0.4) var(--os-hue));
   --card: oklch(0.21 calc(var(--os-chroma) * 0.42) var(--os-hue));
   --popover: oklch(0.23 calc(var(--os-chroma) * 0.44) var(--os-hue));
   --secondary: oklch(0.255 calc(var(--os-chroma) * 0.46) var(--os-hue));
 }
-:root[data-mode="light"] [data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-look="notebook"]):not([data-look="zen"]):not([data-hue="graphite"]) {
+:root[data-mode="light"] [data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-look="notebook"]):not([data-look="zen"]):not([data-look="arch"]):not([data-hue="graphite"]) {
   --background: oklch(0.985 calc(var(--os-chroma) * 0.12) var(--os-hue));
   --card: oklch(0.993 calc(var(--os-chroma) * 0.08) var(--os-hue));
   --popover: oklch(0.995 calc(var(--os-chroma) * 0.06) var(--os-hue));
@@ -21,7 +21,7 @@
 }
 
 /* Plain: the page itself. */
-[data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-look="notebook"]):not([data-look="zen"])[data-wallpaper="plain"] {
+[data-os-scene]:not([data-look="parchment"]):not([data-look="retro"]):not([data-look="jarvis"]):not([data-look="minimal"]):not([data-look="notebook"]):not([data-look="zen"]):not([data-look="arch"])[data-wallpaper="plain"] {
   background-color: var(--background);
 }
 
@@ -175,4 +175,28 @@
 }
 [data-os-scene][data-look="zen"] [data-face-prose] {
   font-family: var(--scene-newsreader, Georgia), Georgia, "Times New Roman", serif;
+}
+
+/* Arch: a tiling desktop on Arch Linux, dark whatever the mode. Square tiles,
+   1px Arch blue edges, everything in JetBrains Mono. */
+[data-os-scene][data-look="arch"] {
+  --background: #0f1115;
+  --foreground: #e6edf3;
+  --muted-foreground: #a7b1bd;
+  --card: #161a20;
+  --popover: #1b2028;
+  --secondary: #222831;
+  --border: rgb(23 147 209 / 0.55);
+  /* Its ground is the desktop swatch's own (os.css, Arch): the blue light and the dot grid. */
+}
+[data-os-scene][data-look="arch"] [data-part] {
+  border-radius: 0 !important;
+  border: 1px solid var(--border);
+}
+[data-os-scene][data-look="arch"] [data-part="bar"] {
+  border-width: 0 0 1px;
+  background-color: #0b0d10;
+}
+[data-os-scene][data-look="arch"] :is([data-pixel], [data-face-prose], [data-face-ui]) {
+  font-family: var(--os-arch, ui-monospace), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }

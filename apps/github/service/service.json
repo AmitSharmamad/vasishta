@@ -20,7 +20,7 @@
   "name": "Authorization",
   "prefix": "Bearer"
  },
- "pieces": [
+ "documents": [
   {
    "key": "GET /",
    "searchable": "GET / GitHub API Root Get Hypermedia links to resources accessible in GitHub's REST API",

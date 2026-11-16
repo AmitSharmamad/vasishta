@@ -34,7 +34,7 @@ def test_a_package_with_both_halves_opens_whole() -> None:
     assert package.service is not None
     assert package.service.file.config.tool == "rest"
     assert package.service.file.auth.type == "key"
-    assert [piece.key for piece in package.service.file.pieces] == ["GET /things", "POST /things"]
+    assert [d.key for d in package.service.file.documents] == ["GET /things", "POST /things"]
     assert package.app == {"app/index.html": PAGE, "app/app.js": SCRIPT}
     assert package.manifest.app is not None
     assert package.manifest.app.entry == "app/index.html"
@@ -47,7 +47,7 @@ def test_the_service_half_is_described_with_the_file_hash() -> None:
     expected = hashlib.sha256(FILES["service/service.json"]).hexdigest()
     assert described.config.model_dump()["hash"] == expected
     assert str(described.config.model_dump()["url"]) == "https://api.example.test/v1"
-    assert len(described.pieces) == 2
+    assert len(described.documents) == 2
 
 
 def test_a_package_may_be_a_service_alone_or_an_app_alone() -> None:
@@ -109,11 +109,11 @@ def test_a_named_file_the_zip_lacks_refuses() -> None:
 
 
 def test_a_service_file_keeps_the_described_shape() -> None:
-    bad = {**SERVICE, "pieces": []}
+    bad = {**SERVICE, "documents": []}
     files = {**FILES, "service/service.json": json.dumps(bad).encode()}
     found = refused(packed(manifest(), files))
     assert found.refusal == Refusal.PAYLOAD_INVALID
-    assert found.message.startswith("service/service.json: pieces")
+    assert found.message.startswith("service/service.json: documents")
     unplugged = {**SERVICE, "config": {"tool": "soap", "url": "https://x.test"}}
     files = {**FILES, "service/service.json": json.dumps(unplugged).encode()}
     assert "config" in refused(packed(manifest(), files)).message

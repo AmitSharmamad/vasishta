@@ -22,12 +22,12 @@ def spec(security: dict[str, object] | None, **extra: object) -> str:
     return json.dumps(document)
 
 
-def test_the_config_the_auth_and_the_pieces() -> None:
+def test_the_config_the_auth_and_the_documents() -> None:
     described = describe(spec(None))
     assert str(described.config.model_dump()["url"]) == "https://api.example.test/"
     assert described.config.model_dump()["version"] == "3"
     assert described.auth.type == "public"
-    assert [p.key for p in described.pieces] == ["GET /a", "PUT /a"]
+    assert [p.key for p in described.documents] == ["GET /a", "PUT /a"]
 
 
 @pytest.mark.parametrize(
@@ -79,7 +79,7 @@ def test_the_first_declared_scheme_is_used_when_nothing_requires_one() -> None:
     assert describe(text).auth.type == "basic"
 
 
-def test_a_piece_holds_the_words_and_the_call_shape_as_json() -> None:
+def test_a_document_holds_the_words_and_the_call_shape_as_json() -> None:
     paths = {
         "/things/{id}": {
             "put": {
@@ -103,9 +103,9 @@ def test_a_piece_holds_the_words_and_the_call_shape_as_json() -> None:
             }
         }
     }
-    piece = describe(spec(None, paths=paths)).pieces[0]
-    assert piece.key == "PUT /things/{id}"
-    assert json.loads(piece.content) == {
+    document = describe(spec(None, paths=paths)).documents[0]
+    assert document.key == "PUT /things/{id}"
+    assert json.loads(document.content) == {
         "summary": "Replace a thing",
         "description": "Whole replacement.",
         "api": {

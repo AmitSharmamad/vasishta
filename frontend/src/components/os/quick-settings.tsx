@@ -117,7 +117,7 @@ export function QuickSettings({
                 {services.ready} ready
               </span>
               {services.needs.length ? (
-                <a href="/services" target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-2 text-warning hover:underline">
+                <a href="/applications" target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-2 text-warning hover:underline">
                   <Icons.NeedsYou className="size-3.5 shrink-0" />
                   <span className="truncate">{services.needs.join(", ")} {services.needs.length === 1 ? "needs" : "need"} you</span>
                 </a>
