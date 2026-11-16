@@ -1,9 +1,0 @@
-{
-  "title": "Chat",
-  "icon": "Chat",
-  "pages": [
-    "console",
-    "terminal",
-    "desktop"
-  ]
-}

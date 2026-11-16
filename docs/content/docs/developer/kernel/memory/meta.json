@@ -1,5 +1,0 @@
-{
-  "title": "Memory",
-  "icon": "Memory",
-  "pages": ["facts-and-procedures", "trust", "syscalls", "injection", "strengths-and-limitations"]
-}

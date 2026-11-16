@@ -2,13 +2,14 @@
 
 // The desktop's spotlight: one box floating over everything, answered as you
 // type. First, ask the agent (a new chat with the words in its box); then
-// the apps and chats whose names match; then what the services can do, ranked
-// as the agent's search ranks it (app/os/actions find), and the full search in
+// the apps and chats whose names match; then the applications whose names
+// match, each opening its folder in Applications, and what the services can do,
+// ranked as the agent's search ranks it (app/os/actions find), and the full search in
 // its window. ↑ ↓ walk the list, Enter opens, Esc or a click outside closes;
 // a right click on a result opens it in a new window or copies its link.
 import { useEffect, useState, useTransition } from "react";
 import { find } from "@/app/os/actions";
-import type { ChatRow, Hit } from "@/lib/agent";
+import type { ChatRow, Hit, ServiceRow } from "@/lib/agent";
 import { Icons } from "@/lib/icons";
 import { Mark } from "@/lib/marks";
 import { docHref } from "@/lib/search-url";
@@ -38,6 +39,7 @@ export function Spotlight({
 }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
+  const [services, setServices] = useState<ServiceRow[]>([]);
   const [asking, startAsking] = useTransition();
 
   useEffect(() => {
@@ -46,7 +48,9 @@ export function Spotlight({
       () =>
         startAsking(async () => {
           const found = await find(q);
-          if (!stale) setHits(found);
+          if (stale) return;
+          setHits(found.hits);
+          setServices(found.services);
         }),
       QUIET_MS,
     );
@@ -146,6 +150,18 @@ export function Spotlight({
                     </CommandItem>
 </Menu>
                   ))}
+              </CommandGroup>
+            ) : null}
+            {services.length ? (
+              <CommandGroup heading="Applications">
+                {services.map((service) => (
+                  <Menu key={service.name} items={menuOf(`/applications?service=${encodeURIComponent(service.name)}`)}>
+                    <CommandItem value={`service ${service.name}`} onSelect={() => go(`/applications?service=${encodeURIComponent(service.name)}`)}>
+                      <Mark slug={service.name} />
+                      <span className="truncate">{service.name}</span>
+                    </CommandItem>
+                  </Menu>
+                ))}
               </CommandGroup>
             ) : null}
             <CommandGroup heading={asking ? <span className="flex items-center gap-2">What services can do <Working /></span> : "What services can do"}>

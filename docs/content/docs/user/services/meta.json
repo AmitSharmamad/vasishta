@@ -1,9 +1,0 @@
-{
-  "title": "Services",
-  "icon": "Services",
-  "pages": [
-    "install",
-    "connect",
-    "find"
-  ]
-}

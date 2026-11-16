@@ -1,5 +1,0 @@
-{
-  "title": "Event loop",
-  "icon": "Loop",
-  "pages": ["queue", "router", "escalation", "park", "unattended", "ledger", "queue-and-park", "strengths-and-limitations"]
-}

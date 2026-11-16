@@ -1,5 +1,0 @@
-{
-  "title": "Hardware",
-  "icon": "Model",
-  "pages": ["model", "context-window", "db", "configuration", "flags"]
-}

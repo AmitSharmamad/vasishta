@@ -1,5 +1,0 @@
-{
-  "title": "Chat",
-  "icon": "Chat",
-  "pages": ["console", "tui", "desktop", "mobile", "cards", "pages", "routes", "scopes", "strengths-and-limitations"]
-}

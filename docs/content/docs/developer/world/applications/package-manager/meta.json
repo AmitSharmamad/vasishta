@@ -1,5 +1,0 @@
-{
-  "title": "Package manager",
-  "icon": "Toolkit",
-  "pages": ["install", "uninstall", "connect", "search", "get-docs"]
-}

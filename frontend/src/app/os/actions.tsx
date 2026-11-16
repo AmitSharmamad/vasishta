@@ -1,16 +1,18 @@
 "use server";
 
 // The desktop's calls to the server: what a window shows (app/os/windows),
-// what the spotlight finds among the services' operations, the day the clock
-// menu shows, the services' standing the quick settings sum up, the unread
-// notifications the banner raises.
+// what the spotlight finds among the applications and the services' operations,
+// the day the clock menu shows, the services' standing the quick settings sum
+// up, the unread notifications the banner raises.
 import {
   AgentError,
   listNotifications,
+  listServices,
   listTimers,
   search as searchServices,
   type Hit,
   type NotificationRow,
+  type ServiceRow,
   type TimerRow,
 } from "@/lib/agent";
 import { kept } from "@/lib/store";
@@ -22,13 +24,14 @@ export async function show(href: string): Promise<({ title: string } & Shows) | 
   return pageAt(href);
 }
 
-/** The operations a spotlight query finds, ranked as the agent's search ranks them; none when the server is away. */
-export async function find(q: string): Promise<Hit[]> {
-  if (!q.trim()) return [];
+/** What a spotlight query finds: the applications whose name holds it, and the operations ranked as the agent's search ranks them; none when the server is away. */
+export async function find(q: string): Promise<{ services: ServiceRow[]; hits: Hit[] }> {
+  if (!q.trim()) return { services: [], hits: [] };
   try {
-    return (await searchServices(q.trim(), [], 0, 6)).hits;
+    const [listed, found] = await Promise.all([listServices(q.trim(), 0, 6), searchServices(q.trim(), [], 0, 6)]);
+    return { services: listed.services, hits: found.hits };
   } catch (error) {
-    if (error instanceof AgentError) return [];
+    if (error instanceof AgentError) return { services: [], hits: [] };
     throw error;
   }
 }

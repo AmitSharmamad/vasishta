@@ -1,9 +1,0 @@
-{
-  "title": "Events",
-  "icon": "Loop",
-  "pages": [
-    "subscribe",
-    "reminders",
-    "unattended"
-  ]
-}

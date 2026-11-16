@@ -1,5 +1,0 @@
-{
-  "title": "Sandbox",
-  "icon": "Bash",
-  "pages": ["container", "python-and-bash", "staged-files", "host-read", "strengths-and-limitations"]
-}
