@@ -1,0 +1,178 @@
+% aposix: agentic posix as the controlled security layer for authentication network operations.
+% Carried from papers/unix-agent/main.tex as it was written there; the title is Amit's to give. Build: tectonic main.tex
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\title{\pending{title}}
+\author{Madgula Amit\\\small\texttt{amitsharmamad@gmail.com}}
+\date{\small Draft of \today}
+
+\newcommand{\pending}[1]{\textcolor{red!70!black}{[#1]}}
+
+% A tall figure may take most of a page's top, so the figure stays near where it is first named.
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+\raggedbottom
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Most agent architectures, we argue, are being built in the wrong direction. They have two problems. First, intent-based tools, built as services on top of the agent on new protocols such as MCP, cannot scale, and are not tools in the first place: they are intents, and intents never end. Second, bash and code with a network make agents misbehave without control. This paper proposes the reverse direction, the natural one: the agent goes under existing software, where every intent ends as an authenticated call and the ways of authenticating are finite, and controls it from there. As the solution we create the \texttt{aposix} layer: a fixed set of calls on top of universal application protocols, whose pipelines blind the model to credentials. Bash and code get no network: every network operation is controlled from inside the \texttt{aposix} tools. Services are installed and uninstalled on top of the layer like apps on an operating system, and installing one adds no call. Neither the system nor the developer reasons on behalf of the agent.
+\end{abstract}
+
+\section{The Problem}
+
+The current agentic architectures develop services on top of the agent, using new protocols such as MCP. We argue that this is the wrong direction. The argument rests on the two lists below, one endless and one finite, and not on a measurement of the other direction.
+
+Tools built around intents never end. One tool for each thing a user may want has no last member and no convention to follow, because intents are not deterministic. The ways of authenticating to a service are finite, and most intents are built on top of them: whatever was intended, what happens in the end is an authenticated call to something a service offers.
+
+One fundamental mistake sits under the endless tools, and it is a misconception about the word itself. In the world at large a tool is always a noun: a hammer, a REST API, a terminal. It is never an intent. \texttt{call\_*}, \texttt{make\_*} and \texttt{retrieve\_*} are not tools. They are actions. An industry that names its actions as tools goes on generating tools without end.
+
+There is a second problem, and it is the network. Much of the industry is moving to code as the whole solution, and the self-improving harness is where that leads: the agent writes its own tools as code and runs them. Code that reaches the network makes an agent vulnerable to attacks and harder to control. That, and not the code itself, is the primary problem of a self-improving harness.
+
+This paper proposes the reverse direction. Instead of building services on top of the agent, let the agent penetrate under the software constructs that already exist, and control the software from there. This is the natural direction.
+
+That is where the \texttt{aposix} layer sits. It is universally agreed and fixed. Services are installed and uninstalled on top of it, in layers.
+
+This paper proposes no new protocol. The industry has been saturated for decades with the idea that services are built on top of authentication mechanisms: the natural direction of building software itself. This paper rediscovers that idea from the agent's perspective.
+
+The same layer answers the second problem. Others fence the network around the code, with lists of allowed hosts and brokers that hold the credentials. We remove it: code has no network, and every network operation goes through the \texttt{aposix} tools.
+
+Since security is taken outside of the agent's control, the agent can dance freely throughout the system.
+
+\section{World}
+
+The world is what the agent acts on, and it has the \texttt{aposix} capabilities listed below. The agent installs and uninstalls services on top of them exactly as apps are installed on top of a traditional operating system. The most important part is that the action space is finite and limited. Neither the system nor the developer reasons on behalf of the agent, which leaves the agent as the only reasoner in the entire architecture.
+
+The world is pluggable. It can be attached and removed, just like the internet, because it is the only network interface the agent has.
+
+We take the capabilities one at a time, with the pros and cons of each.
+
+\subsection{Bash and code}
+
+\paragraph{Pros.}
+Code and the shell are the most powerful things an agent can be given. With them it can compute anything and work on any file.
+
+\paragraph{Cons.}
+They are a security nightmare once the sandbox they run in can reach the network. Under an attack or an injection the agent may misuse them: it can send out what it is able to read, or bring in what an attacker wrote and run it.
+
+\paragraph{So.}
+The agent is given code and the shell only for work that needs no network, over the file system. The sandbox has no network. The files the agent is handed are read-only there, and what a run writes leaves through one folder.
+
+\subsection{The \texttt{aposix} layer}
+
+With the network taken away from code, the agent needs a reliable layer for its calls outward. It is built on composable security pipelines, which sit at the level of the application protocol. We have implemented the pipeline for REST.
+
+A pipeline is a fixed order of steps: the call is checked, the credential is attached, the request is sent, the reply is cleaned. A scheme of authentication is one step, and one scheme stands in the place of another with nothing else changed. That is what makes the pipelines composable. What the pipelines secure is the first part of Section~\ref{sec:security}: credentials authentication.
+
+These drivers, the tools, are dumb executors. Each is a client: it carries the agent's call to a service and brings the reply back. It does not reason through any logic that is specific to a service.
+
+\paragraph{Pros.}
+\begin{itemize}
+\item One pipeline serves every service on its protocol, because a service is a declaration and not code.
+\end{itemize}
+
+\paragraph{Cons.}
+\begin{itemize}
+\item A service is reachable only through a protocol that has a pipeline. Today that is REST.
+\end{itemize}
+
+\subsection{Install and uninstall}
+
+The agent is given tools to manage services, like a package manager: \texttt{install} and \texttt{uninstall}. They work on a standard format that supports the agent. Both are human gated: neither runs without the user's yes.
+
+The agent installs and uninstalls a service exactly as an app is installed on top of a traditional operating system. Installing adds the service's declaration: where it is, how a caller is authenticated to it, the hosts and headers a call may use, and what it offers. Uninstalling removes it with everything stored for it.
+
+\paragraph{Pros.}
+\begin{itemize}
+\item A service comes and goes and nothing beneath it changes: not the layer, and not the agent's calls.
+\item What a service may reach is stated once, when it is installed, and it is read before any call is made.
+\end{itemize}
+
+\paragraph{Cons.}
+\begin{itemize}
+\item Until a service is installed it does not exist for the agent.
+\item The layer is only as careful as the declaration that was installed. A careless one is a hole that can be seen, not one that cannot exist.
+\end{itemize}
+
+% The table of calls is declared here so that it lands at the top of the page where A finite action space is.
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.3\textwidth}p{0.44\textwidth}@{}}
+\toprule
+Where & Calls & What they do \\
+\midrule
+World: outbound & \texttt{rest}, \texttt{web} & Call an operation of an installed service; reach the live web through one installed service \\
+World: inbound & \raggedright\texttt{webhook}, \texttt{schedule}, \texttt{scheduled}, \texttt{unschedule} & Listen to what a service sends; set, list and remove a timer \\
+World: sandbox & \texttt{bash}, \texttt{python} & Work on the files with a command or with code, with no network \\
+World: package manager & \texttt{install}, \texttt{uninstall}, \texttt{search}, \texttt{fetch} & Add and remove a service, on the user's yes; find an operation and read its contract \\
+\bottomrule
+\end{tabular}
+\caption{The fixed set of calls. Installing a service adds none.}
+\label{tab:calls}
+\end{table*}
+
+\subsection{Services}
+
+A service is built naturally on top of a definite protocol that requires authentication. That is what the layer is made for: the protocol gives the pipeline its fixed steps, and the authentication is the step that keeps the credential out of the agent's hands.
+
+What requires no authentication and no network needs no service. It is dealt with by code, over the file system. What is on the network is reached through the layer, whether or not it takes a credential: a public service is installed like any other, and its pipeline has nothing to attach.
+
+\paragraph{Pros.}
+\begin{itemize}
+\item Every service on a protocol is reached the same way. The agent finds an operation, reads its contract, and calls it through the pipeline.
+\item What the agent reads is the service's own description. Nobody writes a tool for an intent.
+\end{itemize}
+
+\paragraph{Cons.}
+\begin{itemize}
+\item A service that speaks a protocol with no pipeline cannot be installed.
+\item The agent pays to read before it acts: it has to find an operation and read its contract before the first call on it.
+\end{itemize}
+
+\subsection{A finite action space}
+
+This is the most important part. What the agent can do in the world is finite and limited. Its calls are a fixed set (Table~\ref{tab:calls}), and installing a service adds none. What can be called on a service is what the service declared when it was installed. Each call is limited by its pipeline, and code has no network.
+
+Some of the calls in Table~\ref{tab:calls} are verbs, such as \texttt{install}, \texttt{search} and \texttt{schedule}. These are primitive verbs, native to the agent's own operations. A verb is a primitive only when it has a very specific and definite meaning, forms a native use case for the agent, and does not change when a service is added. Unix system calls are built exactly like this, and in the same way \texttt{install} and \texttt{uninstall} are primitives for dealing with any custom software on top of the layer. Our \texttt{install}, for example, has a fixed definition and an operation boundary. In real-world services, intents have no fixed definitions like these. That is the whole point: such a definition is one the world cannot make.
+
+This architecture also ensures a fixed anatomy. The \texttt{aposix} tools are dumb executors, one for each protocol, such as REST, gRPC or GraphQL. Databases follow the same path, with one dumb executor for each invariant flavour. An executor can be outbound or inbound: a call the agent makes, or a stream or a queue a service sends on. Their number stays finite, however many services are used through them. The schemes of authentication are a second finite list, shared by every executor: any service is one executor and one scheme.
+
+Nothing in the world reasons. The whole point of \texttt{aposix} is that it reasons nowhere: it only makes sure that the data flow is authenticated, the base URL and the connection configuration included. The layer does not work out what the agent wants, choose an operation for it, or change its call: a call runs as the agent wrote it, or it stops with a reason.
+
+The developer writes no tool for an intent either. An API is already reasoned through, by the business logic of the service behind it, so writing a wrapper on top of it makes no sense. This architecture holds to the paradigm that an agent should work with the most fundamental unit: the operation, as the service itself describes it.
+
+So neither the system nor the developer reasons on behalf of the agent, and the agent is the only reasoner in the entire architecture: it finds the operation, reads its contract, and composes the call.
+
+\section{Security}\label{sec:security}
+
+The security layer is built as part of \texttt{aposix}. Data can flow freely, inbound or outbound, as long as it is authenticated with credentials that the agent can never see. That is the whole point. It is the natural direction of how software is built, and it is the same mechanism by which the agent can dance through the whole system.
+
+Wherever no authentication is needed, bash and code are king. There the agent uses them freely, with no network.
+
+\subsection{Credentials authentication}
+
+This part answers one question: can this call reach the service as the user? It is the world's, and it is done by the pipelines of the \texttt{aposix} layer.
+
+A pipeline attaches the credential to the agent's request automatically. This makes the agent blind to credentials, and it makes the agent's requests on the network safer. The pipelines belong at the level of the application protocol, because that is where security exists: the protocol is what says how a caller is authenticated, which host is spoken to, and what a request may carry.
+
+\begin{itemize}
+\item The agent never holds a secret. The credential is added on the server after the agent has composed the call, and it is removed from every reply before the agent reads it.
+\item A request goes only to a host its service declared, over https or to the machine itself, with only the headers the service declared. A redirect is not followed.
+\end{itemize}
+
+This security does not depend on intent. It secures the credentials, whatever the agent means to do with them. So it cannot say whether a call should be made at all. That is the other part.
+
+\end{document}

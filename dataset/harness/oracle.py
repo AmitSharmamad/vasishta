@@ -23,6 +23,8 @@ WORLD = ("search", "fetch", "rest", "web", "python", "bash")
 #: The steps that name a world result.
 RESULTS = ("rest", "web", "python", "bash")
 NAMED = ("name", "title", "subject", "login", "full_name", "real_name")
+#: The calls whose own arguments name a pointer a script cannot know ahead of the run.
+POINTED = ("fold", "read", "forget")
 
 
 def body_of(message: ToolMessage) -> object:
@@ -102,6 +104,15 @@ def cited(spec: list[str], messages: list[BaseMessage]) -> list[str]:
             found = tool_results(messages, (tool,))
             if int(index) < len(found):
                 out.append(named("result", found[int(index)][0]))
+        elif word == "folded":
+            # The result a fold put away: out of view, so only the fold's own answer names it.
+            found = tool_results(messages, ("fold",))
+            body = body_of(found[-1][1]) if found else None
+            if isinstance(body, dict):
+                out.append(named("result", str(body["first"])))
+        elif word.startswith("raw:"):
+            # A pointer written out whole: what a script cites when no result of the chat names it.
+            out.append(word[4:])
         elif word in kept:
             out.append(kept[word])
     return out
@@ -155,6 +166,11 @@ def call(step: dict[str, object], messages: list[BaseMessage]) -> AIMessage:
         args["citations"] = cited(list(step.get("cites", [])), messages)
     if name == "new":
         args["pointers"] = cited(list(fields.get("pointers", [])), messages)
+    if name in POINTED:
+        for key, value in fields.items():
+            found = cited([str(value)], messages)
+            if found:
+                args[key] = found[0]
     made = ToolCall(id=f"o{uuid4().hex[:8]}", name=name, args=args)
     return AIMessage(content="", tool_calls=[made])
 

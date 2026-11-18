@@ -1,0 +1,18 @@
+# The benchmark's own sandbox: the server's image as it is, with this folder's files and outputs,
+# so nothing a set-up writes lands among the user's own files.
+
+services:
+  sandbox:
+    image: vasishta-sandbox
+    container_name: vasishta-benchmark-sandbox
+    command: ["sleep", "infinity"]
+    init: true
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /work:rw,size=256m,mode=1777,nosuid,nodev,noexec
+    volumes:
+      - "./files:/files:ro"
+      - "./out:/out"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

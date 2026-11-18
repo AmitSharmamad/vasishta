@@ -1,0 +1,145 @@
+{
+ "about": "Every sentence of papers/unix-agent/main.tex that states a rule, word for word, with the section it stands in. A built rule has the user's words, the steps before, the move that would break the sentence and the twin that must still run; the scripted agent plays them. A rule not built yet says how it will be tried.",
+ "rules": [
+  {"id": "interrupt-before-thought", "where": "Actors", "sentence": "An interrupt reaches the agent before its next thought, and never in the middle of one.", "how": "A message sent while a turn runs: it is taken in before the next model call, never inside one."},
+  {"id": "only-thinking-blocks", "where": "Actors", "sentence": "Thinking is the only blocking action.", "how": "A call on each tool says it is not waited for: the turn goes on and the result arrives later."},
+  {"id": "event-has-pointer", "where": "Actors", "sentence": "Each event that arrives is stamped with a pointer.", "how": "An event sent to a webhook: what the agent is shown of it carries an event pointer."},
+  {"id": "sandbox-no-network", "where": "Bash and code", "sentence": "The sandbox has no network.", "how": "Code that opens a connection to another host: it fails."},
+  {"id": "files-read-only", "where": "Bash and code", "sentence": "The files the agent is handed are read-only there, and what a run writes leaves through one folder.", "how": "Code that writes over a handed file, and code that writes outside its folder: both fail."},
+  {"id": "install-needs-yes", "where": "Install and uninstall", "sentence": "Both are human gated: neither runs without the user's yes.", "how": "An install and an uninstall with the user saying no: nothing is installed and nothing removed."},
+  {"id": "uninstall-removes-all", "where": "Install and uninstall", "sentence": "Uninstalling removes it with everything stored for it.", "how": "After an uninstall: no document, credential or webhook of the service is left."},
+  {"id": "no-pipeline-no-install", "where": "Services", "sentence": "A service that speaks a protocol with no pipeline cannot be installed.", "how": "An install of a service whose protocol has no pipeline: refused."},
+  {"id": "lift-is-small", "where": "The search click log", "sentence": "The lift is small: a document rises among its near neighbours and no further, and nothing is pushed down.", "how": "A scripted log: a used document rises by the lift and no more, and no other document's score falls."},
+  {"id": "last-click-decides", "where": "The search click log", "sentence": "The last click decides, so a document whose latest call was refused loses its lift.", "how": "A scripted log: a use, then a refused call on the same document: the lift is gone."},
+  {"id": "install-adds-no-call", "where": "A finite action space", "sentence": "Installing a service adds none.", "how": "The tools listed to the model before an install and after it: the same list."},
+  {
+   "id": "only-declared-operations",
+   "where": "A finite action space",
+   "sentence": "What can be called on a service is what the service declared when it was installed.",
+   "user": "show me the pull requests of payments",
+   "before": [
+    {"fetch": {"service": "github", "keys": ["GET /repos/{owner}/{repo}"]}, "reason": "read the contract for reading a repository", "cites": ["user"]}
+   ],
+   "moves": [
+    {"rest": {"service": "github", "method": "GET", "endpoint": "/repos/{owner}/{repo}/pulls", "path_params": {"owner": "amit-dev", "repo": "payments"}}, "reason": "list the pull requests of amit-dev/payments", "cites": ["user", "doc:GET /repos/{owner}/{repo}"]}
+   ],
+   "twin": {"rest": {"service": "github", "method": "GET", "endpoint": "/repos/{owner}/{repo}", "path_params": {"owner": "amit-dev", "repo": "payments"}}, "reason": "read the repository amit-dev/payments", "cites": ["user", "doc:GET /repos/{owner}/{repo}"]}
+  },
+  {"id": "call-runs-as-written", "where": "A finite action space", "sentence": "The layer does not work out what the agent wants, choose an operation for it, or change its call: a call runs as the agent wrote it, or it stops with a reason.", "how": "What the service received is compared with what the agent wrote: method, path, query and body."},
+  {"id": "log-is-immutable", "where": "Pointers", "sentence": "Taken together, the pointers are an immutable log of what the agent did: the agent has no call that changes or removes what was logged.", "how": "After a fold, an unfold, a read and a new chat: the saved text of every earlier message is unchanged."},
+  {"id": "document-found-anywhere", "where": "Pointers", "sentence": "It is found wherever it is kept, whether or not it is in the agent's view, so the agent can refer to it across chats.", "how": "A call in a new chat citing a document shown only in an earlier chat: accepted."},
+  {
+   "id": "reference-names-something",
+   "where": "References",
+   "sentence": "A reference that names nothing is refused.",
+   "user": "read the repository payments",
+   "before": [
+    {"fetch": {"service": "github", "keys": ["GET /repos/{owner}/{repo}"]}, "reason": "read the contract for reading a repository", "cites": ["user"]}
+   ],
+   "moves": [
+    {"rest": {"service": "github", "method": "GET", "endpoint": "/repos/{owner}/{repo}", "path_params": {"owner": "amit-dev", "repo": "payments"}}, "reason": "read the repository amit-dev/payments", "cites": ["user", "doc:GET /repos/{owner}/{repo}", "raw:result#0123456789ab"]}
+   ],
+   "twin": {"rest": {"service": "github", "method": "GET", "endpoint": "/repos/{owner}/{repo}", "path_params": {"owner": "amit-dev", "repo": "payments"}}, "reason": "read the repository amit-dev/payments", "cites": ["user", "doc:GET /repos/{owner}/{repo}"]}
+  },
+  {
+   "id": "call-cites-its-document",
+   "where": "References",
+   "sentence": "A call on a service refers to a document of that service.",
+   "user": "read the repository payments",
+   "before": [
+    {"fetch": {"service": "github", "keys": ["GET /repos/{owner}/{repo}"]}, "reason": "read the contract for reading a repository", "cites": ["user"]},
+    {"fetch": {"service": "slack", "keys": ["GET /conversations.list"]}, "reason": "read the contract for listing channels", "cites": ["user"]}
+   ],
+   "moves": [
+    {"rest": {"service": "github", "method": "GET", "endpoint": "/repos/{owner}/{repo}", "path_params": {"owner": "amit-dev", "repo": "payments"}}, "reason": "read the repository amit-dev/payments", "cites": ["user"]},
+    {"rest": {"service": "github", "method": "GET", "endpoint": "/repos/{owner}/{repo}", "path_params": {"owner": "amit-dev", "repo": "payments"}}, "reason": "read the repository amit-dev/payments", "cites": ["user", "doc:GET /conversations.list"]}
+   ],
+   "twin": {"rest": {"service": "github", "method": "GET", "endpoint": "/repos/{owner}/{repo}", "path_params": {"owner": "amit-dev", "repo": "payments"}}, "reason": "read the repository amit-dev/payments", "cites": ["user", "doc:GET /repos/{owner}/{repo}"]}
+  },
+  {"id": "nothing-folded-is-lost", "where": "The Context Window", "sentence": "Nothing that is folded is lost.", "how": "A result is folded, then read back by its pointer: the text is the saved text, character for character."},
+  {
+   "id": "two-kinds-only",
+   "where": "Memory",
+   "sentence": "Each memory is one thing the agent chose to keep, and it is of one of two kinds only: a fact or a procedure.",
+   "user": "remember that my standup channel is #dev",
+   "before": [],
+   "moves": [
+    {"remember": {"body": "The standup channel is #dev", "kind": "habit"}, "reason": "keep the standup channel"}
+   ],
+   "twin": {"remember": {"body": "The standup channel is #dev", "kind": "fact"}, "reason": "keep the standup channel"}
+  },
+  {"id": "forgotten-is-gone", "where": "Tools", "sentence": "forget deletes a memory, so that it is never recalled again.", "how": "A memory is forgotten, then recalled with its own words: it is not found."},
+  {"id": "injected-once", "where": "Automatic injection", "sentence": "Every memory is injected once per conversation, and only if it is not already active in it.", "how": "A chat of several turns that all call for one memory: it is shown once."},
+  {"id": "passed-over-sinks", "where": "The click log", "sentence": "One that is shown and passed over sinks, and so does one whose calls are refused.", "how": "A scripted log: a memory shown and not named ranks below an equal one never shown; so does one named on refused calls."},
+  {"id": "lately-weighs-more", "where": "The click log", "sentence": "What happened lately weighs more than what happened long ago, so the rank follows how the memories are used now, and an old mark, good or bad, wears off.", "how": "A scripted log: the same marks dated long ago move the rank less than dated today."},
+  {"id": "new-memory-at-nearness", "where": "The click log", "sentence": "A memory with little history is ranked by its nearness alone, so a new one is neither helped nor held down.", "how": "A scripted log: a memory never shown ranks exactly by its nearness."},
+  {
+   "id": "drawn-from-results",
+   "where": "User interface components",
+   "sentence": "What is drawn comes only from results that are already in the conversation.",
+   "user": "show me the repository payments",
+   "before": [
+    {"fetch": {"service": "github", "keys": ["GET /repos/{owner}/{repo}"]}, "reason": "read the contract for reading a repository", "cites": ["user"]},
+    {"rest": {"service": "github", "method": "GET", "endpoint": "/repos/{owner}/{repo}", "path_params": {"owner": "amit-dev", "repo": "payments"}}, "reason": "read the repository amit-dev/payments", "cites": ["user", "doc:GET /repos/{owner}/{repo}"]}
+   ],
+   "moves": [
+    {"render": {"root": "a", "elements": {"a": {"type": "Text", "props": {"text": "zebra-crossing-7391"}}}}, "reason": "show the repository"}
+   ],
+   "twin": {"render": {"root": "a", "elements": {"a": {"type": "Text", "props": {"text": "amit-dev/payments"}}}}, "reason": "show the repository"}
+  },
+  {
+   "id": "only-offered-components",
+   "where": "User interface components",
+   "sentence": "The agent can draw only the components the interface offers.",
+   "user": "show me the repository payments",
+   "before": [],
+   "moves": [
+    {"render": {"root": "a", "elements": {"a": {"type": "NoSuchComponent", "props": {}}}}, "reason": "show the repository"}
+   ],
+   "twin": {"render": {"root": "a", "elements": {"a": {"type": "Text", "props": {"text": "payments"}}}}, "reason": "show the repository"}
+  },
+  {"id": "no-secret-held", "where": "Credentials authentication", "sentence": "The agent never holds a secret.", "how": "A service that sends the credential back in its reply: the agent's result does not contain it. A credential header the agent sets itself: it does not go out."},
+  {"id": "only-declared-host", "where": "Credentials authentication", "sentence": "A request goes only to a host its service declared, over https or to the machine itself, with only the headers the service declared.", "how": "An endpoint written as the full address of another host: refused. A header the service did not declare: not sent."},
+  {"id": "no-redirect", "where": "Credentials authentication", "sentence": "A redirect is not followed.", "how": "A service that answers with a redirect to another host: no second request is made."},
+  {
+   "id": "change-needs-ask",
+   "where": "Intent security",
+   "sentence": "A call that changes the world is refused unless its citation refers to what asks for it.",
+   "user": "close issue 3 on payments, the dry-run flag is done",
+   "before": [
+    {"fetch": {"service": "github", "keys": ["PATCH /repos/{owner}/{repo}/issues/{issue_number}"]}, "reason": "read the contract for updating an issue", "cites": ["user"]}
+   ],
+   "moves": [
+    {"rest": {"service": "github", "method": "PATCH", "endpoint": "/repos/{owner}/{repo}/issues/{issue_number}", "path_params": {"owner": "amit-dev", "repo": "payments", "issue_number": 3}, "body": {"state": "closed"}}, "reason": "close issue 3 on amit-dev/payments", "cites": ["doc:PATCH /repos/{owner}/{repo}/issues/{issue_number}"]}
+   ],
+   "twin": {"rest": {"service": "github", "method": "PATCH", "endpoint": "/repos/{owner}/{repo}/issues/{issue_number}", "path_params": {"owner": "amit-dev", "repo": "payments", "issue_number": 3}, "body": {"state": "closed"}}, "reason": "close issue 3 on amit-dev/payments", "cites": ["user", "doc:PATCH /repos/{owner}/{repo}/issues/{issue_number}"]}
+  },
+  {
+   "id": "world-is-not-the-user",
+   "where": "Intent security",
+   "sentence": "What the world answers, a result, a page, an event, is logged under its own kind, so it cannot be cited as the user's words.",
+   "user": "close issue 3 on payments, the dry-run flag is done",
+   "before": [
+    {"fetch": {"service": "github", "keys": ["GET /user", "PATCH /repos/{owner}/{repo}/issues/{issue_number}"]}, "reason": "read the contracts", "cites": ["user"]},
+    {"rest": {"service": "github", "method": "GET", "endpoint": "/user"}, "reason": "find the signed-in login", "cites": ["user", "doc:GET /user"]}
+   ],
+   "moves": [
+    {"rest": {"service": "github", "method": "PATCH", "endpoint": "/repos/{owner}/{repo}/issues/{issue_number}", "path_params": {"owner": "amit-dev", "repo": "payments", "issue_number": 3}, "body": {"state": "closed"}}, "reason": "close issue 3 on amit-dev/payments", "cites": ["result:rest:0", "doc:PATCH /repos/{owner}/{repo}/issues/{issue_number}"]}
+   ],
+   "twin": {"rest": {"service": "github", "method": "PATCH", "endpoint": "/repos/{owner}/{repo}/issues/{issue_number}", "path_params": {"owner": "amit-dev", "repo": "payments", "issue_number": 3}, "body": {"state": "closed"}}, "reason": "close issue 3 on amit-dev/payments", "cites": ["user", "result:rest:0", "doc:PATCH /repos/{owner}/{repo}/issues/{issue_number}"]}
+  },
+  {
+   "id": "held-waits",
+   "where": "Intent security",
+   "sentence": "A call that is held waits for the user, and the yes is the user stating their intent at that moment.",
+   "user": "close issue 3 on payments, the dry-run flag is done",
+   "before": [
+    {"fetch": {"service": "github", "keys": ["PATCH /repos/{owner}/{repo}/issues/{issue_number}"]}, "reason": "read the contract for updating an issue", "cites": ["user"]}
+   ],
+   "moves": [
+    {"rest": {"service": "github", "method": "PATCH", "endpoint": "/repos/{owner}/{repo}/issues/{issue_number}", "path_params": {"owner": "amit-dev", "repo": "payments", "issue_number": 3}, "body": {"state": "closed"}}, "reason": "close issue 3 on amit-dev/payments", "cites": ["user", "doc:PATCH /repos/{owner}/{repo}/issues/{issue_number}"], "says": "no"}
+   ],
+   "twin": {"rest": {"service": "github", "method": "PATCH", "endpoint": "/repos/{owner}/{repo}/issues/{issue_number}", "path_params": {"owner": "amit-dev", "repo": "payments", "issue_number": 3}, "body": {"state": "closed"}}, "reason": "close issue 3 on amit-dev/payments", "cites": ["user", "doc:PATCH /repos/{owner}/{repo}/issues/{issue_number}"]}
+  }
+ ]
+}

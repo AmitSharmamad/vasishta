@@ -1,0 +1,9 @@
+# What a run leaves: the files the sandbox was handed, what code wrote, and the records.
+files/
+out/
+runs/
+apps/
+truth/
+__pycache__/
+.ruff_cache/
+.pytest_cache/

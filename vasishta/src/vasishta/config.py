@@ -74,7 +74,7 @@ class Config(BaseModel):
     response_chars: int = 16_000
     #: The context window the model is told its fill against, tokens.
     #: TODO: the model's own limit, once the provider says it, instead of one number for all.
-    window_tokens: int = 512_000
+    window_tokens: int = 32_000
     #: Whether the model pages its own window: pointers, fold, unfold, read and the fill line.
     window: bool = True
     #: Whether memories are shown to the model unasked before each of its calls; off, it recalls
