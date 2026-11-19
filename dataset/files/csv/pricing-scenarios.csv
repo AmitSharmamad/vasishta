@@ -1,0 +1,5 @@
+scenario,description,fleet_price_usd,starter_price_usd,existing_customers_keep_29_months,smb_churn_increase_points,arr_2027_usd,arr_change_pct
+A,Hold at today's prices,29,,0,0,9400000,0
+B,Fleet at $32 and no Starter plan,32,,12,2,9870000,5
+C,Fleet at $34 and Starter at $19,34,19,12,4,10434000,11
+D,Fleet at $36 and Starter at $19,36,19,12,7,10528000,12

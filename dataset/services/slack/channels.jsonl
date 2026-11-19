@@ -1,0 +1,12 @@
+{"key": "general", "name": "general", "is_private": false, "topic": "Company news. All-hands: Thursday 19 November, 17:00 UTC", "purpose": "Announcements that everyone at Loomhaul should read."}
+{"key": "random", "name": "random", "is_private": false, "topic": "Anything that is not work", "purpose": "Pets, books, running, lunch."}
+{"key": "incidents", "name": "incidents", "is_private": false, "topic": "Live incidents. One thread per incident.", "purpose": "Where an incident is opened, run and closed, and where its follow-ups are tracked."}
+{"key": "eng-backend", "name": "eng-backend", "is_private": false, "topic": "route-engine and the dispatch API", "purpose": "The Backend team's reviews, deploys and design questions."}
+{"key": "eng-platform", "name": "eng-platform", "is_private": false, "topic": "Infrastructure, on-call and cloud costs", "purpose": "The Platform team's upgrades, on-call schedule and tooling."}
+{"key": "launch-driver-app", "name": "launch-driver-app", "is_private": false, "topic": "Driver app 3.0. Release: Monday 23 November", "purpose": "Everything needed to ship version 3.0 of the driver app."}
+{"key": "product-pricing", "name": "product-pricing", "is_private": false, "topic": "Pricing for 2027", "purpose": "The proposal, the discussion and the decision on next year's prices."}
+{"key": "cust-bramble", "name": "cust-bramble", "is_private": true, "topic": "Bramble Grocers: 140 vehicles, renews 31 January 2027", "purpose": "The account team for Bramble Grocers."}
+{"key": "finance", "name": "finance", "is_private": true, "topic": "Budget, vendors and approvals", "purpose": "The Finance team with budget owners."}
+{"key": "hiring-backend", "name": "hiring-backend", "is_private": true, "topic": "Senior Backend Engineer, Lisbon", "purpose": "Interview scores and decisions for Backend roles. Keep it in this channel."}
+{"key": "help-it", "name": "help-it", "is_private": false, "topic": "Laptops, access, VPN, hardware keys", "purpose": "Ask IT and Security for help."}
+{"key": "sales", "name": "sales", "is_private": false, "topic": "Q4 new ARR target: $450,000", "purpose": "Wins, pipeline and the rules for quoting."}
