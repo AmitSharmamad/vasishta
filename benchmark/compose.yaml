@@ -1,0 +1,24 @@
+# The benchmark's own sandbox: the server's image under another name, on this folder's files and
+# out. It is the server's sandbox service word for word, less the build.
+name: vasishta-bench
+services:
+  sandbox:
+    image: vasishta-sandbox
+    pull_policy: never
+    container_name: vasishta-bench-sandbox
+    command: ["sleep", "infinity"]
+    init: true
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /work:rw,size=256m,mode=1777,nosuid,nodev,noexec
+    volumes:
+      - "./files:/files:ro"
+      - "./out:/out"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 64
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 1.0
+    user: "65534:65534"
