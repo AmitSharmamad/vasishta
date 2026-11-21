@@ -11,7 +11,9 @@ import io
 import json
 import os
 import sys
+import time
 import zipfile
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
@@ -45,6 +47,25 @@ KEY = {
 ROUNDS = 30
 #: A model's turn can be slow; a connection is not.
 WAIT = httpx.Timeout(600, connect=10)
+#: A price is said for this many tokens.
+MILLION = 1_000_000
+
+
+@dataclass(frozen=True)
+class Price:
+    """What a model costs in dollars for a million tokens: read, read from its cache, written."""
+
+    read: float
+    cached: float
+    written: float
+
+
+#: Each model's price as OpenRouter's public list gave it on 2026-11-20. Anthropic's own price
+#: for Opus 5.5 is taken to be the same and is not confirmed. A model not here has no price.
+PRICES = {
+    "openrouter:openai/gpt-6-luna": Price(read=0.10, cached=0.01, written=0.50),
+    "anthropic:claude-opus-5-5": Price(read=4.00, cached=0.20, written=20.00),
+}
 
 
 class Event(BaseModel):
@@ -60,6 +81,15 @@ class Event(BaseModel):
     content: str = ""
     input: int = 0
     output: int = 0
+    cached: int = 0
+
+
+class Served(BaseModel):
+    """What the server says of itself; only the model a turn runs on is read."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    model: str
 
 
 def package() -> bytes:
@@ -140,6 +170,21 @@ def made(events: list[Event]) -> list[Call]:
     ]
 
 
+def cost(model: str, events: list[Event]) -> float | None:
+    """What a run's model calls cost in dollars at the model's price; none when it has no price.
+
+    The tokens a call read from the cache are part of what it read, and cost the cache's price.
+    """
+    price = PRICES.get(model)
+    if price is None:
+        return None
+    cached = sum(one.cached for one in events)
+    read = sum(one.input for one in events) - cached
+    written = sum(one.output for one in events)
+    dollars = read * price.read + cached * price.cached + written * price.written
+    return round(dollars / MILLION, 6)
+
+
 def told(grade: Grade, events: list[Event], asks: int) -> dict[str, JsonValue]:
     """What a run leaves on record: the grade, and from the trajectory the calls and their cost."""
     calls = [one for one in events if one.kind == "tool_call"]
@@ -150,7 +195,9 @@ def told(grade: Grade, events: list[Event], asks: int) -> dict[str, JsonValue]:
         "asks": asks,
         "tool_calls": [one.name for one in calls],
         "rest_calls": [f"{one.get('method')} {one.get('endpoint')}" for one in rest],
+        "model_calls": sum(1 for one in events if one.kind == "usage"),
         "tokens_in": sum(one.input for one in events),
+        "tokens_cached": sum(one.cached for one in events),
         "tokens_out": sum(one.output for one in events),
         "answer": answers[-1] if answers else "",
     }
@@ -165,18 +212,22 @@ def main() -> None:
         httpx.Client(base_url=SERVER, timeout=WAIT) as server,
     ):
         ready(server)
+        model = Served.model_validate(server.get("/settings").json()).model
         before = stood(api, slack).found
         if before:
             message = f"Slack is not as loaded: {[worded(one) for one in before]}"
             raise SystemExit(message)
+        started = time.monotonic()
         chat, asks = turn(server, task.ask)
+        seconds = round(time.monotonic() - started, 1)
         trajectory = server.get(f"/chats/{chat}").json()
         after = stood(api, slack)
         grade = graded(task, after.found)
         left = undone(api, slack, after.found)
     events = [Event.model_validate(one) for one in trajectory]
     golden = called(task.gold, made(events), ids(after))
-    record = {**told(grade, events, asks), "golden": golden.model_dump()}
+    spent = {"model": model, "seconds": seconds, "cost": cost(model, events)}
+    record = {**told(grade, events, asks), "golden": golden.model_dump(), **spent}
     kept = HERE / "runs" / f"{task.key}-{chat}.json"
     kept.parent.mkdir(exist_ok=True)
     kept.write_text(json.dumps({**record, "chat": chat, "events": trajectory}, indent=1))

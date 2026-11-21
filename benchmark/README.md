@@ -44,7 +44,7 @@ It listens on `http://127.0.0.1:8010` and takes the same routes as the live serv
 
 ## A task, and how it is graded
 
-`tasks/slack.jsonl` holds one task a line: the words given to the agent, the changes Slack must show afterwards, and the gold calls that make them. A message is named by its key in the dataset, never by a Slack id.
+`tasks/slack.jsonl` holds one task a line: the words given to the agent, the changes Slack must show afterwards, and the gold calls that make them. A message is named by its key in the dataset, never by a Slack id. How to write a task, with no code, is in `TASKS.md`.
 
 A run passes when every expected change is among the differences between Slack and the loaded records, and no other difference is left. No model grades anything. The differences are then undone, so the next run starts from Slack as loaded.
 
@@ -63,6 +63,8 @@ SLACK_BOT_TOKEN=xoxb-... PYTHONPATH=dataset/services/slack uv run --project vasi
 ```
 
 The run signs the benchmark's user in, installs Slack as a service that signs in with the bot token, gives the task in a new chat, says yes to each ask that names Slack and no to any other, reads the whole chat back, grades, and undoes. Its record, with every event of the chat, is kept under `runs/`.
+
+The record also says what the run cost: the model the server ran it on, the seconds the turn took, the model's calls, the tokens it read, read from its cache and wrote, and the cost in dollars at that model's price in `PRICES` in `run.py`. A model with no price there has no cost in its record.
 
 Known limits: only channels the loader is a member of are read back, and whatever this workspace held before the load is left alone. A task that only asks a question changes nothing, so reading Slack back cannot tell it from a run that did nothing: the proof stops on such a task, which is why it is last in the file, and only the grading of calls says anything of it.
 
