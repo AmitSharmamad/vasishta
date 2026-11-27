@@ -1,0 +1,5 @@
+{"key": "drive-loomhaul", "name": "Loomhaul", "mimeType": "application/vnd.google-apps.folder"}
+{"key": "drive-contracts", "name": "Contracts", "mimeType": "application/vnd.google-apps.folder", "parents": ["drive-loomhaul"]}
+{"key": "drive-finance", "name": "Finance", "mimeType": "application/vnd.google-apps.folder", "parents": ["drive-loomhaul"]}
+{"key": "drive-engineering", "name": "Engineering", "mimeType": "application/vnd.google-apps.folder", "parents": ["drive-loomhaul"]}
+{"key": "drive-board", "name": "Board", "mimeType": "application/vnd.google-apps.folder", "parents": ["drive-loomhaul"]}

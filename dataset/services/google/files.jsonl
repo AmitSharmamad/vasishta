@@ -1,0 +1,12 @@
+{"key": "q4-budget-sheet", "name": "Q4 2026 budget by team", "mimeType": "application/vnd.google-apps.spreadsheet", "parents": ["drive-finance"], "path": "csv/q4-budget-by-team.csv"}
+{"key": "pricing-scenarios-sheet", "name": "Pricing scenarios for 2027", "mimeType": "application/vnd.google-apps.spreadsheet", "parents": ["drive-finance"], "path": "csv/pricing-scenarios.csv"}
+{"key": "fixed-assets-sheet", "name": "Fixed asset list 2026", "mimeType": "application/vnd.google-apps.spreadsheet", "parents": ["drive-finance"], "path": "csv/fixed-assets-2026.csv"}
+{"key": "on-call-sheet", "name": "On-call schedule, November 2026", "mimeType": "application/vnd.google-apps.spreadsheet", "parents": ["drive-engineering"], "path": "csv/on-call-schedule-november.csv"}
+{"key": "contract-meridian-2024", "name": "Meridian Maps agreement 2024", "mimeType": "application/vnd.google-apps.document", "parents": ["drive-contracts"], "path": "md/contract-meridian-maps-2024.md"}
+{"key": "contract-meridian-2027-draft", "name": "Meridian Maps renewal draft 2027", "mimeType": "application/vnd.google-apps.document", "parents": ["drive-contracts"], "path": "md/contract-meridian-maps-2027-draft.md"}
+{"key": "contract-bramble", "name": "Bramble Grocers agreement 2025", "mimeType": "application/vnd.google-apps.document", "parents": ["drive-contracts"], "path": "md/contract-bramble-grocers.md"}
+{"key": "contract-kite-2026", "name": "Kite Pharmacy renewal 2026", "mimeType": "application/vnd.google-apps.document", "parents": ["drive-contracts"], "path": "md/contract-kite-pharmacy-2026.md"}
+{"key": "contract-alvor", "name": "Alvor Bakeries agreement 2026", "mimeType": "application/vnd.google-apps.document", "parents": ["drive-contracts"], "path": "md/contract-alvor-bakeries.md"}
+{"key": "order-form-osprey", "name": "Osprey Parcel order form, 45 vehicles", "mimeType": "application/vnd.google-apps.document", "parents": ["drive-contracts"], "path": "md/order-form-osprey-expansion.md"}
+{"key": "order-form-bramble", "name": "Bramble Grocers order form, 60 vehicles", "mimeType": "application/vnd.google-apps.document", "parents": ["drive-contracts"], "path": "md/order-form-bramble-60-vehicles.md"}
+{"key": "board-update-nov", "name": "Board update, November 2026 (draft)", "mimeType": "application/vnd.google-apps.document", "parents": ["drive-board"], "path": "md/board-update-november-2026.md"}

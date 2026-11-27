@@ -1,0 +1,3 @@
+{"key": "MOB", "name": "Mobile", "projectTypeKey": "software", "projectTemplateKey": "com.pyxis.greenhopper.jira:gh-simplified-kanban-classic", "leadAccountId": "jira-account", "description": "The driver app for iOS and Android."}
+{"key": "PLAT", "name": "Platform", "projectTypeKey": "software", "projectTemplateKey": "com.pyxis.greenhopper.jira:gh-simplified-kanban-classic", "leadAccountId": "jira-account", "description": "Infrastructure, on-call, alarms and cloud costs."}
+{"key": "BE", "name": "Backend", "projectTypeKey": "software", "projectTemplateKey": "com.pyxis.greenhopper.jira:gh-simplified-kanban-classic", "leadAccountId": "jira-account", "description": "route-engine and the dispatch API."}

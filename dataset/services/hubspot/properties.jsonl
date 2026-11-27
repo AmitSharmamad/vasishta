@@ -1,0 +1,7 @@
+{"objectType": "companies", "name": "vehicles", "label": "Vehicles", "type": "number", "fieldType": "number", "groupName": "companyinformation"}
+{"objectType": "companies", "name": "plan", "label": "Plan", "type": "enumeration", "fieldType": "select", "groupName": "companyinformation", "options": [{"label": "Fleet", "value": "fleet"}, {"label": "Starter", "value": "starter"}]}
+{"objectType": "companies", "name": "price_per_vehicle", "label": "Price per vehicle (USD a month)", "type": "number", "fieldType": "number", "groupName": "companyinformation"}
+{"objectType": "companies", "name": "renews_on", "label": "Renews on", "type": "date", "fieldType": "date", "groupName": "companyinformation"}
+{"objectType": "companies", "name": "account_executive", "label": "Account executive", "type": "string", "fieldType": "text", "groupName": "companyinformation"}
+{"objectType": "companies", "name": "csm", "label": "Customer success manager", "type": "string", "fieldType": "text", "groupName": "companyinformation"}
+{"objectType": "deals", "name": "vehicles", "label": "Vehicles", "type": "number", "fieldType": "number", "groupName": "dealinformation"}

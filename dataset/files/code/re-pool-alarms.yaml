@@ -1,0 +1,5 @@
+# Alarms on connection pool use. Each pages the on-call.
+- service: route-engine
+  pool: postgres
+  above: 0.8
+  for: 2m

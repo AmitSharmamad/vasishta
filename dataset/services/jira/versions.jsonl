@@ -1,0 +1,6 @@
+{"key": "version-mob-3-0", "name": "3.0", "project": "MOB", "description": "Driver app 3.0. Moved from 16 November.", "releaseDate": "2026-11-23", "released": false}
+{"key": "version-mob-3-0-1", "name": "3.0.1", "project": "MOB", "description": "Fixes after 3.0.", "released": false}
+{"key": "version-be-4-17-3", "name": "4.17.3", "project": "BE", "description": "The ETA fix.", "releaseDate": "2026-11-06", "released": true}
+{"key": "version-be-4-18-0", "name": "4.18.0", "project": "BE", "description": "The batching endpoint and migration 0412. Rolled back during INC-214.", "releaseDate": "2026-11-10", "released": true}
+{"key": "version-be-4-18-1", "name": "4.18.1", "project": "BE", "description": "Migration 0412 built concurrently.", "releaseDate": "2026-11-12", "released": true}
+{"key": "version-be-4-19-0", "name": "4.19.0", "project": "BE", "description": "Idempotent dispatch.", "released": false}

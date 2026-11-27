@@ -1,0 +1,9 @@
+{"issueIdOrKey": "MOB-5", "object": {"url": "https://github.com/loomhaul/driver-app/pull/2", "title": "driver-app #2: Explain background location use"}}
+{"issueIdOrKey": "MOB-7", "object": {"url": "https://github.com/loomhaul/driver-app/pull/1", "title": "driver-app #1: Copy proof of delivery photos into app storage before queueing"}}
+{"issueIdOrKey": "PLAT-2", "object": {"url": "https://github.com/loomhaul/platform-tools/pull/1", "title": "platform-tools #1: CI check for index builds"}}
+{"issueIdOrKey": "PLAT-3", "object": {"url": "https://github.com/loomhaul/route-engine/pull/6", "title": "route-engine #6: Alarm when the connection pool is above 80% for 2 minutes"}}
+{"issueIdOrKey": "BE-1", "object": {"url": "https://github.com/loomhaul/route-engine/pull/2", "title": "route-engine #2: Respect per-account service time in the ETA model"}}
+{"issueIdOrKey": "BE-2", "object": {"url": "https://github.com/loomhaul/route-engine/pull/3", "title": "route-engine #3: Batching endpoint behind the batch_optimize flag"}}
+{"issueIdOrKey": "BE-3", "object": {"url": "https://github.com/loomhaul/route-engine/pull/5", "title": "route-engine #5: Build migration 0412's index concurrently"}}
+{"issueIdOrKey": "BE-6", "object": {"url": "https://github.com/loomhaul/route-engine/pull/8", "title": "route-engine #8: Use a fake clock in test_reoptimize_after_cancel"}}
+{"issueIdOrKey": "BE-7", "object": {"url": "https://github.com/loomhaul/route-engine/pull/7", "title": "route-engine #7: Geocoding: 4 second timeout and one retry on timeouts"}}

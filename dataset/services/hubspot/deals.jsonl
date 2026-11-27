@@ -1,0 +1,15 @@
+{"key": "deal-bramble-expansion", "properties": {"dealname": "Bramble Grocers: 60 more vehicles", "pipeline": "default", "dealstage": "contractsent", "amount": "20880", "closedate": "2027-01-11", "vehicles": "60"}}
+{"key": "deal-bramble-renewal", "properties": {"dealname": "Bramble Grocers: renewal 2027", "pipeline": "default", "dealstage": "qualifiedtobuy", "amount": "48720", "closedate": "2027-01-31", "vehicles": "140"}}
+{"key": "deal-kite-renewal", "properties": {"dealname": "Kite Pharmacy: two year renewal", "pipeline": "default", "dealstage": "closedwon", "amount": "76560", "closedate": "2026-11-04", "vehicles": "220"}}
+{"key": "deal-osprey-expansion", "properties": {"dealname": "Osprey Parcel: 45 more vehicles", "pipeline": "default", "dealstage": "closedwon", "amount": "15660", "closedate": "2026-11-05", "vehicles": "45"}}
+{"key": "deal-alvor-new", "properties": {"dealname": "Alvor Bakeries: new customer", "pipeline": "default", "dealstage": "closedwon", "amount": "13224", "closedate": "2026-11-10", "vehicles": "38"}}
+{"key": "deal-tallis-new", "properties": {"dealname": "Tallis Freight: new customer", "pipeline": "default", "dealstage": "appointmentscheduled", "amount": "118320", "closedate": "2026-12-31", "vehicles": "340"}}
+{"key": "deal-cobalt-new", "properties": {"dealname": "Cobalt Couriers: new customer", "pipeline": "default", "dealstage": "contractsent", "amount": "20880", "closedate": "2027-01-31", "vehicles": "60"}}
+{"key": "deal-redwing-new", "properties": {"dealname": "Redwing Linen: new customer", "pipeline": "default", "dealstage": "contractsent", "amount": "15660", "closedate": "2027-01-31", "vehicles": "45"}}
+{"key": "deal-northgate-new", "properties": {"dealname": "Northgate Florists: new customer", "pipeline": "default", "dealstage": "contractsent", "amount": "8700", "closedate": "2027-01-31", "vehicles": "25"}}
+{"key": "deal-bayside-new", "properties": {"dealname": "Bayside Produce: new customer", "pipeline": "default", "dealstage": "contractsent", "amount": "27840", "closedate": "2027-01-31", "vehicles": "80"}}
+{"key": "deal-juniper-new", "properties": {"dealname": "Juniper Home Health: new customer", "pipeline": "default", "dealstage": "contractsent", "amount": "12180", "closedate": "2027-01-31", "vehicles": "35"}}
+{"key": "deal-saltmarsh-new", "properties": {"dealname": "Saltmarsh Seafood: new customer", "pipeline": "default", "dealstage": "contractsent", "amount": "17400", "closedate": "2027-01-31", "vehicles": "50"}}
+{"key": "deal-prairie-new", "properties": {"dealname": "Prairie Pet Supply: new customer", "pipeline": "default", "dealstage": "contractsent", "amount": "13920", "closedate": "2027-01-31", "vehicles": "40"}}
+{"key": "deal-douro-new", "properties": {"dealname": "Douro Wine Cellars: new customer", "pipeline": "default", "dealstage": "contractsent", "amount": "7656", "closedate": "2027-01-31", "vehicles": "22"}}
+{"key": "deal-tejo-new", "properties": {"dealname": "Tejo Pharma: new customer", "pipeline": "default", "dealstage": "contractsent", "amount": "10440", "closedate": "2027-01-31", "vehicles": "30"}}

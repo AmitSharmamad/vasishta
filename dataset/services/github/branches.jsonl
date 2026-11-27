@@ -1,0 +1,11 @@
+{"key": "branch-refactor-eta-inputs", "owner": "loomhaul", "repo": "route-engine", "ref": "refs/heads/refactor-eta-inputs", "sha": "re-reoptimize-test-1"}
+{"key": "branch-eta-service-time", "owner": "loomhaul", "repo": "route-engine", "ref": "refs/heads/eta-service-time", "sha": "merge-route-engine-1"}
+{"key": "branch-batch-optimize", "owner": "loomhaul", "repo": "route-engine", "ref": "refs/heads/batch-optimize", "sha": "merge-route-engine-2"}
+{"key": "branch-stops-index", "owner": "loomhaul", "repo": "route-engine", "ref": "refs/heads/stops-index", "sha": "merge-route-engine-2"}
+{"key": "branch-stops-index-concurrently", "owner": "loomhaul", "repo": "route-engine", "ref": "refs/heads/stops-index-concurrently", "sha": "merge-route-engine-4"}
+{"key": "branch-pool-alarm", "owner": "loomhaul", "repo": "route-engine", "ref": "refs/heads/pool-alarm", "sha": "merge-route-engine-5"}
+{"key": "branch-geocoding-timeout", "owner": "loomhaul", "repo": "route-engine", "ref": "refs/heads/geocoding-timeout", "sha": "merge-route-engine-5"}
+{"key": "branch-fake-clock-reoptimize", "owner": "loomhaul", "repo": "route-engine", "ref": "refs/heads/fake-clock-reoptimize", "sha": "merge-route-engine-5"}
+{"key": "branch-check-index-builds", "owner": "loomhaul", "repo": "platform-tools", "ref": "refs/heads/check-index-builds", "sha": "pt-check-migrations"}
+{"key": "branch-photo-app-storage", "owner": "loomhaul", "repo": "driver-app", "ref": "refs/heads/photo-app-storage", "sha": "da-info-1"}
+{"key": "branch-location-text", "owner": "loomhaul", "repo": "driver-app", "ref": "refs/heads/location-text", "sha": "da-info-1"}

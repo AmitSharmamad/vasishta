@@ -1,0 +1,8 @@
+{"key": "merge-route-engine-1", "owner": "loomhaul", "repo": "route-engine", "pull_number": 1, "merge_method": "squash", "commit_title": "Refactor EtaInputs (#1)"}
+{"key": "merge-route-engine-2", "owner": "loomhaul", "repo": "route-engine", "pull_number": 2, "merge_method": "squash", "commit_title": "Respect per-account service time in the ETA model (#2)"}
+{"key": "merge-route-engine-3", "owner": "loomhaul", "repo": "route-engine", "pull_number": 3, "merge_method": "squash", "commit_title": "Batching endpoint behind the batch_optimize flag (#3)"}
+{"key": "merge-route-engine-4", "owner": "loomhaul", "repo": "route-engine", "pull_number": 4, "merge_method": "squash", "commit_title": "Migration 0412: index stops by account and planned time (#4)"}
+{"key": "merge-route-engine-5", "owner": "loomhaul", "repo": "route-engine", "pull_number": 5, "merge_method": "squash", "commit_title": "Build migration 0412's index concurrently (#5)"}
+{"key": "merge-route-engine-6", "owner": "loomhaul", "repo": "route-engine", "pull_number": 6, "merge_method": "squash", "commit_title": "Alarm when the connection pool is above 80% for 2 minutes (#6)"}
+{"key": "merge-driver-app-1", "owner": "loomhaul", "repo": "driver-app", "pull_number": 1, "merge_method": "squash", "commit_title": "Copy proof of delivery photos into app storage before queueing (#1)"}
+{"key": "merge-driver-app-2", "owner": "loomhaul", "repo": "driver-app", "pull_number": 2, "merge_method": "squash", "commit_title": "Explain background location use (#2)"}

@@ -46,12 +46,12 @@ The migration passed review and ran in under a second on staging, where `stops` 
 
 ## Fix
 
-Release 4.18.1 went out on 12 November 2026 at 10:05 UTC (PR #497). The index is now built with `CREATE INDEX CONCURRENTLY`. On production it took 23 minutes and held no write lock.
+Release 4.18.1 went out on 12 November 2026 at 10:05 UTC (PR #5). The index is now built with `CREATE INDEX CONCURRENTLY`. On production it took 23 minutes and held no write lock.
 
 ## Actions
 
 | Action | Owner | Due |
 |--------|-------|-----|
 | CI check that refuses an index built without `CONCURRENTLY` on any table over 1 million rows | Sofia Marino | 20 November 2026 |
-| Alarm when the connection pool passes 80% for 2 minutes (PR #501) | Tunde Adeyemi | 17 November 2026 |
+| Alarm when the connection pool passes 80% for 2 minutes (PR #6) | Tunde Adeyemi | 17 November 2026 |
 | Canary step for migrations: one replica set first, then the whole fleet | Omar Farouk | 4 December 2026 |

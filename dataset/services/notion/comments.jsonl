@@ -1,0 +1,5 @@
+{"parent": {"page_id": "postmortem-inc-214"}, "rich_text": [{"text": {"content": "Daniel Reyes: Read it. Clear and honest. One request: add how long the index build would have run if we hadn't cancelled it."}}]}
+{"parent": {"page_id": "postmortem-inc-214"}, "rich_text": [{"text": {"content": "Lena Fischer: Added. On production it would have held the lock for about 25 minutes more."}}]}
+{"parent": {"page_id": "pricing-2027"}, "rich_text": [{"text": {"content": "Noah Bennett: On the pricing page, please say \"no API keys or webhooks\", not \"no API access\"."}}]}
+{"parent": {"page_id": "launch-checklist-3-0"}, "rich_text": [{"text": {"content": "Grace Kim: The rollout plan is agreed. We hold at any step if the crash rate passes 0.8%."}}]}
+{"parent": {"page_id": "onboarding-shreya"}, "rich_text": [{"text": {"content": "Kofi Mensah: I can walk her through the dispatch architecture on her second day, Tuesday 5 January."}}]}

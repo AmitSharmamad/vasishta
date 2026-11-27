@@ -12,7 +12,7 @@ Rollout: 10% of drivers on 23 November, 50% on 25 November, 100% on 30 November.
 
 ## Fixed
 
-- Android: the app could crash when a photo taken offline was sent after reconnecting (MOB-907).
+- Android: the app could crash when a photo taken offline was sent after reconnecting (MOB-7).
 - iOS: the explanation of location use now says what is tracked and when it stops.
 
 ## Known issues
