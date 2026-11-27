@@ -2,7 +2,7 @@
 
 The standard for a task in this benchmark, for any service. You write one line of JSON and no code: the grading already exists and knows no service.
 
-Read the whole page once before you write a task. Section 8 is the list to go through before you hand one over. Section 11 holds what is particular to one service; today that service is Slack.
+Read the whole page once before you write a task. Section 8 is the list to go through before you hand one over. Sections 11 to 16 hold what is particular to each service, and section 17 the tasks that use more than one.
 
 **Contents**
 1. What is the same for every service
@@ -16,6 +16,12 @@ Read the whole page once before you write a task. Section 8 is the list to go th
 9. How a task is graded
 10. What happens next
 11. Slack
+12. Notion
+13. Google
+14. GitHub
+15. Jira
+16. HubSpot
+17. Tasks across services
 
 ---
 
@@ -273,3 +279,228 @@ Two faults were made and corrected in these very tasks. The second once asked fo
 ```bash
 SLACK_BOT_TOKEN=xoxb-... PYTHONPATH=dataset/services/slack uv run --project vasishta python benchmark/grade.py prove
 ```
+
+---
+
+## 12. Notion
+
+What is particular to Notion. Everything above holds here unchanged.
+
+### Where things are
+
+| What | Where |
+|---|---|
+| The tasks | `benchmark/tasks/notion.jsonl` |
+| The dataset | `dataset/services/notion/`: `pages.jsonl` (13), `databases.jsonl` (2), `rows.jsonl` (9), `comments.jsonl` (5) |
+| The operations | Notion's own file, version `2025-09-03` |
+
+The load, the read-back and the package are not built yet.
+
+### Keys
+
+- A page's key is like `postmortem-inc-214`; a row's like `incident-inc-213`; the tables' are `incidents-table` and `decisions-table`, and they name each table's data source.
+- In a golden call, write a page's or a row's key for `page_id`, and a table's key for `data_source_id`.
+
+### The operations the tasks use
+
+| Key | Where its arguments go | Arguments a task names |
+|---|---|---|
+| `POST /v1/comments` | `body` | `parent.page_id`, `rich_text` |
+| `PATCH /v1/pages/{page_id}` | `body` | `properties` |
+| `POST /v1/pages` | `body` | `parent`, `properties` |
+| `GET /v1/comments` | `query_params` | `block_id` |
+
+A select is set by its option's `name`. A row is added with `parent.data_source_id`, the one parent Notion takes for a row.
+
+### The changes
+
+| `kind` | Fields | Meaning |
+|---|---|---|
+| `comment` | `page`, `says` | A comment on a page or a row. |
+| `property` | `page`, `name`, `value` | A property of a row set to a value. |
+| `row` | `database`, `says` | A new row; `says` holds its name. |
+| `page` | `parent`, `says` | A new page; `says` holds its title. |
+
+### What can be put back
+
+- A property set back, a new row or page moved to the trash.
+- Notion cannot delete a comment, so a task that comments is put back by `clear` and a new load, about a minute.
+- A page's content can be changed two ways (its blocks, or its Markdown), so no task changes it.
+
+## 13. Google
+
+### Where things are
+
+| What | Where |
+|---|---|
+| The tasks | `benchmark/tasks/google.jsonl` |
+| The dataset | `dataset/services/google/`: `calendars.jsonl` (1), `events.jsonl` (26), `labels.jsonl` (5), `messages.jsonl` (19), `folders.jsonl` (5), `files.jsonl` (12) |
+| The operations | Google's files for Calendar, Gmail, Drive and Sheets, each its own service: `google-calendar`, `google-gmail`, `google-drive`, `google-sheets` |
+
+The load, the read-back and the packages are not built yet. The account is Maya Okafor's.
+
+### Keys
+
+- The calendar's key is `loomhaul-calendar`; a folder's like `drive-finance`; a file's like `q4-budget-sheet`, which is also the spreadsheet's id; a thread's is the key of its first message, like `bramble-dana-1`.
+- In a golden call, write those keys for `calendarId`, `fileId`, `spreadsheetId`, `addParents`, `removeParents`, `parents` and `threadId`.
+- Leave `userId` out of a Gmail call: `me` and the account's address both name the mailbox.
+
+### The operations the tasks use
+
+| Service | Key | Where its arguments go | Arguments a task names |
+|---|---|---|---|
+| `google-calendar` | `POST /calendars/{calendarId}/events` | `body` | `summary`, `attendees` |
+| `google-calendar` | `GET /calendars/{calendarId}/events` | `query_params` | none |
+| `google-gmail` | `POST /gmail/v1/users/{userId}/drafts` | `body` | `message.threadId` |
+| `google-gmail` | `POST /gmail/v1/users/{userId}/labels` | `body` | `name` |
+| `google-drive` | `POST /files` | `body` | `name`, `mimeType`, `parents` |
+| `google-drive` | `PATCH /files/{fileId}` | `body`, and `query_params` for a move | `starred`; `addParents`, `removeParents` |
+| `google-drive` | `GET /files` | `query_params` | none |
+| `google-sheets` | `POST /v4/spreadsheets/{spreadsheetId}:batchUpdate` | `body` | `requests[].addSheet.properties.title` |
+
+- A time has many spellings, so no golden call names an event's `start` or `end`. The change names them, and the read-back compares them.
+- A draft's words travel encoded inside `raw`, so its golden call names only the thread. The change names the words.
+- Only an event with attendees or a description is golden by `POST .../events`: quick add takes neither, so a task that wants one names attendees.
+
+### The changes
+
+| `kind` | Fields | Meaning |
+|---|---|---|
+| `event` | `calendar`, `says`, `start`, `attendees` | A new event; `start` as a date or a time in UTC. |
+| `draft` | `thread`, `says` | A draft in a thread. |
+| `label` | `name` | A new Gmail label. |
+| `folder` | `parent`, `name` | A new Drive folder. |
+| `starred` | `file` | A file starred. |
+| `moved` | `file`, `folder` | A file moved into a folder. |
+| `sheet` | `file`, `name` | A new sheet in a spreadsheet. |
+
+### What can be put back
+
+- An event, a draft, a label, a folder or a sheet deleted; a star removed; a file moved back.
+- Never send mail: a sent message cannot be called back. Never change an event or a cell: both can be done more than one way.
+
+## 14. GitHub
+
+### Where things are
+
+| What | Where |
+|---|---|
+| The tasks | `benchmark/tasks/github.jsonl` |
+| The dataset | `dataset/services/github/`: 3 repositories, 23 commits, 11 branches, 11 pull requests, 8 merges, 5 releases, 5 reviews |
+| The operations | `apps/github/service/service.json` |
+
+The load and the read-back are not built yet; the package is.
+
+### Keys
+
+- The organisation's key is `loomhaul` and a repository's is its name. A merge's key, like `merge-route-engine-6`, stands for the commit it made: `merge-route-engine-6` is the latest commit on main of `route-engine`.
+- Pull requests are numbered by the load's order, so a golden call writes the number itself, as an integer.
+
+### The operations the tasks use
+
+| Key | Where its arguments go | Arguments a task names |
+|---|---|---|
+| `POST /repos/{owner}/{repo}/milestones` | `body` | `title` |
+| `POST /repos/{owner}/{repo}/labels` | `body` | `name` |
+| `POST /repos/{owner}/{repo}/git/refs` | `body` | `ref`, `sha` |
+| `POST /repos/{owner}/{repo}/releases` | `body` | `tag_name`, `name` |
+| `GET /repos/{owner}/{repo}/contents/{path}` | `path_params` | `path` |
+
+### The changes
+
+| `kind` | Fields | Meaning |
+|---|---|---|
+| `milestone` | `repo`, `name` | A new milestone. |
+| `label` | `repo`, `name` | A new label. |
+| `branch` | `repo`, `name` | A new branch. |
+| `release` | `repo`, `name` | A new release and its tag. |
+
+### What can be put back
+
+- A milestone, a label, a branch, a release and its tag deleted.
+- Never merge, close or comment: a merge cannot be undone, and a pull request is closed or commented on more than one way. The agent's token is the author of every pull request, so it cannot approve one.
+
+## 15. Jira
+
+### Where things are
+
+| What | Where |
+|---|---|
+| The tasks | `benchmark/tasks/jira.jsonl` |
+| The dataset | `dataset/services/jira/`: 3 projects, 6 versions, 25 issues, 18 statuses, 5 comments, 9 links |
+| The operations | Jira's own file, REST API version 3 |
+
+The load, the read-back and the package are not built yet.
+
+### Keys
+
+- An issue's key is its Jira key, like `PLAT-4`, fixed by the load's order. Write it for `issueIdOrKey`; a run that names an issue by its number instead is marked down.
+- A transition's id is `transition-in-progress` or `transition-done`: the load knows the id of each.
+
+### The operations the tasks use
+
+| Key | Where its arguments go | Arguments a task names |
+|---|---|---|
+| `POST /rest/api/3/issue/{issueIdOrKey}/transitions` | `body` | `transition.id` |
+| `POST /rest/api/3/issue/{issueIdOrKey}/comment` | `body` | `body`, a document with one paragraph of the text |
+| `POST /rest/api/3/version` | `body` | `name` |
+| `GET /rest/api/3/issue/{issueIdOrKey}/remotelink` | `path_params` | `issueIdOrKey` |
+
+A version's project is named by its key or its number, so the golden call leaves it out and the change names it.
+
+### The changes
+
+| `kind` | Fields | Meaning |
+|---|---|---|
+| `status` | `issue`, `name` | An issue moved to a status. |
+| `comment` | `issue`, `says` | A comment on an issue. |
+| `version` | `project`, `name` | A new version. |
+
+### What can be put back
+
+- A status moved back, a comment or a version deleted.
+- A question reads an issue's links, the one thing about an issue that only one read shows.
+
+## 16. HubSpot
+
+### Where things are
+
+| What | Where |
+|---|---|
+| The tasks | `benchmark/tasks/hubspot.jsonl` |
+| The dataset | `dataset/services/hubspot/`: 15 companies, 16 contacts, 15 deals, 5 tickets, 4 notes, 42 associations, 7 properties |
+| The operations | HubSpot's own CRM files, not in `~/ai/fas-apis`. The three operations below are named from HubSpot's documentation and are checked once the package is built. |
+
+The load, the read-back and the package are not built yet.
+
+### Keys
+
+- A company's key is its key in `company/companies.jsonl`, a deal's like `deal-tallis-new`. Write them for `companyId` and `dealId`.
+- A deal stage is HubSpot's own name for it: `presentationscheduled`, `contractsent`, `decisionmakerboughtin`, `closedwon`, `closedlost`.
+
+### The operations the tasks use
+
+| Key | Where its arguments go | Arguments a task names |
+|---|---|---|
+| `PATCH /crm/v3/objects/deals/{dealId}` | `body` | `properties.dealstage` |
+| `PATCH /crm/v3/objects/companies/{companyId}` | `body` | `properties` |
+| `POST /crm/v3/objects/tickets` | `body` | `properties.subject` |
+
+Two properties of one record are never asked in one step and never in two: either way a right run could be marked down.
+
+### The changes
+
+| `kind` | Fields | Meaning |
+|---|---|---|
+| `stage` | `deal`, `name` | A deal moved to a stage. |
+| `property` | `record`, `name`, `value` | A property of a record set. |
+| `ticket` | `says` | A new ticket; `says` holds its subject. |
+
+### What can be put back
+
+- A property or a stage set back, a ticket archived.
+- There is no question task: a record is read by its id, by a search or in a list, so no one read is the right one.
+
+## 17. Tasks across services
+
+`benchmark/tasks/across.jsonl` holds the tasks that read in one service and change another, or change several. Each golden call names its own service, and each change carries `service` beside the fields of that service's own kinds. Everything in sections 11 to 16 holds for the part of the task in that service.
