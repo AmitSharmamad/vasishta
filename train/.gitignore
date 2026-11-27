@@ -1,0 +1,5 @@
+# What training leaves behind: logs and saved models. The runs it reads are kept out of git too.
+out/
+data/
+# The trace server's own files and what the scripted model was shown and wrote.
+world/

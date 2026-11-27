@@ -1,0 +1,60 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sunrise Sunset",
+    "version": "1",
+    "description": "When the sun rises and sets at a point on the map. No key."
+  },
+  "servers": [
+    {
+      "url": "https://api.sunrise-sunset.org"
+    }
+  ],
+  "paths": {
+    "/json": {
+      "get": {
+        "summary": "Get sunrise and sunset times for a point and a day.",
+        "description": "The times of sunrise, sunset and solar noon and the day's length. lat and lng are the point's latitude and longitude in degrees; date is the day as YYYY-MM-DD; formatted is 0 for times written as ISO 8601 in UTC.",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "formatted",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}

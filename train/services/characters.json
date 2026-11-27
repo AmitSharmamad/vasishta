@@ -1,0 +1,57 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Rick and Morty",
+    "version": "1",
+    "description": "The characters and places of a television series. No key."
+  },
+  "servers": [
+    {
+      "url": "https://rickandmortyapi.com"
+    }
+  ],
+  "paths": {
+    "/api/character/{id}": {
+      "get": {
+        "summary": "Get one character.",
+        "description": "A character by its number: name, status, species, gender, where it is from under origin and where it was last seen under location.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/location/{id}": {
+      "get": {
+        "summary": "Get one location.",
+        "description": "A place by its number: name, type and dimension.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}

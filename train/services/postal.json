@@ -1,0 +1,44 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Zippopotam",
+    "version": "1",
+    "description": "Places by postal code, for many countries. No key."
+  },
+  "servers": [
+    {
+      "url": "https://api.zippopotam.us"
+    }
+  ],
+  "paths": {
+    "/{country}/{code}": {
+      "get": {
+        "summary": "Get the places of a postal code.",
+        "description": "The places a postal code covers: each place's name, its state, and its latitude and longitude. country is the two-letter country code in lower case, such as us or de; code is the postal code as written there.",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}

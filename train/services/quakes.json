@@ -1,0 +1,60 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "USGS Earthquakes",
+    "version": "1",
+    "description": "Counts of recorded earthquakes. No key."
+  },
+  "servers": [
+    {
+      "url": "https://earthquake.usgs.gov"
+    }
+  ],
+  "paths": {
+    "/fdsnws/event/1/count": {
+      "get": {
+        "summary": "Count earthquakes.",
+        "description": "How many earthquakes were recorded between two days at or above a magnitude. format is geojson; starttime and endtime are days as YYYY-MM-DD; minmagnitude is the smallest magnitude counted.",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "starttime",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endtime",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "minmagnitude",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}

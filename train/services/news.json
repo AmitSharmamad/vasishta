@@ -1,0 +1,37 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hacker News",
+    "version": "1",
+    "description": "The stories and comments of Hacker News, each an item with a number. No key."
+  },
+  "servers": [
+    {
+      "url": "https://hacker-news.firebaseio.com"
+    }
+  ],
+  "paths": {
+    "/v0/item/{id}.json": {
+      "get": {
+        "summary": "Get one item.",
+        "description": "A story or a comment by its number: who wrote it, its title or text, its score, and the numbers of its replies under kids.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The item's number."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}

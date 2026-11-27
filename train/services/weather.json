@@ -1,0 +1,73 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Open-Meteo Forecast",
+    "version": "1",
+    "description": "Weather forecasts for a point on the map, given by latitude and longitude. No key."
+  },
+  "servers": [
+    {
+      "url": "https://api.open-meteo.com"
+    }
+  ],
+  "paths": {
+    "/v1/forecast": {
+      "get": {
+        "summary": "Get the weather forecast for a point.",
+        "description": "The forecast at a latitude and longitude, day by day. daily names the variables wanted, joined by commas: temperature_2m_max, temperature_2m_min, precipitation_sum, wind_speed_10m_max. timezone is the place's timezone as the place search gives it, needed with daily. forecast_days is how many days from today: 1 for today alone.",
+        "parameters": [
+          {
+            "name": "latitude",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            },
+            "description": "The point's latitude, in degrees."
+          },
+          {
+            "name": "longitude",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            },
+            "description": "The point's longitude, in degrees."
+          },
+          {
+            "name": "daily",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The daily variables wanted, joined by commas: temperature_2m_max, temperature_2m_min, precipitation_sum, wind_speed_10m_max."
+          },
+          {
+            "name": "timezone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The timezone the days are counted in, as the place search gives it; needed with daily."
+          },
+          {
+            "name": "forecast_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "How many days from today. 7 when left out."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}

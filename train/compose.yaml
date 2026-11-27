@@ -1,0 +1,24 @@
+# The trace maker's own sandbox: the server's image under another name, on this folder's files
+# and out. It is the benchmark's sandbox word for word, less the names and the folders.
+name: vasishta-train
+services:
+  sandbox:
+    image: vasishta-sandbox
+    pull_policy: never
+    container_name: vasishta-train-sandbox
+    command: ["sleep", "infinity"]
+    init: true
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /work:rw,size=256m,mode=1777,nosuid,nodev,noexec
+    volumes:
+      - "./world/files:/files:ro"
+      - "./world/out:/out"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 64
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 1.0
+    user: "65534:65534"

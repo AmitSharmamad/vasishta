@@ -1,0 +1,36 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PokeAPI",
+    "version": "1",
+    "description": "The creatures of a game series, each with its measures and types. No key."
+  },
+  "servers": [
+    {
+      "url": "https://pokeapi.co"
+    }
+  ],
+  "paths": {
+    "/api/v2/pokemon/{name}": {
+      "get": {
+        "summary": "Get one creature.",
+        "description": "A creature by its name in lower case: its number under id, its height and weight in the service's own units, its types and abilities. The answer is long.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}

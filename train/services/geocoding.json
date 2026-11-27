@@ -1,0 +1,46 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Open-Meteo Geocoding",
+    "version": "1",
+    "description": "Finds a place by its name and gives where it is. No key."
+  },
+  "servers": [
+    {
+      "url": "https://geocoding-api.open-meteo.com"
+    }
+  ],
+  "paths": {
+    "/v1/search": {
+      "get": {
+        "summary": "Search for a place by name.",
+        "description": "Places matching a name, best first, each with its latitude, longitude, country, timezone and population. count is how many to return at most.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The place's name, or the start of it."
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "How many places to return at most. 10 when left out."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}

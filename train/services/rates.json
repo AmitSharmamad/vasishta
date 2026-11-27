@@ -1,0 +1,98 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Frankfurter",
+    "version": "1",
+    "description": "Reference exchange rates published by the European Central Bank. No key."
+  },
+  "servers": [
+    {
+      "url": "https://api.frankfurter.dev"
+    }
+  ],
+  "paths": {
+    "/v1/latest": {
+      "get": {
+        "summary": "Get the latest exchange rates.",
+        "description": "The rates of the latest working day. base is the three-letter code of the currency the rates are for one unit of, EUR when left out; symbols is the three-letter codes of the currencies wanted, joined by commas.",
+        "parameters": [
+          {
+            "name": "base",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The three-letter code of the currency the rates are for one unit of. EUR when left out."
+          },
+          {
+            "name": "symbols",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The three-letter codes of the currencies to give rates in, joined by commas. All when left out."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/{date}": {
+      "get": {
+        "summary": "Get the exchange rates of one day.",
+        "description": "The rates as they stood on a past day, date as YYYY-MM-DD. base is the three-letter code of the currency the rates are for one unit of; symbols is the three-letter codes of the currencies wanted, joined by commas.",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The day, as YYYY-MM-DD."
+          },
+          {
+            "name": "base",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The three-letter code of the currency the rates are for one unit of. EUR when left out."
+          },
+          {
+            "name": "symbols",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The three-letter codes of the currencies to give rates in, joined by commas. All when left out."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/currencies": {
+      "get": {
+        "summary": "List the currencies.",
+        "description": "Every currency the service has rates for: its three-letter code and its name.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Nager.Date",
+    "version": "3",
+    "description": "Public holidays of more than a hundred countries. No key."
+  },
+  "servers": [
+    {
+      "url": "https://date.nager.at"
+    }
+  ],
+  "paths": {
+    "/api/v3/AvailableCountries": {
+      "get": {
+        "summary": "Get all available countries.",
+        "description": "Every country the service knows, each with its name and its two-letter country code.",
+        "responses": {
+          "200": {
+            "description": "The countries."
+          }
+        }
+      }
+    },
+    "/api/v3/CountryInfo/{countryCode}": {
+      "get": {
+        "summary": "Get country info for the given country.",
+        "description": "A country's common name, official name and region, and the countries it borders. countryCode is the two-letter code as AvailableCountries lists it.",
+        "parameters": [
+          {
+            "name": "countryCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The two-letter country code, as AvailableCountries lists it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The country."
+          }
+        }
+      }
+    },
+    "/api/v3/PublicHolidays/{year}/{countryCode}": {
+      "get": {
+        "summary": "Get public holidays.",
+        "description": "The public holidays of one country in one year, each with its date, its local name and its English name. countryCode is the two-letter code as AvailableCountries lists it.",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The year."
+          },
+          {
+            "name": "countryCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The two-letter country code, as AvailableCountries lists it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The holidays."
+          }
+        }
+      }
+    },
+    "/api/v3/LongWeekend/{year}/{countryCode}": {
+      "get": {
+        "summary": "Get long weekends for a given country.",
+        "description": "The long weekends of one country in one year: where each starts and ends, how many days it has, and whether it needs a bridge day. countryCode is the two-letter code as AvailableCountries lists it.",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The year."
+          },
+          {
+            "name": "countryCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The two-letter country code, as AvailableCountries lists it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The long weekends."
+          }
+        }
+      }
+    }
+  }
+}
