@@ -1,0 +1,125 @@
+# Benchmark
+
+The server's own agent is given one task at a time, and the chat the server kept is graded. Two pieces of code do it: `run.py` invokes the agent, `grade.py` grades the run. Everything else is data.
+
+```
+benchmark/
+├── run.py          invoke: one task in, one kept run out
+├── grade.py        grade: runs every grader on a kept run, adds the counts up
+├── shapes.py       what a task, a kept run and a count are
+├── tasks.jsonl     the tasks, one a line
+├── proofs.jsonl    grade.py's own tests
+├── graders/        one grader per tool, each in its own folder with its README
+├── serve.py        the server's app on the benchmark's own database and port
+├── compose.yaml    the benchmark's own sandbox
+└── runs/           the kept runs, out of git
+```
+
+Neither `run.py` nor `grade.py` names a service or a task. No code under `vasishta/` is changed.
+
+## A task
+
+One line of `tasks.jsonl`:
+
+| Field | What it holds |
+|---|---|
+| `id` | The task's name. |
+| `level` | 1 for one tool, 2 for one chain, 3 for a long task. |
+| `concern` | `search` when the final list is the golden docs, each by its document id; `install` when the task installs a service; `execution` otherwise. |
+| `ask` | The words given to the agent. Its last sentence fixes the form of the answer. |
+| `docs` | What a search must show: the golden docs, each by `service` and `key`. |
+| `steps` | The golden calls in order: each the `tool` and only the fields of its `call` that the ask fixes. |
+| `answer` | The golden final list, for a task that asks for one. |
+| `ordered` | True when the ask fixes the order of the final list. |
+| `engine` | The service the web tool calls through, for a task that needs the web. |
+| `package` | The golden package, for a task that installs a service. |
+
+A document is named by its service and key, never by its id: the database makes the id, and it differs from one install to the next.
+
+## A run
+
+`run.py` talks to the server over its own routes, in this order:
+
+1. It installs what the task needs from `apps/dist`, when it is not installed: the services of its golden docs, and its web engine, which it also pins.
+2. It makes a user for this run alone, so no memory and no search history carries over.
+3. It stores each of those services' keys for that user, from the shell variable `<SERVICE>_KEY`.
+4. It gives the ask in a new chat.
+5. It answers no to every call the server holds for a yes, so nothing is changed and nothing is installed.
+6. It keeps the chat, the held calls, the files those calls name and the document ids of that moment as one file under `runs/`.
+
+## Grading
+
+`grade.py` hands the task and the kept run to every grader in [graders/](graders/README.md). Each answers one count: right, golden, extra. No task says which graders run: its golden data gives each one its work, and a grader with nothing to grade is left out.
+
+A score is the same at every level:
+
+```
+score = right / (golden + extra)
+```
+
+Counts add. A run's counts summed give the run's score. One grader's counts summed over many runs give that tool's score. All of them summed give the benchmark's.
+
+A task is done when `rest`, `install` and `answer` are full and no change was tried that nobody asked for. A wasted search or a link left uncited loses marks and leaves a done task done.
+
+## Set up once
+
+From the repo's root. The database:
+
+```bash
+docker exec vasishta-world-postgres psql -U vasishta -d postgres -c "CREATE DATABASE vasishta_bench"
+```
+
+```bash
+docker exec -i vasishta-world-postgres psql -U vasishta -d vasishta_bench -v ON_ERROR_STOP=1 -q < vasishta/src/vasishta/world/init.sql
+```
+
+```bash
+docker exec -i vasishta-world-postgres psql -U vasishta -d vasishta_bench -v ON_ERROR_STOP=1 -q < vasishta/src/vasishta/agent/init.sql
+```
+
+The sandbox:
+
+```bash
+docker compose -f benchmark/compose.yaml up -d
+```
+
+## The commands
+
+Prove the graders. No server and no model is needed; every line must say `ok`.
+
+```bash
+uv run --project vasishta python benchmark/grade.py prove
+```
+
+Start the server. It listens on `http://127.0.0.1:8010`, with the judge and memory injection off and the window on, so every result carries its id.
+
+```bash
+uv run --project vasishta python benchmark/serve.py
+```
+
+Run one task. It is one paid turn of the model; a second argument names another model the server knows.
+
+```bash
+GITHUB_KEY=... uv run --project vasishta python benchmark/run.py spoon-knife-languages
+```
+
+The install task needs the web engine's key in place of GitHub's:
+
+```bash
+TINYFISH_KEY=... uv run --project vasishta python benchmark/run.py install-loops
+```
+
+Grade kept runs. It is free and can be repeated.
+
+```bash
+uv run --project vasishta python benchmark/grade.py benchmark/runs/*.json
+```
+
+## What is not here yet
+
+- Tasks that change something: every held call is answered no, so nothing is changed and the install task installs nothing.
+- Graders for the other tools: `uninstall`, `web`, `webhook`, the timers, `python`, `bash`, memory and the window.
+- A judge for the links: they are counted exactly, and whether a cited message truly asks for a call is not judged.
+- A golden value that is only known during the run, and a golden step with more than one right operation.
+- The order between two different tools: each grader sees only its own tool's calls.
+- What a run cost in dollars: a kept run holds the tokens of every model call, not a price.
