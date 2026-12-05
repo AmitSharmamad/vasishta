@@ -1,14 +1,17 @@
 # ruff: noqa: INP001 -- a script beside the benchmark, not a module of the server
 """The server's own app on the benchmark's settings: its own database, sandbox and folders.
 
-    uv run --project vasishta python benchmark/serve.py
+    uv run --project vasishta python benchmark/serve.py [--no-window]
 
-The judge and memory injection are off; the window is on, so every result carries its id. The
+The judge and memory are off: the agent is given no memory tool, is told nothing of memory and
+is shown none. The window is on, so every result carries its id. With
+`--no-window` it is off too, for a task that grades no link: results then carry no id. The
 agent, its tools and its steps are the server's, built by the server's own functions; none of it
 is written again here.
 """
 
 import asyncio
+import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -31,6 +34,9 @@ ADMIN = "admin@benchmark.example"
 #: What the server keeps on disk, each in this folder: the files the sandbox reads, what a run of
 #: code leaves, and the apps of installed packages.
 FOLDERS = ("files", "out", "apps")
+#: The argument that switches the window off. A Claude run that folds stops with the window on:
+#: a fold changes an earlier turn's thinking, which Anthropic refuses.
+BARE = "--no-window"
 
 
 def settings() -> Config:
@@ -44,8 +50,9 @@ def settings() -> Config:
         "port": PORT,
         "admin_email": ADMIN,
         "judge": None,
-        "window": True,
+        "window": BARE not in sys.argv[1:],
         "inject": False,
+        "memory": False,
     }
     return base.model_copy(update={**kept, **moved})
 

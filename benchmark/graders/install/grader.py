@@ -1,31 +1,39 @@
-"""The install grader: the package the agent's real install names, against the golden package.
+"""The install grader: the service the agent's real install names, against the golden package.
 
-The package is opened by the server's own reader, so it is what the server would take it to be.
-Its name, config, sign-in and documents are then compared with the golden ones, field by field.
+The spec or the package it names is read by the server's own readers, so it is what the server
+would take it to be. Its name, config, sign-in and documents are then compared with the golden
+ones, field by field.
 """
 
 import base64
 import json
+from dataclasses import dataclass
 
-from pydantic import BaseModel, ConfigDict, JsonValue
+from pydantic import BaseModel, ConfigDict, JsonValue, TypeAdapter, ValidationError
 from shapes import Count, Record, Task, lined, total
-from vasishta.world.core.described import Document
+from vasishta.agent.tools.world.install import Outcome
+from vasishta.world.core.described import Described, Document
 from vasishta.world.core.refusals import Refused
 from vasishta.world.packages.manifest import Package, opened
+from vasishta.world.services.publish import describe
 
 NAME = "install"
 #: The most a package may unpack to here: the server's own default for a package.
 LIMIT = 64 * 1024 * 1024
+#: The install tool's reply as the tool itself writes it: a row for each install of the call.
+ROWS = TypeAdapter(list[Outcome])
+#: The sign-in's list the server reads in small letters: a header's name has no case.
+HEADERS = "allowed_headers"
 
 
 class Unit(BaseModel):
-    """One golden document: its key, its mark, and the fields its content must hold."""
+    """One golden document: its key, its mark, and the parts of its content that are compared."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     key: str
     hitl: bool
-    #: A plain value must be the same; a list names the fields that must be there.
+    #: Each part is compared at every depth: every name in it, and every value under a name.
     content: dict[str, JsonValue]
 
 
@@ -43,13 +51,23 @@ class Golden(BaseModel):
     documents: list[Unit]
 
 
+@dataclass(frozen=True)
+class Written:
+    """What an install would write: the service's name, the service as the server describes it."""
+
+    name: str
+    described: Described
+    #: Whether the install brings an app with it; only a package can.
+    app: bool
+
+
 def kept(want: JsonValue, got: JsonValue) -> Count:
     """One golden field against the made one: a list by its items, anything else as a whole.
 
-    A made object stands for its field names. A slash at the end is not a difference.
+    A slash at the end is not a difference.
     """
     if isinstance(want, list):
-        have = set(map(str, got)) if isinstance(got, list | dict) else set()
+        have = set(map(str, got)) if isinstance(got, list) else set()
         return Count(right=len(set(map(str, want)) & have), golden=len(want))
     return Count(right=int(str(want).rstrip("/") == str(got).rstrip("/")), golden=1)
 
@@ -69,38 +87,83 @@ def spare(want: dict[str, JsonValue], got: dict[str, JsonValue]) -> int:
     )
 
 
-def content(document: Document) -> dict[str, JsonValue]:
-    """A document's content as the JSON object it should be; empty when it is anything else."""
+def marks(want: JsonValue) -> int:
+    """How many marks a golden value holds: what it earns against itself."""
+    return matched(want, want).golden
+
+
+def members(want: dict[str, JsonValue], got: JsonValue) -> Count:
+    """A golden object name by name: a name that is there is one mark, then its value is matched.
+
+    A made value that is no object has none of the names. Extra: a made name the golden lacks.
+    """
+    made = got if isinstance(got, dict) else {}
+    there = [
+        total([Count(right=1, golden=1), matched(value, made[name])])
+        for name, value in want.items()
+        if name in made
+    ]
+    gone = sum(1 + marks(value) for name, value in want.items() if name not in made)
+    stray = len(made.keys() - want.keys())
+    return total([*there, Count(right=0, golden=gone, extra=stray)])
+
+
+def items(want: list[JsonValue], got: JsonValue) -> Count:
+    """A golden list item by item; a made one of another length, or no list, has none of it."""
+    if not isinstance(got, list) or len(got) != len(want):
+        return Count(right=0, golden=marks(want))
+    return total(matched(one, other) for one, other in zip(want, got, strict=True))
+
+
+def matched(want: JsonValue, got: JsonValue) -> Count:
+    """One golden value against the made one at every depth, knowing no name's meaning.
+
+    An object with names goes name by name and a list with items item by item. Anything else,
+    an empty object or list too, is one mark: right when the made value is the same.
+    """
+    if isinstance(want, dict) and want:
+        return members(want, got)
+    if isinstance(want, list) and want:
+        return items(want, got)
+    return Count(right=int(want == got), golden=1)
+
+
+def parts(want: dict[str, JsonValue], got: dict[str, JsonValue]) -> Count:
+    """Each part the golden content names against the made one; a made part it lacks is not read.
+
+    A part that is an object goes name by name even when empty, so one left out is an empty one.
+    """
+    return total(
+        members(value, got.get(name)) if isinstance(value, dict) else matched(value, got.get(name))
+        for name, value in want.items()
+    )
+
+
+def content(document: Document) -> dict[str, JsonValue] | None:
+    """A document's content as the JSON object it should be; none when it is anything else."""
     try:
         found: JsonValue = json.loads(document.content)
     except json.JSONDecodeError:
-        return {}
-    return found if isinstance(found, dict) else {}
+        return None
+    return found if isinstance(found, dict) else None
 
 
-def unit(want: Unit, made: Document | None, credential: str) -> Count:
-    """One golden document: it is there, its mark, its words for search, each content field.
+def unit(want: Unit, made: Document | None) -> Count:
+    """One golden document: it is there, its mark, its words for search, each part of its content.
 
-    Extra: a change marked as not asking, and the credential's own name among the fields a
-    call fills, since the server attaches the credential itself.
+    Content that is no JSON object has none of the parts. Extra: a change marked as not asking.
     """
+    whole = parts(want.content, {}).golden
     if made is None:
-        return Count(right=0, golden=3 + fields(want.content, {}).golden)
+        return Count(right=0, golden=3 + whole)
     held = content(made)
-    filled = {
-        name.rstrip("?").lower()
-        for part in held.values()
-        if isinstance(part, dict)
-        for name in part
-    }
-    loose = int(want.hitl and not made.hitl) + int(credential in filled)
     return total(
         [
             Count(right=1, golden=1),
             kept(want.hitl, made.hitl),
             Count(right=int(bool(made.searchable.strip())), golden=1),
-            fields(want.content, held),
-            Count(right=0, golden=0, extra=loose),
+            Count(right=0, golden=whole) if held is None else parts(want.content, held),
+            Count(right=0, golden=0, extra=int(want.hitl and not made.hitl)),
         ]
     )
 
@@ -111,33 +174,39 @@ def units(golden: Golden, made: list[Document]) -> Count:
     Extra: a made key the golden does not have, and a key written twice.
     """
     by_key = {one.key: one for one in made}
-    credential = str(golden.auth.get("name", "")).lower()
-    counts = [unit(want, by_key.get(want.key), credential) for want in golden.documents]
+    counts = [unit(want, by_key.get(want.key)) for want in golden.documents]
     known = {want.key for want in golden.documents}
     stray = sum(1 for one in made if one.key not in known) + len(made) - len(by_key)
     return total([*counts, Count(right=0, golden=0, extra=stray)])
 
 
-def package(golden: Golden, made: Package | None) -> Count:
-    """The golden package's items against a package the server's own reader opened.
+def lowered(auth: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """A sign-in with its header names in small letters, as the server reads them."""
+    names = auth.get(HEADERS)
+    if not isinstance(names, list):
+        return auth
+    return {**auth, HEADERS: [str(name).lower() for name in names]}
 
-    One that did not open, or holds no service, has none of them right. Extra: a host or a
-    header the golden does not name, the web-engine flag, and an app.
+
+def package(golden: Golden, made: Written | None) -> Count:
+    """The golden package's items against the service an install names, as the server reads it.
+
+    One the server could not read, or that holds no service, has none of them right. Extra: a
+    host or a header the golden does not name, the web-engine flag, and an app.
     """
-    if made is None or made.service is None:
+    if made is None:
         parts = [fields(golden.config, {}), fields(golden.auth, {}), units(golden, [])]
         return Count(right=0, golden=1 + total(parts).golden)
-    file = made.service.file
-    config = file.config.model_dump(mode="json")
-    auth = file.auth.model_dump(mode="json")
-    loose = spare(golden.auth, auth) + int(config.get("engine") is True)
+    config = made.described.config.model_dump(mode="json")
+    want, auth = lowered(golden.auth), lowered(made.described.auth.model_dump(mode="json"))
+    loose = spare(want, auth) + int(config.get("engine") is True)
     return total(
         [
-            kept(golden.name, made.manifest.name),
+            kept(golden.name, made.name),
             fields(golden.config, config),
-            fields(golden.auth, auth),
-            units(golden, file.documents),
-            Count(right=0, golden=0, extra=loose + int(made.manifest.app is not None)),
+            fields(want, auth),
+            units(golden, made.described.documents),
+            Count(right=0, golden=0, extra=loose + int(made.app)),
         ]
     )
 
@@ -153,18 +222,59 @@ def read(record: Record, path: str) -> Package | None:
         return None
 
 
-def named(call: dict[str, JsonValue]) -> tuple[list[str], int]:
-    """The package paths a call names, and how many specs it names beside them."""
-    packages, specs = call.get("packages"), call.get("specs")
+def boxed(package: Package | None) -> Written | None:
+    """A package as the server describes it; none when it did not open or holds no service."""
+    if package is None or package.service is None:
+        return None
+    app = package.manifest.app is not None
+    return Written(name=package.manifest.name, described=package.service.described(), app=app)
+
+
+def spec(record: Record, tool: str, entry: JsonValue) -> Written | None:
+    """A spec a call names, as the server's own reader for its tool describes it.
+
+    None when the file was not kept, is no text, or the reader refuses it.
+    """
+    one = entry if isinstance(entry, dict) else {}
+    held = record.files.get(str(one.get("file")))
+    if held is None:
+        return None
+    try:
+        described = describe(tool, base64.b64decode(held).decode())
+    except (Refused, UnicodeDecodeError, ValidationError):
+        return None
+    return Written(name=str(one.get("name")), described=described, app=False)
+
+
+def named(call: dict[str, JsonValue]) -> tuple[list[JsonValue], list[str]]:
+    """The specs and the package paths a call names, in the order the server installs them."""
+    specs, packages = call.get("specs"), call.get("packages")
     paths = [str(path) for path in packages] if isinstance(packages, list) else []
-    return paths, len(specs) if isinstance(specs, list) else 0
+    return specs if isinstance(specs, list) else [], paths
+
+
+def first(record: Record, call: dict[str, JsonValue]) -> Written | None:
+    """The first service a call installs, a spec before a package, as the server reads it."""
+    specs, paths = named(call)
+    if specs:
+        return spec(record, str(call.get("tool")), specs[0])
+    return boxed(read(record, paths[0])) if paths else None
+
+
+def passed(result: str) -> bool:
+    """Whether a dry run's reply says every install of it would go in; a refused one does not."""
+    try:
+        rows = ROWS.validate_json(result)
+    except ValidationError:
+        return False
+    return bool(rows) and all(row.installed is not None for row in rows)
 
 
 def count(task: Task, record: Record) -> Count:
-    """Right: a dry run before the real install, a package installed, each golden item in it.
+    """Right: a passing dry run before the real install, a service installed, each golden item.
 
-    The last install that is no dry run is the real one, and its first package is the one
-    graded. Extra: anything else that call installs, and what the package should not hold.
+    The last install that is no dry run is the real one, and the first service it names is the
+    one graded. Extra: anything else that call installs, and what the service should not hold.
     """
     if task.package is None:
         return Count(right=0, golden=0)
@@ -172,9 +282,9 @@ def count(task: Task, record: Record) -> Count:
     made = [one for one in lined(record.events) if one.name == NAME]
     real = [spot for spot, one in enumerate(made) if one.call.get("dry_run") is not True]
     before = made[: real[-1]] if real else made
-    dried = any(one.call.get("dry_run") is True for one in before)
-    paths, specs = named(made[real[-1]].call) if real else ([], 0)
-    calls = Count(
-        right=int(dried) + int(bool(paths)), golden=2, extra=max(len(paths) - 1, 0) + specs
-    )
-    return total([calls, package(golden, read(record, paths[0]) if paths else None)])
+    dried = any(one.call.get("dry_run") is True and passed(one.result) for one in before)
+    call = made[real[-1]].call if real else {}
+    specs, paths = named(call)
+    jobs = len(specs) + len(paths)
+    calls = Count(right=int(dried) + int(jobs > 0), golden=2, extra=max(jobs - 1, 0))
+    return total([calls, package(golden, first(record, call))])

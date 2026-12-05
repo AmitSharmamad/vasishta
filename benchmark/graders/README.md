@@ -19,7 +19,7 @@ A grader reads only its own tool's calls. It imports `shapes.py`, where a task, 
 | [search](search/README.md) | Did the agent's searches show it the documents the task needs? |
 | [fetch](fetch/README.md) | Did it read the contracts the task needs, each once? |
 | [rest](rest/README.md) | Did it make the calls the task needs, in order, and no change nobody asked for? |
-| [install](install/README.md) | Is the package it installs the service the vendor publishes, and nothing more? |
+| [install](install/README.md) | Is the service it installs the one the vendor publishes, and nothing more? |
 | [links](links/README.md) | Does each call cite what it truly rests on? |
 | [answer](answer/README.md) | Is its final list the golden one? |
 

@@ -82,7 +82,7 @@ def grade(task: Task, record: Record) -> Grade:
 def told(name: str, count: Count) -> str:
     """A count as one line: its score, then what was counted; no score with nothing counted."""
     whole = count.golden + count.extra
-    score = f"{count.right / whole:.2f}" if whole else "none"
+    score = f"{count.right / whole:.3f}" if whole else "none"
     return f"  {name:<10} {score}  {count.right} of {count.golden} golden, {count.extra} extra"
 
 

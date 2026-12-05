@@ -66,6 +66,8 @@ class Task(BaseModel):
     engine: str | None = None
     #: The golden package of a task that installs a service; the install grader reads it.
     package: dict[str, JsonValue] | None = None
+    #: Where the vendor publishes the file that golden package is made from; `golden.py` reads it.
+    address: str | None = None
 
 
 class Event(BaseModel):

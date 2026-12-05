@@ -1,11 +1,13 @@
 # Benchmark
 
-The server's own agent is given one task at a time, and the chat the server kept is graded. Two pieces of code do it: `run.py` invokes the agent, `grade.py` grades the run. Everything else is data.
+The server's own agent is given one task at a time, and the chat the server kept is graded. Two pieces of code do it: `run.py` invokes the agent, `grade.py` grades the run. Two more keep an install task true to the day: `golden.py` makes its golden package from the vendor's own file, and `engine.py` has the web engine read the vendor's pages afresh. Everything else is data.
 
 ```
 benchmark/
 ├── run.py          invoke: one task in, one kept run out
 ├── grade.py        grade: runs every grader on a kept run, adds the counts up
+├── golden.py       an install task's golden package, made from the vendor's file of today
+├── engine.py       the web engine made to read afresh the addresses an install task's runs meet
 ├── shapes.py       what a task, a kept run and a count are
 ├── tasks.jsonl     the tasks, one a line
 ├── proofs.jsonl    grade.py's own tests
@@ -33,6 +35,7 @@ One line of `tasks.jsonl`:
 | `ordered` | True when the ask fixes the order of the final list. |
 | `engine` | The service the web tool calls through, for a task that needs the web. |
 | `package` | The golden package, for a task that installs a service. |
+| `address` | Where the vendor publishes the file that golden package is made from. |
 
 A document is named by its service and key, never by its id: the database makes the id, and it differs from one install to the next.
 
@@ -91,10 +94,16 @@ Prove the graders. No server and no model is needed; every line must say `ok`.
 uv run --project vasishta python benchmark/grade.py prove
 ```
 
-Start the server. It listens on `http://127.0.0.1:8010`, with the judge and memory injection off and the window on, so every result carries its id.
+Start the server. It listens on `http://127.0.0.1:8010`, with the judge and memory off and the window on, so every result carries its id. With memory off the agent is given no memory tool, is told nothing of memory and is shown none.
 
 ```bash
 uv run --project vasishta python benchmark/serve.py
+```
+
+For the install tasks, start it with the window off. They grade no link, and a Claude run that folds stops with the window on. Results then carry no id, so the `links` grader has nothing to read: the other tasks are run with the window on.
+
+```bash
+uv run --project vasishta python benchmark/serve.py --no-window
 ```
 
 Run one task. It is one paid turn of the model; a second argument names another model the server knows.
@@ -103,7 +112,7 @@ Run one task. It is one paid turn of the model; a second argument names another 
 GITHUB_KEY=... uv run --project vasishta python benchmark/run.py spoon-knife-languages
 ```
 
-The install task needs the web engine's key in place of GitHub's:
+An install task needs the web engine's key in place of GitHub's:
 
 ```bash
 TINYFISH_KEY=... uv run --project vasishta python benchmark/run.py install-loops
@@ -113,6 +122,24 @@ Grade kept runs. It is free and can be repeated.
 
 ```bash
 uv run --project vasishta python benchmark/grade.py benchmark/runs/*.json
+```
+
+Make every install task's golden package again, on the day of a run: a vendor's file moves. It is free. Each task's file is read at its `address`.
+
+```bash
+uv run --project vasishta python benchmark/golden.py
+```
+
+One task alone is named. A key named after it is a sign-in operation of the vendor's, and is left out of that task. [graders/install](graders/install/README.md) lists each task's address and keys.
+
+```bash
+uv run --project vasishta python benchmark/golden.py install-loops
+```
+
+Have the web engine read afresh every address the install tasks' kept runs read, before a run: the engine keeps its own copy of each address, and an older copy makes a right run lose marks. It calls the engine with its key, and names each address the engine could not read.
+
+```bash
+TINYFISH_KEY=... uv run --project vasishta python benchmark/engine.py
 ```
 
 ## What is not here yet
