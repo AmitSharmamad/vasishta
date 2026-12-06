@@ -4,9 +4,9 @@
 // slide player — or its published-to-web player — in the side panel. Shows
 // only what the viewer may open.
 import { Icons } from "@/lib/icons";
-import { Doc } from "./doc";
-import { Unplayable } from "./frame";
-import { parseGoogleFile } from "./google-files";
+import { Doc } from "@/components/chat/render/embeds/doc";
+import { Unplayable } from "@/components/chat/render/embeds/frame";
+import { parseGoogleFile } from "@/components/chat/render/embeds/google-files";
 
 export function GoogleSlidesEmbed({
   url,

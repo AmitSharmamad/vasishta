@@ -24,36 +24,36 @@ import { Loading } from "../viewer-status";
 import { RenderLive, RenderPlace, RenderSession, RenderWindow } from "./session";
 import { StageCard } from "./stage-card";
 
-const PdfView = dynamic(() => import("../pdf-view").then((m) => m.PdfView), {
+const PdfView = dynamic(() => import("@/components/os/apps/gallery/pdf-view").then((m) => m.PdfView), {
   ssr: false,
   loading: () => <Loading label="Loading PDF…" />,
 });
-const SheetView = dynamic(() => import("../sheet-view").then((m) => m.SheetView), {
+const SheetView = dynamic(() => import("@/components/os/apps/spreadsheet/sheet-view").then((m) => m.SheetView), {
   ssr: false,
   loading: () => <Loading label="Loading spreadsheet…" />,
 });
-const ImageView = dynamic(() => import("../image-view").then((m) => m.ImageView), {
+const ImageView = dynamic(() => import("@/components/os/apps/gallery/image-view").then((m) => m.ImageView), {
   ssr: false,
   loading: () => <Loading label="Loading image…" />,
 });
-const TextView = dynamic(() => import("../text-view").then((m) => m.TextView), {
+const TextView = dynamic(() => import("@/components/os/apps/text-editor/text-view").then((m) => m.TextView), {
   ssr: false,
   loading: () => <Loading label="Loading text…" />,
 });
-const HtmlView = dynamic(() => import("../html-view").then((m) => m.HtmlView), {
+const HtmlView = dynamic(() => import("@/components/os/apps/gallery/html-view").then((m) => m.HtmlView), {
   ssr: false,
   loading: () => <Loading label="Loading page…" />,
 });
-const AudioView = dynamic(() => import("../audio-view").then((m) => m.AudioView), {
+const AudioView = dynamic(() => import("@/components/os/apps/music/audio-view").then((m) => m.AudioView), {
   ssr: false,
   loading: () => <Loading label="Loading audio…" />,
 });
-const VideoView = dynamic(() => import("../video-view").then((m) => m.VideoView), {
+const VideoView = dynamic(() => import("@/components/os/apps/videos/video-view").then((m) => m.VideoView), {
   ssr: false,
   loading: () => <Loading label="Loading video…" />,
 });
 
-const ExcalidrawView = dynamic(() => import("../excalidraw-view").then((m) => m.ExcalidrawView), {
+const ExcalidrawView = dynamic(() => import("@/components/os/apps/excalidraw/excalidraw-view").then((m) => m.ExcalidrawView), {
   ssr: false,
   loading: () => <Loading label="Loading Excalidraw…" />,
 });

@@ -1,8 +1,8 @@
 "use client";
 
-// The library Preview and Videos open on when no file is in the address: the
+// The library Gallery and Videos open on when no file is in the address: the
 // sandbox's files of the types the app shows, inside the window frame
-// (apps.ts FRAMES), which holds the places (Preview: all, images, PDFs), the
+// (apps.ts FRAMES), which holds the places (Gallery: all, images, PDFs), the
 // filter and Grid/List. Grid is thumbnails (an image itself, a video's first
 // frame, a PDF's glyph); List is the shared record list. What chats opened on
 // this desktop leads, under its own heading, while nothing narrows the list.
@@ -28,7 +28,7 @@ import { DEFAULT_APPS, appHref, type AppHref, type Played } from "./media";
 type Shelf = { kinds: FileKind[]; accept: string; noun: string; empty: string };
 
 const SHELVES: Partial<Record<AppHref, Shelf>> = {
-  "/preview": {
+  "/gallery": {
     kinds: ["image", "pdf"],
     accept: "image/*,application/pdf,.pdf",
     noun: "images and PDFs",
@@ -81,7 +81,7 @@ export function MediaLibrary({ app, files, played }: { app: AppHref; files: File
 
   const add = async (picked: File[]) => {
     const fits = picked.filter((f) => shelf.kinds.includes(kindOf({ content_type: f.type, name: f.name })));
-    if (fits.length < picked.length) toast(`${app === "/videos" ? "Videos" : "Preview"} opens ${shelf.noun} only. ${picked.length - fits.length} skipped.`);
+    if (fits.length < picked.length) toast(`${app === "/videos" ? "Videos" : "Gallery"} opens ${shelf.noun} only. ${picked.length - fits.length} skipped.`);
     if (!fits.length) return;
     setAdding(fits.length);
     const kept: FileRow[] = [];

@@ -50,7 +50,7 @@ type BuiltIn = { href: string; name: string; Icon: IconType; category: Category;
 
 const BUILT_IN: BuiltIn[] = [
   { href: "/notepad", name: "Notepad", Icon: Icons.Notepad, category: "apps", line: "The notes the agent writes for you.", about: "Every note the agent wrote, in plain text or markdown, kept in your sandbox. Read them here, copy them or download them. Ask the agent in any chat to write a new one." },
-  { href: "/preview", name: "Preview", Icon: Icons.FileImage, category: "apps", line: "Images and PDFs, at a glance.", about: "Every image and PDF in your sandbox as a library. Open one for pages, thumbnails, zoom and search, or drop new files on the window to add them." },
+  { href: "/gallery", name: "Gallery", Icon: Icons.FileImage, category: "apps", line: "Images and PDFs, at a glance.", about: "Every image and PDF in your sandbox as a library. Open one for pages, thumbnails, zoom and search, or drop new files on the window to add them." },
   { href: "/videos", name: "Videos", Icon: Icons.FileVideo, category: "apps", line: "Your videos, in one place.", about: "The videos in your sandbox and the ones chats played, with a player you control. Drop a video on the window to add it." },
   { href: "/memories", name: "Memories", Icon: Icons.Memory, category: "apps", line: "What the agent remembers about you.", about: "Facts, procedures and the pinned rule the agent keeps across chats. Read them, see how often each is used, and forget what should go." },
   { href: "/journey", name: "Timeline", Icon: Icons.Journey, category: "apps", line: "Your chats over time.", about: "Every chat on one axis, day by day, with the memories and documents that connect them." },
@@ -58,6 +58,14 @@ const BUILT_IN: BuiltIn[] = [
   { href: "/maps", name: "Maps", Icon: Icons.Map, category: "apps", line: "Places and routes.", about: "Search a place or a route like Amsterdam to Schiphol, and see the places chats showed you." },
   { href: "/youtube", name: "YouTube", Icon: Icons.Video, category: "apps", line: "Plays a video from its link.", about: "The YouTube player for videos and music a chat plays." },
   { href: "/excalidraw", name: "Excalidraw", Icon: Icons.FileSketch, category: "apps", line: "Sketch diagrams by hand.", about: "Diagrams, flowcharts and sketches on a canvas you can draw on." },
+  { href: "/charts", name: "Charts", Icon: Icons.Chart, category: "apps", line: "Charts the agent draws from data.", about: "A chart from a JSON file of chart.js's own configuration, the agent's or yours: bars, lines, pies and every type chart.js draws. Right-click the file and choose Open with, Charts." },
+  { href: "/vimeo", name: "Vimeo", Icon: Icons.Video, category: "apps", line: "Plays a Vimeo video from its link.", about: "The Vimeo player for videos a chat plays, with do-not-track on." },
+  { href: "/spotify", name: "Spotify", Icon: Icons.FileAudio, category: "apps", line: "Plays a song or a playlist from Spotify.", about: "The Spotify player for tracks, albums, playlists and podcasts a chat plays." },
+  { href: "/google-calendar", name: "Google Calendar", Icon: Icons.Schedule, category: "apps", line: "A Google calendar a chat shows.", about: "The calendars a chat shows, in Google's own read-only view by month, week or agenda." },
+  { href: "/google-docs", name: "Google Docs", Icon: Icons.FileText, category: "apps", line: "A Google Doc a chat shows.", about: "A Google Doc a chat shows, in Google's own read-only view." },
+  { href: "/google-sheets", name: "Google Sheets", Icon: Icons.FileSheet, category: "apps", line: "A Google Sheet a chat shows.", about: "A Google Sheet a chat shows, in Google's own read-only view, on the tab its link names." },
+  { href: "/google-slides", name: "Google Slides", Icon: Icons.FileSlides, category: "apps", line: "A Google Slides deck a chat shows.", about: "A Google Slides deck a chat shows, in Google's own slide player." },
+  { href: "/google-drive", name: "Google Drive", Icon: Icons.Folder, category: "apps", line: "A Drive file or folder a chat shows.", about: "A Drive file in Drive's own previewer, or a folder as its file list." },
   { href: "/terminal", name: "Terminal", Icon: Icons.Bash, category: "apps", line: "A shell in the sandbox.", about: "Run commands in the agent's sandbox." },
   { href: "/monitor", name: "System Monitor", Icon: Icons.Chart, category: "apps", line: "What is running right now.", about: "Chats, webhooks, timers and services, and how each one stands." },
   { href: "/benchmark", name: "Benchmark", Icon: Icons.Chart, category: "apps", line: "Score, tokens and cost by model.", about: "The install benchmark's kept runs by model: the score, the tokens a run and the cost a run, with every run in a table under the charts." },

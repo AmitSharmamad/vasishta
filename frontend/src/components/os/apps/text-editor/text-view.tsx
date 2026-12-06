@@ -8,8 +8,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Prose } from "@/components/vasishta/markdown";
 import type { Attachment } from "@/lib/chat-stream";
-import { Segments } from "./request";
-import { Failed, Loading } from "./viewer-status";
+import { Segments } from "@/components/chat/request";
+import { Failed, Loading } from "@/components/chat/viewer-status";
 
 const CodeView = dynamic(() => import("./code-view").then((m) => m.CodeView), {
   ssr: false,

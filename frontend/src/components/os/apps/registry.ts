@@ -5,8 +5,8 @@ export type AppEntry = { name: string; href: string; description: string; opens:
 
 export const REGISTRY: AppEntry[] = [
   {
-    name: "Preview",
-    href: "/preview",
+    name: "Gallery",
+    href: "/gallery",
     description:
       "Opens a PDF or an image: pages, thumbnails, zoom, search and text selection for a PDF; zoom and pan for an image.",
     opens: ["application/pdf", "pdf", "image/*", "png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"],
@@ -63,5 +63,61 @@ export const REGISTRY: AppEntry[] = [
     description: "A Google map: a place searched and pinned, a route between two points, or a point centered.",
     opens: ["maps.google.com", "google.com/maps"],
     defaultFor: ["maps.google.com", "google.com/maps"],
+  },
+  {
+    name: "Charts",
+    href: "/charts",
+    description: "A chart drawn by chart.js from a JSON file of chart.js's own configuration (type, data, options), any type chart.js draws; opened with Open with, since Text Editor opens JSON by default.",
+    opens: ["application/json", "json"],
+    defaultFor: [],
+  },
+  {
+    name: "Vimeo",
+    href: "/vimeo",
+    description: "Plays a Vimeo video from its link.",
+    opens: ["vimeo.com", "player.vimeo.com"],
+    defaultFor: ["vimeo.com", "player.vimeo.com"],
+  },
+  {
+    name: "Spotify",
+    href: "/spotify",
+    description: "Plays a Spotify track, album, playlist, episode, show or artist from its link.",
+    opens: ["open.spotify.com"],
+    defaultFor: ["open.spotify.com"],
+  },
+  {
+    name: "Google Calendar",
+    href: "/google-calendar",
+    description: "Shows a public Google calendar by month, week or agenda, read-only.",
+    opens: ["calendar.google.com"],
+    defaultFor: ["calendar.google.com"],
+  },
+  {
+    name: "Google Docs",
+    href: "/google-docs",
+    description: "Shows a Google Doc from its link, read-only.",
+    opens: ["docs.google.com/document"],
+    defaultFor: ["docs.google.com/document"],
+  },
+  {
+    name: "Google Sheets",
+    href: "/google-sheets",
+    description: "Shows a Google Sheet from its link, read-only, on the tab the link names.",
+    opens: ["docs.google.com/spreadsheets"],
+    defaultFor: ["docs.google.com/spreadsheets"],
+  },
+  {
+    name: "Google Slides",
+    href: "/google-slides",
+    description: "Shows a Google Slides deck from its link in Google's slide player.",
+    opens: ["docs.google.com/presentation"],
+    defaultFor: ["docs.google.com/presentation"],
+  },
+  {
+    name: "Google Drive",
+    href: "/google-drive",
+    description: "Shows a Google Drive file in Drive's previewer, or a folder as its file list, from its link.",
+    opens: ["drive.google.com"],
+    defaultFor: ["drive.google.com"],
   },
 ];

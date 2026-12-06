@@ -1349,10 +1349,18 @@ body:has([data-os-desktop][data-look="retro"]) [data-slot="tooltip-content"] {
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="memories"] { --app: #1f9a9a; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="store"] { --app: #8a63e6; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="timeline"] { --app: #c2477a; }
-:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="preview"] { --app: #3b9be0; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="gallery"] { --app: #3b9be0; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="videos"] { --app: #d65a5a; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="music"] { --app: #d65a9a; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="maps"] { --app: #2f9e6a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="charts"] { --app: #6a6fe0; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="vimeo"] { --app: #2fa8c9; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="spotify"] { --app: #3aa35a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="google-calendar"] { --app: #2f86c9; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="google-docs"] { --app: #4a6fd6; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="google-sheets"] { --app: #2e9c5b; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="google-slides"] { --app: #d98a2b; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="google-drive"] { --app: #8c7ad6; }
 [data-os-desktop][data-halo] :is([data-dock-tile], [data-app-icon]) {
   background: color-mix(in oklab, var(--app) 22%, transparent);
   color: color-mix(in oklab, var(--app) 45%, white);
@@ -1844,15 +1852,6 @@ body:has([data-os-desktop][data-look="arch"]) ::selection {
   border: 1px solid rgb(255 255 255 / 0.08);
   background-color: #21252d;
 }
-
-/* Arch's own parts on the bar (arch.tsx): the workspace dots, and each module's icon in its colour. */
-[data-os-desktop][data-look="arch"] [data-arch-dot="shown"] { border-color: #98c379; background-color: #98c379; }
-[data-os-desktop][data-look="arch"] [data-arch-dot="used"] { border-color: #61afef; }
-[data-os-desktop][data-look="arch"] [data-arch-dot="empty"] { border-color: rgb(97 175 239 / 0.45); }
-[data-os-desktop][data-look="arch"] [data-arch-tone="cyan"] { color: #61afef; }
-[data-os-desktop][data-look="arch"] [data-arch-tone="green"] { color: #98c379; }
-[data-os-desktop][data-look="arch"] [data-arch-tone="yellow"] { color: #e5c07b; }
-[data-os-desktop][data-look="arch"] [data-arch-tone="violet"] { color: #c678dd; }
 
 /* App icons inside windows (a file's app in the Library, a window's own in its title bar): filled
    with the app's colour, the glyph white, as the dock's keys. A file no app opens: a slate tile. */

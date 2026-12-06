@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Menu, copyItem } from "@/components/app/menu";
-import { TextView } from "@/components/chat/text-view";
+import { TextView } from "@/components/os/apps/text-editor/text-view";
 
 /** How many notes are read for their titles; older ones list by file name. */
 const READ_CAP = 120;

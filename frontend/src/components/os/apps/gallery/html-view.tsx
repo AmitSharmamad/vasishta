@@ -5,7 +5,7 @@
 // runs its scripts on an opaque origin of its own — never this app's, never
 // the user's cookie. Client-only — imported through next/dynamic with ssr:false.
 import { useEffect, useState } from "react";
-import { Failed, Loading } from "./viewer-status";
+import { Failed, Loading } from "@/components/chat/viewer-status";
 
 /** An HTML page the agent wrote, drawn live. Fetched once; remounted per url. */
 export function HtmlView({ url, title }: { url: string; title: string }) {

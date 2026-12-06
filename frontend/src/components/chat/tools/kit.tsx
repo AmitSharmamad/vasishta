@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { sizeOf, type Attachment } from "@/lib/chat-stream";
 import { cn } from "@/lib/utils";
+import { FileMenu } from "@/components/os/apps/open-with";
 import { cellFace, type Json } from "../code";
 import type { Phase, ToolError } from "./types";
 
@@ -337,20 +338,22 @@ export function FileTiles({ files, onOpenFile }: { files: Attachment[]; onOpenFi
         const Glyph = fileGlyph(f.content_type);
         return (
           <li key={f.staged_file} className="min-w-0">
-            <Button
-              variant="outline"
-              onClick={() => onOpenFile?.(f)}
-              disabled={!onOpenFile}
-              className="h-auto w-full justify-start gap-2 px-2 py-2 text-left font-normal disabled:opacity-100"
-            >
-              <Glyph className="size-4 text-muted-foreground" aria-hidden />
-              <span className="grid min-w-0 flex-1">
-                <span className="truncate text-ui text-foreground">{f.name}</span>
-                <span className="truncate text-xs text-muted-foreground tabular-nums">
-                  {sizeOf(f.bytes)} <span className="text-faint">{f.content_type}</span>
+            <FileMenu file={{ path: f.staged_file, name: f.name, content_type: f.content_type }} onOpen={onOpenFile && (() => onOpenFile(f))}>
+              <Button
+                variant="outline"
+                onClick={() => onOpenFile?.(f)}
+                disabled={!onOpenFile}
+                className="h-auto w-full justify-start gap-2 px-2 py-2 text-left font-normal disabled:opacity-100"
+              >
+                <Glyph className="size-4 text-muted-foreground" aria-hidden />
+                <span className="grid min-w-0 flex-1">
+                  <span className="truncate text-ui text-foreground">{f.name}</span>
+                  <span className="truncate text-xs text-muted-foreground tabular-nums">
+                    {sizeOf(f.bytes)} <span className="text-faint">{f.content_type}</span>
+                  </span>
                 </span>
-              </span>
-            </Button>
+              </Button>
+            </FileMenu>
           </li>
         );
       })}

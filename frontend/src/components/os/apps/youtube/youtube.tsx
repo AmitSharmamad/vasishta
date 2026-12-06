@@ -2,8 +2,8 @@
 
 // YouTube: watch, youtu.be, shorts, embed and live links, played through the
 // privacy-enhanced (nocookie) player.
-import { host, Unplayable, webUrl } from "./frame";
-import { Doc } from "./doc";
+import { host, Unplayable, webUrl } from "@/components/chat/render/embeds/frame";
+import { Doc } from "@/components/chat/render/embeds/doc";
 
 const HOSTS = new Set(["youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com", "youtu.be"]);
 const ID = /^[A-Za-z0-9_-]{11}$/;

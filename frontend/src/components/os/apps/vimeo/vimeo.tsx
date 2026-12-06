@@ -1,8 +1,8 @@
 "use client";
 
 // Vimeo: public and unlisted videos, played with do-not-track on.
-import { host, Unplayable, webUrl } from "./frame";
-import { Doc } from "./doc";
+import { host, Unplayable, webUrl } from "@/components/chat/render/embeds/frame";
+import { Doc } from "@/components/chat/render/embeds/doc";
 
 const HOSTS = new Set(["vimeo.com", "player.vimeo.com"]);
 const ID = /^\d{6,12}$/;

@@ -6,8 +6,8 @@
 // address — in the side panel. Shows only calendars that are public or shared
 // with the viewer.
 import { Icons } from "@/lib/icons";
-import { Doc } from "./doc";
-import { host, webUrl } from "./frame";
+import { Doc } from "@/components/chat/render/embeds/doc";
+import { host, webUrl } from "@/components/chat/render/embeds/frame";
 
 const VIEWS = { week: "WEEK", month: "MONTH", agenda: "AGENDA" } as const;
 const CALENDAR_ID = /^[^\s@/?&]+@[a-z0-9.-]+\.[a-z]{2,}$/i;

@@ -2,8 +2,8 @@
 
 // Spotify: a track, album, playlist, episode, show or artist from its
 // open.spotify.com link or spotify: URI, as Spotify's fixed-height card.
-import { host, Unplayable, webUrl } from "./frame";
-import { Doc } from "./doc";
+import { host, Unplayable, webUrl } from "@/components/chat/render/embeds/frame";
+import { Doc } from "@/components/chat/render/embeds/doc";
 
 const KINDS = ["track", "album", "playlist", "episode", "show", "artist"] as const;
 type Kind = (typeof KINDS)[number];

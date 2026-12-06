@@ -12,7 +12,7 @@ import { Plyr, type PlyrOptions } from "plyr-react";
 import "plyr-react/plyr.css";
 import type { MediaCommand } from "@/lib/chat-stream";
 import { Icons } from "@/lib/icons";
-import { usePlayback } from "./use-playback";
+import { usePlayback } from "@/components/chat/use-playback";
 
 const OPTIONS: PlyrOptions = {
   controls: [

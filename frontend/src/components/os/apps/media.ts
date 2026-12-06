@@ -6,15 +6,18 @@
 // every file, YouTube video and Google map a chat opened in a window since the
 // desktop opened, newest first, with the chat it came from. The desktop writes
 // it when it opens one in its app's window (desktop.tsx); the apps read it as
-// their list. It lives as long as the page.
+// their list. It lives as long as the page. And which desktop apps open a
+// file, from what each declares in registry.ts: the Open with of a file's menu.
 import { useSyncExternalStore } from "react";
+import { viewOf } from "@/lib/files";
 import type { Element } from "@/lib/viewer";
+import { REGISTRY, type AppEntry } from "./registry";
 
 /** Each catalog component that opens in a desktop app, and its default app. */
 export const DEFAULT_APPS = {
-  Pdf: "/preview",
-  Image: "/preview",
-  Html: "/preview",
+  Pdf: "/gallery",
+  Image: "/gallery",
+  Html: "/gallery",
   TextFile: "/text-editor",
   Spreadsheet: "/spreadsheet",
   Audio: "/music",
@@ -22,6 +25,15 @@ export const DEFAULT_APPS = {
   Excalidraw: "/excalidraw",
   YouTube: "/youtube",
   GoogleMap: "/maps",
+  Vimeo: "/vimeo",
+  Spotify: "/spotify",
+  GoogleCalendar: "/google-calendar",
+  GoogleDoc: "/google-docs",
+  GoogleSheet: "/google-sheets",
+  GoogleSlides: "/google-slides",
+  GoogleDrive: "/google-drive",
+  // Not a catalog component: a JSON file of chart.js's configuration, opened in Charts from Open with.
+  Chart: "/charts",
   // Not a catalog component: the view lib/files.ts gives a .agent file, so it opens in the installer.
   Installer: "/installer",
   // Not a catalog component either: a memory (`{ id }`), read in Text Editor as markdown.
@@ -59,4 +71,23 @@ export function usePlayed(app: AppHref): Played[] {
 /** The address an app opens a thing at: the element itself, its type and props, in the window's address. */
 export function appHref(kind: AppView, element: Element): string {
   return `${DEFAULT_APPS[kind]}?view=${kind}&item=${encodeURIComponent(JSON.stringify(element.props))}`;
+}
+
+/** Whether an app opens this file, by what it declares: its extension, its type, or its type's family (image/*). */
+export function opensIt(app: { opens: string[] }, file: { name: string; content_type: string }): boolean {
+  const ext = file.name.toLowerCase().split(".").pop() ?? "";
+  const type = file.content_type.toLowerCase();
+  return app.opens.some((t) => t === ext || t === type || (t.endsWith("/*") && type.startsWith(t.slice(0, -1))));
+}
+
+/** The desktop apps that open this file (Open with), each with the view it draws the file with:
+ *  the file's own view when the app has it, else the app's first in DEFAULT_APPS (Text Editor's is TextFile). */
+export function openers(file: { name: string; content_type: string }): { app: AppEntry; view: AppView }[] {
+  const own = viewOf(file);
+  const views = Object.keys(DEFAULT_APPS) as AppView[];
+  return REGISTRY.filter((app) => opensIt(app, file)).flatMap((app) => {
+    const mine = views.filter((v) => DEFAULT_APPS[v] === app.href);
+    const view = mine.find((v) => v === own) ?? mine[0];
+    return view ? [{ app, view }] : [];
+  });
 }

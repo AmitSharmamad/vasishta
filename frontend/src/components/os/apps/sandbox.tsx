@@ -23,6 +23,7 @@ import { useOpenHref } from "../open";
 import { SidePane } from "../side-pane";
 import { appKeyOf } from "../window";
 import { DEFAULT_APPS, appHref, type AppView } from "./media";
+import { useOpenWith } from "./open-with";
 
 type View = "grid" | "list";
 
@@ -61,17 +62,6 @@ function AppIcon({ href }: { href: string }) {
 
 const attachment = (f: Shown) => ({ staged_file: f.path, name: f.label, content_type: f.content_type, bytes: f.bytes });
 
-/** Whether a package's app opens this file: by its extension, its type, or its type's family (image/*). */
-function opensIt(app: AppRow, f: Shown): boolean {
-  const ext = f.label.toLowerCase().split(".").pop() ?? "";
-  const type = f.content_type.toLowerCase();
-  return app.opens.some((t) => t === ext || t === type || (t.endsWith("/*") && type.startsWith(t.slice(0, -1))));
-}
-
-/** A package's window on this file: the file in the address, as apps/media.ts appHref writes it. */
-const packageHref = (app: AppRow, f: Shown) =>
-  `/apps/${encodeURIComponent(app.name)}?item=${encodeURIComponent(JSON.stringify({ path: f.path, name: f.label, content_type: f.content_type }))}`;
-
 export function SandboxBrowser({ files, apps = [] }: { files: FileRow[]; apps?: AppRow[] }) {
   const search = useSearchParams();
   const q = search?.get("q") ?? "";
@@ -89,9 +79,10 @@ export function SandboxBrowser({ files, apps = [] }: { files: FileRow[]; apps?: 
   const open = (f: Shown) => {
     if (f.view) go(appHref(f.view, { type: f.view, props: { path: f.path, name: f.label } }));
   };
+  const openWith = useOpenWith(apps);
   const menu = (f: Shown): MenuItem[] => [
     f.app ? { label: `Open in ${f.app}`, primary: true, onSelect: () => open(f) } : { label: "Show", primary: true, onSelect: () => setChosen(f.path) },
-    ...apps.filter((a) => opensIt(a, f)).map((a): MenuItem => ({ label: `Open with ${a.name}`, onSelect: () => go(packageHref(a, f)) })),
+    ...openWith({ path: f.path, name: f.label, content_type: f.content_type }),
     "rule",
     {
       label: "Download",

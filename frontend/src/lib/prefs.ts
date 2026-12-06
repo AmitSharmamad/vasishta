@@ -106,7 +106,7 @@ export const PREF_DEFAULTS: Prefs = {
   showThoughts: true,
   desktop: true,
   shortcuts: { on: true, off: [] },
-  theme: { palette: "vasishta", mode: "dark", motion: "system", hue: "graphite", look: "arch", haloLight: "balanced", haloWindows: "on", haloAccents: "off", haloCustom: { a: "#7c98ce", b: "#e2ac60", c: "#6c749c", layout: "corners" }, wallpaper: "plain", blur: "medium", contents: "glass", light: "torch", scanlines: "on", dock: "left", dockHide: "never", face: "ubuntu" },
+  theme: { palette: "vasishta", mode: "dark", motion: "system", hue: "graphite", look: "arch", haloLight: "balanced", haloWindows: "on", haloAccents: "off", haloCustom: { a: "#7c98ce", b: "#e2ac60", c: "#6c749c", layout: "corners" }, wallpaper: "plain", blur: "medium", contents: "glass", light: "torch", scanlines: "on", dock: "left", dockHide: "auto", face: "ubuntu" },
 };
 
 const KEY = "vasishta:prefs";

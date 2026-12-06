@@ -15,8 +15,8 @@ import { languages } from "@codemirror/language-data";
 import { EditorView } from "@codemirror/view";
 import type { Extension } from "@codemirror/state";
 import { tags as t } from "@lezer/highlight";
-import { JsonTree, parseJson } from "./code";
-import { Segments } from "./request";
+import { JsonTree, parseJson } from "@/components/chat/code";
+import { Segments } from "@/components/chat/request";
 
 // The theme reads the app's tokens, so the editor sits on the card like any
 // other surface and its inks are the highlighted-code inks used in chat.

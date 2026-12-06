@@ -24,6 +24,7 @@ import { Prose } from "@/components/vasishta/markdown";
 import { Menu, copyItem } from "@/components/app/menu";
 import { useOpenHref } from "@/components/os/open";
 import { usePackages } from "@/components/os/packages";
+import { FileMenu } from "@/components/os/apps/open-with";
 import {
   fmtTokens,
   modelFace,
@@ -227,17 +228,19 @@ export function UserMessage({
         <ul className="mt-2 flex flex-wrap justify-end gap-2" aria-label="Attached files">
           {attachments.map((a, i) => (
             <li key={`${a.staged_file}-${i}`}>
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                onClick={() => onOpenFile(a)}
-                title={`Open ${a.name}`}
-                className="max-w-full rounded-full font-mono break-all"
-              >
-                <Icons.Attach className="size-3" aria-hidden />
-                <span className="truncate">{a.name}</span>
-              </Button>
+              <FileMenu file={{ path: a.staged_file, name: a.name, content_type: a.content_type }} onOpen={() => onOpenFile(a)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  onClick={() => onOpenFile(a)}
+                  title={`Open ${a.name}`}
+                  className="max-w-full rounded-full font-mono break-all"
+                >
+                  <Icons.Attach className="size-3" aria-hidden />
+                  <span className="truncate">{a.name}</span>
+                </Button>
+              </FileMenu>
             </li>
           ))}
         </ul>

@@ -31,6 +31,7 @@ import { FileTiles } from "./tools/kit";
 import { ComponentsList } from "./tools/render";
 import type { ComponentsResult } from "./tools/types";
 import { Mark } from "@/lib/marks";
+import { FileMenu } from "@/components/os/apps/open-with";
 
 export type View = {
   key: string;
@@ -385,18 +386,19 @@ function FileChips({ files, onOpenFile }: { files: Attachment[]; onOpenFile?: (f
   return (
     <div className="flex flex-wrap gap-2">
       {files.map((f) => (
-        <Button
-          key={f.staged_file}
-          variant="outline"
-          size="xs"
-          onClick={() => onOpenFile?.(f)}
-          disabled={!onOpenFile}
-          className="max-w-full rounded-full font-mono"
-        >
-          <Icons.Attach className="size-3" aria-hidden />
-          <span className="truncate">{f.name}</span>
-          <span className="text-muted-foreground tabular-nums">{sizeOf(f.bytes)}</span>
-        </Button>
+        <FileMenu key={f.staged_file} file={{ path: f.staged_file, name: f.name, content_type: f.content_type }} onOpen={onOpenFile && (() => onOpenFile(f))}>
+          <Button
+            variant="outline"
+            size="xs"
+            onClick={() => onOpenFile?.(f)}
+            disabled={!onOpenFile}
+            className="max-w-full rounded-full font-mono"
+          >
+            <Icons.Attach className="size-3" aria-hidden />
+            <span className="truncate">{f.name}</span>
+            <span className="text-muted-foreground tabular-nums">{sizeOf(f.bytes)}</span>
+          </Button>
+        </FileMenu>
       ))}
     </div>
   );

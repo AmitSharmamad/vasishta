@@ -22,8 +22,8 @@ import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
-import { chatHref } from "../links";
-import { usePlayed, type Played } from "./media";
+import { chatHref } from "../../links";
+import { usePlayed, type Played } from "../media";
 
 /** A track the library lists: where it lives, its name, where it came from, and the address that plays it. */
 type Track = { path: string; label: string; meta: string; href: string; session: string | null };

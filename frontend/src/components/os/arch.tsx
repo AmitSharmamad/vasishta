@@ -1,20 +1,14 @@
 "use client";
 
 // Arch's own parts (Settings › Appearance › Look › Arch), drawn as an Arch rice
-// draws its desktop: workspaces as dots on the bar, the bar's modules (the
-// model, memories, live timers, services ready), a desktop menu that cascades,
-// and the fetch block the Terminal prints as it opens. The desktop and the
-// Terminal mount them only under Arch; os.css draws the rest of the look.
-import { useEffect, useState } from "react";
-import { Icons, type IconType } from "@/lib/icons";
+// draws its desktop: a desktop menu that cascades, and the fetch block the
+// Terminal prints as it opens. The desktop and the Terminal mount them only
+// under Arch; os.css draws the rest of the look.
+import { Icons } from "@/lib/icons";
 import type { MenuItem } from "@/components/app/menu";
-import { Button } from "@/components/ui/button";
 import { APPS, PLACES, TILE_APPS, type App } from "./apps";
 
-/** How many workspaces the bar offers, as a tiling manager's first row of keys. */
-export const SPACES = 5;
-
-/** What the bar and the fetch block say; null where the server did not answer. */
+/** What the fetch block says; null where the server did not answer. */
 export type ArchFacts = {
   who: string | null;
   agent: string | null;
@@ -47,65 +41,6 @@ export async function readFacts(): Promise<ArchFacts> {
     timers: timers ? timers.filter((t) => t.state === "live").length : null,
     services: services ? { ready: services.filter((s) => s.gate === "ready" || s.gate === "open").length, all: services.length } : null,
   };
-}
-
-/** The facts while `on`, read once when it turns on. */
-export function useArchFacts(on: boolean): ArchFacts | null {
-  const [facts, setFacts] = useState<ArchFacts | null>(null);
-  useEffect(() => {
-    if (!on) return;
-    let alive = true;
-    void readFacts().then((read) => alive && setFacts(read));
-    return () => {
-      alive = false;
-    };
-  }, [on]);
-  return facts;
-}
-
-/** The workspaces as dots: the one shown filled, one holding windows ringed brighter. */
-export function ArchSpaces({ at, used, onPick }: { at: number; used: Set<number>; onPick: (space: number) => void }) {
-  return (
-    <nav aria-label="Workspaces" className="flex shrink-0 items-center gap-1 px-2">
-      {Array.from({ length: SPACES }, (_, i) => i + 1).map((n) => (
-        <Button
-          key={n}
-          variant="ghost"
-          size="icon-xs"
-          aria-label={`Workspace ${n}`}
-          aria-current={n === at ? "true" : undefined}
-          onClick={() => onPick(n)}
-          className="size-6 rounded-full p-0 hover:bg-transparent"
-        >
-          <span data-arch-dot={n === at ? "shown" : used.has(n) ? "used" : "empty"} className="size-3 rounded-full border-2" />
-        </Button>
-      ))}
-    </nav>
-  );
-}
-
-/** The bar's modules, each an icon in its own colour and a value; a fact not read is left out. */
-export function ArchModules({ facts }: { facts: ArchFacts | null }) {
-  // Each icon's tone is drawn by os.css (data-arch-tone), as a rice colours its bar's modules.
-  const modules: { Icon: IconType; tone: string; value: string | null; title: string }[] = [
-    { Icon: Icons.Model, tone: "cyan", value: facts?.model ?? null, title: "Model" },
-    { Icon: Icons.Memory, tone: "green", value: facts?.memories == null ? null : String(facts.memories), title: "Memories" },
-    { Icon: Icons.Timer, tone: "yellow", value: facts?.timers == null ? null : String(facts.timers), title: "Timers live" },
-    { Icon: Icons.Services, tone: "violet", value: facts?.services ? `${facts.services.ready}/${facts.services.all}` : null, title: "Services ready" },
-  ];
-  return (
-    <div className="flex min-w-0 items-center gap-4 px-2 text-ui text-foreground max-lg:hidden">
-      {modules
-        .filter((m) => m.value !== null)
-        .map(({ Icon, tone, value, title }) => (
-          <span key={title} title={title} className="flex min-w-0 items-center gap-2">
-            <Icon data-arch-tone={tone} className="size-4 shrink-0" aria-hidden />
-            <span className="truncate">{value}</span>
-            <span className="sr-only">{title}</span>
-          </span>
-        ))}
-    </div>
-  );
 }
 
 /** The desktop menu under Arch: the everyday apps first, then the rest in submenus, as Openbox's root menu. */

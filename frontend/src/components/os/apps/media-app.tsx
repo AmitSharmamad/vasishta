@@ -10,12 +10,14 @@
 // player (render/files.tsx) and lists what played under it. A click on a
 // listed one plays it again.
 //
-// YouTube is the player alone: the video a chat played, centred on the
-// window's ground, and nothing else. Maps has one box on top, where a place
+// YouTube, Vimeo, Spotify and the Google apps (Calendar, Docs, Sheets, Slides,
+// Drive) are the embed alone: what a chat showed, on the window's ground, and
+// nothing else. Maps has one box on top, where a place
 // or a route like "Amsterdam to Schiphol" shows at once (the keyless map needs
 // no service), and the places shown on this desktop under it when no map is open.
-// Preview, Text Editor, Spreadsheet and Excalidraw open a chat's file with the
-// side pane's own view for its type.
+// Gallery, Text Editor, Spreadsheet and Excalidraw open a chat's file with the
+// side pane's own view for its type; Charts draws a .chart file with chart.js.
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import type { FileRow, MemoryRow, Rendered } from "@/lib/agent";
@@ -25,17 +27,50 @@ import { Icons, type IconType } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { GoogleMapEmbed, YouTubeEmbed } from "@/components/chat/render/embeds";
 import { FILES, VideoFile, type Props as FileProps } from "@/components/chat/render/files";
-import type { GoogleMapProps } from "@/components/chat/render/embeds/google-maps";
 import { RenderPlace, RenderSession } from "@/components/chat/render/session";
-import { TextView } from "@/components/chat/text-view";
 import { Failed, Loading } from "@/components/chat/viewer-status";
 import { appFor } from "../apps";
 import { chatHref } from "../links";
+import { GoogleCalendarEmbed } from "./google-calendar/google-calendar";
+import { GoogleDocEmbed } from "./google-docs/google-docs";
+import { GoogleDriveEmbed } from "./google-drive/google-drive";
+import { GoogleSheetEmbed } from "./google-sheets/google-sheets";
+import { GoogleSlidesEmbed } from "./google-slides/google-slides";
 import { MediaLibrary } from "./library";
+import { GoogleMapEmbed, type GoogleMapProps } from "./maps/google-maps";
 import { MusicApp } from "./music";
+import { SpotifyEmbed } from "./spotify/spotify";
+import { TextView } from "./text-editor/text-view";
+import { VimeoEmbed } from "./vimeo/vimeo";
+import { YouTubeEmbed } from "./youtube/youtube";
 import { DEFAULT_APPS, appHref, usePlayed, type AppHref, type Played } from "./media";
+
+const ChartView = dynamic(() => import("./charts/chart-view").then((m) => m.ChartView), {
+  ssr: false,
+  loading: () => <Loading label="Loading chart…" />,
+});
+
+/** A link and the name to show it by, as every embed but the calendar takes them. */
+type Linked = { url: string; title?: string };
+
+/** The apps that show one embed: what it draws from the window's address, and what the app says while nothing is open. */
+const EMBEDS: Partial<Record<AppHref, { draw: (props: Record<string, unknown>) => ReactNode; empty: string }>> = {
+  "/youtube": {
+    draw: (p) => <YouTubeEmbed url={String(p.url ?? "")} title={p.title as string | undefined} start={p.start as number | undefined} />,
+    empty: "Nothing playing. A video a chat plays opens here.",
+  },
+  "/vimeo": { draw: (p) => <VimeoEmbed {...(p as Linked)} />, empty: "Nothing playing. A Vimeo video a chat plays opens here." },
+  "/spotify": { draw: (p) => <SpotifyEmbed {...(p as Linked)} />, empty: "Nothing playing. A song or a playlist a chat plays opens here." },
+  "/google-calendar": {
+    draw: (p) => <GoogleCalendarEmbed {...(p as Parameters<typeof GoogleCalendarEmbed>[0])} />,
+    empty: "No calendar open. A calendar a chat shows opens here.",
+  },
+  "/google-docs": { draw: (p) => <GoogleDocEmbed {...(p as Linked)} />, empty: "No document open. A Google Doc a chat shows opens here." },
+  "/google-sheets": { draw: (p) => <GoogleSheetEmbed {...(p as Linked)} />, empty: "No sheet open. A Google Sheet a chat shows opens here." },
+  "/google-slides": { draw: (p) => <GoogleSlidesEmbed {...(p as Linked)} />, empty: "No deck open. A Google Slides deck a chat shows opens here." },
+  "/google-drive": { draw: (p) => <GoogleDriveEmbed {...(p as Linked)} />, empty: "Nothing open. A Drive file or folder a chat shows opens here." },
+};
 
 export function MediaApp({ app, files = [] }: { app: AppHref; files?: FileRow[] }) {
   const search = useSearchParams();
@@ -43,15 +78,14 @@ export function MediaApp({ app, files = [] }: { app: AppHref; files?: FileRow[] 
   const props = parsed(raw);
   if (app === "/music") return <MusicApp raw={raw} props={props} files={files} />;
   if (app === "/videos") return <Videos raw={raw} props={props} files={files} />;
-  if (app === "/preview") return <Previewer raw={raw} props={props} files={files} view={search?.get("view") ?? null} />;
+  if (app === "/gallery") return <Gallery raw={raw} props={props} files={files} view={search?.get("view") ?? null} />;
   if (app === "/maps") return <Maps raw={raw} props={props} />;
-  if (app !== "/youtube") return <FileApp app={app} view={search?.get("view") ?? null} raw={raw} props={props} />;
+  const embed = EMBEDS[app];
+  if (!embed) return <FileApp app={app} view={search?.get("view") ?? null} raw={raw} props={props} />;
   return props ? (
-    <Staged raw={raw!}>
-      <YouTubeEmbed url={String(props.url ?? "")} title={props.title as string | undefined} start={props.start as number | undefined} />
-    </Staged>
+    <Staged raw={raw!}>{embed.draw(props)}</Staged>
   ) : (
-    <p className="grid h-full place-items-center bg-inset text-ui text-muted-foreground">Nothing playing. A video a chat plays opens here.</p>
+    <p className="grid h-full place-items-center bg-inset text-ui text-muted-foreground">{embed.empty}</p>
   );
 }
 
@@ -81,14 +115,14 @@ function Videos({ raw, props, files }: { raw: string | null; props: Record<strin
   );
 }
 
-/** Preview: the library when nothing is open, else the image or PDF full-bleed under its bar. */
-function Previewer({ raw, props, files, view }: { raw: string | null; props: Record<string, unknown> | null; files: FileRow[]; view: string | null }) {
-  const played = usePlayed("/preview");
+/** Gallery: the library when nothing is open, else the image or PDF full-bleed under its bar. */
+function Gallery({ raw, props, files, view }: { raw: string | null; props: Record<string, unknown> | null; files: FileRow[]; view: string | null }) {
+  const played = usePlayed("/gallery");
   const Draw = view ? FILES[view] : undefined;
-  if (!props || !Draw) return <MediaLibrary app="/preview" files={files} played={played} />;
+  if (!props || !Draw) return <MediaLibrary app="/gallery" files={files} played={played} />;
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ViewerBar app="/preview" props={props} played={played} />
+      <ViewerBar app="/gallery" props={props} played={played} />
       <Staged raw={raw!}>
         <Draw {...(props as FileProps)} />
       </Staged>
@@ -126,8 +160,8 @@ function ViewerBar({ app, props, played }: { app: AppHref; props: Record<string,
 }
 
 /** Excalidraw: the .excalidraw file in the address on its canvas, and the ones shown on this desktop when none is open. */
-/** Preview, Text Editor, Spreadsheet and Excalidraw: the file in the address drawn by the
- *  side pane's own view for its type, and the files opened here when none is. */
+/** Gallery, Text Editor, Spreadsheet and Excalidraw: the file in the address drawn by the
+ *  side pane's own view for its type (Charts: chart.js), and the files opened here when none is. */
 function FileApp({ app, view, raw, props }: { app: AppHref; view: string | null; raw: string | null; props: Record<string, unknown> | null }) {
   const played = usePlayed(app);
   const { label, Icon } = appFor(app);
@@ -143,6 +177,15 @@ function FileApp({ app, view, raw, props }: { app: AppHref; view: string | null;
     return (
       <Staged raw={raw!}>
         <DocumentText id={props.id} />
+      </Staged>
+    );
+  }
+  if (props && view === "Chart" && typeof props.path === "string") {
+    const path = props.path;
+    const name = typeof props.name === "string" ? props.name : path.slice(path.lastIndexOf("/") + 1);
+    return (
+      <Staged raw={raw!}>
+        <ChartView url={fileUrl({ staged_file: path, name, content_type: "", bytes: 0 })} title={name} />
       </Staged>
     );
   }

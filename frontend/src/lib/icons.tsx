@@ -104,6 +104,7 @@ import {
   Pause,
   Pencil,
   PictureInPicture2,
+  Presentation,
   Play,
   Plus,
   Radio,
@@ -284,6 +285,7 @@ export const Icons = {
   FileDiagram: Workflow,
   FileBoard: Shapes,
   FileSketch: PenTool,
+  FileSlides: Presentation, // a slide deck
   File,
 
   // ── actions ───────────────────────────────────────────────────────────

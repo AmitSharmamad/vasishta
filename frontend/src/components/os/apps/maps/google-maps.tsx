@@ -8,7 +8,7 @@
 // With NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY set this uses the Maps Embed API;
 // without it, the keyless `output=embed` map — no key, but unofficial.
 
-import { Doc } from "./doc";
+import { Doc } from "@/components/chat/render/embeds/doc";
 
 type Travel = "driving" | "walking" | "bicycling" | "transit";
 

@@ -1,7 +1,8 @@
 // The desktop's apps, in one list: the rail's own links (but the chat, which is
 // the desktop's ground), then the desktop's own apps, Terminal and System
 // Monitor; and the apps a chat's players, maps and files open in (Music,
-// Videos, YouTube, Maps, Preview, Text Editor, Spreadsheet, Excalidraw),
+// Videos, YouTube, Maps, Gallery, Text Editor, Spreadsheet, Excalidraw, Charts,
+// Vimeo, Spotify and the Google apps),
 // shown in the app grid the dock's Apps tile opens. The dock, the app grid,
 // the spotlight and every window's icon and path bar read them here.
 //
@@ -62,11 +63,19 @@ export const TILE_APPS: App[] = [
   { href: "/videos", label: "Videos", Icon: Icons.FileVideo },
   { href: "/youtube", label: "YouTube", Icon: Icons.Video },
   { href: "/maps", label: "Maps", Icon: Icons.Map },
-  { href: "/preview", label: "Preview", Icon: Icons.FileImage },
+  { href: "/gallery", label: "Gallery", Icon: Icons.FileImage },
   { href: "/notepad", label: "Notepad", Icon: Icons.Notepad },
   { href: "/text-editor", label: "Text Editor", Icon: Icons.FileCode },
   { href: "/spreadsheet", label: "Spreadsheet", Icon: Icons.FileSheet },
   { href: "/excalidraw", label: "Excalidraw", Icon: Icons.FileSketch },
+  { href: "/charts", label: "Charts", Icon: Icons.Chart },
+  { href: "/vimeo", label: "Vimeo", Icon: Icons.Video },
+  { href: "/spotify", label: "Spotify", Icon: Icons.FileAudio },
+  { href: "/google-calendar", label: "Google Calendar", Icon: Icons.Schedule },
+  { href: "/google-docs", label: "Google Docs", Icon: Icons.FileText },
+  { href: "/google-sheets", label: "Google Sheets", Icon: Icons.FileSheet },
+  { href: "/google-slides", label: "Google Slides", Icon: Icons.FileSlides },
+  { href: "/google-drive", label: "Google Drive", Icon: Icons.Folder },
   { href: "/installer", label: "Installer", Icon: Icons.Add },
   { href: "/store", label: "Store", Icon: Icons.Store },
   { href: "/help", label: "Help", Icon: Icons.Help },
@@ -119,11 +128,11 @@ export const FRAMES: Record<string, Frame> = {
       { href: "/benchmark?show=answer", label: "Answer", Icon: Icons.Reply },
     ],
   },
-  preview: {
+  gallery: {
     places: [
-      { href: "/preview", label: "All", Icon: Icons.FileImage },
-      { href: "/preview?show=image", label: "Images", Icon: Icons.FileImage },
-      { href: "/preview?show=pdf", label: "PDFs", Icon: Icons.FileText },
+      { href: "/gallery", label: "All", Icon: Icons.FileImage },
+      { href: "/gallery?show=image", label: "Images", Icon: Icons.FileImage },
+      { href: "/gallery?show=pdf", label: "PDFs", Icon: Icons.FileText },
     ],
     filter: "q",
     view: "grid",

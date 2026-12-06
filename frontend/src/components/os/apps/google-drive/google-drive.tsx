@@ -4,9 +4,9 @@
 // or a folder as Drive's embedded file list — in the side panel. Shows only
 // what the viewer may open.
 import { Icons } from "@/lib/icons";
-import { Doc } from "./doc";
-import { Unplayable } from "./frame";
-import { parseDriveLink } from "./google-files";
+import { Doc } from "@/components/chat/render/embeds/doc";
+import { Unplayable } from "@/components/chat/render/embeds/frame";
+import { parseDriveLink } from "@/components/chat/render/embeds/google-files";
 
 export function GoogleDriveEmbed({
   url,

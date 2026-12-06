@@ -15,7 +15,7 @@ import { UniverSheetsCorePreset } from "@univerjs/preset-sheets-core";
 import sheetsCoreEnUS from "@univerjs/preset-sheets-core/locales/en-US";
 import "@univerjs/preset-sheets-core/lib/index.css";
 import LuckyExcel from "@mertdeveci55/univer-import-export";
-import { Failed, Loading } from "./viewer-status";
+import { Failed, Loading } from "@/components/chat/viewer-status";
 
 type WorkbookData = Parameters<ReturnType<typeof createUniver>["univerAPI"]["createWorkbook"]>[0];
 

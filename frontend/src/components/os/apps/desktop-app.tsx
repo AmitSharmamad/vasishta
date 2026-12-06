@@ -48,11 +48,19 @@ export type DesktopAppData =
   | { kind: "videos"; files: FileRow[] }
   | { kind: "youtube" }
   | { kind: "maps" }
-  | { kind: "preview"; files: FileRow[] }
+  | { kind: "gallery"; files: FileRow[] }
   | { kind: "notepad"; files: FileRow[] }
   | { kind: "text-editor" }
   | { kind: "spreadsheet" }
   | { kind: "excalidraw" }
+  | { kind: "charts" }
+  | { kind: "vimeo" }
+  | { kind: "spotify" }
+  | { kind: "google-calendar" }
+  | { kind: "google-docs" }
+  | { kind: "google-sheets" }
+  | { kind: "google-slides" }
+  | { kind: "google-drive" }
   | { kind: "mario" }
   | { kind: "fuse" }
   | { kind: "chess" }
@@ -75,11 +83,19 @@ export function DesktopApp({ app }: { app: DesktopAppData }) {
   if (app.kind === "videos") return <MediaApp app="/videos" files={app.files} />;
   if (app.kind === "youtube") return <MediaApp app="/youtube" />;
   if (app.kind === "maps") return <MediaApp app="/maps" />;
-  if (app.kind === "preview") return <MediaApp app="/preview" files={app.files} />;
+  if (app.kind === "gallery") return <MediaApp app="/gallery" files={app.files} />;
   if (app.kind === "notepad") return <NotepadApp files={app.files} />;
   if (app.kind === "text-editor") return <MediaApp app="/text-editor" />;
   if (app.kind === "spreadsheet") return <MediaApp app="/spreadsheet" />;
   if (app.kind === "excalidraw") return <MediaApp app="/excalidraw" />;
+  if (app.kind === "charts") return <MediaApp app="/charts" />;
+  if (app.kind === "vimeo") return <MediaApp app="/vimeo" />;
+  if (app.kind === "spotify") return <MediaApp app="/spotify" />;
+  if (app.kind === "google-calendar") return <MediaApp app="/google-calendar" />;
+  if (app.kind === "google-docs") return <MediaApp app="/google-docs" />;
+  if (app.kind === "google-sheets") return <MediaApp app="/google-sheets" />;
+  if (app.kind === "google-slides") return <MediaApp app="/google-slides" />;
+  if (app.kind === "google-drive") return <MediaApp app="/google-drive" />;
   if (app.kind === "mario") return <MarioApp />;
   if (app.kind === "fuse") return <FuseApp />;
   if (app.kind === "chess") return <ChessApp />;

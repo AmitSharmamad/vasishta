@@ -64,7 +64,7 @@ import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
 import { HaloLights, haloAttrs, haloStyle } from "./halo";
 import { ZenGarden } from "./zen";
-import { ArchModules, ArchSpaces, archMenu, useArchFacts } from "./arch";
+import { archMenu } from "./arch";
 import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
 import { OsWindow } from "./window";
 import { RetroEggs } from "./retro";
@@ -116,9 +116,8 @@ export function Desktop({
   const dock = theme.palette !== "jarvis" && theme.look === "arch" ? "bottom" : (theme.dock ?? "left");
   const halo = theme.palette !== "jarvis" && theme.look === "halo";
   const arch = theme.palette !== "jarvis" && theme.look === "arch";
-  const facts = useArchFacts(arch);
   /** The workspace shown (Arch): a window opens on it, and one raised from elsewhere is brought to it. */
-  const [space, setSpace] = useState(1);
+  const [space] = useState(1);
   const spaceAt = useRef(space);
   useEffect(() => {
     spaceAt.current = space;
@@ -255,10 +254,10 @@ export function Desktop({
   });
 
   useEffect(() => catchLinks(window, go), [go]);
-  // How the desktop starts, read once from its address, which then clears: Chats, the main
-  // app, on the chat the address names (/os?chat=, /os?draft=) or on the tabs this browser had
-  // open; then over it the app the address asks for (/os?open=/help, F1 from another page).
-  const boot = useRef<{ chats: string; open: string | null } | null>(null);
+  // How the desktop starts, read once from its address, which then clears: Chats only on the
+  // chat the address names (/os?chat=, /os?draft=), else no window; then over it the app the
+  // address asks for (/os?open=/help, F1 from another page).
+  const boot = useRef<{ chats: string | null; open: string | null } | null>(null);
   useEffect(() => {
     if (!boot.current) {
       const url = new URL(window.location.href);
@@ -267,12 +266,12 @@ export function Desktop({
       const at = url.searchParams.get("open");
       for (const key of ["chat", "draft", "open"]) url.searchParams.delete(key);
       window.history.replaceState(null, "", `${url.pathname}${url.search}`);
-      boot.current = { chats: asked || draft ? chatsCommand(asked, draft ?? undefined) : "/chats?restore=1", open: at?.startsWith("/") ? at : null };
+      boot.current = { chats: asked || draft ? chatsCommand(asked, draft ?? undefined) : null, open: at?.startsWith("/") ? at : null };
     }
     const { chats: home, open: at } = boot.current;
     // On the next tick: the windows open as an answer to the address, not inside the effect's own render.
     const timer = setTimeout(() => {
-      go({ kind: "window", href: home });
+      if (home) go({ kind: "window", href: home });
       const route = at ? routeOf(new URL(at, window.location.origin)) : null;
       if (route && route.kind !== "leave") go(route, false, true);
     }, 0);
@@ -441,8 +440,6 @@ export function Desktop({
           onCloseAll={() => setWins((all) => closing(all, () => true))}
           onLock={() => setLocked(true)}
         />
-        {arch ? <ArchSpaces at={space} used={new Set(wins.filter((w) => !w.hidden).map((w) => w.space))} onPick={setSpace} /> : null}
-        {arch ? <ArchModules facts={facts} /> : null}
         {/* Where you are: the window in front, or the chat on the ground. The chat's name is
             its switcher: it opens your chats (history-menu.tsx), New chat first. */}
         {where ? (
@@ -522,7 +519,7 @@ export function Desktop({
               <Icon />
             </DockTile>
           ))}
-          {/* An app open in a window that has no tile of its own (a file opened in Preview, Spreadsheet,
+          {/* An app open in a window that has no tile of its own (a file opened in Gallery, Spreadsheet,
               Text Editor…): a tile while it is open, gone when its last window closes. */}
           {opened.map(({ href, label, Icon }) => (
             <DockTile key={href} label={label} running temporary front={!!frontWin && appOf(frontWin.at) === appOf(href)} onClick={() => open(href)} menu={tileMenu(href, label)}>
@@ -710,28 +707,45 @@ function Dock({ side, tuck, children }: { side: Dock; tuck: boolean; children: R
   // it leaves a moment after, never while one of its menus is open.
   const [out, setOut] = useState(false);
   const leave = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => {
-    if (!tuck) return;
-    const EDGE = 8;
-    const onMove = (event: PointerEvent) => {
-      const at =
-        side === "left" ? event.clientX <= EDGE : side === "right" ? event.clientX >= window.innerWidth - EDGE : event.clientY >= window.innerHeight - EDGE;
-      if (!at) return;
-      clearTimeout(leave.current);
-      setOut(true);
-    };
-    window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
-  }, [tuck, side]);
-  const stay = () => clearTimeout(leave.current);
-  const go = () => {
+  /** Whether a leave is already counting down, so a moving pointer does not keep restarting it. */
+  const leaving = useRef(false);
+  const stay = () => {
     clearTimeout(leave.current);
+    leaving.current = false;
+  };
+  const go = () => {
+    stay();
+    leaving.current = true;
     leave.current = setTimeout(() => {
+      leaving.current = false;
       const el = nav.current;
       if (el?.matches(":hover, :focus-within") || el?.querySelector('[data-state="open"]')) return;
       setOut(false);
     }, 600);
   };
+  const goRef = useRef(go);
+  useEffect(() => {
+    goRef.current = go;
+  });
+  useEffect(() => {
+    if (!tuck) return;
+    const EDGE = 8;
+    // At the edge it comes out; away from both the edge and the dock it leaves, even when the
+    // pointer never reached the dock itself.
+    const onMove = (event: PointerEvent) => {
+      const at =
+        side === "left" ? event.clientX <= EDGE : side === "right" ? event.clientX >= window.innerWidth - EDGE : event.clientY >= window.innerHeight - EDGE;
+      if (at) {
+        clearTimeout(leave.current);
+        leaving.current = false;
+        setOut(true);
+        return;
+      }
+      if (!leaving.current && !nav.current?.contains(event.target as Node)) goRef.current();
+    };
+    window.addEventListener("pointermove", onMove);
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [tuck, side]);
   const shown = !tuck || out;
   const tiles = () => [...(nav.current?.querySelectorAll<HTMLElement>("[data-dock-tile]") ?? [])];
   const magnify = (event: React.PointerEvent) => {
@@ -949,8 +963,8 @@ function WindowCard({ title, Icon, faded = false, onClick }: { title: string; Ic
 /** The Library, as the grid names it: the window over the places. */
 const LIBRARY = { href: "/sandbox", label: "Library", Icon: Icons.Library };
 /** Apps that only show a file a chat made: they open from that file, not from the grid.
- *  Preview, Videos and Music have libraries of their own, so they stand in the grid. */
-const VIEWERS = ["/text-editor", "/spreadsheet", "/installer"];
+ *  Gallery, Videos and Music have libraries of their own, so they stand in the grid. */
+const VIEWERS = ["/text-editor", "/spreadsheet", "/installer", "/charts", "/google-calendar", "/google-docs", "/google-sheets", "/google-slides", "/google-drive"];
 
 function AppGrid({ more, onOpen, onFresh, onClose }: { more: App[]; onOpen: (href: string) => void; onFresh: (href: string) => void; onClose: () => void }) {
   const [typed, setTyped] = useState("");
