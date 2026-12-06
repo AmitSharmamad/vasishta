@@ -10,7 +10,7 @@
 // The transcript lives in memory for the page's life (lib/transcript.ts),
 // never in the browser's storage: the agent's checkpoint is the record.
 // The parts beside it: transcript.tsx (the scrolling list), message.tsx (one
-// entry of each kind), composer.tsx (the box), review.tsx (the Thought Process beside it).
+// entry of each kind), composer.tsx (the box), review.tsx (the Tool of Thoughts beside it).
 //
 // The address bar decides which chat is shown. The console moves it in place
 // twice — a new chat takes its id, the work goes on in another chat — and
@@ -55,7 +55,7 @@ import {
   updateTranscript,
   useTranscript,
 } from "@/lib/transcript";
-import { openShelved, showFile, useShelf, useViewer } from "@/lib/viewer";
+import { openShelved, showFile, usePanelWidth, useShelf, useViewer } from "@/lib/viewer";
 import { cn } from "@/lib/utils";
 import { Icons } from "@/lib/icons";
 import { CountBadge } from "@/components/app/count-badge";
@@ -873,10 +873,11 @@ function ChatConsole({
   const viewer = useViewer();
   const staging = viewer?.session === view && !viewer.mini;
   const tail = entries[entries.length - 1];
-  // The Thought Process sits beside a chat that has run a step, while the preference holds it open,
-  // at lg and up only: below that the talk keeps the whole width.
+  // The Tool of Thoughts sits beside a chat that has run a step, while the preference holds it open,
+  // at lg and up only, the stage's width aside: below that the talk keeps the whole width.
   const ran = entries.some((e) => e.kind === "tool");
-  const wide = useWide("(min-width: 1024px)");
+  const panel = usePanelWidth();
+  const wide = useWide(`(min-width: ${staging ? 1024 + panel : 1024}px)`);
   const thinking = !!id && ran && prefs.showThoughts && wide;
   const asking =
     !busy && tail?.kind === "permission" && tail.decided === undefined;
@@ -884,7 +885,7 @@ function ChatConsole({
   const waiting = !busy && isPause(tail) && tail.decided === undefined;
   const name = nameOf(entries);
 
-  // The talk: the transcript over the composer, alone or beside the Thought Process.
+  // The talk: the transcript over the composer, alone or beside the Tool of Thoughts.
   const talk = (
     <PageBody
       enter={false}
@@ -907,7 +908,7 @@ function ChatConsole({
         empty={null}
         onOpenFile={(file) => showFile(view, file)}
         sessionId={view}
-        onReview={id && !busy && !thinking ? () => setPref("showThoughts", true) : undefined}
+        onReview={id && !busy && !thinking && wide ? () => setPref("showThoughts", true) : undefined}
       />
       {asking ? (
         <div className="shrink-0 pb-5" />
@@ -977,20 +978,20 @@ function ChatConsole({
                   Stage
                 </Button>
               ) : null}
-              {/* The Thought Process: this chat read back as the work it was, once it has run a step. */}
-              {id && ran ? (
+              {/* The Tool of Thoughts: this chat read back as the work it was, once it has run a step. */}
+              {id && ran && wide ? (
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setPref("showThoughts", !thinking)}
                   aria-pressed={thinking}
-                  title={thinking ? "Hide the Thought Process" : "Show the Thought Process"}
+                  title={thinking ? "Hide the Tool of Thoughts" : "Show the Tool of Thoughts"}
                   // A toggle: pressed while the pane is open (filled, in ink), so it reads as on and a
                   // second click closes it. The name stays the same; aria-pressed says which.
-                  className={cn("tap rise hidden lg:inline-flex", thinking ? "bg-wash text-foreground hover:bg-wash" : "text-muted-foreground")}
+                  className={cn("tap rise", thinking ? "bg-wash text-foreground hover:bg-wash" : "text-muted-foreground")}
                 >
                   <Icons.Journey aria-hidden />
-                  Thought Process
+                  Tool of Thoughts
                 </Button>
               ) : null}
               {shelf.length && !staging ? (
@@ -1045,22 +1046,23 @@ function ChatConsole({
           </div>
         ) : (
           <div className="flex min-h-0 flex-1">
-            {thinking ? (
-              // The Thought Process sits beside the talk, the edge between them dragged to share the width.
-              <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
-                <ResizablePanel minSize={420} className="flex min-h-0 flex-col">
-                  {talk}
-                </ResizablePanel>
-                <ResizableHandle />
-                <ResizablePanel defaultSize="40" minSize={360} className="flex min-h-0 flex-col">
-                  {/* Drawn from the chat's own entries, so it grows with the turn as each event lands;
-                      keyed by the chat, so what was picked in one never points into another. */}
-                  <RunReviewView key={id} chat={id} entries={entries} onClose={() => setPref("showThoughts", false)} />
-                </ResizablePanel>
-              </ResizablePanelGroup>
-            ) : (
-              talk
-            )}
+            {/* The Tool of Thoughts sits beside the talk, the edge between them dragged to share the width.
+                The talk keeps its place in the group when the pane comes or goes, so the box keeps its focus. */}
+            <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
+              <ResizablePanel id="talk" minSize={thinking ? 420 : 0} className="flex min-h-0 flex-col">
+                {talk}
+              </ResizablePanel>
+              {thinking ? (
+                <>
+                  <ResizableHandle />
+                  <ResizablePanel id="thoughts" defaultSize="40" minSize={360} className="flex min-h-0 flex-col">
+                    {/* Drawn from the chat's own entries, so it grows with the turn as each event lands;
+                        keyed by the chat, so what was picked in one never points into another. */}
+                    <RunReviewView key={id} chat={id} entries={entries} onClose={() => setPref("showThoughts", false)} />
+                  </ResizablePanel>
+                </>
+              ) : null}
+            </ResizablePanelGroup>
           </div>
         )}
       </Page>

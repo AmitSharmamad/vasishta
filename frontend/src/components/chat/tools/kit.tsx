@@ -331,22 +331,27 @@ function fileGlyph(type: string) {
   return Icons.File;
 }
 
-/** What a call produced or staged, one tile each: its kind as a glyph, its
- *  name, its size. A tile opens the file viewer. */
 /** Files a live turn already opened in this page: a result drawn again while
  *  the turn runs opens its file once, and a viewer the user closed stays closed. */
 const opened = new Set<string>();
 
-export function FileTiles({ files, onOpenFile, live }: { files: Attachment[]; onOpenFile?: (file: Attachment) => void; live?: boolean }) {
+/** The first file a call made that a viewer shows opens by itself, once, as the result lands in a live turn and the
+ *  setting says so. The step calls it, so a file opens whether or not its card is. */
+export function useOpenFiles(files: Attachment[] | undefined, onOpenFile: ((file: Attachment) => void) | undefined, live: boolean) {
   const openFiles = usePrefs().openFiles;
-  // The first file a viewer shows opens by itself, once, as the result lands in a live turn and the setting says so.
   useEffect(() => {
     if (!live || !openFiles || !onOpenFile) return;
-    const first = files.find((f) => viewOf(f) !== null);
+    const first = files?.find((f) => viewOf(f) !== null);
     if (!first || opened.has(first.staged_file)) return;
     opened.add(first.staged_file);
     onOpenFile(first);
   }, [live, openFiles, onOpenFile, files]);
+}
+
+/** What a call produced or staged, one tile each: its kind as a glyph, its
+ *  name, its size. A tile opens the file viewer. */
+
+export function FileTiles({ files, onOpenFile }: { files: Attachment[]; onOpenFile?: (file: Attachment) => void }) {
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-2">
       {files.map((f) => {

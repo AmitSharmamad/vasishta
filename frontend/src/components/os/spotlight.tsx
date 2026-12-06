@@ -108,7 +108,9 @@ export function Spotlight({
               {apps.slice(0, 6).map(({ href, label, Icon }) => (
                 <Menu key={href} items={menuOf(href)}>
 <CommandItem value={`app ${href}`} onSelect={() => go(href)}>
-                  <Icon />
+                  <span data-app-art data-app={label.toLowerCase().replace(/\s+/g, "-")} className="grid size-4 place-items-center">
+                    <Icon />
+                  </span>
                   {label}
                 </CommandItem>
 </Menu>
@@ -130,7 +132,9 @@ export function Spotlight({
                   .map(({ href, label, Icon }) => (
                     <Menu key={href} items={menuOf(href)}>
 <CommandItem value={`app ${href}`} onSelect={() => go(href)}>
-                      <Icon />
+                      <span data-app-art data-app={label.toLowerCase().replace(/\s+/g, "-")} className="grid size-4 place-items-center">
+                        <Icon />
+                      </span>
                       {label}
                     </CommandItem>
 </Menu>

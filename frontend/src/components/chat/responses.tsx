@@ -39,7 +39,12 @@ export type View = {
   /** Runs edge to edge in the card — a terminal pane, a grid — instead of padded. */
   flush?: boolean;
 };
-export type Reading = { status: ReactNode; views: View[] };
+export type Reading = {
+  status: ReactNode;
+  views: View[];
+  /** The files the call made: the first may open by itself while the turn runs (tools/kit.tsx). */
+  files?: Attachment[];
+};
 
 type Ctx = {
   name: string;
@@ -48,8 +53,6 @@ type Ctx = {
   /** The call's arguments — a reminder's message, a question's options. */
   args?: unknown;
   onOpenFile?: (file: Attachment) => void;
-  /** True while the turn that made this result runs: a file it made may open by itself. */
-  live?: boolean;
 };
 
 const LONG = 1600;
@@ -67,11 +70,11 @@ export function readResponse(ctx: Ctx): Reading {
     ),
   };
   const response = ctx.name === "rest" ? restResponseOf(ctx.body) : null;
-  const reading = response ? restResponse(ctx, response) : ctx.failed ? failure(ctx) : success(ctx);
+  const reading: Reading = response ? restResponse(ctx, response) : ctx.failed ? failure(ctx) : success(ctx);
   // A short result the status already says in full ("3 rows affected",
   // "Memory #12 saved") needs no body; copy still holds the text.
   if (reading.views.length === 0 && ctx.body.length < 240) return { status: reading.status, views: [] };
-  return { status: reading.status, views: [...reading.views, raw] };
+  return { ...reading, views: [...reading.views, raw] };
 }
 
 // --- outcome -------------------------------------------------------------------
@@ -288,7 +291,7 @@ function failure(ctx: Ctx): { status: ReactNode; views: View[] } {
 
 // --- success -------------------------------------------------------------------
 
-function success(ctx: Ctx): { status: ReactNode; views: View[] } {
+function success(ctx: Ctx): Reading {
   switch (ctx.name) {
     case "rest":
       return rest(ctx);
@@ -593,7 +596,7 @@ function restResponse(ctx: Ctx, r: RestResponse): { status: ReactNode; views: Vi
             The body was too large to show inline, so it was kept where the sandbox reads it:{" "}
             <span className="font-mono text-foreground">{staged.staged_file}</span>
           </p>
-          <FileTiles files={[staged]} onOpenFile={ctx.onOpenFile} live={ctx.live} />
+          <FileTiles files={[staged]} onOpenFile={ctx.onOpenFile} />
         </div>
       ),
     });
@@ -701,7 +704,7 @@ function sandboxParts(body: string): { stdout: string; stderr: string; files: At
   };
 }
 
-function sandbox(ctx: Ctx): { status: ReactNode; views: View[] } {
+function sandbox(ctx: Ctx): Reading {
   const { stdout, stderr, files, cut } = sandboxParts(ctx.body);
   const lines = stdout ? stdout.split("\n").length : 0;
   const note = [
@@ -719,6 +722,7 @@ function sandbox(ctx: Ctx): { status: ReactNode; views: View[] } {
         <span>{note}</span>
       </span>
     ),
+    files,
     views: [
       {
         key: "output",
@@ -739,7 +743,7 @@ function sandbox(ctx: Ctx): { status: ReactNode; views: View[] } {
             {files.length ? (
               <div className="grid gap-2 border-t border-border-muted px-3 py-3">
                 <p className="label-sm">Made</p>
-                <FileTiles files={files} onOpenFile={ctx.onOpenFile} live={ctx.live} />
+                <FileTiles files={files} onOpenFile={ctx.onOpenFile} />
               </div>
             ) : null}
           </div>
@@ -1179,7 +1183,7 @@ function web(ctx: Ctx): { status: ReactNode; views: View[] } {
               <div className="max-w-prose [&_p]:text-muted-foreground [&>div>*:first-child]:mt-0">
                 <Prose source={text} />
               </div>
-              <FileTiles files={[file]} onOpenFile={ctx.onOpenFile} live={ctx.live} />
+              <FileTiles files={[file]} onOpenFile={ctx.onOpenFile} />
             </div>
           ),
         },

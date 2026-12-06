@@ -66,7 +66,7 @@ import { HaloLights, haloAttrs, haloStyle } from "./halo";
 import { ZenGarden } from "./zen";
 import { archMenu } from "./arch";
 import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
-import { OsWindow } from "./window";
+import { OsWindow, appKeyOf } from "./window";
 import { RetroEggs } from "./retro";
 import { stillness } from "@/lib/appearance";
 import { shortcutFor, shortcutOn } from "@/lib/shortcuts";
@@ -112,8 +112,10 @@ export function Desktop({
   const router = useRouter();
   useDesktopLook();
   const { theme } = usePrefs();
-  // Arch keeps its dock along the bottom, as a rice's launcher sits, whatever the dock setting says.
-  const dock = theme.palette !== "jarvis" && theme.look === "arch" ? "bottom" : (theme.dock ?? "left");
+  /** The desktop's own look: one bar at the foot that holds the dock (vasishta.css). */
+  const own = theme.palette !== "jarvis" && theme.look === "vasishta";
+  // Arch keeps its dock along the bottom, as a rice's launcher sits, whatever the dock setting says; Vasishta's is in its bar.
+  const dock = own || (theme.palette !== "jarvis" && theme.look === "arch") ? "bottom" : (theme.dock ?? "left");
   const halo = theme.palette !== "jarvis" && theme.look === "halo";
   const arch = theme.palette !== "jarvis" && theme.look === "arch";
   /** The workspace shown (Arch): a window opens on it, and one raised from elsewhere is brought to it. */
@@ -123,8 +125,11 @@ export function Desktop({
     spaceAt.current = space;
   });
   /** The dock slides away until it is reached for; the windows then take its band too. */
-  const tuck = theme.dockHide === "auto";
+  const tuck = !own && theme.dockHide === "auto";
+  /** All that holds a chat: the ground and the windows over it. */
   const ground = useRef<HTMLDivElement>(null);
+  /** The chat on the ground: the one it talks in, null while new, and how many New chat has begun there. */
+  const [talk, setTalk] = useState<{ id: string | null; n: number }>({ id: null, n: 0 });
   const [wins, setWins] = useState<Win[]>([]);
   const [over, setOver] = useState<Over>("none");
   const [locked, setLocked] = useState(false);
@@ -136,6 +141,8 @@ export function Desktop({
   const viewer = useViewer();
   const panel = usePanelWidth();
   const split = viewer !== null && !viewer.mini;
+  /** The stage's panel, docked on the right, takes its width from the windows (and the dock's, when it sits there). */
+  const beside = split ? { right: dock === "right" ? `calc(${panel}px + 7rem)` : panel } : undefined;
   const waiting = useWaiting(ground);
   // The chat's install or uninstall: its window open until hidden or, once done, closed.
   const install = useInstall();
@@ -245,8 +252,8 @@ export function Desktop({
 
   const order = [...wins].sort((a, b) => b.z - a.z);
   const choices: Choice[] = [
-    ...order.filter((w) => !w.hidden).map((w) => ({ key: String(w.id), title: w.title || "…", Icon: appFor(w.at).Icon })),
-    ...order.filter((w) => w.hidden).map((w) => ({ key: String(w.id), title: w.title || "…", Icon: appFor(w.at).Icon })),
+    ...order.filter((w) => !w.hidden).map((w) => ({ key: String(w.id), title: w.title || "…", app: appKeyOf(w.at), Icon: appFor(w.at).Icon })),
+    ...order.filter((w) => w.hidden).map((w) => ({ key: String(w.id), title: w.title || "…", app: appKeyOf(w.at), Icon: appFor(w.at).Icon })),
   ];
   const choicesRef = useRef(choices);
   useEffect(() => {
@@ -406,6 +413,81 @@ export function Desktop({
     ];
   };
 
+  /** The dock: along an edge of the desktop, or inside the bar under Vasishta. */
+  const apps = (
+    <Dock side={dock} tuck={tuck} bar={own}>
+      <DockTile
+        label="Chats"
+        running={running("/chats")}
+        front={!!frontWin && appOf(frontWin.at) === "chats"}
+        onClick={() => open("/chats")}
+        menu={[
+          { label: "Open", primary: true, onSelect: () => open("/chats") },
+          { label: "New chat", onSelect: () => go({ kind: "chat", chat: null, hash: "" }) },
+          { label: "New window", onSelect: () => openHref("/chats", true) },
+          ...tileMenu("/chats", "Chats").slice(2),
+        ]}
+      >
+        <Icons.Chat />
+      </DockTile>
+      {DOCK.filter((d) => d.href !== "/admin/settings").map(({ href, label, Icon }) => (
+        <DockTile
+          key={label}
+          label={label}
+          running={label === "Library" ? PLACES.some((p) => running(p.href)) : running(href)}
+          front={!!frontWin && (label === "Library" ? PLACES.some((p) => appOf(p.href) === appOf(frontWin.at)) : appOf(frontWin.at) === appOf(href))}
+          onClick={() => open(href)}
+          menu={tileMenu(href, label)}
+        >
+          <Icon />
+        </DockTile>
+      ))}
+      {/* An app open in a window that has no tile of its own (a file opened in Gallery, Spreadsheet,
+          Text Editor…): a tile while it is open, gone when its last window closes. */}
+      {opened.map(({ href, label, Icon }) => (
+        <DockTile key={href} label={label} running temporary front={!!frontWin && appOf(frontWin.at) === appOf(href)} onClick={() => open(href)} menu={tileMenu(href, label)}>
+          <Icon />
+        </DockTile>
+      ))}
+      <span className={cn("bg-border max-md:hidden", dock === "bottom" ? "mx-1 my-auto h-10 w-px" : "mx-auto my-1 h-px w-10")} aria-hidden />
+      <DockTile
+        label="Settings"
+        running={wins.some((w) => inSettings(w.at))}
+        front={!!frontWin && inSettings(frontWin.at)}
+        onClick={() => open("/admin/settings")}
+        menu={tileMenu("/admin/settings", "Settings")}
+      >
+        <Icons.Settings />
+      </DockTile>
+      <DockTile label="Apps" running={false} onClick={() => toggle("apps")}>
+        <Icons.AppGrid />
+      </DockTile>
+    </Dock>
+  );
+  /** What the agent is doing: waiting on you, working, installing. */
+  const state = (
+    <>
+      {waiting ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            if (pause && !pauseShown) return setTucked(null);
+            home();
+            waiting.scrollIntoView({ behavior: "smooth", block: "center" });
+          }}
+          className="gate-arrive ml-1 h-7 shrink-0 rounded-full border border-accent/50 bg-accent/10 px-3 text-foreground hover:bg-accent/15"
+        >
+          <Icons.NeedsYou className="text-accent" />
+          Waiting for you
+        </Button>
+      ) : (
+        <WorkingPill ground={ground} onShow={home} />
+      )}
+      {install && installAt === "hidden" ? <InstallPill install={install} onShow={() => setPlaced(null)} /> : null}
+    </>
+  );
+
   return (
     <DesktopOpen.Provider value={openHref}>
     <RenderWindow.Provider value={openWindow}>
@@ -413,16 +495,16 @@ export function Desktop({
       data-os-desktop
       // Halo is Glass's frost over its own lit ground: it wears Glass's look and no wallpaper, and adds its own attributes.
       data-look={theme.palette === "jarvis" ? "jarvis" : halo ? "glass" : theme.look}
-      data-wallpaper={halo ? "plain" : theme.wallpaper}
-      data-hue={theme.hue}
+      data-wallpaper={halo || own ? "plain" : theme.wallpaper}
+      data-hue={own ? "graphite" : theme.hue}
       data-blur={theme.blur}
       data-contents={theme.contents}
       data-light={theme.light}
       data-scanlines={theme.scanlines}
       data-face={theme.face}
       data-dock={dock}
-      {...(halo ? haloAttrs(theme) : photoOf(theme.wallpaper, "full"))}
-      style={halo ? haloStyle(theme) : photoOf(theme.wallpaper, "full").style}
+      {...(halo ? haloAttrs(theme) : own ? {} : photoOf(theme.wallpaper, "full"))}
+      style={halo ? haloStyle(theme) : own ? undefined : photoOf(theme.wallpaper, "full").style}
       data-waiting={waiting ? "" : undefined}
       className="fixed inset-0 z-40 flex flex-col bg-background text-foreground"
     >
@@ -440,32 +522,16 @@ export function Desktop({
           onCloseAll={() => setWins((all) => closing(all, () => true))}
           onLock={() => setLocked(true)}
         />
+        {own ? apps : null}
         {/* Where you are: the window in front, or the chat on the ground. The chat's name is
             its switcher: it opens your chats (history-menu.tsx), New chat first. */}
         {where ? (
-          <p className="min-w-0 max-w-80 truncate px-1 text-ui font-medium text-foreground" title={where.place || undefined}>
+          <p className={cn("min-w-0 max-w-80 truncate px-1 text-ui font-medium text-foreground", own && "md:hidden")} title={where.place || undefined}>
             {where.app}
             {where.place ? <span className="font-normal text-muted-foreground"> · {where.place}</span> : null}
           </p>
         ) : null}
-        {waiting ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              if (pause && !pauseShown) return setTucked(null);
-              home();
-              waiting.scrollIntoView({ behavior: "smooth", block: "center" });
-            }}
-            className="gate-arrive ml-1 h-7 shrink-0 rounded-full border border-accent/50 bg-accent/10 px-3 text-foreground hover:bg-accent/15"
-          >
-            <Icons.NeedsYou className="text-accent" />
-            Waiting for you
-          </Button>
-        ) : (
-          <WorkingPill ground={ground} onShow={home} />
-        )}
-        {install && installAt === "hidden" ? <InstallPill install={install} onShow={() => setPlaced(null)} /> : null}
+        {own ? null : state}
         <span className="flex-1" />
         <Button
           variant="ghost"
@@ -478,6 +544,8 @@ export function Desktop({
           <span className="max-lg:hidden">Search or ask</span>
           <Kbd className="ml-auto max-lg:hidden">Ctrl K</Kbd>
         </Button>
+        {own ? <span className="flex-1 max-md:hidden" /> : null}
+        {own ? state : null}
         <ClockMenu unread={unread} onOpen={open} />
         <UserMenu who={who?.name ?? null} onLock={() => setLocked(true)} onSettings={() => open("/admin/settings")} />
       </header>
@@ -491,55 +559,8 @@ export function Desktop({
         label="Desktop"
         only={bare}
       >
-      <div className="relative min-h-0 flex-1">
-        <Dock side={dock} tuck={tuck}>
-          <DockTile
-            label="Chats"
-            running={running("/chats")}
-            front={!!frontWin && appOf(frontWin.at) === "chats"}
-            onClick={() => open("/chats")}
-            menu={[
-              { label: "Open", primary: true, onSelect: () => open("/chats") },
-              { label: "New chat", onSelect: () => go({ kind: "chat", chat: null, hash: "" }) },
-              { label: "New window", onSelect: () => openHref("/chats", true) },
-              ...tileMenu("/chats", "Chats").slice(2),
-            ]}
-          >
-            <Icons.Chat />
-          </DockTile>
-          {DOCK.filter((d) => d.href !== "/admin/settings").map(({ href, label, Icon }) => (
-            <DockTile
-              key={label}
-              label={label}
-              running={label === "Library" ? PLACES.some((p) => running(p.href)) : running(href)}
-              front={!!frontWin && (label === "Library" ? PLACES.some((p) => appOf(p.href) === appOf(frontWin.at)) : appOf(frontWin.at) === appOf(href))}
-              onClick={() => open(href)}
-              menu={tileMenu(href, label)}
-            >
-              <Icon />
-            </DockTile>
-          ))}
-          {/* An app open in a window that has no tile of its own (a file opened in Gallery, Spreadsheet,
-              Text Editor…): a tile while it is open, gone when its last window closes. */}
-          {opened.map(({ href, label, Icon }) => (
-            <DockTile key={href} label={label} running temporary front={!!frontWin && appOf(frontWin.at) === appOf(href)} onClick={() => open(href)} menu={tileMenu(href, label)}>
-              <Icon />
-            </DockTile>
-          ))}
-          <span className={cn("bg-border max-md:hidden", dock === "bottom" ? "mx-1 my-auto h-10 w-px" : "mx-auto my-1 h-px w-10")} aria-hidden />
-          <DockTile
-            label="Settings"
-            running={wins.some((w) => inSettings(w.at))}
-            front={!!frontWin && inSettings(frontWin.at)}
-            onClick={() => open("/admin/settings")}
-            menu={tileMenu("/admin/settings", "Settings")}
-          >
-            <Icons.Settings />
-          </DockTile>
-          <DockTile label="Apps" running={false} onClick={() => toggle("apps")}>
-            <Icons.AppGrid />
-          </DockTile>
-        </Dock>
+      <div ref={ground} className="relative min-h-0 flex-1">
+        {own ? null : apps}
 
         {/* The console sizes itself to the viewport; on the desktop it fills this ground instead.
             Isolated, so its own sticky header stacks inside the ground, under every window. */}
@@ -547,21 +568,27 @@ export function Desktop({
           data-os-ground
           // A click on the desktop itself brings it forward: every window minimises, none closes.
           onPointerDown={() => wins.some((w) => !w.hidden) && home()}
-          className={cn("absolute isolate flex flex-col [&_.h-dvh]:h-full", tuck ? "inset-0 max-md:bottom-15" : BESIDE_DOCK[dock])}
+          className={cn("absolute isolate flex flex-col [&_.h-dvh]:h-full", tuck || own ? "inset-0 max-md:bottom-15" : BESIDE_DOCK[dock])}
+          // The stage's panel takes its width from the chat too, as it does from the windows.
+          style={beside}
         >
+          {talk.id ? (
+            <Button variant="ghost" size="sm" onClick={() => setTalk({ id: null, n: talk.n + 1 })} className="absolute top-2 left-2 z-30 text-muted-foreground">
+              <Icons.NewChat aria-hidden />
+              New chat
+            </Button>
+          ) : null}
           {/* The chat on the ground, as the Chats app draws a new one: it stays mounted under the windows. */}
-          <EmbeddedChat chat={null} models={models} prompt={prompt} onChat={() => {}} />
+          <EmbeddedChat key={talk.n} chat={null} models={models} prompt={prompt} onChat={(id) => setTalk((t) => ({ ...t, id }))} />
         </main>
 
         <span data-os-aura aria-hidden className="z-[5]" />
         <div
-          ref={ground}
           className={cn(
             "pointer-events-none absolute z-10 isolate transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none [&>*]:pointer-events-auto",
-            tuck ? "inset-0 max-md:bottom-15" : BESIDE_DOCK[dock],
+            tuck || own ? "inset-0 max-md:bottom-15" : BESIDE_DOCK[dock],
           )}
-          // The stage's panel, docked on the right, takes its width from the windows (and the dock's, when it sits there).
-          style={split ? { right: dock === "right" ? `calc(${panel}px + 7rem)` : panel } : undefined}
+          style={beside}
         >
           {wins.map((w) => (
             // A window on another workspace stays mounted, out of sight, so what runs in it goes on.
@@ -701,7 +728,7 @@ const TUCKED: Record<Dock, string> = {
   bottom: "translate-y-[calc(100%+1rem)]",
 };
 
-function Dock({ side, tuck, children }: { side: Dock; tuck: boolean; children: ReactNode }) {
+function Dock({ side, tuck, bar, children }: { side: Dock; tuck: boolean; bar: boolean; children: ReactNode }) {
   const nav = useRef<HTMLElement>(null);
   // Tucked, the dock shows while the pointer is at its edge or on it, or the keyboard is in it;
   // it leaves a moment after, never while one of its menus is open.
@@ -782,8 +809,10 @@ function Dock({ side, tuck, children }: { side: Dock; tuck: boolean; children: R
       onBlur={() => tuck && go()}
       onKeyDown={walk}
       className={cn(
-        "absolute z-20 flex items-center gap-3 rounded-[28px] border border-border bg-popover/95 p-3 shadow-raised max-md:gap-2",
-        DOCK_AT[side],
+        bar
+          ? // In the bar it is a row of it, which scrolls when more apps are open than fit.
+            "scroll-quiet z-20 flex min-w-0 items-center gap-1 border-border max-md:absolute max-md:gap-2 max-md:border max-md:shadow-raised overflow-x-auto md:h-full md:px-1"
+          : cn("absolute z-20 flex items-center gap-3 rounded-[28px] border border-border bg-popover/95 p-3 shadow-raised max-md:gap-2", DOCK_AT[side]),
         tuck && "transition-[translate] duration-300 ease-(--motion-ease) motion-reduce:transition-none",
         !shown && TUCKED[side],
         "max-md:translate-x-0 max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:translate-y-0 max-md:flex-row max-md:justify-around max-md:rounded-none max-md:border-x-0 max-md:border-b-0 max-md:px-2 max-md:py-2",
@@ -815,6 +844,11 @@ function DockTile({
   children: ReactNode;
 }) {
   const side = useContext(DockSide);
+  const tile = useRef<HTMLSpanElement>(null);
+  // In a bar with more apps than fit, the tile of the app that comes to the front scrolls into view.
+  useEffect(() => {
+    if (front && tile.current?.closest("[data-os-bar]")) tile.current.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [front]);
   return (
     <Tooltip>
       <Menu items={menu} label={label}>
@@ -828,6 +862,7 @@ function DockTile({
           className="group/tile relative size-14 rounded-[17px] p-0 max-md:size-11 max-md:rounded-[13px] hover:bg-transparent"
         >
           <span
+            ref={tile}
             data-dock-tile
             data-dock-temporary={temporary ? "" : undefined}
             data-app={label.toLowerCase().replace(/\s+/g, "-")}
@@ -894,7 +929,7 @@ function Activities({
   onClose: () => void;
 }) {
   return (
-    <div className={OVERLAY}>
+    <div data-os-system className={OVERLAY}>
       <div className="mx-auto flex max-w-5xl flex-col gap-7">
         <SearchField onSearch={onSearch} />
         <section aria-label="Workspaces" className="flex gap-4 overflow-x-auto pb-1">
@@ -912,13 +947,13 @@ function Activities({
           </Link>
         </section>
         <section aria-label="Windows" className="flex flex-wrap items-end justify-center gap-7">
-          <WindowCard title="Chat" Icon={Icons.Chat} onClick={onHome} />
+          <WindowCard title="Chat" app="chats" Icon={Icons.Chat} onClick={onHome} />
           {wins.map((w) => (
-            <WindowCard key={w.id} title={w.title || "…"} Icon={appFor(w.at).Icon} faded={w.hidden} onClick={() => onRaise(w.id)} />
+            <WindowCard key={w.id} title={w.title || "…"} app={appKeyOf(w.at)} Icon={appFor(w.at).Icon} faded={w.hidden} onClick={() => onRaise(w.id)} />
           ))}
           {/* A phone has no dock, so the app grid opens from here. */}
           <span className="md:hidden">
-            <WindowCard title="Apps" Icon={Icons.More} onClick={onApps} />
+            <WindowCard title="Apps" app="apps" Icon={Icons.More} onClick={onApps} />
           </span>
         </section>
       </div>
@@ -938,7 +973,7 @@ function Workspace({ current }: { current: boolean }) {
   );
 }
 
-function WindowCard({ title, Icon, faded = false, onClick }: { title: string; Icon: IconType; faded?: boolean; onClick: () => void }) {
+function WindowCard({ title, app, Icon, faded = false, onClick }: { title: string; app: string; Icon: IconType; faded?: boolean; onClick: () => void }) {
   return (
     <Button variant="ghost" onClick={onClick} className={cn("h-auto flex-col gap-2 p-2 font-normal hover:bg-transparent", faded && "text-muted-foreground")}>
       <span className="flex h-40 w-64 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-raised transition-transform duration-150 hover:scale-[1.03] motion-reduce:transition-none">
@@ -950,7 +985,9 @@ function WindowCard({ title, Icon, faded = false, onClick }: { title: string; Ic
         </span>
       </span>
       <span className="flex items-center gap-2 rounded-full bg-card px-2 py-1 text-ui">
-        <Icon className="size-4 text-muted-foreground" />
+        <span data-app-art data-app={app} className="grid size-4 place-items-center text-muted-foreground">
+          <Icon className="size-4" />
+        </span>
         {title}
       </span>
     </Button>
@@ -978,6 +1015,7 @@ function AppGrid({ more, onOpen, onFresh, onClose }: { more: App[]; onOpen: (hre
     .sort((a, b) => a.label.localeCompare(b.label));
   return (
     <div
+      data-os-system
       className="absolute inset-0 z-30 overflow-y-auto bg-background/70 px-6 py-6 backdrop-blur-xl transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
       onPointerDown={(event) => event.target === event.currentTarget && onClose()}
     >

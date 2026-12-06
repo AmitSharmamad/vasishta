@@ -13,6 +13,7 @@ import localFont from "next/font/local";
 import { useEffect } from "react";
 import type { Theme } from "@/lib/prefs";
 import "./os.css";
+import "./vasishta.css";
 
 const ubuntu = Ubuntu_Sans({ subsets: ["latin"], variable: "--os-sans", display: "swap" });
 const mono = Ubuntu_Sans_Mono({ subsets: ["latin"], variable: "--os-mono", display: "swap" });
@@ -29,9 +30,9 @@ export const PIXEL_VARIABLE = pixel.variable;
 const hand = Kalam({ subsets: ["latin"], weight: ["300", "400", "700"], variable: "--os-hand", display: "swap" });
 /** The hand as a variable, for the Appearance preview of Notebook. */
 export const HAND_VARIABLE = hand.variable;
-// Arch's face: the whole interface in JetBrains Mono, as an Arch terminal sets it.
+// Arch's face, and Vasishta's: the whole interface in JetBrains Mono, as an Arch terminal sets it.
 const arch = JetBrains_Mono({ subsets: ["latin"], variable: "--os-arch", display: "swap" });
-/** The Arch face as a variable, for the Appearance preview of Arch. */
+/** The Arch face as a variable, for the Appearance previews of Arch and Vasishta. */
 export const ARCH_VARIABLE = arch.variable;
 const vasishta = localFont({
   src: [

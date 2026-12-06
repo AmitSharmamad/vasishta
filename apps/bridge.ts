@@ -6,8 +6,10 @@
 // `answer` the window got by making the same request; the window answers only
 // the rest tool on the package's own service. An address outside the app
 // (Services, a chat, a github.com page) goes to the window as a `go`.
-// The page says `ready` once it listens.
+// The page says `ready` once it listens, and the window answers with its `mode`,
+// light or dark, then again at each change.
 
+type Mode = { kind: "mode"; mode: string };
 type Answer = { kind: "answer"; id: number; status: number; body: string };
 
 const TOOLS = "/api/agent/tools/";
@@ -33,7 +35,11 @@ export function bridged(): void {
   };
   window.addEventListener("message", (event: MessageEvent) => {
     if (event.source !== parent) return;
-    const data = event.data as Partial<Answer> | null;
+    const data = event.data as Partial<Answer> | Mode | null;
+    if (data?.kind === "mode") {
+      document.documentElement.dataset.mode = data.mode;
+      return;
+    }
     if (data?.kind !== "answer" || typeof data.id !== "number") return;
     const resolve = waiting.get(data.id);
     waiting.delete(data.id);

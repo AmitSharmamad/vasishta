@@ -61,7 +61,6 @@ export function archMenu({ open, newChat, home, lock }: { open: (href: string) =
       items: [
         { label: "Settings", Icon: Icons.Settings, onSelect: () => open("/admin/settings") },
         { label: "Appearance", Icon: Icons.Appearance, onSelect: () => open("/appearance") },
-        { label: "Tools", Icon: Icons.Tools, onSelect: () => open("/tools") },
       ],
     },
     "rule",

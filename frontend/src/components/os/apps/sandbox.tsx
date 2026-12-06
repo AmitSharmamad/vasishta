@@ -46,12 +46,14 @@ function shown(file: FileRow): Shown {
 }
 
 /** The icon of the app a file opens in, in that app's colour, as the dock wears it. */
-function AppIcon({ href }: { href: string }) {
+function AppIcon({ view }: { view: AppView }) {
+  const href = DEFAULT_APPS[view];
   const { Icon } = appFor(href);
   return (
     <span
       data-app-icon
       data-app={appKeyOf(href)}
+      data-file={view}
       aria-hidden
       className="grid size-13 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground [&_svg]:size-6"
     >
@@ -173,7 +175,7 @@ export function SandboxBrowser({ files, apps = [] }: { files: FileRow[]; apps?: 
                   )}
                 >
                   {f.view ? (
-                    <AppIcon href={DEFAULT_APPS[f.view]} />
+                    <AppIcon view={f.view} />
                   ) : (
                     <span
                       data-file-ext

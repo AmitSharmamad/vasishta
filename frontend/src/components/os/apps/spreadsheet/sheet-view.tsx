@@ -19,6 +19,9 @@ import { Failed, Loading } from "@/components/chat/viewer-status";
 
 type WorkbookData = Parameters<ReturnType<typeof createUniver>["univerAPI"]["createWorkbook"]>[0];
 
+/** How long after a sheet is shown Univer may still take the focus, in ms: it does so within a few frames. */
+const SETTLE = 500;
+
 /** The workbook as a file the importer reads, under a name it routes by. */
 async function workbookFile(url: string, name: string): Promise<File> {
   const res = await fetch(url);
@@ -49,6 +52,12 @@ export function SheetView({ url, name }: { url: string; name: string }) {
     const box = document.createElement("div");
     box.className = "absolute inset-0";
     host.current!.appendChild(box);
+    // Univer takes the focus as it opens. A sheet can open by itself while you type, so until it
+    // has settled what had the focus gets it back.
+    const giveBack = (event: FocusEvent) => {
+      if (event.relatedTarget instanceof HTMLElement && !box.contains(event.relatedTarget)) event.relatedTarget.focus();
+    };
+    box.addEventListener("focusin", giveBack);
     const { univer, univerAPI } = createUniver({
       locale: LocaleType.EN_US,
       locales: { [LocaleType.EN_US]: mergeLocales(sheetsCoreEnUS) },
@@ -75,6 +84,7 @@ export function SheetView({ url, name }: { url: string; name: string }) {
         const workbook = univerAPI.createWorkbook(data);
         await workbook.getWorkbookPermission().setReadOnly();
         if (!cancelled) setState("shown");
+        setTimeout(() => box.removeEventListener("focusin", giveBack), SETTLE);
       } catch {
         if (!cancelled) setState("failed");
       }

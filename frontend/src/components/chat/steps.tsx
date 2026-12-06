@@ -51,6 +51,7 @@ import { InputBand, RequestCard, Segments } from "./request";
 import { ToolGlyph } from "./tool-icons";
 import { FromStep, Node, TimeBar, useWork } from "./rail";
 import { Clamp, outcomeOf, readResponse } from "./responses";
+import { useOpenFiles } from "./tools/kit";
 
 type Tool = Extract<Entry, { kind: "tool" }>;
 
@@ -140,7 +141,8 @@ export function Step({
   const elapsed = useElapsed(entry.startedAt, entry.endedAt, running);
   // Under a tenth of a second says so, instead of a 0.0s that reads as nothing.
   const took = elapsed === "0.0s" ? "<0.1s" : (elapsed ?? "");
-  const reading = pending ? null : readResponse({ name: entry.name, body, failed, args: entry.args, onOpenFile, live: watched });
+  const reading = pending ? null : readResponse({ name: entry.name, body, failed, args: entry.args, onOpenFile });
+  useOpenFiles(reading?.files, onOpenFile, watched);
   const [view, setView] = useState<string | null>(null);
   const current = reading?.views.find((v) => v.key === view) ?? reading?.views[0];
   const jumped = hash !== null && target?.hash === hash && target.n > dismissed;

@@ -49,7 +49,7 @@ export function stageGlyph(view: string): ReactNode {
 
 /** True from the md breakpoint up, where the stage sits beside the chat; on a
  *  phone a player stays in the answer instead of covering the conversation.
- *  A wider query asks the same of another breakpoint (the Thought Process: lg). */
+ *  A wider query asks the same of another breakpoint (the Tool of Thoughts: lg). */
 const WIDE = "(min-width: 768px)";
 export function useWide(query: string = WIDE): boolean {
   return useSyncExternalStore(

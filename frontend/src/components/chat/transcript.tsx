@@ -53,7 +53,7 @@ export function TranscriptView({
   onOpenFile: (file: Attachment) => void;
   /** The session the entries belong to — answers resolve staged files by it. */
   sessionId?: string;
-  /** Opens the chat's Thought Process pane, once the chat has one and no turn runs. */
+  /** Opens the chat's Tool of Thoughts pane, once the chat has one and no turn runs. */
   onReview?: () => void;
 }) {
   // The show/hide-tool-calls and show/hide-thinking toggles live in the

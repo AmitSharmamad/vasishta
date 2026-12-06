@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="w0" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#eef3fa"/><stop offset="1" stop-color="#e2ebf6"/></linearGradient>
+<linearGradient id="w1" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#dfe9f6"/><stop offset="1" stop-color="#d0dff1"/></linearGradient>
+<linearGradient id="w2" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#cbdcf1"/><stop offset="1" stop-color="#b4cbe9"/></linearGradient>
+<linearGradient id="w3" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#5d79c4"/><stop offset="1" stop-color="#4a5bb0"/></linearGradient>
+<linearGradient id="w4" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#3f4a9b"/><stop offset="1" stop-color="#2f3778"/></linearGradient>
+<linearGradient id="w5" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#e08a70"/><stop offset="1" stop-color="#c9634a"/></linearGradient>
+<linearGradient id="w6" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#f4dcb2"/><stop offset="1" stop-color="#e9c389"/></linearGradient>
+<filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="-6" dy="-8" stdDeviation="26" flood-color="#080b1c" flood-opacity=".2"/></filter>
+</defs>
+<rect width="1600" height="1000" fill="url(#w0)"/>
+<circle cx="1330" cy="1040" r="1180" fill="url(#w1)" filter="url(#lift)"/>
+<circle cx="1400" cy="1010" r="880" fill="url(#w2)" filter="url(#lift)"/>
+<circle cx="1440" cy="1050" r="430" fill="url(#w3)" filter="url(#lift)"/>
+<circle cx="1480" cy="1030" r="330" fill="url(#w4)" filter="url(#lift)"/>
+<circle cx="1455" cy="1060" r="235" fill="url(#w5)" filter="url(#lift)"/>
+<circle cx="1490" cy="1045" r="135" fill="url(#w6)" filter="url(#lift)"/>
+</svg>

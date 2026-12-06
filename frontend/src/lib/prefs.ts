@@ -42,8 +42,9 @@ export type Theme = {
    *  offered (it and Minimal were retired on 2026-11-02 and move to Halo when read).
    *  Slate: the solid desktop, no transparency. Parchment: paper by torchlight.
    *  Retro: the old desktops in neon, an arcade after dark, with a few things to find.
+   *  Vasishta: the desktop's own: an ink system, paper apps, a colour an app (components/os/vasishta.css).
    *  Minimal: a page and its words, as Notion keeps it: no backgrounds, no shadows, no colour. */
-  look: "halo" | "slate" | "glass" | "parchment" | "retro" | "notebook" | "zen" | "minimal" | "arch";
+  look: "halo" | "slate" | "glass" | "parchment" | "retro" | "notebook" | "zen" | "minimal" | "arch" | "vasishta";
   /** Halo: how strongly the desktop is lit. */
   haloLight: "subtle" | "balanced" | "vivid";
   /** Halo: whether the light shows faintly through the windows. */
@@ -84,7 +85,7 @@ export type Prefs = {
    *  the thread reads as the conversation's answers alone, with a static
    *  "Thinking ..." while a turn runs. */
   showThinking: boolean;
-  /** Whether the Thought Process (the chat read back as its steps) sits open
+  /** Whether the Tool of Thoughts (the chat read back as its steps) sits open
    *  beside a chat that has run a step. */
   showThoughts: boolean;
   /** Whether a file the agent makes opens in its viewer as soon as its result
@@ -110,7 +111,7 @@ export const PREF_DEFAULTS: Prefs = {
   openFiles: true,
   desktop: true,
   shortcuts: { on: true, off: [] },
-  theme: { palette: "vasishta", mode: "dark", motion: "system", hue: "graphite", look: "arch", haloLight: "balanced", haloWindows: "on", haloAccents: "off", haloCustom: { a: "#7c98ce", b: "#e2ac60", c: "#6c749c", layout: "corners" }, wallpaper: "plain", blur: "medium", contents: "glass", light: "torch", scanlines: "on", dock: "left", dockHide: "auto", face: "ubuntu" },
+  theme: { palette: "vasishta", mode: "dark", motion: "system", hue: "graphite", look: "vasishta", haloLight: "balanced", haloWindows: "on", haloAccents: "off", haloCustom: { a: "#7c98ce", b: "#e2ac60", c: "#6c749c", layout: "corners" }, wallpaper: "plain", blur: "medium", contents: "glass", light: "torch", scanlines: "on", dock: "left", dockHide: "auto", face: "ubuntu" },
 };
 
 const KEY = "vasishta:prefs";

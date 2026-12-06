@@ -55,10 +55,10 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
     const query = next.toString();
     return query ? `${path}?${query}` : path;
   };
-  // The most specific place the window is at: the one naming the most query parts.
+  // The most specific place the window is at: the one with the longest address.
   const here = frame.places
     ?.filter((p) => atPlace(href, p.href) || path.startsWith(`${new URL(p.href, "http://desktop").pathname}/`))
-    .sort((a, b) => new URL(b.href, "http://desktop").searchParams.size - new URL(a.href, "http://desktop").searchParams.size)[0];
+    .sort((a, b) => b.href.length - a.href.length)[0];
   // A window at one of the places lists them all down its sidebar, as a file
   // manager does, and the place's own views (Facts, Webhooks…) ride the toolbar
   // at its right, before the sort and Grid/List; a window elsewhere (Settings)

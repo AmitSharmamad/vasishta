@@ -10,10 +10,10 @@
 // of the collapsed strip — in both widths, so collapsing only hides the labels
 // and nothing shifts sideways. Each part's padding below is set to put it there.
 //
-// New chat, webhooks, clock, memories, journey, then Recents, a header over the
+// New chat, webhooks, clock, memories, journey, tools, then Recents, a header over the
 // chats, always listed while the rail is wide. At its foot the bell, then who is signed in: that row
 // opens the profile menu (who, and the way out); Settings sits above the bell
-// and stays put: on a settings page (General, services, tools, search, web) it
+// and stays put: on a settings page (General, Appearance) it
 // is the active row, and those pages' own nav sits beside the page.
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -62,7 +62,7 @@ export const LINKS: NavLink[] = [
   { href: "/clock", label: "Clock", Icon: Icons.Timer },
   { href: "/memories", label: "Memories", Icon: Icons.Memory },
   { href: "/journey", label: "Timeline", Icon: Icons.Journey },
-  { href: "/tools", label: "Tools", Icon: Icons.Tools, menu: true },
+  { href: "/tools", label: "Tools", Icon: Icons.Tools },
   // Notifications stays off the rail: the bell opens it.
   { href: "/admin/notifications", label: "Notifications", Icon: Icons.Notifications, hidden: true },
   { href: "/appearance", label: "Appearance", Icon: Icons.Appearance, menu: true },
@@ -72,12 +72,11 @@ export const LINKS: NavLink[] = [
 const RAIL = LINKS.filter((l) => !l.hidden && !l.menu);
 const MENU = LINKS.filter((l) => l.menu);
 
-/** The settings rail: General (the console's own settings) first, then the Setup pages. */
+/** The settings rail: General (the console's own settings) first, then Appearance. */
 export { isAt };
 export const SETTINGS: NavLink[] = [
   ...MENU.filter((l) => l.href === "/admin/settings").map((l) => ({ ...l, label: "General", Icon: Icons.Preferences })),
   ...MENU.filter((l) => l.href === "/appearance"),
-  ...MENU.filter((l) => l.href !== "/admin/settings" && l.href !== "/appearance"),
 ];
 const SETTINGS_HOME = "/admin/settings";
 

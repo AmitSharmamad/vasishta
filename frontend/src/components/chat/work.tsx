@@ -191,7 +191,7 @@ export function WorkBlock({
   live: boolean;
   busy: boolean;
   onOpenFile: (file: Attachment) => void;
-  /** Opens the chat's Thought Process pane: an open, finished fold offers it at its foot. */
+  /** Opens the chat's Tool of Thoughts pane: an open, finished fold offers it at its foot. */
   onReview?: () => void;
 }) {
   // null: the fold decides — open while live, folded once done. A click
@@ -308,11 +308,11 @@ export function WorkBlock({
 
   const openable = rows.length > 0;
   // A right click on the folded line: open or close it as a click does, open
-  // the Thought Process, copy the line's own words.
+  // the Tool of Thoughts, copy the line's own words.
   const worked = clock && clock !== "0.0s" ? `Worked for ${clock}` : "Worked";
   const foldMenu: MenuItem[] = [
     ...(openable ? [{ label: shown ? "Collapse" : "Expand", primary: true, onSelect: toggle }] : []),
-    ...(onReview && !live && tools.length ? [{ label: "Open Thought Process", onSelect: onReview }] : []),
+    ...(onReview && !live && tools.length ? [{ label: "Open Tool of Thoughts", onSelect: onReview }] : []),
     "rule",
     ...(live ? [] : [copyItem("Copy summary", [worked, ...counts, failed ? `${failed} failed` : null].filter(Boolean).join(" · "))]),
   ];
@@ -430,7 +430,7 @@ export function WorkBlock({
           {onReview && !live && tools.length ? (
             <Button variant="ghost" size="sm" onClick={onReview} className="mt-1 ml-1 text-muted-foreground max-lg:hidden">
               <Icons.Journey aria-hidden />
-              Thought Process
+              Tool of Thoughts
             </Button>
           ) : null}
         </WorkProvider>
@@ -546,7 +546,7 @@ function MiniTree({ entries, onPick, onOpen }: { entries: Work[]; onPick: (entry
   );
   if (!onOpen) return <span className="shrink-0 max-md:hidden">{drawing}</span>;
   return (
-    <Button variant="ghost" size="sm" onClick={onOpen} aria-label="Open the Thought Process" className="h-8 shrink-0 px-2 max-lg:hidden">
+    <Button variant="ghost" size="sm" onClick={onOpen} aria-label="Open the Tool of Thoughts" className="h-8 shrink-0 px-2 max-lg:hidden">
       {drawing}
     </Button>
   );

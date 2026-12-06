@@ -113,7 +113,7 @@ function Preview({ prefs, lit }: { prefs: Prefs; lit: Part | null }) {
               lit === "thoughts" && (prefs.showThoughts ? "bg-wash ring-1 ring-foreground/25" : "border border-dashed border-line/60"),
             )}
           >
-            <span className="text-xs text-muted-foreground">{prefs.showThoughts ? "Thought Process" : "Hidden"}</span>
+            <span className="text-xs text-muted-foreground">{prefs.showThoughts ? "Tool of Thoughts" : "Hidden"}</span>
             {prefs.showThoughts ? (
               <>
                 <span className="h-1.5 w-full rounded-full bg-wash">
@@ -165,7 +165,7 @@ export function ChatPrefs() {
         />
         <Row
           id="pref-thoughts"
-          label="Thought Process"
+          label="Tool of Thoughts"
           description="Keep the steps the agent took open beside chats that ran a tool."
           checked={prefs.showThoughts}
           onChange={(on) => setPref("showThoughts", on)}

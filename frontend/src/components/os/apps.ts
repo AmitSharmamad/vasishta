@@ -11,8 +11,9 @@
 // writes, the orders its sort offers, and whether its Grid/List switch applies
 // and where it starts. A window stays in its home app's frame while it is at
 // one of that app's places (Settings keeps its sections when it shows the
-// Tools page); elsewhere it wears the frame of the app it is at.
+// Appearance page); elsewhere it wears the frame of the app it is at.
 import { Icons, type IconType } from "@/lib/icons";
+import { TOOLS } from "@/components/tools/catalog";
 import { LINKS, SETTINGS } from "@/components/vasishta/primary-nav";
 import { appOf } from "./links";
 
@@ -27,8 +28,8 @@ export const APPS: App[] = [
 
 /** The Library's places, down its sidebar, as a file manager lists its
  *  locations: the sandbox's files, the services with how each is proven, and
- *  the standing triggers. Memories and the Timeline are apps of their own;
- *  Tools is Settings', never the Library's. */
+ *  the standing triggers. Memories, the Timeline and Tools are apps of their
+ *  own. */
 export const PLACES: App[] = [
   { href: "/sandbox", label: "Sandbox", Icon: Icons.Sandbox },
   { href: "/applications", label: "Applications", Icon: Icons.AppGrid },
@@ -37,7 +38,7 @@ export const PLACES: App[] = [
 
 /** The pages that are part of Settings: wherever they are opened from, they open
  *  in the Settings window and keep its sections down the sidebar. */
-const SETTING_PAGES = ["/admin/settings", "/appearance", "/tools"];
+const SETTING_PAGES = ["/admin/settings", "/appearance"];
 export const inSettings = (href: string) => SETTING_PAGES.some((page) => appOf(page) === appOf(href));
 
 /** Which window an address belongs to: the Library's places share one, as a file manager's
@@ -194,7 +195,13 @@ export const FRAMES: Record<string, Frame> = {
     filter: "q",
     view: "grid",
   },
-  tools: { view: "list" },
+  // Every tool together, then one place a tool.
+  tools: {
+    places: [
+      { href: "/tools", label: "All tools", Icon: Icons.Tools },
+      ...TOOLS.map(({ name, title, Icon }) => ({ href: `/tools/${name}`, label: title, Icon })),
+    ],
+  },
   "admin/settings": {
     places: SETTINGS.map(({ href, label, Icon }) => ({ href, label, Icon })),
   },

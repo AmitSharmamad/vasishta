@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/app/empty-state";
 import { useOpenHref } from "../open";
 import { packagesChanged, usePackages } from "../packages";
+import { appKeyOf } from "../window";
 import { REGISTRY } from "./registry";
 import { SIGNS_IN, called, run, typesOf } from "./installer";
 
@@ -68,6 +69,7 @@ const BUILT_IN: BuiltIn[] = [
   { href: "/google-drive", name: "Google Drive", Icon: Icons.Folder, category: "apps", line: "A Drive file or folder a chat shows.", about: "A Drive file in Drive's own previewer, or a folder as its file list." },
   { href: "/terminal", name: "Terminal", Icon: Icons.Bash, category: "apps", line: "A shell in the sandbox.", about: "Run commands in the agent's sandbox." },
   { href: "/monitor", name: "System Monitor", Icon: Icons.Chart, category: "apps", line: "What is running right now.", about: "Chats, webhooks, timers and services, and how each one stands." },
+  { href: "/tools", name: "Tools", Icon: Icons.Tools, category: "apps", line: "The agent's tools, run by hand.", about: "Install and uninstall services, call one, listen to one with a webhook, and run Bash or Python in the sandbox: the same tools the agent calls." },
   { href: "/benchmark", name: "Benchmark", Icon: Icons.Chart, category: "apps", line: "Score, tokens and cost by model.", about: "The install benchmark's kept runs by model: the score, the tokens a run and the cost a run, with every run in a table under the charts." },
   { href: "/chess", name: "Chess", Icon: Icons.Chess, category: "games", line: "A game against the engine.", about: "Classic chess against a built-in engine." },
   { href: "/sudoku", name: "Sudoku", Icon: Icons.Sudoku, category: "games", line: "Number puzzles, fresh each time.", about: "A new sudoku every game, with notes and checks." },
@@ -285,7 +287,7 @@ function Grid({ row, children }: { row?: boolean; children: ReactNode }) {
 function AppTile({ listing, size = "md" }: { listing: Listing; size?: "md" | "lg" | "xl" }) {
   const box = size === "xl" ? "size-20 rounded-[1.25rem] [&_svg]:size-10" : size === "lg" ? "size-16 rounded-2xl [&_svg]:size-8" : "size-12 rounded-xl [&_svg]:size-6";
   return (
-    <span className={cn("grid shrink-0 place-items-center bg-secondary text-foreground shadow-raised", box)}>
+    <span data-app-art data-app={listing.app ? appKeyOf(listing.app.href) : listing.pkg!.name.toLowerCase()} className={cn("grid shrink-0 place-items-center bg-secondary text-foreground shadow-raised", box)}>
       {listing.app ? <listing.app.Icon aria-hidden /> : <Mark slug={listing.pkg!.name} />}
     </span>
   );

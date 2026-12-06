@@ -13,7 +13,7 @@ import { TOOLS } from "@/components/tools/catalog";
 const TAGLINE = "The tools the agent uses, for you to run by hand.";
 
 export const metadata: Metadata = {
-  title: "Tools · Settings · Vasishta",
+  title: "Tools · Vasishta",
   description: TAGLINE,
 };
 

@@ -36,7 +36,7 @@ const CAME_FROM: Record<LinkKind, string> = { retry: "tries again after", file: 
 const LED_TO: Record<LinkKind, string> = { retry: "was retried by", file: "was installed by", fold: "was set aside by", cites: "was used by" };
 const TONE_TEXT = { ok: "", warn: "text-warning", bad: "text-danger" } as const;
 
-/** The page, or the chat's Thought Process pane when it is given a close: reads
+/** The page, or the chat's Tool of Thoughts pane when it is given a close: reads
  *  the chat the console reads, then draws the review. */
 export function RunReview({ chat, onClose }: { chat: string; onClose?: () => void }) {
   const [entries, setEntries] = useState<Entry[] | null>(null);
@@ -52,7 +52,7 @@ export function RunReview({ chat, onClose }: { chat: string; onClose?: () => voi
   }, [chat]);
   if (error)
     return (
-      <Frame chat={chat} onClose={onClose} title="Thought Process">
+      <Frame chat={chat} onClose={onClose} title="Tool of Thoughts">
         <PageBody>
           <ErrorState title="Couldn't read this chat." message={error} />
         </PageBody>
@@ -60,7 +60,7 @@ export function RunReview({ chat, onClose }: { chat: string; onClose?: () => voi
     );
   if (!entries)
     return (
-      <Frame chat={chat} onClose={onClose} title="Thought Process">
+      <Frame chat={chat} onClose={onClose} title="Tool of Thoughts">
         <PageBody enter={false}>
           <SkeletonBody shape="detail" />
         </PageBody>
@@ -98,7 +98,7 @@ function Frame({
           <span className="flex items-center gap-1">
             {extra}
             {onClose ? (
-              <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close Thought Process" className="text-muted-foreground">
+              <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close Tool of Thoughts" className="text-muted-foreground">
                 <Icons.Close aria-hidden />
               </Button>
             ) : null}
@@ -169,7 +169,7 @@ export function RunReviewView({ chat, entries, onClose }: { chat: string; entrie
           </Button>
         ) : null
       }
-      meta={`Thought Process · ${run.turns} turn${run.turns === 1 ? "" : "s"} · ${run.steps.length} step${run.steps.length === 1 ? "" : "s"}${failed ? ` · ${failed} failed` : ""}`}
+      meta={`Tool of Thoughts · ${run.turns} turn${run.turns === 1 ? "" : "s"} · ${run.steps.length} step${run.steps.length === 1 ? "" : "s"}${failed ? ` · ${failed} failed` : ""}`}
     >
       {/* In the pane the body starts close under its title (24px), as a panel does. */}
       <PageBody className={cn("@container", onClose && "pt-6")}>

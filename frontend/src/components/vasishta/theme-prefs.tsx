@@ -29,6 +29,7 @@ import { HALO_LAYOUTS, haloAttrs, haloStyle, type HaloLayout } from "@/component
 type LookChoice = Theme["look"] | "jarvis";
 
 const LOOKS: { value: LookChoice; label: string; hint: string }[] = [
+  { value: "vasishta", label: "Vasishta", hint: "A colour for every app" },
   { value: "halo", label: "Halo", hint: "Light and depth" },
   { value: "slate", label: "Slate", hint: "Solid, no transparency" },
   { value: "parchment", label: "Parchment", hint: "Paper by torchlight" },
@@ -179,11 +180,11 @@ function Scene({
       data-os-swatch
       data-os-scene
       data-look={look === "halo" ? "glass" : look}
-      data-wallpaper={look === "halo" ? "plain" : theme.wallpaper}
-      data-hue={theme.hue}
+      data-wallpaper={look === "halo" || look === "vasishta" ? "plain" : theme.wallpaper}
+      data-hue={look === "vasishta" ? "graphite" : theme.hue}
       data-blur={theme.blur}
       data-scanlines={theme.scanlines}
-      {...(look === "halo" ? haloAttrs(theme) : photoOf(theme.wallpaper, "small"))}
+      {...(look === "halo" ? haloAttrs(theme) : look === "vasishta" ? {} : photoOf(theme.wallpaper, "small"))}
       style={look === "halo" ? haloStyle(theme) : undefined}
       className={cn(
         "relative w-full overflow-hidden [container-type:inline-size]",
@@ -408,7 +409,7 @@ export function ThemePrefs() {
       </SettingsSection>
 
       {/* Notebook is one paper and one pen, Zen one garden: nothing to colour. Notebook's hand is its typeface. */}
-      {!jarvis && theme.look !== "notebook" && theme.look !== "zen" && theme.look !== "arch" ? (
+      {!jarvis && theme.look !== "notebook" && theme.look !== "zen" && theme.look !== "arch" && theme.look !== "vasishta" ? (
         <SettingsSection level={3} id="colour" title="Colour and light" description="The colour of the desktop, and how it is lit.">
           <div className={STACK}>
             {theme.look === "halo" ? <HaloOptions theme={theme} set={set} /> : null}
@@ -550,6 +551,8 @@ export function ThemePrefs() {
         </SettingsSection>
       ) : null}
 
+      {/* Vasishta keeps its apps in the one bar: nowhere to move them, nothing to hide. */}
+      {!jarvis && theme.look === "vasishta" ? null : (
       <SettingsSection level={3} id="dock" title="Dock" description="Where your apps wait. On a phone the dock is always at the bottom.">
         <div className={STACK}>
           <Option id="theme-dock" label="Position">
@@ -572,8 +575,9 @@ export function ThemePrefs() {
           />
         </div>
       </SettingsSection>
+      )}
 
-      {theme.look === "notebook" && !jarvis ? null : (
+      {(theme.look === "notebook" || theme.look === "vasishta") && !jarvis ? null : (
       <SettingsSection level={3} id="typeface" title="Typeface" description="For menus, buttons and labels. Code keeps its mono.">
         <div role="radiogroup" aria-label="Typeface">
             {/* Sans first, then the serifs; each face is shown, and named, in itself. */}
@@ -628,7 +632,7 @@ export function ThemePrefs() {
         />
       </SettingsSection>
 
-      <SettingsSection level={3} id="reset" title="Reset" description="Back to Arch and every other default on this page.">
+      <SettingsSection level={3} id="reset" title="Reset" description="Back to Vasishta and every other default on this page.">
         <Button
           variant="outline"
           className="self-start"

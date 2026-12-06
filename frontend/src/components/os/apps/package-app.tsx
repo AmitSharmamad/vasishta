@@ -10,7 +10,8 @@
 // inside it (apps/build.ts). The window speaks to it over postMessage and nothing else: once
 // the page says it is ready, the file it was opened on goes in as bytes, since
 // the page can reach nothing on this server itself; a file opened later into
-// the same window goes in the same way, the page kept running.
+// the same window goes in the same way, the page kept running. The window also
+// says whether it is light or dark, then and at each change, so the page matches it.
 //
 // The page asks the window for two things (apps/bridge.ts). A `call` of the
 // agent's tools, which the window makes for it and answers: only the rest tool,
@@ -20,6 +21,7 @@
 // opens Services), a page on the web in a tab of its own.
 import { useCallback, useEffect, useRef } from "react";
 import { fileUrl } from "@/lib/files";
+import { usePrefs } from "@/lib/prefs";
 import { useOpenHref } from "../open";
 
 /** The one tool a package's page may call through its window. */
@@ -53,6 +55,13 @@ export function PackageApp({ name, entry, file }: { name: string; entry: string;
   const go = useOpenHref();
   /** The page has said it is ready, so a file can go in at once. */
   const ready = useRef(false);
+  const { theme } = usePrefs();
+  /** Light or dark as the window is drawn: a look that is dark in both modes says dark. */
+  const tellMode = useCallback(() => {
+    const at = frame.current;
+    if (!at) return;
+    at.contentWindow?.postMessage({ kind: "mode", mode: getComputedStyle(at).colorScheme === "light" ? "light" : "dark" }, "*");
+  }, []);
   const handIn = useCallback(async () => {
     const page = frame.current?.contentWindow;
     if (!page || !file) return;
@@ -69,6 +78,7 @@ export function PackageApp({ name, entry, file }: { name: string; entry: string;
       const data = event.data && typeof event.data === "object" ? (event.data as Record<string, unknown>) : null;
       if (data?.kind === "ready") {
         ready.current = true;
+        tellMode();
         void handIn();
       } else if (data?.kind === "call" && typeof data.id === "number" && typeof data.path === "string") {
         const call = { kind: "call", id: data.id, path: data.path, method: typeof data.method === "string" ? data.method : "GET", body: typeof data.body === "string" ? data.body : null } satisfies Call;
@@ -81,10 +91,15 @@ export function PackageApp({ name, entry, file }: { name: string; entry: string;
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [handIn, name, go]);
+  }, [handIn, name, go, tellMode]);
   // Another file into a window whose page is already up.
   useEffect(() => {
     if (ready.current) void handIn();
   }, [handIn]);
+  // The look changed: on the next frame, once the page around it wears it (lib/appearance.tsx).
+  useEffect(() => {
+    const next = requestAnimationFrame(() => ready.current && tellMode());
+    return () => cancelAnimationFrame(next);
+  }, [theme, tellMode]);
   return <iframe ref={frame} title={name} src={`/api/agent/apps/${encodeURIComponent(name)}/${entry}`} className="h-full w-full border-0 bg-background" />;
 }
