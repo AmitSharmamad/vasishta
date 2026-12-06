@@ -73,7 +73,6 @@ max-returns = 3
 "src/vasishta/agent/http/chat.py" = ["BLE001"]  # whatever a turn raises, the user is told on the stream, never hung
 "src/vasishta/agent/tools/world/*.py" = ["ARG001"]  # every tool takes host, connection, user and call; not every tool needs each
 "src/vasishta/agent/tools/kernel/*.py" = ["ARG001"]  # the same shape for the memory tools
-"src/vasishta/agent/tools/presentation/*.py" = ["ARG001"]  # the same shape for the presentation tools
 "src/vasishta/kernel/memory/log.py" = ["PLR0913", "PLR0917"]  # a row: the chat, the turn, the reply, what was shown, named and judged
 "src/vasishta/kernel/memory/memory.py" = ["PLR0913", "PLR0917"]  # a lookup: the user, the vector, how many, which kind, what to skip
 "src/vasishta/kernel/citation/log.py" = ["PLR0913", "PLR0917"]  # a click: whose, the chat, the call, the tool, what was cited and judged, what search showed
@@ -102,7 +101,7 @@ disallow_subclassing_any = false  # Cron builds on apscheduler's trigger, which 
 
 [tool.importlinter]
 # vasishta is a namespace package; its portions are the roots the graph is built from.
-root_packages = ["vasishta.agent", "vasishta.kernel", "vasishta.presentation", "vasishta.world"]
+root_packages = ["vasishta.agent", "vasishta.kernel", "vasishta.world"]
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
@@ -129,7 +128,6 @@ source_modules = [
     "vasishta.world.databases",
     "vasishta.world.security",
     "vasishta.world.services",
-    "vasishta.presentation",
 ]
 forbidden_modules = ["vasishta.agent.tools"]
 
@@ -158,12 +156,6 @@ forbidden_modules = [
     "vasishta.world.services.uninstall",
 ]
 allow_indirect_imports = true
-
-[[tool.importlinter.contracts]]
-name = "presentation knows no world, kernel or agent"
-type = "forbidden"
-source_modules = ["vasishta.presentation"]
-forbidden_modules = ["vasishta.world", "vasishta.kernel", "vasishta.agent"]
 
 [[tool.importlinter.contracts]]
 name = "security knows no protocol"

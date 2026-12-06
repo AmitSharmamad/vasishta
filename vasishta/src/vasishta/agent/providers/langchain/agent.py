@@ -40,8 +40,14 @@ async def saver(config: Config) -> AsyncIterator[AsyncPostgresSaver]:
 
 
 def prompt(*, window: bool, inject: bool = True, memory: bool = True) -> str:
-    """What the model is told; a fenced part only if its switch is on: window, injected, memory."""
+    """What the model is told; a fenced part only if its switch is on: window, injected, memory.
+
+    A tool part's words are in the file of its name beside its tools, and go inside its fence.
+    """
     text = INSTRUCTIONS.read_text()
+    for part in INSTRUCTIONS.parent.glob("tools/*/*.md"):
+        fence = f"--- {part.stem} ---\n"
+        text = text.replace(fence + fence, fence + part.read_text() + fence)
     for name, told in (("window", window), ("injected", inject), ("memory", memory)):
         if told:
             continue

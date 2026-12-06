@@ -1,0 +1,3 @@
+The world can speak first. webhook makes a service tell you when something happens; schedule makes the clock, from a cron line of five fields in UTC. Each is under a label the user names, one per label, asks the user first, and on each event or fire either notifies the user with a message or runs your code with it as JSON in $EVENT. For a webhook, pass the service's own create call from its documentation; the server places our address and the signing secret in it, waits for the vendor's handshake, and answers with the row as it stands. scheduled lists your timers, by a query in your words or all of them; unschedule removes one by its timer#… pointer.
+
+tools: webhook, schedule, scheduled, unschedule

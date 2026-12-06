@@ -16,11 +16,8 @@ from vasishta.pointers import named
 TASKS = Path(__file__).parent / "tasks.jsonl"
 #: The agent's lookups. A call that is neither a lookup nor one of its own is an operation.
 LOOKUPS = frozenset({"search", "fetch"})
-#: The agent's own tools: memory, the window, drawing. No grader counts them.
-OWN = frozenset(
-    {"remember", "recall", "revise", "forget", "fold", "unfold", "read", "new"}
-    | {"components", "render"}
-)
+#: The agent's own tools: memory and the window. No grader counts them.
+OWN = frozenset({"remember", "recall", "revise", "forget", "fold", "unfold", "read", "new"})
 #: What rides on every call beside its own fields.
 RIDES = ("reason", "citations")
 #: The concern whose final list is the golden docs themselves, each by its document id.

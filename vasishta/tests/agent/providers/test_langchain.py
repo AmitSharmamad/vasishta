@@ -77,8 +77,6 @@ async def test_a_bound_signature_answers_json_and_a_refusal_as_json(
         "recall",
         "revise",
         "forget",
-        "components",
-        "render",
         "fold",
         "unfold",
         "read",

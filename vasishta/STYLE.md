@@ -74,19 +74,18 @@ These come first. When two rules conflict, the principle wins.
 
 ## 5. Where code lives
 
-- Four folders under `src/vasishta`: `agent/`, `kernel/`, `world/`, `presentation/`. Beside them only `config.py`, `host.py` and `pointers.py`. *code*
+- Three folders under `src/vasishta`: `agent/`, `kernel/`, `world/`. Beside them only `config.py`, `host.py` and `pointers.py`. *code*
 - Every file has an owner folder. Nothing new sits flat, and there is no `utils`, `helpers`, `common` or `shared`. *Amit, lint*
 - One file per concern, named for it in one word. In a protocol's folder: `call.py` what the tool takes and answers, `config.py` what its service row holds, then a file per step (`checks.py`, `credential.py`, `send.py`, `result.py`). *code*
 - A tool's file is its signature only. The logic lives with its protocol, its database or its own folder. *Amit*
 - `__init__.py` is empty, or one docstring line. *code*
 - Imports are absolute and at the top. *lint, ruff*
-- Who may import whom is the seven contracts in `pyproject.toml`, and their names are the rules: *contract*
+- Who may import whom is the six contracts in `pyproject.toml`, and their names are the rules: *contract*
   - protocols and databases never import each other
   - only tools know the tools
   - a tool is a signature: no wire of its own
   - services depend on a tool's protocol or database, never the other way round
   - search ranks rows; it knows no plug
-  - presentation knows no world, kernel or agent
   - security knows no protocol
 - A new file or folder is asked first. *Amit*
 

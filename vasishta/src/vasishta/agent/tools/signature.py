@@ -8,7 +8,6 @@ from pydantic import BaseModel, Field, ValidationError, create_model
 from pydantic.v1 import ValidationError as ValidationErrorV1
 
 from vasishta.agent.tools.kernel import forget, recall, remember, revise
-from vasishta.agent.tools.presentation import components, render
 from vasishta.agent.tools.traits import Traits
 from vasishta.agent.tools.world import (
     bash,
@@ -26,8 +25,6 @@ from vasishta.agent.tools.world import (
 )
 from vasishta.kernel.citation.call import Cites
 from vasishta.kernel.memory.call import ForgetCall, RecallCall, RememberCall, ReviseCall
-from vasishta.presentation.catalog import ComponentsCall
-from vasishta.presentation.render import RenderCall
 from vasishta.world.core.refusals import Refusal
 from vasishta.world.protocols.rest.call import RestCall
 from vasishta.world.protocols.webhook.call import WebhookCall
@@ -150,6 +147,4 @@ SIGNATURES = (
     signature(recall.NAME, recall.DESCRIPTION, RecallCall, recall.recall, None),
     signature(revise.NAME, revise.DESCRIPTION, ReviseCall, revise.revise, None),
     signature(forget.NAME, forget.DESCRIPTION, ForgetCall, forget.forget, None),
-    signature(components.NAME, components.DESCRIPTION, ComponentsCall, components.components, None),
-    signature(render.NAME, render.DESCRIPTION, RenderCall, render.render, None),
 )

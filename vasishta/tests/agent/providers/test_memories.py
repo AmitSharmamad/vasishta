@@ -163,7 +163,7 @@ def test_a_block_goes_past_the_last_result_of_a_reply_that_made_several_calls() 
         "",
         tool_calls=[
             ToolCall(name="search", args={}, id="c1"),
-            ToolCall(name="components", args={}, id="c2"),
+            ToolCall(name="fetch", args={}, id="c2"),
         ],
     )
     messages: list[AnyMessage] = [

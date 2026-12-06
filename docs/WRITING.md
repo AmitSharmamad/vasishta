@@ -70,12 +70,12 @@ docs/content/docs/
 
 | Topic | Articles | Parts of the prompt | Tools |
 |---|---|---|---|
-| `agent` | `turn` `interrupts` `tools` `citations` `prompt` `model` `presentation` `database` | identity, security, interrupts, presenting, tone | components, render |
+| `agent` | `turn` `interrupts` `tools` `citations` `prompt` `model` `database` | identity, security, interrupts, tone | none |
 | `world` | `services` `search` `calling` `credentials` `approval` `webhooks` `timers` `web` `sandbox` `users` | services, calling, events, web, sandbox | rest, install, uninstall, search, fetch, webhook, web, schedule, scheduled, unschedule, python, bash |
 | `kernel` | `pointers` `window` `chats` | window | fold, unfold, read, new |
 | `memory-injection` | `memories` `injection` `log` | memory | remember, recall, revise, forget |
 
-- The outline is the prompt's. `agent/instructions.md` has twelve parts and the agent has 22 tools; each falls in one row above and none is left over. A change to the prompt's parts is a change to this table. *code*
+- The outline is the prompt's. `agent/instructions.md` has eleven parts and the agent has 20 tools; each falls in one row above and none is left over. A change to the prompt's parts is a change to this table. *code*
 - Each of these four topics holds the same pages in the same order: its overview (`index`), its concepts, its how-to pages, its strengths and limitations. Its `meta.json` groups them with `---Concepts---` and `---How to---`. *Cloudflare, code*
 - A concept is named for the thing in the code, in one word where one word says it. *style 4*
 - A user topic is named for what the user sees in the desktop, in the interface's own label: Chats, Clock, Webhooks, Memories. *design 13*
@@ -137,7 +137,6 @@ A reference page is generated from its owner in the code and never typed. *style
 | `events` | `agent/http/events.py` |
 | `tables` | `world/init.sql` and `agent/init.sql` |
 | `packages` | `world/packages/manifest.py` |
-| `components` | `presentation/catalog.json` |
 | `glossary` | the `title` and `description` of every concept |
 
 The step that generates them is not built. Until it is, there is no reference page: a list is never written by hand. *open*
@@ -175,7 +174,7 @@ The step that generates them is not built. Until it is, there is no reference pa
 |---|---|---|
 | 1 | Where citations and the judge sit. Amit ruled on 2026-11-07 that they are not the kernel's and left their home open; the code has them in `kernel/citation/`. | `agent` |
 | 2 | Approval, users, and the search and click logs are the world's by Amit's rulings of 2026-11-07 on the repository split; the code has them under `agent/` and `kernel/citation/`. Does a page follow the ruling or the folder? | the ruling; "Where in the code" names the folder as it is |
-| 3 | Presentation: under `agent`, or a fourth part as the folder `presentation/` is. | `agent` |
+| 3 | Presentation: under `agent`, or a fourth part as the folder `presentation/` is. | gone: `presentation/` was removed on 2026-12-06 |
 | 4 | The picture of the whole agent draws memory inside the kernel, with spawn, man and ask. Redraw it to section 3, or change section 3 to the picture. | redraw |
 | 5 | The three names of section 8, and the names of the topics and articles in section 3. | as written |
 | 6 | Not built: the step that generates `reference` and `spec`, the checks on pages, the public site. Each is asked before it is built. | none exists |
