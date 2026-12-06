@@ -70,6 +70,7 @@ export const TILE_APPS: App[] = [
   { href: "/installer", label: "Installer", Icon: Icons.Add },
   { href: "/store", label: "Store", Icon: Icons.Store },
   { href: "/help", label: "Help", Icon: Icons.Help },
+  { href: "/benchmark", label: "Benchmark", Icon: Icons.Chart },
   { href: "/mario", label: "Mario", Icon: Icons.Game },
   { href: "/fuse", label: "Fuse", Icon: Icons.Game },
   { href: "/chess", label: "Chess", Icon: Icons.Chess },
@@ -106,6 +107,18 @@ export type Frame = {
 
 export const FRAMES: Record<string, Frame> = {
   journey: {},
+  // Every tool together, then one place a grader of the benchmark, by its name in benchmark/graders.
+  benchmark: {
+    places: [
+      { href: "/benchmark", label: "Overall", Icon: Icons.Chart },
+      { href: "/benchmark?show=search", label: "Search", Icon: Icons.Search },
+      { href: "/benchmark?show=fetch", label: "Fetch", Icon: Icons.Docs },
+      { href: "/benchmark?show=rest", label: "Rest", Icon: Icons.Rest },
+      { href: "/benchmark?show=install", label: "Install", Icon: Icons.Toolkit },
+      { href: "/benchmark?show=links", label: "Links", Icon: Icons.Pointer },
+      { href: "/benchmark?show=answer", label: "Answer", Icon: Icons.Reply },
+    ],
+  },
   preview: {
     places: [
       { href: "/preview", label: "All", Icon: Icons.FileImage },

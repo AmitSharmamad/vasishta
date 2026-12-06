@@ -22,7 +22,7 @@ export const askHref = (draft: string) => `/chat/new?draft=${encodeURIComponent(
 
 /** Copies the absolute link to `href`, read when chosen (the origin is the browser's). */
 export function copyLink(label: string, href: string): MenuItem {
-  return { label, onSelect: () => (copyItem(label, linkTo(href), "link") as Exclude<MenuItem, "rule">).onSelect() };
+  return { label, onSelect: () => (copyItem(label, linkTo(href), "link")).onSelect() };
 }
 
 export function LinkMenu({ items, label, children }: { items: LinkItem[]; label?: string; children: ReactElement }) {

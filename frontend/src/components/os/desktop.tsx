@@ -64,6 +64,7 @@ import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
 import { HaloLights, haloAttrs, haloStyle } from "./halo";
 import { ZenGarden } from "./zen";
+import { ArchModules, ArchSpaces, archMenu, useArchFacts } from "./arch";
 import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
 import { OsWindow } from "./window";
 import { RetroEggs } from "./retro";
@@ -72,8 +73,8 @@ import { shortcutFor, shortcutOn } from "@/lib/shortcuts";
 import { photoOf } from "@/lib/wallpapers";
 import type { Snap } from "./snap-layouts";
 
-/** One window: where it opened, where it is now, and an address the desktop last sent it to. */
-type Win = { id: number; start: string; at: string; goTo?: { href: string; n: number }; z: number; hidden: boolean; title: string; snap?: Snap };
+/** One window: where it opened, where it is now, an address the desktop last sent it to, and the workspace it sits on (Arch). */
+type Win = { id: number; space: number; start: string; at: string; goTo?: { href: string; n: number }; z: number; hidden: boolean; title: string; snap?: Snap };
 
 /** Bring one window to the front, shown. */
 function raise(all: Win[], id: number): Win[] {
@@ -111,8 +112,17 @@ export function Desktop({
   const router = useRouter();
   useDesktopLook();
   const { theme } = usePrefs();
-  const dock = theme.dock ?? "left";
+  // Arch keeps its dock along the bottom, as a rice's launcher sits, whatever the dock setting says.
+  const dock = theme.palette !== "jarvis" && theme.look === "arch" ? "bottom" : (theme.dock ?? "left");
   const halo = theme.palette !== "jarvis" && theme.look === "halo";
+  const arch = theme.palette !== "jarvis" && theme.look === "arch";
+  const facts = useArchFacts(arch);
+  /** The workspace shown (Arch): a window opens on it, and one raised from elsewhere is brought to it. */
+  const [space, setSpace] = useState(1);
+  const spaceAt = useRef(space);
+  useEffect(() => {
+    spaceAt.current = space;
+  });
   /** The dock slides away until it is reached for; the windows then take its band too. */
   const tuck = theme.dockHide === "auto";
   const ground = useRef<HTMLDivElement>(null);
@@ -171,10 +181,10 @@ export function Desktop({
         const open = fresh ? undefined : [...all].sort((a, b) => b.z - a.z).find((w) => windowOf(w.at) === windowOf(route.href));
         if (open) {
           const sent = follow && open.at !== route.href ? { href: route.href, n: (open.goTo?.n ?? 0) + 1 } : open.goTo;
-          return raise(all.map((w) => (w.id === open.id ? { ...w, goTo: sent } : w)), open.id);
+          return raise(all.map((w) => (w.id === open.id ? { ...w, goTo: sent, space: spaceAt.current } : w)), open.id);
         }
         const id = Math.max(0, ...all.map((w) => w.id)) + 1;
-        return raise([...all, { id, start: route.href, at: route.href, z: 0, hidden: false, title: "" }], id);
+        return raise([...all, { id, space: spaceAt.current, start: route.href, at: route.href, z: 0, hidden: false, title: "" }], id);
       });
     },
     [],
@@ -362,7 +372,9 @@ export function Desktop({
     [go],
   );
 
-  const frontWin = order.find((w) => !w.hidden);
+  /** A window on the workspace shown; every window is, but under Arch. */
+  const here = (w: Win) => !arch || w.space === space;
+  const frontWin = order.find((w) => !w.hidden && here(w));
   // The top bar's "where": the window in front by its app and page, or the chat on the ground.
   const where = frontWin
     ? PLACES.some((p) => appOf(p.href) === appOf(frontWin.at))
@@ -429,6 +441,8 @@ export function Desktop({
           onCloseAll={() => setWins((all) => closing(all, () => true))}
           onLock={() => setLocked(true)}
         />
+        {arch ? <ArchSpaces at={space} used={new Set(wins.filter((w) => !w.hidden).map((w) => w.space))} onPick={setSpace} /> : null}
+        {arch ? <ArchModules facts={facts} /> : null}
         {/* Where you are: the window in front, or the chat on the ground. The chat's name is
             its switcher: it opens your chats (history-menu.tsx), New chat first. */}
         {where ? (
@@ -471,7 +485,15 @@ export function Desktop({
         <UserMenu who={who?.name ?? null} onLock={() => setLocked(true)} onSettings={() => open("/admin/settings")} />
       </header>
 
-      <Menu items={menuItems} label="Desktop" only={bare}>
+      <Menu
+        items={
+          arch
+            ? archMenu({ open, newChat: () => go({ kind: "chat", chat: null, hash: "" }), home, lock: () => setLocked(true) })
+            : menuItems
+        }
+        label="Desktop"
+        only={bare}
+      >
       <div className="relative min-h-0 flex-1">
         <Dock side={dock} tuck={tuck}>
           <DockTile
@@ -545,8 +567,9 @@ export function Desktop({
           style={split ? { right: dock === "right" ? `calc(${panel}px + 7rem)` : panel } : undefined}
         >
           {wins.map((w) => (
+            // A window on another workspace stays mounted, out of sight, so what runs in it goes on.
+            <div key={w.id} className="contents" hidden={!here(w)}>
             <OsWindow
-              key={w.id}
               start={w.start}
               goTo={w.goTo}
               z={w.z}
@@ -561,6 +584,7 @@ export function Desktop({
               onClose={() => setWins((all) => closing(all, (o) => o.id === w.id))}
               onLeave={onLeave}
             />
+            </div>
           ))}
         </div>
 

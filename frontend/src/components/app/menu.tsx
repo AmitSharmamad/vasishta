@@ -6,7 +6,8 @@
 // the bold first item does what a left click does, then Open, Copy and Act,
 // and the one destructive item last, in red, asking first when it says so.
 // The browser keeps its own menu over fields, editable text, players and any
-// selection; nested menus need nothing, the innermost one opens.
+// selection; nested menus need nothing, the innermost one opens. An item that
+// holds `items` opens them as a submenu beside it.
 import { useState, type ReactElement } from "react";
 import { toast } from "sonner";
 import type { IconType } from "@/lib/icons";
@@ -16,6 +17,9 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import {
@@ -43,6 +47,7 @@ export type MenuItem =
       /** Asks this before it runs, as "Forget this memory?". */
       confirm?: { title: string; body: string };
     }
+  | { label: string; Icon?: IconType; items: MenuItem[] }
   | "rule";
 
 /** Where the browser's own menu wins: fields, editable text, players, a selection. */
@@ -54,7 +59,7 @@ function keepsNative(target: EventTarget | null, only?: (target: Element) => boo
 }
 
 /** An item that copies `text` and says so. */
-export function copyItem(label: string, text: string, what = label.startsWith("Copy ") ? label.slice("Copy ".length) : label): MenuItem {
+export function copyItem(label: string, text: string, what = label.startsWith("Copy ") ? label.slice("Copy ".length) : label): Extract<MenuItem, { onSelect: () => void }> {
   return {
     label,
     onSelect: () =>
@@ -78,7 +83,7 @@ export function Menu({
   only?: (target: Element) => boolean;
 }) {
   const [native, setNative] = useState(false);
-  const [asking, setAsking] = useState<Extract<MenuItem, object> | null>(null);
+  const [asking, setAsking] = useState<Extract<MenuItem, { onSelect: () => void }> | null>(null);
   // Rules only between items: none leading, trailing or doubled when a list drops a row.
   const shown = items.filter((item, i) => item !== "rule" || (i > 0 && i < items.length - 1 && items[i - 1] !== "rule"));
   if (shown.length === 0) return children;
@@ -95,22 +100,7 @@ export function Menu({
           {children}
         </ContextMenuTrigger>
         <ContextMenuContent aria-label={label} className="w-60 rounded-xl p-2 shadow-raised">
-          {shown.map((item, i) =>
-            item === "rule" ? (
-              <ContextMenuSeparator key={`rule-${i}`} />
-            ) : (
-              <ContextMenuItem
-                key={item.label}
-                variant={item.danger ? "destructive" : "default"}
-                onSelect={() => (item.confirm ? setAsking(item) : item.onSelect())}
-                className={cn("h-8 gap-2 px-2 text-ui", item.primary && "font-semibold")}
-              >
-                {item.Icon ? <item.Icon /> : null}
-                <span className="flex-1 truncate">{item.label}</span>
-                {item.keys ? <ContextMenuShortcut className="font-mono">{item.keys}</ContextMenuShortcut> : null}
-              </ContextMenuItem>
-            ),
-          )}
+          <MenuRows items={shown} onAsk={setAsking} />
         </ContextMenuContent>
       </ContextMenu>
       <AlertDialog open={asking !== null} onOpenChange={(open) => !open && setAsking(null)}>
@@ -130,5 +120,35 @@ export function Menu({
         ) : null}
       </AlertDialog>
     </>
+  );
+}
+
+/** The rows of a menu, a submenu for an item that holds `items`. */
+function MenuRows({ items, onAsk }: { items: MenuItem[]; onAsk: (item: Extract<MenuItem, { onSelect: () => void }>) => void }) {
+  return items.map((item, i) =>
+    item === "rule" ? (
+      <ContextMenuSeparator key={`rule-${i}`} />
+    ) : "items" in item ? (
+      <ContextMenuSub key={item.label}>
+        <ContextMenuSubTrigger className="h-8 gap-2 px-2 text-ui">
+          {item.Icon ? <item.Icon /> : null}
+          <span className="flex-1 truncate">{item.label}</span>
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent className="w-52 rounded-xl p-2 shadow-raised">
+          <MenuRows items={item.items} onAsk={onAsk} />
+        </ContextMenuSubContent>
+      </ContextMenuSub>
+    ) : (
+      <ContextMenuItem
+        key={item.label}
+        variant={item.danger ? "destructive" : "default"}
+        onSelect={() => (item.confirm ? onAsk(item) : item.onSelect())}
+        className={cn("h-8 gap-2 px-2 text-ui", item.primary && "font-semibold")}
+      >
+        {item.Icon ? <item.Icon /> : null}
+        <span className="flex-1 truncate">{item.label}</span>
+        {item.keys ? <ContextMenuShortcut className="font-mono">{item.keys}</ContextMenuShortcut> : null}
+      </ContextMenuItem>
+    ),
   );
 }

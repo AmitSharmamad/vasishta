@@ -6,13 +6,16 @@
 // shell prints comes back as bytes and is drawn by xterm.js, and the window's
 // size in characters follows the window. Closing the window ends the shell;
 // the shell ending says so on the screen. A right click copies the selection
-// (or all the output), pastes, selects all or clears the screen.
+// (or all the output), pastes, selects all or clears the screen. Under Arch it
+// first prints the fetch block (arch.tsx), as a riced shell greets you.
 import { useEffect, useRef } from "react";
 import type { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
+import { usePrefs } from "@/lib/prefs";
+import { fetchBlock, readFacts } from "../arch";
 
-type Item = Exclude<MenuItem, "rule">;
+type Item = Extract<MenuItem, { onSelect: () => void }>;
 
 /** A colour token of the page, as xterm takes it. */
 const token = (at: Element, name: string) => getComputedStyle(at).getPropertyValue(name).trim();
@@ -28,6 +31,8 @@ function everything(term: Terminal): string {
 export function TerminalApp() {
   const screen = useRef<HTMLDivElement>(null);
   const term = useRef<Terminal | null>(null);
+  const { theme } = usePrefs();
+  const arch = theme.palette !== "jarvis" && theme.look === "arch";
 
   useEffect(() => {
     const at = screen.current;
@@ -35,7 +40,7 @@ export function TerminalApp() {
     let gone = false;
     let close = () => {};
     // xterm reaches for the window as it loads, so it loads here, in the browser.
-    void Promise.all([import("@xterm/xterm"), import("@xterm/addon-fit")]).then(([{ Terminal }, { FitAddon }]) => {
+    void Promise.all([import("@xterm/xterm"), import("@xterm/addon-fit"), arch ? readFacts() : null]).then(([{ Terminal }, { FitAddon }, facts]) => {
       if (gone) return;
       const style = getComputedStyle(at);
       const shown = new Terminal({
@@ -54,6 +59,7 @@ export function TerminalApp() {
       shown.open(at);
       fit.fit();
       term.current = shown;
+      if (facts) shown.write(fetchBlock(facts, shown.cols));
 
       const scheme = location.protocol === "https:" ? "wss" : "ws";
       const socket = new WebSocket(`${scheme}://${location.host}/api/agent/terminal?rows=${shown.rows}&cols=${shown.cols}`);
@@ -83,7 +89,7 @@ export function TerminalApp() {
       gone = true;
       close();
     };
-  }, []);
+  }, [arch]);
 
   const menu: MenuItem[] = [
     {

@@ -10,6 +10,7 @@
 import type { ReactNode } from "react";
 import { AgentError, documents, instructions, listApps, listChats, listFiles, listMemories, listServices, listTimers, listWebhooks, settings, type AppRow, type ChatRow, type FileRow } from "@/lib/agent";
 import type { ModelChoices } from "@/components/chat/console";
+import { charts } from "@/lib/benchmark";
 import { gateFace, gateOfStanding } from "@/lib/gate";
 import { readHelp } from "@/lib/help";
 import { catalog } from "@/lib/store";
@@ -125,6 +126,7 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
   },
   { at: "store", title: "Store", show: async () => ({ app: { kind: "store", catalog: await catalog() } }) },
   { at: "monitor", title: "System Monitor", show: async () => ({ app: { kind: "monitor", running: await running() } }) },
+  { at: "benchmark", title: "Benchmark", show: async () => ({ app: { kind: "benchmark", charts: await charts() } }) },
   { at: "terminal", title: "Terminal", show: () => ({ app: { kind: "terminal" } }) },
   { at: "music", title: "Music", show: async () => ({ app: { kind: "music", files: await sandboxFiles() } }) },
   { at: "videos", title: "Videos", show: async () => ({ app: { kind: "videos", files: await sandboxFiles() } }) },

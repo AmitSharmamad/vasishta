@@ -1342,17 +1342,17 @@ body:has([data-os-desktop][data-look="retro"]) [data-slot="tooltip-content"] {
   border-radius: 999px;
 }
 /* Each app its own colour, flat: a soft tint behind the glyph, the glyph a lighter tone (never a gradient or a bevel). */
-[data-halo] :is([data-dock-tile], [data-app-icon]) { --app: #8c93a3; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="chats"] { --app: #3b7bea; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="library"] { --app: #d0742f; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="notepad"] { --app: #2f9e6a; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="memories"] { --app: #1f9a9a; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="store"] { --app: #8a63e6; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="timeline"] { --app: #c2477a; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="preview"] { --app: #3b9be0; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="videos"] { --app: #d65a5a; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="music"] { --app: #d65a9a; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="maps"] { --app: #2f9e6a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon]) { --app: #8c93a3; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="chats"] { --app: #3b7bea; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="library"] { --app: #d0742f; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="notepad"] { --app: #2f9e6a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="memories"] { --app: #1f9a9a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="store"] { --app: #8a63e6; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="timeline"] { --app: #c2477a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="preview"] { --app: #3b9be0; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="videos"] { --app: #d65a5a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="music"] { --app: #d65a9a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="maps"] { --app: #2f9e6a; }
 [data-os-desktop][data-halo] :is([data-dock-tile], [data-app-icon]) {
   background: color-mix(in oklab, var(--app) 22%, transparent);
   color: color-mix(in oklab, var(--app) 45%, white);
@@ -1409,18 +1409,19 @@ body:has([data-os-desktop][data-halo][data-halo-layout][data-contents="solid"]) 
 }
 
 /* More apps, for the app grid. */
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="search"] { --app: #5b8def; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="webhooks"] { --app: #e0a43a; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="help"] { --app: #5b8def; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="system-monitor"] { --app: #2f9e6a; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="youtube"] { --app: #e05a4f; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="spreadsheet"] { --app: #2f9e6a; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="text-editor"] { --app: #5b8def; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="excalidraw"] { --app: #8a63e6; }
-[data-halo] :is([data-dock-tile], [data-app-icon]):is([data-app="chess"], [data-app="sudoku"], [data-app="mario"], [data-app="fuse"], [data-app="tic-tac-toe"]) { --app: #d0742f; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="throttle"] { --app: #d0742f; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="github"] { --app: #8c93a3; }
-[data-halo] :is([data-dock-tile], [data-app-icon])[data-app="slack"] { --app: #c2477a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="search"] { --app: #5b8def; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="webhooks"] { --app: #e0a43a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="help"] { --app: #5b8def; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="system-monitor"] { --app: #2f9e6a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="benchmark"] { --app: #1f9a9a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="youtube"] { --app: #e05a4f; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="spreadsheet"] { --app: #2f9e6a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="text-editor"] { --app: #5b8def; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="excalidraw"] { --app: #8a63e6; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon]):is([data-app="chess"], [data-app="sudoku"], [data-app="mario"], [data-app="fuse"], [data-app="tic-tac-toe"]) { --app: #d0742f; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="throttle"] { --app: #d0742f; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="github"] { --app: #8c93a3; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="slack"] { --app: #c2477a; }
 /* App icons are flat: no shadow under the tile (a tint plus a shadow reads as 3D). Floating things keep theirs. */
 [data-os-desktop][data-halo] [data-app-icon] {
   box-shadow: none;
@@ -1691,119 +1692,177 @@ body:has([data-os-desktop][data-look="zen"]) {
 }
 :root[data-motion="reduce"] [data-zen-cloud] { display: none; }
 
-/* ── Arch: a tiling desktop on Arch Linux ────────────────────────────────────
+/* ── Arch: a riced Arch Linux desktop ────────────────────────────────────────
    Settings › Appearance › Look › Arch. Dark whatever the mode, its tokens on
-   the body so menus and dialogs wear it too. Near-black ground, Arch blue
-   (#1793d1) for the main action, focus and the edges of what floats; saffron
-   still means only what waits on you. Square corners, 1px blue edges, a solid
-   status bar with a blue rule under it, and the whole interface in JetBrains
-   Mono, a face Arch users set in their terminals. Its tokens sit after the
-   faces, so the mono wins over a picked typeface. */
+   the body so menus and dialogs wear it too. A misty forest behind floating
+   windows with rounded corners and a soft shadow, a translucent status bar
+   with pill controls, round dock keys, cyan for the main action and focus;
+   saffron still means only what waits on you. The whole interface is in
+   JetBrains Mono. Its tokens sit after the faces, so the mono wins over a
+   picked typeface. */
 body:has([data-os-desktop][data-look="arch"]) {
-  --radius: 0.125rem;
-  --arch-blue: #1793d1;
-  --color-canvas: #0f1115;
-  --color-ink: #e6edf3;
-  --color-dim: #a7b1bd;
-  --color-faint: #8f99a5;
-  --color-line: #3a4350;
+  --radius: 0.375rem;
+  --arch-cyan: #61afef;
+  --color-canvas: #1d2129;
+  --color-ink: #c8ccd4;
+  --color-dim: #9aa0ab;
+  --color-faint: #858b96;
+  --color-line: #5c6370;
   --color-accent: #e9b25c; /* saffron: what waits on you */
-  --color-success: #5fd38d;
-  --color-warning: #f0a35e;
-  --color-danger: #ff7b72;
-  --color-paused: #c39bff;
-  --color-info: #4fb6ec;
-  --color-accent-foreground: #0f1115;
+  --color-success: #98c379;
+  --color-warning: #d19a66;
+  --color-danger: #e06c75;
+  --color-paused: #c678dd;
+  --color-info: #56b6c2;
+  --color-accent-foreground: #1d2129;
   --background: var(--color-canvas);
   --foreground: var(--color-ink);
-  --card: #161a20;
+  --card: #21252d;
   --card-foreground: var(--color-ink);
-  --popover: #1b2028;
+  --popover: #21252d;
   --popover-foreground: var(--color-ink);
-  --primary: var(--arch-blue);
-  --primary-foreground: #0b0d10;
-  --secondary: #222831;
+  --primary: var(--arch-cyan);
+  --primary-foreground: #1d2129;
+  --secondary: #2a2f38;
   --secondary-foreground: var(--color-ink);
-  --muted: #161a20;
+  --muted: #21252d;
   --muted-foreground: var(--color-dim);
   --destructive: var(--color-danger);
-  --destructive-fill: #c4342b;
-  --border: rgb(23 147 209 / 0.22);
-  --input: rgb(23 147 209 / 0.6);
-  --field: #0b0d10;
-  --ring: var(--arch-blue);
-  --wash: rgb(23 147 209 / 0.1);
+  --destructive-fill: #be4a53;
+  --border: rgb(255 255 255 / 0.07);
+  --input: #6b7280;
+  --field: #1b1f27;
+  --ring: var(--arch-cyan);
+  --wash: rgb(255 255 255 / 0.06);
   --wash-foreground: var(--color-ink);
-  --inset: #0b0d10;
-  --border-muted: rgb(23 147 209 / 0.14);
-  --shadow-card: 0 0 0 1px rgb(23 147 209 / 0.12);
-  --shadow-raised: 0 0 0 1px rgb(23 147 209 / 0.45), 0 16px 32px -8px rgb(0 0 0 / 0.75);
-  --shadow-field: inset 0 0 0 1px rgb(23 147 209 / 0.2);
-  --shadow-bar: 0 1px 0 0 var(--arch-blue);
+  --inset: #1b1f27;
+  --border-muted: rgb(255 255 255 / 0.05);
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.05);
+  --shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 32px rgb(0 0 0 / 0.55);
+  --shadow-field: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --shadow-bar: 0 1px 0 0 rgb(255 255 255 / 0.05);
   --font-stack: var(--os-arch), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-prose: var(--os-arch), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-mono: var(--os-arch), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
 }
 body:has([data-os-desktop][data-look="arch"]) ::selection {
-  background: rgb(23 147 209 / 0.4);
+  background: rgb(97 175 239 / 0.35);
   color: var(--color-ink);
 }
 
-/* The ground: near-black, a faint blue light from the top corner and a fine dot grid. */
+/* The ground: a misty forest, one SVG drawn for this look: trunks in four depths,
+   each depth softer and paler than the one before it, fog between them, soft
+   undergrowth and a few ferns at the foot, a dark vignette; a dark veil over it
+   all, so the forest stays in the dark behind the windows. */
 :is([data-os-desktop], [data-os-swatch])[data-look="arch"] {
-  background-color: #0f1115;
-  background-image:
-    radial-gradient(ellipse 70% 60% at 85% 0%, rgb(23 147 209 / 0.16), transparent 70%),
-    radial-gradient(circle, rgb(23 147 209 / 0.14) 1px, transparent 1.5px);
-  background-size: 100% 100%, 24px 24px;
-}
-[data-os-swatch][data-look="arch"] {
-  background-size: 100% 100%, 8px 8px;
+  background-color: #0c100c;
+  background-image: linear-gradient(rgb(8 11 8 / 0.72), rgb(8 11 8 / 0.6)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3Cfilter id='b0' x='-20%' y='-20%' width='140%' height='140%'%3E%3CfeGaussianBlur stdDeviation='10'/%3E%3C/filter%3E%3Cfilter id='b1' x='-20%' y='-20%' width='140%' height='140%'%3E%3CfeGaussianBlur stdDeviation='6'/%3E%3C/filter%3E%3Cfilter id='b2' x='-20%' y='-20%' width='140%' height='140%'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3Cfilter id='b3' x='-20%' y='-20%' width='140%' height='140%'%3E%3CfeGaussianBlur stdDeviation='2'/%3E%3C/filter%3E%3Cfilter id='bb' x='-50%' y='-50%' width='200%' height='200%'%3E%3CfeGaussianBlur stdDeviation='40'/%3E%3C/filter%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235f7062'/%3E%3Cstop offset='.35' stop-color='%23415244'/%3E%3Cstop offset='.7' stop-color='%23253026'/%3E%3Cstop offset='1' stop-color='%23101510'/%3E%3C/linearGradient%3E%3ClinearGradient id='fog' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.2' stop-color='%23a9bcae' stop-opacity='0'/%3E%3Cstop offset='.6' stop-color='%23a9bcae' stop-opacity='.22'/%3E%3Cstop offset='1' stop-color='%23a9bcae' stop-opacity='0'/%3E%3C/linearGradient%3E%3CradialGradient id='vig' cx='.5' cy='.45' r='.75'%3E%3Cstop offset='.55' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.7'/%3E%3C/radialGradient%3E%3CradialGradient id='sun' cx='.3' cy='0' r='.7'%3E%3Cstop offset='0' stop-color='%23e8f0d8' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23e8f0d8' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1600' height='900' fill='url(%23sky)'/%3E%3Crect width='1600' height='900' fill='url(%23sun)'/%3E%3Cg filter='url(%23b0)' fill='%237d8f80'%3E%3Cpath d='M742 -20 L755 -20 L728 920 L708 920Z'/%3E%3Cpath d='M741 -20 L753 -20 L750 920 L732 920Z'/%3E%3Cpath d='M261 -20 L273 -20 L267 920 L248 920Z'/%3E%3Cpath d='M1286 -20 L1294 -20 L1310 920 L1298 920Z'/%3E%3Cpath d='M102 -20 L117 -20 L107 920 L85 920Z'/%3E%3Cpath d='M37 -20 L54 -20 L25 920 L-0 920Z'/%3E%3Cpath d='M1034 -20 L1047 -20 L1075 920 L1055 920Z'/%3E%3Cpath d='M-72 -20 L-60 -20 L-25 920 L-44 920Z'/%3E%3Cpath d='M228 -20 L238 -20 L275 920 L260 920Z'/%3E%3Cpath d='M757 -20 L768 -20 L747 920 L729 920Z'/%3E%3Cpath d='M826 -20 L840 -20 L843 920 L823 920Z'/%3E%3Cpath d='M1058 -20 L1069 -20 L1088 920 L1071 920Z'/%3E%3Cpath d='M1672 -20 L1689 -20 L1669 920 L1643 920Z'/%3E%3Cpath d='M1133 -20 L1143 -20 L1165 920 L1150 920Z'/%3E%3Cpath d='M452 -20 L460 -20 L443 920 L431 920Z'/%3E%3Cpath d='M613 -20 L628 -20 L640 920 L617 920Z'/%3E%3Cpath d='M1544 -20 L1559 -20 L1599 920 L1576 920Z'/%3E%3Cpath d='M291 -20 L306 -20 L313 920 L289 920Z'/%3E%3Cpath d='M1590 -20 L1601 -20 L1635 920 L1618 920Z'/%3E%3Cpath d='M999 -20 L1013 -20 L1034 920 L1012 920Z'/%3E%3Cpath d='M118 -20 L129 -20 L98 920 L82 920Z'/%3E%3Cpath d='M1221 -20 L1230 -20 L1250 920 L1237 920Z'/%3E%3Cpath d='M131 -20 L139 -20 L120 920 L108 920Z'/%3E%3Cpath d='M236 -20 L248 -20 L255 920 L236 920Z'/%3E%3Cpath d='M234 -20 L248 -20 L279 920 L257 920Z'/%3E%3Cpath d='M1037 -20 L1046 -20 L1054 920 L1041 920Z'/%3E%3C/g%3E%3Crect width='1600' height='900' fill='url(%23fog)' opacity='1.00'/%3E%3Cg filter='url(%23b1)' fill='%2355665a'%3E%3Cpath d='M331 -20 L350 -20 L321 920 L292 920Z'/%3E%3Cpath d='M1340 -20 L1359 -20 L1337 920 L1307 920Z'/%3E%3Cpath d='M317 -20 L338 -20 L318 920 L286 920Z'/%3E%3Cpath d='M1071 -20 L1087 -20 L1057 920 L1031 920Z'/%3E%3Cpath d='M317 -20 L336 -20 L321 920 L292 920Z'/%3E%3Cpath d='M465 -20 L485 -20 L521 920 L491 920Z'/%3E%3Cpath d='M65 -20 L88 -20 L113 920 L77 920Z'/%3E%3Cpath d='M961 -20 L981 -20 L990 920 L958 920Z'/%3E%3Cpath d='M1584 -20 L1606 -20 L1607 920 L1573 920Z'/%3E%3Cpath d='M1397 -20 L1414 -20 L1444 920 L1417 920Z'/%3E%3Cpath d='M1471 -20 L1498 -20 L1523 920 L1482 920Z'/%3E%3Cpath d='M285 -20 L311 -20 L286 920 L246 920Z'/%3E%3Cpath d='M291 -20 L320 -20 L301 920 L256 920Z'/%3E%3Cpath d='M939 -20 L960 -20 L994 920 L962 920Z'/%3E%3Cpath d='M-27 -20 L2 -20 L29 920 L-16 920Z'/%3E%3Cpath d='M1166 -20 L1185 -20 L1166 920 L1137 920Z'/%3E%3C/g%3E%3Crect width='1600' height='900' fill='url(%23fog)' opacity='0.75'/%3E%3Cg filter='url(%23b2)' fill='%23323f35'%3E%3Cpath d='M925 -20 L960 -20 L992 920 L939 920Z'/%3E%3Cpath d='M1145 -20 L1174 -20 L1201 920 L1157 920Z'/%3E%3Cpath d='M886 -20 L935 -20 L939 920 L865 920Z'/%3E%3Cpath d='M375 -20 L426 -20 L461 920 L383 920Z'/%3E%3Cpath d='M-52 -20 L-18 -20 L-6 920 L-57 920Z'/%3E%3Cpath d='M19 -20 L50 -20 L68 920 L20 920Z'/%3E%3Cpath d='M899 -20 L929 -20 L947 920 L901 920Z'/%3E%3Cpath d='M1458 -20 L1510 -20 L1512 920 L1433 920Z'/%3E%3Cpath d='M1082 -20 L1124 -20 L1161 920 L1097 920Z'/%3E%3Cpath d='M16 -20 L44 -20 L21 920 L-21 920Z'/%3E%3C/g%3E%3Crect width='1600' height='900' fill='url(%23fog)' opacity='0.50'/%3E%3Cg filter='url(%23b3)' fill='%23161d15'%3E%3Cpath d='M1078 -20 L1144 -20 L1196 920 L1095 920Z'/%3E%3Cpath d='M1026 -20 L1076 -20 L1072 920 L996 920Z'/%3E%3Cpath d='M424 -20 L492 -20 L540 920 L437 920Z'/%3E%3Cpath d='M879 -20 L937 -20 L924 920 L834 920Z'/%3E%3C/g%3E%3Cg filter='url(%23bb)' fill='%231c2a1b' opacity='.75'%3E%3Cellipse cx='1179' cy='10' rx='235' ry='77'/%3E%3Cellipse cx='563' cy='9' rx='248' ry='75'/%3E%3Cellipse cx='667' cy='19' rx='244' ry='63'/%3E%3Cellipse cx='1000' cy='-22' rx='210' ry='64'/%3E%3Cellipse cx='128' cy='4' rx='259' ry='75'/%3E%3Cellipse cx='1165' cy='-21' rx='228' ry='63'/%3E%3Cellipse cx='705' cy='24' rx='150' ry='70'/%3E%3Cellipse cx='48' cy='0' rx='198' ry='49'/%3E%3Cellipse cx='1117' cy='-10' rx='214' ry='77'/%3E%3C/g%3E%3Cpath d='M0 720 Q480 675 880 711 T1600 702 V900 H0Z' fill='%23161e14' filter='url(%23b0)'/%3E%3Cg filter='url(%23b1)'%3E%3Cellipse cx='1466' cy='794' rx='16' ry='9' fill='%232c4723' opacity='0.61'/%3E%3Cellipse cx='1069' cy='808' rx='37' ry='7' fill='%23314c26' opacity='0.42'/%3E%3Cellipse cx='1310' cy='871' rx='18' ry='6' fill='%23235230' opacity='0.67'/%3E%3Cellipse cx='189' cy='819' rx='35' ry='11' fill='%23324420' opacity='0.68'/%3E%3Cellipse cx='1341' cy='743' rx='25' ry='11' fill='%2329482a' opacity='0.57'/%3E%3Cellipse cx='1089' cy='863' rx='36' ry='9' fill='%23265620' opacity='0.64'/%3E%3Cellipse cx='1426' cy='728' rx='32' ry='9' fill='%23254832' opacity='0.63'/%3E%3Cellipse cx='1037' cy='801' rx='17' ry='10' fill='%23243825' opacity='0.62'/%3E%3Cellipse cx='1613' cy='743' rx='15' ry='9' fill='%23303a29' opacity='0.69'/%3E%3Cellipse cx='295' cy='815' rx='17' ry='5' fill='%232b432f' opacity='0.60'/%3E%3Cellipse cx='340' cy='876' rx='27' ry='12' fill='%232c4231' opacity='0.70'/%3E%3Cellipse cx='621' cy='878' rx='37' ry='6' fill='%23284122' opacity='0.51'/%3E%3Cellipse cx='1011' cy='902' rx='23' ry='9' fill='%232c4328' opacity='0.51'/%3E%3Cellipse cx='126' cy='893' rx='34' ry='11' fill='%231f4424' opacity='0.43'/%3E%3Cellipse cx='1607' cy='915' rx='27' ry='11' fill='%23264f26' opacity='0.67'/%3E%3Cellipse cx='545' cy='737' rx='24' ry='9' fill='%2324382d' opacity='0.67'/%3E%3Cellipse cx='1319' cy='733' rx='34' ry='6' fill='%23264422' opacity='0.51'/%3E%3Cellipse cx='1473' cy='824' rx='31' ry='8' fill='%232b5830' opacity='0.68'/%3E%3Cellipse cx='1233' cy='808' rx='28' ry='11' fill='%232d3c32' opacity='0.41'/%3E%3Cellipse cx='1377' cy='832' rx='21' ry='8' fill='%232f5724' opacity='0.46'/%3E%3Cellipse cx='1587' cy='825' rx='28' ry='6' fill='%232d4021' opacity='0.53'/%3E%3Cellipse cx='593' cy='828' rx='13' ry='11' fill='%232d5d30' opacity='0.39'/%3E%3Cellipse cx='1121' cy='733' rx='27' ry='8' fill='%23283c26' opacity='0.44'/%3E%3Cellipse cx='173' cy='807' rx='35' ry='11' fill='%232b562e' opacity='0.46'/%3E%3Cellipse cx='665' cy='726' rx='19' ry='10' fill='%231c431f' opacity='0.42'/%3E%3Cellipse cx='-20' cy='777' rx='32' ry='7' fill='%232b4521' opacity='0.52'/%3E%3Cellipse cx='166' cy='822' rx='19' ry='6' fill='%232c5c2b' opacity='0.36'/%3E%3Cellipse cx='655' cy='826' rx='16' ry='6' fill='%23305f2f' opacity='0.57'/%3E%3Cellipse cx='323' cy='829' rx='28' ry='6' fill='%23305829' opacity='0.67'/%3E%3Cellipse cx='973' cy='898' rx='17' ry='10' fill='%23224b21' opacity='0.40'/%3E%3Cellipse cx='183' cy='738' rx='23' ry='8' fill='%2329462f' opacity='0.63'/%3E%3Cellipse cx='297' cy='846' rx='34' ry='6' fill='%232e3f29' opacity='0.67'/%3E%3Cellipse cx='154' cy='821' rx='33' ry='9' fill='%23314e24' opacity='0.63'/%3E%3Cellipse cx='138' cy='727' rx='27' ry='9' fill='%232e552d' opacity='0.40'/%3E%3Cellipse cx='153' cy='754' rx='16' ry='7' fill='%23314221' opacity='0.55'/%3E%3Cellipse cx='1559' cy='812' rx='33' ry='7' fill='%232a3f2b' opacity='0.53'/%3E%3Cellipse cx='313' cy='795' rx='30' ry='5' fill='%23225223' opacity='0.49'/%3E%3Cellipse cx='1202' cy='801' rx='17' ry='6' fill='%232c4e1e' opacity='0.46'/%3E%3Cellipse cx='1307' cy='861' rx='36' ry='9' fill='%23283c30' opacity='0.56'/%3E%3Cellipse cx='942' cy='788' rx='33' ry='7' fill='%231f5723' opacity='0.64'/%3E%3Cellipse cx='184' cy='786' rx='27' ry='8' fill='%23295023' opacity='0.49'/%3E%3Cellipse cx='79' cy='788' rx='25' ry='5' fill='%23274232' opacity='0.67'/%3E%3Cellipse cx='350' cy='909' rx='31' ry='7' fill='%23313a2a' opacity='0.55'/%3E%3Cellipse cx='89' cy='823' rx='26' ry='6' fill='%231f592a' opacity='0.69'/%3E%3Cellipse cx='153' cy='742' rx='19' ry='8' fill='%232c381f' opacity='0.62'/%3E%3Cellipse cx='-22' cy='772' rx='20' ry='7' fill='%232d4f2e' opacity='0.50'/%3E%3Cellipse cx='914' cy='919' rx='30' ry='11' fill='%231e582f' opacity='0.56'/%3E%3Cellipse cx='609' cy='908' rx='23' ry='12' fill='%232b392f' opacity='0.56'/%3E%3Cellipse cx='682' cy='819' rx='20' ry='8' fill='%23253a29' opacity='0.54'/%3E%3Cellipse cx='1061' cy='832' rx='20' ry='10' fill='%2325551e' opacity='0.35'/%3E%3Cellipse cx='944' cy='847' rx='23' ry='10' fill='%231d4628' opacity='0.61'/%3E%3Cellipse cx='937' cy='865' rx='21' ry='11' fill='%23233a2b' opacity='0.60'/%3E%3Cellipse cx='1595' cy='769' rx='27' ry='12' fill='%232a4722' opacity='0.69'/%3E%3Cellipse cx='974' cy='743' rx='29' ry='8' fill='%2322461f' opacity='0.47'/%3E%3Cellipse cx='169' cy='809' rx='31' ry='8' fill='%23244032' opacity='0.55'/%3E%3Cellipse cx='572' cy='869' rx='35' ry='6' fill='%23255122' opacity='0.43'/%3E%3Cellipse cx='805' cy='782' rx='26' ry='11' fill='%23243e26' opacity='0.56'/%3E%3Cellipse cx='1134' cy='758' rx='20' ry='7' fill='%23235b2e' opacity='0.69'/%3E%3Cellipse cx='1436' cy='728' rx='14' ry='7' fill='%2329431e' opacity='0.57'/%3E%3Cellipse cx='334' cy='776' rx='33' ry='11' fill='%23213d2f' opacity='0.43'/%3E%3Cellipse cx='773' cy='791' rx='21' ry='8' fill='%23204e20' opacity='0.63'/%3E%3Cellipse cx='1319' cy='845' rx='34' ry='6' fill='%23295326' opacity='0.49'/%3E%3Cellipse cx='580' cy='851' rx='40' ry='7' fill='%232d4023' opacity='0.50'/%3E%3Cellipse cx='935' cy='812' rx='21' ry='9' fill='%23294e30' opacity='0.55'/%3E%3Cellipse cx='462' cy='875' rx='14' ry='6' fill='%23315431' opacity='0.38'/%3E%3Cellipse cx='791' cy='873' rx='21' ry='11' fill='%23234a29' opacity='0.58'/%3E%3Cellipse cx='576' cy='743' rx='32' ry='9' fill='%23314b26' opacity='0.50'/%3E%3Cellipse cx='730' cy='764' rx='39' ry='10' fill='%232c4a25' opacity='0.38'/%3E%3Cellipse cx='1' cy='855' rx='28' ry='11' fill='%232e4e29' opacity='0.63'/%3E%3Cellipse cx='220' cy='838' rx='17' ry='6' fill='%232a5927' opacity='0.63'/%3E%3Cellipse cx='826' cy='829' rx='28' ry='12' fill='%2330452b' opacity='0.37'/%3E%3Cellipse cx='473' cy='829' rx='21' ry='7' fill='%231f5928' opacity='0.38'/%3E%3Cellipse cx='1058' cy='739' rx='35' ry='8' fill='%23325f25' opacity='0.52'/%3E%3Cellipse cx='528' cy='812' rx='22' ry='11' fill='%23265822' opacity='0.52'/%3E%3Cellipse cx='1312' cy='734' rx='29' ry='5' fill='%23315929' opacity='0.65'/%3E%3Cellipse cx='1361' cy='898' rx='39' ry='9' fill='%232c4f29' opacity='0.60'/%3E%3Cellipse cx='668' cy='804' rx='16' ry='10' fill='%23303e2a' opacity='0.59'/%3E%3Cellipse cx='303' cy='805' rx='20' ry='12' fill='%231d4b2d' opacity='0.46'/%3E%3Cellipse cx='470' cy='751' rx='38' ry='11' fill='%232a3e1e' opacity='0.55'/%3E%3Cellipse cx='485' cy='760' rx='22' ry='9' fill='%232f392d' opacity='0.56'/%3E%3Cellipse cx='702' cy='899' rx='23' ry='11' fill='%23254532' opacity='0.54'/%3E%3Cellipse cx='766' cy='772' rx='37' ry='11' fill='%23265a2f' opacity='0.62'/%3E%3Cellipse cx='771' cy='764' rx='13' ry='12' fill='%23283c2e' opacity='0.63'/%3E%3Cellipse cx='1283' cy='732' rx='38' ry='11' fill='%232b4829' opacity='0.51'/%3E%3Cellipse cx='1158' cy='841' rx='16' ry='6' fill='%23264622' opacity='0.44'/%3E%3Cellipse cx='180' cy='868' rx='29' ry='9' fill='%231d5822' opacity='0.55'/%3E%3Cellipse cx='-38' cy='884' rx='36' ry='11' fill='%231e4229' opacity='0.44'/%3E%3Cellipse cx='123' cy='816' rx='25' ry='12' fill='%232e582f' opacity='0.65'/%3E%3Cellipse cx='-8' cy='758' rx='17' ry='10' fill='%232a4a24' opacity='0.36'/%3E%3Cellipse cx='843' cy='752' rx='35' ry='7' fill='%2325512a' opacity='0.38'/%3E%3Cellipse cx='1635' cy='853' rx='14' ry='6' fill='%23204a21' opacity='0.58'/%3E%3Cellipse cx='1214' cy='877' rx='15' ry='8' fill='%2328542d' opacity='0.43'/%3E%3Cellipse cx='150' cy='874' rx='36' ry='11' fill='%23225b31' opacity='0.40'/%3E%3Cellipse cx='592' cy='828' rx='20' ry='7' fill='%23285f2f' opacity='0.58'/%3E%3Cellipse cx='277' cy='795' rx='15' ry='7' fill='%23244730' opacity='0.51'/%3E%3Cellipse cx='517' cy='885' rx='15' ry='6' fill='%231f5f22' opacity='0.59'/%3E%3Cellipse cx='262' cy='800' rx='35' ry='9' fill='%231e4221' opacity='0.43'/%3E%3Cellipse cx='1619' cy='807' rx='34' ry='7' fill='%2329412e' opacity='0.40'/%3E%3Cellipse cx='1248' cy='884' rx='23' ry='7' fill='%23294431' opacity='0.36'/%3E%3Cellipse cx='990' cy='784' rx='34' ry='7' fill='%232f502e' opacity='0.36'/%3E%3Cellipse cx='277' cy='781' rx='24' ry='9' fill='%23224c2e' opacity='0.47'/%3E%3Cellipse cx='1346' cy='842' rx='16' ry='10' fill='%2325492f' opacity='0.43'/%3E%3Cellipse cx='801' cy='748' rx='32' ry='12' fill='%232c5e24' opacity='0.55'/%3E%3Cellipse cx='1014' cy='760' rx='14' ry='7' fill='%232e382b' opacity='0.59'/%3E%3Cellipse cx='114' cy='895' rx='19' ry='11' fill='%232a4c22' opacity='0.43'/%3E%3Cellipse cx='873' cy='832' rx='28' ry='7' fill='%23265b31' opacity='0.40'/%3E%3Cellipse cx='445' cy='899' rx='19' ry='9' fill='%23213723' opacity='0.56'/%3E%3Cellipse cx='723' cy='801' rx='34' ry='12' fill='%23313b22' opacity='0.46'/%3E%3Cellipse cx='994' cy='848' rx='33' ry='6' fill='%23294f2c' opacity='0.36'/%3E%3Cellipse cx='609' cy='834' rx='17' ry='9' fill='%23245825' opacity='0.55'/%3E%3Cellipse cx='50' cy='877' rx='32' ry='11' fill='%23284c2d' opacity='0.56'/%3E%3Cellipse cx='540' cy='899' rx='38' ry='9' fill='%23295527' opacity='0.52'/%3E%3Cellipse cx='1368' cy='891' rx='23' ry='8' fill='%232e5421' opacity='0.67'/%3E%3Cellipse cx='515' cy='824' rx='24' ry='5' fill='%231d5827' opacity='0.60'/%3E%3Cellipse cx='1190' cy='840' rx='33' ry='7' fill='%232e5220' opacity='0.44'/%3E%3Cellipse cx='367' cy='895' rx='39' ry='8' fill='%231f532e' opacity='0.67'/%3E%3Cellipse cx='475' cy='799' rx='19' ry='5' fill='%23315929' opacity='0.65'/%3E%3Cellipse cx='907' cy='753' rx='30' ry='8' fill='%231f5120' opacity='0.38'/%3E%3Cellipse cx='168' cy='828' rx='39' ry='5' fill='%23233f27' opacity='0.36'/%3E%3Cellipse cx='65' cy='899' rx='35' ry='8' fill='%23274230' opacity='0.43'/%3E%3Cellipse cx='12' cy='900' rx='21' ry='8' fill='%232b4a24' opacity='0.42'/%3E%3Cellipse cx='288' cy='888' rx='22' ry='8' fill='%23213a32' opacity='0.66'/%3E%3Cellipse cx='299' cy='846' rx='17' ry='11' fill='%231d5a32' opacity='0.39'/%3E%3Cellipse cx='1575' cy='775' rx='24' ry='11' fill='%23264b2c' opacity='0.50'/%3E%3Cellipse cx='335' cy='781' rx='32' ry='6' fill='%23214125' opacity='0.53'/%3E%3Cellipse cx='1288' cy='795' rx='31' ry='11' fill='%232e492e' opacity='0.43'/%3E%3Cellipse cx='1464' cy='756' rx='18' ry='6' fill='%23314a20' opacity='0.51'/%3E%3Cellipse cx='700' cy='826' rx='27' ry='5' fill='%232f3b30' opacity='0.45'/%3E%3Cellipse cx='671' cy='834' rx='17' ry='12' fill='%23224725' opacity='0.41'/%3E%3Cellipse cx='8' cy='878' rx='16' ry='11' fill='%232f5a2c' opacity='0.67'/%3E%3Cellipse cx='606' cy='906' rx='26' ry='6' fill='%232d5c32' opacity='0.67'/%3E%3Cellipse cx='1066' cy='877' rx='26' ry='9' fill='%23304b2e' opacity='0.61'/%3E%3Cellipse cx='252' cy='876' rx='17' ry='9' fill='%2323592c' opacity='0.54'/%3E%3Cellipse cx='1281' cy='878' rx='19' ry='8' fill='%23234730' opacity='0.56'/%3E%3Cellipse cx='19' cy='839' rx='32' ry='9' fill='%23214728' opacity='0.40'/%3E%3Cellipse cx='982' cy='881' rx='26' ry='10' fill='%231c3820' opacity='0.39'/%3E%3Cellipse cx='916' cy='829' rx='34' ry='7' fill='%2320421f' opacity='0.46'/%3E%3Cellipse cx='1129' cy='884' rx='33' ry='10' fill='%232e392d' opacity='0.38'/%3E%3Cellipse cx='248' cy='771' rx='16' ry='10' fill='%232f572c' opacity='0.37'/%3E%3Cellipse cx='744' cy='860' rx='32' ry='12' fill='%2320512d' opacity='0.61'/%3E%3C/g%3E%3Cg filter='url(%23b3)' fill='none' stroke-linecap='round'%3E%3Crect y='558' width='1600' height='270' fill='url(%23fog)' opacity='.7'/%3E%3Cpath d='M961 792 Q983 744 1022 771' stroke='%23336934' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M967 781 l7 -18 M967 781 l18 5' stroke='%23336934' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M973 773 l6 -16 M973 773 l16 5' stroke='%23336934' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M980 766 l6 -14 M980 766 l14 4' stroke='%23336934' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M987 763 l5 -12 M987 763 l12 4' stroke='%23336934' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M995 761 l4 -10 M995 761 l10 3' stroke='%23336934' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1003 762 l3 -8 M1003 762 l8 2' stroke='%23336934' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1012 765 l2 -6 M1012 765 l6 2' stroke='%23336934' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M656 845 Q636 801 600 826' stroke='%233b783a' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M651 835 l-7 -18 M651 835 l-18 5' stroke='%233b783a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M645 828 l-6 -16 M645 828 l-16 5' stroke='%233b783a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M639 822 l-6 -14 M639 822 l-14 4' stroke='%233b783a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M632 818 l-5 -12 M632 818 l-12 4' stroke='%233b783a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M625 817 l-4 -10 M625 817 l-10 3' stroke='%233b783a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M617 818 l-3 -8 M617 818 l-8 2' stroke='%233b783a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M609 821 l-2 -6 M609 821 l-6 2' stroke='%233b783a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1497 906 Q1479 865 1445 888' stroke='%23357a34' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M1492 897 l-7 -18 M1492 897 l-18 5' stroke='%23357a34' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1487 889 l-6 -16 M1487 889 l-16 5' stroke='%23357a34' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1481 884 l-6 -14 M1481 884 l-14 4' stroke='%23357a34' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1475 881 l-5 -12 M1475 881 l-12 4' stroke='%23357a34' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1468 880 l-4 -10 M1468 880 l-10 3' stroke='%23357a34' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1461 880 l-3 -8 M1461 880 l-8 2' stroke='%23357a34' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1453 883 l-2 -6 M1453 883 l-6 2' stroke='%23357a34' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M669 786 Q650 742 615 767' stroke='%233c8740' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M664 776 l-7 -18 M664 776 l-18 5' stroke='%233c8740' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M659 768 l-6 -16 M659 768 l-16 5' stroke='%233c8740' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M653 763 l-6 -14 M653 763 l-14 4' stroke='%233c8740' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M646 759 l-5 -12 M646 759 l-12 4' stroke='%233c8740' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M639 758 l-4 -10 M639 758 l-10 3' stroke='%233c8740' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M631 759 l-3 -8 M631 759 l-8 2' stroke='%233c8740' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M623 762 l-2 -6 M623 762 l-6 2' stroke='%233c8740' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M349 796 Q325 740 280 771' stroke='%23447f3f' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M343 783 l-7 -18 M343 783 l-18 5' stroke='%23447f3f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M336 773 l-6 -16 M336 773 l-16 5' stroke='%23447f3f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M328 766 l-6 -14 M328 766 l-14 4' stroke='%23447f3f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M320 762 l-5 -12 M320 762 l-12 4' stroke='%23447f3f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M311 760 l-4 -10 M311 760 l-10 3' stroke='%23447f3f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M301 761 l-3 -8 M301 761 l-8 2' stroke='%23447f3f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M291 765 l-2 -6 M291 765 l-6 2' stroke='%23447f3f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1478 798 Q1505 736 1556 771' stroke='%23387539' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M1485 784 l7 -18 M1485 784 l18 5' stroke='%23387539' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1493 773 l6 -16 M1493 773 l16 5' stroke='%23387539' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1502 765 l6 -14 M1502 765 l14 4' stroke='%23387539' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1511 760 l5 -12 M1511 760 l12 4' stroke='%23387539' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1521 758 l4 -10 M1521 758 l10 3' stroke='%23387539' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1532 760 l3 -8 M1532 760 l8 2' stroke='%23387539' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1543 764 l2 -6 M1543 764 l6 2' stroke='%23387539' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1250 803 Q1268 763 1300 786' stroke='%234b7a32' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M1255 794 l7 -18 M1255 794 l18 5' stroke='%234b7a32' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1260 787 l6 -16 M1260 787 l16 5' stroke='%234b7a32' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1265 782 l6 -14 M1265 782 l14 4' stroke='%234b7a32' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1271 779 l5 -12 M1271 779 l12 4' stroke='%234b7a32' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1278 778 l4 -10 M1278 778 l10 3' stroke='%234b7a32' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1285 779 l3 -8 M1285 779 l8 2' stroke='%234b7a32' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1292 781 l2 -6 M1292 781 l6 2' stroke='%234b7a32' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M768 828 Q793 772 839 804' stroke='%2341773c' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M775 816 l7 -18 M775 816 l18 5' stroke='%2341773c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M782 806 l6 -16 M782 806 l16 5' stroke='%2341773c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M790 799 l6 -14 M790 799 l14 4' stroke='%2341773c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M798 794 l5 -12 M798 794 l12 4' stroke='%2341773c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M807 792 l4 -10 M807 792 l10 3' stroke='%2341773c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M817 793 l3 -8 M817 793 l8 2' stroke='%2341773c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M828 797 l2 -6 M828 797 l6 2' stroke='%2341773c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1589 866 Q1606 828 1637 850' stroke='%233e762f' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M1594 858 l7 -18 M1594 858 l18 5' stroke='%233e762f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1599 851 l6 -16 M1599 851 l16 5' stroke='%233e762f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1604 846 l6 -14 M1604 846 l14 4' stroke='%233e762f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1610 843 l5 -12 M1610 843 l12 4' stroke='%233e762f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1616 842 l4 -10 M1616 842 l10 3' stroke='%233e762f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1623 842 l3 -8 M1623 842 l8 2' stroke='%233e762f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1630 845 l2 -6 M1630 845 l6 2' stroke='%233e762f' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M75 812 Q98 760 140 789' stroke='%23426e35' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M81 800 l7 -18 M81 800 l18 5' stroke='%23426e35' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M88 791 l6 -16 M88 791 l16 5' stroke='%23426e35' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M95 784 l6 -14 M95 784 l14 4' stroke='%23426e35' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M103 780 l5 -12 M103 780 l12 4' stroke='%23426e35' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M111 778 l4 -10 M111 778 l10 3' stroke='%23426e35' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M120 779 l3 -8 M120 779 l8 2' stroke='%23426e35' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M130 783 l2 -6 M130 783 l6 2' stroke='%23426e35' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M819 851 Q802 811 769 833' stroke='%233d6a31' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M815 842 l-7 -18 M815 842 l-18 5' stroke='%233d6a31' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M810 835 l-6 -16 M810 835 l-16 5' stroke='%233d6a31' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M804 830 l-6 -14 M804 830 l-14 4' stroke='%233d6a31' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M798 826 l-5 -12 M798 826 l-12 4' stroke='%233d6a31' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M791 825 l-4 -10 M791 825 l-10 3' stroke='%233d6a31' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M784 826 l-3 -8 M784 826 l-8 2' stroke='%233d6a31' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M777 829 l-2 -6 M777 829 l-6 2' stroke='%233d6a31' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1165 880 Q1140 823 1094 855' stroke='%23498330' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M1158 867 l-7 -18 M1158 867 l-18 5' stroke='%23498330' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1151 857 l-6 -16 M1151 857 l-16 5' stroke='%23498330' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1143 850 l-6 -14 M1143 850 l-14 4' stroke='%23498330' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1135 845 l-5 -12 M1135 845 l-12 4' stroke='%23498330' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1126 844 l-4 -10 M1126 844 l-10 3' stroke='%23498330' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1116 845 l-3 -8 M1116 845 l-8 2' stroke='%23498330' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1105 848 l-2 -6 M1105 848 l-6 2' stroke='%23498330' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M33 818 Q53 771 91 798' stroke='%233e7335' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M38 807 l7 -18 M38 807 l18 5' stroke='%233e7335' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M44 799 l6 -16 M44 799 l16 5' stroke='%233e7335' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M50 793 l6 -14 M50 793 l14 4' stroke='%233e7335' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M57 790 l5 -12 M57 790 l12 4' stroke='%233e7335' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M65 788 l4 -10 M65 788 l10 3' stroke='%233e7335' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M73 789 l3 -8 M73 789 l8 2' stroke='%233e7335' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M81 792 l2 -6 M81 792 l6 2' stroke='%233e7335' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1233 845 Q1215 803 1181 826' stroke='%2345703c' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M1228 835 l-7 -18 M1228 835 l-18 5' stroke='%2345703c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1223 828 l-6 -16 M1223 828 l-16 5' stroke='%2345703c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1217 823 l-6 -14 M1217 823 l-14 4' stroke='%2345703c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1211 819 l-5 -12 M1211 819 l-12 4' stroke='%2345703c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1204 818 l-4 -10 M1204 818 l-10 3' stroke='%2345703c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1197 819 l-3 -8 M1197 819 l-8 2' stroke='%2345703c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M1189 822 l-2 -6 M1189 822 l-6 2' stroke='%2345703c' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M65 795 Q51 762 24 780' stroke='%233b763a' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M62 787 l-7 -18 M62 787 l-18 5' stroke='%233b763a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M57 781 l-6 -16 M57 781 l-16 5' stroke='%233b763a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M53 777 l-6 -14 M53 777 l-14 4' stroke='%233b763a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M48 774 l-5 -12 M48 774 l-12 4' stroke='%233b763a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M42 773 l-4 -10 M42 773 l-10 3' stroke='%233b763a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M37 774 l-3 -8 M37 774 l-8 2' stroke='%233b763a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M31 776 l-2 -6 M31 776 l-6 2' stroke='%233b763a' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M766 868 Q784 826 818 850' stroke='%23407e39' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M771 859 l7 -18 M771 859 l18 5' stroke='%23407e39' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M776 851 l6 -16 M776 851 l16 5' stroke='%23407e39' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M782 846 l6 -14 M782 846 l14 4' stroke='%23407e39' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M788 843 l5 -12 M788 843 l12 4' stroke='%23407e39' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M795 841 l4 -10 M795 841 l10 3' stroke='%23407e39' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M802 842 l3 -8 M802 842 l8 2' stroke='%23407e39' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M810 845 l2 -6 M810 845 l6 2' stroke='%23407e39' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M236 802 Q257 753 297 780' stroke='%23407531' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M241 791 l7 -18 M241 791 l18 5' stroke='%23407531' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M247 782 l6 -16 M247 782 l16 5' stroke='%23407531' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M254 776 l6 -14 M254 776 l14 4' stroke='%23407531' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M262 772 l5 -12 M262 772 l12 4' stroke='%23407531' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M270 770 l4 -10 M270 770 l10 3' stroke='%23407531' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M278 771 l3 -8 M278 771 l8 2' stroke='%23407531' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M287 775 l2 -6 M287 775 l6 2' stroke='%23407531' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M618 892 Q603 856 574 876' stroke='%233d7440' stroke-width='2.5' opacity='.6'/%3E%3Cpath d='M614 884 l-7 -18 M614 884 l-18 5' stroke='%233d7440' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M610 878 l-6 -16 M610 878 l-16 5' stroke='%233d7440' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M605 873 l-6 -14 M605 873 l-14 4' stroke='%233d7440' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M600 870 l-5 -12 M600 870 l-12 4' stroke='%233d7440' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M594 869 l-4 -10 M594 869 l-10 3' stroke='%233d7440' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M588 870 l-3 -8 M588 870 l-8 2' stroke='%233d7440' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M581 872 l-2 -6 M581 872 l-6 2' stroke='%233d7440' stroke-width='1.6' opacity='.55'/%3E%3C/g%3E%3Crect width='1600' height='900' fill='url(%23vig)'/%3E%3C/svg%3E");
+  background-size: cover;
+  background-position: center;
 }
 
-/* The status bar: solid, a blue rule under it, the brand in Arch blue. */
+/* The status bar: translucent, no rule, the mark in cyan, search as a pill. */
 [data-os-desktop][data-look="arch"] [data-os-bar] {
   position: relative;
   z-index: 2;
-  background-color: #0b0d10;
-  box-shadow: 0 1px 0 0 var(--arch-blue);
+  background-color: rgb(27 31 39 / 0.9);
+  box-shadow: none;
 }
 [data-os-desktop][data-look="arch"] [data-os-bar] > button[aria-label^="Overview"] > span:last-child {
-  color: var(--arch-blue);
+  color: var(--arch-cyan);
 }
 [data-os-desktop][data-look="arch"] [data-os-bar] > button[aria-label^="Overview"] > span:first-child {
-  border-radius: 0;
-  background: var(--arch-blue);
+  background: var(--arch-cyan);
+}
+[data-os-desktop][data-look="arch"] [data-os-bar] button[aria-label^="Search or ask"] {
+  border-radius: 999px;
+  border-color: transparent;
+  background-color: #2a2f38;
 }
 
-/* Windows: tiles with a 1px blue edge and no rounding, as a tiling manager draws them. */
-[data-os-desktop][data-look="arch"] [data-os-window] {
-  border-radius: 0;
-  border: 1px solid rgb(23 147 209 / 0.55);
-  box-shadow: 0 16px 32px -12px rgb(0 0 0 / 0.7);
+/* Windows: floating, rounded, a soft shadow; full screen stays square. The title
+   bar a step lighter than the body, Close a red circle. */
+[data-os-desktop][data-look="arch"] [data-os-window]:not(.rounded-none) {
+  border-radius: 0.5rem;
+  border-color: rgb(255 255 255 / 0.06);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.6);
 }
 [data-os-desktop][data-look="arch"] [data-os-titlebar] {
-  background-color: #0b0d10;
-  box-shadow: 0 1px 0 0 rgb(23 147 209 / 0.3);
+  background-color: #262a33;
+  box-shadow: none;
+}
+[data-os-desktop][data-look="arch"] [data-os-titlebar] button[aria-label="Close"] {
+  width: 1rem;
+  height: 1rem;
+  min-width: 0;
+  margin-inline: 0.25rem;
+  border-radius: 999px;
+  background-color: var(--color-danger);
+  color: #1d2129;
+}
+[data-os-desktop][data-look="arch"] [data-os-titlebar] button[aria-label="Close"] svg {
+  width: 0.625rem;
+  height: 0.625rem;
+  stroke-width: 3;
 }
 
-/* The dock: a square case of square keys. */
+/* The dock: a small dark case of round keys, each filled with its app's colour
+   (the colours are Halo's list), the one in front ringed in cyan. */
 [data-os-desktop][data-look="arch"] [data-os-dock] {
-  border-radius: 0;
-  border: 1px solid rgb(23 147 209 / 0.45);
-  background-color: #0b0d10;
+  border-radius: 0.5rem;
+  border-color: transparent;
+  background-color: rgb(27 31 39 / 0.75);
+}
+[data-os-desktop][data-look="arch"] [data-os-dock] :is([data-dock-button], [data-dock-tile]) {
+  border-radius: 999px;
 }
 [data-os-desktop][data-look="arch"] [data-os-dock] [data-dock-tile] {
-  border-radius: 0;
+  background-color: var(--app);
+  color: #ffffff;
+}
+[data-os-desktop][data-look="arch"] [data-os-dock] [data-dock-button]:hover [data-dock-tile] {
+  background-color: color-mix(in oklab, var(--app) 85%, white);
 }
 [data-os-desktop][data-look="arch"] [data-os-dock] button[aria-current] [data-dock-tile] {
-  box-shadow: inset 0 -2px 0 0 var(--arch-blue);
+  box-shadow: 0 0 0 2px var(--arch-cyan);
+}
+@media (min-width: 768px) {
+  [data-os-desktop][data-look="arch"] [data-os-dock] {
+    gap: 0.5rem;
+    padding: 0.375rem;
+  }
+  [data-os-desktop][data-look="arch"] [data-os-dock] :is([data-dock-button], [data-dock-tile]) {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
-/* The composer: a square frame with the blue edge. */
+/* The composer: the window's own card, rounded. */
 [data-os-desktop][data-look="arch"] [data-os-ground] [data-slot="composer"] {
-  border-radius: 0;
-  border: 1px solid rgb(23 147 209 / 0.55);
-  background-color: #161a20;
+  border-radius: 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background-color: #21252d;
+}
+
+/* Arch's own parts on the bar (arch.tsx): the workspace dots, and each module's icon in its colour. */
+[data-os-desktop][data-look="arch"] [data-arch-dot="shown"] { border-color: #98c379; background-color: #98c379; }
+[data-os-desktop][data-look="arch"] [data-arch-dot="used"] { border-color: #61afef; }
+[data-os-desktop][data-look="arch"] [data-arch-dot="empty"] { border-color: rgb(97 175 239 / 0.45); }
+[data-os-desktop][data-look="arch"] [data-arch-tone="cyan"] { color: #61afef; }
+[data-os-desktop][data-look="arch"] [data-arch-tone="green"] { color: #98c379; }
+[data-os-desktop][data-look="arch"] [data-arch-tone="yellow"] { color: #e5c07b; }
+[data-os-desktop][data-look="arch"] [data-arch-tone="violet"] { color: #c678dd; }
+
+/* App icons inside windows (a file's app in the Library, a window's own in its title bar): filled
+   with the app's colour, the glyph white, as the dock's keys. A file no app opens: a slate tile. */
+[data-os-desktop][data-look="arch"] [data-os-window] [data-app-icon] {
+  border-radius: 0.375rem;
+  background-color: color-mix(in oklab, var(--app) 80%, black);
+  color: #ffffff;
+}
+[data-os-desktop][data-look="arch"] [data-file-ext] {
+  border-radius: 0.375rem;
+  background-color: #3b4252;
+  color: #c8ccd4;
 }

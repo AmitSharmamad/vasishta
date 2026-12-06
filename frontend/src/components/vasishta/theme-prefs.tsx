@@ -628,7 +628,7 @@ export function ThemePrefs() {
         />
       </SettingsSection>
 
-      <SettingsSection level={3} id="reset" title="Reset" description="Back to Halo in Graphite and every other default on this page.">
+      <SettingsSection level={3} id="reset" title="Reset" description="Back to Arch and every other default on this page.">
         <Button
           variant="outline"
           className="self-start"

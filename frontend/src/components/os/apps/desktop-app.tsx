@@ -11,6 +11,7 @@ import type { AppRow, ChatRow, Entry, FileRow, MemoryRow, ServiceRow } from "@/l
 import type { ModelChoices } from "@/components/chat/console";
 import type { Listed } from "@/lib/store";
 import type { Help } from "@/lib/help";
+import type { Charts } from "@/lib/benchmark";
 import { FilesBrowser } from "./files";
 import { InstallerApp } from "./installer";
 import { PackageApp, type Opened } from "./package-app";
@@ -18,6 +19,7 @@ import { SandboxBrowser } from "./sandbox";
 import { ApplicationsApp } from "./applications";
 import { StoreApp } from "./store";
 import { MonitorApp, type Running } from "./monitor";
+import { BenchmarkApp } from "./benchmark";
 import { MediaApp } from "./media-app";
 import { NotepadApp } from "./notepad";
 import { ChatsApp } from "./chats";
@@ -40,6 +42,7 @@ export type DesktopAppData =
   | { kind: "store"; catalog: Listed[] }
   | { kind: "package"; name: string; entry: string; file: Opened | null }
   | { kind: "monitor"; running: Running }
+  | { kind: "benchmark"; charts: Charts }
   | { kind: "terminal" }
   | { kind: "music"; files: FileRow[] }
   | { kind: "videos"; files: FileRow[] }
@@ -67,6 +70,7 @@ export function DesktopApp({ app }: { app: DesktopAppData }) {
   if (app.kind === "installer") return <InstallerApp key={app.remove ?? app.file?.path ?? ""} file={app.file} remove={app.remove} />;
   if (app.kind === "package") return <PackageApp name={app.name} entry={app.entry} file={app.file} />;
   if (app.kind === "monitor") return <MonitorApp running={app.running} />;
+  if (app.kind === "benchmark") return <BenchmarkApp charts={app.charts} />;
   if (app.kind === "music") return <MediaApp app="/music" files={app.files} />;
   if (app.kind === "videos") return <MediaApp app="/videos" files={app.files} />;
   if (app.kind === "youtube") return <MediaApp app="/youtube" />;

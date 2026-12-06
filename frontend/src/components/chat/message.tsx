@@ -280,7 +280,7 @@ export function AssistantAnswer({
   const plain = () => {
     const prose = root.current?.firstElementChild;
     const item = copyItem("Copy as plain text", prose instanceof HTMLElement ? prose.innerText : entry.text, "answer");
-    if (item !== "rule") item.onSelect();
+    item.onSelect();
   };
   // An earlier answer's footer shows on hover; the menu can keep it in view.
   const [revealed, reveal] = useState(false);
