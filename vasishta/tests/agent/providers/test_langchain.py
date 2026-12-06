@@ -175,6 +175,19 @@ async def test_without_the_window_no_pointer_tool_is_bound_and_no_section_is_tol
     assert "--- memory ---" in told
 
 
+async def test_without_memory_no_memory_tool_is_bound_and_no_section_is_told(
+    host: Host, connection: Connection
+) -> None:
+    quiet = replace(host, config=host.config.model_copy(update={"memory": False}))
+    names = [tool.name for tool in bound_over(quiet, Transaction(connection).connections)]
+    assert "recall" not in names
+    assert "rest" in names
+    told = prompt(window=True, memory=False)
+    assert "--- memory ---" not in told
+    assert "--- injected ---" not in told
+    assert "--- window ---" in told
+
+
 def test_without_injection_the_model_is_not_told_memories_are_shown_unasked() -> None:
     told = prompt(window=True, inject=False)
     assert "--- injected ---" not in told

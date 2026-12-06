@@ -74,12 +74,14 @@ class Config(BaseModel):
     response_chars: int = 16_000
     #: The context window the model is told its fill against, tokens.
     #: TODO: the model's own limit, once the provider says it, instead of one number for all.
-    window_tokens: int = 32_000
+    window_tokens: int = 512_000
     #: Whether the model pages its own window: pointers, fold, unfold, read and the fill line.
     window: bool = True
     #: Whether memories are shown to the model unasked before each of its calls; off, it recalls
     #: by hand and what it names is still counted. A block costs tokens, so this is a choice.
     inject: bool = True
+    #: Whether the agent has a memory: the tools that work on it and their part of what it is told.
+    memory: bool = True
     #: How long a sign-in lasts before the user signs in again.
     token_days: int = 30
     #: The admin's email: the one sign-up /setup takes, and the only user who adds the others.
@@ -126,6 +128,7 @@ def load() -> Config:
             "model_timeout_s": "VASISHTA_MODEL_TIMEOUT_S",
             "window": "VASISHTA_WINDOW",
             "inject": "VASISHTA_MEMORY_INJECT",
+            "memory": "VASISHTA_MEMORY",
             "admin_email": "VASISHTA_ADMIN_EMAIL",
         }
     )

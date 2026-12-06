@@ -13,6 +13,7 @@ from pydantic_core import to_json
 
 from vasishta.agent.providers.langchain import window
 from vasishta.agent.providers.langchain.owner import user_of
+from vasishta.agent.tools.kernel import forget, recall, remember, revise
 from vasishta.agent.tools.signature import SIGNATURES, Signature, malformed
 from vasishta.host import Connections, Host
 from vasishta.world.core.refusals import Refused, envelope
@@ -24,6 +25,8 @@ from vasishta.world.services.search.call import Found
 Answered = tuple[str, dict[str, object]]
 #: How a call went that answered with neither a status nor an exit code.
 ANSWERED = "answered"
+#: The tools that work on memory; the agent is given them only when memory is on.
+MEMORY = (remember.NAME, recall.NAME, revise.NAME, forget.NAME)
 
 
 def went(result: object) -> str:
@@ -93,7 +96,10 @@ class Pause:
 def tools(
     host: Host, connections: Connections, saver: BaseCheckpointSaver[str]
 ) -> list[StructuredTool]:
-    """Every signature as a tool over the host, then the window's tools over the chats."""
+    """Every signature as a tool over the host, then the window's tools over the chats.
+
+    Memory's tools and the window's are bound only when their switch is on.
+    """
     bound = [
         StructuredTool.from_function(
             coroutine=Tool(host, connections, one).invoke,
@@ -104,6 +110,7 @@ def tools(
             response_format="content_and_artifact",
         )
         for one in SIGNATURES
+        if host.config.memory or one.name not in MEMORY
     ]
     return [*bound, *(window.tools(saver) if host.config.window else [])]
 

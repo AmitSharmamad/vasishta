@@ -80,7 +80,8 @@ class Shown:
 
     async def instructions(self) -> PlainTextResponse:
         """GET /instructions: what the model is told, as the user may read it."""
-        return PlainTextResponse(prompt(window=self.config.window, inject=self.config.inject))
+        c = self.config
+        return PlainTextResponse(prompt(window=c.window, inject=c.inject, memory=c.memory))
 
     async def settings(self) -> Settings:
         """GET /settings: the deployment's values, keys as tails, the password cut out."""

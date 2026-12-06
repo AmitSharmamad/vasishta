@@ -39,10 +39,10 @@ async def saver(config: Config) -> AsyncIterator[AsyncPostgresSaver]:
         yield kept
 
 
-def prompt(*, window: bool, inject: bool = True) -> str:
-    """What the model is told; a fenced part only when its switch is on: window, injected."""
+def prompt(*, window: bool, inject: bool = True, memory: bool = True) -> str:
+    """What the model is told; a fenced part only if its switch is on: window, injected, memory."""
     text = INSTRUCTIONS.read_text()
-    for name, told in (("window", window), ("injected", inject)):
+    for name, told in (("window", window), ("injected", inject), ("memory", memory)):
         if told:
             continue
         head, _, rest = text.partition(f"--- {name} ---\n")
@@ -82,7 +82,7 @@ def graphs(host: Host, checkpointer: BaseCheckpointSaver[str]) -> tuple[Graph, d
     ]
     if config.window:
         kept.insert(2, Pointers(config.window_tokens))
-    told = prompt(window=config.window, inject=config.inject)
+    told = prompt(window=config.window, inject=config.inject, memory=config.memory)
     graph = agent(model(config), bound, kept, checkpointer, told)
     named = {name: agent(model(config, name), bound, kept, checkpointer, told) for name in MODELS}
     return graph, named
