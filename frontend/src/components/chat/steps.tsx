@@ -140,7 +140,7 @@ export function Step({
   const elapsed = useElapsed(entry.startedAt, entry.endedAt, running);
   // Under a tenth of a second says so, instead of a 0.0s that reads as nothing.
   const took = elapsed === "0.0s" ? "<0.1s" : (elapsed ?? "");
-  const reading = pending ? null : readResponse({ name: entry.name, body, failed, args: entry.args, onOpenFile });
+  const reading = pending ? null : readResponse({ name: entry.name, body, failed, args: entry.args, onOpenFile, live: watched });
   const [view, setView] = useState<string | null>(null);
   const current = reading?.views.find((v) => v.key === view) ?? reading?.views[0];
   const jumped = hash !== null && target?.hash === hash && target.n > dismissed;

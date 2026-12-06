@@ -179,21 +179,6 @@ export type AskArgs = {
 /** null = the user dismissed the question and the agent moved on. */
 export type AskResult = { answer: boolean | string | string[] | null; freeform?: boolean };
 
-// --- presentation ---------------------------------------------------------------
-
-export type ComponentsArgs = { query?: string };
-
-/** One catalog row as the components tool answers it: its props as JSON
- *  Schema when the row was matched, absent in a bare listing. */
-export type ComponentRow = { name: string; description: string; props?: Record<string, Json>; children?: boolean };
-
-export type ComponentsResult = { count: number; components: ComponentRow[] };
-
-/** A render call's arguments are json-render's spec itself. */
-export type RenderArgs = { root: string; elements: Record<string, { type: string; props?: Record<string, Json>; children?: string[] }> };
-
-export type RenderResult = { elements: number };
-
 export type MediaArgs = {
   staged_file: string;
   action?: "play" | "pause" | "stop" | "seek";

@@ -34,8 +34,7 @@ export type Pause = Extract<Entry, { kind: "permission" | "access" | "signin" }>
 
 /** The entries a fold gathers: everything the agent does that isn't said. */
 export function isWork(entry: Entry | undefined): entry is Extract<Entry, { kind: "thinking" | "tool" | "memories" }> {
-  // A render call is a drawing, not work: it stands in the thread where it sits.
-  return entry?.kind === "thinking" || (entry?.kind === "tool" && entry.name !== "render") || entry?.kind === "memories";
+  return entry?.kind === "thinking" || entry?.kind === "tool" || entry?.kind === "memories";
 }
 
 /** A pause for a person that can sit on the rail once it is answered: tool

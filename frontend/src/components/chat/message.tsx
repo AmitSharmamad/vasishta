@@ -8,8 +8,7 @@
 // card, which takes the decision), the taint approval pointer, and the
 // error / auth / note rows.
 import Link from "next/link";
-import dynamic from "next/dynamic";
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useDeferredValue, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import { Icons } from "@/lib/icons";
 import { serviceHref } from "@/lib/gate";
@@ -39,14 +38,10 @@ import {
 } from "@/lib/chat-stream";
 import { isGlobal } from "@/lib/pauses";
 import type { PermissionDecision } from "@/lib/permission";
-import { usePrefs } from "@/lib/prefs";
 import { ContinuedLine, OpeningCard } from "./continued";
 import { Step, seconds } from "./steps";
 import { SignInCard } from "./signin-card";
 import { Caret } from "./caret";
-import { parseJson } from "./code";
-import { specOf } from "./render/drawing";
-import { splitAnswer } from "./render/split";
 import { cn } from "@/lib/utils";
 import { Mark } from "@/lib/marks";
 import { Settled, WaitCard } from "./wait-card";
@@ -55,18 +50,6 @@ import { usePointers } from "./pointers";
 import { ToolGlyph } from "./tool-icons";
 import { Frame, plural } from "./tools/kit";
 import { Kind } from "./tools/memory";
-
-// An answer that carries SpecStream lines draws them (render/composed.tsx);
-// the renderer loads only for such an answer, so prose-only chats never pay
-// for it. The Agent view keeps the raw text, lines and all.
-const Drawing = dynamic(() => import("./render/drawing").then((m) => m.Drawing), {
-  ssr: false,
-  loading: () => null,
-});
-const Composed = dynamic(() => import("./render/composed").then((m) => m.Composed), {
-  ssr: false,
-  loading: () => null,
-});
 
 export { Caret };
 
@@ -101,29 +84,6 @@ function UsageMeter({ u }: { u: Usage }) {
  *  entry while a turn is in flight — it keeps the live thinking block open and the
  *  answer's caret blinking; `isLast`/`busy` let a pause know whether it's still the
  *  thing the thread is waiting on. */
-/** A render call is drawn where it sits — its arguments are the spec — in
- *  the Human view; the Agent view, and a refused call, keep the step row. */
-function ToolEntry({
-  entry,
-  busy,
-  streaming,
-  onOpenFile,
-  sessionId,
-}: {
-  entry: Extract<Entry, { kind: "tool" }>;
-  busy: boolean;
-  streaming?: boolean;
-  onOpenFile: (file: Attachment) => void;
-  sessionId?: string;
-}) {
-  const agent = usePrefs().view === "agent";
-  const result = entry.result === undefined ? undefined : parseJson(entry.result);
-  const refused = result !== null && typeof result === "object" && !Array.isArray(result) && "refusal" in result;
-  const spec = entry.name === "render" && !agent && !refused ? specOf(entry.args) : null;
-  if (spec) return <Drawing spec={spec} session={sessionId} live={streaming} />;
-  return <Step entry={entry} busy={busy} onOpenFile={onOpenFile} />;
-}
-
 export function EntryView({
   entry,
   streaming,
@@ -162,7 +122,7 @@ export function EntryView({
     case "memories":
       return <InjectedMemories entry={entry} />;
     case "tool":
-      return <ToolEntry entry={entry} busy={busy} streaming={streaming} onOpenFile={onOpenFile} sessionId={sessionId} />;
+      return <Step entry={entry} busy={busy} onOpenFile={onOpenFile} />;
     case "answer":
       return <AssistantAnswer entry={entry} final={final} latest={isLast} sessionId={sessionId} />;
     case "error":
@@ -267,11 +227,6 @@ export function AssistantAnswer({
   sessionId?: string;
 }) {
   const model = entry.model ? modelFace(entry.model).label : null;
-  const agent = usePrefs().view === "agent";
-  // The prose the user reads and the patch lines the chat draws, split once
-  // per text; drawn only in the Human view and only when there are lines.
-  const split = useMemo(() => splitAnswer(entry.text, Boolean(entry.live)), [entry.text, entry.live]);
-  const draws = !agent && split.patches.length > 0;
   const copy = () =>
     navigator.clipboard
       .writeText(entry.text)
@@ -303,11 +258,7 @@ export function AssistantAnswer({
       ]}
     >
       <div ref={root} className="group [&>div>*:first-child]:mt-0 [&>div>*:last-child]:mb-0">
-        {draws ? (
-          <Composed prose={split.prose} patches={split.patches} live={entry.live} sessionId={sessionId} />
-        ) : (
-          <Prose source={entry.text} size="answer" live={entry.live} sessionId={sessionId} />
-        )}
+        <Prose source={entry.text} size="answer" live={entry.live} sessionId={sessionId} />
         {footed ? (
           <div
             className={cn(

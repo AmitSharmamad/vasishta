@@ -120,20 +120,6 @@ export function mediaCommandOf(data: EventData): MediaCommand | null {
   };
 }
 
-/** The render tool's `open` (a `media_command` with tool render, action
- *  open): the staged file to show in the side panel now, by its facts; null
- *  for any other command. */
-export function openCommandOf(data: EventData): Attachment | null {
-  if (data.tool !== "render" || data.action !== "open") return null;
-  if (typeof data.staged_file !== "string" || !data.staged_file) return null;
-  return {
-    staged_file: data.staged_file,
-    name: String(data.name ?? "") || data.staged_file.split("/").pop() || "file",
-    content_type: String(data.content_type ?? ""),
-    bytes: Number(data.bytes) || 0,
-  };
-}
-
 /** A staged file the python/bash tools rewrote under its own basename
  *  (`file_version` SSE): the new file's facts plus the path it replaces. */
 export type FileVersion = Attachment & { version_of: string };
@@ -679,14 +665,6 @@ export function sentenceOf(
   const ink = (text: string): Part => ({ text, face: "ink" });
   const id = (text: string): Part => ({ text, face: "id" });
   switch (name) {
-    case "components": {
-      const query = str(a.query);
-      return { verb: verb("Looking up", "Looked up", "Look up"), rest: query ? [plain("components for "), ink(`“${query}”`)] : [plain("every component")] };
-    }
-    case "render": {
-      const elements = a.elements && typeof a.elements === "object" ? Object.keys(a.elements as object).length : 0;
-      return { verb: verb("Drawing", "Drew", "Draw"), rest: [plain(`${elements} ${elements === 1 ? "element" : "elements"}`)] };
-    }
     case "search": {
       const services = stringsOf(a.services);
       return {

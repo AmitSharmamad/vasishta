@@ -3,7 +3,6 @@
 @import "./motion.css";
 @import "./players.css";
 @import "./jarvis.css";
-@source "../../node_modules/@json-render/shadcn/dist";
 
 /* ── The theme ───────────────────────────────────────────────────────────────
    One look, Vasishta's own: slate-tinted darks, borders as faint light rather

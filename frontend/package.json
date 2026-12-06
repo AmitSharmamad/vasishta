@@ -7,7 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "catalog:export": "bun scripts/export-ui-catalog.ts",
     "apps:export": "bun scripts/export-apps.ts"
   },
   "dependencies": {
@@ -20,9 +19,6 @@
     "@embedpdf/snippet": "2.15.1",
     "@excalidraw/excalidraw": "^0.18.1",
     "@icons-pack/react-simple-icons": "^13.15.1",
-    "@json-render/core": "0.21.1",
-    "@json-render/react": "0.21.1",
-    "@json-render/shadcn": "0.21.1",
     "@lezer/highlight": "^1.2.5",
     "@mertdeveci55/univer-import-export": "0.2.1",
     "@uiw/codemirror-themes": "^4.25.12",

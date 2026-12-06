@@ -1,15 +1,11 @@
 "use client";
 
-// The side panel's content: the open file — or the open element, a document
-// embed an answer drew — as a one-element spec, drawn by the same renderer
-// and registry as an answer, so a component is one component wherever it
-// shows. For a file the element is the component the opener named (an
-// answer's, or the chip's by the file's own type) over the file's staged path
-// and label; a file no component shows says so.
-import { useMemo } from "react";
+// The side panel's content: the open file — or the open element, an embedded
+// document — drawn by its view's entry in the registry, so a component is one
+// component wherever it shows. For a file the element is the component the
+// opener named (the chip's by the file's own type, or an app's) over the
+// file's staged path and label; a file no component shows says so.
 import { Icons } from "@/lib/icons";
-import type { Spec } from "@json-render/core";
-import { JSONUIProvider, Renderer, createStateStore } from "@json-render/react";
 import type { Attachment } from "@/lib/chat-stream";
 import type { Element } from "@/lib/viewer";
 import { registry } from "./registry";
@@ -39,29 +35,17 @@ export function PanelView({
   view: string | null;
   label?: string;
 }) {
-  const spec = useMemo<Spec | null>(() => {
-    const open = element
-      ? element
-      : view && file
-        ? {
-            type: view,
-            props: { path: file.staged_file, name: label ?? file.name },
-          }
-        : null;
-    return open
-      ? { root: "open", elements: { open: { ...open, children: [] } } }
+  const open: Element | null = element
+    ? element
+    : view && file
+      ? { type: view, props: { path: file.staged_file, name: label ?? file.name } }
       : null;
-  }, [element, view, file, label]);
-  const store = useMemo(() => createStateStore({}), []);
-  if (!spec) return <NoView />;
+  const draw = open ? registry[open.type] : undefined;
+  if (!open || !draw) return <NoView />;
   return (
     <RenderSession.Provider value={session}>
       <RenderPlace.Provider value="panel">
-        <JSONUIProvider registry={registry} store={store}>
-          <div className="flex min-h-0 flex-1 flex-col">
-            <Renderer spec={spec} registry={registry} fallback={NoView} />
-          </div>
-        </JSONUIProvider>
+        <div className="flex min-h-0 flex-1 flex-col">{draw(open.props)}</div>
       </RenderPlace.Provider>
     </RenderSession.Provider>
   );

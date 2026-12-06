@@ -44,7 +44,7 @@ export function kindOf(file: { content_type: string; name: string }): FileKind {
   return "other";
 }
 
-/** The catalog component that shows a file of this kind (render/catalog.ts)
+/** The catalog component that shows a file of this kind (render/registry.tsx)
  *  — how a chip, which no agent drew, picks its view in the side panel. */
 const VIEWS: Partial<Record<FileKind, string>> = {
   pdf: "Pdf",

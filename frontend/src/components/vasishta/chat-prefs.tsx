@@ -172,6 +172,14 @@ export function ChatPrefs() {
           onPoint={point("thoughts")}
         />
         <Row
+          id="pref-open-files"
+          label="Open files"
+          description="Open a file the agent makes in its viewer as soon as it is made."
+          checked={prefs.openFiles}
+          onChange={(on) => setPref("openFiles", on)}
+          onPoint={() => setLit(null)}
+        />
+        <Row
           id="pref-desktop"
           label="Desktop"
           description="Chats open on the desktop, with the rest of the app as windows. Always on for now."

@@ -4,7 +4,7 @@
 // hairline card, its head in the tool's own idiom), bands that split request
 // from response, a tab bar, a data grid, file tiles, an error block. A card
 // owns everything inside its frame — the kit never decides what a tool says.
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Icons } from "@/lib/icons";
 import { Working } from "@/components/motion";
@@ -12,6 +12,8 @@ import { State } from "@/components/app/state";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { sizeOf, type Attachment } from "@/lib/chat-stream";
+import { viewOf } from "@/lib/files";
+import { usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 import { FileMenu } from "@/components/os/apps/open-with";
 import { cellFace, type Json } from "../code";
@@ -331,7 +333,20 @@ function fileGlyph(type: string) {
 
 /** What a call produced or staged, one tile each: its kind as a glyph, its
  *  name, its size. A tile opens the file viewer. */
-export function FileTiles({ files, onOpenFile }: { files: Attachment[]; onOpenFile?: (file: Attachment) => void }) {
+/** Files a live turn already opened in this page: a result drawn again while
+ *  the turn runs opens its file once, and a viewer the user closed stays closed. */
+const opened = new Set<string>();
+
+export function FileTiles({ files, onOpenFile, live }: { files: Attachment[]; onOpenFile?: (file: Attachment) => void; live?: boolean }) {
+  const openFiles = usePrefs().openFiles;
+  // The first file a viewer shows opens by itself, once, as the result lands in a live turn and the setting says so.
+  useEffect(() => {
+    if (!live || !openFiles || !onOpenFile) return;
+    const first = files.find((f) => viewOf(f) !== null);
+    if (!first || opened.has(first.staged_file)) return;
+    opened.add(first.staged_file);
+    onOpenFile(first);
+  }, [live, openFiles, onOpenFile, files]);
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-2">
       {files.map((f) => {

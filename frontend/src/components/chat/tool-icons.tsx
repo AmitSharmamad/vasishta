@@ -28,8 +28,6 @@ const TOOL_ICONS: Record<string, IconType> = {
   recall: Icons.Recall,
   revise: Icons.Revise,
   forget: Icons.Forget,
-  components: Icons.Render,
-  render: Icons.Render,
 };
 
 /** The tool's glyph, by its signature's name. */

@@ -26,7 +26,6 @@ import { cronToEnglish } from "@/lib/cron";
 import { cn } from "@/lib/utils";
 import { PointerChip } from "./pointers";
 import { Highlighted, JsonTree, parseJson, type Json } from "./code";
-import { QueryField } from "./tools/search";
 
 /** The call's input, the top of the open card: a band naming it in the
  *  channel's word (Request, Query, Code, Script, Statement…) with copy-as at
@@ -63,14 +62,6 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
           }
         >
           <SearchRequest args={args} />
-        </InputBand>
-      );
-    }
-    case "components": {
-      const query = text(a.query);
-      return (
-        <InputBand label="Query" aside={query ? <CopyText text={query} what="query" /> : null}>
-          {query ? <QueryField query={query} icon={Icons.Render} /> : <span className="text-ui text-muted-foreground">every component</span>}
         </InputBand>
       );
     }

@@ -87,6 +87,9 @@ export type Prefs = {
   /** Whether the Thought Process (the chat read back as its steps) sits open
    *  beside a chat that has run a step. */
   showThoughts: boolean;
+  /** Whether a file the agent makes opens in its viewer as soon as its result
+   *  lands, while the turn runs. Off, every file waits for a click. */
+  openFiles: boolean;
   /** Whether chats open on the desktop (/os): the chat as the ground, the
    *  rest of the app as windows over it (components/os). For now always on:
    *  the desktop is the only page (proxy.ts), whatever was stored. */
@@ -104,6 +107,7 @@ export const PREF_DEFAULTS: Prefs = {
   showTools: true,
   showThinking: true,
   showThoughts: true,
+  openFiles: true,
   desktop: true,
   shortcuts: { on: true, off: [] },
   theme: { palette: "vasishta", mode: "dark", motion: "system", hue: "graphite", look: "arch", haloLight: "balanced", haloWindows: "on", haloAccents: "off", haloCustom: { a: "#7c98ce", b: "#e2ac60", c: "#6c749c", layout: "corners" }, wallpaper: "plain", blur: "medium", contents: "glass", light: "torch", scanlines: "on", dock: "left", dockHide: "auto", face: "ubuntu" },

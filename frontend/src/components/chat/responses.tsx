@@ -28,8 +28,6 @@ import { cn } from "@/lib/utils";
 import { Clamp, Highlighted, JsonTree, cellFace, parseJson, tableOf, type Json } from "./code";
 import { Note, Ticket, TimerLine } from "./request";
 import { FileTiles } from "./tools/kit";
-import { ComponentsList } from "./tools/render";
-import type { ComponentsResult } from "./tools/types";
 import { Mark } from "@/lib/marks";
 import { FileMenu } from "@/components/os/apps/open-with";
 
@@ -50,6 +48,8 @@ type Ctx = {
   /** The call's arguments — a reminder's message, a question's options. */
   args?: unknown;
   onOpenFile?: (file: Attachment) => void;
+  /** True while the turn that made this result runs: a file it made may open by itself. */
+  live?: boolean;
 };
 
 const LONG = 1600;
@@ -99,10 +99,6 @@ export function outcomeOf(name: string, body: string, failed: boolean): string {
   const n = (k: string) => (rec && Array.isArray(rec[k]) ? (rec[k] as Json[]).length : null);
   const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
   switch (name) {
-    case "components":
-      return rec && typeof rec.count === "number" ? plural(rec.count, "component") : "done";
-    case "render":
-      return rec && typeof rec.elements === "number" ? `drew ${plural(rec.elements, "element")}` : "drawn";
     case "Postgres":
       if (rec && Array.isArray(rec.rows)) return plural(rec.rows.length, "row");
       return rec && typeof rec.rowcount === "number" ? `${rec.rowcount} affected` : "done";
@@ -294,10 +290,6 @@ function failure(ctx: Ctx): { status: ReactNode; views: View[] } {
 
 function success(ctx: Ctx): { status: ReactNode; views: View[] } {
   switch (ctx.name) {
-    case "components":
-      return components(ctx);
-    case "render":
-      return { status: outcomeOf(ctx.name, ctx.body, false), views: [] };
     case "rest":
       return rest(ctx);
     case "python":
@@ -601,7 +593,7 @@ function restResponse(ctx: Ctx, r: RestResponse): { status: ReactNode; views: Vi
             The body was too large to show inline, so it was kept where the sandbox reads it:{" "}
             <span className="font-mono text-foreground">{staged.staged_file}</span>
           </p>
-          <FileTiles files={[staged]} onOpenFile={ctx.onOpenFile} />
+          <FileTiles files={[staged]} onOpenFile={ctx.onOpenFile} live={ctx.live} />
         </div>
       ),
     });
@@ -747,7 +739,7 @@ function sandbox(ctx: Ctx): { status: ReactNode; views: View[] } {
             {files.length ? (
               <div className="grid gap-2 border-t border-border-muted px-3 py-3">
                 <p className="label-sm">Made</p>
-                <FileTiles files={files} onOpenFile={ctx.onOpenFile} />
+                <FileTiles files={files} onOpenFile={ctx.onOpenFile} live={ctx.live} />
               </div>
             ) : null}
           </div>
@@ -1187,7 +1179,7 @@ function web(ctx: Ctx): { status: ReactNode; views: View[] } {
               <div className="max-w-prose [&_p]:text-muted-foreground [&>div>*:first-child]:mt-0">
                 <Prose source={text} />
               </div>
-              <FileTiles files={[file]} onOpenFile={ctx.onOpenFile} />
+              <FileTiles files={[file]} onOpenFile={ctx.onOpenFile} live={ctx.live} />
             </div>
           ),
         },
@@ -1462,27 +1454,3 @@ function generic(ctx: Ctx): { status: ReactNode; views: View[] } {
 }
 
 export { Clamp };
-
-/** The components tool's answer: a listing of names with their one line, or
- *  the matches with their props. */
-function components(ctx: Ctx): { status: ReactNode; views: View[] } {
-  const rec = asRecord(parseJson(ctx.body));
-  const rows = rec && Array.isArray(rec.components) ? rec.components : [];
-  const result: ComponentsResult = {
-    count: rec && typeof rec.count === "number" ? rec.count : rows.length,
-    components: rows.flatMap((row) => {
-      const c = asRecord(row);
-      if (!c || typeof c.name !== "string") return [];
-      return [{
-        name: c.name,
-        description: typeof c.description === "string" ? c.description : "",
-        props: c.props !== undefined && c.props !== null && typeof c.props === "object" ? (c.props as Record<string, Json>) : undefined,
-        children: c.children === true,
-      }];
-    }),
-  };
-  return {
-    status: outcomeOf(ctx.name, ctx.body, false),
-    views: [{ key: "components", label: "Components", long: result.components.length > 12, render: () => <ComponentsList result={result} /> }],
-  };
-}
