@@ -32,6 +32,8 @@ export function stageGlyph(view: string): ReactNode {
     case "GoogleSheet":
     case "Spreadsheet":
       return <Icons.FileSheet aria-hidden />;
+    case "Pptx":
+      return <Icons.FileSlides aria-hidden />;
     case "GoogleDrive":
       return <Icons.Folder aria-hidden />;
     case "Image":

@@ -71,11 +71,11 @@ docs/content/docs/
 | Topic | Articles | Parts of the prompt | Tools |
 |---|---|---|---|
 | `agent` | `turn` `interrupts` `tools` `citations` `prompt` `model` `database` | identity, security, interrupts, tone | none |
-| `world` | `services` `search` `calling` `credentials` `approval` `webhooks` `timers` `web` `sandbox` `users` | services, calling, events, web, sandbox | rest, install, uninstall, search, fetch, webhook, web, schedule, scheduled, unschedule, python, bash |
+| `world` | `services` `search` `calling` `credentials` `approval` `webhooks` `timers` `web` `sandbox` `users` | services, calling, events, web, sandbox | rest, install, update, uninstall, search, fetch, webhook, web, schedule, scheduled, unschedule, python, bash |
 | `kernel` | `pointers` `window` `chats` | window | fold, unfold, read, new |
 | `memory-injection` | `memories` `injection` `log` | memory | remember, recall, revise, forget |
 
-- The outline is the prompt's. `agent/instructions.md` has eleven parts and the agent has 20 tools; each falls in one row above and none is left over. A change to the prompt's parts is a change to this table. *code*
+- The outline is the prompt's. `agent/instructions.md` has eleven parts and the agent has 21 tools; each falls in one row above and none is left over. A change to the prompt's parts is a change to this table. *code*
 - Each of these four topics holds the same pages in the same order: its overview (`index`), its concepts, its how-to pages, its strengths and limitations. Its `meta.json` groups them with `---Concepts---` and `---How to---`. *Cloudflare, code*
 - A concept is named for the thing in the code, in one word where one word says it. *style 4*
 - A user topic is named for what the user sees in the desktop, in the interface's own label: Chats, Clock, Webhooks, Memories. *design 13*

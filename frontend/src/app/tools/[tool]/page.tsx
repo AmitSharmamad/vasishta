@@ -11,6 +11,7 @@ import { PythonTool } from "@/components/tools/python";
 import { WebhookTool } from "@/components/tools/webhook";
 import { InstallTool } from "@/components/tools/install";
 import { UninstallTool } from "@/components/tools/uninstall";
+import { UpdateTool } from "@/components/tools/update";
 
 type Params = { tool: string };
 
@@ -21,6 +22,7 @@ const FACES: Record<string, () => React.ReactNode> = {
   webhook: WebhookTool,
   install: InstallTool,
   uninstall: UninstallTool,
+  update: UpdateTool,
 };
 
 export function generateStaticParams(): Params[] {

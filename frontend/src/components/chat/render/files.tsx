@@ -1,7 +1,7 @@
 "use client";
 
-// The file components — Pdf, Spreadsheet, Image, TextFile, Html, Excalidraw, Audio, Video —
-// each a file of this chat by its path, one registry entry drawn in two
+// The file components — Pdf, Spreadsheet, Docx, Pptx, Image, TextFile, Html, Excalidraw,
+// Audio, Video — each a file of this chat by its path, one registry entry drawn in two
 // places. In a drawing it is a card that opens the file in the side panel
 // (once by itself while the turn is live; a click otherwise); in the panel
 // (render/panel.tsx) it is the viewer built for its type. The agent picks the
@@ -31,6 +31,14 @@ const PdfView = dynamic(() => import("@/components/os/apps/gallery/pdf-view").th
 const SheetView = dynamic(() => import("@/components/os/apps/spreadsheet/sheet-view").then((m) => m.SheetView), {
   ssr: false,
   loading: () => <Loading label="Loading spreadsheet…" />,
+});
+const DocxView = dynamic(() => import("@/components/os/apps/documents/docx-view").then((m) => m.DocxView), {
+  ssr: false,
+  loading: () => <Loading label="Loading document…" />,
+});
+const PptxView = dynamic(() => import("@/components/os/apps/slides/pptx-view").then((m) => m.PptxView), {
+  ssr: false,
+  loading: () => <Loading label="Loading slides…" />,
 });
 const ImageView = dynamic(() => import("@/components/os/apps/gallery/image-view").then((m) => m.ImageView), {
   ssr: false,
@@ -203,6 +211,18 @@ export const SpreadsheetFile = (props: Props) => (
   </Placed>
 );
 
+export const DocxFile = (props: Props) => (
+  <Placed {...props} view="Docx" type="Word document" icon={Icons.FileText}>
+    {(s) => <DocxView key={s.url} url={s.url} />}
+  </Placed>
+);
+
+export const PptxFile = (props: Props) => (
+  <Placed {...props} view="Pptx" type="PowerPoint deck" icon={Icons.FileSlides}>
+    {(s) => <PptxView key={s.url} url={s.url} />}
+  </Placed>
+);
+
 export const ImageFile = (props: Props) => (
   <Placed {...props} view="Image" type="Image" icon={Icons.FileImage} inline={(s, open) => <InlineImage url={s.url} alt={s.label} onOpen={open} />}>
     {(s) => <ImageView url={s.url} alt={s.label} />}
@@ -243,6 +263,8 @@ export const VideoFile = (props: Props) => (
 export const FILES: Record<string, (props: Props) => ReactNode> = {
   Pdf: PdfFile,
   Spreadsheet: SpreadsheetFile,
+  Docx: DocxFile,
+  Pptx: PptxFile,
   Image: ImageFile,
   TextFile,
   Html: HtmlFile,

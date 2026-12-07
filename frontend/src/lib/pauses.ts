@@ -19,7 +19,7 @@ export type Pause = {
 };
 
 /** The tools whose calls outlast the chat: what they make or remove is every chat's. */
-const GLOBAL = new Set(["install", "uninstall", "schedule", "unschedule", "webhook"]);
+const GLOBAL = new Set(["install", "update", "uninstall", "schedule", "unschedule", "webhook"]);
 
 /** A held call that changes the whole machine; the web tool's only when it pins the engine. */
 export function isGlobal(call: { tool: string; args: unknown }): boolean {

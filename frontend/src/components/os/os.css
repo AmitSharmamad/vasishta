@@ -1424,6 +1424,8 @@ body:has([data-os-desktop][data-halo][data-halo-layout][data-contents="solid"]) 
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="benchmark"] { --app: #1f9a9a; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="youtube"] { --app: #e05a4f; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="spreadsheet"] { --app: #2f9e6a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="documents"] { --app: #4f7fe6; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="slides"] { --app: #e0703f; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="text-editor"] { --app: #5b8def; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="excalidraw"] { --app: #8a63e6; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon]):is([data-app="chess"], [data-app="sudoku"], [data-app="mario"], [data-app="fuse"], [data-app="tic-tac-toe"]) { --app: #d0742f; }

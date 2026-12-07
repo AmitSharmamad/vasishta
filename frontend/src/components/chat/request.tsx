@@ -90,6 +90,23 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
         </InputBand>
       );
     }
+    case "update": {
+      const specs = specsOf(a.specs);
+      return (
+        <InputBand label={a.dry_run ? "Check" : "Update"} meta={`${text(a.tool)} · ${specs.length}`}>
+          <div className="flex min-w-0 flex-wrap gap-2">
+            {specs.map((spec) => (
+              <span key={spec.name} title={spec.file}>
+                <Token>
+                  <Mark slug={spec.name} className="size-3" />
+                  {spec.name}
+                </Token>
+              </span>
+            ))}
+          </div>
+        </InputBand>
+      );
+    }
     case "uninstall": {
       const names = stringsOf(a.names);
       return (

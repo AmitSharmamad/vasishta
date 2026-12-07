@@ -58,6 +58,8 @@ const BUILT_IN: BuiltIn[] = [
   { href: "/music", name: "Music", Icon: Icons.FileAudio, category: "apps", line: "Plays the audio a chat shares.", about: "An audio player with a queue of what played on this desktop." },
   { href: "/maps", name: "Maps", Icon: Icons.Map, category: "apps", line: "Places and routes.", about: "Search a place or a route like Amsterdam to Schiphol, and see the places chats showed you." },
   { href: "/youtube", name: "YouTube", Icon: Icons.Video, category: "apps", line: "Plays a video from its link.", about: "The YouTube player for videos and music a chat plays." },
+  { href: "/documents", name: "Documents", Icon: Icons.FileText, category: "apps", line: "Word documents, page by page.", about: "A Word document the agent made or you added, read-only, as it prints: styles, tables, pictures, headers and footnotes." },
+  { href: "/slides", name: "Slides", Icon: Icons.FileSlides, category: "apps", line: "PowerPoint decks, slide by slide.", about: "A PowerPoint deck the agent made or you added, read-only: layouts, pictures, tables and charts." },
   { href: "/excalidraw", name: "Excalidraw", Icon: Icons.FileSketch, category: "apps", line: "Sketch diagrams by hand.", about: "Diagrams, flowcharts and sketches on a canvas you can draw on." },
   { href: "/charts", name: "Charts", Icon: Icons.Chart, category: "apps", line: "Charts the agent draws from data.", about: "A chart from a JSON file of chart.js's own configuration, the agent's or yours: bars, lines, pies and every type chart.js draws. Right-click the file and choose Open with, Charts." },
   { href: "/vimeo", name: "Vimeo", Icon: Icons.Video, category: "apps", line: "Plays a Vimeo video from its link.", about: "The Vimeo player for videos a chat plays, with do-not-track on." },
@@ -109,6 +111,8 @@ export function StoreApp({ catalog }: { catalog: Listed[] }) {
   const q = (search?.get("q") ?? "").trim().toLowerCase();
   const installed = new Map(usePackages().map((row) => [row.name, row]));
   const [busy, setBusy] = useState<string | null>(null);
+  // What this window installed or removed since the catalog was read, for a package with no app row to tell it.
+  const [stood, setStood] = useState<Record<string, "none" | "installed">>({});
   const [problem, setProblem] = useState<{ name: string; message: string } | null>(null);
 
   const listings: Listing[] = [
@@ -127,7 +131,7 @@ export function StoreApp({ catalog }: { catalog: Listed[] }) {
   const standing = (pkg: Listed): Standing => {
     if (busy === pkg.name) return "busy";
     const row = installed.get(pkg.name);
-    if (!row) return "none";
+    if (!row) return stood[pkg.name] ?? pkg.standing ?? "none";
     return row.version && row.version !== pkg.version ? "update" : "installed";
   };
   const install = async (pkg: Listed) => {
@@ -141,6 +145,7 @@ export function StoreApp({ catalog }: { catalog: Listed[] }) {
       const message = "message" in keptIt ? keptIt.message : (done?.message ?? done?.refusal ?? "cannot reach the agent. Is it running?");
       return setProblem({ name: pkg.name, message });
     }
+    setStood((was) => ({ ...was, [pkg.name]: "installed" }));
     packagesChanged();
   };
   const uninstall = async (pkg: Listed) => {
@@ -152,6 +157,7 @@ export function StoreApp({ catalog }: { catalog: Listed[] }) {
     setBusy(null);
     const first = Array.isArray(body) ? body[0] : null;
     if (!first?.removed) return setProblem({ name: pkg.name, message: first?.message ?? first?.refusal ?? "cannot reach the agent. Is it running?" });
+    setStood((was) => ({ ...was, [pkg.name]: "none" }));
     packagesChanged();
   };
   const openApp = (l: Listing) => go(l.app ? l.app.href : `/apps/${encodeURIComponent(l.pkg!.name)}`);

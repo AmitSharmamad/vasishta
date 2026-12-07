@@ -144,6 +144,9 @@ export function PointerProvider({
       if (e.name === "install" && (e.args as { dry_run?: unknown } | undefined)?.dry_run === true) {
         for (const [name, facts] of checkedOf(pointerOf(e.result).body)) checks.set(name, facts);
       }
+      if (e.name === "update" && (e.args as { dry_run?: unknown } | undefined)?.dry_run === true) {
+        for (const [name, facts] of changedOf(pointerOf(e.result).body)) checks.set(name, facts);
+      }
       const hash = pointerOf(e.result).hash;
       if (hash) {
         known.add(hash);
@@ -197,6 +200,23 @@ function checkedOf(body: string): [string, string][] {
       typeof done.auth === "string" ? `${done.auth} auth` : "",
     ].filter(Boolean);
     return facts.length ? [[row.name, facts.join(" · ")] as [string, string]] : [];
+  });
+}
+
+/** An update's dry run rows that checked out, each as "3 added · 4 changed · 1 dropped". */
+function changedOf(body: string): [string, string][] {
+  let rows: unknown;
+  try {
+    rows = JSON.parse(body);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(rows)) return [];
+  return rows.flatMap((r) => {
+    const row = r && typeof r === "object" ? (r as Record<string, unknown>) : null;
+    const done = row?.updated && typeof row.updated === "object" ? (row.updated as Record<string, unknown>) : null;
+    if (!row || typeof row.name !== "string" || !done) return [];
+    return [[row.name, `${Number(done.added ?? 0)} added · ${Number(done.changed ?? 0)} changed · ${Number(done.dropped ?? 0)} dropped`] as [string, string]];
   });
 }
 

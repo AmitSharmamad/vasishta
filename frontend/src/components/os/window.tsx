@@ -36,7 +36,7 @@ import { DesktopApp, type DesktopAppData } from "./apps/desktop-app";
 import { appFor, frameFor, inSettings, windowOf } from "./apps";
 import { WindowFrame } from "./frame";
 import { appOf, catchLinks, routeOf, type Route } from "./links";
-import { DesktopOpen, linkTo } from "./open";
+import { DesktopOpen, WindowName, linkTo } from "./open";
 import { SNAP_NAMES, SnapLayouts, type Snap } from "./snap-layouts";
 
 type Shown = ({ title: string } & ({ page: ReactNode } | { app: DesktopAppData })) | null | "error";
@@ -63,8 +63,10 @@ export function appKeyOf(href: string): string {
   return appFor(href).label.toLowerCase().replace(/\s+/g, "-");
 }
 
-/** The dock tile an app's window comes from and goes back to, when the dock shows one. */
-const tileOf = (key: string) => document.querySelector<HTMLElement>(`[data-os-dock] [data-dock-tile][data-app="${key}"]`);
+/** The dock tile a window comes from and goes back to, when the dock shows one: the window's own
+ *  (Vasishta's bar), or its app's. */
+const tileOf = (key: string, place: number) =>
+  document.querySelector<HTMLElement>(`[data-dock-window="${place}"] [data-dock-tile]`) ?? document.querySelector<HTMLElement>(`[data-os-dock] [data-dock-tile][data-app="${key}"]`);
 
 /** Whether a window at `here` walks to `route` itself: its own app's address, or its group's
  *  (apps.ts windowOf). Another app's address opens in that app's window instead. */
@@ -81,6 +83,7 @@ export function OsWindow({
   focused,
   onFocus,
   onTitle,
+  onName,
   onPlace,
   onSnap,
   onHide,
@@ -98,6 +101,8 @@ export function OsWindow({
   focused: boolean;
   onFocus: () => void;
   onTitle: (title: string) => void;
+  /** What its page says is open in it (open.ts WindowName). */
+  onName: (name: string) => void;
   /** Where it is now, each time that changes. */
   onPlace: (href: string) => void;
   /** Where it sits, each time that changes, so the chat can give way to a window beside it. */
@@ -121,7 +126,7 @@ export function OsWindow({
     el?.getAnimations().forEach((animation) => animation.cancel());
     // A page in the background does not animate (the browser pauses it): no flight there.
     if (!el || stillness() || document.visibilityState !== "visible") return Promise.resolve();
-    const tile = tileOf(tileKey);
+    const tile = tileOf(tileKey, place);
     if (!tile) {
       if (back) return Promise.resolve();
       return el.animate([{ transform: "translateY(12px) scale(0.94)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }).finished.catch(() => {});
@@ -154,9 +159,11 @@ export function OsWindow({
     el.getAnimations().forEach((animation) => animation.cancel());
     const timing = { duration: 160, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "forwards" as const };
     const out = [el.animate([{ transform: "none", opacity: 1 }, { transform: "scale(0.96)", opacity: 0 }], timing).finished];
-    const tile = tileOf(tileKey);
-    if (last && tile?.hasAttribute("data-dock-temporary")) {
-      out.push(tile.animate([{ transform: "none", opacity: 1 }, { transform: "scale(0.4)", opacity: 0 }], { ...timing, duration: 200 }).finished);
+    const tile = tileOf(tileKey, place);
+    // A window's own button leaves with it, whether or not it was the last.
+    const button = tile?.closest<HTMLElement>("[data-dock-window]");
+    if ((last || button) && tile?.hasAttribute("data-dock-temporary")) {
+      out.push((button ?? tile).animate([{ transform: "none", opacity: 1 }, { transform: "scale(0.4)", opacity: 0 }], { ...timing, duration: 200 }).finished);
     }
     void Promise.race([Promise.all(out).catch(() => {}), new Promise((done) => setTimeout(done, 320))]).then(onClose);
   };
@@ -434,6 +441,7 @@ export function OsWindow({
         </Menu>
         <div ref={body} data-os-window-body className="flex min-h-0 flex-1 flex-col bg-background">
           <DesktopOpen.Provider value={openHere}>
+          <WindowName.Provider value={onName}>
           <AppRouterContext.Provider value={router}>
             <PathnameContext.Provider value={url.pathname}>
               <SearchParamsContext.Provider value={url.searchParams}>
@@ -469,6 +477,7 @@ export function OsWindow({
               </SearchParamsContext.Provider>
             </PathnameContext.Provider>
           </AppRouterContext.Provider>
+          </WindowName.Provider>
           </DesktopOpen.Provider>
         </div>
         {snap === "free" ? (

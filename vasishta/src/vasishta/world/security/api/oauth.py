@@ -4,7 +4,7 @@ import base64
 import hashlib
 from datetime import UTC, datetime, timedelta
 from typing import Literal, Self
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import httpx
 from pydantic import Field, HttpUrl, SecretStr
@@ -39,6 +39,8 @@ class OAuth(Calling):
     type: Literal["oauth"] = "oauth"
     grant: Literal["authorization_code", "client_credentials", "device", "saml_bearer"]
     token_url: HttpUrl
+    #: The sign-in page, with the vendor's own parameters when it needs any: Google gives a
+    #: refresh token only to `access_type=offline`.
     authorize_url: HttpUrl | None = None
     client_id: str | None = None
     #: The app's secret, sealed under the master key, as urlsafe base64.
@@ -68,7 +70,9 @@ class OAuth(Calling):
         if self.authorize_url is None:
             raise Refused(Refusal.MALFORMED_CALL, f"the {self.grant} grant has no sign-in page")
         client_id, _ = self.app(encryption)
+        page = urlsplit(str(self.authorize_url))
         query = {
+            **dict(parse_qsl(page.query)),
             "response_type": "code",
             "client_id": client_id,
             "redirect_uri": redirect,
@@ -77,7 +81,7 @@ class OAuth(Calling):
             "code_challenge": challenge(verifier),
             "code_challenge_method": "S256",
         }
-        return f"{self.authorize_url}?{urlencode(query)}"
+        return page._replace(query=urlencode(query)).geturl()
 
     def missing(self) -> Refused:
         if self.client_id is None:

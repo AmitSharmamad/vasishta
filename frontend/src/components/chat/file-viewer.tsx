@@ -292,6 +292,8 @@ const KINDS: Record<string, string> = {
   GoogleDoc: "Google Doc",
   GoogleDrive: "Drive folder",
   Spreadsheet: "Spreadsheet",
+  Docx: "Word document",
+  Pptx: "PowerPoint deck",
   Image: "Image",
   TextFile: "Text",
   Html: "Web page",

@@ -101,7 +101,7 @@ disallow_subclassing_any = false  # Cron builds on apscheduler's trigger, which 
 
 [tool.importlinter]
 # vasishta is a namespace package; its portions are the roots the graph is built from.
-root_packages = ["vasishta.agent", "vasishta.kernel", "vasishta.world"]
+root_packages = ["vasishta.agent", "vasishta.computer_use", "vasishta.kernel", "vasishta.world"]
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
@@ -154,6 +154,7 @@ forbidden_modules = [
     "vasishta.world.services.install",
     "vasishta.world.services.publish",
     "vasishta.world.services.uninstall",
+    "vasishta.world.services.update",
 ]
 allow_indirect_imports = true
 

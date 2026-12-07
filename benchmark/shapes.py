@@ -65,6 +65,11 @@ class Task(BaseModel):
     package: dict[str, JsonValue] | None = None
     #: Where the vendor publishes the file that golden package is made from; `golden.py` reads it.
     address: str | None = None
+    #: The golden packages of a task that installs several services, one a service.
+    packages: list[dict[str, JsonValue]] = []
+    #: What the agent is handed before the ask: a file or a folder, as a path from this folder.
+    #: The run writes the path the server gave it in place of `{given}` in the ask.
+    given: str | None = None
 
 
 class Event(BaseModel):

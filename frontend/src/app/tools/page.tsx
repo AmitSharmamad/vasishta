@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 const GROUPS: { id: string; title: string; description: string; names: string[] }[] = [
-  { id: "services", title: "Services", description: "Add, remove, call and listen to your services.", names: ["install", "uninstall", "rest", "webhook"] },
+  { id: "services", title: "Services", description: "Add, remove, call and listen to your services.", names: ["install", "update", "uninstall", "rest", "webhook"] },
   { id: "sandbox", title: "Sandbox", description: "Run code where the agent does, with no network access.", names: ["bash", "python"] },
 ];
 

@@ -20,6 +20,8 @@ export const DEFAULT_APPS = {
   Html: "/gallery",
   TextFile: "/text-editor",
   Spreadsheet: "/spreadsheet",
+  Docx: "/documents",
+  Pptx: "/slides",
   Audio: "/music",
   Video: "/videos",
   Excalidraw: "/excalidraw",
@@ -71,6 +73,18 @@ export function usePlayed(app: AppHref): Played[] {
 /** The address an app opens a thing at: the element itself, its type and props, in the window's address. */
 export function appHref(kind: AppView, element: Element): string {
   return `${DEFAULT_APPS[kind]}?view=${kind}&item=${encodeURIComponent(JSON.stringify(element.props))}`;
+}
+
+/** The name of the file an app's address opens (appHref), when it names one. */
+export function itemName(href: string): string | null {
+  const item = new URL(href, "http://desktop").searchParams.get("item");
+  if (!item) return null;
+  try {
+    const { name } = JSON.parse(item) as { name?: unknown };
+    return typeof name === "string" ? name : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Whether an app opens this file, by what it declares: its extension, its type, or its type's family (image/*). */

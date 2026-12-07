@@ -11,7 +11,7 @@ import type { PermissionDecision } from "@/lib/permission";
 import { usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 import { EntryView, Pending } from "./message";
-import { WorkBlock, isPause, isWork, type Work } from "./work";
+import { WorkBlock, cutsOf, isPause, isWork, type Work } from "./work";
 
 export function TranscriptView({
   entries,
@@ -107,15 +107,22 @@ export function TranscriptView({
   // in the work joins it as a step, so one turn is one fold; a live pause,
   // or one with no work beside it, stands as its own card.
   const workish = (j: number) => isWork(visible[j]) || (isPause(visible[j]) && j !== last);
-  const groups: Array<[number, number]> = [];
+  // A step that made a file ends its fold, so the file's card stands where it
+  // was made; the third number is where the whole run began.
+  const groups: Array<[number, number, number]> = [];
   for (let i = 0; i < visible.length; i++) {
     let end = i;
     if (workish(i)) while (end + 1 <= last && workish(end + 1)) end++;
     const run = visible.slice(i, end + 1);
     if (end > i && !run.some((e) => isWork(e))) {
-      for (let j = i; j <= end; j++) groups.push([j, j]);
+      for (let j = i; j <= end; j++) groups.push([j, j, j]);
     } else {
-      groups.push([i, end]);
+      let start = i;
+      for (const cut of cutsOf(run, busy && end === last)) {
+        groups.push([start, i + cut, i]);
+        start = i + cut + 1;
+      }
+      groups.push([start, end, i]);
     }
     i = end;
   }
@@ -152,7 +159,7 @@ export function TranscriptView({
               ref={listRef}
               className="flex flex-col gap-3 [--color-ring:rgb(255_255_255/0.3)] [&_:focus-visible]:outline-foreground/30"
             >
-              {groups.map(([start, end]) => {
+              {groups.map(([start, end, from]) => {
                 const head = visible[start];
                 return (
                   <li
@@ -167,6 +174,7 @@ export function TranscriptView({
                     {isWork(head) || (isPause(head) && visible.slice(start, end + 1).some((e) => isWork(e))) ? (
                       <WorkBlock
                         entries={visible.slice(start, end + 1).filter((e): e is Work => isWork(e) || isPause(e))}
+                        before={visible.slice(from, start).filter((e): e is Work => isWork(e) || isPause(e))}
                         live={busy && end === last}
                         busy={busy}
                         onOpenFile={onOpenFile}

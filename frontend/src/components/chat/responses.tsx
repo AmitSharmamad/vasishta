@@ -42,8 +42,6 @@ export type View = {
 export type Reading = {
   status: ReactNode;
   views: View[];
-  /** The files the call made: the first may open by itself while the turn runs (tools/kit.tsx). */
-  files?: Attachment[];
 };
 
 type Ctx = {
@@ -128,6 +126,19 @@ export function outcomeOf(name: string, body: string, failed: boolean): string {
       const checked = rows.some((r) => asRecord(asRecord(r)?.installed)?.written === false);
       const word = name === "uninstall" ? "removed" : checked ? "checked" : "installed";
       return [`${fine} ${word}`, refused ? `${refused} refused` : ""].filter(Boolean).join(" · ");
+    }
+    case "update": {
+      const rows = parseJson(body);
+      if (!Array.isArray(rows)) return "done";
+      const done = rows.map((r) => asRecord(asRecord(r)?.updated)).filter((d): d is { [key: string]: Json } => d !== null);
+      const sum = (k: string) => done.reduce((n, d) => n + Number(d[k] ?? 0), 0);
+      const refused = rows.length - done.length;
+      return [
+        done.length ? changesOf({ added: sum("added"), changed: sum("changed"), dropped: sum("dropped") }) : "",
+        refused ? `${refused} refused` : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
     }
     case "recall":
       return Array.isArray(parseJson(body)) ? plural((parseJson(body) as Json[]).length, "memory", "memories") : "done";
@@ -305,6 +316,8 @@ function success(ctx: Ctx): Reading {
     case "install":
     case "uninstall":
       return installed(ctx);
+    case "update":
+      return updated(ctx);
     case "recall":
     case "remember":
     case "revise":
@@ -704,6 +717,11 @@ function sandboxParts(body: string): { stdout: string; stderr: string; files: At
   };
 }
 
+/** The files a sandbox run made, for the cards under its fold (work.tsx); none for any other call. */
+export function filesOf(name: string, body: string): Attachment[] {
+  return name === "python" || name === "bash" ? sandboxParts(body).files : [];
+}
+
 function sandbox(ctx: Ctx): Reading {
   const { stdout, stderr, files, cut } = sandboxParts(ctx.body);
   const lines = stdout ? stdout.split("\n").length : 0;
@@ -722,7 +740,6 @@ function sandbox(ctx: Ctx): Reading {
         <span>{note}</span>
       </span>
     ),
-    files,
     views: [
       {
         key: "output",
@@ -1037,6 +1054,42 @@ function installed(ctx: Ctx): { status: ReactNode; views: View[] } {
     views.push({ key: "documents", label: "Documents", long: judged.length > 12, render: () => <RecordGrid columns={["service", "key", "unit", "effect", "flag"]} rows={judged} /> });
   }
   return { status, views };
+}
+
+/** What an update does to a service's documents, in one line: "3 added · 4 changed · 1 dropped". */
+function changesOf(done: { [key: string]: Json }): string {
+  return `${Number(done.added ?? 0)} added · ${Number(done.changed ?? 0)} changed · ${Number(done.dropped ?? 0)} dropped`;
+}
+
+/** An update's outcomes, one row per service: what changes in its documents, or why it was refused. */
+function updated(ctx: Ctx): { status: ReactNode; views: View[] } {
+  const value = parseJson(ctx.body);
+  if (!Array.isArray(value)) return generic(ctx);
+  const rows = value.map(asRecord).filter((r): r is { [key: string]: Json } => r !== null);
+  const refused = rows.filter((r) => typeof r.refusal === "string");
+  const fine = rows.length - refused.length;
+  const checked = argsOf(ctx.args).dry_run === true;
+  const status = (
+    <State
+      state="ok"
+      tone={refused.length === 0 ? "success" : fine ? "warning" : "danger"}
+      label={[`${fine} ${checked ? "checked" : "updated"}`, refused.length ? `${refused.length} refused` : ""].filter(Boolean).join(" · ")}
+      className="text-xs"
+    />
+  );
+  const outcomes: Outcome[] = rows.map((r) => {
+    const done = asRecord(r.updated);
+    return {
+      name: String(r.name ?? ""),
+      refusal: typeof r.refusal === "string" ? r.refusal : null,
+      // The server writes its reasons lower case; a line reads as a sentence.
+      line: typeof r.message === "string" ? r.message.charAt(0).toUpperCase() + r.message.slice(1) : done ? changesOf(done) : "",
+    };
+  });
+  return {
+    status,
+    views: [{ key: "rows", label: "Services", long: rows.length > 8, render: () => <ServiceOutcomes outcomes={outcomes} word={checked ? "check out" : "updated"} /> }],
+  };
 }
 
 type Outcome = { name: string; refusal: string | null; line: string };

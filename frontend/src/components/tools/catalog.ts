@@ -1,4 +1,4 @@
-// The world's client tools as the user reaches them: the same six the agent
+// The world's client tools as the user reaches them: the same seven the agent
 // calls, each with its own page under /tools. One entry per tool, in the order
 // a call travels — set a service up, call it, listen to it, run code beside it.
 import { Icons, type IconType } from "@/lib/icons";
@@ -16,6 +16,12 @@ export const TOOLS: ToolEntry[] = [
     title: "Install",
     line: "Add services from their OpenAPI documents, one or many at once.",
     Icon: Icons.Add,
+  },
+  {
+    name: "update",
+    title: "Update",
+    line: "Replace an installed service's operations from a new OpenAPI document.",
+    Icon: Icons.Revise,
   },
   {
     name: "uninstall",

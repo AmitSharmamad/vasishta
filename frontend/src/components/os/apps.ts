@@ -1,8 +1,8 @@
 // The desktop's apps, in one list: the rail's own links (but the chat, which is
 // the desktop's ground), then the desktop's own apps, Terminal and System
 // Monitor; and the apps a chat's players, maps and files open in (Music,
-// Videos, YouTube, Maps, Gallery, Text Editor, Spreadsheet, Excalidraw, Charts,
-// Vimeo, Spotify and the Google apps),
+// Videos, YouTube, Maps, Gallery, Text Editor, Spreadsheet, Documents, Slides,
+// Excalidraw, Charts, Vimeo, Spotify and the Google apps),
 // shown in the app grid the dock's Apps tile opens. The dock, the app grid,
 // the spotlight and every window's icon and path bar read them here.
 //
@@ -68,6 +68,8 @@ export const TILE_APPS: App[] = [
   { href: "/notepad", label: "Notepad", Icon: Icons.Notepad },
   { href: "/text-editor", label: "Text Editor", Icon: Icons.FileCode },
   { href: "/spreadsheet", label: "Spreadsheet", Icon: Icons.FileSheet },
+  { href: "/documents", label: "Documents", Icon: Icons.FileText },
+  { href: "/slides", label: "Slides", Icon: Icons.FileSlides },
   { href: "/excalidraw", label: "Excalidraw", Icon: Icons.FileSketch },
   { href: "/charts", label: "Charts", Icon: Icons.Chart },
   { href: "/vimeo", label: "Vimeo", Icon: Icons.Video },

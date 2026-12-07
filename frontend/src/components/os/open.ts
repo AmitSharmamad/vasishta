@@ -9,6 +9,9 @@ import { useRouter } from "next/navigation";
 
 export const DesktopOpen = createContext<((href: string, fresh: boolean) => void) | null>(null);
 
+/** Where a window's page says what is open in it (the chat in front), for the window's button in the bar. */
+export const WindowName = createContext<((name: string) => void) | null>(null);
+
 /** True inside the desktop, where "Open in new window" means a desktop window. */
 export const useOnDesktop = () => useContext(DesktopOpen) !== null;
 

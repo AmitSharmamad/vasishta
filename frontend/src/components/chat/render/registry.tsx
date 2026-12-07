@@ -15,7 +15,7 @@ import {
   VimeoEmbed,
   YouTubeEmbed,
 } from "./embeds";
-import { AudioFile, ExcalidrawFile, HtmlFile, ImageFile, PdfFile, SpreadsheetFile, TextFile, VideoFile } from "./files";
+import { AudioFile, DocxFile, ExcalidrawFile, HtmlFile, ImageFile, PdfFile, PptxFile, SpreadsheetFile, TextFile, VideoFile } from "./files";
 
 /** A view drawn from the props its opener gave, read as the component takes them. */
 function view<P extends object>(Component: ComponentType<P>): (props: Record<string, unknown>) => ReactNode {
@@ -36,6 +36,8 @@ export const registry: Record<string, (props: Record<string, unknown>) => ReactN
   GoogleDrive: view(GoogleDriveEmbed),
   Pdf: view(PdfFile),
   Spreadsheet: view(SpreadsheetFile),
+  Docx: view(DocxFile),
+  Pptx: view(PptxFile),
   Image: view(ImageFile),
   TextFile: view(TextFile),
   Html: view(HtmlFile),

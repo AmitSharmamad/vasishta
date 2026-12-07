@@ -1,0 +1,10 @@
+[project]
+name = "shelfmark"
+version = "2.3.0"
+description = "The lending desk of a small library, as an HTTP API."
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

@@ -63,6 +63,7 @@ async def test_a_bound_signature_answers_json_and_a_refusal_as_json(
     assert [tool.name for tool in bound_over(host, Transaction(connection).connections)] == [
         "rest",
         "install",
+        "update",
         "uninstall",
         "search",
         "fetch",
@@ -73,6 +74,8 @@ async def test_a_bound_signature_answers_json_and_a_refusal_as_json(
         "unschedule",
         "python",
         "bash",
+        "mouse",
+        "keyboard",
         "remember",
         "recall",
         "revise",
@@ -111,11 +114,14 @@ async def test_a_call_that_does_not_fit_its_shape_is_refused_as_malformed(
 def test_the_pause_is_on_every_signature_that_confirms() -> None:
     assert set(pauses().interrupt_on) == {
         "install",
+        "update",
         "uninstall",
         "webhook",
         "web",
         "schedule",
         "unschedule",
+        "mouse",
+        "keyboard",
     }
 
 

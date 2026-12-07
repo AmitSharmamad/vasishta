@@ -12,8 +12,10 @@ from vasishta.agent.http.accounts import Users
 from vasishta.agent.http.apps import Apps
 from vasishta.agent.http.chat import Chats
 from vasishta.agent.http.credentials import Credentials
+from vasishta.agent.http.desktop import Desktops
 from vasishta.agent.http.files import Files
 from vasishta.agent.http.journey import Journey
+from vasishta.agent.http.marketplace import Marketplace
 from vasishta.agent.http.memories import Memories
 from vasishta.agent.http.notifications import Notifications
 from vasishta.agent.http.search import Documents
@@ -88,6 +90,7 @@ def fitted(
     built.include_router(Services(host, connections).routes(), dependencies=guard)
     built.include_router(credentials.routes(), dependencies=guard)
     built.include_router(Files(host.config).routes(), dependencies=guard)
+    built.include_router(Marketplace(host, connections).routes(), dependencies=guard)
     built.include_router(apps.routes(), dependencies=guard)
     built.include_router(webhooks.routes(), dependencies=guard)
     built.include_router(Timers(host, connections).routes(), dependencies=guard)
@@ -101,6 +104,7 @@ def fitted(
     built.include_router(Journey(connections, graph).routes(), dependencies=guard)
     built.include_router(Tools(host, connections).routes(), dependencies=guard)
     built.include_router(Terminal(host.config).routes(), dependencies=guard)
+    built.include_router(Desktops(host).routes(), dependencies=guard)
     built.mount("/webhooks", webhooks.inbound)
 
 

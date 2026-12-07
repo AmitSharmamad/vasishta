@@ -39,6 +39,8 @@ One line of `tasks.jsonl`:
 | `engine` | The service the web tool calls through, for a task that needs the web. |
 | `package` | The golden package, for a task that installs a service. |
 | `address` | Where the vendor publishes the file that golden package is made from. |
+| `packages` | The golden packages of a task that installs several services, one a service. |
+| `given` | What the agent is handed before the ask: a file or a folder, as a path from this folder. |
 
 A document is named by its service and key, never by its id: the database makes the id, and it differs from one install to the next.
 
@@ -49,9 +51,10 @@ A document is named by its service and key, never by its id: the database makes 
 1. It installs what the task needs from `apps/dist`, when it is not installed: the services of its golden docs, and its web engine, which it also pins.
 2. It makes a user for this run alone, so no memory and no search history carries over.
 3. It stores each of those services' keys for that user, from the shell variable `<SERVICE>_KEY`.
-4. It gives the ask in a new chat.
-5. It answers no to every call the server holds for a yes, so nothing is changed and nothing is installed.
-6. It keeps the chat, the held calls, the files those calls name and the document ids of that moment as one file under `runs/`.
+4. It puts what the task hands the agent in the server's files, a folder as one zip, and writes the path the server gave it in place of `{given}` in the ask.
+5. It gives the ask in a new chat.
+6. It answers no to every call the server holds for a yes, so nothing is changed and nothing is installed.
+7. It keeps the chat, the held calls, the files those calls name and the document ids of that moment as one file under `runs/`.
 
 ## Grading
 

@@ -68,6 +68,9 @@ class Config(BaseModel):
     out: Path = Path("out")
     #: Where an installed package's app files are unpacked, one folder per package, served at /apps.
     apps: Path = Path("apps")
+    marketplace: HttpUrl | Path | None = None
+    marketplace_key: SecretStr | None = None
+    marketplace_fresh_s: int = 3600
     #: Where the server listens.
     address: str = "127.0.0.1"
     port: int = 8000
@@ -130,6 +133,8 @@ def load() -> Config:
             "inject": "VASISHTA_MEMORY_INJECT",
             "memory": "VASISHTA_MEMORY",
             "admin_email": "VASISHTA_ADMIN_EMAIL",
+            "marketplace": "VASISHTA_MARKETPLACE",
+            "marketplace_key": "VASISHTA_MARKETPLACE_KEY",
         }
     )
     embedder = given(

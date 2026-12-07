@@ -46,7 +46,7 @@ function shown(file: FileRow): Shown {
 }
 
 /** The icon of the app a file opens in, in that app's colour, as the dock wears it. */
-function AppIcon({ view }: { view: AppView }) {
+export function AppIcon({ view, className }: { view: AppView; className?: string }) {
   const href = DEFAULT_APPS[view];
   const { Icon } = appFor(href);
   return (
@@ -55,7 +55,7 @@ function AppIcon({ view }: { view: AppView }) {
       data-app={appKeyOf(href)}
       data-file={view}
       aria-hidden
-      className="grid size-13 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground [&_svg]:size-6"
+      className={cn("grid size-13 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground [&_svg]:size-6", className)}
     >
       <Icon />
     </span>

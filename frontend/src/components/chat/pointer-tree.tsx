@@ -9,7 +9,8 @@
 // holds and red when the judge said no. The whole chat is laid out as one graph
 // in levels (ELK), so a tie to an earlier turn runs down between the nodes of
 // the levels it crosses, never around the outside. A turn's chip lights it and
-// everything tied to it, in earlier turns or later ones.
+// everything tied to it, in earlier turns or later ones. A switch on the bar
+// draws the same graph left to right, each turn's header over its own columns.
 //
 // It is drawn on a canvas (React Flow) you pan and zoom, with a minimap and the
 // zoom controls: our own nodes and ties, ELK's positions and routes. It opens
@@ -18,7 +19,8 @@
 // Picking an item opens the stage on the right, full height like the chat's:
 // the item as the chat draws it (a step's own row and card, your message, the
 // answer), its line back to you, what it rests on with the judge's word, what
-// rides with it, and what depends on it. ↑ ↓ walk the DAG; Esc closes.
+// rides with it, and what depends on it. ↑ ↓ walk the DAG (← → when it runs left
+// to right); Esc closes.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import ELK, { type ElkNode } from "elkjs/lib/elk.bundled.js";
@@ -43,6 +45,7 @@ import { toast } from "sonner";
 import { Icons } from "@/lib/icons";
 import type { Entry } from "@/lib/chat-stream";
 import { lineOf, pathBack, readTree, turnLine, type PointerTree, type Tag, type Tie, type TreeNode } from "@/lib/pointer-tree";
+import { setPref, usePrefs, type Prefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CountBadge } from "@/components/app/count-badge";
@@ -60,11 +63,12 @@ const SLOT = 196;
 type Filter = "failed" | "weak" | null;
 type Point = { x: number; y: number };
 type Placed = Point & { foot: number };
-/** Where everything sits: each node by its centre, each tie as the points it passes. */
-type Laid = { pos: Map<string, Placed>; heads: Map<number, number>; seq: string[]; routes: Map<string, Point[]>; height: number; wide: number };
+type Direction = Prefs["thoughtsDirection"];
+/** Where everything sits: each node by its centre, each turn's header by its corner and width, each tie as the points it passes. */
+type Laid = { direction: Direction; pos: Map<string, Placed>; heads: Map<number, Point & { width: number }>; seq: string[]; routes: Map<string, Point[]>; height: number };
 
 const elk = new ELK();
-const EMPTY: Laid = { pos: new Map(), heads: new Map(), seq: [], routes: new Map(), height: 0, wide: 0 };
+const EMPTY: Laid = { direction: "down", pos: new Map(), heads: new Map(), seq: [], routes: new Map(), height: 0 };
 const tieId = (from: string, to: string) => `${to}>${from}`;
 
 /** How far under a node's centre its words end: the title, its meta line, its tags. */
@@ -76,8 +80,10 @@ function footOf(n: TreeNode, folded: boolean) {
 /** The whole chat laid out as one graph in levels (ELK's layered layout): the
  *  turns in order, each node over what rests on it, and a tie that skips
  *  levels routed through a gap each level leaves between its nodes, never
- *  around the outside. Then each turn moves down to make room for its header. */
-async function layout(tree: PointerTree, folded: Set<number>): Promise<Laid> {
+ *  around the outside. Then each turn moves down to make room for its header;
+ *  left to right, the headers share one row over the whole graph. */
+async function layout(tree: PointerTree, folded: Set<number>, direction: Direction): Promise<Laid> {
+  const right = direction === "right";
   const shown = tree.nodes.filter((n) => !folded.has(n.turn) || n.kind === "user");
   const here = new Set(shown.map((n) => n.id));
   /** Each tie drawn, by its id: what it rests on, and the node resting on it. */
@@ -86,7 +92,7 @@ async function layout(tree: PointerTree, folded: Set<number>): Promise<Laid> {
     id: "run",
     layoutOptions: {
       "elk.algorithm": "layered",
-      "elk.direction": "DOWN",
+      "elk.direction": right ? "RIGHT" : "DOWN",
       "elk.partitioning.activate": "true",
       "elk.edgeRouting": "POLYLINE",
       // One graph, never packed side by side, and every node as high as its ties let it sit.
@@ -105,15 +111,23 @@ async function layout(tree: PointerTree, folded: Set<number>): Promise<Laid> {
       id: n.id,
       width: SLOT,
       height: R + footOf(n, folded.has(n.turn)) + 6,
-      layoutOptions: { "elk.partitioning.partition": String(tree.turns.indexOf(n.turn)) },
+      layoutOptions: { "elk.partitioning.partition": String(tree.turns.indexOf(n.turn)), ...(right && { "elk.portConstraints": "FIXED_POS" }) },
+      // Left to right, a tie meets its node level with the circle, above the words.
+      ...(right && {
+        ports: [
+          { id: `${n.id}:in`, x: 0, y: R, layoutOptions: { "elk.port.side": "WEST" } },
+          { id: `${n.id}:out`, x: SLOT, y: R, layoutOptions: { "elk.port.side": "EAST" } },
+        ],
+      }),
     })),
-    edges: [...ends].map(([id, [to, from]]) => ({ id, sources: [to], targets: [from] })),
+    edges: [...ends].map(([id, [to, from]]) => ({ id, sources: [right ? `${to}:out` : to], targets: [right ? `${from}:in` : from] })),
   };
   const graph = await elk.layout(input);
 
   // Each turn, from the top, moves down by the headers above it and its own.
   const tops = tree.turns.map((t) => Math.min(...(graph.children ?? []).filter((c) => tree.byId.get(c.id)?.turn === t).map((c) => c.y ?? 0)));
   const shift = (y: number) => {
+    if (right) return HEAD + 20;
     let k = 0;
     for (let i = 0; i < tops.length; i++) if (tops[i]! <= y + 1) k = i;
     return (k + 1) * HEAD + 20;
@@ -123,35 +137,52 @@ async function layout(tree: PointerTree, folded: Set<number>): Promise<Laid> {
     const n = tree.byId.get(c.id)!;
     pos.set(c.id, { x: (c.x ?? 0) + SLOT / 2, y: (c.y ?? 0) + R + shift(c.y ?? 0), foot: footOf(n, folded.has(n.turn)) });
   }
-  const heads = new Map(tree.turns.map((t, i) => [t, tops[i]! + shift(tops[i]!) - HEAD]));
+  const heads = new Map(
+    tree.turns.map((t, i) => {
+      if (!right) return [t, { x: -24, y: tops[i]! + shift(tops[i]!) - HEAD, width: (graph.width ?? 0) + 48 }];
+      const xs = shown.filter((n) => n.turn === t).map((n) => pos.get(n.id)!.x);
+      const left = Math.min(...xs) - SLOT / 2;
+      return [t, { x: left, y: 0, width: Math.max(...xs) + SLOT / 2 - left }];
+    }),
+  );
   // A tie as ELK routed it: out of the foot of its node, down through the gaps, into the next node's top.
   const routes = new Map<string, Point[]>();
   for (const e of graph.edges ?? []) {
     const section = e.sections?.[0];
     if (!section) continue;
     const moved = (p: Point) => ({ x: p.x, y: p.y + shift(p.y) });
-    routes.set(e.id, [section.startPoint, ...(section.bendPoints ?? []), section.endPoint].map(moved));
+    const points = [section.startPoint, ...(section.bendPoints ?? []), section.endPoint].map(moved);
+    if (right) {
+      // ELK stops at the edge of the words' room; the tie goes on, level, to the circle.
+      const [to, from] = ends.get(e.id)!;
+      const a = pos.get(to)!;
+      const b = pos.get(from)!;
+      points.unshift({ x: a.x + R, y: a.y });
+      points.push({ x: b.x - R, y: b.y });
+    }
+    routes.set(e.id, points);
   }
-  const seq = [...pos.entries()].sort(([, a], [, b]) => a.y - b.y || a.x - b.x).map(([id]) => id);
+  const seq = [...pos.entries()].sort(([, a], [, b]) => (right ? a.x - b.x || a.y - b.y : a.y - b.y || a.x - b.x)).map(([id]) => id);
   const bottom = Math.max(0, ...[...pos.values()].map((p) => p.y + p.foot));
-  return { pos, heads, seq, routes, height: bottom + 48, wide: graph.width ?? 0 };
+  return { direction, pos, heads, seq, routes, height: bottom + 48 };
 }
 
-/** A route as one smooth line: each leg leaves and arrives upright, so a long tie runs straight down its gap. */
-function smooth(points: Point[]) {
+/** A route as one smooth line: each leg leaves and arrives along the direction, so a long tie runs straight through its gap. */
+function smooth(points: Point[], direction: Direction) {
   let d = `M ${points[0]!.x} ${points[0]!.y}`;
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1]!;
     const b = points[i]!;
+    const mx = (a.x + b.x) / 2;
     const my = (a.y + b.y) / 2;
-    d += ` C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`;
+    d += direction === "right" ? ` C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}` : ` C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`;
   }
   return d;
 }
 
 type RunData = { node: TreeNode; me: boolean; dim: boolean; folded: number; delay: number };
 type TurnData = { turn: number; steps: number; failed: number; open: boolean; width: number; onToggle: () => void };
-type RouteData = { points: Point[]; strong: boolean; className: string };
+type RouteData = { points: Point[]; direction: Direction; strong: boolean; className: string };
 
 /** One node on the canvas: its circle and glyph on top, its words centred under it. */
 function RunNode({ data }: NodeProps<Node<RunData>>) {
@@ -229,7 +260,7 @@ function TurnNode({ data }: NodeProps<Node<TurnData>>) {
 /** A tie drawn along the points ELK routed it through. */
 function RouteEdge({ data }: EdgeProps<Edge<RouteData>>) {
   if (!data) return null;
-  return <path d={smooth(data.points)} className={data.className} strokeWidth={data.strong ? 2 : 1.5} />;
+  return <path d={smooth(data.points, data.direction)} className={data.className} strokeWidth={data.strong ? 2 : 1.5} />;
 }
 
 const NODE_TYPES = { run: RunNode, turn: TurnNode };
@@ -259,6 +290,7 @@ function Canvas({
   nodes,
   edges,
   focus,
+  direction,
   ready,
   onPick,
   onHover,
@@ -266,6 +298,7 @@ function Canvas({
   nodes: Node[];
   edges: Edge[];
   focus: Set<string> | null;
+  direction: Direction;
   ready: boolean;
   onPick: (id: string) => void;
   onHover: (id: string | null) => void;
@@ -275,7 +308,8 @@ function Canvas({
   /** Whether the first sight has been set: once, so the user's own pan and zoom are kept after. */
   const placed = useRef(false);
 
-  // First sight: the whole run when it fits at a readable size; otherwise its first turn, centred.
+  // First sight: the whole run when it fits at a readable size; otherwise its first turn, centred,
+  // or from its start when it runs left to right past the canvas's edge.
   useEffect(() => {
     if (!ready || placed.current || !w || !h) return;
     const runs = nodes.filter((n) => n.type === "run");
@@ -284,9 +318,12 @@ function Canvas({
     const whole = Math.min((w - 48) / all.width, (h - 48) / all.height) >= READABLE;
     const turnOf = (n: Node) => (n.data as RunData).node.turn;
     const first = runs.filter((n) => turnOf(n) === turnOf(runs[0]!));
-    void flow.fitView({ nodes: (whole ? runs : first).map((n) => ({ id: n.id })), padding: 0.12, maxZoom: 1, minZoom: READABLE });
+    const opening = flow.getNodesBounds(first);
+    if (direction === "right" && !whole && opening.width * READABLE > w - 48) {
+      void flow.setViewport({ x: 24 - opening.x * READABLE, y: h / 2 - (opening.y + opening.height / 2) * READABLE, zoom: READABLE });
+    } else void flow.fitView({ nodes: (whole ? runs : first).map((n) => ({ id: n.id })), padding: 0.12, maxZoom: 1, minZoom: READABLE });
     placed.current = true;
-  }, [ready, w, h, nodes, flow]);
+  }, [ready, w, h, nodes, direction, flow]);
 
   // A pick or a lit turn: fit what it lights, after the stage has made its room.
   const key = focus ? [...focus].sort().join(",") : "";
@@ -352,6 +389,7 @@ export function PointerTreeView({
   onFull: (full: boolean) => void;
 }) {
   const tree = useMemo(() => readTree(entries), [entries]);
+  const { thoughtsDirection } = usePrefs();
   const [picked, setPicked] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>(null);
   const [folded, setFolded] = useState<Set<number>>(new Set());
@@ -366,12 +404,12 @@ export function PointerTreeView({
   const [laid, setLaid] = useState<Laid | null>(null);
   useEffect(() => {
     let live = true;
-    void layout(tree, shown).then((next) => live && setLaid(next));
+    void layout(tree, shown, thoughtsDirection).then((next) => live && setLaid(next));
     return () => {
       live = false;
     };
-  }, [tree, shown]);
-  const { pos, heads, seq, routes, wide } = laid ?? EMPTY;
+  }, [tree, shown, thoughtsDirection]);
+  const { direction, pos, heads, seq, routes } = laid ?? EMPTY;
   /** A turn lit from its chip: it and everything tied to it, in earlier turns or later ones. */
   const [turnOn, setTurnOn] = useState<number | null>(null);
 
@@ -408,10 +446,11 @@ export function PointerTreeView({
         setPicked(null);
         requestAnimationFrame(() => document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(was)}"]`)?.focus({ preventScroll: true }));
       }
-      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !(e.target as HTMLElement).closest("input, textarea, [role=tablist]")) {
+      const [back, forward] = direction === "right" ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
+      if ((e.key === forward || e.key === back) && !(e.target as HTMLElement).closest("input, textarea, [role=tablist]")) {
         e.preventDefault();
         const k = seq.indexOf(picked);
-        const next = seq[k + (e.key === "ArrowDown" ? 1 : -1)];
+        const next = seq[k + (e.key === forward ? 1 : -1)];
         if (next) pick(next);
       }
     };
@@ -440,14 +479,15 @@ export function PointerTreeView({
   const flowNodes = useMemo((): Node[] => [
     ...tree.turns.map((t): Node<TurnData> => {
       const steps = tree.nodes.filter((n) => n.turn === t && n.kind === "step");
+      const { x, y, width } = heads.get(t) ?? { x: 0, y: 0, width: 0 };
       return {
         id: `turn-${t}`,
         type: "turn",
-        position: { x: -24, y: heads.get(t) ?? 0 },
+        position: { x, y },
         draggable: false,
         selectable: false,
         focusable: false,
-        data: { turn: t, steps: steps.length, failed: steps.filter((n) => n.failed).length, open: !shown.has(t), width: wide + 48, onToggle: () => toggleTurn(t) },
+        data: { turn: t, steps: steps.length, failed: steps.filter((n) => n.failed).length, open: !shown.has(t), width, onToggle: () => toggleTurn(t) },
       };
     }),
     ...tree.nodes.flatMap((n, i): Node<RunData>[] => {
@@ -470,7 +510,7 @@ export function PointerTreeView({
         },
       ];
     }),
-  ], [tree, pos, heads, shown, picked, lens, wide, toggleTurn]);
+  ], [tree, pos, heads, shown, picked, lens, toggleTurn]);
   const flowEdges: Edge<RouteData>[] = tree.nodes.flatMap((n) =>
     (tree.drawn.get(n.id) ?? []).flatMap((t) => {
       const points = routes.get(tieId(n.id, t.to));
@@ -487,6 +527,7 @@ export function PointerTreeView({
           selectable: false,
           data: {
             points,
+            direction,
             strong,
             className: cn(
               "fill-none transition-[opacity,stroke] duration-200",
@@ -538,6 +579,17 @@ export function PointerTreeView({
             Weak citations
             <CountBadge value={weak} active={filter === "weak"} />
           </Button>
+          <span className="mx-1 h-4 w-px bg-border" aria-hidden />
+          <Button
+            variant={thoughtsDirection === "right" ? "secondary" : "ghost"}
+            size="icon-sm"
+            aria-label="Left to right"
+            aria-pressed={thoughtsDirection === "right"}
+            title={thoughtsDirection === "right" ? "Show top to bottom" : "Show left to right"}
+            onClick={() => setPref("thoughtsDirection", thoughtsDirection === "right" ? "down" : "right")}
+          >
+            <Icons.ArrowRight />
+          </Button>
           {full ? (
             <Button variant="ghost" size="icon-sm" aria-label="Exit full screen" title="Exit full screen (Esc)" onClick={() => onFull(false)} className="ml-auto text-muted-foreground">
               <Icons.Shrink />
@@ -545,8 +597,9 @@ export function PointerTreeView({
           ) : null}
         </div>
         <div className={cn("relative min-h-0 overflow-hidden rounded-xl border border-border bg-card/40", full ? "flex-1" : "h-[72vh] min-h-[480px]")}>
-          <ReactFlowProvider>
-            <Canvas nodes={flowNodes} edges={flowEdges} focus={focus} ready={laid !== null} onPick={(id) => pick(picked === id ? null : id)} onHover={setHovered} />
+          {/* A new direction is a new canvas, so the camera finds its first sight again. */}
+          <ReactFlowProvider key={direction}>
+            <Canvas nodes={flowNodes} edges={flowEdges} focus={focus} direction={direction} ready={laid !== null} onPick={(id) => pick(picked === id ? null : id)} onHover={setHovered} />
           </ReactFlowProvider>
         </div>
         {/* How to read the ties: a key under the map, as a chart's legend sits, so the bar above holds only what filters it. */}

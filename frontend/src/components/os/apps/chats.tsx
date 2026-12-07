@@ -16,7 +16,7 @@
 // windows can be open at once, each with its own tabs; a tab's menu moves
 // its chat into a new window. One new chat at a time per window: the server
 // names it with its first message, and until then New brings it forward.
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { ChatRow } from "@/lib/agent";
 import type { ModelChoices } from "@/components/chat/console";
@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, copyItem } from "@/components/app/menu";
 import { ChatHistory } from "./chat-history";
 import { chatHref } from "../links";
-import { linkTo, useOpenHref } from "../open";
+import { WindowName, linkTo, useOpenHref } from "../open";
 
 type Tab = { key: number; chat: string | null; draft: string; send: boolean };
 type Status = { working: boolean; waiting: boolean };
@@ -54,6 +54,12 @@ function saved(): string[] {
   } catch {
     return [];
   }
+}
+
+/** A chat's name: its transcript's, or the list's before that is read. */
+function useChatName(chat: string | null, chats: ChatRow[]): string {
+  const said = useTranscriptName(chat ?? NEW);
+  return said || chats.find((c) => c.id === chat)?.name || "New chat";
 }
 
 export function ChatsApp({ models, prompt, chats }: { models: ModelChoices | null; prompt: string | null; chats: ChatRow[] }) {
@@ -145,6 +151,9 @@ export function ChatsApp({ models, prompt, chats }: { models: ModelChoices | nul
   const report = (key: number, next: Status) =>
     setStatus((all) => (all[key]?.working === next.working && all[key]?.waiting === next.waiting ? all : { ...all, [key]: next }));
   const front = tabs.find((t) => t.key === at) ?? tabs[0];
+  const tell = useContext(WindowName);
+  const frontName = useChatName(front?.chat ?? null, chats);
+  useEffect(() => tell?.(frontName), [tell, frontName]);
 
   /** Arrow keys walk the tabs, as a tab list's do. */
   const onKeys = (event: React.KeyboardEvent) => {
@@ -230,8 +239,7 @@ function TabButton({
   onClose: () => void;
   onNewWindow: () => void;
 }) {
-  const said = useTranscriptName(tab.chat ?? NEW);
-  const title = said || chats.find((c) => c.id === tab.chat)?.name || "New chat";
+  const title = useChatName(tab.chat, chats);
   return (
     <Menu
       label={title}

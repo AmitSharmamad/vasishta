@@ -21,6 +21,7 @@
     "@icons-pack/react-simple-icons": "^13.15.1",
     "@lezer/highlight": "^1.2.5",
     "@mertdeveci55/univer-import-export": "0.2.1",
+    "@silurus/ooxml": "0.91.2",
     "@uiw/codemirror-themes": "^4.25.12",
     "@uiw/react-codemirror": "^4.25.12",
     "@univerjs/preset-sheets-core": "1.0.3",

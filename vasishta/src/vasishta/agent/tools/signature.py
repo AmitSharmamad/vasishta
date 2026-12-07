@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pydantic import BaseModel, Field, ValidationError, create_model
 from pydantic.v1 import ValidationError as ValidationErrorV1
 
+from vasishta.agent.tools.computer_use import keyboard, mouse
 from vasishta.agent.tools.kernel import forget, recall, remember, revise
 from vasishta.agent.tools.traits import Traits
 from vasishta.agent.tools.world import (
@@ -20,9 +21,11 @@ from vasishta.agent.tools.world import (
     search,
     uninstall,
     unschedule,
+    update,
     web,
     webhook,
 )
+from vasishta.computer_use.call import KeyboardCall, MouseCall
 from vasishta.kernel.citation.call import Cites
 from vasishta.kernel.memory.call import ForgetCall, RecallCall, RememberCall, ReviseCall
 from vasishta.world.core.refusals import Refusal
@@ -32,6 +35,7 @@ from vasishta.world.sandbox.run import BashCall, PythonCall
 from vasishta.world.services.install import InstallCall
 from vasishta.world.services.search.call import FetchCall, SearchCall
 from vasishta.world.services.uninstall import UninstallCall
+from vasishta.world.services.update import UpdateCall
 from vasishta.world.timer.call import ScheduleCall, ScheduledCall, UnscheduleCall
 from vasishta.world.web.call import WebCall
 
@@ -121,6 +125,7 @@ def signature(
 SIGNATURES = (
     signature(rest.NAME, rest.DESCRIPTION, RestCall, rest.rest, rest.TRAITS),
     signature(install.NAME, install.DESCRIPTION, InstallCall, install.install, install.TRAITS),
+    signature(update.NAME, update.DESCRIPTION, UpdateCall, update.update, update.TRAITS),
     signature(
         uninstall.NAME, uninstall.DESCRIPTION, UninstallCall, uninstall.uninstall, uninstall.TRAITS
     ),
@@ -143,6 +148,10 @@ SIGNATURES = (
     ),
     signature(python.NAME, python.DESCRIPTION, PythonCall, python.python, python.TRAITS),
     signature(bash.NAME, bash.DESCRIPTION, BashCall, bash.bash, bash.TRAITS),
+    signature(mouse.NAME, mouse.DESCRIPTION, MouseCall, mouse.mouse, mouse.TRAITS),
+    signature(
+        keyboard.NAME, keyboard.DESCRIPTION, KeyboardCall, keyboard.keyboard, keyboard.TRAITS
+    ),
     signature(remember.NAME, remember.DESCRIPTION, RememberCall, remember.remember, None),
     signature(recall.NAME, recall.DESCRIPTION, RecallCall, recall.recall, None),
     signature(revise.NAME, revise.DESCRIPTION, ReviseCall, revise.revise, None),

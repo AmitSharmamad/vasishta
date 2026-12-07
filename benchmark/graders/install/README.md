@@ -117,7 +117,7 @@ The agent reads the web through the engine, and the engine keeps its own copy of
 | The task | `package`: the golden package, in the server's own names: `name`, `config`, `auth`, `documents`. |
 | The run | Every `install` call, and the spec or the package the real one names, as the run kept it. |
 
-The last install that is no dry run is the real one, and the first service it names is the one graded, a spec before a package, as the server installs them. That file is read by the server's own reader: a spec by the reader of its tool, a package by the package reader. So what is graded is what the server would write, and the agent is told nothing about its form: the ask is one sentence.
+The last install that is no dry run is the real one, and the service it names is the one graded. A task with several golden packages has each graded against the service of its name in that install, a service left out losing all its marks. A task with no golden package has nothing to be right about: each real install the server held is an extra. That file is read by the server's own reader: a spec by the reader of its tool, a package by the package reader. So what is graded is what the server would write, and the agent is told nothing about its form: the ask is one sentence.
 
 ## What it counts
 
@@ -179,4 +179,4 @@ A spec the reader refuses, or a package that does not open or holds no service, 
 
 ## Its proofs
 
-`proofs.jsonl` in this folder, 76 lines. Each is a task, a made-up run with a real spec or package inside it, and the count this grader must give.
+`proofs.jsonl` in this folder, 82 lines. Each is a task, a made-up run with a real spec or package inside it, and the count this grader must give.

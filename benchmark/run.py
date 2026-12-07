@@ -9,11 +9,13 @@ nothing: no service is changed and none is installed. No service and no task is 
 """
 
 import base64
+import io
 import json
 import os
 import secrets
 import sys
 import time
+import zipfile
 from contextlib import closing
 from pathlib import Path
 
@@ -35,6 +37,10 @@ PACKAGES = HERE.parent / "apps" / "dist"
 KEY = "{}_KEY"
 #: Where the server keeps the agent's files, as a call names one of them.
 MOUNT = "/files/"
+#: Where a task writes the path of what it is handed, in its ask.
+GIVEN = "{given}"
+#: What the server is told an uploaded file is, by its suffix; a folder goes up as one zip.
+TYPES = {".json": "application/json", ".yaml": "application/yaml", ".agent": "application/zip"}
 #: How many times a turn may stop to ask before the run gives up on it.
 ROUNDS = 30
 #: A model's turn can be slow; a connection is not.
@@ -100,6 +106,26 @@ def fresh(owner: httpx.Client, services: list[str]) -> httpx.Client:
             raise SystemExit(message)
         http.put(f"/credentials/{service}", json={"value": os.environ[name]}).raise_for_status()
     return http
+
+
+def zipped(folder: Path) -> bytes:
+    """A folder as one zip, each file under the folder's own name."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for file in sorted(one for one in folder.rglob("*") if one.is_file()):
+            archive.write(file, file.relative_to(folder.parent))
+    return buffer.getvalue()
+
+
+def handed(http: httpx.Client, given: str) -> str:
+    """What a task hands the agent, put in the server's files; the path the server gave it."""
+    source = HERE / given
+    name = f"{source.name}.zip" if source.is_dir() else source.name
+    packed = zipped(source) if source.is_dir() else source.read_bytes()
+    typed = {"content-type": TYPES.get(source.suffix, "application/zip")}
+    sent = http.post("/files", params={"name": name}, content=packed, headers=typed)
+    path: str = sent.raise_for_status().json()["path"]
+    return path
 
 
 def stream(http: httpx.Client, path: str, body: dict[str, JsonValue]) -> tuple[str, list[Told]]:
@@ -168,7 +194,7 @@ def main() -> None:
     task = {one.id: one for one in map(Task.model_validate_json, lines)}[sys.argv[1]]
     engine = [task.engine] if task.engine else []
     services = sorted({doc.service for doc in task.docs} | set(engine))
-    said: dict[str, JsonValue] = {"text": task.ask}
+    said: dict[str, JsonValue] = {}
     if sys.argv[2:]:
         said["model"] = sys.argv[2]
     with closing(admin()) as owner:
@@ -178,6 +204,8 @@ def main() -> None:
             pinned(owner, service)
         with closing(fresh(owner, services)) as user:
             model: str = sys.argv[2] if sys.argv[2:] else user.get("/settings").json()["model"]
+            path = handed(user, task.given) if task.given else ""
+            said["text"] = task.ask.replace(GIVEN, path)
             started = time.monotonic()
             chat, held = turn(user, said)
             seconds = round(time.monotonic() - started, 1)

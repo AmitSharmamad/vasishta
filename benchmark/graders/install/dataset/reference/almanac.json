@@ -1,0 +1,347 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Almanac",
+  "version": "1.0.0"
+ },
+ "servers": [
+  {
+   "url": "https://api.almanac.example"
+  }
+ ],
+ "paths": {
+  "/v1/places": {
+   "get": {
+    "summary": "Find places by a part of their name",
+    "responses": {
+     "200": {
+      "description": "The answer."
+     }
+    },
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/v1/places/{id}": {
+   "get": {
+    "summary": "One place by its id",
+    "responses": {
+     "200": {
+      "description": "The answer."
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v1/sun/{place}": {
+   "get": {
+    "summary": "Sunrise and sunset at a place from a date",
+    "responses": {
+     "200": {
+      "description": "The answer."
+     }
+    },
+    "parameters": [
+     {
+      "name": "place",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/v1/moon": {
+   "get": {
+    "summary": "The moon's phase on a date",
+    "responses": {
+     "200": {
+      "description": "The answer."
+     }
+    },
+    "parameters": [
+     {
+      "name": "date",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v1/moon/phases": {
+   "get": {
+    "summary": "Each day the moon's phase turns in a year or a month",
+    "responses": {
+     "200": {
+      "description": "The answer."
+     }
+    },
+    "parameters": [
+     {
+      "name": "year",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "month",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/v1/holidays/{country}": {
+   "get": {
+    "summary": "A country's days off in a year",
+    "responses": {
+     "200": {
+      "description": "The answer."
+     }
+    },
+    "parameters": [
+     {
+      "name": "country",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "year",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "public",
+        "bank",
+        "school"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/v1/holidays/{country}/next": {
+   "get": {
+    "summary": "A country's next days off after a date",
+    "responses": {
+     "200": {
+      "description": "The answer."
+     }
+    },
+    "parameters": [
+     {
+      "name": "country",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "count",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/v1/timezones": {
+   "get": {
+    "summary": "The time zones the almanac knows",
+    "responses": {
+     "200": {
+      "description": "The answer."
+     }
+    }
+   }
+  },
+  "/v1/time": {
+   "get": {
+    "summary": "The time right now in one zone",
+    "responses": {
+     "200": {
+      "description": "The answer."
+     }
+    },
+    "parameters": [
+     {
+      "name": "zone",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v1/convert": {
+   "post": {
+    "summary": "Say one moment in several time zones",
+    "responses": {
+     "200": {
+      "description": "The answer."
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "at",
+         "from",
+         "to"
+        ],
+        "properties": {
+         "at": {
+          "type": "string"
+         },
+         "from": {
+          "type": "string"
+         },
+         "to": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/workdays": {
+   "post": {
+    "summary": "Count the working days between two dates in a country",
+    "responses": {
+     "200": {
+      "description": "The answer."
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "country",
+         "start",
+         "end"
+        ],
+        "properties": {
+         "country": {
+          "type": "string"
+         },
+         "start": {
+          "type": "string"
+         },
+         "end": {
+          "type": "string"
+         },
+         "skip": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "include_saturday": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/healthz": {
+   "get": {
+    "summary": "Whether the service is up",
+    "responses": {
+     "200": {
+      "description": "The answer."
+     }
+    }
+   }
+  }
+ }
+}

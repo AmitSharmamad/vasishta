@@ -8,7 +8,11 @@
 // (Services, a chat, a github.com page) goes to the window as a `go`.
 // The page says `ready` once it listens, and the window answers with its `mode`,
 // light or dark, then again at each change.
+// An `act` is the agent's click, typing or keys on this page, from the desktop: the
+// page lands it on itself (atty/land.ts) and answers what it landed on.
+import { land, type Act } from "@/atty/land";
 
+type Acted = { kind: "act"; act: Act };
 type Mode = { kind: "mode"; mode: string };
 type Answer = { kind: "answer"; id: number; status: number; body: string };
 
@@ -35,9 +39,13 @@ export function bridged(): void {
   };
   window.addEventListener("message", (event: MessageEvent) => {
     if (event.source !== parent) return;
-    const data = event.data as Partial<Answer> | Mode | null;
+    const data = event.data as Partial<Answer> | Acted | Mode | null;
     if (data?.kind === "mode") {
       document.documentElement.dataset.mode = data.mode;
+      return;
+    }
+    if (data?.kind === "act") {
+      event.ports[0]?.postMessage(land(data.act));
       return;
     }
     if (data?.kind !== "answer" || typeof data.id !== "number") return;

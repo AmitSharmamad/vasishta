@@ -52,6 +52,8 @@ export type DesktopAppData =
   | { kind: "notepad"; files: FileRow[] }
   | { kind: "text-editor" }
   | { kind: "spreadsheet" }
+  | { kind: "documents" }
+  | { kind: "slides" }
   | { kind: "excalidraw" }
   | { kind: "charts" }
   | { kind: "vimeo" }
@@ -87,6 +89,8 @@ export function DesktopApp({ app }: { app: DesktopAppData }) {
   if (app.kind === "notepad") return <NotepadApp files={app.files} />;
   if (app.kind === "text-editor") return <MediaApp app="/text-editor" />;
   if (app.kind === "spreadsheet") return <MediaApp app="/spreadsheet" />;
+  if (app.kind === "documents") return <MediaApp app="/documents" />;
+  if (app.kind === "slides") return <MediaApp app="/slides" />;
   if (app.kind === "excalidraw") return <MediaApp app="/excalidraw" />;
   if (app.kind === "charts") return <MediaApp app="/charts" />;
   if (app.kind === "vimeo") return <MediaApp app="/vimeo" />;

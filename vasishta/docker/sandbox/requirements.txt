@@ -4,6 +4,8 @@
 pandas==3.0.5
 numpy==2.5.2
 openpyxl==3.1.5
+python-docx==1.2.0
+python-pptx==1.0.2
 pypdf==6.16.2
 matplotlib==3.11.1
 pillow==12.3.0

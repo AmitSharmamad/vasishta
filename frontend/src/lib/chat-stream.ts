@@ -697,6 +697,13 @@ export function sentenceOf(
         rest: [...listOf([...names, ...packages]), ...(a.tool ? [plain(` as ${str(a.tool)}`)] : [])],
       };
     }
+    case "update": {
+      const names = Array.isArray(a.specs) ? a.specs.map((s) => str(argsOf(s).name)).filter(Boolean) : [];
+      return {
+        verb: verb(a.dry_run ? "Checking" : "Updating", a.dry_run ? "Checked" : "Updated", "Update"),
+        rest: [...listOf(names), ...(a.tool ? [plain(` as ${str(a.tool)}`)] : [])],
+      };
+    }
     case "uninstall":
       return { verb: verb("Uninstalling", "Uninstalled", "Uninstall"), rest: listOf(stringsOf(a.names)) };
     case "fold":

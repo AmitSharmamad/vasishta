@@ -74,7 +74,7 @@ These come first. When two rules conflict, the principle wins.
 
 ## 5. Where code lives
 
-- Three folders under `src/vasishta`: `agent/`, `kernel/`, `world/`. Beside them only `config.py`, `host.py` and `pointers.py`. *code*
+- Four folders under `src/vasishta`: `agent/`, `computer_use/`, `kernel/`, `world/`. Beside them only `config.py`, `host.py` and `pointers.py`. *code*
 - Every file has an owner folder. Nothing new sits flat, and there is no `utils`, `helpers`, `common` or `shared`. *Amit, lint*
 - One file per concern, named for it in one word. In a protocol's folder: `call.py` what the tool takes and answers, `config.py` what its service row holds, then a file per step (`checks.py`, `credential.py`, `send.py`, `result.py`). *code*
 - A tool's file is its signature only. The logic lives with its protocol, its database or its own folder. *Amit*

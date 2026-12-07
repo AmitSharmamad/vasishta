@@ -12,9 +12,9 @@ from vasishta.world.sandbox.run import PYTHON, PythonCall, Run, run
 NAME = "python"
 DESCRIPTION = (
     "Run Python over the files you were given, by their paths, in a sandbox with no network: "
-    "pandas, numpy, openpyxl, pypdf, matplotlib and pillow are installed. Print what you need "
-    "to know; anything written under $OUT comes back as a file. The working folder is scratch "
-    "for this run. Not for calling services."
+    "pandas, numpy, openpyxl, python-docx, python-pptx, pypdf, matplotlib and pillow are "
+    "installed. Print what you need to know; anything written under $OUT comes back as a file. "
+    "The working folder is scratch for this run. Not for calling services."
 )
 
 

@@ -36,18 +36,20 @@ import type { ChatRow } from "@/lib/agent";
 import { EmbeddedChat, type ModelChoices } from "@/components/chat/console";
 import { FILES } from "@/components/chat/render/files";
 import { RenderWindow, type OpenWindow } from "@/components/chat/render/session";
+import { useWide } from "@/components/chat/render/stage-card";
 import { Icons, type IconType } from "@/lib/icons";
 import { showFile, usePanelWidth, useViewer } from "@/lib/viewer";
 import { useInstall } from "@/lib/installs";
 import { usePrefs } from "@/lib/prefs";
 import { usePause } from "@/lib/pauses";
+import { Cursor } from "@/atty/cursor";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { APPS, DOCK, PLACES, TILE_APPS, appFor, inSettings, windowOf, type App } from "./apps";
-import { DEFAULT_APPS, appHref, remember, type AppView } from "./apps/media";
+import { DEFAULT_APPS, appHref, itemName, remember, type AppView } from "./apps/media";
 import { appOf, catchLinks, chatHref, routeOf, type Route } from "./links";
 import { Banner, WorkingPill, useWaiting } from "./banner";
 import { ClockMenu } from "./clock-menu";
@@ -74,7 +76,7 @@ import { photoOf } from "@/lib/wallpapers";
 import type { Snap } from "./snap-layouts";
 
 /** One window: where it opened, where it is now, an address the desktop last sent it to, and the workspace it sits on (Arch). */
-type Win = { id: number; space: number; start: string; at: string; goTo?: { href: string; n: number }; z: number; hidden: boolean; title: string; snap?: Snap };
+type Win = { id: number; space: number; start: string; at: string; goTo?: { href: string; n: number }; z: number; hidden: boolean; title: string; name?: string; snap?: Snap };
 
 /** Bring one window to the front, shown. */
 function raise(all: Win[], id: number): Win[] {
@@ -114,6 +116,8 @@ export function Desktop({
   const { theme } = usePrefs();
   /** The desktop's own look: one bar at the foot that holds the dock (vasishta.css). */
   const own = theme.palette !== "jarvis" && theme.look === "vasishta";
+  /** Its bar from a tablet up: a button a window, by name, as a Linux panel's; on a phone, a tab an app. */
+  const named = useWide() && own;
   // Arch keeps its dock along the bottom, as a rice's launcher sits, whatever the dock setting says; Vasishta's is in its bar.
   const dock = own || (theme.palette !== "jarvis" && theme.look === "arch") ? "bottom" : (theme.dock ?? "left");
   const halo = theme.palette !== "jarvis" && theme.look === "halo";
@@ -394,39 +398,72 @@ export function Desktop({
   const running = (href: string) => wins.some((w) => appOf(w.at) === appOf(href));
   /** The apps open in a window that the dock has no tile for, one each, in the order they opened. */
   const opened = [...new Map(wins.filter((w) => !inSettings(w.at) && !DOCKED.has(appOf(w.at))).map((w) => [appOf(w.at), appFor(w.at)])).values()];
-  /** What a dock tile's right click offers for its app: the Library's tile stands for all its places. */
-  const tileMenu = (href: string, label: string): MenuItem[] => {
+  /** What a dock tile's right click offers for its app: the Library's tile stands for all its places.
+   *  A window's own button (`one`) opens, minimises and closes that window. */
+  const tileMenu = (href: string, label: string, one?: Win): MenuItem[] => {
     const mine = (w: Win) => (label === "Library" ? PLACES.some((p) => appOf(p.href) === appOf(w.at)) : appOf(w.at) === appOf(href));
-    const some = wins.some(mine);
+    const some = !!one || wins.some(mine);
+    const several = wins.filter(mine).length > 1;
+    const just = (w: Win) => (one ? w.id === one.id : mine(w));
     return [
-      { label: "Open", primary: true, onSelect: () => open(href) },
+      { label: "Open", primary: true, onSelect: () => (one ? focus(one.id) : open(href)) },
+      ...(href === "/chats" ? [{ label: "New chat", onSelect: () => go({ kind: "chat", chat: null, hash: "" }) }] : []),
       { label: "New window", onSelect: () => openHref(href, true) },
       ...(some
         ? ([
             "rule",
-            { label: "Show all windows", onSelect: () => setWins((all) => all.map((w, i) => (mine(w) ? { ...w, hidden: false, z: Math.max(0, ...all.map((o) => o.z)) + 1 + i } : w))) },
-            { label: "Minimise", onSelect: () => setWins((all) => all.map((w) => (mine(w) ? { ...w, hidden: true } : w))) },
+            ...(one && !several ? [] : [{ label: "Show all windows", onSelect: () => setWins((all) => all.map((w, i) => (mine(w) ? { ...w, hidden: false, z: Math.max(0, ...all.map((o) => o.z)) + 1 + i } : w))) }]),
+            { label: "Minimise", onSelect: () => setWins((all) => all.map((w) => (just(w) ? { ...w, hidden: true } : w))) },
             "rule",
-            { label: "Close all windows", danger: true, onSelect: () => setWins((all) => closing(all, mine)) },
+            ...(one ? [{ label: "Close", danger: true, onSelect: () => setWins((all) => closing(all, just)) }] : []),
+            ...(one && !several ? [] : [{ label: "Close all windows", danger: true, onSelect: () => setWins((all) => closing(all, mine)) }]),
           ] satisfies MenuItem[])
         : []),
     ];
   };
 
+  /** A window's button in the bar, by what is open in it: a file, a chat, else its page. */
+  const windowTile = (w: Win, { href, label, Icon }: App, temporary: boolean) => (
+    <DockTile
+      key={`window-${w.id}`}
+      label={label}
+      window={{ id: w.id, name: itemName(w.at) || w.name || w.title || label }}
+      running
+      temporary={temporary}
+      front={w.id === front}
+      onClick={() => {
+        setOver("none");
+        focus(w.id);
+      }}
+      menu={tileMenu(href, label, w)}
+    >
+      <Icon />
+    </DockTile>
+  );
+  /** Vasishta's bar: each app the dock keeps, as its windows or its icon while it has none, then every other window. */
+  const windows = (
+    <Dock side={dock} tuck={tuck} bar>
+      {KEPT.flatMap((app) => {
+        const mine = wins.filter((w) => windowOf(w.at) === windowOf(app.href));
+        if (mine.length) return mine.map((w) => windowTile(w, app, mine.length > 1));
+        return [
+          <DockTile key={app.label} label={app.label} running={false} onClick={() => open(app.href)} menu={tileMenu(app.href, app.label)}>
+            <app.Icon />
+          </DockTile>,
+        ];
+      })}
+      {wins.filter((w) => !KEPT.some((app) => windowOf(app.href) === windowOf(w.at))).map((w) => windowTile(w, appFor(w.at), true))}
+    </Dock>
+  );
   /** The dock: along an edge of the desktop, or inside the bar under Vasishta. */
-  const apps = (
+  const apps = named ? windows : (
     <Dock side={dock} tuck={tuck} bar={own}>
       <DockTile
         label="Chats"
         running={running("/chats")}
         front={!!frontWin && appOf(frontWin.at) === "chats"}
         onClick={() => open("/chats")}
-        menu={[
-          { label: "Open", primary: true, onSelect: () => open("/chats") },
-          { label: "New chat", onSelect: () => go({ kind: "chat", chat: null, hash: "" }) },
-          { label: "New window", onSelect: () => openHref("/chats", true) },
-          ...tileMenu("/chats", "Chats").slice(2),
-        ]}
+        menu={tileMenu("/chats", "Chats")}
       >
         <Icons.Chat />
       </DockTile>
@@ -463,6 +500,20 @@ export function Desktop({
         <Icons.AppGrid />
       </DockTile>
     </Dock>
+  );
+  /** Opens the spotlight: a field in the bar, an icon beside the menu under Vasishta. */
+  const search = (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={() => toggle("spotlight")}
+      aria-label="Search or ask (Ctrl K)"
+      className="h-7 w-72 justify-start gap-2 rounded-lg border border-border px-2 font-normal text-faint max-lg:w-auto"
+    >
+      <Icons.Search />
+      <span className="max-lg:hidden">Search or ask</span>
+      <Kbd className="ml-auto max-lg:hidden">Ctrl K</Kbd>
+    </Button>
   );
   /** What the agent is doing: waiting on you, working, installing. */
   const state = (
@@ -522,6 +573,25 @@ export function Desktop({
           onCloseAll={() => setWins((all) => closing(all, () => true))}
           onLock={() => setLocked(true)}
         />
+        {named ? (
+          <>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon-lg" aria-label="Apps" onClick={() => toggle("apps")}>
+                  <Icons.AppGrid />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">Apps</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="flex">{search}</span>
+              </TooltipTrigger>
+              <TooltipContent side="top">Search or ask · Ctrl K</TooltipContent>
+            </Tooltip>
+            <span className="mx-1 h-6 w-px shrink-0 bg-border" aria-hidden />
+          </>
+        ) : null}
         {own ? apps : null}
         {/* Where you are: the window in front, or the chat on the ground. The chat's name is
             its switcher: it opens your chats (history-menu.tsx), New chat first. */}
@@ -532,19 +602,12 @@ export function Desktop({
           </p>
         ) : null}
         {own ? null : state}
-        <span className="flex-1" />
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => toggle("spotlight")}
-          aria-label="Search or ask (Ctrl K)"
-          className="h-7 w-72 justify-start gap-2 rounded-lg border border-border px-2 font-normal text-faint max-lg:w-auto"
-        >
-          <Icons.Search />
-          <span className="max-lg:hidden">Search or ask</span>
-          <Kbd className="ml-auto max-lg:hidden">Ctrl K</Kbd>
-        </Button>
-        {own ? <span className="flex-1 max-md:hidden" /> : null}
+        {named ? null : (
+          <>
+            <span className="flex-1" />
+            {search}
+          </>
+        )}
         {own ? state : null}
         <ClockMenu unread={unread} onOpen={open} />
         <UserMenu who={who?.name ?? null} onLock={() => setLocked(true)} onSettings={() => open("/admin/settings")} />
@@ -602,6 +665,7 @@ export function Desktop({
               focused={w.id === front}
               onFocus={() => front !== w.id && focus(w.id)}
               onTitle={(title) => setWins((all) => (all.some((o) => o.id === w.id && o.title !== title) ? all.map((o) => (o.id === w.id ? { ...o, title } : o)) : all))}
+              onName={(name) => setWins((all) => (all.some((o) => o.id === w.id && o.name !== name) ? all.map((o) => (o.id === w.id ? { ...o, name } : o)) : all))}
               onPlace={(at) => setWins((all) => (all.some((o) => o.id === w.id && o.at !== at) ? all.map((o) => (o.id === w.id ? { ...o, at } : o)) : all))}
               onSnap={(snap) => setWins((all) => (all.some((o) => o.id === w.id && (o.snap ?? "free") !== snap) ? all.map((o) => (o.id === w.id ? { ...o, snap } : o)) : all))}
               onHide={() => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, hidden: true } : o)))}
@@ -663,6 +727,7 @@ export function Desktop({
       {theme.palette !== "jarvis" && theme.look === "retro" ? <RetroEggs /> : null}
       <AboutDialog open={about === "about"} onOpenChange={(o) => setAbout(o ? "about" : "none")} onMakers={() => setAbout("makers")} />
       <MakersDialog open={about === "makers"} onOpenChange={(o) => setAbout(o ? "makers" : "none")} onBack={() => setAbout("about")} />
+      <Cursor />
       {locked ? <LockScreen who={who?.name ?? null} email={who?.email ?? null} onUnlock={() => setLocked(false)} /> : null}
     </div>
     </RenderWindow.Provider>
@@ -696,6 +761,8 @@ function Torch() {
 
 /** The services pinned to the dock, by their own marks. */
 // Read off the app list by address, not appFor: this runs on the server too, where there is no window.
+/** The apps Vasishta's bar keeps an icon for, in its order. */
+const KEPT: App[] = [{ href: "/chats", label: "Chats", Icon: Icons.Chat }, ...DOCK];
 /** Every app the dock already shows a tile for: the chat, its own, and the Library's places. */
 const DOCKED = new Set(["chat", "chats", ...[...DOCK, ...PLACES].map((app) => appOf(app.href))]);
 
@@ -827,6 +894,7 @@ function Dock({ side, tuck, bar, children }: { side: Dock; tuck: boolean; bar: b
  *  open and a longer bar while it is the one in front, its name on hover or focus. */
 function DockTile({
   label,
+  window: shown,
   running,
   temporary = false,
   front = false,
@@ -835,6 +903,8 @@ function DockTile({
   children,
 }: {
   label: string;
+  /** One window's button rather than its app's: which, and the name written on it. */
+  window?: { id: number; name: string };
   running: boolean;
   /** A tile the dock shows only while its app is open: it leaves with the app's last window. */
   temporary?: boolean;
@@ -845,18 +915,20 @@ function DockTile({
 }) {
   const side = useContext(DockSide);
   const tile = useRef<HTMLSpanElement>(null);
+  const said = shown && shown.name !== label ? `${shown.name} · ${label}` : label;
   // In a bar with more apps than fit, the tile of the app that comes to the front scrolls into view.
   useEffect(() => {
-    if (front && tile.current?.closest("[data-os-bar]")) tile.current.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (front && tile.current?.closest("[data-os-bar]")) (tile.current.closest("[data-dock-window]") ?? tile.current).scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [front]);
   return (
     <Tooltip>
-      <Menu items={menu} label={label}>
+      <Menu items={menu} label={said}>
       <TooltipTrigger asChild>
         <Button
           data-dock-button
+          data-dock-window={shown?.id}
           variant="ghost"
-          aria-label={label}
+          aria-label={said}
           aria-current={front ? "true" : undefined}
           onClick={onClick}
           className="group/tile relative size-14 rounded-[17px] p-0 max-md:size-11 max-md:rounded-[13px] hover:bg-transparent"
@@ -875,6 +947,7 @@ function DockTile({
           >
             {children}
           </span>
+          {shown ? <span className="min-w-0 truncate">{shown.name}</span> : null}
           {running || front ? (
             <span
               aria-hidden
@@ -892,7 +965,7 @@ function DockTile({
         </Button>
       </TooltipTrigger>
       </Menu>
-      <TooltipContent side={side === "bottom" ? "top" : side === "right" ? "left" : "right"}>{label}</TooltipContent>
+      <TooltipContent side={side === "bottom" ? "top" : side === "right" ? "left" : "right"}>{said}</TooltipContent>
     </Tooltip>
   );
 }
@@ -1001,7 +1074,7 @@ function WindowCard({ title, app, Icon, faded = false, onClick }: { title: strin
 const LIBRARY = { href: "/sandbox", label: "Library", Icon: Icons.Library };
 /** Apps that only show a file a chat made: they open from that file, not from the grid.
  *  Gallery, Videos and Music have libraries of their own, so they stand in the grid. */
-const VIEWERS = ["/text-editor", "/spreadsheet", "/installer", "/charts", "/google-calendar", "/google-docs", "/google-sheets", "/google-slides", "/google-drive"];
+const VIEWERS = ["/text-editor", "/spreadsheet", "/documents", "/slides", "/installer", "/charts", "/google-calendar", "/google-docs", "/google-sheets", "/google-slides", "/google-drive"];
 
 function AppGrid({ more, onOpen, onFresh, onClose }: { more: App[]; onOpen: (href: string) => void; onFresh: (href: string) => void; onClose: () => void }) {
   const [typed, setTyped] = useState("");

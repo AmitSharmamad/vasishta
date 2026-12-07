@@ -15,8 +15,8 @@
 // nothing else. Maps has one box on top, where a place
 // or a route like "Amsterdam to Schiphol" shows at once (the keyless map needs
 // no service), and the places shown on this desktop under it when no map is open.
-// Gallery, Text Editor, Spreadsheet and Excalidraw open a chat's file with the
-// side pane's own view for its type; Charts draws a .chart file with chart.js.
+// Gallery, Text Editor, Spreadsheet, Documents, Slides and Excalidraw open a chat's
+// file with the side pane's own view for its type; Charts draws a .chart file with chart.js.
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -160,7 +160,7 @@ function ViewerBar({ app, props, played }: { app: AppHref; props: Record<string,
 }
 
 /** Excalidraw: the .excalidraw file in the address on its canvas, and the ones shown on this desktop when none is open. */
-/** Gallery, Text Editor, Spreadsheet and Excalidraw: the file in the address drawn by the
+/** Text Editor, Spreadsheet, Documents, Slides and Excalidraw: the file in the address drawn by the
  *  side pane's own view for its type (Charts: chart.js), and the files opened here when none is. */
 function FileApp({ app, view, raw, props }: { app: AppHref; view: string | null; raw: string | null; props: Record<string, unknown> | null }) {
   const played = usePlayed(app);

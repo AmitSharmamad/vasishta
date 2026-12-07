@@ -16,6 +16,7 @@ const TOOL_ICONS: Record<string, IconType> = {
   rest: Icons.Rest,
   bash: Icons.Bash,
   install: Icons.Toolkit,
+  update: Icons.Toolkit,
   uninstall: Icons.Toolkit,
   webhook: Icons.Webhook,
   schedule: Icons.Schedule,

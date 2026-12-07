@@ -840,6 +840,7 @@ export function PermissionCard({
     const call = single ? entry.calls[0]! : null;
     const done = call && displayToolName(call.tool) === "install" ? installOf(call.args) : null;
     const gone = call && displayToolName(call.tool) === "uninstall" ? uninstallOf(call.args) : null;
+    const renewed = call && displayToolName(call.tool) === "update" ? updateOf(call.args) : null;
     const what = call ? plainSentence(displayToolName(call.tool), call.args) : "";
     const one = done && done.services.length === 1 && !done.dry ? done.services[0]!.name : null;
     return (
@@ -864,6 +865,10 @@ export function PermissionCard({
               ? allowed
                 ? `You allowed uninstalling ${gone.join(", ")}`
                 : `You didn't uninstall ${gone.join(", ")}`
+              : renewed
+              ? allowed
+                ? `You allowed ${renewed.dry ? "checking" : "updating"} ${renewed.names.join(", ")}`
+                : `You didn't ${renewed.dry ? "check" : "update"} ${renewed.names.join(", ")}`
               : single
               ? allowed
                 ? `You allowed: ${what}`
@@ -879,6 +884,7 @@ export function PermissionCard({
   const onlyName = only ? displayToolName(only.tool) : "";
   const install = onlyName === "install" ? installOf(only!.args) : null;
   const uninstall = onlyName === "uninstall" ? uninstallOf(only!.args) : null;
+  const update = onlyName === "update" ? updateOf(only!.args) : null;
   return (
     <WaitCard
       glyph={only ? <CallMark tool={onlyName} args={only.args} /> : <Icons.AskPermission className="size-3.5" aria-hidden />}
@@ -892,6 +898,10 @@ export function PermissionCard({
           <>
             wants to uninstall <span className="text-foreground">{uninstall.join(", ")}</span>
           </>
+        ) : update ? (
+          <>
+            wants to {update.dry ? "check" : "update"} <span className="text-foreground">{update.names.join(", ")}</span>
+          </>
         ) : only ? (
           <AskSentence tool={onlyName} args={only.args} />
         ) : (
@@ -904,10 +914,10 @@ export function PermissionCard({
         ) : single ? (
           <>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => every("reject")}>
-              {install ? (install.dry ? "Don't check" : "Don't install") : uninstall ? "Don't uninstall" : "Reject"}
+              {install ? (install.dry ? "Don't check" : "Don't install") : uninstall ? "Don't uninstall" : update ? (update.dry ? "Don't check" : "Don't update") : "Reject"}
             </Button>
             <Button size="sm" disabled={busy} onClick={() => every("approve")}>
-              {install ? (install.dry ? "Check" : "Install") : uninstall ? "Uninstall" : "Allow"}
+              {install ? (install.dry ? "Check" : "Install") : uninstall ? "Uninstall" : update ? (update.dry ? "Check" : "Update") : "Allow"}
             </Button>
           </>
         ) : (
@@ -935,6 +945,8 @@ export function PermissionCard({
           <InstallPreview install={install} review={only.review} checks={checks} />
         ) : uninstall ? (
           <UninstallPreview names={uninstall} review={only.review} />
+        ) : update ? (
+          <UpdatePreview update={update} review={only.review} checks={checks} />
         ) : (
           <div className="flex flex-col gap-2">
             {only.review ? <p className="text-ui leading-5 whitespace-pre-wrap text-muted-foreground">{only.review}</p> : null}
@@ -965,7 +977,7 @@ export function PermissionCard({
 /** What a call acts on, as the card's one mark: the service's own, else the tool's glyph. */
 function CallMark({ tool, args }: { tool: string; args: unknown }) {
   const a = args !== null && typeof args === "object" ? (args as Record<string, unknown>) : {};
-  const specs = tool === "install" ? specsOf(a.specs) : [];
+  const specs = tool === "install" || tool === "update" ? specsOf(a.specs) : [];
   const service =
     typeof a.source_id === "string" ? a.source_id : typeof a.service === "string" ? a.service : specs.length === 1 ? specs[0]!.name : typeof a.name === "string" && tool === "install" ? a.name : "";
   return service ? <Mark slug={service} className="size-3.5" /> : <ToolGlyph name={tool} className="size-3.5" />;
@@ -1094,6 +1106,43 @@ function InstallPreview({ install, review, checks }: { install: Install; review?
           : install.packages.length
             ? `Their apps go in Apps and their services in Services. You can remove ${install.services.length + install.packages.length === 1 ? "it" : "them"} later.`
             : `Its operations become tools Vasishta can call. You can remove ${install.services.length === 1 ? "it" : "them"} later in Services.`}
+      </p>
+    </div>
+  );
+}
+
+type Update = { names: string[]; kind: string; dry: boolean };
+
+/** An update's call, read for a person: which installed services, through which protocol, a check or for real. */
+function updateOf(args: unknown): Update {
+  const a = args !== null && typeof args === "object" ? (args as Record<string, unknown>) : {};
+  return { names: specsOf(a.specs).map((s) => s.name), kind: typeof a.tool === "string" ? a.tool : "", dry: a.dry_run === true };
+}
+
+/** What allowing an update does: each service as a tile (its mark, its name, what its dry run
+ *  counted), then the consequence in one line. */
+function UpdatePreview({ update, review, checks }: { update: Update; review?: string; checks: Map<string, string> }) {
+  const protocol = PROTOCOL[update.kind] ?? update.kind;
+  return (
+    <div className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-1">
+        {update.names.map((name) => (
+          <li key={name} className="flex items-center gap-3 rounded-lg bg-inset/60 px-3 py-2">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-foreground" aria-hidden>
+              <Mark slug={name} className="size-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-read font-medium text-foreground">{name}</span>
+              <span className="block text-ui text-muted-foreground">{[protocol, checks.get(name) ?? "from a staged spec"].filter(Boolean).join(" · ")}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {review ? <p className="text-ui leading-5 whitespace-pre-wrap text-muted-foreground">{review}</p> : null}
+      <p className="text-ui leading-5 text-muted-foreground">
+        {update.dry
+          ? "A dry run: it reads the new spec and counts what would change. Nothing is written."
+          : `Only ${update.names.length === 1 ? "its" : "their"} operations change. The sign-in and your saved credentials stay as they are.`}
       </p>
     </div>
   );

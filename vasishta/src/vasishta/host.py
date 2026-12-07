@@ -14,6 +14,7 @@ from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
 
+from vasishta.computer_use.desktop import Desktop
 from vasishta.config import Config
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.protocols.webhook.event import Event
@@ -39,6 +40,8 @@ class Host:
     #: What runs after an answer has gone back, a search's showing or a cited call's click; closed
     #: with the host.
     tasks: set[asyncio.Task[None]] = field(default_factory=set)
+    #: Where the agent's mouse and keyboard land: each user's open desktop.
+    desktop: Desktop = field(default_factory=Desktop)
 
     def later(self, work: Coroutine[object, object, None]) -> None:
         """Run the work after the caller has answered; the set keeps it alive until it is done."""

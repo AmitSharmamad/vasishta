@@ -21,6 +21,20 @@ export const REGISTRY: AppEntry[] = [
     defaultFor: ["csv", "tsv", "xlsx", "xlsm", "xls", "xlsb", "ods"],
   },
   {
+    name: "Documents",
+    href: "/documents",
+    description: "Opens a Word document read-only, page by page as it prints: styles, tables, pictures, headers and footnotes.",
+    opens: ["docx"],
+    defaultFor: ["docx"],
+  },
+  {
+    name: "Slides",
+    href: "/slides",
+    description: "Opens a PowerPoint deck read-only, slide by slide: layouts, pictures, tables and charts.",
+    opens: ["pptx"],
+    defaultFor: ["pptx"],
+  },
+  {
     name: "Text Editor",
     href: "/text-editor",
     description:

@@ -1,6 +1,7 @@
 """Each scheme turns a secret into exactly the headers or query the vendor expects."""
 
 from datetime import UTC, datetime
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from pydantic import HttpUrl, SecretStr
@@ -11,6 +12,7 @@ from vasishta.world.security.api.calling import Request
 from vasishta.world.security.api.key import Key
 from vasishta.world.security.api.oauth import OAuth
 from vasishta.world.security.api.saml import Saml
+from vasishta.world.security.encryption import Encryption
 
 SECRET = SecretStr("ghp_abc")
 CALL = Request(method="GET", url="https://api.example.test/")
@@ -53,6 +55,19 @@ def test_oauth_is_a_bearer_by_default() -> None:
         client_id="app",
     )
     assert oauth.attach(SECRET, CALL, NOW).headers == {"Authorization": "Bearer ghp_abc"}
+
+
+def test_a_sign_in_keeps_the_vendors_own_parameters_and_ours_win(encryption: Encryption) -> None:
+    oauth = OAuth(
+        allowed_hosts=[],
+        grant="authorization_code",
+        token_url=HttpUrl("https://id.example.test/token"),
+        authorize_url=HttpUrl("https://id.example.test/auth?access_type=offline&state=theirs"),
+    ).with_app(encryption, "app", SecretStr("shh"))
+    where = urlsplit(oauth.begin(encryption, "ours", "verifier", "https://me.example.test/back"))
+    query = parse_qs(where.query)
+    assert (where.netloc, where.path) == ("id.example.test", "/auth")
+    assert (query["access_type"], query["state"]) == (["offline"], ["ours"])
 
 
 def test_saml_rides_the_exchanged_token_as_a_bearer() -> None:

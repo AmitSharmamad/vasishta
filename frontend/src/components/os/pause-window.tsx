@@ -79,6 +79,19 @@ function plainOf(tool: string, args: unknown, timers: TimerRow[], packages: Set<
         yes: "Install",
       };
     }
+    case "update": {
+      const names = (Array.isArray(a.specs) ? a.specs : []).map((s) => text(argsOf(s).name)).filter(Boolean);
+      const what = names.length === 1 ? names[0]! : `${names.length} services`;
+      return {
+        head: `Update ${what}?`,
+        sub: `Only ${names.length === 1 ? "its" : "their"} operations change. The sign-in and your saved credentials stay as they are.`,
+        names,
+        line: `Update ${names.join(", ")}`,
+        service: names[0] ?? "",
+        no: "Don't update",
+        yes: "Update",
+      };
+    }
     case "uninstall": {
       const all = (Array.isArray(a.names) ? a.names : []).map(text).filter(Boolean);
       // A package is uninstalled by its name too; the packages installed tell it from a service.

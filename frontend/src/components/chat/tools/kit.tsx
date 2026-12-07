@@ -4,7 +4,7 @@
 // hairline card, its head in the tool's own idiom), bands that split request
 // from response, a tab bar, a data grid, file tiles, an error block. A card
 // owns everything inside its frame — the kit never decides what a tool says.
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Icons } from "@/lib/icons";
 import { Working } from "@/components/motion";
@@ -13,9 +13,11 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { sizeOf, type Attachment } from "@/lib/chat-stream";
 import { viewOf } from "@/lib/files";
-import { usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
+import { DEFAULT_APPS, appHref, type AppView } from "@/components/os/apps/media";
 import { FileMenu } from "@/components/os/apps/open-with";
+import { AppIcon } from "@/components/os/apps/sandbox";
+import { useOpenHref } from "@/components/os/open";
 import { cellFace, type Json } from "../code";
 import type { Phase, ToolError } from "./types";
 
@@ -331,23 +333,6 @@ function fileGlyph(type: string) {
   return Icons.File;
 }
 
-/** Files a live turn already opened in this page: a result drawn again while
- *  the turn runs opens its file once, and a viewer the user closed stays closed. */
-const opened = new Set<string>();
-
-/** The first file a call made that a viewer shows opens by itself, once, as the result lands in a live turn and the
- *  setting says so. The step calls it, so a file opens whether or not its card is. */
-export function useOpenFiles(files: Attachment[] | undefined, onOpenFile: ((file: Attachment) => void) | undefined, live: boolean) {
-  const openFiles = usePrefs().openFiles;
-  useEffect(() => {
-    if (!live || !openFiles || !onOpenFile) return;
-    const first = files?.find((f) => viewOf(f) !== null);
-    if (!first || opened.has(first.staged_file)) return;
-    opened.add(first.staged_file);
-    onOpenFile(first);
-  }, [live, openFiles, onOpenFile, files]);
-}
-
 /** What a call produced or staged, one tile each: its kind as a glyph, its
  *  name, its size. A tile opens the file viewer. */
 
@@ -372,6 +357,43 @@ export function FileTiles({ files, onOpenFile }: { files: Attachment[]; onOpenFi
                     {sizeOf(f.bytes)} <span className="text-faint">{f.content_type}</span>
                   </span>
                 </span>
+              </Button>
+            </FileMenu>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The files a stretch of work made, in the talk itself: each the icon the Library
+ *  gives it and its name. A click opens it in its app's window; a file no app
+ *  opens goes to the chat's own viewer. */
+export function FileCards({ files, onOpenFile }: { files: Attachment[]; onOpenFile: (file: Attachment) => void }) {
+  const go = useOpenHref();
+  return (
+    <ul className="flex flex-wrap gap-2" aria-label="Files made">
+      {files.map((f) => {
+        const found = viewOf(f);
+        const view = found && found in DEFAULT_APPS ? (found as AppView) : null;
+        const Glyph = fileGlyph(f.content_type);
+        return (
+          <li key={f.staged_file} className="max-w-full min-w-0">
+            <FileMenu file={{ path: f.staged_file, name: f.name, content_type: f.content_type }} onOpen={view ? undefined : () => onOpenFile(f)}>
+              <Button
+                variant="ghost"
+                onClick={() => (view ? go(appHref(view, { type: view, props: { path: f.staged_file, name: f.name } })) : onOpenFile(f))}
+                title={`Open ${f.name}`}
+                className="h-auto max-w-104 min-w-0 shrink justify-start rounded-xl border border-border bg-card py-2 pr-4 pl-2 text-foreground shadow-card hover:border-input hover:bg-card hover:text-foreground max-md:max-w-full"
+              >
+                {view ? (
+                  <AppIcon view={view} className="size-10" />
+                ) : (
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground" aria-hidden>
+                    <Glyph className="size-5" />
+                  </span>
+                )}
+                <span className="truncate">{f.name}</span>
               </Button>
             </FileMenu>
           </li>

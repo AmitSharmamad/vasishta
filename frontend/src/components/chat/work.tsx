@@ -11,6 +11,10 @@
 // number, its outcome and its time; thoughts and memories sit between them
 // as quieter narration. A pointer jump into a closed fold opens it.
 //
+// The files its sandbox runs made stand under it as cards, open or folded. A
+// stretch ends where a step made a file, and the work after it is the next
+// fold (cutsOf), so each card stands where its file was made.
+//
 // Spacing: the folded line is 28px; the timeline sits 24px in, 8px under it;
 // a fold that is open breathes 16px before what follows it.
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -24,9 +28,10 @@ import { cn } from "@/lib/utils";
 import { InjectedMemories, Thinking, displayToolName, gist } from "./message";
 import { PointerChip, usePointers } from "./pointers";
 import { Node, WorkProvider, useNow, type StepLink } from "./rail";
-import { outcomeOf } from "./responses";
+import { filesOf, outcomeOf } from "./responses";
 import { Step, useElapsed } from "./steps";
 import { ToolGlyph } from "./tool-icons";
+import { FileCards } from "./tools/kit";
 
 export type Work = Extract<Entry, { kind: "thinking" | "tool" | "memories" | "permission" | "access" | "signin" }>;
 type Tool = Extract<Work, { kind: "tool" }>;
@@ -46,6 +51,30 @@ export function isPause(entry: Entry | undefined): entry is Pause {
 
 function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+/** The files a step made; none while it runs, or when it failed. */
+function madeBy(entry: Entry): Attachment[] {
+  if (entry.kind !== "tool" || entry.result === undefined || stillRunning(entry.result)) return [];
+  const { body } = pointerOf(entry.result);
+  return envelopeOf(body).ok ? filesOf(entry.name, body) : [];
+}
+
+/** Where a run of work is cut: after each step that made a file no step before
+ *  it made. Thoughts alone after the last file stay with it once the run is
+ *  done, and nothing is cut past a call still waiting for its result. */
+export function cutsOf(run: Entry[], live: boolean): number[] {
+  const seen = new Set<string>();
+  const cuts: number[] = [];
+  for (const [i, entry] of run.entries()) {
+    if (entry.kind !== "tool") continue;
+    if (entry.result === undefined) break;
+    const fresh = madeBy(entry).filter((f) => !seen.has(f.staged_file));
+    fresh.forEach((f) => seen.add(f.staged_file));
+    const rest = run.slice(i + 1);
+    if (fresh.length && (live ? rest.length > 0 : rest.some((e) => e.kind === "tool"))) cuts.push(i);
+  }
+  return cuts;
 }
 
 /** An answered pause on the rail: the saffron person on the node — it was a
@@ -181,12 +210,15 @@ function FoldedRun({ fold, rows, children }: { fold: Fold; rows: Work[]; childre
 
 export function WorkBlock({
   entries,
+  before,
   live,
   busy,
   onOpenFile,
   onReview,
 }: {
   entries: Work[];
+  /** The same run's work in the folds above this one: step numbers and links carry on from it. */
+  before: Work[];
   /** This stretch is the end of a turn still in flight. */
   live: boolean;
   busy: boolean;
@@ -200,6 +232,7 @@ export function WorkBlock({
   const [dismissed, setDismissed] = useState(0);
   const { target, hidden } = usePointers();
   const tools = entries.filter((e): e is Tool => e.kind === "tool");
+  const earlier = before.filter((e): e is Tool => e.kind === "tool");
   const hashes = tools.map((t) => pointerOf(t.result ?? "").hash);
   const folded = hashes.filter((h) => h !== null && hidden.has(h)).length;
   const jumped = target !== null && hashes.includes(target.hash) && target.n > dismissed;
@@ -222,6 +255,9 @@ export function WorkBlock({
     const failed = !envelopeOf(body).ok;
     return { failed, text: outcomeOf(t.name, body, failed) };
   });
+  // A file is kept under its content's name, so the same one made twice is one card.
+  const above = new Set(earlier.flatMap(madeBy).map((f) => f.staged_file));
+  const files = [...new Map(tools.flatMap(madeBy).map((f) => [f.staged_file, f])).values()].filter((f) => !above.has(f.staged_file));
   const failed = outcomes.filter((o) => o.failed).length;
   const starts = entries.flatMap((e) => ("startedAt" in e && e.startedAt !== undefined ? [e.startedAt] : []));
   const ends = entries.flatMap((e) => ("endedAt" in e && e.endedAt !== undefined ? [e.endedAt] : []));
@@ -230,13 +266,15 @@ export function WorkBlock({
   const clock = useElapsed(first, live || !ends.length ? undefined : last, live);
   const now = useNow(live);
 
-  // Each call's number within the fold, by the pointer its result carries —
+  // Each call's number within the run, by the pointer its result carries —
   // what "from ②" and the trail read.
   const numbers = new Map<string, number>();
   const order = new Map<object, number>();
-  tools.forEach((t, i) => {
+  const run = [...earlier, ...tools];
+  run.forEach((t, i) => {
     order.set(t, i + 1);
-    if (hashes[i]) numbers.set(hashes[i]!, i + 1);
+    const { hash } = pointerOf(t.result ?? "");
+    if (hash) numbers.set(hash, i + 1);
   });
   const end = live ? (now ?? last) : last;
   const timed = tools.filter((t) => t.startedAt !== undefined && t.endedAt !== undefined);
@@ -261,19 +299,20 @@ export function WorkBlock({
     return `${t.name}:${JSON.stringify(rest)}`;
   };
   const made = new Map<string, number>();
-  tools.forEach((t, i) => {
+  run.forEach((t, i) => {
     const own: StepLink[] = [];
     const key = keyOf(t);
     for (let j = i - 1; j >= 0; j--) {
-      if (outcomes[j]?.failed && keyOf(tools[j]!) === key) {
-        own.push({ kind: "retry", n: j + 1, from: tools[j]! });
+      const { result } = run[j]!;
+      if (result !== undefined && !stillRunning(result) && !envelopeOf(pointerOf(result).body).ok && keyOf(run[j]!) === key) {
+        own.push({ kind: "retry", n: j + 1, from: run[j]! });
         break;
       }
     }
     const said = typeof t.args === "string" ? t.args : JSON.stringify(t.args ?? "");
     for (const path of new Set(said.match(/\/files\/[\w.-]+/g) ?? [])) {
       const j = made.get(path);
-      if (j !== undefined && j !== i) own.push({ kind: "file", n: j + 1, from: tools[j]! });
+      if (j !== undefined && j !== i) own.push({ kind: "file", n: j + 1, from: run[j]! });
     }
     if (own.length) links.set(t, own);
     for (const path of t.result?.match(/\/files\/[\w.-]+/g) ?? []) if (!made.has(path)) made.set(path, i);
@@ -434,6 +473,11 @@ export function WorkBlock({
             </Button>
           ) : null}
         </WorkProvider>
+      ) : null}
+      {files.length ? (
+        <div className="mt-3">
+          <FileCards files={files} onOpenFile={onOpenFile} />
+        </div>
       ) : null}
     </div>
   );

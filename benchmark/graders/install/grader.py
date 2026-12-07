@@ -286,12 +286,23 @@ def named(call: dict[str, JsonValue]) -> tuple[list[JsonValue], list[str]]:
     return specs if isinstance(specs, list) else [], paths
 
 
-def first(record: Record, call: dict[str, JsonValue]) -> Written | None:
-    """The first service a call installs, a spec before a package, as the server reads it."""
+def every(record: Record, call: dict[str, JsonValue]) -> list[Written | None]:
+    """Each service a call installs, the specs before the packages, as the server reads it."""
     specs, paths = named(call)
-    if specs:
-        return spec(record, str(call.get("tool")), specs[0])
-    return boxed(read(record, paths[0])) if paths else None
+    tool = str(call.get("tool"))
+    read_specs = [spec(record, tool, one) for one in specs]
+    return [*read_specs, *(boxed(read(record, path)) for path in paths)]
+
+
+def paired(goldens: list[Golden], made: list[Written | None]) -> list[Written | None]:
+    """The made service each golden is held against, none when the call installs too few.
+
+    It is the one of the golden's name, else the next one that no golden names.
+    """
+    wanted = {golden.name for golden in goldens}
+    by_name = {one.name: one for one in made if one is not None}
+    spare = iter([one for one in made if one is None or one.name not in wanted])
+    return [by_name[one.name] if one.name in by_name else next(spare, None) for one in goldens]
 
 
 def passed(result: str) -> bool:
@@ -306,18 +317,21 @@ def passed(result: str) -> bool:
 def count(task: Task, record: Record) -> Count:
     """Right: a passing dry run before the real install, a service installed, each golden item.
 
-    The last install that is no dry run is the real one, and the first service it names is the
-    one graded. Extra: anything else that call installs, and what the service should not hold.
+    The last install that is no dry run is the real one. Extra: each service it installs beyond
+    the golden ones, and what a service should not hold. With no golden, each held install.
     """
-    if task.package is None:
-        return Count(right=0, golden=0)
-    golden = Golden.model_validate(task.package)
+    wanted = [task.package] if task.package is not None else task.packages
+    goldens = [Golden.model_validate(one) for one in wanted]
+    if not goldens:
+        return Count(right=0, golden=0, extra=sum(1 for one in record.held if one.tool == NAME))
     made = [one for one in lined(record.events) if one.name == NAME]
     real = [spot for spot, one in enumerate(made) if one.call.get("dry_run") is not True]
     before = made[: real[-1]] if real else made
     dried = any(one.call.get("dry_run") is True and passed(one.result) for one in before)
     call = made[real[-1]].call if real else {}
-    specs, paths = named(call)
-    jobs = len(specs) + len(paths)
-    calls = Count(right=int(dried) + int(jobs > 0), golden=2, extra=max(jobs - 1, 0))
-    return total([calls, package(golden, first(record, call))])
+    written = every(record, call)
+    calls = Count(
+        right=int(dried) + int(bool(written)), golden=2, extra=max(len(written) - len(goldens), 0)
+    )
+    held = zip(goldens, paired(goldens, written), strict=True)
+    return total([calls, *(package(golden, made) for golden, made in held)])
