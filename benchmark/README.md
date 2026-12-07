@@ -1,6 +1,6 @@
 # Benchmark
 
-The server's own agent is given one task at a time, and the chat the server kept is graded. Two pieces of code do it: `run.py` invokes the agent, `grade.py` grades the run. Two more keep an install task true to the day: `golden.py` makes its golden package from the vendor's own file, and `engine.py` has the web engine read the vendor's pages afresh. Everything else is data.
+The server's own agent is given one task at a time, and the chat the server kept is graded. Two pieces of code do it: `run.py` invokes the agent, `grade.py` grades the run. Two more keep an install task true to the day: `golden.py` makes its golden package from the vendor's own file, and `engine.py` has the web engine read the vendor's pages afresh. One more, `charts.py`, writes the kept runs as the rows the frontend's Benchmark app charts. Everything else is data.
 
 ```
 benchmark/
@@ -8,9 +8,12 @@ benchmark/
 ├── grade.py        grade: runs every grader on a kept run, adds the counts up
 ├── golden.py       an install task's golden package, made from the vendor's file of today
 ├── engine.py       the web engine made to read afresh the addresses an install task's runs meet
+├── charts.py       the kept runs as rows of score, tokens and cost, for the frontend's Benchmark app
 ├── shapes.py       what a task, a kept run and a count are
 ├── tasks.jsonl     the tasks, one a line
 ├── proofs.jsonl    grade.py's own tests
+├── kept.txt        the runs the charts show, one a line, each a path from this folder
+├── charts.json     what charts.py writes and the Benchmark app reads
 ├── graders/        one grader per tool, each in its own folder with its README
 ├── serve.py        the server's app on the benchmark's own database and port
 ├── compose.yaml    the benchmark's own sandbox
@@ -122,6 +125,12 @@ Grade kept runs. It is free and can be repeated.
 
 ```bash
 uv run --project vasishta python benchmark/grade.py benchmark/runs/*.json
+```
+
+Write the rows the frontend's Benchmark app charts, after a pass: each run's marks by grader, its tokens and its cost at list price. It is free. `kept.txt` names the runs to show; a new run's line is added to it first.
+
+```bash
+uv run --project vasishta python benchmark/charts.py
 ```
 
 Make every install task's golden package again, on the day of a run: a vendor's file moves. It is free. Each task's file is read at its `address`.

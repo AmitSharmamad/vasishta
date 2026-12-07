@@ -8,6 +8,10 @@ describes it, and the task's line in `tasks.jsonl` is written again with what th
 the config, the sign-in, and for each operation its key, its mark and the call it takes. With no
 task named, every task that has an address is made again. Each key named after a task is a
 sign-in operation of the vendor's, and is left out of that task.
+A mark is set by hand, by what the operation does and never by its method: it asks when the call
+changes something that stays or acts on someone, and does not when it only returns what is there.
+The reader marks every operation as asking, so a remake keeps the mark of each operation the
+golden already holds; an operation under `new` comes in asking and is to be marked by hand.
 What the benchmark knows of REST is in this file alone.
 """
 
@@ -35,27 +39,30 @@ def say(line: str) -> None:
     sys.stdout.write(line + "\n")
 
 
-def unit(document: Document) -> JsonValue:
-    """One golden document: its key, its mark and the call it takes, as the reader gives them."""
+def unit(document: Document, was: dict[str, JsonValue]) -> JsonValue:
+    """One golden document: its key, the mark it had (the reader's when new) and its call."""
     held: dict[str, JsonValue] = json.loads(document.content)
-    return {"key": document.key, "hitl": document.hitl, "content": {PART: held[PART]}}
+    mark = was.get(document.key, document.hitl)
+    return {"key": document.key, "hitl": mark, "content": {PART: held[PART]}}
 
 
-def keys(package: dict[str, JsonValue]) -> list[str]:
-    """The key of each document a golden package holds."""
+def keys(package: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """The key of each document a golden package holds, with its mark."""
     documents = package.get("documents")
     listed = documents if isinstance(documents, list) else []
-    return [str(one["key"]) for one in listed if isinstance(one, dict)]
+    return {str(one["key"]): one["hitl"] for one in listed if isinstance(one, dict)}
 
 
-def golden(name: JsonValue, described: Described, left: list[str]) -> dict[str, JsonValue]:
+def golden(
+    name: JsonValue, described: Described, left: list[str], was: dict[str, JsonValue]
+) -> dict[str, JsonValue]:
     """The golden package: the task's name, and the vendor's file as the server describes it."""
     config = described.config.model_dump(mode="json")
     return {
         "name": name,
         "config": {field: config[field] for field in CONFIG},
         "auth": described.auth.model_dump(mode="json"),
-        "documents": [unit(one) for one in described.documents if one.key not in left],
+        "documents": [unit(one, was) for one in described.documents if one.key not in left],
     }
 
 
@@ -64,8 +71,9 @@ def remade(task: Task, address: str, left: list[str]) -> Task:
     text = httpx.get(address, timeout=WAIT, follow_redirects=True).raise_for_status().text
     described = describe(TOOL, text)
     held = task.package or {}
-    made = golden(held.get("name"), described, left)
-    was, now = keys(held), keys(made)
+    was = keys(held)
+    made = golden(held.get("name"), described, left, was)
+    now = keys(made)
     version = described.config.model_dump(mode="json")["version"]
     say(f"{task.id}: {len(now)} documents from {address}")
     say(f"  version {version}, sha256 {hashlib.sha256(text.encode()).hexdigest()}")

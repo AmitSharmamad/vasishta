@@ -7,7 +7,9 @@ ones, field by field.
 
 import base64
 import json
+from collections import Counter
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, JsonValue, TypeAdapter, ValidationError
 from shapes import Count, Record, Task, lined, total
@@ -109,9 +111,15 @@ def members(want: dict[str, JsonValue], got: JsonValue) -> Count:
 
 
 def items(want: list[JsonValue], got: JsonValue) -> Count:
-    """A golden list item by item; a made one of another length, or no list, has none of it."""
+    """A golden list item by item; a made one of another length, or no list, has none of it.
+
+    Plain values have no order: each golden one the made list holds is right.
+    """
     if not isinstance(got, list) or len(got) != len(want):
         return Count(right=0, golden=marks(want))
+    if not any(isinstance(one, dict | list) for one in want):
+        same = Counter(map(json.dumps, want)) & Counter(map(json.dumps, got))
+        return Count(right=same.total(), golden=len(want))
     return total(matched(one, other) for one, other in zip(want, got, strict=True))
 
 
@@ -168,15 +176,40 @@ def unit(want: Unit, made: Document | None) -> Count:
     )
 
 
-def units(golden: Golden, made: list[Document]) -> Count:
-    """Every golden document against the made one of its key.
+def path(url: JsonValue, key: str) -> str:
+    """A key as its method and whole path: the server's path first, a name in braces left blank.
 
-    Extra: a made key the golden does not have, and a key written twice.
+    A slash at the end is dropped, so one address written two ways is one path.
     """
-    by_key = {one.key: one for one in made}
-    counts = [unit(want, by_key.get(want.key)) for want in golden.documents]
+    method, _, own = key.partition(" ")
+    whole = f"{urlsplit(str(url)).path.rstrip('/')}/{own.strip('/')}".rstrip("/")
+    steps = [
+        "{}" if step.startswith("{") and step.endswith("}") and step.count("{") == 1 else step
+        for step in whole.split("/")
+    ]
+    return f"{method} {'/'.join(steps)}"
+
+
+def moved(one: Document, key: str) -> Document:
+    """A made document under the golden key of its path, its own path read as that key's."""
+    was, now = (json.dumps(text.partition(" ")[2]) for text in (one.key, key))
+    return one.model_copy(update={"key": key, "content": one.content.replace(was, now)})
+
+
+def units(golden: Golden, made: list[Document], url: JsonValue) -> Count:
+    """Every golden document against the made one of its key, or else the one of its path.
+
+    Extra: a made document that is no golden one, and a key written twice.
+    """
     known = {want.key for want in golden.documents}
-    stray = sum(1 for one in made if one.key not in known) + len(made) - len(by_key)
+    there = {path(golden.config.get("url"), key): key for key in known}
+    held = {one.key for one in made}
+    same = {one.key: there.get(path(url, one.key)) for one in made if one.key not in known}
+    free = {key: other for key, other in same.items() if other is not None and other not in held}
+    placed = [moved(one, free[one.key]) if one.key in free else one for one in made]
+    by_key = {one.key: one for one in placed}
+    counts = [unit(want, by_key.get(want.key)) for want in golden.documents]
+    stray = sum(1 for one in placed if one.key not in known) + len(placed) - len(by_key)
     return total([*counts, Count(right=0, golden=0, extra=stray)])
 
 
@@ -195,7 +228,7 @@ def package(golden: Golden, made: Written | None) -> Count:
     host or a header the golden does not name, the web-engine flag, and an app.
     """
     if made is None:
-        parts = [fields(golden.config, {}), fields(golden.auth, {}), units(golden, [])]
+        parts = [fields(golden.config, {}), fields(golden.auth, {}), units(golden, [], None)]
         return Count(right=0, golden=1 + total(parts).golden)
     config = made.described.config.model_dump(mode="json")
     want, auth = lowered(golden.auth), lowered(made.described.auth.model_dump(mode="json"))
@@ -205,7 +238,7 @@ def package(golden: Golden, made: Written | None) -> Count:
             kept(golden.name, made.name),
             fields(golden.config, config),
             fields(want, auth),
-            units(golden, made.described.documents),
+            units(golden, made.described.documents, config.get("url")),
             Count(right=0, golden=0, extra=loose + int(made.app)),
         ]
     )

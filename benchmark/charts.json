@@ -1,0 +1,1132 @@
+{
+ "graders": [
+  "search",
+  "fetch",
+  "rest",
+  "install",
+  "links",
+  "answer"
+ ],
+ "runs": [
+  {
+   "run": "install-loops-f2fa4d0a9683",
+   "task": "install-loops",
+   "service": "Loops",
+   "model": "DeepSeek v4.1 Flash",
+   "calls": 21,
+   "seconds": 44.1,
+   "input": 411770,
+   "cached": 362253,
+   "output": 6840,
+   "tokens": 418610,
+   "cost": 0.002721,
+   "counts": {
+    "install": {
+     "right": 1582,
+     "golden": 1620,
+     "extra": 0
+    },
+    "links": {
+     "right": 18,
+     "golden": 18,
+     "extra": 17
+    }
+   },
+   "price_in": 0.02,
+   "price_cached": 0.001,
+   "price_out": 0.2
+  },
+  {
+   "run": "install-supermemory-7446f20e9aa4",
+   "task": "install-supermemory",
+   "service": "Supermemory",
+   "model": "DeepSeek v4.1 Flash",
+   "calls": 14,
+   "seconds": 38.4,
+   "input": 212119,
+   "cached": 170765,
+   "output": 4795,
+   "tokens": 216914,
+   "cost": 0.001957,
+   "counts": {
+    "install": {
+     "right": 40,
+     "golden": 970,
+     "extra": 41
+    },
+    "links": {
+     "right": 11,
+     "golden": 11,
+     "extra": 10
+    }
+   },
+   "price_in": 0.02,
+   "price_cached": 0.001,
+   "price_out": 0.2
+  },
+  {
+   "run": "install-loops-1f1345430d78",
+   "task": "install-loops",
+   "service": "Loops",
+   "model": "DeepSeek v4.1 Flash",
+   "calls": 19,
+   "seconds": 54.8,
+   "input": 344444,
+   "cached": 292352,
+   "output": 5866,
+   "tokens": 350310,
+   "cost": 0.002507,
+   "counts": {
+    "install": {
+     "right": 1582,
+     "golden": 1620,
+     "extra": 0
+    },
+    "links": {
+     "right": 16,
+     "golden": 16,
+     "extra": 15
+    }
+   },
+   "price_in": 0.02,
+   "price_cached": 0.001,
+   "price_out": 0.2
+  },
+  {
+   "run": "install-supermemory-f4ef38b8cd1c",
+   "task": "install-supermemory",
+   "service": "Supermemory",
+   "model": "DeepSeek v4.1 Flash",
+   "calls": 22,
+   "seconds": 102.6,
+   "input": 432069,
+   "cached": 386829,
+   "output": 6137,
+   "tokens": 438206,
+   "cost": 0.002519,
+   "counts": {
+    "install": {
+     "right": 955,
+     "golden": 970,
+     "extra": 0
+    },
+    "links": {
+     "right": 19,
+     "golden": 19,
+     "extra": 18
+    }
+   },
+   "price_in": 0.02,
+   "price_cached": 0.001,
+   "price_out": 0.2
+  },
+  {
+   "run": "install-loops-5c8e1435ba6a",
+   "task": "install-loops",
+   "service": "Loops",
+   "model": "Haiku 5.5",
+   "calls": 18,
+   "seconds": 50.1,
+   "input": 464518,
+   "cached": 0,
+   "output": 5843,
+   "tokens": 470361,
+   "cost": 0.049373,
+   "counts": {
+    "install": {
+     "right": 1582,
+     "golden": 1620,
+     "extra": 0
+    },
+    "links": {
+     "right": 1,
+     "golden": 16,
+     "extra": 15
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-supermemory-fbfd153d7af9",
+   "task": "install-supermemory",
+   "service": "Supermemory",
+   "model": "Haiku 5.5",
+   "calls": 3,
+   "seconds": 10.9,
+   "input": 36602,
+   "cached": 0,
+   "output": 1222,
+   "tokens": 37824,
+   "cost": 0.004271,
+   "counts": {
+    "install": {
+     "right": 0,
+     "golden": 970,
+     "extra": 0
+    },
+    "links": {
+     "right": 1,
+     "golden": 1,
+     "extra": 0
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-tmdb-1b30474b17b3",
+   "task": "install-tmdb",
+   "service": "TMDB",
+   "model": "Haiku 5.5",
+   "calls": 13,
+   "seconds": 53.5,
+   "input": 312161,
+   "cached": 6669,
+   "output": 9236,
+   "tokens": 321397,
+   "cost": 0.035234,
+   "counts": {
+    "install": {
+     "right": 421,
+     "golden": 2219,
+     "extra": 8
+    },
+    "links": {
+     "right": 7,
+     "golden": 10,
+     "extra": 10
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-discord-319dc3a93797",
+   "task": "install-discord",
+   "service": "Discord",
+   "model": "Haiku 5.5",
+   "calls": 13,
+   "seconds": 41.7,
+   "input": 238375,
+   "cached": 6669,
+   "output": 6563,
+   "tokens": 244938,
+   "cost": 0.026519,
+   "counts": {
+    "install": {
+     "right": 240,
+     "golden": 5791,
+     "extra": 2
+    },
+    "links": {
+     "right": 7,
+     "golden": 11,
+     "extra": 2
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-figma-c0c62819c03e",
+   "task": "install-figma",
+   "service": "Figma",
+   "model": "Haiku 5.5",
+   "calls": 22,
+   "seconds": 65.9,
+   "input": 487427,
+   "cached": 6669,
+   "output": 9750,
+   "tokens": 497177,
+   "cost": 0.053017,
+   "counts": {
+    "install": {
+     "right": 702,
+     "golden": 1144,
+     "extra": 12
+    },
+    "links": {
+     "right": 13,
+     "golden": 19,
+     "extra": 3
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-huggingface-664f43b168e1",
+   "task": "install-huggingface",
+   "service": "Hugging Face",
+   "model": "Haiku 5.5",
+   "calls": 18,
+   "seconds": 49.4,
+   "input": 384902,
+   "cached": 6669,
+   "output": 9177,
+   "tokens": 394079,
+   "cost": 0.042478,
+   "counts": {
+    "install": {
+     "right": 5071,
+     "golden": 10639,
+     "extra": 1
+    },
+    "links": {
+     "right": 9,
+     "golden": 15,
+     "extra": 4
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-mistral-b3e7429f6dea",
+   "task": "install-mistral",
+   "service": "Mistral",
+   "model": "Haiku 5.5",
+   "calls": 23,
+   "seconds": 57.6,
+   "input": 528630,
+   "cached": 6669,
+   "output": 8052,
+   "tokens": 536682,
+   "cost": 0.056289,
+   "counts": {
+    "install": {
+     "right": 20723,
+     "golden": 20915,
+     "extra": 0
+    },
+    "links": {
+     "right": 13,
+     "golden": 20,
+     "extra": 19
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-perplexity-8b27851be561",
+   "task": "install-perplexity",
+   "service": "Perplexity",
+   "model": "Haiku 5.5",
+   "calls": 14,
+   "seconds": 62.4,
+   "input": 309346,
+   "cached": 6669,
+   "output": 6771,
+   "tokens": 316117,
+   "cost": 0.03372,
+   "counts": {
+    "install": {
+     "right": 44,
+     "golden": 2589,
+     "extra": 1
+    },
+    "links": {
+     "right": 6,
+     "golden": 11,
+     "extra": 6
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-webflow-4605fd6bb96c",
+   "task": "install-webflow",
+   "service": "Webflow",
+   "model": "Haiku 5.5",
+   "calls": 3,
+   "seconds": 8.0,
+   "input": 37770,
+   "cached": 0,
+   "output": 1122,
+   "tokens": 38892,
+   "cost": 0.004338,
+   "counts": {
+    "install": {
+     "right": 0,
+     "golden": 4416,
+     "extra": 0
+    },
+    "links": {
+     "right": 1,
+     "golden": 1,
+     "extra": 0
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-replicate-97ee209fb294",
+   "task": "install-replicate",
+   "service": "Replicate",
+   "model": "Haiku 5.5",
+   "calls": 13,
+   "seconds": 66.6,
+   "input": 277573,
+   "cached": 6669,
+   "output": 10889,
+   "tokens": 288462,
+   "cost": 0.032602,
+   "counts": {
+    "install": {
+     "right": 392,
+     "golden": 503,
+     "extra": 1
+    },
+    "links": {
+     "right": 10,
+     "golden": 11,
+     "extra": 3
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-tailscale-92438ed191a9",
+   "task": "install-tailscale",
+   "service": "Tailscale",
+   "model": "Haiku 5.5",
+   "calls": 10,
+   "seconds": 31.1,
+   "input": 167702,
+   "cached": 6669,
+   "output": 5001,
+   "tokens": 172703,
+   "cost": 0.01867,
+   "counts": {
+    "install": {
+     "right": 146,
+     "golden": 1607,
+     "extra": 3
+    },
+    "links": {
+     "right": 0,
+     "golden": 8,
+     "extra": 8
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-svix-0ac6409c0517",
+   "task": "install-svix",
+   "service": "Svix",
+   "model": "Haiku 5.5",
+   "calls": 21,
+   "seconds": 65.7,
+   "input": 520723,
+   "cached": 6669,
+   "output": 10031,
+   "tokens": 530754,
+   "cost": 0.056488,
+   "counts": {
+    "install": {
+     "right": 154,
+     "golden": 6949,
+     "extra": 1
+    },
+    "links": {
+     "right": 16,
+     "golden": 18,
+     "extra": 15
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-attio-f5a94ea18add",
+   "task": "install-attio",
+   "service": "Attio",
+   "model": "Haiku 5.5",
+   "calls": 22,
+   "seconds": 56.3,
+   "input": 468377,
+   "cached": 6669,
+   "output": 7749,
+   "tokens": 476126,
+   "cost": 0.050112,
+   "counts": {
+    "install": {
+     "right": 4850,
+     "golden": 4897,
+     "extra": 0
+    },
+    "links": {
+     "right": 15,
+     "golden": 20,
+     "extra": 3
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-loops-7cb3f8de98f2",
+   "task": "install-loops",
+   "service": "Loops",
+   "model": "GPT 6 Luna",
+   "calls": 15,
+   "seconds": 37.8,
+   "input": 196708,
+   "cached": 186112,
+   "output": 2475,
+   "tokens": 199183,
+   "cost": 0.004158,
+   "counts": {
+    "install": {
+     "right": 1582,
+     "golden": 1620,
+     "extra": 0
+    },
+    "links": {
+     "right": 12,
+     "golden": 12,
+     "extra": 11
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-supermemory-1a09a1592625",
+   "task": "install-supermemory",
+   "service": "Supermemory",
+   "model": "GPT 6 Luna",
+   "calls": 19,
+   "seconds": 72.5,
+   "input": 387122,
+   "cached": 358322,
+   "output": 8653,
+   "tokens": 395775,
+   "cost": 0.01079,
+   "counts": {
+    "install": {
+     "right": 106,
+     "golden": 970,
+     "extra": 2
+    },
+    "links": {
+     "right": 15,
+     "golden": 16,
+     "extra": 10
+    }
+   },
+   "price_in": 0.1,
+   "price_cached": 0.01,
+   "price_out": 0.5
+  },
+  {
+   "run": "install-loops-a5a1761da374",
+   "task": "install-loops",
+   "service": "Loops",
+   "model": "Opus 5.5",
+   "calls": 10,
+   "seconds": 36.8,
+   "input": 179055,
+   "cached": 6669,
+   "output": 2613,
+   "tokens": 181668,
+   "cost": 0.743138,
+   "counts": {
+    "install": {
+     "right": 1582,
+     "golden": 1620,
+     "extra": 0
+    },
+    "links": {
+     "right": 8,
+     "golden": 8,
+     "extra": 2
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-supermemory-f72d73defd5f",
+   "task": "install-supermemory",
+   "service": "Supermemory",
+   "model": "Opus 5.5",
+   "calls": 13,
+   "seconds": 42.1,
+   "input": 245528,
+   "cached": 6669,
+   "output": 3047,
+   "tokens": 248575,
+   "cost": 1.01771,
+   "counts": {
+    "install": {
+     "right": 955,
+     "golden": 970,
+     "extra": 0
+    },
+    "links": {
+     "right": 10,
+     "golden": 10,
+     "extra": 4
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-replicate-62619f578295",
+   "task": "install-replicate",
+   "service": "Replicate",
+   "model": "Opus 5.5",
+   "calls": 9,
+   "seconds": 25.3,
+   "input": 137754,
+   "cached": 0,
+   "output": 2004,
+   "tokens": 139758,
+   "cost": 0.591096,
+   "counts": {
+    "install": {
+     "right": 483,
+     "golden": 503,
+     "extra": 0
+    },
+    "links": {
+     "right": 6,
+     "golden": 6,
+     "extra": 2
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-valtown-92abbdb62897",
+   "task": "install-valtown",
+   "service": "Val Town",
+   "model": "Opus 5.5",
+   "calls": 9,
+   "seconds": 41.2,
+   "input": 132404,
+   "cached": 6669,
+   "output": 2185,
+   "tokens": 134589,
+   "cost": 0.547974,
+   "counts": {
+    "install": {
+     "right": 787,
+     "golden": 812,
+     "extra": 0
+    },
+    "links": {
+     "right": 6,
+     "golden": 6,
+     "extra": 1
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-figma-77ff9dd6cbd0",
+   "task": "install-figma",
+   "service": "Figma",
+   "model": "Opus 5.5",
+   "calls": 17,
+   "seconds": 59.6,
+   "input": 295768,
+   "cached": 6669,
+   "output": 3897,
+   "tokens": 299665,
+   "cost": 1.23567,
+   "counts": {
+    "install": {
+     "right": 1100,
+     "golden": 1144,
+     "extra": 0
+    },
+    "links": {
+     "right": 13,
+     "golden": 14,
+     "extra": 2
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-tmdb-eb9cd69edb31",
+   "task": "install-tmdb",
+   "service": "TMDB",
+   "model": "Opus 5.5",
+   "calls": 10,
+   "seconds": 38.5,
+   "input": 156130,
+   "cached": 6669,
+   "output": 3210,
+   "tokens": 159340,
+   "cost": 0.663378,
+   "counts": {
+    "install": {
+     "right": 2085,
+     "golden": 2219,
+     "extra": 0
+    },
+    "links": {
+     "right": 7,
+     "golden": 7,
+     "extra": 2
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-discord-dac91fe5ef17",
+   "task": "install-discord",
+   "service": "Discord",
+   "model": "Opus 5.5",
+   "calls": 11,
+   "seconds": 37.1,
+   "input": 200231,
+   "cached": 6669,
+   "output": 3323,
+   "tokens": 203554,
+   "cost": 0.842042,
+   "counts": {
+    "install": {
+     "right": 5684,
+     "golden": 5791,
+     "extra": 0
+    },
+    "links": {
+     "right": 8,
+     "golden": 8,
+     "extra": 2
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-huggingface-ecbd833c31d0",
+   "task": "install-huggingface",
+   "service": "Hugging Face",
+   "model": "Opus 5.5",
+   "calls": 11,
+   "seconds": 39.2,
+   "input": 175122,
+   "cached": 6669,
+   "output": 2992,
+   "tokens": 178114,
+   "cost": 0.734986,
+   "counts": {
+    "install": {
+     "right": 10464,
+     "golden": 10639,
+     "extra": 0
+    },
+    "links": {
+     "right": 8,
+     "golden": 8,
+     "extra": 2
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-mistral-5f8335be6d99",
+   "task": "install-mistral",
+   "service": "Mistral",
+   "model": "Opus 5.5",
+   "calls": 15,
+   "seconds": 64.1,
+   "input": 281431,
+   "cached": 6669,
+   "output": 3636,
+   "tokens": 285067,
+   "cost": 1.173102,
+   "counts": {
+    "install": {
+     "right": 20723,
+     "golden": 20915,
+     "extra": 0
+    },
+    "links": {
+     "right": 8,
+     "golden": 12,
+     "extra": 4
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-perplexity-0ec18e265500",
+   "task": "install-perplexity",
+   "service": "Perplexity",
+   "model": "Opus 5.5",
+   "calls": 9,
+   "seconds": 30.8,
+   "input": 142595,
+   "cached": 6669,
+   "output": 2559,
+   "tokens": 145154,
+   "cost": 0.596218,
+   "counts": {
+    "install": {
+     "right": 2556,
+     "golden": 2589,
+     "extra": 0
+    },
+    "links": {
+     "right": 6,
+     "golden": 6,
+     "extra": 1
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-webflow-95ae203a5d73",
+   "task": "install-webflow",
+   "service": "Webflow",
+   "model": "Opus 5.5",
+   "calls": 31,
+   "seconds": 277.4,
+   "input": 1221461,
+   "cached": 6669,
+   "output": 24398,
+   "tokens": 1245859,
+   "cost": 5.348462,
+   "counts": {
+    "install": {
+     "right": 1874,
+     "golden": 4416,
+     "extra": 63
+    },
+    "links": {
+     "right": 44,
+     "golden": 44,
+     "extra": 30
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-tailscale-1578c7a6615f",
+   "task": "install-tailscale",
+   "service": "Tailscale",
+   "model": "Opus 5.5",
+   "calls": 15,
+   "seconds": 66.8,
+   "input": 281924,
+   "cached": 6669,
+   "output": 3921,
+   "tokens": 285845,
+   "cost": 1.180774,
+   "counts": {
+    "install": {
+     "right": 1569,
+     "golden": 1607,
+     "extra": 0
+    },
+    "links": {
+     "right": 8,
+     "golden": 12,
+     "extra": 3
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-svix-d1cbe1d3c7fb",
+   "task": "install-svix",
+   "service": "Svix",
+   "model": "Opus 5.5",
+   "calls": 9,
+   "seconds": 27.9,
+   "input": 131816,
+   "cached": 6669,
+   "output": 2053,
+   "tokens": 133869,
+   "cost": 0.542982,
+   "counts": {
+    "install": {
+     "right": 6897,
+     "golden": 6949,
+     "extra": 1
+    },
+    "links": {
+     "right": 6,
+     "golden": 6,
+     "extra": 1
+    }
+   },
+   "price_in": 4.0,
+   "price_cached": 0.2,
+   "price_out": 20.0
+  },
+  {
+   "run": "install-loops-e9e45aef2d25",
+   "task": "install-loops",
+   "service": "Loops",
+   "model": "Sonnet 5.5",
+   "calls": 12,
+   "seconds": 43.5,
+   "input": 198336,
+   "cached": 6669,
+   "output": 2883,
+   "tokens": 201219,
+   "cost": 0.412831,
+   "counts": {
+    "install": {
+     "right": 1582,
+     "golden": 1620,
+     "extra": 0
+    },
+    "links": {
+     "right": 9,
+     "golden": 9,
+     "extra": 1
+    }
+   },
+   "price_in": 2.0,
+   "price_cached": 0.1,
+   "price_out": 10.0
+  },
+  {
+   "run": "install-supermemory-ddb1a9222dbc",
+   "task": "install-supermemory",
+   "service": "Supermemory",
+   "model": "Sonnet 5.5",
+   "calls": 12,
+   "seconds": 47.3,
+   "input": 203652,
+   "cached": 6669,
+   "output": 3274,
+   "tokens": 206926,
+   "cost": 0.427373,
+   "counts": {
+    "install": {
+     "right": 40,
+     "golden": 970,
+     "extra": 41
+    },
+    "links": {
+     "right": 9,
+     "golden": 9,
+     "extra": 1
+    }
+   },
+   "price_in": 2.0,
+   "price_cached": 0.1,
+   "price_out": 10.0
+  },
+  {
+   "run": "install-tmdb-745376e39771",
+   "task": "install-tmdb",
+   "service": "TMDB",
+   "model": "Sonnet 5.5",
+   "calls": 10,
+   "seconds": 39.0,
+   "input": 156203,
+   "cached": 6669,
+   "output": 3050,
+   "tokens": 159253,
+   "cost": 0.330235,
+   "counts": {
+    "install": {
+     "right": 2085,
+     "golden": 2219,
+     "extra": 0
+    },
+    "links": {
+     "right": 7,
+     "golden": 7,
+     "extra": 1
+    }
+   },
+   "price_in": 2.0,
+   "price_cached": 0.1,
+   "price_out": 10.0
+  },
+  {
+   "run": "install-discord-2ebc3b8337fb",
+   "task": "install-discord",
+   "service": "Discord",
+   "model": "Sonnet 5.5",
+   "calls": 8,
+   "seconds": 26.4,
+   "input": 124305,
+   "cached": 6669,
+   "output": 1659,
+   "tokens": 125964,
+   "cost": 0.252529,
+   "counts": {
+    "install": {
+     "right": 5684,
+     "golden": 5791,
+     "extra": 0
+    },
+    "links": {
+     "right": 5,
+     "golden": 5,
+     "extra": 1
+    }
+   },
+   "price_in": 2.0,
+   "price_cached": 0.1,
+   "price_out": 10.0
+  },
+  {
+   "run": "install-figma-5b2e204c6d83",
+   "task": "install-figma",
+   "service": "Figma",
+   "model": "Sonnet 5.5",
+   "calls": 14,
+   "seconds": 52.9,
+   "input": 242475,
+   "cached": 6669,
+   "output": 3849,
+   "tokens": 246324,
+   "cost": 0.510769,
+   "counts": {
+    "install": {
+     "right": 1100,
+     "golden": 1144,
+     "extra": 0
+    },
+    "links": {
+     "right": 11,
+     "golden": 11,
+     "extra": 2
+    }
+   },
+   "price_in": 2.0,
+   "price_cached": 0.1,
+   "price_out": 10.0
+  },
+  {
+   "run": "install-huggingface-bf847dad729e",
+   "task": "install-huggingface",
+   "service": "Hugging Face",
+   "model": "Sonnet 5.5",
+   "calls": 13,
+   "seconds": 58.5,
+   "input": 229603,
+   "cached": 6669,
+   "output": 4311,
+   "tokens": 233914,
+   "cost": 0.489645,
+   "counts": {
+    "install": {
+     "right": 10464,
+     "golden": 10639,
+     "extra": 0
+    },
+    "links": {
+     "right": 10,
+     "golden": 10,
+     "extra": 3
+    }
+   },
+   "price_in": 2.0,
+   "price_cached": 0.1,
+   "price_out": 10.0
+  },
+  {
+   "run": "install-mistral-7ed1c771d1fb",
+   "task": "install-mistral",
+   "service": "Mistral",
+   "model": "Sonnet 5.5",
+   "calls": 14,
+   "seconds": 52.0,
+   "input": 242663,
+   "cached": 6669,
+   "output": 3274,
+   "tokens": 245937,
+   "cost": 0.505395,
+   "counts": {
+    "install": {
+     "right": 20723,
+     "golden": 20915,
+     "extra": 0
+    },
+    "links": {
+     "right": 12,
+     "golden": 12,
+     "extra": 2
+    }
+   },
+   "price_in": 2.0,
+   "price_cached": 0.1,
+   "price_out": 10.0
+  },
+  {
+   "run": "install-perplexity-e8f7b567b00f",
+   "task": "install-perplexity",
+   "service": "Perplexity",
+   "model": "Sonnet 5.5",
+   "calls": 11,
+   "seconds": 108.7,
+   "input": 248790,
+   "cached": 6669,
+   "output": 6202,
+   "tokens": 254992,
+   "cost": 0.546929,
+   "counts": {
+    "install": {
+     "right": 113,
+     "golden": 2589,
+     "extra": 1
+    },
+    "links": {
+     "right": 8,
+     "golden": 9,
+     "extra": 2
+    }
+   },
+   "price_in": 2.0,
+   "price_cached": 0.1,
+   "price_out": 10.0
+  }
+ ]
+}
