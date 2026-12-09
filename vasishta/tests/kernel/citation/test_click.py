@@ -127,6 +127,8 @@ def test_every_world_tool_carries_citations_and_no_kernel_tool_does() -> None:
         assert ("citations" in one.shape.model_fields) is (one.traits is not None), one.name
     assert {one.name for one in SIGNATURES if one.traits is not None and one.traits.cites} == {
         "rest",
+        "grpc",
+        "graphql",
         "webhook",
     }
 

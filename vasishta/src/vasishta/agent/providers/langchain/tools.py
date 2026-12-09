@@ -17,6 +17,8 @@ from vasishta.agent.tools.kernel import forget, recall, remember, revise
 from vasishta.agent.tools.signature import SIGNATURES, Signature, malformed
 from vasishta.host import Connections, Host
 from vasishta.world.core.refusals import Refused, envelope
+from vasishta.world.protocols.graphql.result import GraphqlResponse
+from vasishta.world.protocols.grpc.result import GrpcResponse
 from vasishta.world.protocols.rest.result import Response
 from vasishta.world.sandbox.run import Run
 from vasishta.world.services.search.call import Found
@@ -25,6 +27,8 @@ from vasishta.world.services.search.call import Found
 Answered = tuple[str, dict[str, object]]
 #: How a call went that answered with neither a status nor an exit code.
 ANSWERED = "answered"
+#: How a GraphQL call went that came back with errors and no data, whatever its status.
+FAILED = "failed"
 #: The tools that work on memory; the agent is given them only when memory is on.
 MEMORY = (remember.NAME, recall.NAME, revise.NAME, forget.NAME)
 
@@ -35,7 +39,13 @@ def went(result: object) -> str:
         return str(result.status)
     if isinstance(result, Run):
         return f"exit {result.exit_code}"
-    return ANSWERED
+    if isinstance(result, GrpcResponse) and result.status not in {None, "OK"}:
+        answered = str(result.status)
+    elif isinstance(result, GraphqlResponse) and result.failed:
+        answered = FAILED
+    else:
+        answered = ANSWERED
+    return answered
 
 
 def seen(result: object) -> dict[str, object]:
@@ -112,7 +122,7 @@ def tools(
         for one in SIGNATURES
         if host.config.memory or one.name not in MEMORY
     ]
-    return [*bound, *(window.tools(saver) if host.config.window else [])]
+    return [*bound, *(window.tools(host, connections, saver) if host.config.window else [])]
 
 
 def pauses() -> HumanInTheLoopMiddleware:

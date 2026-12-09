@@ -32,7 +32,8 @@
         "dmg",
         "dir"
       ],
-      "identity": null,
+      "identity": "-",
+      "hardenedRuntime": false,
       "extendInfo": {
         "NSMicrophoneUsageDescription": "Vasishta listens when you hold the talk button."
       }

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { SAID } from "./card";
 import { editable, hueOf, ink, invited, keyOf, long, order, timeOf, titleOf, type Item } from "./event";
 import { DAY_MINUTES, add, clock, days, minutesOf, monday, monthOf, said } from "./time";
 
@@ -29,7 +30,11 @@ const look = (i: Item) => {
   const reply = invited(i.event)?.responseStatus;
   return cn((reply === "needsAction" || reply === "tentative") && "wait", reply === "declined" && "said");
 };
-const label = (i: Item) => `${titleOf(i)}, ${timeOf(i)}`;
+/** What the block says by its colours too: how the user answered, when someone invited them. */
+const label = (i: Item) => {
+  const reply = invited(i.event)?.responseStatus;
+  return `${titleOf(i)}, ${timeOf(i)}${reply ? `, ${SAID[reply]}` : ""}`;
+};
 const on = (items: Item[], day: string) => items.filter((i) => i.from <= day && i.to >= day).sort(order);
 const dated = (day: string) => said(day, { weekday: "long", day: "numeric", month: "long" });
 
@@ -176,7 +181,7 @@ export function Hours({ shown, items, now, today, acts }: { shown: string[]; ite
           ))}
         </div>
         {shown.map((day, column) => (
-          <div key={day} className="gc-col" onClick={create(day)}>
+          <div key={day} role="group" aria-label={dated(day)} className="gc-col" onClick={create(day)}>
             {lanes(on(items, day).filter((i) => !long(i))).map((lane) => (
               <Block key={keyOf(lane.item)} lane={lane} column={column} columns={shown.length} acts={acts} />
             ))}
@@ -205,7 +210,7 @@ export function Month({ at, items, today, narrow, acts }: { at: string; items: I
       {shown.map((day) => {
         const here = on(items, day);
         return (
-          <div key={day} className={cn("gc-cell", day.slice(0, 7) !== at.slice(0, 7) && "off")} onClick={() => acts.create(day)}>
+          <div key={day} role="group" aria-label={dated(day)} className={cn("gc-cell", day.slice(0, 7) !== at.slice(0, 7) && "off")} onClick={() => acts.create(day)}>
             <Button
               variant="ghost"
               className={cn("gc-num", day === today && "now")}

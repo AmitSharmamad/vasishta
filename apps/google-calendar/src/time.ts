@@ -5,7 +5,7 @@ export const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 export const DAY_MINUTES = 24 * 60;
 
 const two = (n: number) => String(n).padStart(2, "0");
-export const dayOf = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+export const dayOf = (d: Date) => `${String(d.getFullYear()).padStart(4, "0")}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 export const minutesOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
 export function date(day: string, minutes = 0): Date {

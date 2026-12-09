@@ -180,6 +180,7 @@ function Desk({ calendars }: { calendars: Calendar[] }) {
   const mode = MODES.find(([name]) => name === search?.get("view"))?.[0] ?? (narrow ? "day" : "week");
   const at = search?.get("day") ?? today;
   const q = search?.get("q") ?? "";
+  const sought = q.trim();
 
   const [shown, setShown] = useState(() => new Set(calendars.filter((c) => c.selected || c.primary).map((c) => c.id)));
   /** What each calendar holds over each stretch of days read so far. */
@@ -196,6 +197,8 @@ function Desk({ calendars }: { calendars: Calendar[] }) {
   const [toast, setToast] = useState<Toast | null>(null);
   /** Counts the changes made, so a read that began before one does not show the days as they were. */
   const writes = useRef(0);
+  /** Counts the searches made, so a slow one does not show over a later one. */
+  const searches = useRef(0);
   /** The press that closed the card, so its click does not also make an event. */
   const closing = useRef(false);
 
@@ -223,18 +226,26 @@ function Desk({ calendars }: { calendars: Calendar[] }) {
   }, [refresh]);
 
   const find = useCallback(async () => {
-    if (!q.trim()) return;
+    searches.current += 1;
+    const began = searches.current;
+    if (!sought) return;
     const day = dayOf(new Date());
     const asked = calendars.filter((c) => shown.has(c.id));
-    const got = await Promise.all(asked.map(async (c) => ({ c, answer: await events(c.id, add(day, -SEARCH_DAYS), add(day, SEARCH_DAYS), q.trim()) })));
+    const got = await Promise.all(asked.map(async (c) => ({ c, answer: await events(c.id, add(day, -SEARCH_DAYS), add(day, SEARCH_DAYS), sought) })));
+    if (began !== searches.current) return;
     const items = got.flatMap(({ c, answer }) => (answer.ok ? answer.data.map((e) => placed(e, c)) : []));
-    setHits({ q, items: items.sort((a, b) => a.from.localeCompare(b.from) || a.a - b.a) });
+    setHits({ q: sought, items: items.sort((a, b) => a.from.localeCompare(b.from) || a.a - b.a) });
     setFaults(Object.fromEntries(got.flatMap(({ c, answer }) => (answer.ok ? [] : [[nameOf(c), answer.message]]))));
-  }, [calendars, shown, q]);
+  }, [calendars, shown, sought]);
   useEffect(() => {
     const rest = setTimeout(find, TYPING_MS);
     return () => clearTimeout(rest);
   }, [find]);
+  /** The reads of the days shown now: a change that took a while ends on these, not on those it began on. */
+  const reads = useRef({ refresh, find });
+  useEffect(() => {
+    reads.current = { refresh, find };
+  }, [refresh, find]);
 
   useEffect(() => {
     if (!toast) return;
@@ -248,7 +259,7 @@ function Desk({ calendars }: { calendars: Calendar[] }) {
       return drift?.key === keyOf(item) ? placed({ ...e, start: { dateTime: drift.start }, end: { dateTime: drift.end } }, c) : item;
     }),
   );
-  const loading = q ? hits?.q !== q : ticked.some((c) => !held[slot(c.id)] && !faults[nameOf(c)]);
+  const loading = sought ? hits?.q !== sought : ticked.some((c) => !held[slot(c.id)] && !faults[nameOf(c)]);
   const card = opened && ([...items, ...(hits?.items ?? [])].find((i) => keyOf(i) === keyOf(opened.item)) ?? opened.item);
 
   /** Move the window's address; what is not said stays, and an empty value goes. */
@@ -279,7 +290,7 @@ function Desk({ calendars }: { calendars: Calendar[] }) {
   /** Read everything again after a change. */
   const reread = async () => {
     writes.current += 1;
-    await Promise.all([refresh(), find()]);
+    await Promise.all([reads.current.refresh(), reads.current.find()]);
   };
 
   /** Look for a Meet link until Google has made it. */
@@ -321,7 +332,7 @@ function Desk({ calendars }: { calendars: Calendar[] }) {
     const usable = writable(calendars);
     const home = usable.find((c) => c.primary) ?? usable[0];
     if (!home) return setToast({ said: "None of your calendars can take a new event." });
-    const next = day === today && now.getHours() < 22 ? (now.getHours() + 1) * 60 : 9 * 60;
+    const next = day === today ? (now.getHours() + 1) * 60 : 9 * 60;
     setSide((s) => (s === "open" ? null : s));
     setEditing({ item: null, series: null, was: null, start: blank(home.id, day, minutes ?? next) });
   };
@@ -351,6 +362,7 @@ function Desk({ calendars }: { calendars: Calendar[] }) {
   };
 
   const drop: Acts["drop"] = (item, over, later) => {
+    if (busy) return;
     const start = date(add(item.from, over), item.a + later);
     const end = date(add(item.to, over), item.b + later);
     setDrift({ key: keyOf(item), start: start.toISOString(), end: end.toISOString() });
@@ -380,7 +392,7 @@ function Desk({ calendars }: { calendars: Calendar[] }) {
 
   const last = range[range.length - 1] ?? at;
   const month = narrow ? "short" : "long";
-  const title = q
+  const title = sought
     ? "Search results"
     : mode === "day"
       ? said(at, { day: "numeric", month, year: narrow ? undefined : "numeric" })
@@ -438,8 +450,8 @@ function Desk({ calendars }: { calendars: Calendar[] }) {
       </aside>
       <main className="gc-main">
         <section className="gc-panel" aria-label="Events">
-          <div className="gc-view" key={q ? "search" : mode}>
-            {q ? hits && <Hits items={hits.items} acts={acts} /> : mode === "month" ? <Month at={at} items={items} today={today} narrow={narrow} acts={acts} /> : <Hours shown={range} items={items} now={now} today={today} acts={acts} />}
+          <div className="gc-view" key={sought ? "search" : mode}>
+            {sought ? hits && <Hits items={hits.items} acts={acts} /> : mode === "month" ? <Month at={at} items={items} today={today} narrow={narrow} acts={acts} /> : <Hours shown={range} items={items} now={now} today={today} acts={acts} />}
           </div>
           {Object.entries(faults).map(([name, message]) => (
             <p key={name} className="gc-bad" role="alert">
@@ -465,16 +477,18 @@ function Desk({ calendars }: { calendars: Calendar[] }) {
       ) : null}
       {editing ? <Form was={editing.was} start={editing.start} calendars={calendars} save={save} onClose={() => setEditing(null)} /> : null}
       {question ? <Ask question={question.about} answer={question.answer} /> : null}
-      {toast ? (
-        <div className="gc-toast" role="status">
-          <span>{toast.said}</span>
-          {toast.undo ? (
-            <Button variant="ghost" onClick={() => toast.undo && void undo(toast.undo)}>
-              Undo
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
+      <div role="status">
+        {toast ? (
+          <div className="gc-toast">
+            <span>{toast.said}</span>
+            {toast.undo ? (
+              <Button variant="ghost" onClick={() => toast.undo && void undo(toast.undo)}>
+                Undo
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

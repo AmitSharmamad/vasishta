@@ -27,8 +27,8 @@ from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import pauses
 from vasishta.host import Host
 from vasishta.kernel.memory.memory import Memory
-from vasishta.world.protocols.webhook.event import Event
-from vasishta.world.protocols.webhook.notification import Notification
+from vasishta.world.ingress.event import Event
+from vasishta.world.ingress.notification import Notification
 from vasishta.world.security.encryption import Encryption
 from vasishta.world.timer.timer import Timer, words
 

@@ -48,6 +48,7 @@ function whenOf(cron: string): string {
 /** What each fire or event does, in words. */
 function eachOf(outcome: unknown): string {
   const o = argsOf(outcome);
+  if (o.kind === "agent") return `Vasishta starts a chat and works from this: “${text(o.context)}”`;
   return o.kind === "notify" ? `You get a notification${text(o.message) ? `: “${text(o.message)}”` : ""}` : "Vasishta runs its own steps";
 }
 

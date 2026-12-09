@@ -1,7 +1,7 @@
 "use client";
 
 // The top bar's clock, and the day it opens: the latest notifications on the
-// left (a click marks one read and opens Notifications), a month calendar
+// left (a click marks one read and opens its chat, or Notifications), a month calendar
 // with today lit and the live timers under it on the right. Read fresh each
 // time it opens (app/os/actions today).
 import { useState, useSyncExternalStore, useTransition } from "react";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { chatOf } from "@/components/vasishta/notifications-console";
 
 type Day = { notes: NotificationRow[]; timers: TimerRow[] };
 
@@ -26,7 +27,7 @@ export function ClockMenu({ unread, onOpen }: { unread: number; onOpen: (href: s
   };
   const openNote = (note: NotificationRow) => {
     if (!note.read_at) fetch(`/api/agent/notifications/${encodeURIComponent(note.id)}/read`, { method: "POST" }).catch(() => {});
-    onOpen("/admin/notifications");
+    onOpen(chatOf(note) ?? "/admin/notifications");
   };
 
   return (

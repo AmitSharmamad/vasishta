@@ -8,7 +8,7 @@
 // one list (lib/shortcuts.ts) when that shortcut is on.
 import type { ChatRow } from "@/lib/agent";
 import { Icons } from "@/lib/icons";
-import { shortcutOn, SHORTCUTS, keysFor } from "@/lib/shortcuts";
+import { shortcutOn, SHORTCUTS, SIGNS_IN, keysFor } from "@/lib/shortcuts";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -119,16 +119,20 @@ export function SystemMenu({
           Keyboard shortcuts
           <Keys id="shortcuts" mac={mac} />
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onLock}>
-          <Icons.Locked />
-          Lock screen
-          <Keys id="lock" mac={mac} />
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={signOut}>
-          <Icons.SignOut />
-          {who ? `Log out ${who}…` : "Log out…"}
-        </DropdownMenuItem>
+        {SIGNS_IN ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={onLock}>
+              <Icons.Locked />
+              Lock screen
+              <Keys id="lock" mac={mac} />
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={signOut}>
+              <Icons.SignOut />
+              {who ? `Log out ${who}…` : "Log out…"}
+            </DropdownMenuItem>
+          </>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

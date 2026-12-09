@@ -8,8 +8,8 @@ from tests.conftest import Connection
 from tests.world.fakes import USER, vector
 from vasishta.pointers import short, shown
 from vasishta.world.core.refusals import Refusal, Refused
-from vasishta.world.protocols.webhook.event import Event
-from vasishta.world.protocols.webhook.outcome import Action, Notify
+from vasishta.world.ingress.event import Event
+from vasishta.world.ingress.outcome import Action, Notify
 from vasishta.world.timer.timer import Timer, TimerConfig, words
 
 DAILY = TimerConfig(cron="0 9 * * *", outcome=Notify(message="stand-up in ten minutes"))

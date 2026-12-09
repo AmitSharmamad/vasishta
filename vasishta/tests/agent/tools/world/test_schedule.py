@@ -11,7 +11,7 @@ from vasishta.agent.tools.world.unschedule import unschedule
 from vasishta.host import Host
 from vasishta.pointers import shown
 from vasishta.world.core.refusals import Refused
-from vasishta.world.protocols.webhook.outcome import Notify
+from vasishta.world.ingress.outcome import Notify
 from vasishta.world.security.encryption import Encryption
 from vasishta.world.timer.call import ScheduleCall, ScheduledCall, UnscheduleCall
 from vasishta.world.timer.timer import Timer

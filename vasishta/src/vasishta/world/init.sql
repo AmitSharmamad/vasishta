@@ -14,7 +14,7 @@ CREATE TABLE world.services (
     name         text        NOT NULL UNIQUE,
     config       jsonb       NOT NULL,
     tool         text        GENERATED ALWAYS AS (config ->> 'tool') STORED
-                             CHECK (tool IN ('rest', 'postgres', 'web')),
+                             CHECK (tool IN ('rest', 'grpc', 'graphql', 'postgres', 'sqlite', 'mongodb', 'web')),
     spec         text,
     state        text        NOT NULL CHECK (state IN ('staged', 'current')),
     installed_at timestamptz NOT NULL DEFAULT now()

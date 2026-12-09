@@ -6,6 +6,7 @@
 // next thing the browser sees; quick settings' Log out is this same one.
 import { useRouter } from "next/navigation";
 import { Icons } from "@/lib/icons";
+import { SIGNS_IN } from "@/lib/shortcuts";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -45,14 +46,18 @@ export function UserMenu({ who, onLock, onSettings }: { who: string | null; onLo
           <Icons.Settings />
           Settings
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={onLock}>
-          <Icons.Locked />
-          Lock
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={signOut}>
-          <Icons.SignOut />
-          Log out
-        </DropdownMenuItem>
+        {SIGNS_IN ? (
+          <>
+            <DropdownMenuItem onSelect={onLock}>
+              <Icons.Locked />
+              Lock
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={signOut}>
+              <Icons.SignOut />
+              Log out
+            </DropdownMenuItem>
+          </>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -3,16 +3,19 @@
 // the rail — and every page gets a thin layer of the desktop's own CSS: the
 // system's font (the mono face kept for code and data), room under the
 // traffic lights at the top of the rail, and the rail as the window's handle.
-// Nothing in the frontend knows it is here.
+// The frontend knows it is here only when packaged: scripts/stage.js builds it
+// without Lock and Log out, since the app signs its one user in itself.
 //
 // The window holds the web face's origin and nothing else: a link elsewhere
 // opens in the system browser; a popup the page opens on its own origin (the
 // OAuth grant) becomes a child window that may roam the provider's pages and
 // land back home with the session's cookies.
+import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { userInfo } from "node:os";
 import { join } from "node:path";
 import { BrowserWindow, Menu, app, nativeImage, screen, session, shell } from "electron";
-import { startWeb, stopWeb } from "./server.js";
+import { LOCAL, startWeb, stopWeb } from "./server.js";
 
 const HERE = import.meta.dirname;
 const MAC = process.platform === "darwin";
@@ -89,6 +92,43 @@ function onScreen(b) {
   const x = b.x + b.width / 2;
   const y = b.y + b.height / 2;
   return screen.getAllDisplays().some(({ workArea: a }) => x >= a.x && x < a.x + a.width && y >= a.y && y < a.y + a.height);
+}
+
+// --- the app's one user ---------------------------------------------------------
+
+const accountFile = () => join(app.getPath("userData"), "account.json");
+
+function readAccount() {
+  try {
+    return JSON.parse(readFileSync(accountFile(), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** A call to the agent through the web face, so the cookie it sets is the window's. */
+function ask(path, body) {
+  const post = { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
+  return session.defaultSession.fetch(`${origin}/api/agent${path}`, { credentials: "include", ...(body ? post : {}) });
+}
+
+/** Sign the app's user in, made on the first launch with a password only this
+ *  file knows. An account made elsewhere gets the web face's own sign-in. */
+async function signIn() {
+  const saved = readAccount();
+  const setup = await ask("/setup");
+  if (!setup.ok) throw new Error(`Vasishta could not read its user.\n\n${await setup.text()}`);
+  const { required, admin } = await setup.json();
+  if (required) {
+    const account = { email: admin, password: saved?.password ?? randomBytes(32).toString("base64url") };
+    // Kept before the user is made: a crash between the two must not lose the password.
+    writeFileSync(accountFile(), JSON.stringify(account), { mode: 0o600 });
+    const made = await ask("/setup", { ...account, name: userInfo().username });
+    if (!made.ok) throw new Error(`Vasishta could not make its user.\n\n${await made.text()}`);
+  } else if (saved) {
+    const back = await ask("/login", saved);
+    if (back.status >= 500) throw new Error(`Vasishta could not sign in.\n\n${await back.text()}`);
+  }
 }
 
 // --- where the window may go --------------------------------------------------
@@ -237,12 +277,17 @@ function menu() {
       submenu: [
         page("New Chat", "CmdOrCtrl+N", "/chat/new"),
         { type: "separator" },
-        {
-          label: "Open in Browser",
-          accelerator: "CmdOrCtrl+Shift+O",
-          click: () => win && outside(win.webContents.getURL()),
-        },
-        { type: "separator" },
+        // A browser is not signed in, and nobody knows the app's own password.
+        ...(LOCAL
+          ? []
+          : [
+              {
+                label: "Open in Browser",
+                accelerator: "CmdOrCtrl+Shift+O",
+                click: () => win && outside(win.webContents.getURL()),
+              },
+              { type: "separator" },
+            ]),
         MAC ? { role: "close" } : { role: "quit" },
       ],
     },
@@ -298,6 +343,7 @@ app.whenReady().then(async () => {
   try {
     web = await startWeb();
     origin = new URL(web.url).origin;
+    if (LOCAL) await signIn();
     go(readState().path ?? "/");
   } catch (err) {
     splash(err instanceof Error ? err.message : String(err));

@@ -6,23 +6,15 @@ import { Icons } from "@/lib/icons";
 import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
-import { REMINDERS, editable, hueOf, invited, nameOf, reminderOf, removable, repeatOf, repeats, timeOf, titleOf, type Item } from "./event";
+import { REMINDERS, editable, hueOf, invited, nameOf, reminderOf, removable, repeatOf, repeats, timeOf, titleOf, words, type Item } from "./event";
 import type { Attendee, Event, Reply } from "./google";
 
-const SAID: Record<Reply, string> = { accepted: "Going", declined: "Not going", tentative: "Maybe", needsAction: "Not replied" };
+export const SAID: Record<Reply, string> = { accepted: "Going", declined: "Not going", tentative: "Maybe", needsAction: "Not replied" };
 const REPLIES: [Reply, string][] = [
   ["accepted", "Yes"],
   ["declined", "No"],
   ["tentative", "Maybe"],
 ];
-
-/** A description as text: Google's own editor writes it as HTML. */
-function words(html: string): string {
-  const page = new DOMParser().parseFromString(html.replaceAll("\n", "<br>"), "text/html");
-  page.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
-  page.querySelectorAll("p, li, div").forEach((block) => block.append("\n"));
-  return (page.body.textContent ?? "").trim();
-}
 
 function Meeting({ event }: { event: Event }) {
   const router = useRouter();
@@ -142,7 +134,7 @@ export function Card({
           </p>
         </div>
         {mine ? (
-          <div className="gc-rsvp">
+          <div className="gc-rsvp" role="group" aria-label="Going?">
             <span>Going?</span>
             {REPLIES.map(([reply, label]) => (
               <Button key={reply} variant="ghost" className="gc-pill" disabled={busy} aria-pressed={mine.responseStatus === reply} onClick={() => onReply(reply)}>

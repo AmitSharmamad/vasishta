@@ -85,6 +85,12 @@ Chat = Annotated[str, BeforeValidator(partial(parsed, kinds=("chat",))), STRING]
 Readable = Annotated[
     str, BeforeValidator(partial(parsed, kinds=("user", "answer", "result", "fold"))), STRING
 ]
+#: What read takes: a message, or what arrived from outside.
+Opened = Annotated[
+    str,
+    BeforeValidator(partial(parsed, kinds=("user", "answer", "result", "fold", "event"))),
+    STRING,
+]
 MemoryPointer = Annotated[str, BeforeValidator(partial(parsed, kinds=("memory",))), STRING]
 TimerPointer = Annotated[str, BeforeValidator(partial(parsed, kinds=("timer",))), STRING]
 #: A citation: any kind, kept whole, since what it names is found by its hash and the judge

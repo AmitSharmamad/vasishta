@@ -20,6 +20,10 @@ dependencies = [
     "langchain-ollama>=1.1.0",
     "langchain-anthropic>=1.7.7",
     "cronsim>=2.8",
+    "grpcio>=1.86",
+    "protobuf>=7.35.1",
+    "graphql-core>=3.3.2",
+    "pymongo>=4.13",
 ]
 
 [project.scripts]
@@ -34,6 +38,8 @@ dev = [
     "import-linter>=2",
     "types-pyyaml>=6",
     "pytest-cov>=7.1.0",
+    "types-grpcio>=1.85",
+    "types-protobuf>=7.35",
 ]
 
 [build-system]
@@ -82,7 +88,7 @@ max-returns = 3
 "src/vasishta/world/security/webhook/token.py" = ["ARG002"]  # verify takes what every scheme takes; a token needs no body or clock
 "src/vasishta/world/security/webhook/handshake.py" = ["ARG002"]  # answer takes what every handshake takes
 "src/vasishta/world/security/webhook/signing.py" = ["ARG002"]  # read takes the reply whoever issues the secret
-"src/vasishta/world/protocols/webhook/outcome.py" = ["ARG002"]  # run takes what every outcome takes
+"src/vasishta/world/ingress/outcome.py" = ["ARG002"]  # run takes what every outcome takes
 
 [tool.mypy]
 strict = true
@@ -109,13 +115,21 @@ name = "protocols and databases never import each other"
 type = "independence"
 modules = [
     "vasishta.world.protocols.rest",
+    "vasishta.world.protocols.grpc",
+    "vasishta.world.protocols.graphql",
     "vasishta.world.protocols.webhook",
     "vasishta.world.protocols.websocket",
     "vasishta.world.databases.postgres",
+    "vasishta.world.databases.sqlite",
+    "vasishta.world.databases.mongodb",
 ]
 ignore_imports = [
     "vasishta.world.protocols.webhook.register -> vasishta.world.protocols.rest.call",
     "vasishta.world.protocols.webhook.register -> vasishta.world.protocols.rest.result",
+    "vasishta.world.protocols.grpc.result -> vasishta.world.protocols.rest.result",
+    "vasishta.world.protocols.graphql.checks -> vasishta.world.protocols.rest.checks",
+    "vasishta.world.protocols.graphql.result -> vasishta.world.protocols.rest.result",
+    "vasishta.world.protocols.graphql.result -> vasishta.world.protocols.rest.send",
     "vasishta.world.services.registry -> vasishta.world.protocols.rest.config",
     "vasishta.world.services.registry -> vasishta.world.databases.postgres.config",
 ]
@@ -135,7 +149,7 @@ forbidden_modules = ["vasishta.agent.tools"]
 name = "a tool is a signature: no wire of its own"
 type = "forbidden"
 source_modules = ["vasishta.agent.tools"]
-forbidden_modules = ["httpx", "psycopg_pool"]
+forbidden_modules = ["httpx", "psycopg_pool", "grpc", "sqlite3", "pymongo"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]

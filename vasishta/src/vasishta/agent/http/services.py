@@ -12,6 +12,8 @@ from pydantic import BaseModel
 from vasishta.agent.http.users import Me, who
 from vasishta.host import Connections, Host
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.protocols.graphql.config import GraphqlConfig
+from vasishta.world.protocols.grpc.config import GrpcConfig
 from vasishta.world.protocols.rest.config import RestConfig
 from vasishta.world.security.api.calling import Calling
 from vasishta.world.security.auth import Auth, Kind, Standing
@@ -119,7 +121,7 @@ class Services:
                 other = await Service.get(connection, config.service)
                 return await Auth.share(connection, service.id, kind, other.id)
             bare = isinstance(config, Calling) and not config.allowed_hosts
-            if bare and isinstance(service.config, RestConfig):
+            if bare and isinstance(service.config, RestConfig | GrpcConfig | GraphqlConfig):
                 host = urlsplit(str(service.config.url)).hostname or ""
                 config = config.model_copy(update={"allowed_hosts": [host]})
             return await Auth.write(connection, service.id, kind, config)

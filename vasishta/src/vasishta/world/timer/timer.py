@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from vasishta.pointers import prefixed
 from vasishta.world.core.refusals import Refusal, Refused
-from vasishta.world.protocols.webhook.outcome import Action, Notify, Outcome
+from vasishta.world.ingress.outcome import Action, Notify, Outcome
 from vasishta.world.timer.call import Found, Kept
 
 State = Literal["live", "stopped"]
@@ -44,12 +44,12 @@ class TimerConfig(BaseModel):
 
 
 def words(label: str, outcome: Outcome) -> str:
-    """What the timer is found by: its label and what its fire says or runs."""
+    """What the timer is found by: its label and what its fire says, runs or starts from."""
     if isinstance(outcome, Notify):
         return f"{label}\n{outcome.message}"
     if isinstance(outcome, Action):
         return f"{label}\n{outcome.code}"
-    return label
+    return f"{label}\n{outcome.context}"
 
 
 class Timer(BaseModel):

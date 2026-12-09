@@ -5,6 +5,7 @@
 // Terminal prints as it opens. The desktop and the Terminal mount them only
 // under Arch; os.css draws the rest of the look.
 import { Icons } from "@/lib/icons";
+import { SIGNS_IN } from "@/lib/shortcuts";
 import type { MenuItem } from "@/components/app/menu";
 import { APPS, PLACES, TILE_APPS, type App } from "./apps";
 
@@ -65,7 +66,7 @@ export function archMenu({ open, newChat, home, lock }: { open: (href: string) =
     },
     "rule",
     { label: "Show desktop", Icon: Icons.Minimise, onSelect: home },
-    { label: "Lock screen", Icon: Icons.Locked, onSelect: lock },
+    ...(SIGNS_IN ? [{ label: "Lock screen", Icon: Icons.Locked, onSelect: lock }] : []),
   ];
 }
 

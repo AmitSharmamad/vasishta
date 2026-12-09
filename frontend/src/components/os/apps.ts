@@ -119,18 +119,7 @@ export type Frame = {
 
 export const FRAMES: Record<string, Frame> = {
   journey: {},
-  // Every tool together, then one place a grader of the benchmark, by its name in benchmark/graders.
-  benchmark: {
-    places: [
-      { href: "/benchmark", label: "Overall", Icon: Icons.Chart },
-      { href: "/benchmark?show=search", label: "Search", Icon: Icons.Search },
-      { href: "/benchmark?show=fetch", label: "Fetch", Icon: Icons.Docs },
-      { href: "/benchmark?show=rest", label: "Rest", Icon: Icons.Rest },
-      { href: "/benchmark?show=install", label: "Install", Icon: Icons.Toolkit },
-      { href: "/benchmark?show=links", label: "Links", Icon: Icons.Pointer },
-      { href: "/benchmark?show=answer", label: "Answer", Icon: Icons.Reply },
-    ],
-  },
+  benchmark: { places: [{ href: "/benchmark", label: "Install", Icon: Icons.Toolkit }] },
   gallery: {
     places: [
       { href: "/gallery", label: "All", Icon: Icons.FileImage },

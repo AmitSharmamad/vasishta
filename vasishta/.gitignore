@@ -1,4 +1,4 @@
 files/
 out/
 .env
-apps/
+/apps/

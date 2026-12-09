@@ -29,6 +29,9 @@ const mod = (e: KeyboardEvent) => e.metaKey || e.ctrlKey;
 const plain = (e: KeyboardEvent) => !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey;
 const alt = (e: KeyboardEvent, digit: string) => e.altKey && !mod(e) && !e.shiftKey && e.code === `Digit${digit}`;
 
+/** Whether the user signs in by hand, and so may lock and log out. The packaged desktop app signs its one user in itself. */
+export const SIGNS_IN = process.env.NEXT_PUBLIC_VASISHTA_DESKTOP !== "1";
+
 export const SHORTCUTS: Shortcut[] = [
   { id: "search", group: "General", label: "Search or ask", keys: [["Mod", "K"], ["Ctrl", "Space"]], where: "desktop", test: (e) => (mod(e) && !e.shiftKey && e.key.toLowerCase() === "k") || (e.ctrlKey && e.code === "Space") },
   { id: "new-chat", group: "General", label: "New chat", keys: [["Mod", "Shift", "O"]], where: "app", test: (e) => mod(e) && e.shiftKey && e.key.toLowerCase() === "o" },
@@ -41,7 +44,9 @@ export const SHORTCUTS: Shortcut[] = [
   { id: "apps", group: "Apps", label: "All apps", keys: [["Alt", "0"]], where: "desktop", test: (e) => alt(e, "0") },
   { id: "switch", group: "Desktop", label: "Switch between windows", keys: [["Alt", "Tab"], ["Alt", "`"]], where: "desktop", test: (e) => e.altKey && (e.key === "Tab" || e.code === "Backquote") },
   { id: "close-layer", group: "Desktop", label: "Close a menu or the overview", keys: [["Esc"]], where: "desktop", fixed: true, test: (e) => e.key === "Escape" },
-  { id: "lock", group: "Desktop", label: "Lock", keys: [["⌘", "L"]], where: "desktop", test: (e) => e.metaKey && e.key.toLowerCase() === "l" },
+  ...(SIGNS_IN
+    ? [{ id: "lock", group: "Desktop", label: "Lock", keys: [["⌘", "L"]], where: "desktop", test: (e) => e.metaKey && e.key.toLowerCase() === "l" } satisfies Shortcut]
+    : []),
 ];
 
 /** Whether a shortcut is on: shortcuts as a whole, then this one. Read at the key press, so a change in Settings lands at once. */

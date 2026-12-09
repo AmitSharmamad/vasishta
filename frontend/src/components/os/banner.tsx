@@ -3,7 +3,7 @@
 // What the desktop raises on its own. The banner: a notification that arrives
 // while you work slides in under the top bar for a few seconds (Open, Dismiss)
 // and stays in the clock menu; one a timer fired is the Clock's, named so, and
-// stays until dismissed, its Open going to that timer; the ones already unread when the desktop opened
+// stays until dismissed, its Open going to that timer; one a chat ended with opens that chat; the ones already unread when the desktop opened
 // are not raised again. And whether the chat on the ground is waiting on you:
 // a live wait card in the console (it wears `.gate-arrive` until answered),
 // so the top bar can say so from anywhere and bring you to it.
@@ -12,6 +12,7 @@ import { unread } from "@/app/os/actions";
 import type { NotificationRow } from "@/lib/agent";
 import { Icons } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
+import { chatOf } from "@/components/vasishta/notifications-console";
 
 /** How often the desktop asks for new notifications. */
 const POLL_MS = 20_000;
@@ -69,7 +70,7 @@ export function Banner({ onOpen }: { onOpen: (href: string) => void }) {
             size="sm"
             onClick={() => {
               setNote(null);
-              onOpen(note.timer_id ? `/clock/${note.timer_id}` : "/admin/notifications");
+              onOpen(chatOf(note) ?? (note.timer_id ? `/clock/${note.timer_id}` : "/admin/notifications"));
             }}
           >
             Open

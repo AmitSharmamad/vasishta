@@ -12,20 +12,26 @@ from vasishta.world.core.refusals import Refusal, Refused
 
 COLUMNS = "id, event_id, message, read_at"
 #: Every row carries its event's arrival, so a list reads newest first and shows when,
-#: and its timer when a timer fired it.
-WITH_EVENT = "SELECT n.id, n.event_id, n.message, n.read_at, e.received_at, e.timer_id"
+#: its timer when a timer fired it, and what its event does: an agent's has a chat to open.
+WITH_EVENT = """
+    SELECT n.id, n.event_id, n.message, n.read_at, e.received_at, e.timer_id,
+        coalesce(w.config, t.config) -> 'outcome' ->> 'kind' AS outcome_kind
+"""
+#: A notification's event, and the webhook or the timer it came from.
+SOURCE = """
+    JOIN world.events e ON e.id = n.event_id
+    LEFT JOIN world.webhooks w ON w.id = e.webhook_id
+    LEFT JOIN world.timers t ON t.id = e.timer_id
+"""
 WRITE = f"""
     WITH n AS (
         INSERT INTO world.notifications (event_id, message) VALUES (%s, %s) RETURNING {COLUMNS}
     )
-    {WITH_EVENT} FROM n JOIN world.events e ON e.id = n.event_id
+    {WITH_EVENT} FROM n {SOURCE}
 """
 #: Whose a notification is: its event's webhook's user, or its timer's.
-OWNED = """
-    FROM world.notifications n
-    JOIN world.events e ON e.id = n.event_id
-    LEFT JOIN world.webhooks w ON w.id = e.webhook_id
-    LEFT JOIN world.timers t ON t.id = e.timer_id
+OWNED = f"""
+    FROM world.notifications n {SOURCE}
     WHERE coalesce(w.user_id, t.user_id) = %s
 """
 TOLD = f"{WITH_EVENT} {OWNED} ORDER BY e.received_at DESC"
@@ -35,7 +41,7 @@ READ = f"""
         UPDATE world.notifications SET read_at = now()
         WHERE id = %s AND id IN (SELECT n.id {OWNED}) RETURNING {COLUMNS}
     )
-    {WITH_EVENT} FROM n JOIN world.events e ON e.id = n.event_id
+    {WITH_EVENT} FROM n {SOURCE}
 """
 
 
@@ -48,6 +54,7 @@ class Notification(BaseModel):
     read_at: datetime | None
     received_at: datetime
     timer_id: UUID | None
+    outcome_kind: str
 
     @classmethod
     async def write[Row](

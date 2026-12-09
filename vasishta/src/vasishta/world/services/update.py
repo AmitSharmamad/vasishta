@@ -4,6 +4,7 @@ from psycopg import AsyncConnection
 from pydantic import BaseModel, Field
 
 from vasishta.host import Host
+from vasishta.world.protocols.grpc.config import GrpcConfig
 from vasishta.world.services.document import Document, Embedding
 from vasishta.world.services.install import Spec, spec_text
 from vasishta.world.services.publish import describe
@@ -35,12 +36,13 @@ class Updated(BaseModel):
 async def updated[Row](
     host: Host, connection: AsyncConnection[Row], spec: Spec, call: UpdateCall
 ) -> Updated:
-    """One service's documents replaced by its spec's; its row, auth and credentials not written.
+    """One service's documents replaced by its spec's; its auth and credentials not written.
 
     A name that is not installed refuses. A dry run counts and writes nothing.
     """
     service = await Service.get(connection, spec.name)
-    documents = describe(call.tool, spec_text(host, spec)).documents
+    text = spec_text(host, spec)
+    documents = describe(call.tool, text).documents
     held = {one.key: one for one in await Document.for_service(connection, service.id)}
     kept = [(one, held[one.key]) for one in documents if one.key in held]
     counted = Updated(
@@ -54,6 +56,8 @@ async def updated[Row](
     )
     if call.dry_run:
         return counted
+    if isinstance(service.config, GrpcConfig):
+        await service.rewrite(connection, text)  # a gRPC call reads its types from the spec
     await Document.replace(connection, service.id, documents)
     model = host.config.embedder.model
     pending = await Document.unembedded(connection, service.id, model)

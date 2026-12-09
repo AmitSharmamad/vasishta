@@ -9,8 +9,8 @@ from fastapi import APIRouter, Depends
 
 from vasishta.agent.http.users import Me, who
 from vasishta.host import Connections, Host
+from vasishta.world.ingress.event import Event
 from vasishta.world.protocols.webhook.endpoint import Inbound, Scope, Send, endpoint
-from vasishta.world.protocols.webhook.event import Event
 from vasishta.world.protocols.webhook.webhook import Webhook
 
 #: What a webhook leaves out on the wire: the sealed secret, in a listing and alone.

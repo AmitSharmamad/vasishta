@@ -44,7 +44,7 @@ services:
         COPY apps apps
         COPY docs docs
         RUN cd vasishta && uv sync --no-dev
-        RUN cd frontend && bun run catalog:export && bun run build
+        RUN cd frontend && bun run build
         RUN bun apps/build.ts
     working_dir: /vasishta/vasishta
     command: ["uv", "run", "--no-dev", "vasishta"]

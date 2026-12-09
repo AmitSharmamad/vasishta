@@ -12,6 +12,7 @@ from pydantic import BaseModel, SecretStr
 
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.security.api.basic import Basic
+from vasishta.world.security.api.connection import Connection
 from vasishta.world.security.api.key import Key
 from vasishta.world.security.api.oauth import OAuth
 from vasishta.world.security.api.public import Public
@@ -62,9 +63,9 @@ class Auth(BaseModel):
     def type(self) -> str:
         return self.config.type
 
-    def calling(self) -> Public | OAuth | Key | Basic | Saml | Signed:
+    def calling(self) -> Public | OAuth | Key | Basic | Saml | Signed | Connection:
         """The scheme that calls an API, for a row on the api path."""
-        if not isinstance(self.config, Public | OAuth | Key | Basic | Saml | Signed):
+        if not isinstance(self.config, Public | OAuth | Key | Basic | Saml | Signed | Connection):
             raise Refused(Refusal.MALFORMED_CALL, f"{self.type} does not call an API")
         return self.config
 

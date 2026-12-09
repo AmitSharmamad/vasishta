@@ -12,6 +12,8 @@
 // the page can reach nothing on this server itself; a file opened later into
 // the same window goes in the same way, the page kept running. The window also
 // says whether it is light or dark, then and at each change, so the page matches it.
+// Sound is allowed in it (`allow`), as in any window here, so a song the agent's click
+// starts is heard.
 //
 // The page asks the window for two things (apps/bridge.ts). A `call` of the
 // agent's tools, which the window makes for it and answers: only the rest tool,
@@ -101,5 +103,5 @@ export function PackageApp({ name, entry, file }: { name: string; entry: string;
     const next = requestAnimationFrame(() => ready.current && tellMode());
     return () => cancelAnimationFrame(next);
   }, [theme, tellMode]);
-  return <iframe ref={frame} title={name} src={`/api/agent/apps/${encodeURIComponent(name)}/${entry}`} className="h-full w-full border-0 bg-background" />;
+  return <iframe ref={frame} title={name} allow="autoplay *" src={`/api/agent/apps/${encodeURIComponent(name)}/${entry}`} className="h-full w-full border-0 bg-background" />;
 }

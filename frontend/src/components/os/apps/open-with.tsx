@@ -18,6 +18,9 @@ export type Openable = { path: string; name: string; content_type: string };
 export const packageHref = (app: AppRow, f: Openable) =>
   `/apps/${encodeURIComponent(app.name)}?item=${encodeURIComponent(JSON.stringify({ path: f.path, name: f.name, content_type: f.content_type }))}`;
 
+/** The installed package a file opens in by default, by what its manifest says. */
+export const packageFor = (apps: AppRow[], f: Openable) => apps.find((app) => opensIt({ opens: app.default_for }, f));
+
 /** Open with as a menu item holding every app that opens the file; nothing when none does. */
 export function useOpenWith(apps: AppRow[] = []): (f: Openable) => MenuItem[] {
   const go = useOpenHref();

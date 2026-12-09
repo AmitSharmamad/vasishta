@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends
 from vasishta.agent.http.users import Me, who
 from vasishta.host import Connections, Host
 from vasishta.pointers import short
-from vasishta.world.protocols.webhook.event import Event
+from vasishta.world.ingress.event import Event
 from vasishta.world.timer.scheduler import disarm
 from vasishta.world.timer.timer import Timer
 

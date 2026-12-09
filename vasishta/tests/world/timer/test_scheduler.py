@@ -7,9 +7,9 @@ import pytest
 from tests.conftest import Connection
 from tests.world.fakes import USER, Embedder, Outcomes, Transaction, host_for, vector
 from vasishta.host import Host
-from vasishta.world.protocols.webhook.event import Event
-from vasishta.world.protocols.webhook.notification import Notification
-from vasishta.world.protocols.webhook.outcome import Action, Notify
+from vasishta.world.ingress.event import Event
+from vasishta.world.ingress.notification import Notification
+from vasishta.world.ingress.outcome import Action, Notify
 from vasishta.world.security.encryption import Encryption
 from vasishta.world.timer.scheduler import Cron, arm, armed, disarm, fire
 from vasishta.world.timer.timer import Timer, TimerConfig, words

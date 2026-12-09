@@ -15,9 +15,10 @@ import { sizeOf, type Attachment } from "@/lib/chat-stream";
 import { viewOf } from "@/lib/files";
 import { cn } from "@/lib/utils";
 import { DEFAULT_APPS, appHref, type AppView } from "@/components/os/apps/media";
-import { FileMenu } from "@/components/os/apps/open-with";
+import { FileMenu, packageFor, packageHref } from "@/components/os/apps/open-with";
 import { AppIcon } from "@/components/os/apps/sandbox";
 import { useOpenHref } from "@/components/os/open";
+import { usePackages } from "@/components/os/packages";
 import { cellFace, type Json } from "../code";
 import type { Phase, ToolError } from "./types";
 
@@ -367,26 +368,38 @@ export function FileTiles({ files, onOpenFile }: { files: Attachment[]; onOpenFi
 }
 
 /** The files a stretch of work made, in the talk itself: each the icon the Library
- *  gives it and its name. A click opens it in its app's window; a file no app
- *  opens goes to the chat's own viewer. */
+ *  gives it and its name. A click opens it in its app's window, an installed package's
+ *  first when it is the default for the type; a file no app opens goes to the chat's own viewer. */
 export function FileCards({ files, onOpenFile }: { files: Attachment[]; onOpenFile: (file: Attachment) => void }) {
   const go = useOpenHref();
+  const packages = usePackages();
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Files made">
       {files.map((f) => {
         const found = viewOf(f);
         const view = found && found in DEFAULT_APPS ? (found as AppView) : null;
+        const file = { path: f.staged_file, name: f.name, content_type: f.content_type };
+        const own = packageFor(packages, file);
+        const open = () => {
+          if (own) go(packageHref(own, file));
+          else if (view) go(appHref(view, { type: view, props: { path: f.staged_file, name: f.name } }));
+          else onOpenFile(f);
+        };
         const Glyph = fileGlyph(f.content_type);
         return (
           <li key={f.staged_file} className="max-w-full min-w-0">
-            <FileMenu file={{ path: f.staged_file, name: f.name, content_type: f.content_type }} onOpen={view ? undefined : () => onOpenFile(f)}>
+            <FileMenu file={file} onOpen={own || view ? undefined : () => onOpenFile(f)}>
               <Button
                 variant="ghost"
-                onClick={() => (view ? go(appHref(view, { type: view, props: { path: f.staged_file, name: f.name } })) : onOpenFile(f))}
+                onClick={open}
                 title={`Open ${f.name}`}
                 className="h-auto max-w-104 min-w-0 shrink justify-start rounded-xl border border-border bg-card py-2 pr-4 pl-2 text-foreground shadow-card hover:border-input hover:bg-card hover:text-foreground max-md:max-w-full"
               >
-                {view ? (
+                {own ? (
+                  <span data-app-icon data-app={own.name} className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground" aria-hidden>
+                    <Icons.AppGrid className="size-5" />
+                  </span>
+                ) : view ? (
                   <AppIcon view={view} className="size-10" />
                 ) : (
                   <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground" aria-hidden>

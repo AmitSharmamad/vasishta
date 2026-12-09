@@ -1,6 +1,6 @@
 # Benchmark
 
-The server's own agent is given one task at a time, and the chat the server kept is graded. Two pieces of code do it: `run.py` invokes the agent, `grade.py` grades the run. Two more keep an install task true to the day: `golden.py` makes its golden package from the vendor's own file, and `engine.py` has the web engine read the vendor's pages afresh. One more, `charts.py`, writes the kept runs as the rows the frontend's Benchmark app charts. Everything else is data.
+The server's own agent is given one task at a time, and the chat the server kept is graded. Two pieces of code do it: `run.py` invokes the agent, `grade.py` grades the run. Two more keep an install task true to the day: `golden.py` makes its golden package from the vendor's own file, and `engine.py` has the web engine read the vendor's pages afresh. One more, `charts.py`, writes what the frontend's Benchmark app shows: the install tasks with their marks, and the kept runs. Everything else is data.
 
 ```
 benchmark/
@@ -8,7 +8,7 @@ benchmark/
 ├── grade.py        grade: runs every grader on a kept run, adds the counts up
 ├── golden.py       an install task's golden package, made from the vendor's file of today
 ├── engine.py       the web engine made to read afresh the addresses an install task's runs meet
-├── charts.py       the kept runs as rows of score, tokens and cost, for the frontend's Benchmark app
+├── charts.py       the install tasks with their marks, and the kept runs held against each rule, for the frontend's Benchmark app
 ├── shapes.py       what a task, a kept run and a count are
 ├── tasks.jsonl     the tasks, one a line
 ├── proofs.jsonl    grade.py's own tests
@@ -130,7 +130,7 @@ Grade kept runs. It is free and can be repeated.
 uv run --project vasishta python benchmark/grade.py benchmark/runs/*.json
 ```
 
-Write the rows the frontend's Benchmark app charts, after a pass: each run's marks by grader, its tokens and its cost at list price. It is free. `kept.txt` names the runs to show; a new run's line is added to it first.
+Write what the frontend's Benchmark app shows, after a pass: each install task with the marks of everything graded, and each run's marks by grader, its tokens, its cost at list price, its install calls, and what each rule needed beside what the run had. It is free. `kept.txt` names the runs to show; a new run's line is added to it first.
 
 ```bash
 uv run --project vasishta python benchmark/charts.py

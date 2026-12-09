@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, Field
 
-from vasishta.pointers import Block, Chat, Readable, Result, named, pointer
+from vasishta.pointers import Block, Chat, Opened, Readable, Result, named, pointer
 from vasishta.world.core.refusals import Refusal, Refused
 
 
@@ -38,10 +38,10 @@ class UnfoldCall(BaseModel):
 class ReadCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    pointer: Readable | None = Field(
+    pointer: Opened | None = Field(
         default=None,
-        description="A message to read by its pointer, here or in a chat this one came from; "
-        "none for the table.",
+        description="A message to read by its pointer, here or in a chat this one came from, or "
+        "an event by its event#hash; none for the table.",
     )
     chat: Chat | None = Field(
         default=None,

@@ -11,9 +11,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { entered } from "./ask";
-import { HUES, REMINDERS, nameOf, repeats, tint, writable, type Draft } from "./event";
+import { HUES, REMINDERS, nameOf, repeats, retimed, tint, writable, type Draft } from "./event";
 import { busy, type Calendar } from "./google";
-import { add, clock, date, dayOf, minutes, said, weekday } from "./time";
+import { add, clock, date, dayOf, gap, minutes, minutesOf, said, weekday } from "./time";
 
 /** Free times are looked for in working hours, Monday to Friday, over two weeks, and three are offered. */
 const WORK = { from: 9 * 60, to: 17 * 60, days: 14, offered: 3, step: 30 };
@@ -107,6 +107,8 @@ function wrong(d: Draft): string | null {
   return null;
 }
 
+const meetsOn = (c: Calendar | undefined) => c?.conferenceProperties?.allowedConferenceSolutionTypes?.includes("hangoutsMeet") ?? false;
+
 /** The guests, each with a way to take them off, and the box to add one. */
 function Guests({ guests, text, onText, onAdd, onDrop }: { guests: string[]; text: string; onText: (text: string) => void; onAdd: () => void; onDrop: (email: string) => void }) {
   return (
@@ -163,16 +165,36 @@ export function Form({
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState(start);
+  /** The last whole start, which the end keeps its distance from while a new one is half typed. */
+  const [began, setBegan] = useState({ from: start.from, a: start.a });
   const [mail, setMail] = useState("");
   const [send, setSend] = useState(true);
   const [found, setFound] = useState<Found | "looking" | null>(null);
+  /** The draft the free times were looked for; they go once its times or guests are others. */
+  const [asked, setAsked] = useState(start);
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const set = (part: Partial<Draft>) => setDraft((d) => ({ ...d, ...part }));
+  // What was wrong is said of the draft as it was, so a change takes it away.
+  const set = (part: Partial<Draft>) => {
+    setDraft((d) => ({ ...d, ...part }));
+    setProblem(null);
+  };
+  /** A new start moves the end with it, so the event keeps its length. */
+  const begin = (part: Partial<typeof began>) => {
+    const next = { from: draft.from, a: draft.a, ...part };
+    if (!next.from || !next.a) return set(part);
+    setBegan(next);
+    if (!draft.to || !draft.b) return set(part);
+    const end = date(add(draft.to, gap(began.from, next.from)), minutes(draft.b) + minutes(next.a) - minutes(began.a));
+    set({ ...part, to: dayOf(end), b: clock(minutesOf(end)) });
+  };
+  /** A timed event that ends at midnight ends on the next day, an all-day one on its own. */
+  const whole = (all: boolean) => set({ all, ...(draft.b === "00:00" && draft.to && (!all || draft.to > draft.from) ? { to: add(draft.to, all ? -1 : 1) } : {}) });
 
   const calendar = calendars.find((c) => c.id === draft.calendar);
-  const meets = calendar?.conferenceProperties?.allowedConferenceSolutionTypes?.includes("hangoutsMeet") ?? false;
-  const told = draft.guests.length > 0 || (was?.guests.length ?? 0) > 0;
+  const meets = meetsOn(calendar);
+  const told = draft.guests.length > 0 || (was?.guests.length ?? 0) > 0 || address(mail.trim());
+  const times = found && found !== "looking" && !retimed(draft, asked) && draft.guests === asked.guests ? found : null;
 
   /** The draft with the address still in the box taken as a guest; none when it is not one. */
   const withGuest = (): Draft | null => {
@@ -185,7 +207,6 @@ export function Form({
     const next = { ...draft, guests: draft.guests.includes(email) ? draft.guests : [...draft.guests, email] };
     setDraft(next);
     setMail("");
-    setFound(null);
     setProblem(null);
     return next;
   };
@@ -196,6 +217,7 @@ export function Form({
     const fault = wrong(ready);
     if (fault) return setProblem(fault);
     setProblem(null);
+    setAsked(ready);
     setFound("looking");
     setFound(await free(ready, was, calendars));
   };
@@ -224,18 +246,18 @@ export function Form({
             <Field label="Title">{(id) => <Input id={id} className="big" placeholder="Add title" autoComplete="off" value={draft.title} onChange={(e) => set({ title: e.target.value })} />}</Field>
             <div className={cn("gc-four", draft.all && "all")}>
               <Field label="Start date">
-                {(id) => <Input id={id} type="date" value={draft.from} onChange={(e) => set({ from: e.target.value, ...(draft.to < e.target.value ? { to: e.target.value } : {}) })} />}
+                {(id) => <Input id={id} type="date" value={draft.from} onChange={(e) => begin({ from: e.target.value })} />}
               </Field>
               {draft.all ? null : (
                 <>
-                  <Field label="Start time">{(id) => <Input id={id} type="time" value={draft.a} onChange={(e) => set({ a: e.target.value })} />}</Field>
+                  <Field label="Start time">{(id) => <Input id={id} type="time" value={draft.a} onChange={(e) => begin({ a: e.target.value })} />}</Field>
                   <Field label="End time">{(id) => <Input id={id} type="time" value={draft.b} onChange={(e) => set({ b: e.target.value })} />}</Field>
                 </>
               )}
               <Field label="End date">{(id) => <Input id={id} type="date" value={draft.to} onChange={(e) => set({ to: e.target.value })} />}</Field>
             </div>
             <div className="gc-two">
-              <Check checked={draft.all} onChange={(all) => set({ all })}>
+              <Check checked={draft.all} onChange={whole}>
                 All day
               </Check>
               <Choose
@@ -248,23 +270,23 @@ export function Form({
             <Guests
               guests={draft.guests}
               text={mail}
-              onText={setMail}
-              onAdd={() => void withGuest()}
-              onDrop={(email) => {
-                set({ guests: draft.guests.filter((g) => g !== email) });
-                setFound(null);
+              onText={(text) => {
+                setMail(text);
+                setProblem(null);
               }}
+              onAdd={() => void withGuest()}
+              onDrop={(email) => set({ guests: draft.guests.filter((g) => g !== email) })}
             />
             <div>
               <Button type="button" variant="ghost" className="gc-pill" disabled={found === "looking"} onClick={() => void look()}>
                 {found === "looking" ? <Working /> : null}
                 Find a free time
               </Button>
-              {found && found !== "looking" ? (
+              {times ? (
                 <div className="gc-slots" role="status">
-                  {"problem" in found ? <p>{found.problem}</p> : null}
-                  {"slots" in found
-                    ? found.slots.map((s) => (
+                  {"problem" in times ? <p>{times.problem}</p> : null}
+                  {"slots" in times
+                    ? times.slots.map((s) => (
                         <Button
                           key={`${s.day} ${s.a}`}
                           type="button"
@@ -272,6 +294,7 @@ export function Form({
                           className="gc-pill"
                           onClick={() => {
                             set({ all: false, from: s.day, to: s.day, a: clock(s.a), b: clock(s.b) });
+                            setBegan({ from: s.day, a: clock(s.a) });
                             setFound(null);
                           }}
                         >
@@ -279,8 +302,8 @@ export function Form({
                         </Button>
                       ))
                     : null}
-                  {"slots" in found && !found.slots.length ? <p>No free time in working hours in the next two weeks.</p> : null}
-                  {"slots" in found ? found.unseen.map((email) => <p key={email}>Can’t see {email}’s calendar, so these times may not suit them.</p>) : null}
+                  {"slots" in times && !times.slots.length ? <p>No free time in working hours in the next two weeks.</p> : null}
+                  {"slots" in times ? times.unseen.map((email) => <p key={email}>Can’t see {email}’s calendar, so these times may not suit them.</p>) : null}
                 </div>
               ) : null}
             </div>
@@ -298,7 +321,7 @@ export function Form({
             <Field label="Location">{(id) => <Input id={id} autoComplete="off" value={draft.location} onChange={(e) => set({ location: e.target.value })} />}</Field>
             <Field label="Description">{(id) => <Textarea id={id} value={draft.description} onChange={(e) => set({ description: e.target.value })} />}</Field>
             <div className="gc-two">
-              <Choose label="Calendar" value={draft.calendar} options={writable(calendars).map((c) => [c.id, nameOf(c)])} onChange={(id) => set({ calendar: id })} />
+              <Choose label="Calendar" value={draft.calendar} options={writable(calendars).map((c) => [c.id, nameOf(c)])} onChange={(id) => set({ calendar: id, meet: draft.meet && (!!was?.meet || meetsOn(calendars.find((c) => c.id === id))) })} />
               <Choose label="Reminder" value={draft.reminder} options={Object.entries(REMINDERS).filter(([key]) => key !== "custom" || was?.reminder === "custom")} onChange={(reminder) => set({ reminder })} />
               <Choose label="Show as" value={draft.free ? "free" : "busy"} options={[["busy", "Busy"], ["free", "Free"]]} onChange={(as) => set({ free: as === "free" })} />
               <Choose

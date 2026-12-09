@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
-from vasishta.world.protocols.webhook.event import Event
+from vasishta.world.ingress.event import Event
 from vasishta.world.protocols.webhook.webhook import Webhook
 from vasishta.world.security.auth import Auth
 from vasishta.world.security.webhook.ed25519 import Ed25519

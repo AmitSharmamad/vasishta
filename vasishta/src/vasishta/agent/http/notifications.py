@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends
 
 from vasishta.agent.http.users import Me, who
 from vasishta.host import Connections
-from vasishta.world.protocols.webhook.notification import Notification
+from vasishta.world.ingress.notification import Notification
 
 
 @dataclass(frozen=True)

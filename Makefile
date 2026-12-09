@@ -4,7 +4,7 @@
 .PHONY: setup db server ui desktop store
 
 # A fresh checkout made runnable: dependencies, an .env to fill, the database with its
-# tables, the UI catalog exported for the server to read, and the Store's packages built.
+# tables, and the Store's packages built.
 # Fill vasishta/.env before `make server`.
 setup:
 	cd vasishta && uv sync
@@ -12,7 +12,6 @@ setup:
 	cd desktop && bun install
 	test -f vasishta/.env || cp vasishta/.env.example vasishta/.env
 	$(MAKE) db
-	cd frontend && bun run catalog:export
 	$(MAKE) store
 
 db:

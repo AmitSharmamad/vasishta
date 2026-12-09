@@ -347,6 +347,7 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
               </Token>
             ) : null}
           </div>
+          {outcome.context ? <p className="mt-2 text-ui break-words whitespace-pre-wrap text-muted-foreground">{text(outcome.context)}</p> : null}
           {Object.keys(registration).length ? (
             <div className="mt-2">
               <Highlighted code={json(a.registration)} lang="json" />
@@ -465,7 +466,7 @@ function Prompted({ script }: { script: string }) {
 /** A timer as a line: when the clock fires it, in words with the cron line beside, and what a fire does. */
 export function TimerLine({ cron, outcome, struck = false }: { cron: string; outcome: Record<string, unknown>; struck?: boolean }) {
   const kind = text(outcome.kind);
-  const does = kind === "notify" ? text(outcome.message) : kind === "action" ? text(outcome.code) : "";
+  const does = kind === "notify" ? text(outcome.message) : kind === "action" ? text(outcome.code) : kind === "agent" ? text(outcome.context) : "";
   return (
     <div className={cn("grid gap-2", struck && "text-muted-foreground line-through decoration-danger/70")}>
       <p className="flex flex-wrap items-baseline gap-x-2 text-ui">

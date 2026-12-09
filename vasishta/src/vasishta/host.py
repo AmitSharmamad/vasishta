@@ -7,6 +7,7 @@ from collections.abc import Awaitable, Callable, Coroutine
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, field
 from datetime import UTC
+from uuid import UUID
 
 import httpx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -17,14 +18,23 @@ from psycopg_pool import AsyncConnectionPool
 from vasishta.computer_use.desktop import Desktop
 from vasishta.config import Config
 from vasishta.world.core.refusals import Refusal, Refused
-from vasishta.world.protocols.webhook.event import Event
+from vasishta.world.ingress.event import Event
 from vasishta.world.security.encryption import Encryption
 
 #: Where a request's connection comes from: the pool's, or in a test the one transaction's.
 Connections = Callable[[], AbstractAsyncContextManager[AsyncConnection[DictRow]]]
 #: The host's way of running an outcome's code on an event; what the code printed comes back.
 Run = Callable[[Config, str, Event], Awaitable[str]]
+#: The host's way of starting a chat on an event: the event, whose it is, the outcome's context.
+Start = Callable[[Event, UUID, str], Coroutine[object, object, None]]
 LOG = logging.getLogger(__name__)
+
+
+@dataclass
+class Starter:
+    """Holds how a chat is started: the chats run on a graph built from the host, so after it."""
+
+    start: Start | None = None
 
 
 @dataclass(frozen=True)
@@ -42,6 +52,8 @@ class Host:
     tasks: set[asyncio.Task[None]] = field(default_factory=set)
     #: Where the agent's mouse and keyboard land: each user's open desktop.
     desktop: Desktop = field(default_factory=Desktop)
+    #: How an event starts a chat; filled as the routes are fitted.
+    starter: Starter = field(default_factory=Starter)
 
     def later(self, work: Coroutine[object, object, None]) -> None:
         """Run the work after the caller has answered; the set keeps it alive until it is done."""

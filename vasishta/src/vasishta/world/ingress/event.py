@@ -9,6 +9,8 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
+from vasishta.pointers import prefixed
+
 #: What the model may do while an event is handled: everything, reads only, or nothing unasked.
 Mode = Literal["bypass", "auto", "manual"]
 COLUMNS = "id, webhook_id, timer_id, type, payload, dedupe_key, state, error, received_at"
@@ -24,6 +26,13 @@ TICK = f"""
     ON CONFLICT (webhook_id, timer_id, dedupe_key) DO NOTHING
     RETURNING {COLUMNS}
 """
+#: Whose an event is: its webhook's user, or its timer's.
+OWNER = """coalesce(
+    (SELECT w.user_id FROM world.webhooks w WHERE w.id = webhook_id),
+    (SELECT t.user_id FROM world.timers t WHERE t.id = timer_id)
+)"""
+OWNED = f"SELECT {OWNER} AS user_id FROM world.events WHERE id = %s"
+MINE = f"SELECT {COLUMNS} FROM world.events WHERE {prefixed()} = %s AND {OWNER} = %s"
 END = f"UPDATE world.events SET state = %s, error = %s WHERE id = %s RETURNING {COLUMNS}"
 
 
@@ -84,6 +93,23 @@ class Event(BaseModel):
         async with connection.cursor(row_factory=dict_row) as cursor:
             await cursor.execute(query, (timer_id,))
             return [cls.model_validate(row) for row in await cursor.fetchall()]
+
+    @classmethod
+    async def mine[Row](
+        cls, connection: AsyncConnection[Row], user_id: UUID, prefix: str
+    ) -> Self | None:
+        """The user's event by the hash the model gave; none when they have no such event."""
+        async with connection.cursor(row_factory=dict_row) as cursor:
+            await cursor.execute(MINE, (prefix, user_id))
+            row = await cursor.fetchone()
+        return None if row is None else cls.model_validate(row)
+
+    async def owner[Row](self, connection: AsyncConnection[Row]) -> UUID:
+        async with connection.cursor(row_factory=dict_row) as cursor:
+            await cursor.execute(OWNED, (self.id,))
+            row = await cursor.fetchone()
+        assert row is not None  # the event was written before its outcome runs
+        return UUID(str(row["user_id"]))
 
     async def done[Row](self, connection: AsyncConnection[Row]) -> Self:
         async with connection.cursor(row_factory=dict_row) as cursor:

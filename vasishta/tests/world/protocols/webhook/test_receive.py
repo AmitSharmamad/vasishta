@@ -15,9 +15,9 @@ from tests.world.fakes import USER, Outcomes, host_with
 from vasishta.agent.tools.world.webhook import webhook
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refused
+from vasishta.world.ingress.outcome import Action, Notify, Outcome
 from vasishta.world.protocols.webhook.call import WebhookCall
 from vasishta.world.protocols.webhook.endpoint import Message, Scope, endpoint
-from vasishta.world.protocols.webhook.outcome import Action, Notify, Outcome
 from vasishta.world.protocols.webhook.webhook import Registration, Webhook
 from vasishta.world.security.auth import Auth
 from vasishta.world.security.encryption import Encryption

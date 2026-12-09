@@ -38,6 +38,7 @@ function limits(draft: Draft, was: Draft): NonNullable<Question["series"]> {
 
 /** A change to an event. `send` is whether the guests are told; null asks the user, if there are any. */
 export async function changed(item: Item, was: Draft, series: Item | null, draft: Draft, send: boolean | null, ask: Asks): Promise<Done> {
+  if (JSON.stringify(draft) === JSON.stringify(was)) return { ok: true, said: "Nothing changed", event: null, calendar: item.calendar.id };
   const guests = draft.guests.join() !== was.guests.join();
   const limit = series ? limits(draft, was) : null;
   if (limit?.notOne && limit.notAll) return { ok: false, message: "Save the move to another day on its own first." };
@@ -56,7 +57,7 @@ export async function changed(item: Item, was: Draft, series: Item | null, draft
   const one = series && !choice.all;
   const fields = one
     ? changes({ ...draft, repeat: "custom" }, { ...was, repeat: "custom" })
-    : changes(draft, was, series && retimed(draft, was) ? across(draft, series, placed({ ...item.event, start: item.event.originalStartTime ?? item.event.start }, item.calendar).from) : draft);
+    : changes(draft, was, series && draft.repeat !== "none" && retimed(draft, was) ? across(draft, series, placed({ ...item.event, start: item.event.originalStartTime ?? item.event.start }, item.calendar).from) : draft);
   if (guests) Object.assign(fields, invites(draft.guests, held.data.attendees));
   let result = held.data;
   if (Object.keys(fields).length) {

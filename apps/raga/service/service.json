@@ -1,0 +1,28 @@
+{
+ "config": {
+  "tool": "rest",
+  "engine": false,
+  "url": "https://raga.invalid/",
+  "version": "1.0.0"
+ },
+ "auth": {
+  "type": "public",
+  "allowed_hosts": [
+   "raga.invalid"
+  ]
+ },
+ "documents": [
+  {
+   "key": "write a song",
+   "searchable": "Write a song or any music as a MIDI file that Raga opens and plays. Make, compose or create music: a song, a tune, a melody, a beat, a backing track, with piano, guitar, bass, strings and drums. MIDI, .mid file.",
+   "content": "{\"summary\": \"Write a song or any music as a MIDI file that Raga opens and plays\", \"description\": \"Raga has nothing to call: never use rest on it. Write the song with the python tool as one .mid file under $OUT, named for the song. It shows in the chat as a file, and a click opens it in Raga, where the user hears it. The code below needs no package: keep song() as it is and replace the four lines of notes under it with the song asked for.\", \"python\": \"import os, struct\\n\\ndef song(path, bpm, tracks, beats=4):\\n    \\\"\\\"\\\"tracks: (name, program, notes); program None is drums. A note: (start, length, pitch, velocity), start and length in beats from 0.\\\"\\\"\\\"\\n    def number(n):\\n        out = [n & 127]\\n        while n := n >> 7:\\n            out.insert(0, n & 127 | 128)\\n        return bytes(out)\\n    def chunk(kind, data):\\n        return kind + struct.pack(\\\">I\\\", len(data)) + data\\n    end = b\\\"\\\\x00\\\\xff\\\\x2f\\\\x00\\\"\\n    tempo = b\\\"\\\\x00\\\\xff\\\\x51\\\\x03\\\" + round(60_000_000 / bpm).to_bytes(3, \\\"big\\\")\\n    meter = b\\\"\\\\x00\\\\xff\\\\x58\\\\x04\\\" + bytes([beats, 2, 24, 8])\\n    chunks = [chunk(b\\\"MTrk\\\", tempo + meter + end)]\\n    free = iter(c for c in range(16) if c != 9)\\n    for name, program, notes in tracks:\\n        channel = 9 if program is None else next(free)\\n        events = []\\n        for start, length, pitch, velocity in notes:\\n            events.append((round(start * 480), 1, bytes([0x90 | channel, pitch, velocity])))\\n            events.append((round((start + length) * 480), 0, bytes([0x80 | channel, pitch, 0])))\\n        title = name.encode()\\n        data = b\\\"\\\\x00\\\\xff\\\\x03\\\" + number(len(title)) + title + b\\\"\\\\x00\\\" + bytes([0xC0 | channel, program or 0])\\n        now = 0\\n        for tick, _, message in sorted(events):\\n            data += number(tick - now) + message\\n            now = tick\\n        chunks.append(chunk(b\\\"MTrk\\\", data + end))\\n    with open(path, \\\"wb\\\") as file:\\n        file.write(chunk(b\\\"MThd\\\", struct.pack(\\\">HHH\\\", 1, len(chunks), 480)) + b\\\"\\\".join(chunks))\\n\\nbass = [(bar * 4 + beat, 0.9, root, 95) for bar, root in enumerate([45, 41, 48, 43]) for beat in (0, 2)]\\nkeys = [(bar * 4, 3.5, pitch, 70) for bar, chord in enumerate([(57, 60, 64), (57, 60, 65), (55, 60, 64), (55, 59, 62)]) for pitch in chord]\\ndrums = [(beat, 0.25, 36 if beat % 2 == 0 else 38, 90) for beat in range(16)] + [(half / 2, 0.25, 42, 55) for half in range(32)]\\nsong(os.environ[\\\"OUT\\\"] + \\\"/evening.mid\\\", 92, [(\\\"Keys\\\", 0, keys), (\\\"Bass\\\", 33, bass), (\\\"Drums\\\", None, drums)])\\n\", \"pitches\": \"A MIDI number: 60 is middle C, 12 an octave. Bass sits about 33 to 52, chords 52 to 72, a tune 64 to 88. Velocity is loudness, 1 to 127.\", \"programs\": \"0 piano, 8 bells, 16 organ, 24 guitar, 33 bass, 40 strings, 48 ensemble, 56 brass, 65 reed, 73 flute, 80 lead, 88 pad, 104 plucked. Raga has one sound for each family of eight programs. At most 15 tracks beside the drums.\", \"drums\": \"Program None. Pitch 36 kick, 38 snare, 42 closed hat, 46 open hat, 41, 45 and 48 toms low to high, 49 crash, 51 ride.\", \"making it good\": \"Choose a key and a chord for each bar, and keep every part to them. Vary velocity, leave rests in the tune, and change something every four or eight bars. Give a real length: 16 to 32 bars unless the user says.\", \"changing a song\": \"Write the whole song again as a new file with the change in it: the notes are in the python call that made it. Raga cannot change or save a song.\", \"not in it\": \"Raga plays no singing and no recorded sound, and reads only notes, instruments, tempo and time signature: no pedal, bend or volume change.\"}",
+   "hitl": false
+  },
+  {
+   "key": "play a song",
+   "searchable": "Play, pause or stop the song in the Raga window, go to a bar, or mute an instrument. Control music playback in Raga: play, pause, stop, jump to a bar, mute or unmute an instrument.",
+   "content": "{\"summary\": \"Play, pause or stop the song in the Raga window, go to a bar, or mute an instrument\", \"description\": \"Raga has nothing to call: never use rest on it. It is worked in its window on the user's desktop, with the mouse and keyboard tools, and only when the user asks you to; each click asks them first. Look with a move, then click the control by the point the screen gives. Click nothing outside the Raga window but the song's own file card, which opens it.\", \"controls\": {\"Play\": \"Plays from where the song stands. While it plays the same button is Pause.\", \"Pause\": \"Holds the song where it is.\", \"Stop\": \"Stops and goes back to the first bar.\", \"Bar\": \"The bar it is at. Click it, press Meta or Control with a, type the bar's number, press Enter.\", \"Mute\": \"One for each instrument, named for it, as Mute Bass. Unmute brings it back.\"}, \"how to tell\": \"While the song plays the button reads Pause. When the window says the browser holds the sound, ask the user to press Play once themselves: only their own click lifts it.\"}",
+   "hitl": false
+  }
+ ]
+}

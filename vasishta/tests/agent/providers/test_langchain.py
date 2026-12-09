@@ -62,6 +62,8 @@ async def test_a_bound_signature_answers_json_and_a_refusal_as_json(
     assert (outcome["removed"], outcome["refusal"]) == (False, "unknown_service")
     assert [tool.name for tool in bound_over(host, Transaction(connection).connections)] == [
         "rest",
+        "grpc",
+        "graphql",
         "install",
         "update",
         "uninstall",

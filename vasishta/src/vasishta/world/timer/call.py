@@ -6,7 +6,7 @@ from cronsim import CronSim, CronSimError
 from pydantic import BaseModel, Field, field_validator
 
 from vasishta.pointers import TimerId, TimerPointer
-from vasishta.world.protocols.webhook.outcome import Outcome
+from vasishta.world.ingress.outcome import Outcome
 
 
 class ScheduleCall(BaseModel):
@@ -17,7 +17,7 @@ class ScheduleCall(BaseModel):
     )
     label: str = Field(min_length=1, description="A short name for this timer, the user's.")
     cron: str = Field(description="When it fires: five fields, minute to weekday, in UTC.")
-    outcome: Outcome = Field(description="What each fire does: notify, or action.")
+    outcome: Outcome = Field(description="What each fire does: notify, action, or agent.")
 
     @field_validator("cron")
     @classmethod

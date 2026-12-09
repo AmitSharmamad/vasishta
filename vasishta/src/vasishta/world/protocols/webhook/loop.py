@@ -4,7 +4,7 @@ from psycopg import AsyncConnection
 
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
-from vasishta.world.protocols.webhook.event import Event
+from vasishta.world.ingress.event import Event
 from vasishta.world.protocols.webhook.webhook import Webhook
 
 

@@ -16,9 +16,9 @@ from vasishta.agent.providers.langchain.tools import pauses
 from vasishta.host import Host
 from vasishta.pointers import short, shown
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.ingress.event import Event
+from vasishta.world.ingress.outcome import Notify
 from vasishta.world.protocols.rest.config import RestConfig
-from vasishta.world.protocols.webhook.event import Event
-from vasishta.world.protocols.webhook.outcome import Notify
 from vasishta.world.security.auth import Auth
 from vasishta.world.security.credential import Credential
 from vasishta.world.security.encryption import Encryption

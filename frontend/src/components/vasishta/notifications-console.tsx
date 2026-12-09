@@ -5,6 +5,7 @@
 // write (POST /api/agent/notifications/{id}/read) and calls router.refresh()
 // so the server re-reads. Decisions are not taken here any more — the agent
 // asks in the chat; a notification only tells.
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -19,10 +20,27 @@ import { LocalTime } from "@/components/vasishta/local-time";
 /** The event's arrival as the unix seconds LocalTime reads. */
 export const seconds = (iso: string): number => Math.floor(Date.parse(iso) / 1000);
 
+/** The chat a notification's event started, under the event's own hash; null when it started none. */
+export const chatOf = (n: NotificationRow): string | null =>
+  n.outcome_kind === "agent" ? `/chat/${n.event_id.replaceAll("-", "").slice(0, 12)}` : null;
+
 export async function markRead(id: string): Promise<void> {
   const res = await fetch(`/api/agent/notifications/${encodeURIComponent(id)}/read`, { method: "POST" });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(typeof body?.error === "string" ? body.error : `HTTP ${res.status}`);
+}
+
+/** The message; one a chat ended with is that chat's link, cut short since the chat has it whole. */
+function Message({ n, className }: { n: NotificationRow; className: string }) {
+  const chat = chatOf(n);
+  if (!chat) return <p className={className}>{n.message}</p>;
+  return (
+    <p className={className}>
+      <Link href={chat} title="Open the chat" className="line-clamp-3 hover:underline">
+        {n.message}
+      </Link>
+    </p>
+  );
 }
 
 // --- the unread row ----------------------------------------------------------
@@ -42,7 +60,7 @@ function UnreadRow({
     <li className="px-4 py-3 transition-colors hover:bg-wash">
       <div className="flex items-start gap-4 max-md:flex-col">
         <div className="min-w-0 flex-1">
-          <p className="text-sm text-foreground">{n.message}</p>
+          <Message n={n} className="text-sm text-foreground" />
           {error ? <p className="mt-1 text-ui break-words text-danger">{error}</p> : null}
         </div>
         <div className="flex shrink-0 items-center gap-2 max-md:w-full max-md:flex-wrap max-md:justify-end">
@@ -69,9 +87,10 @@ function UnreadRow({
 function HistoryRow({ n }: { n: NotificationRow }) {
   return (
     <li className="flex items-center gap-4 px-4 py-2 transition-colors hover:bg-wash max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1">
-      <p className="min-w-0 flex-1 truncate text-sm text-foreground max-md:basis-full max-md:line-clamp-2 max-md:whitespace-normal">
-        {n.message}
-      </p>
+      <Message
+        n={n}
+        className="min-w-0 flex-1 truncate text-sm text-foreground max-md:basis-full max-md:line-clamp-2 max-md:whitespace-normal"
+      />
       <span className="flex items-center gap-1 text-ui text-success" title="Read">
         <Icons.Check className="size-4" aria-hidden /> Read
       </span>

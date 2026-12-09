@@ -13,6 +13,8 @@ from vasishta.agent.tools.traits import Traits
 from vasishta.agent.tools.world import (
     bash,
     fetch,
+    graphql,
+    grpc,
     install,
     python,
     rest,
@@ -29,6 +31,8 @@ from vasishta.computer_use.call import KeyboardCall, MouseCall
 from vasishta.kernel.citation.call import Cites
 from vasishta.kernel.memory.call import ForgetCall, RecallCall, RememberCall, ReviseCall
 from vasishta.world.core.refusals import Refusal
+from vasishta.world.protocols.graphql.call import GraphqlCall
+from vasishta.world.protocols.grpc.call import GrpcCall
 from vasishta.world.protocols.rest.call import RestCall
 from vasishta.world.protocols.webhook.call import WebhookCall
 from vasishta.world.sandbox.run import BashCall, PythonCall
@@ -124,6 +128,8 @@ def signature(
 
 SIGNATURES = (
     signature(rest.NAME, rest.DESCRIPTION, RestCall, rest.rest, rest.TRAITS),
+    signature(grpc.NAME, grpc.DESCRIPTION, GrpcCall, grpc.grpc, grpc.TRAITS),
+    signature(graphql.NAME, graphql.DESCRIPTION, GraphqlCall, graphql.graphql, graphql.TRAITS),
     signature(install.NAME, install.DESCRIPTION, InstallCall, install.install, install.TRAITS),
     signature(update.NAME, update.DESCRIPTION, UpdateCall, update.update, update.TRAITS),
     signature(

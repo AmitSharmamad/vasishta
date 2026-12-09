@@ -72,7 +72,7 @@ const BUILT_IN: BuiltIn[] = [
   { href: "/terminal", name: "Terminal", Icon: Icons.Bash, category: "apps", line: "A shell in the sandbox.", about: "Run commands in the agent's sandbox." },
   { href: "/monitor", name: "System Monitor", Icon: Icons.Chart, category: "apps", line: "What is running right now.", about: "Chats, webhooks, timers and services, and how each one stands." },
   { href: "/tools", name: "Tools", Icon: Icons.Tools, category: "apps", line: "The agent's tools, run by hand.", about: "Install and uninstall services, call one, listen to one with a webhook, and run Bash or Python in the sandbox: the same tools the agent calls." },
-  { href: "/benchmark", name: "Benchmark", Icon: Icons.Chart, category: "apps", line: "Score, tokens and cost by model.", about: "The install benchmark's kept runs by model: the score, the tokens a run and the cost a run, with every run in a table under the charts." },
+  { href: "/benchmark", name: "Benchmark", Icon: Icons.Chart, category: "apps", line: "How models do at installing services.", about: "The install benchmark: every run's score and the cost of a run by model, then the tasks. A task's page says what it is, how it is graded, and how each model's runs did on every rule." },
   { href: "/chess", name: "Chess", Icon: Icons.Chess, category: "games", line: "A game against the engine.", about: "Classic chess against a built-in engine." },
   { href: "/sudoku", name: "Sudoku", Icon: Icons.Sudoku, category: "games", line: "Number puzzles, fresh each time.", about: "A new sudoku every game, with notes and checks." },
   { href: "/mario", name: "Mario", Icon: Icons.Game, category: "games", line: "A side-scrolling platformer.", about: "Run and jump through a few short levels." },
@@ -90,6 +90,7 @@ type Listing = { key: string; name: string; line: string; category: Category; pk
 /** The packages that come with Vasishta, by their brand's own spelling and one line of what they bring. */
 const KNOWN: Record<string, { name: string; line: string }> = {
   github: { name: "GitHub", line: "Repositories and issues, for you and the agent." },
+  raga: { name: "Raga", line: "Songs the agent writes, played here." },
   slack: { name: "Slack", line: "Channels and messages, for you and the agent." },
   tinyfish: { name: "TinyFish", line: "Web search and browsing for the agent." },
 };

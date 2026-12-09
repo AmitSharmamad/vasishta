@@ -13,8 +13,8 @@ from tests.world.protocols.webhook.test_receive import BODY, count, listen, post
 from vasishta.agent.tools.world.webhook import webhook
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.ingress.outcome import Notify, printed
 from vasishta.world.protocols.webhook.call import WebhookCall
-from vasishta.world.protocols.webhook.outcome import Notify, printed
 from vasishta.world.protocols.webhook.webhook import Registration
 from vasishta.world.security.auth import Auth
 from vasishta.world.security.encryption import Encryption

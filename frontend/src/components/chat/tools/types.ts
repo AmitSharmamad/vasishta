@@ -136,7 +136,7 @@ export type WebsocketResult =
 export type WebhookOutcome =
   | { kind: "notify"; message?: string }
   | { kind: "action"; code?: string; mode?: string }
-  | { kind: "agent"; instruction?: string; mode?: string };
+  | { kind: "agent"; context?: string };
 
 export type WebhookArgs = {
   service?: string | null;

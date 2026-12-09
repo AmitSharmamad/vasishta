@@ -1432,6 +1432,7 @@ body:has([data-os-desktop][data-halo][data-halo-layout][data-contents="solid"]) 
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="throttle"] { --app: #d0742f; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="github"] { --app: #8c93a3; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="slack"] { --app: #c2477a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="raga"] { --app: #cf5577; }
 /* App icons are flat: no shadow under the tile (a tint plus a shadow reads as 3D). Floating things keep theirs. */
 [data-os-desktop][data-halo] [data-app-icon] {
   box-shadow: none;

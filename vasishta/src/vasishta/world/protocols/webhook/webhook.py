@@ -11,7 +11,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, SecretStr
 
 from vasishta.world.core.refusals import Refusal, Refused
-from vasishta.world.protocols.webhook.outcome import Outcome
+from vasishta.world.ingress.outcome import Outcome
 from vasishta.world.security.encryption import Encryption
 
 State = Literal["pending_handshake", "live", "stopped", "rejected"]

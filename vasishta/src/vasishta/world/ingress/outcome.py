@@ -1,4 +1,4 @@
-"""What happens when an event arrives: a message to the user, or the webhook's own code."""
+"""What happens when an event arrives: a message to the user, code, or a new chat."""
 
 import json
 from typing import Annotated, Literal
@@ -8,8 +8,8 @@ from pydantic import BaseModel, Field
 
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
-from vasishta.world.protocols.webhook.event import Event, Mode
-from vasishta.world.protocols.webhook.notification import Notification
+from vasishta.world.ingress.event import Event, Mode
+from vasishta.world.ingress.notification import Notification
 
 SAYS = 'the last printed line must be one of {"done": true}, {"notify": text}'
 
@@ -43,7 +43,26 @@ class Action(BaseModel):
         return await following.run(host, connection, event)
 
 
-Outcome = Annotated[Notify | Action, Field(discriminator="kind")]
+class Agent(BaseModel):
+    model_config = {"frozen": True}
+
+    kind: Literal["agent"] = "agent"
+    context: str = Field(
+        min_length=1,
+        description="What the new chat starts from, the user's word there: what to do with the "
+        "event, and all it needs to know. It sees nothing of this chat.",
+    )
+
+    async def run[Row](self, host: Host, connection: AsyncConnection[Row], event: Event) -> Event:
+        """A chat started on the event, which ends when the chat's first turn does."""
+        owner = await event.owner(connection)
+        assert host.starter.start is not None  # filled before any event can arrive
+        # Last, with nothing awaited after it: the caller commits the event before the chat reads.
+        host.later(host.starter.start(event, owner, self.context))
+        return event
+
+
+Outcome = Annotated[Notify | Action | Agent, Field(discriminator="kind")]
 
 
 def printed(stdout: str) -> Notify | None:

@@ -14,8 +14,9 @@ from vasishta.world.timer.timer import Timer, TimerConfig, words
 NAME = "schedule"
 DESCRIPTION = (
     "Make the clock fire on a cron line, five fields in UTC, under a label the user names; "
-    "each fire notifies the user with a message or runs your code with the fire as JSON in "
-    "$EVENT. With an id, changes that timer instead. Asks the user first."
+    "each fire notifies the user with a message, runs your code with the fire as JSON in "
+    "$EVENT, or starts a new chat from the context you write. With an id, changes that timer "
+    "instead. Asks the user first."
 )
 
 

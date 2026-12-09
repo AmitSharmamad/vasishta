@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { LocalTime } from "@/components/vasishta/local-time";
-import { markRead, seconds } from "@/components/vasishta/notifications-console";
+import { chatOf, markRead, seconds } from "@/components/vasishta/notifications-console";
 
 const POLL_MS = 30_000;
 
@@ -269,7 +269,15 @@ function Inbox({
                   >
                     <span className="mt-2 size-2 rounded-full bg-foreground" aria-hidden />
                     <span className="min-w-0">
-                      <span className="line-clamp-3 text-sm leading-5 text-foreground">{n.message}</span>
+                      <span className="line-clamp-3 text-sm leading-5 text-foreground">
+                        {chatOf(n) ? (
+                          <Link href={chatOf(n)!} onClick={onClose} title="Open the chat" className="hover:underline">
+                            {n.message}
+                          </Link>
+                        ) : (
+                          n.message
+                        )}
+                      </span>
                       <span className="mt-1 block text-xs text-muted-foreground">
                         <LocalTime seconds={seconds(n.received_at)} relative />
                       </span>

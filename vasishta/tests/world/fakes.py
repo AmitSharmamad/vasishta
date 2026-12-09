@@ -29,7 +29,7 @@ from vasishta.agent.providers.langchain.tools import tools
 from vasishta.agent.tools.signature import SIGNATURES
 from vasishta.config import Config, load
 from vasishta.host import Connections, Host
-from vasishta.world.protocols.webhook.event import Event
+from vasishta.world.ingress.event import Event
 from vasishta.world.security.encryption import Encryption
 
 Scope = MutableMapping[str, object]

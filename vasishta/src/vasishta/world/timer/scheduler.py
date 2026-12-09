@@ -7,7 +7,7 @@ from apscheduler.triggers.base import BaseTrigger
 from cronsim import CronSim
 
 from vasishta.host import Connections, Host
-from vasishta.world.protocols.webhook.event import Event
+from vasishta.world.ingress.event import Event
 from vasishta.world.timer.timer import Timer
 
 

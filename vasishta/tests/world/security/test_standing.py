@@ -8,7 +8,9 @@ from psycopg.rows import DictRow
 from pydantic import HttpUrl, SecretStr
 
 from tests.conftest import someone
+from vasishta.world.databases.postgres.config import PostgresConfig
 from vasishta.world.protocols.rest.config import RestConfig
+from vasishta.world.security.api.connection import Connection as ByString
 from vasishta.world.security.api.key import Key
 from vasishta.world.security.api.oauth import OAuth
 from vasishta.world.security.api.public import Public
@@ -109,3 +111,17 @@ async def test_a_page_is_cut_by_name_offset_and_limit(connection: Connection) ->
     assert (await Page.read(connection, "zzz")).total == 0
     past = await Page.read(connection, "", 10)
     assert (len(past.services), past.total) == (0, 4)
+
+
+async def test_a_database_stands_by_its_connection_string(
+    connection: Connection, encryption: Encryption
+) -> None:
+    config = PostgresConfig(version="17", hash="h")
+    service = await Service.install(connection, "orders", config, None)
+    auth = await Auth.write(connection, service.id, "api", ByString(allowed_hosts=["localhost"]))
+    user = await someone(connection)
+    assert (await by_name(connection, user))["orders"].credential == "missing"
+    secret = Secret(value=SecretStr("postgresql://localhost/orders"))
+    await Credential.store(connection, encryption, auth.id, user, secret)
+    stands = (await by_name(connection, user))["orders"]
+    assert (stands.auth, stands.registered, stands.credential) == ("connection", True, "held")

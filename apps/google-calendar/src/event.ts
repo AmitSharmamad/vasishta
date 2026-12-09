@@ -24,7 +24,7 @@ export function placed(event: Event, calendar: Calendar): Item {
 export const keyOf = (i: Item) => `${i.calendar.id}|${i.event.id}`;
 /** Drawn across the top of its days, not on the hours. */
 export const long = (i: Item) => i.all || i.from !== i.to;
-export const titleOf = (i: Item) => i.event.summary || (i.calendar.accessRole === "freeBusyReader" || i.event.visibility === "private" ? "Busy" : "(No title)");
+export const titleOf = (i: Item) => i.event.summary || (i.calendar.accessRole === "owner" || i.calendar.accessRole === "writer" ? "(No title)" : "Busy");
 export const nameOf = (c: Calendar) => c.summaryOverride ?? c.summary;
 export const order = (p: Item, q: Item) => Number(long(q)) - Number(long(p)) || p.a - q.a || q.b - p.b;
 
@@ -145,11 +145,25 @@ export type Draft = {
 };
 
 export function blank(calendar: string, from: string, at: number): Draft {
+  // An hour past the day's last is the next day's.
+  const start = date(from, at);
   const end = date(from, at + 60);
   return {
-    title: "", all: false, from, a: clock(at), to: dayOf(end), b: clock(minutesOf(end)), repeat: "none", guests: [], meet: false,
+    title: "", all: false, from: dayOf(start), a: clock(minutesOf(start)), to: dayOf(end), b: clock(minutesOf(end)), repeat: "none", guests: [], meet: false,
     location: "", description: "", calendar, reminder: "default", free: false, visibility: "default", hue: "",
   };
+}
+
+/** A description as text: Google's own editor writes it as HTML. A link keeps its address. */
+export function words(html: string): string {
+  const page = new DOMParser().parseFromString(html.replaceAll("\n", "<br>"), "text/html");
+  page.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
+  page.querySelectorAll("p, li, div").forEach((block) => block.append("\n"));
+  page.querySelectorAll("a[href]").forEach((a) => {
+    const to = a.getAttribute("href") ?? "";
+    if (!to.includes(a.textContent ?? "")) a.append(` (${to})`);
+  });
+  return (page.body.textContent ?? "").trim();
 }
 
 /** An event as the form opens on it; a repeating one's rule is on its series, not on the one time. */
@@ -165,7 +179,7 @@ export function drafted(i: Item, recurrence: string[] | undefined): Draft {
     guests: event.attendees?.map((a) => a.email) ?? [],
     meet: !!event.conferenceData,
     location: event.location ?? "",
-    description: event.description ?? "",
+    description: words(event.description ?? ""),
     calendar: i.calendar.id,
     reminder: reminderOf(event),
     free: event.transparency === "transparent",
@@ -196,8 +210,8 @@ export function changes(draft: Draft, was: Draft, at: Draft = draft): Fields {
   const moved = retimed(draft, was);
   const repeat = draft.repeat !== was.repeat;
   if (draft.title !== was.title) out.summary = draft.title;
-  // A repeating event needs its time zone, which one that was single may not have.
-  if (moved || (repeat && was.repeat === "none")) Object.assign(out, times(at));
+  // A repeating event needs its time zone, which one that was single may not have; one that stops repeating stays on the day it was changed on.
+  if (moved || (repeat && (was.repeat === "none" || draft.repeat === "none"))) Object.assign(out, times(at));
   if (draft.repeat === "none" && repeat) out.recurrence = null;
   else if (draft.repeat !== "none" && draft.repeat !== "custom" && (repeat || moved)) out.recurrence = [`RRULE:${rules(draft.from)[draft.repeat]}`];
   if (draft.meet !== was.meet) out.conferenceData = draft.meet ? link() : null;

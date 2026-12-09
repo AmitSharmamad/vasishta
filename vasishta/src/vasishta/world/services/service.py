@@ -73,6 +73,12 @@ class Service(BaseModel):
             row = await cursor.fetchone()
         return cls.model_validate(row)
 
+    async def rewrite[Row](self, connection: AsyncConnection[Row], spec: str) -> None:
+        """The same service with another spec; its config and its sign-in as they are."""
+        await connection.execute(
+            "UPDATE world.services SET spec = %s WHERE id = %s", (spec, self.id)
+        )
+
     @classmethod
     async def remove[Row](cls, connection: AsyncConnection[Row], name: str) -> None:
         """Delete the service and, through the keys, its documents, links, webhooks and events."""

@@ -17,8 +17,8 @@ from tests.world.fakes import (
 )
 from vasishta.agent.http.server import application
 from vasishta.host import Host
-from vasishta.world.protocols.webhook.event import Event
-from vasishta.world.protocols.webhook.outcome import Notify
+from vasishta.world.ingress.event import Event
+from vasishta.world.ingress.outcome import Notify
 from vasishta.world.security.encryption import Encryption
 from vasishta.world.timer.scheduler import arm
 from vasishta.world.timer.timer import Timer, TimerConfig, words

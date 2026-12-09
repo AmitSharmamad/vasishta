@@ -24,8 +24,12 @@ from vasishta.agent.providers.langchain.pointers import (
 )
 from vasishta.agent.tools.kernel import fold, new, read, unfold
 from vasishta.agent.tools.signature import Reason, malformed
+from vasishta.config import Config
+from vasishta.host import Connections, Host
 from vasishta.pointers import bare, pointer, shown
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.ingress.event import Event
+from vasishta.world.sandbox.files import stage
 
 #: How a continued chat's first line begins; the chat it came from follows, then a full stop.
 OPENING = "Continued from "
@@ -140,8 +144,19 @@ class UnfoldTool:
         return answer(given.tool_call_id, unfold.NAME, json.dumps({"block": block}))
 
 
+def arrived(config: Config, event: Event) -> str:
+    """An event as the model reads it: its type, when it came, its payload; a long one is a file."""
+    text = event.model_dump_json(include={"type", "received_at", "payload"})
+    if len(text) <= config.response_chars:
+        return text
+    file = stage(config, text.encode(), "application/json", "event.json")
+    return json.dumps({"type": event.type, "file": file.model_dump()})
+
+
 @dataclass(frozen=True)
 class ReadTool:
+    host: Host
+    connections: Connections
     saver: BaseCheckpointSaver[str]
 
     async def invoke(self, **fields: object) -> Command[object]:
@@ -156,8 +171,16 @@ class ReadTool:
             if call.pointer in found:
                 text = unstamp(words(found[call.pointer].content))[1]
                 return answer(given.tool_call_id, read.NAME, text)
-        message = f"no message or result #{call.pointer} in this chat or the ones it continued from"
-        return refused(given.tool_call_id, read.NAME, Refused(Refusal.MALFORMED_CALL, message))
+        return await self.outside(given.tool_call_id, user, call.pointer)
+
+    async def outside(self, call_id: str, user_id: UUID, name: str) -> Command[object]:
+        """What no chat holds: the user's event of this hash, or the refusal."""
+        async with self.connections() as connection:
+            event = await Event.mine(connection, user_id, name)
+        if event is not None:
+            return answer(call_id, read.NAME, arrived(self.host.config, event))
+        message = f"no message or result #{name} in this chat or the ones it continued from"
+        return refused(call_id, read.NAME, Refused(Refusal.MALFORMED_CALL, message))
 
 
 @dataclass(frozen=True)
@@ -184,12 +207,14 @@ class NewTool:
         return answer(given.tool_call_id, new.NAME, json.dumps(opened))
 
 
-def tools(saver: BaseCheckpointSaver[str]) -> list[StructuredTool]:
+def tools(
+    host: Host, connections: Connections, saver: BaseCheckpointSaver[str]
+) -> list[StructuredTool]:
     """The four window tools, their schema the call with reason first and the state injected."""
     bound = (
         (fold, fold.FoldCall, FoldTool().invoke),
         (unfold, unfold.UnfoldCall, UnfoldTool().invoke),
-        (read, read.ReadCall, ReadTool(saver).invoke),
+        (read, read.ReadCall, ReadTool(host, connections, saver).invoke),
         (new, new.NewCall, NewTool().invoke),
     )
     return [

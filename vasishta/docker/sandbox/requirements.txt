@@ -11,3 +11,4 @@ matplotlib==3.11.1
 pillow==12.3.0
 python-dateutil==2.9.0.post0
 pyyaml==6.0.3
+grpcio-tools==1.86.0
