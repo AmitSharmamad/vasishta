@@ -11,10 +11,7 @@ from vasishta.world.timer.call import Found, ScheduledCall
 from vasishta.world.timer.timer import Timer
 
 NAME = "scheduled"
-DESCRIPTION = (
-    "Your timers: those nearest a query in your words, or all of them by label with no query. "
-    "Each with its id, label, cron line, outcome and state."
-)
+DESCRIPTION = "Your timers nearest a query, or all of them with none."
 
 
 def always(call: BaseModel) -> bool:

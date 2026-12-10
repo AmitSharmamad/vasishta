@@ -3,9 +3,6 @@
 from vasishta.kernel.process.call import PsCall
 
 NAME = "ps"
-DESCRIPTION = (
-    "See which of your chats are running now: each one's chat#, whether it is this one, the "
-    "chat it was forked from, the chats it forked, what it was asked and its calls still running."
-)
+DESCRIPTION = "Your chats running now."
 
 __all__ = ["DESCRIPTION", "NAME", "PsCall"]

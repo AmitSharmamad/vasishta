@@ -51,7 +51,7 @@ export function UninstallService({ slug }: { slug: string }) {
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         <Button type="button" variant="ghost" size="sm" disabled={busy}>
-          <Icons.Delete /> Uninstall
+          <Icons.Uninstall /> Uninstall…
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>

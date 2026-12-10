@@ -33,10 +33,8 @@ const GLYPHS: Record<string, IconType> = {
   window: Icons.Fold,
   process: Icons.Chats,
   memory: Icons.Memory,
-  services: Icons.Services,
-  calling: Icons.Rest,
+  world: Icons.Services,
   events: Icons.Subscriptions,
-  web: Icons.Web,
   sandbox: Icons.Sandbox,
   screen: Icons.Window,
 };

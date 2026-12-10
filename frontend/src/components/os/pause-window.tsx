@@ -2,17 +2,17 @@
 
 // What the chat waits on you for, as a desktop dialog in plain words
 // (lib/pauses.ts): the calls held for your say that reach past the chat, one at
-// a time or several with a say each. The answer goes back the chat's own way, so
+// a time or several answered together. The answer goes back the chat's own way, so
 // the chat's card settles with it; the card only points here. Hide tucks the
 // dialog away; Waiting on you in the top bar brings it back.
 import { useEffect, useState } from "react";
 import type { TimerRow } from "@/lib/agent";
-import { hashOf } from "@/lib/chat-stream";
+import { hashOf, hashOfId } from "@/lib/chat-stream";
 import { cronToEnglish } from "@/lib/cron";
 import { Icons } from "@/lib/icons";
 import { Mark } from "@/lib/marks";
 import type { PermissionDecision } from "@/lib/permission";
-import type { Pause } from "@/lib/pauses";
+import { buttonsOf, type Pause } from "@/lib/pauses";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ToolGlyph } from "@/components/chat/tool-icons";
@@ -23,7 +23,7 @@ type Args = Record<string, unknown>;
 const text = (v: unknown) => (typeof v === "string" ? v : "");
 const argsOf = (args: unknown): Args => (args !== null && typeof args === "object" ? (args as Args) : {});
 
-/** One held call, said for the user: what it does, the service it touches, and the two buttons. */
+/** One held call, said for the user: what it does and the service it touches; its buttons are buttonsOf's. */
 type Plain = {
   head: string;
   sub?: string;
@@ -35,8 +35,6 @@ type Plain = {
   /** Its one line among several. */
   line: string;
   service: string;
-  no: string;
-  yes: string;
 };
 
 /** When a timer fires, in words; a schedule with no plain reading is just a set schedule. */
@@ -56,7 +54,6 @@ const them = (n: number) => (n === 1 ? "it" : "them");
 
 function plainOf(tool: string, args: unknown, timers: TimerRow[], packages: Set<string>): Plain {
   const a = argsOf(args);
-  const yesNo = { no: "Reject", yes: "Allow" };
   switch (tool) {
     case "install": {
       const names = (Array.isArray(a.specs) ? a.specs : []).map((s) => text(argsOf(s).name)).filter(Boolean);
@@ -76,8 +73,6 @@ function plainOf(tool: string, args: unknown, timers: TimerRow[], packages: Set<
         packages,
         line: `Install ${[...names, ...packages].join(", ")}`,
         service: names[0] ?? "",
-        no: "Don't install",
-        yes: "Install",
       };
     }
     case "update": {
@@ -89,8 +84,6 @@ function plainOf(tool: string, args: unknown, timers: TimerRow[], packages: Set<
         names,
         line: `Update ${names.join(", ")}`,
         service: names[0] ?? "",
-        no: "Don't update",
-        yes: "Update",
       };
     }
     case "uninstall": {
@@ -106,7 +99,7 @@ function plainOf(tool: string, args: unknown, timers: TimerRow[], packages: Set<
       const sub = gone.length
         ? `Their apps leave Apps, and everything Vasishta kept for ${them(all.length)} goes too.`
         : `Everything Vasishta kept for ${them(all.length)} goes too.`;
-      return { head: `Uninstall ${what}?`, sub, names, packages: gone, line: `Uninstall ${all.join(", ")}`, service: names[0] ?? "", ...yesNo };
+      return { head: `Uninstall ${what}?`, sub, names, packages: gone, line: `Uninstall ${all.join(", ")}`, service: names[0] ?? "" };
     }
     case "schedule": {
       const label = text(a.label);
@@ -117,11 +110,10 @@ function plainOf(tool: string, args: unknown, timers: TimerRow[], packages: Set<
         facts: [["When", when], ["Each time", eachOf(a.outcome)]],
         line: `Set the timer “${label}” · ${when}`,
         service: "",
-        ...yesNo,
       };
     }
     case "unschedule": {
-      const timer = timers.find((t) => t.id === hashOf(text(a.id)));
+      const timer = timers.find((t) => hashOfId(t.id) === hashOf(text(a.id)));
       const label = timer ? `“${timer.label}”` : "a timer";
       return {
         head: `Stop ${timer ? `the timer ${label}` : "a timer"}?`,
@@ -129,7 +121,6 @@ function plainOf(tool: string, args: unknown, timers: TimerRow[], packages: Set<
         facts: timer ? [["When", whenOf(timer.config.cron)]] : undefined,
         line: `Stop ${label}`,
         service: "",
-        ...yesNo,
       };
     }
     case "webhook": {
@@ -141,15 +132,14 @@ function plainOf(tool: string, args: unknown, timers: TimerRow[], packages: Set<
         facts: [["Each time", eachOf(a.outcome)]],
         line: `Hear from ${service}: “${label}”`,
         service,
-        ...yesNo,
       };
     }
     case "web": {
       const service = text(a.service);
-      return { head: `Switch web search to ${service}?`, sub: "Every web search goes through it from now on.", line: `Switch web search to ${service}`, service, ...yesNo };
+      return { head: `Switch web search to ${service}?`, sub: "Every web search goes through it from now on.", line: `Switch web search to ${service}`, service };
     }
     default:
-      return { head: `Allow ${tool}?`, line: tool, service: text(a.service), ...yesNo };
+      return { head: `Allow ${tool}?`, line: tool, service: text(a.service) };
   }
 }
 
@@ -182,13 +172,14 @@ export function PauseWindow({ pause, onHide }: { pause: Pause; onHide: () => voi
   const installed = usePackages();
   const packages = new Set(installed.map((row) => row.name));
   const plains = calls.map((c) => plainOf(c.tool, c.args, timers, packages));
-  const [picked, setPicked] = useState<(PermissionDecision | undefined)[]>(() => calls.map(() => undefined));
+  // The agent takes one word for every call held together, so the buttons answer them all.
   const all = (decision: PermissionDecision) => pause.decide(calls.map(() => decision));
 
   if (calls.length === 1) {
     const plain = plains[0]!;
     const call = calls[0]!;
     const reason = text(argsOf(call.args).reason);
+    const buttons = buttonsOf(call);
     return (
       <DialogWindow
         title="Vasishta is waiting on you"
@@ -199,9 +190,11 @@ export function PauseWindow({ pause, onHide }: { pause: Pause; onHide: () => voi
         foot={
           <>
             <Button variant="ghost" onClick={() => all("reject")}>
-              {plain.no}
+              {buttons.no}
             </Button>
-            <Button onClick={() => all("approve")}>{plain.yes}</Button>
+            <Button variant={buttons.deletes ? "destructive" : "default"} onClick={() => all("approve")}>
+              {buttons.yes}
+            </Button>
           </>
         }
       >
@@ -249,28 +242,19 @@ export function PauseWindow({ pause, onHide }: { pause: Pause; onHide: () => voi
     );
   }
 
-  const decided = picked.filter((d) => d !== undefined).length;
   return (
     <DialogWindow
       title="Vasishta is waiting on you"
       mark={<ToolGlyph name="calls" />}
-      head={`Allow ${calls.length} things?`}
-      sub="Decide each one, or all at once. They go ahead only if you allow every one."
+      head={`Do these ${calls.length} things?`}
+      sub="They go ahead together, or none of them does."
       onHide={onHide}
       foot={
         <>
-          <span className="mr-auto text-xs text-muted-foreground tabular-nums">
-            {decided} of {calls.length} decided
-          </span>
           <Button variant="ghost" onClick={() => all("reject")}>
-            Reject all
+            Don&apos;t do any
           </Button>
-          <Button variant="secondary" onClick={() => all("approve")}>
-            Allow all
-          </Button>
-          <Button disabled={decided < calls.length} onClick={() => pause.decide(picked.map((d) => d ?? "reject"))}>
-            Send
-          </Button>
+          <Button onClick={() => all("approve")}>Do all {calls.length}</Button>
         </>
       }
     >
@@ -281,20 +265,6 @@ export function PauseWindow({ pause, onHide }: { pause: Pause; onHide: () => voi
               <MarkOf plain={plains[i]!} tool={call.tool} />
             </span>
             <span className="min-w-0 flex-1 truncate">{plains[i]!.line}</span>
-            <span className="flex shrink-0 gap-1 rounded-md bg-field p-1">
-              {(["reject", "approve"] as const).map((d) => (
-                <Button
-                  key={d}
-                  variant="ghost"
-                  size="xs"
-                  aria-pressed={picked[i] === d}
-                  onClick={() => setPicked((all) => all.map((p, j) => (j === i ? d : p)))}
-                  className={cn("h-6 px-2", picked[i] === d ? (d === "reject" ? "bg-secondary text-danger" : "bg-secondary text-foreground") : "text-muted-foreground")}
-                >
-                  {d === "reject" ? plains[i]!.no : plains[i]!.yes}
-                </Button>
-              ))}
-            </span>
           </li>
         ))}
       </ul>

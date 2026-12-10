@@ -18,12 +18,9 @@ from vasishta.world.services.service import Service
 
 NAME = "graphql"
 DESCRIPTION = (
-    "Call an installed GraphQL service by name: one whose document says tool graphql. Write "
-    "the query from the contract: a name under types stands for that type's fields, and a type "
-    "not spelled there is read with fetch, by the key 'type Name'. Ask only for the fields you "
-    "need. Returns status, reason, elapsed_ms, headers, data and errors; a call can fail under "
-    "status 200, so read errors. An oversized answer is kept as a file. Hosts are bound and "
-    "credentials attached on the server; never send either."
+    "Send a GraphQL query or mutation to an installed service, as its contract says: a name "
+    "under types stands for that type's fields, and a type not spelled there is read with "
+    "fetch, key 'type Name'. A call can fail under status 200: read errors."
 )
 
 #: The service refused the credential it was handed: by status, or by the code Apollo's servers

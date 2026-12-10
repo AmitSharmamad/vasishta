@@ -26,11 +26,9 @@ class MouseCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
     action: Literal["move", "click", "double_click", "right_click", "scroll"]
-    x: int = Field(ge=0, description="Pixels from the left edge, as the last screen gave them.")
-    y: int = Field(ge=0, description="Pixels from the top edge, as the last screen gave them.")
-    scroll_y: int | None = Field(
-        default=None, description="For scroll alone: pixels, down is positive, up is negative."
-    )
+    x: int = Field(ge=0)
+    y: int = Field(ge=0)
+    scroll_y: int | None = Field(default=None, description="Down is positive.")
 
     @model_validator(mode="after")
     def fits(self) -> Self:
@@ -43,14 +41,10 @@ class MouseCall(BaseModel):
 class KeyboardCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    text: str = Field(
-        default="",
-        description="What to type. With keys, the one character pressed with them, or nothing.",
-    )
+    text: str = ""
     keys: list[Key] = Field(
         default=[],
-        description="Special keys pressed together, the held ones first: ['Enter'], "
-        "['Shift', 'Tab'], or ['Meta'] with the text 'a' to select all.",
+        description="Held ones first: ['Shift', 'Tab'], or ['Meta'] with text 'a'.",
     )
 
     @model_validator(mode="after")

@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Working } from "@/components/motion";
 
-const LOOKS: Record<string, string> = { halo: "Halo", minimal: "Minimal", slate: "Slate", glass: "Glass", parchment: "Parchment", retro: "Retro", notebook: "Notebook", zen: "Zen", arch: "Arch", vasishta: "Vasishta" };
 const MODES: Record<string, string> = { dark: "Dark", light: "Light", system: "System" };
 
 /** The people who make Vasishta. */
@@ -52,7 +51,7 @@ function AboutBody({ facts, onMakers, titleId }: { facts: AboutFacts | null; onM
         ["Agent", facts.agent ?? "Not reachable"],
         ...(facts.model ? ([["Model", facts.model]] as [string, string][]) : []),
         ["Interface", facts.interface],
-        ["Appearance", `${LOOKS[theme.look] ?? theme.look} · ${MODES[theme.mode] ?? theme.mode}`],
+        ["Appearance", MODES[theme.mode] ?? theme.mode],
       ]
     : [];
   return (

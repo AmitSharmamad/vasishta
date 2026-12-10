@@ -13,12 +13,7 @@ from vasishta.world.timer.scheduler import arm
 from vasishta.world.timer.timer import Timer, TimerConfig, words
 
 NAME = "schedule"
-DESCRIPTION = (
-    "Make the clock fire on a cron line, five fields in UTC, under a label the user names; "
-    "each fire notifies the user with a message, runs your code with the fire as JSON in "
-    "$EVENT, or comes back to this chat with the context you write. With an id, changes that "
-    "timer instead. Asks the user first."
-)
+DESCRIPTION = "Fire on a cron line; asks the user first. With id, changes that timer."
 
 
 def never(call: BaseModel) -> bool:

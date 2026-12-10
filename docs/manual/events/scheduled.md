@@ -1,6 +1,6 @@
 ---
 title: "scheduled"
-description: "Your timers: those nearest a query in your words, or all of them by label with no query."
+description: "Your timers nearest a query, or all of them with none."
 ---
 
 ## Synopsis
@@ -11,13 +11,13 @@ scheduled(query?, count?)
 
 ## Description
 
-Your timers: those nearest a query in your words, or all of them by label with no query. Each with its id, label, cron line, outcome and state.
+Your timers nearest a query, or all of them with none.
 
 ## Fields
 
 | Field | Type | Needed | What it is |
 |---|---|---|---|
-| `query` | string or null | no | What you are looking for, in your words; leave out for all. |
+| `query` | string or null | no |  |
 | `count` | integer | no |  |
 
 ## Behaviour

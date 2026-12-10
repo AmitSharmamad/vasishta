@@ -1,6 +1,6 @@
 ---
 title: "read"
-description: "Read a result's text by its pointer, or give no pointer for the table of every result of this chat and the block that hides it."
+description: "A message's or an event's text by pointer; with none, this chat's table; with chat, that chat's table."
 ---
 
 ## Synopsis
@@ -11,14 +11,14 @@ read(pointer?, chat?)
 
 ## Description
 
-Read a result's text by its pointer, or give no pointer for the table of every result of this chat and the block that hides it. An event's pointer reads what arrived. A read is the past; for a current fact, look at the world again.
+A message's or an event's text by pointer; with none, this chat's table; with chat, that chat's table.
 
 ## Fields
 
 | Field | Type | Needed | What it is |
 |---|---|---|---|
-| `pointer` | string or null | no | A message to read by its pointer, an event's too, here or in a chat this one came from; none for the table. |
-| `chat` | string or null | no | Another chat, chat#hash as its opening line names it, for its table. |
+| `pointer` | string or null | no | Here or in a chat this one came from. |
+| `chat` | string or null | no |  |
 
 ## Behaviour
 

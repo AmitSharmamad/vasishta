@@ -17,11 +17,8 @@ from vasishta.world.services.service import Service
 class UpdateCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    specs: list[Spec] = Field(
-        min_length=1,
-        description="The installed services to update, one entry each: its name and its new spec.",
-    )
-    tool: str = Field(description=f"How the specs are reached: one of {', '.join(PLUGS)}.")
+    specs: list[Spec] = Field(min_length=1)
+    tool: str = Field(description=f"The flavour: one of {', '.join(PLUGS)}.")
     dry_run: bool = False
 
 

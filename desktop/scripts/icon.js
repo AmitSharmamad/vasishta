@@ -1,6 +1,6 @@
 // assets/icon.svg → build/icon.png at 1024², rasterised by Chromium itself (run
 // under electron) in one canvas draw — a captured page paints in tiles, and the
-// tiles band the gradients.
+// tiles would band a gradient.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { BrowserWindow, app } from "electron";

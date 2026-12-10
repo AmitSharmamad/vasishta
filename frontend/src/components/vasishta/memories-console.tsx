@@ -119,7 +119,7 @@ function MemorySheet({ m, onClose }: { m: MemoryRow; onClose: () => void }) {
           <AlertDialog open={confirm} onOpenChange={setConfirm}>
             <AlertDialogTrigger asChild>
               <Button type="button" variant="ghost" size="sm" disabled={busy}>
-                <Icons.Delete /> Forget
+                <Icons.Forget /> Forget…
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>

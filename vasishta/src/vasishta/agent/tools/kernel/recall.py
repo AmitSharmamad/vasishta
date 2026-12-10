@@ -9,10 +9,7 @@ from vasishta.kernel.memory.call import Found, RecallCall
 from vasishta.kernel.memory.memory import Memory
 
 NAME = "recall"
-DESCRIPTION = (
-    "The memories nearest your words, up to k of each kind or of one kind, best first: id, "
-    "kind, body, nearness, times shown to you, times you named one."
-)
+DESCRIPTION = "The memories nearest your words, best first."
 
 
 async def recall[Row](

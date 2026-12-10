@@ -19,9 +19,8 @@
 // one), a Ctrl or middle click in a fresh window, and the dock raises an
 // app's window as it stands. The file
 // viewer the chat opens stays the app's own, docked on the right. Behind it
-// all, the theme the user picked in Settings (lib/prefs.ts Theme), worn as
-// data attributes that os.css draws: Slate, Glass over a wallpaper, or
-// Parchment lit by a torch on the wall (Torch); the faces and the desktop's
+// all, the background picked in Settings (lib/prefs.ts Theme), the rings or a
+// photograph, drawn by vasishta.css and os.css; the face and the desktop's
 // own pointer and hand (look.ts).
 //
 // Keys, as on the desktops this one borrows from: Super L locks (lock.tsx),
@@ -31,7 +30,7 @@
 // dock's Apps tile opens the app grid. Activities opens from the top bar only.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ChatRow } from "@/lib/agent";
 import { EmbeddedChat, type ModelChoices } from "@/components/chat/console";
 import { FILES } from "@/components/chat/render/files";
@@ -48,7 +47,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { APPS, DOCK, PLACES, TILE_APPS, appFor, inSettings, windowOf, type App } from "./apps";
+import { APPS, DOCK, PACKAGES, PLACES, TILE_APPS, appFor, inSettings, windowOf, type App } from "./apps";
 import { DEFAULT_APPS, appHref, itemName, remember, type AppView } from "./apps/media";
 import { appOf, catchLinks, chatHref, routeOf, type Route } from "./links";
 import { Banner, WorkingPill, useWaiting } from "./banner";
@@ -64,19 +63,15 @@ import { usePackages } from "./packages";
 import { PauseWindow } from "./pause-window";
 import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
-import { HaloLights, haloAttrs, haloStyle } from "./halo";
-import { ZenGarden } from "./zen";
-import { archMenu } from "./arch";
 import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
 import { OsWindow, appKeyOf } from "./window";
-import { RetroEggs } from "./retro";
 import { stillness } from "@/lib/appearance";
 import { shortcutFor, shortcutOn } from "@/lib/shortcuts";
 import { photoOf } from "@/lib/wallpapers";
 import type { Snap } from "./snap-layouts";
 
-/** One window: where it opened, where it is now, an address the desktop last sent it to, and the workspace it sits on (Arch). */
-type Win = { id: number; space: number; start: string; at: string; goTo?: { href: string; n: number }; z: number; hidden: boolean; title: string; name?: string; snap?: Snap };
+/** One window: where it opened, where it is now, and an address the desktop last sent it to. */
+type Win = { id: number; start: string; at: string; goTo?: { href: string; n: number }; z: number; hidden: boolean; title: string; name?: string; snap?: Snap };
 
 /** Bring one window to the front, shown. */
 function raise(all: Win[], id: number): Win[] {
@@ -114,22 +109,8 @@ export function Desktop({
   const router = useRouter();
   useDesktopLook();
   const { theme } = usePrefs();
-  /** The desktop's own look: one bar at the foot that holds the dock (vasishta.css). */
-  const own = theme.palette !== "jarvis" && theme.look === "vasishta";
-  /** Its bar from a tablet up: a button a window, by name, as a Linux panel's; on a phone, a tab an app. */
-  const named = useWide() && own;
-  // Arch keeps its dock along the bottom, as a rice's launcher sits, whatever the dock setting says; Vasishta's is in its bar.
-  const dock = own || (theme.palette !== "jarvis" && theme.look === "arch") ? "bottom" : (theme.dock ?? "left");
-  const halo = theme.palette !== "jarvis" && theme.look === "halo";
-  const arch = theme.palette !== "jarvis" && theme.look === "arch";
-  /** The workspace shown (Arch): a window opens on it, and one raised from elsewhere is brought to it. */
-  const [space] = useState(1);
-  const spaceAt = useRef(space);
-  useEffect(() => {
-    spaceAt.current = space;
-  });
-  /** The dock slides away until it is reached for; the windows then take its band too. */
-  const tuck = !own && theme.dockHide === "auto";
+  /** The bar from a tablet up: a button a window, by name, as a Linux panel's; on a phone, a tab an app. */
+  const named = useWide();
   /** All that holds a chat: the ground and the windows over it. */
   const ground = useRef<HTMLDivElement>(null);
   /** The chat on the ground: the one it talks in, null while new, and how many New chat has begun there. */
@@ -145,8 +126,8 @@ export function Desktop({
   const viewer = useViewer();
   const panel = usePanelWidth();
   const split = viewer !== null && !viewer.mini;
-  /** The stage's panel, docked on the right, takes its width from the windows (and the dock's, when it sits there). */
-  const beside = split ? { right: dock === "right" ? `calc(${panel}px + 7rem)` : panel } : undefined;
+  /** The stage's panel, docked on the right, takes its width from the windows. */
+  const beside = split ? { right: panel } : undefined;
   const waiting = useWaiting(ground);
   // The chat's install or uninstall: its window open until hidden or, once done, closed.
   const install = useInstall();
@@ -172,7 +153,7 @@ export function Desktop({
   const packages = usePackages();
   const packaged: App[] = packages
     .filter((row) => row.entry)
-    .map((row) => ({ href: `/apps/${encodeURIComponent(row.name)}`, label: row.name, Icon: Icons.AppGrid }));
+    .map((row) => ({ href: `/apps/${encodeURIComponent(row.name)}`, label: row.name, Icon: PACKAGES[row.name] ?? Icons.AppGrid }));
 
   /** Follow a route: a chat swaps the ground; a page opens in its app's window
    *  (sent there when `follow`, raised as it stands when not), or in a fresh one. */
@@ -191,10 +172,10 @@ export function Desktop({
         const open = fresh ? undefined : [...all].sort((a, b) => b.z - a.z).find((w) => windowOf(w.at) === windowOf(route.href));
         if (open) {
           const sent = follow && open.at !== route.href ? { href: route.href, n: (open.goTo?.n ?? 0) + 1 } : open.goTo;
-          return raise(all.map((w) => (w.id === open.id ? { ...w, goTo: sent, space: spaceAt.current } : w)), open.id);
+          return raise(all.map((w) => (w.id === open.id ? { ...w, goTo: sent } : w)), open.id);
         }
         const id = Math.max(0, ...all.map((w) => w.id)) + 1;
-        return raise([...all, { id, space: spaceAt.current, start: route.href, at: route.href, z: 0, hidden: false, title: "" }], id);
+        return raise([...all, { id, start: route.href, at: route.href, z: 0, hidden: false, title: "" }], id);
       });
     },
     [],
@@ -382,9 +363,7 @@ export function Desktop({
     [go],
   );
 
-  /** A window on the workspace shown; every window is, but under Arch. */
-  const here = (w: Win) => !arch || w.space === space;
-  const frontWin = order.find((w) => !w.hidden && here(w));
+  const frontWin = order.find((w) => !w.hidden);
   // The top bar's "where": the window in front by its app and page, or the chat on the ground.
   const where = frontWin
     ? PLACES.some((p) => appOf(p.href) === appOf(frontWin.at))
@@ -442,7 +421,7 @@ export function Desktop({
   );
   /** Vasishta's bar: each app the dock keeps, as its windows or its icon while it has none, then every other window. */
   const windows = (
-    <Dock side={dock} tuck={tuck} bar>
+    <Dock>
       {KEPT.flatMap((app) => {
         const mine = wins.filter((w) => windowOf(w.at) === windowOf(app.href));
         if (mine.length) return mine.map((w) => windowTile(w, app, mine.length > 1));
@@ -455,9 +434,9 @@ export function Desktop({
       {wins.filter((w) => !KEPT.some((app) => windowOf(app.href) === windowOf(w.at))).map((w) => windowTile(w, appFor(w.at), true))}
     </Dock>
   );
-  /** The dock: along an edge of the desktop, or inside the bar under Vasishta. */
+  /** The apps, inside the bar: each window by name from a tablet up, a tab an app on a phone. */
   const apps = named ? windows : (
-    <Dock side={dock} tuck={tuck} bar={own}>
+    <Dock>
       <DockTile
         label="Chats"
         running={running("/chats")}
@@ -486,7 +465,7 @@ export function Desktop({
           <Icon />
         </DockTile>
       ))}
-      <span className={cn("bg-border max-md:hidden", dock === "bottom" ? "mx-1 my-auto h-10 w-px" : "mx-auto my-1 h-px w-10")} aria-hidden />
+      <span className="mx-1 my-auto h-10 w-px bg-border max-md:hidden" aria-hidden />
       <DockTile
         label="Settings"
         running={wins.some((w) => inSettings(w.at))}
@@ -544,23 +523,11 @@ export function Desktop({
     <RenderWindow.Provider value={openWindow}>
     <div
       data-os-desktop
-      // Halo is Glass's frost over its own lit ground: it wears Glass's look and no wallpaper, and adds its own attributes.
-      data-look={theme.palette === "jarvis" ? "jarvis" : halo ? "glass" : theme.look}
-      data-wallpaper={halo || own ? "plain" : theme.wallpaper}
-      data-hue={own ? "graphite" : theme.hue}
-      data-blur={theme.blur}
-      data-contents={theme.contents}
-      data-light={theme.light}
-      data-scanlines={theme.scanlines}
-      data-face={theme.face}
-      data-dock={dock}
-      {...(halo ? haloAttrs(theme) : own ? {} : photoOf(theme.wallpaper, "full"))}
-      style={halo ? haloStyle(theme) : own ? undefined : photoOf(theme.wallpaper, "full").style}
+      data-look="vasishta"
+      {...photoOf(theme.wallpaper, "full")}
       data-waiting={waiting ? "" : undefined}
       className="fixed inset-0 z-40 flex flex-col bg-background text-foreground"
     >
-      {halo ? <HaloLights /> : null}
-      {theme.palette !== "jarvis" && theme.look === "zen" ? <ZenGarden /> : null}
       <header data-os-bar className="relative z-[1] flex h-10 shrink-0 items-center gap-1 bg-inset px-2 shadow-bar">
         {/* The mark is the system menu, as the Apple menu is: About first, the overview inside. */}
         <SystemMenu
@@ -592,46 +559,39 @@ export function Desktop({
             <span className="mx-1 h-6 w-px shrink-0 bg-border" aria-hidden />
           </>
         ) : null}
-        {own ? apps : null}
+        {apps}
         {/* Where you are: the window in front, or the chat on the ground. The chat's name is
             its switcher: it opens your chats (history-menu.tsx), New chat first. */}
         {where ? (
-          <p className={cn("min-w-0 max-w-80 truncate px-1 text-ui font-medium text-foreground", own && "md:hidden")} title={where.place || undefined}>
+          <p className="min-w-0 max-w-80 truncate px-1 text-ui font-medium text-foreground md:hidden" title={where.place || undefined}>
             {where.app}
             {where.place ? <span className="font-normal text-muted-foreground"> · {where.place}</span> : null}
           </p>
         ) : null}
-        {own ? null : state}
         {named ? null : (
           <>
             <span className="flex-1" />
             {search}
           </>
         )}
-        {own ? state : null}
+        {state}
         <ClockMenu unread={unread} onOpen={open} />
         <UserMenu who={who?.name ?? null} onLock={() => setLocked(true)} onSettings={() => open("/admin/settings")} />
       </header>
 
       <Menu
-        items={
-          arch
-            ? archMenu({ open, newChat: () => go({ kind: "chat", chat: null, hash: "" }), home, lock: () => setLocked(true) })
-            : menuItems
-        }
+        items={menuItems}
         label="Desktop"
         only={bare}
       >
       <div ref={ground} className="relative min-h-0 flex-1">
-        {own ? null : apps}
-
         {/* The console sizes itself to the viewport; on the desktop it fills this ground instead.
             Isolated, so its own sticky header stacks inside the ground, under every window. */}
         <main
           data-os-ground
           // A click on the desktop itself brings it forward: every window minimises, none closes.
           onPointerDown={() => wins.some((w) => !w.hidden) && home()}
-          className={cn("absolute isolate flex flex-col [&_.h-dvh]:h-full", tuck || own ? "inset-0 max-md:bottom-15" : BESIDE_DOCK[dock])}
+          className="absolute inset-0 isolate flex flex-col max-md:bottom-15 [&_.h-dvh]:h-full"
           // The stage's panel takes its width from the chat too, as it does from the windows.
           style={beside}
         >
@@ -648,15 +608,13 @@ export function Desktop({
         <span data-os-aura aria-hidden className="z-[5]" />
         <div
           className={cn(
-            "pointer-events-none absolute z-10 isolate transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none [&>*]:pointer-events-auto",
-            tuck || own ? "inset-0 max-md:bottom-15" : BESIDE_DOCK[dock],
+            "pointer-events-none absolute inset-0 z-10 isolate transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none max-md:bottom-15 [&>*]:pointer-events-auto",
           )}
           style={beside}
         >
           {wins.map((w) => (
-            // A window on another workspace stays mounted, out of sight, so what runs in it goes on.
-            <div key={w.id} className="contents" hidden={!here(w)}>
             <OsWindow
+              key={w.id}
               start={w.start}
               goTo={w.goTo}
               z={w.z}
@@ -672,7 +630,6 @@ export function Desktop({
               onClose={() => setWins((all) => closing(all, (o) => o.id === w.id))}
               onLeave={onLeave}
             />
-            </div>
           ))}
         </div>
 
@@ -723,8 +680,6 @@ export function Desktop({
       </div>
       </Menu>
 
-      {theme.palette !== "jarvis" && theme.look === "parchment" && theme.light !== "daylight" ? <Torch /> : null}
-      {theme.palette !== "jarvis" && theme.look === "retro" ? <RetroEggs /> : null}
       <AboutDialog open={about === "about"} onOpenChange={(o) => setAbout(o ? "about" : "none")} onMakers={() => setAbout("makers")} />
       <MakersDialog open={about === "makers"} onOpenChange={(o) => setAbout(o ? "makers" : "none")} onBack={() => setAbout("about")} />
       <Cursor />
@@ -735,30 +690,6 @@ export function Desktop({
   );
 }
 
-/** Parchment's torch: a mashaal in its iron bracket on the wall beside the dock,
- *  with its flame, embers and soot. Every part, and the light it throws over
- *  the desktop, is drawn by os.css; it only ever looks, never takes a click. */
-function Torch() {
-  return (
-    <div data-os-torch aria-hidden>
-      <span data-part="smoke" />
-      <span data-part="embers">
-        <i />
-        <i />
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
-      <span data-part="staff">
-        <span data-part="shaft" />
-        <span data-part="bracket" />
-        <span data-part="flame" />
-      </span>
-    </div>
-  );
-}
-
 /** The services pinned to the dock, by their own marks. */
 // Read off the app list by address, not appFor: this runs on the server too, where there is no window.
 /** The apps Vasishta's bar keeps an icon for, in its order. */
@@ -766,88 +697,18 @@ const KEPT: App[] = [{ href: "/chats", label: "Chats", Icon: Icons.Chat }, ...DO
 /** Every app the dock already shows a tile for: the chat, its own, and the Library's places. */
 const DOCKED = new Set(["chat", "chats", ...[...DOCK, ...PLACES].map((app) => appOf(app.href))]);
 
-/** The dock: a slim column floating at the left edge, so the bottom stays the
- *  composer's. Under the pointer its tiles grow a little, most where it is, as
- *  a dock's do; arrow keys walk it with one tab stop. On a phone it lies along
- *  the foot as the tab bar. Still under reduced motion. */
-/** Where the windows sit beside the dock: the dock's own band (7rem) is left clear on its side; on a phone the dock is the foot's tab bar. */
-const BESIDE_DOCK: Record<Dock, string> = {
-  left: "inset-y-0 right-0 left-28 max-md:bottom-15 max-md:left-0",
-  right: "inset-y-0 left-0 right-28 max-md:bottom-15 max-md:right-0",
-  bottom: "inset-x-0 top-0 bottom-28 max-md:bottom-15",
-};
-
-/** Where the dock floats, by the side Settings › Appearance gives it. */
-const DOCK_AT: Record<Dock, string> = {
-  left: "top-1/2 left-2.5 -translate-y-1/2 flex-col",
-  right: "top-1/2 right-2.5 -translate-y-1/2 flex-col",
-  bottom: "bottom-2.5 left-1/2 -translate-x-1/2 flex-row",
-};
-
-type Dock = "left" | "bottom" | "right";
-/** The dock's side, for its tiles: where their running mark sits and where their names show. */
-const DockSide = createContext<Dock>("left");
-
-/** Where a tucked dock waits: just past its edge, a pointer at that edge brings it back. */
-const TUCKED: Record<Dock, string> = {
-  left: "-translate-x-[calc(100%+1rem)]",
-  right: "translate-x-[calc(100%+1rem)]",
-  bottom: "translate-y-[calc(100%+1rem)]",
-};
-
-function Dock({ side, tuck, bar, children }: { side: Dock; tuck: boolean; bar: boolean; children: ReactNode }) {
+/** The dock: the apps in the bar at the foot, a row that scrolls when more are open than fit.
+ *  Under the pointer its tiles grow a little, most where it is, as a dock's do; arrow keys walk
+ *  it with one tab stop. On a phone it lies along the foot as the tab bar. Still under reduced motion. */
+function Dock({ children }: { children: ReactNode }) {
   const nav = useRef<HTMLElement>(null);
-  // Tucked, the dock shows while the pointer is at its edge or on it, or the keyboard is in it;
-  // it leaves a moment after, never while one of its menus is open.
-  const [out, setOut] = useState(false);
-  const leave = useRef<ReturnType<typeof setTimeout>>(undefined);
-  /** Whether a leave is already counting down, so a moving pointer does not keep restarting it. */
-  const leaving = useRef(false);
-  const stay = () => {
-    clearTimeout(leave.current);
-    leaving.current = false;
-  };
-  const go = () => {
-    stay();
-    leaving.current = true;
-    leave.current = setTimeout(() => {
-      leaving.current = false;
-      const el = nav.current;
-      if (el?.matches(":hover, :focus-within") || el?.querySelector('[data-state="open"]')) return;
-      setOut(false);
-    }, 600);
-  };
-  const goRef = useRef(go);
-  useEffect(() => {
-    goRef.current = go;
-  });
-  useEffect(() => {
-    if (!tuck) return;
-    const EDGE = 8;
-    // At the edge it comes out; away from both the edge and the dock it leaves, even when the
-    // pointer never reached the dock itself.
-    const onMove = (event: PointerEvent) => {
-      const at =
-        side === "left" ? event.clientX <= EDGE : side === "right" ? event.clientX >= window.innerWidth - EDGE : event.clientY >= window.innerHeight - EDGE;
-      if (at) {
-        clearTimeout(leave.current);
-        leaving.current = false;
-        setOut(true);
-        return;
-      }
-      if (!leaving.current && !nav.current?.contains(event.target as Node)) goRef.current();
-    };
-    window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
-  }, [tuck, side]);
-  const shown = !tuck || out;
   const tiles = () => [...(nav.current?.querySelectorAll<HTMLElement>("[data-dock-tile]") ?? [])];
   const magnify = (event: React.PointerEvent) => {
     if (stillness() || window.matchMedia("(width < 48rem)").matches) return;
     for (const tile of tiles()) {
       const box = tile.getBoundingClientRect();
-      // Along the dock's own axis: down it on a side, across it at the bottom.
-      const near = Math.max(0, 1 - Math.abs(side === "bottom" ? event.clientX - (box.left + box.width / 2) : event.clientY - (box.top + box.height / 2)) / 120);
+      // Along the dock's own axis: across it.
+      const near = Math.max(0, 1 - Math.abs(event.clientX - (box.left + box.width / 2)) / 120);
       tile.style.scale = String(1 + 0.28 * near);
     }
   };
@@ -867,25 +728,14 @@ function Dock({ side, tuck, bar, children }: { side: Dock; tuck: boolean; bar: b
       data-os-dock
       aria-label="Dock"
       onPointerMove={magnify}
-      onPointerEnter={stay}
-      onPointerLeave={() => {
-        rest();
-        if (tuck) go();
-      }}
-      onFocus={() => tuck && (stay(), setOut(true))}
-      onBlur={() => tuck && go()}
+      onPointerLeave={rest}
       onKeyDown={walk}
       className={cn(
-        bar
-          ? // In the bar it is a row of it, which scrolls when more apps are open than fit.
-            "scroll-quiet z-20 flex min-w-0 items-center gap-1 border-border max-md:absolute max-md:gap-2 max-md:border max-md:shadow-raised overflow-x-auto md:h-full md:px-1"
-          : cn("absolute z-20 flex items-center gap-3 rounded-[28px] border border-border bg-popover/95 p-3 shadow-raised max-md:gap-2", DOCK_AT[side]),
-        tuck && "transition-[translate] duration-300 ease-(--motion-ease) motion-reduce:transition-none",
-        !shown && TUCKED[side],
+        "scroll-quiet z-20 flex min-w-0 items-center gap-1 border-border max-md:absolute max-md:gap-2 max-md:border max-md:shadow-raised overflow-x-auto md:h-full md:px-1",
         "max-md:translate-x-0 max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:translate-y-0 max-md:flex-row max-md:justify-around max-md:rounded-none max-md:border-x-0 max-md:border-b-0 max-md:px-2 max-md:py-2",
       )}
     >
-      <DockSide.Provider value={side}>{children}</DockSide.Provider>
+      {children}
     </nav>
   );
 }
@@ -913,7 +763,6 @@ function DockTile({
   menu?: MenuItem[];
   children: ReactNode;
 }) {
-  const side = useContext(DockSide);
   const tile = useRef<HTMLSpanElement>(null);
   const said = shown && shown.name !== label ? `${shown.name} · ${label}` : label;
   // In a bar with more apps than fit, the tile of the app that comes to the front scrolls into view.
@@ -940,8 +789,7 @@ function DockTile({
             data-app={label.toLowerCase().replace(/\s+/g, "-")}
             className={cn(
               "grid size-14 place-items-center rounded-[17px] bg-secondary text-foreground transition-[scale,background-color] duration-200 ease-(--motion-ease) group-hover/tile:bg-wash motion-reduce:transition-none [&_svg]:size-6! max-md:size-11 max-md:rounded-[13px] max-md:[&_svg]:size-5!",
-              side === "bottom" ? "origin-bottom" : side === "right" ? "origin-right" : "origin-left",
-              "max-md:origin-bottom",
+              "origin-bottom",
               running || front ? "text-foreground" : "text-muted-foreground",
             )}
           >
@@ -954,9 +802,8 @@ function DockTile({
               data-dock-mark
               className={cn(
                 "absolute rounded-full bg-foreground transition-[height,width] duration-200 ease-(--motion-ease)",
-                side === "bottom"
-                  ? cn("-bottom-[10px] left-1/2 h-1 -translate-x-1/2", front ? "w-4" : "w-1")
-                  : cn("top-1/2 w-1 -translate-y-1/2", side === "right" ? "-right-[10px]" : "-left-[10px]", front ? "h-4" : "h-1"),
+                "-bottom-[10px] left-1/2 h-1 -translate-x-1/2",
+                front ? "w-4" : "w-1",
                 "max-md:top-auto max-md:-bottom-1 max-md:left-1/2 max-md:h-1 max-md:-translate-x-1/2 max-md:translate-y-0",
                 front && "max-md:w-4",
               )}
@@ -965,7 +812,7 @@ function DockTile({
         </Button>
       </TooltipTrigger>
       </Menu>
-      <TooltipContent side={side === "bottom" ? "top" : side === "right" ? "left" : "right"}>{said}</TooltipContent>
+      <TooltipContent side="top">{said}</TooltipContent>
     </Tooltip>
   );
 }
@@ -1014,7 +861,7 @@ function Activities({
           ))}
           <Link href="/os" onClick={onClose} className="flex w-52 shrink-0 flex-col items-center gap-2 text-xs text-muted-foreground">
             <span className="grid h-32 w-52 place-items-center rounded-lg border border-dashed border-border text-faint">
-              <Icons.Add className="size-6" />
+              <Icons.NewChat className="size-6" />
             </span>
             New chat
           </Link>

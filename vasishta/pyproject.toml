@@ -24,6 +24,9 @@ dependencies = [
     "protobuf>=7.35.1",
     "graphql-core>=3.3.2",
     "pymongo>=4.13",
+    "mssql-python>=1.19.0",
+    "redis>=8.2.0",
+    "pymysql>=1.2.4",
 ]
 
 [project.scripts]
@@ -40,6 +43,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "types-grpcio>=1.85",
     "types-protobuf>=7.35",
+    "types-pymysql>=1.2.4.20261204",
 ]
 
 [build-system]

@@ -59,7 +59,7 @@ export function AudioView({
       <div data-audio-player className="flex flex-col gap-3 rounded-xl bg-card p-4 shadow-card ring-1 ring-border">
         <div className="flex min-w-0 items-center gap-3">
           <span data-app-icon data-app="music" aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground [&_svg]:size-5">
-            <Icons.FileAudio />
+            <Icons.Music />
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="type-h4 truncate">{name || "Audio"}</span>

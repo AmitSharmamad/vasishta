@@ -11,7 +11,7 @@ The world can speak first. webhook makes a service tell you when something happe
 
 | Tool | What it does |
 |---|---|
-| [webhook](webhook.md) | Listen to an installed service's events. |
-| [schedule](schedule.md) | Make the clock fire on a cron line, five fields in UTC, under a label the user names; each fire notifies the user with a message, runs your code with the fire as JSON in $EVENT, or comes back to this chat with the context you write. |
-| [scheduled](scheduled.md) | Your timers: those nearest a query in your words, or all of them by label with no query. |
-| [unschedule](unschedule.md) | Remove a timer by its id: no more fires, and its past fires go with it. |
+| [webhook](webhook.md) | Listen to an installed service's events; asks the user first. |
+| [schedule](schedule.md) | Fire on a cron line; asks the user first. |
+| [scheduled](scheduled.md) | Your timers nearest a query, or all of them with none. |
+| [unschedule](unschedule.md) | Remove a timer and its past fires; asks the user first. |

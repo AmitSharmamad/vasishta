@@ -15,10 +15,8 @@ from vasishta.world.services.uninstall import UninstallCall
 
 NAME = "uninstall"
 DESCRIPTION = (
-    "Uninstall services and packages by name, every one of a batch in one call. Their documents, "
-    "auth rows, credentials, webhooks, events, notifications and a package's app go with them. "
-    "Asks the user once for the batch. The reply is a row per name: removed, or refused with "
-    "the reason."
+    "Remove services and packages with all they brought: documents, sign-in, credentials, "
+    "webhooks, events, notifications, a package's app."
 )
 
 

@@ -17,20 +17,20 @@ Side = Literal["dense", "lexical", "listing"]
 class SearchCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    query: str = Field(min_length=1, description="What you need, in your own words.")
+    query: str = Field(min_length=1)
     services: list[str] = Field(
         default_factory=list,
-        description="Installed services to search, by name, any of them; none means every one.",
+        description="None means every one.",
     )
-    offset: int = Field(default=0, ge=0, description="How many ranked hits to skip.")
-    limit: int = Field(default=5, ge=1, le=LIMIT_MOST, description="How many hits, at most.")
+    offset: int = Field(default=0, ge=0)
+    limit: int = Field(default=5, ge=1, le=LIMIT_MOST)
 
 
 class FetchCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    service: str = Field(description="The installed service, by name.")
-    keys: list[str] = Field(min_length=1, max_length=KEYS_MOST, description="Keys from hits.")
+    service: str
+    keys: list[str] = Field(min_length=1, max_length=KEYS_MOST)
 
 
 class Standing(BaseModel):

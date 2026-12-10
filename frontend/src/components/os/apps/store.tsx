@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/app/empty-state";
+import { PACKAGES } from "../apps";
 import { useOpenHref } from "../open";
 import { packagesChanged, usePackages } from "../packages";
 import { appKeyOf } from "../window";
@@ -291,12 +292,13 @@ function Grid({ row, children }: { row?: boolean; children: ReactNode }) {
   );
 }
 
-/** A listing's icon: a package's brand mark, or the built-in app's glyph, on one tile. */
+/** A listing's icon: the built-in app's glyph, a package's own (apps.ts PACKAGES), or its brand mark, on one tile. */
 function AppTile({ listing, size = "md" }: { listing: Listing; size?: "md" | "lg" | "xl" }) {
   const box = size === "xl" ? "size-20 rounded-[1.25rem] [&_svg]:size-10" : size === "lg" ? "size-16 rounded-2xl [&_svg]:size-8" : "size-12 rounded-xl [&_svg]:size-6";
+  const Own = listing.app ? listing.app.Icon : PACKAGES[listing.pkg!.name];
   return (
     <span data-app-art data-app={listing.app ? appKeyOf(listing.app.href) : listing.pkg!.name.toLowerCase()} className={cn("grid shrink-0 place-items-center bg-secondary text-foreground shadow-raised", box)}>
-      {listing.app ? <listing.app.Icon aria-hidden /> : <Mark slug={listing.pkg!.name} />}
+      {Own ? <Own aria-hidden /> : <Mark slug={listing.pkg!.name} />}
     </span>
   );
 }
@@ -381,7 +383,7 @@ function Detail({
       <div className="flex h-12 shrink-0 items-center px-2 shadow-[inset_0_-1px_0_0_var(--border)]">
         <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
           <Link href={back} scroll={false}>
-            <Icons.ChevronLeft />
+            <Icons.ArrowLeft />
             Store
           </Link>
         </Button>

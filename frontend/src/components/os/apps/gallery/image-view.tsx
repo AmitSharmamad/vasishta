@@ -25,7 +25,7 @@ export function ImageView({ url, alt }: { url: string; alt: string }) {
               <Icons.ZoomOut />
             </Button>
             <Button variant="ghost" size="icon-xs" onClick={() => resetTransform()} aria-label="Reset zoom">
-              <Icons.Replay />
+              <Icons.Fit />
             </Button>
             <Button variant="ghost" size="icon-xs" onClick={() => zoomIn()} aria-label="Zoom in">
               <Icons.ZoomIn />

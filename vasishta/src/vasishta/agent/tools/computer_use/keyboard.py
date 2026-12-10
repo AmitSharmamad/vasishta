@@ -10,10 +10,7 @@ from vasishta.computer_use.call import KeyboardCall, Screen
 from vasishta.host import Host
 
 NAME = "keyboard"
-DESCRIPTION = (
-    "Type text, or press special keys, on the user's open desktop, where the last click put the "
-    "focus. Returns the screen after it, as mouse does. Asks the user first."
-)
+DESCRIPTION = "Type or press keys where the focus is; answers the screen. Asks the user."
 
 
 def never(call: BaseModel) -> bool:

@@ -292,7 +292,7 @@ function Uninstaller({ name }: { name: string }) {
               done ? "bg-success/15 text-success" : state.at === "refused" ? "bg-danger/15 text-danger" : "bg-secondary text-muted-foreground",
             )}
           >
-            {done ? <Icons.StateOk /> : state.at === "refused" ? <Icons.Warning /> : <Icons.Delete />}
+            {done ? <Icons.StateOk /> : state.at === "refused" ? <Icons.Warning /> : <Icons.Uninstall />}
           </span>
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex flex-wrap items-baseline gap-2">

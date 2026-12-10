@@ -1,6 +1,6 @@
 ---
 title: "join"
-description: "Have the answers of chats you forked without waiting, or of any of your chats: waits until they end, or the first of them, or the time runs out."
+description: "Wait for your chats' answers: all, or the first with first."
 ---
 
 ## Synopsis
@@ -11,15 +11,15 @@ join(chats, first?, timeout?)
 
 ## Description
 
-Have the answers of chats you forked without waiting, or of any of your chats: waits until they end, or the first of them, or the time runs out. Answers each one's chat#, where it stands and its answer.
+Wait for your chats' answers: all, or the first with first.
 
 ## Fields
 
 | Field | Type | Needed | What it is |
 |---|---|---|---|
-| `chats` | list of string | yes | The chats to wait for, chat#hash each. |
-| `first` | boolean | no | True: back as soon as one of them ends. |
-| `timeout` | integer or null | no | Seconds at most; back with where each one stands. |
+| `chats` | list of string | yes |  |
+| `first` | boolean | no |  |
+| `timeout` | integer or null | no | Seconds. |
 
 ## Behaviour
 

@@ -7,7 +7,7 @@
 // query or a script — and, when there is more to say, a params band under a
 // hairline: path and query pairs, headers, a body, the text of a statement.
 // No fills; the card around it is the only edge. Nothing here reads a result.
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Icons, type IconType } from "@/lib/icons";
 import { Mark } from "@/lib/marks";
 import { localStamp } from "@/components/vasishta/local-time";
@@ -24,6 +24,9 @@ import {
 } from "@/lib/chat-stream";
 import { cronToEnglish } from "@/lib/cron";
 import { cn } from "@/lib/utils";
+import { stillness } from "@/lib/appearance";
+import { Kbd } from "@/components/ui/kbd";
+import { CAP } from "@/atty/cursor";
 import { PointerChip } from "./pointers";
 import { Highlighted, JsonTree, parseJson, type Json } from "./code";
 
@@ -366,6 +369,147 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
           </span>
         </InputBand>
       );
+    case "web":
+      return <RestRequest args={args} curl={curl} />;
+    case "grpc": {
+      const headers = pairsOf(a.headers);
+      return (
+        <InputBand
+          label="Request"
+          meta={Array.isArray(a.message) ? `${a.message.length} messages` : "a message"}
+          aside={<CopyText text={json(a.message)} what="message" />}
+        >
+          <div className="flex min-w-0 items-center gap-2 text-ui">
+            <MethodTag method="rpc" />
+            <ServiceToken service={text(a.service)} />
+            <span className="min-w-0 flex-1 truncate font-mono text-foreground">{text(a.method)}</span>
+          </div>
+          {a.message !== undefined ? (
+            <div className="mt-3">
+              <JsonTree value={a.message as Json} />
+            </div>
+          ) : null}
+          {headers.length ? <KeyValues rows={headers} className="mt-2" /> : null}
+        </InputBand>
+      );
+    }
+    case "graphql": {
+      const query = text(a.query);
+      const variables = pairsOf(a.variables);
+      const headers = pairsOf(a.headers);
+      return (
+        <>
+          <InputBand label="Operation" meta={<ServiceToken service={text(a.service)} />} aside={<CopyText text={query} what="operation" />} flush>
+            <Terminal>
+              <Numbered code={query} lang="graphql" />
+            </Terminal>
+          </InputBand>
+          {variables.length || headers.length ? (
+            <InputBand label="Variables" meta={headers.length ? `${headers.length} headers` : undefined}>
+              <KeyValues rows={[...variables, ...headers.map(([k, v]): KeyValue => [k, v, "header"])]} />
+            </InputBand>
+          ) : null}
+        </>
+      );
+    }
+    case "postgres":
+    case "sqlite": {
+      const statement = text(a.statement);
+      const params = Array.isArray(a.params) ? a.params : [];
+      return (
+        <InputBand label="Statement" meta={<ServiceToken service={text(a.service)} />} aside={<CopyText text={statement} what="SQL" />} flush>
+          <Terminal>
+            <Numbered code={statement} lang="sql" />
+            {params.length ? (
+              <KeyValues
+                rows={params.map((v, i): KeyValue => [name === "sqlite" ? `?${i + 1}` : `$${i + 1}`, typeof v === "string" ? v : json(v)])}
+                className="mt-2"
+              />
+            ) : null}
+          </Terminal>
+        </InputBand>
+      );
+    }
+    case "mongodb": {
+      const command = json(a.command);
+      return (
+        <InputBand
+          label="Command"
+          meta={
+            <span className="inline-flex items-center gap-2">
+              <ServiceToken service={text(a.service)} />
+              {a.database ? <span>{text(a.database)}</span> : null}
+            </span>
+          }
+          aside={<CopyText text={command} what="command" />}
+          flush
+        >
+          <Terminal>
+            <Numbered code={command} lang="json" />
+          </Terminal>
+        </InputBand>
+      );
+    }
+    case "mouse":
+      return (
+        <InputBand label="Mouse" meta={text(a.action).replace("_", " ")}>
+          <MouseReplay action={text(a.action)} x={Number(a.x)} y={Number(a.y)} />
+          <div className="flex flex-wrap gap-2">
+            <Token>
+              x {text(a.x)} · y {text(a.y)}
+            </Token>
+            {a.scroll_y != null ? <Token>scroll {text(a.scroll_y)}</Token> : null}
+          </div>
+        </InputBand>
+      );
+    case "keyboard": {
+      const keys = stringsOf(a.keys);
+      return (
+        <InputBand label="Keyboard" meta={keys.length ? "keys" : "text"}>
+          {keys.length ? <KeysReplay keys={keys} /> : <TypeReplay text={text(a.text)} />}
+        </InputBand>
+      );
+    }
+    case "new":
+    case "fork": {
+      const words = name === "new" ? text(a.brief) : text(a.task);
+      const carried = stringsOf(a.pointers);
+      return (
+        <>
+          <InputBand
+            label={name === "new" ? "Brief" : "Task"}
+            meta={name === "fork" && a.wait === false ? "runs on its own" : undefined}
+            aside={<CopyText text={words} what={name === "new" ? "brief" : "task"} />}
+          >
+            <p className="text-read leading-6 break-words whitespace-pre-wrap text-foreground">{words}</p>
+          </InputBand>
+          <InputBand label="Carries" meta={carriedCount(a.pointers)}>
+            {carried.length ? <PointerChips pointers={carried} /> : null}
+          </InputBand>
+        </>
+      );
+    }
+    case "join":
+    case "stop": {
+      const chats = stringsOf(a.chats);
+      const meta =
+        name === "stop"
+          ? "with every chat they forked"
+          : [a.first === true ? "the first to end" : "every one", a.timeout != null ? `at most ${text(a.timeout)} s` : ""].filter(Boolean).join(" · ");
+      return (
+        <InputBand label="Chats" meta={meta}>
+          <PointerChips pointers={chats} />
+        </InputBand>
+      );
+    }
+    case "tell":
+      return (
+        <InputBand label="Tell" meta={a.chat ? <PointerChip pointer={text(a.chat)} /> : undefined} aside={<CopyText text={text(a.text)} what="message" />}>
+          <p className="text-read leading-6 break-words whitespace-pre-wrap text-foreground">{text(a.text)}</p>
+        </InputBand>
+      );
+    case "ps":
+      return <InputBand label="Chats" meta="running now" />;
     default:
       return (
         <InputBand label="Arguments" aside={<CopyText text={json(a)} what="arguments" />}>
@@ -814,6 +958,170 @@ export function Segments({
   );
 }
 
+
+/** The step between two frames of a replay: a pointer's travel, a key's press. */
+const FRAME_MS = 320;
+/** The step between two typed letters: a quick typist's pace. */
+const LETTER_MS = 45;
+/** Enough of a typed text to watch it typed; the rest comes at once, as the desktop shows it. */
+const TYPED_CHARS = 40;
+/** Where the pointer starts in the sketch, as a share of the screen: its middle. */
+const MIDDLE = 0.5;
+/** The sketch's lines of text, as shares of the window's width. */
+const LINES = [0.8, 0.6, 0.9, 0.7, 0.5, 0.85, 0.65, 0.75];
+
+/** A replay's frame: it runs from 0 to `last` once the card comes into view, and shows `last` at once when motion is off. */
+function useReplay(last: number, ms: number) {
+  const box = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState(0);
+  const [plays, setPlays] = useState(0);
+  useEffect(() => {
+    const at = box.current;
+    if (!at) return;
+    if (stillness()) {
+      const still = requestAnimationFrame(() => setFrame(last));
+      return () => cancelAnimationFrame(still);
+    }
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      seen.disconnect();
+      let shown = 0;
+      setFrame(0);
+      timer = setInterval(() => {
+        shown += 1;
+        setFrame(shown);
+        if (shown >= last) clearInterval(timer);
+      }, ms);
+    }, { threshold: 0.4 });
+    seen.observe(at);
+    return () => {
+      seen.disconnect();
+      clearInterval(timer);
+    };
+  }, [last, ms, plays]);
+  return { box, frame, replay: () => setPlays((n) => n + 1) };
+}
+
+/** The replay's own button: it plays the act again. */
+function ReplayButton({ onClick }: { onClick: () => void }) {
+  return (
+    <Button variant="ghost" size="xs" className="self-start text-muted-foreground" onClick={onClick}>
+      <Icons.Replay aria-hidden />
+      Replay
+    </Button>
+  );
+}
+
+/** A mouse act replayed on a sketch of the screen: the pointer travels to its point, then clicks, double clicks, opens a menu or scrolls. */
+function MouseReplay({ action, x, y }: { action: string; x: number; y: number }) {
+  const { box, frame, replay } = useReplay(3, FRAME_MS);
+  // The act landed on this same desktop, so its point is a share of this window.
+  const screen = typeof window === "undefined" ? { width: x / MIDDLE, height: y / MIDDLE } : { width: window.innerWidth, height: window.innerHeight };
+  const [left, top] = [Math.min(Math.max(x / screen.width, 0), 1), Math.min(Math.max(y / screen.height, 0), 1)];
+  const moved = frame >= 1;
+  const pressed = frame >= 2 && action !== "move" && action !== "scroll";
+  const at = { left: `${(moved ? left : MIDDLE) * 100}%`, top: `${(moved ? top : MIDDLE) * 100}%` };
+  return (
+    <div ref={box} className="flex flex-col gap-2">
+      <div aria-label={`${action.replace("_", " ")} at x ${x}, y ${y}`} role="img" className="relative aspect-[16/10] max-w-md overflow-hidden rounded-md bg-inset ring-1 ring-border">
+        <div className="absolute inset-[8%] overflow-hidden rounded-sm bg-card shadow-card">
+          <div
+            className={cn(
+              "flex flex-col gap-2 p-4 transition-transform duration-(--motion-3) ease-(--motion-ease) motion-reduce:transition-none",
+              action === "scroll" && frame >= 2 && "-translate-y-1/3",
+            )}
+          >
+            {[...LINES, ...LINES].map((width, n) => (
+              <span key={n} className="h-1 rounded-full bg-border" style={{ width: `${width * 100}%` }} />
+            ))}
+          </div>
+        </div>
+        <svg aria-hidden className="absolute inset-0 size-full fill-none stroke-primary">
+          {pressed ? <circle cx={`${left * 100}%`} cy={`${top * 100}%`} r="8" strokeWidth="2" className="spent" /> : null}
+          {pressed && action === "double_click" && frame >= 3 ? <circle cx={`${left * 100}%`} cy={`${top * 100}%`} r="14" strokeWidth="2" className="spent" /> : null}
+        </svg>
+        {action === "right_click" && frame >= 3 ? (
+          <div aria-hidden className="absolute flex w-20 flex-col gap-1 rounded-sm bg-popover p-1 shadow-raised" style={{ left: `calc(${at.left} + 8px)`, top: `calc(${at.top} + 8px)` }}>
+            {LINES.slice(0, 3).map((width, n) => (
+              <span key={n} className="h-1 rounded-full bg-border" style={{ width: `${width * 100}%` }} />
+            ))}
+          </div>
+        ) : null}
+        <div aria-hidden className="absolute transition-[left,top] duration-(--motion-3) ease-(--motion-ease) motion-reduce:transition-none" style={at}>
+          <svg viewBox="0 0 24 24" className="size-4 fill-foreground stroke-background" strokeWidth="1.5" strokeLinejoin="round">
+            <path d="M1 1l15 11.5-7 .8L5.500 20z" />
+          </svg>
+        </div>
+      </div>
+      <ReplayButton onClick={replay} />
+    </div>
+  );
+}
+
+/** Keys replayed as keycaps: pressed one after another, held together, then let go. */
+function KeysReplay({ keys }: { keys: string[] }) {
+  const { box, frame, replay } = useReplay(keys.length + 1, FRAME_MS);
+  return (
+    <div ref={box} className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {keys.map((key, n) => (
+          <Kbd
+            key={key}
+            className={cn(
+              "h-8 min-w-8 px-2 text-ui shadow-card ring-1 ring-border transition-transform duration-(--motion-1) motion-reduce:transition-none",
+              frame > n && frame <= keys.length ? "translate-y-0.5 shadow-none" : "bg-card text-foreground",
+            )}
+          >
+            {CAP[key] ?? key}
+          </Kbd>
+        ))}
+      </div>
+      <ReplayButton onClick={replay} />
+    </div>
+  );
+}
+
+/** A text replayed as typed, letter by letter, with a caret while it types. */
+function TypeReplay({ text: typed }: { text: string }) {
+  const shown = Math.min(typed.length, TYPED_CHARS);
+  const { box, frame, replay } = useReplay(shown + 1, LETTER_MS);
+  const done = frame > shown;
+  return (
+    <div ref={box} className="flex flex-col gap-2">
+      <p className="min-h-8 rounded-md bg-card px-3 py-1 font-mono text-ui break-all whitespace-pre-wrap text-foreground ring-1 ring-input">
+        <span className="sr-only">{typed}</span>
+        <span aria-hidden>
+          {done ? typed : typed.slice(0, frame)}
+          {done ? null : <span className="ml-px inline-block h-4 w-px bg-foreground align-middle" />}
+        </span>
+      </p>
+      <ReplayButton onClick={replay} />
+    </div>
+  );
+}
+
+/** The service a call names, as a small token with its brand mark. */
+function ServiceToken({ service }: { service: string }) {
+  if (!service) return null;
+  return (
+    <Token>
+      <Mark slug={service} className="size-3" />
+      {service}
+    </Token>
+  );
+}
+
+/** Pointers as the model wrote them, `chat#…` or `result#…`, one chip each. */
+function PointerChips({ pointers }: { pointers: string[] }) {
+  return (
+    <div className="flex min-w-0 flex-wrap gap-2">
+      {pointers.map((p) => (
+        <PointerChip key={p} pointer={p} />
+      ))}
+    </div>
+  );
+}
 
 /** A shell script out of tool arguments — the `script` field, else "". */
 export function bashScriptOf(args: unknown): string {

@@ -4,7 +4,7 @@
 
 import type { Attachment } from "./chat-stream";
 
-export type FileKind = "pdf" | "sheet" | "docx" | "pptx" | "image" | "text" | "audio" | "video" | "diagram" | "board" | "excalidraw" | "package" | "other";
+export type FileKind = "pdf" | "sheet" | "docx" | "pptx" | "image" | "html" | "text" | "audio" | "video" | "diagram" | "board" | "excalidraw" | "package" | "other";
 
 /** Route a staged file to its viewer: content type first, the file extension
  *  as fallback (uploads without a type still land on the right viewer). */
@@ -30,6 +30,7 @@ export function kindOf(file: { content_type: string; name: string }): FileKind {
   if (type.includes("presentationml.presentation") || ext === "pptx") return "pptx";
   if (type.startsWith("image/") || ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"].includes(ext))
     return "image";
+  if (type === "text/html" || ext === "html") return "html";
   if (
     type.startsWith("text/") ||
     type.includes("json") ||
@@ -54,6 +55,7 @@ const VIEWS: Partial<Record<FileKind, string>> = {
   docx: "Docx",
   pptx: "Pptx",
   image: "Image",
+  html: "Html",
   text: "TextFile",
   audio: "Audio",
   video: "Video",

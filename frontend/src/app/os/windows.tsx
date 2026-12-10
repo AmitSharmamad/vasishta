@@ -134,7 +134,8 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
   { at: "maps", title: "Maps", show: () => ({ app: { kind: "maps" } }) },
   { at: "gallery", title: "Gallery", show: async () => ({ app: { kind: "gallery", files: await sandboxFiles() } }) },
   { at: "notepad", title: "Notepad", show: async () => ({ app: { kind: "notepad", files: await sandboxFiles() } }) },
-  { at: "browser", title: "Browser", show: () => ({ app: { kind: "browser" } }) },
+  // A page the agent wrote to open in a tab (`item`).
+  { at: "browser", title: "Browser", show: async (_, search) => ({ app: { kind: "browser", file: await itemOf(search) } }) },
   { at: "text-editor", title: "Text Editor", show: () => ({ app: { kind: "text-editor" } }) },
   { at: "spreadsheet", title: "Spreadsheet", show: () => ({ app: { kind: "spreadsheet" } }) },
   { at: "documents", title: "Documents", show: () => ({ app: { kind: "documents" } }) },

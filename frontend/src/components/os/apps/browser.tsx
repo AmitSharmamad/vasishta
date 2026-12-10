@@ -5,12 +5,16 @@
 // plays as in any browser; around it the window is ours: the tabs, back,
 // forward, reload and the address. A plain browser has no <webview> and most
 // sites refuse a frame, so there the address opens in a tab of that browser.
+// A page the agent wrote opens in a tab of its own, in a sandboxed frame with no
+// sign-in (gallery/html-view.tsx), in both.
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Icons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Working } from "@/components/motion";
+import { HtmlView } from "./gallery/html-view";
+import { fileUrl } from "@/lib/files";
 
 /** Where words that are not an address are looked up. */
 const SEARCH = "https://duckduckgo.com/?q=";
@@ -27,7 +31,8 @@ type Webview = HTMLElement & {
   getURL(): string;
 };
 
-type Tab = { id: number; url: string; title: string; loading: boolean; back: boolean; forward: boolean };
+/** A tab: a web address, or a page the agent wrote, fetched from `file`. */
+type Tab = { id: number; url: string; title: string; loading: boolean; back: boolean; forward: boolean; file: string | null };
 
 /** The address a typed line means: a URL as it is, a bare host with https, anything else a search. */
 function addressOf(line: string): string {
@@ -49,12 +54,23 @@ const hostOf = (url: string) => {
 const hasWebview = () => customElements.get("webview") !== undefined;
 const still = () => () => {};
 
-const blank = (id: number): Tab => ({ id, url: "", title: "New tab", loading: false, back: false, forward: false });
+const blank = (id: number): Tab => ({ id, url: "", title: "New tab", loading: false, back: false, forward: false, file: null });
 
-export function BrowserApp() {
-  const [tabs, setTabs] = useState<Tab[]>(() => [blank(1)]);
+type Page = { path: string; name: string };
+
+const pageTab = (id: number, page: Page): Tab => ({
+  ...blank(id),
+  url: page.name,
+  title: page.name,
+  file: fileUrl({ staged_file: page.path, name: page.name, content_type: "", bytes: 0 }),
+});
+
+export function BrowserApp({ file }: { file: Page | null }) {
+  const [tabs, setTabs] = useState<Tab[]>(() => [file ? pageTab(1, file) : blank(1)]);
   const [active, setActive] = useState(1);
   const made = useRef(1);
+  // The page last handed to the window: another one opens in a new tab beside the rest.
+  const shown = useRef(file?.path ?? null);
   // What is being typed in the address, for one tab; otherwise the address shows the tab's page.
   const [typing, setTyping] = useState<{ id: number; text: string } | null>(null);
   const inside = useSyncExternalStore(still, hasWebview, () => null);
@@ -79,6 +95,14 @@ export function BrowserApp() {
       document.removeEventListener("pointercancel", up, true);
     };
   }, []);
+
+  useEffect(() => {
+    if (!file || file.path === shown.current) return;
+    shown.current = file.path;
+    const fresh = pageTab(++made.current, file);
+    setTabs((all) => [...all, fresh]);
+    setActive(fresh.id);
+  }, [file]);
 
   const change = (id: number, part: Partial<Tab>) => setTabs((all) => all.map((t) => (t.id === id ? { ...t, ...part } : t)));
 
@@ -112,7 +136,7 @@ export function BrowserApp() {
     }
     const view = viewOf();
     if (view) view.src = url;
-    change(tab.id, { url, title: hostOf(url) });
+    change(tab.id, { url, title: hostOf(url), file: null });
     setTyping(null);
     address.current?.blur();
   };
@@ -211,15 +235,22 @@ export function BrowserApp() {
             className="h-8 pl-8"
           />
         </span>
-        <Button type="button" variant="ghost" size="icon-sm" aria-label="Open in your browser" disabled={!tab.url} onClick={() => window.open(tab.url, "_blank", "noopener")}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Open in your browser" disabled={!tab.url || tab.file !== null} onClick={() => window.open(tab.url, "_blank", "noopener")}>
           <Icons.External />
         </Button>
       </form>
 
       <div className="relative min-h-0 flex-1 bg-background">
+        {tabs.map((t) =>
+          t.file ? (
+            <div key={t.id} className={cn("absolute inset-0 flex flex-col", t.id !== active && "invisible", held && "pointer-events-none")}>
+              <HtmlView url={t.file} title={t.title} />
+            </div>
+          ) : null,
+        )}
         {inside
           ? tabs.map((t) =>
-              t.url ? (
+              t.url && !t.file ? (
                 <div
                   key={t.id}
                   ref={(place) => mount(t.id, place)}
@@ -228,7 +259,7 @@ export function BrowserApp() {
               ) : null,
             )
           : null}
-        {!tab.url || inside === false ? (
+        {!tab.file && (!tab.url || inside === false) ? (
           <div className="absolute inset-0 grid place-items-center p-6">
             <div className="flex max-w-sm flex-col items-center gap-3 text-center">
               <span className="grid size-12 place-items-center rounded-xl bg-secondary text-muted-foreground [&_svg]:size-6">

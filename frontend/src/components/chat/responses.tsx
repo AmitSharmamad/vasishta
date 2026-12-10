@@ -27,7 +27,7 @@ import { docHref } from "@/lib/search-url";
 import { cn } from "@/lib/utils";
 import { Clamp, Highlighted, JsonTree, cellFace, parseJson, tableOf, type Json } from "./code";
 import { Note, Ticket, TimerLine } from "./request";
-import { FileTiles } from "./tools/kit";
+import { FileTiles, plural } from "./tools/kit";
 import { Mark } from "@/lib/marks";
 import { FileMenu } from "@/components/os/apps/open-with";
 
@@ -201,6 +201,36 @@ export function outcomeOf(name: string, body: string, failed: boolean): string {
     case "Audio":
     case "Video":
       return body.trim().split("\n")[0] ?? "done";
+    case "web":
+      return outcomeOf("rest", body, failed);
+    case "grpc":
+      return rec && typeof rec.status === "string" ? rec.status : "done";
+    case "graphql": {
+      const errors = rec && Array.isArray(rec.errors) ? rec.errors.length : 0;
+      return [rec && typeof rec.status === "number" ? String(rec.status) : "", errors ? plural(errors, "error") : ""].filter(Boolean).join(" · ") || "done";
+    }
+    case "postgres":
+    case "sqlite":
+    case "mongodb": {
+      const error = asRecord(rec?.error);
+      if (error) return typeof error.code === "string" || typeof error.code === "number" ? String(error.code) : "failed";
+      if (n("documents") !== null) return plural(n("documents")!, "document");
+      if (n("rows") !== null) return plural(n("rows")!, "row");
+      return rec && typeof rec.rowcount === "number" ? `${rec.rowcount} affected` : "done";
+    }
+    case "new":
+      return "started";
+    case "fork":
+      return rec && typeof rec.state === "string" ? rec.state : "done";
+    case "join":
+    case "ps": {
+      const chats = parseJson(body);
+      return Array.isArray(chats) ? plural(chats.length, "chat") : "done";
+    }
+    case "stop":
+      return n("chats") !== null ? `${n("chats")} stopped` : "done";
+    case "tell":
+      return "told";
     default:
       return "done";
   }
@@ -364,6 +394,19 @@ function success(ctx: Ctx): Reading {
       return toolkit(ctx);
     case "Spawn":
       return spawned(ctx);
+    case "web": {
+      const response = restResponseOf(ctx.body);
+      return response ? restResponse(ctx, response) : rest(ctx);
+    }
+    case "grpc":
+      return grpc(ctx);
+    case "graphql":
+      return graphql(ctx);
+    case "postgres":
+    case "sqlite":
+      return statement(ctx);
+    case "mongodb":
+      return mongodb(ctx);
     case "Render":
       return { status: ok("Catalog"), views: [{ ...textView(ctx.body), label: "Catalog" }] };
     case "Audio":
@@ -702,6 +745,113 @@ function postgres(ctx: Ctx): { status: ReactNode; views: View[] } {
     return { status: ok(`${rowcount} row${rowcount === 1 ? "" : "s"} affected`), views: [] };
   }
   return generic(ctx);
+}
+
+/** What came back, in the views the REST card gives a body: a table, a tree,
+ *  the file it was kept in, the headers. Only the views; each tool says its own status. */
+function bodyViews(ctx: Ctx, body: Json | undefined, file: Json | undefined, headers: Json | undefined, failed: boolean): View[] {
+  const shown = restResponse(ctx, {
+    status: failed ? 500 : 200,
+    reason: "",
+    ms: null,
+    headers: Object.entries(asRecord(headers) ?? {}).map(([k, v]) => [k, String(v)]),
+    contentType: "",
+    body: body === null ? undefined : body,
+    staged: keptOf(file),
+  });
+  return shown.views;
+}
+
+/** The facts beside a status: how long it took. */
+function took(rec: { [key: string]: Json }): ReactNode {
+  return typeof rec.elapsed_ms === "number" ? <span>{rec.elapsed_ms} ms</span> : null;
+}
+
+/** A gRPC answer: its status by gRPC's own name, then the message as REST's body is shown. */
+function grpc(ctx: Ctx): Reading {
+  const rec = asRecord(parseJson(ctx.body));
+  if (!rec || !("elapsed_ms" in rec)) return generic(ctx);
+  const code = typeof rec.status === "string" ? rec.status : "no status";
+  const reason = typeof rec.reason === "string" ? rec.reason : "";
+  const failed = code !== "OK";
+  const status = (
+    <span className="flex items-center gap-3">
+      <State state={code} tone={failed ? "danger" : "success"} label={[code, failed ? reason : ""].filter(Boolean).join(" · ")} className="text-xs" />
+      {took(rec)}
+    </span>
+  );
+  return { status, views: bodyViews(ctx, rec.body, rec.file, rec.headers, failed) };
+}
+
+/** A GraphQL answer: the HTTP status, the data, and the errors apart, since 200 can carry them. */
+function graphql(ctx: Ctx): Reading {
+  const rec = asRecord(parseJson(ctx.body));
+  if (!rec || typeof rec.status !== "number") return generic(ctx);
+  const errors = Array.isArray(rec.errors) ? rec.errors : [];
+  const data = rec.data ?? rec.body;
+  const failed = rec.status >= 400 || (errors.length > 0 && (data === null || data === undefined));
+  const tone = failed ? "danger" : errors.length ? "warning" : "success";
+  const label = [`${rec.status} ${typeof rec.reason === "string" ? rec.reason : ""}`.trim(), errors.length ? plural(errors.length, "error") : ""].filter(Boolean).join(" · ");
+  const status = (
+    <span className="flex items-center gap-3">
+      <State state={String(rec.status)} tone={tone} label={label} className="text-xs" />
+      {took(rec)}
+    </span>
+  );
+  const views = bodyViews(ctx, data, rec.file, rec.headers, failed);
+  if (errors.length) views.unshift({ key: "errors", label: `Errors ${errors.length}`, long: JSON.stringify(errors).length > LONG, render: () => <JsonTree value={errors} /> });
+  return { status, views };
+}
+
+/** What a database said was wrong: its code, its words, and the detail and hint Postgres adds. */
+function databaseError(error: { [key: string]: Json }): Reading {
+  const code = typeof error.code === "string" || typeof error.code === "number" ? String(error.code) : "";
+  const named = typeof error.name === "string" ? error.name : "";
+  const lines = ["message", "detail", "hint"].map((k) => error[k]).filter((v): v is string => typeof v === "string" && v !== "");
+  return {
+    status: <State state="error" label={[code, named].filter(Boolean).join(" · ") || "Failed"} className="text-xs" />,
+    views: [
+      {
+        key: "error",
+        label: "Error",
+        long: false,
+        render: () => (
+          <div className="grid gap-1 border-l-2 border-danger pl-3">
+            {lines.map((line, i) => (
+              <p key={i} className={cn("text-ui leading-6 break-words", i === 0 ? "text-foreground" : "text-muted-foreground")}>
+                {line}
+              </p>
+            ))}
+          </div>
+        ),
+      },
+    ],
+  };
+}
+
+/** A Postgres or SQLite answer: its error, the file a large answer was kept in, else its rows. */
+function statement(ctx: Ctx): Reading {
+  const rec = asRecord(parseJson(ctx.body));
+  const error = asRecord(rec?.error);
+  if (error) return databaseError(error);
+  if (rec && keptOf(rec.file)) return { status: ok("kept in a file"), views: bodyViews(ctx, undefined, rec.file, undefined, false) };
+  return postgres(ctx);
+}
+
+/** A MongoDB answer: its error, else the documents a read found or the reply a command gave. */
+function mongodb(ctx: Ctx): Reading {
+  const rec = asRecord(parseJson(ctx.body));
+  if (!rec) return generic(ctx);
+  const error = asRecord(rec.error);
+  if (error) return databaseError(error);
+  const documents = Array.isArray(rec.documents) ? rec.documents : null;
+  const status = (
+    <span className="flex items-center gap-3">
+      {ok(documents ? plural(documents.length, "document") : "ok")}
+      {took(rec)}
+    </span>
+  );
+  return { status, views: bodyViews(ctx, documents ?? rec.body, rec.file, undefined, false) };
 }
 
 /** The sandbox's REPL text, back into its parts. */

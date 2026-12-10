@@ -1,6 +1,6 @@
 ---
 title: "unfold"
-description: "Bring a block's results back whole: give the pointer its fold replied with."
+description: "Bring a block's results back whole."
 ---
 
 ## Synopsis
@@ -11,13 +11,13 @@ unfold(block)
 
 ## Description
 
-Bring a block's results back whole: give the pointer its fold replied with.
+Bring a block's results back whole.
 
 ## Fields
 
 | Field | Type | Needed | What it is |
 |---|---|---|---|
-| `block` | string | yes | The block to unfold, fold#hash, as its fold replied. |
+| `block` | string | yes |  |
 
 ## Behaviour
 

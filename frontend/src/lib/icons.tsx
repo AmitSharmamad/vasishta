@@ -9,7 +9,6 @@
 // Stroke is set once for all of them in globals.css (`svg.lucide`).
 import {
   AlarmClock,
-  AlarmClockOff,
   AppWindow,
   Archive,
   ArrowDown,
@@ -23,9 +22,6 @@ import {
   AudioLines,
   Bell,
   BookOpen,
-  BookmarkCheck,
-  BookmarkPlus,
-  BookmarkX,
   Bot,
   Brain,
   BrainCircuit,
@@ -110,6 +106,7 @@ import {
   RotateCcw,
   RotateCw,
   Ruler,
+  Scan,
   ScrollText,
   Search,
   ShieldAlert,
@@ -122,7 +119,6 @@ import {
   Volume2,
   VolumeX,
   SquareCheck,
-  SquarePen,
   SquareTerminal,
   StepForward,
   Trash2,
@@ -156,19 +152,60 @@ import {
   ChessKnight,
   Grid3x3,
   Puzzle,
+  Activity,
+  Bomb,
+  BookOpenText,
+  Calendar,
+  ChartCandlestick,
+  Clapperboard,
+  FilePenLine,
+  Film,
+  GitMerge,
+  House,
+  Images,
+  Landmark,
+  Mail,
+  MessageCircleHeart,
+  MessagesSquare,
+  MousePointer2,
+  Music,
+  NotebookTabs,
+  Piano,
+  Plane,
+  Sheet,
+  SquareCode,
+  Umbrella,
+  Waypoints,
 } from "lucide-react";
 import {
   ActionSpace,
   Call,
+  ChatNew,
+  ChatStop,
+  ChatTell,
   ContextWindow,
   Door,
+  Forget,
   Grant,
+  Grpc,
+  Install,
   Kernel,
+  Mongodb,
   Pointer,
+  Postgres,
   Protocol,
+  Recall,
+  Remember,
+  Revise,
   Rings,
+  Sqlite,
   Syscall,
+  TimerAdd,
+  TimerOff,
+  Timers,
   Turn,
+  Uninstall,
+  Update,
   Upstream,
 } from "@/components/glyphs";
 
@@ -223,9 +260,9 @@ export const Icons = {
   Tools: Wrench, // tool calls as a whole · an unknown tool
   Notifications: Bell,
   Timer: AlarmClock, // a timer, the clock's trigger
-  TimerOff: AlarmClockOff, // a timer removed
+  TimerOff, // a timer removed
   Reminders: AlarmClock,
-  ReminderOff: AlarmClockOff, // a reminder cancelled
+  ReminderOff: TimerOff, // a reminder cancelled
   Schedule: CalendarClock, // a reminder's schedule
   List: ListTodo, // a list of pending things
   Loop: Orbit,
@@ -252,10 +289,10 @@ export const Icons = {
   Unfold: ChevronsUpDown,
   Offload: Archive,
   Read: ScrollText,
-  Remember: BookmarkPlus,
-  Recall: BookmarkCheck,
-  Forget: BookmarkX,
-  Revise: Pencil,
+  Remember, // memory's family: a bookmark, with the verb in its corner
+  Recall,
+  Forget,
+  Revise,
   Ask: MessageCircleQuestion,
   Done: FileCheck2,
   Stream: AudioLines,
@@ -313,12 +350,13 @@ export const Icons = {
   More: Ellipsis,
   Appearance: Palette, // Settings › Appearance: mode, look, background, motion
   AppGrid: Grip, // every app, as a phone or GNOME lays them out: the dock's Apps tile
-  NewChat: SquarePen,
+  NewChat: ChatNew, // a chat with a plus: the user's new chat and the agent's new tool alike
   Send: ArrowUp,
   Attach: Paperclip,
   Upload, // a file goes up to the app
   ZoomIn,
   ZoomOut,
+  Fit: Scan, // a zoomed view back to its whole
   Menu,
   Sidebar: PanelLeft, // the rail collapses · expands
 
@@ -369,6 +407,48 @@ export const Icons = {
   ActionSpace,
   Door, // where a person decides — drawn in saffron
   Grant,
+
+  // The tools' families: one base each, the verb a mark in its corner (components/glyphs.tsx).
+  Install, // services: a package
+  Update,
+  Uninstall,
+  TimerAdd, // timers: an alarm clock
+  Timers,
+  ChatTell, // chats as processes: a chat, with NewChat
+
+  ChatStop,
+  Processes: MessagesSquare, // every running chat
+  Join: GitMerge, // a forked chat comes back; the fork is Spawn's
+  Grpc, // a request, its answers as a stream
+  Graph: Waypoints, // a query over a graph
+  Postgres, // the databases: a cylinder, with what each holds in its corner (a table, a file, a document)
+  Sqlite,
+  Mongodb,
+  Python: SquareCode, // the sandbox's other language, beside Bash
+  Mouse: MousePointer2, // the agent's pointer
+
+  // The apps' own glyphs, each the one thing its app holds.
+  Images, // Gallery
+  Film, // Videos
+  Music,
+  Piano, // Raga
+  Activity, // System Monitor
+  Bomb, // Fuse
+  Manual: BookOpenText,
+  TextEditor: FilePenLine,
+  Sheet, // Spreadsheet, Sheets
+
+  // The packages' glyphs, for the apps installed from .agent files (apps.ts PACKAGES).
+  Bank: Landmark,
+  Calendar,
+  Home: House,
+  Insurance: Umbrella,
+  Cinema: Clapperboard,
+  Mail,
+  Notes: NotebookTabs,
+  Messages: MessageCircleHeart,
+  Market: ChartCandlestick,
+  Travel: Plane,
 } satisfies Record<string, IconType>;
 
 export type IconName = keyof typeof Icons;

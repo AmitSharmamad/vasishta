@@ -1,6 +1,6 @@
 ---
 title: "ps"
-description: "See which of your chats are running now: each one's chat#, whether it is this one, the chat it was forked from, the chats it forked, what it was asked and its calls still running."
+description: "Your chats running now."
 ---
 
 ## Synopsis
@@ -11,7 +11,7 @@ ps()
 
 ## Description
 
-See which of your chats are running now: each one's chat#, whether it is this one, the chat it was forked from, the chats it forked, what it was asked and its calls still running.
+Your chats running now.
 
 ## Fields
 

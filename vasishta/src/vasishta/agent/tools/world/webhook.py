@@ -20,12 +20,9 @@ from vasishta.world.services.service import Service
 
 NAME = "webhook"
 DESCRIPTION = (
-    "Listen to an installed service's events. Say what each one does: "
-    "notify the user with a message, run your code on it with the event as JSON in $EVENT, or "
-    "bring it back to this chat with the context you write, where you handle it. "
-    "For a service that creates webhooks through its API, pass its create call "
-    "from its documentation; our address and the signing secret are placed in it on the "
-    "server and never reach you. Asks the user first."
+    "Listen to an installed service's events; asks the user first. For a service that makes "
+    "webhooks through its API, give its create call as registration: our address and the "
+    "signing secret are put in it on the server."
 )
 
 

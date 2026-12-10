@@ -19,12 +19,9 @@ from vasishta.world.services.service import Service
 
 NAME = "grpc"
 DESCRIPTION = (
-    "Call a method of an installed gRPC service by name: one whose document says tool grpc. "
-    "Write the message as JSON, as the contract shapes it: a name under types stands for that "
-    "type's fields, and a name ending in ? may be left out. Returns status, reason, "
-    "elapsed_ms, headers and body, a list of replies where the contract says many; a field "
-    "left at its zero value is not in the body. Long bytes and an oversized body are kept as "
-    "files. Hosts are bound and credentials attached on the server; never send either."
+    "Send a gRPC call to an installed service, as its contract says: a name under types stands "
+    "for that type's fields, and a name ending in ? may be left out. A field at its zero value "
+    "is missing from the reply."
 )
 
 #: The service refused the credential it was handed.

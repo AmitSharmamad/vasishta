@@ -47,23 +47,13 @@ from vasishta.world.web.call import WebCall
 class Reason(BaseModel):
     """What every call carries first, whatever the tool: its reason."""
 
-    reason: str = Field(
-        min_length=1,
-        description="One line, in the user's words, on what this call is for. "
-        "It is what stands for the result once the result is folded.",
-    )
+    reason: str = Field(min_length=1)
 
 
 class Wait(BaseModel):
     """What a call on a tool that lasts may carry: whether its result is waited for."""
 
-    wait: bool = Field(
-        default=True,
-        description="Leave out to wait for the result, as every call does. Say false only for a "
-        "run that will take long while you have other work that does not need its result: the "
-        "call answers at once that it is running, and its result reaches you on its own when the "
-        "run ends, even after you have answered. Until that result arrives the run is not done.",
-    )
+    wait: bool = True
 
 
 @dataclass(frozen=True)

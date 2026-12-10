@@ -65,7 +65,7 @@ export function Pages({ url, open, what, page }: { url: string; open: Open; what
             <Icons.ZoomOut />
           </Button>
           <Button variant="ghost" size="icon-xs" onClick={() => opened.current?.fit()} aria-label="Reset zoom">
-            <Icons.Replay />
+            <Icons.Fit />
           </Button>
           <Button variant="ghost" size="icon-xs" onClick={() => opened.current?.viewer.zoomIn()} aria-label="Zoom in">
             <Icons.ZoomIn />

@@ -9,7 +9,7 @@ from vasishta.kernel.memory.call import Kept, RememberCall
 from vasishta.kernel.memory.memory import Memory
 
 NAME = "remember"
-DESCRIPTION = "Keep one body across chats, as a fact or a procedure; answers its id."
+DESCRIPTION = "Keep one memory; answers its id."
 
 
 async def remember[Row](

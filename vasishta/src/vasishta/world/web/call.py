@@ -8,26 +8,14 @@ from vasishta.world.protocols.rest.call import Body, Method, Query, RestCall, Sc
 class WebCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    method: Method | None = Field(
-        default=None, description="The operation's method, from the engine's documentation."
-    )
-    endpoint: str | None = Field(
-        default=None, description="Its path, as the documentation gives it. Never a URL."
-    )
+    method: Method | None = None
+    endpoint: str | None = Field(default=None, description="Never a URL.")
     path_params: dict[str, Scalar] = Field(default_factory=dict)
     query_params: Query = Field(default_factory=dict)
-    body: Body | None = Field(
-        default=None,
-        description="An object, or an array, as the engine's documentation shapes it; JSON by "
-        "default.",
-    )
+    body: Body | None = None
     headers: dict[str, str] = Field(default_factory=dict)
-    pin: bool = Field(
-        default=False,
-        description="Only to change the engine: true, with service, makes that installed "
-        "service answer the web from now on. Nothing is called. Asks the user first.",
-    )
-    service: str | None = Field(default=None, description="With pin only: the service to pin.")
+    pin: bool = False
+    service: str | None = Field(default=None, description="With pin only.")
 
     @model_validator(mode="after")
     def whole(self) -> "WebCall":

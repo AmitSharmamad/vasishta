@@ -1,6 +1,6 @@
 ---
 title: "stop"
-description: "Cut a chat you forked and no longer need, where it is; the chats it forked stop with it."
+description: "Stop chats you forked, and the chats they forked."
 ---
 
 ## Synopsis
@@ -11,13 +11,13 @@ stop(chats)
 
 ## Description
 
-Cut a chat you forked and no longer need, where it is; the chats it forked stop with it. What it already did stays done.
+Stop chats you forked, and the chats they forked.
 
 ## Fields
 
 | Field | Type | Needed | What it is |
 |---|---|---|---|
-| `chats` | list of string | yes | Chats this one forked, chat#hash each; theirs stop with them. |
+| `chats` | list of string | yes |  |
 
 ## Behaviour
 

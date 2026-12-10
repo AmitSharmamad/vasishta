@@ -57,7 +57,7 @@ export function MonitorApp({ running }: { running: Running }) {
           Chat activity today, by hour
           <Button variant="ghost" size="xs" onClick={() => router.refresh()}>
             <Icons.Retry />
-            Refresh
+            Reload
           </Button>
         </figcaption>
         <div className="flex h-24 items-end gap-1" role="img" aria-label={`Chat activity by hour; busiest hour has ${peak}`}>

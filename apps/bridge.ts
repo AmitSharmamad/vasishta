@@ -4,7 +4,8 @@
 // calls of the agent's tools (os/apps/rest.ts fetches /api/agent/tools/<name>)
 // go to the window over postMessage as a `call`, and come back as an
 // `answer` the window got by making the same request; the window answers only
-// the rest tool on the package's own service. An address outside the app
+// the tools that call a service (rest, grpc, graphql), on the package's own
+// service. An address outside the app
 // (Services, a chat, a github.com page) goes to the window as a `go`.
 // The page says `ready` once it listens, and the window answers with its `mode`,
 // light or dark, then again at each change.

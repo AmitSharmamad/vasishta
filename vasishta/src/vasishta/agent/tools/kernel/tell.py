@@ -4,9 +4,8 @@ from vasishta.kernel.process.call import TellCall
 
 NAME = "tell"
 DESCRIPTION = (
-    "Ask, redirect or report to another of your chats, your parent or one you forked: it takes "
-    "your words in before its next step, and one at rest starts again on them. A chat waiting "
-    "in fork or join is woken by it."
+    "Send words to another of your chats; it reads them before its next step, and one at "
+    "rest wakes."
 )
 
 __all__ = ["DESCRIPTION", "NAME", "TellCall"]

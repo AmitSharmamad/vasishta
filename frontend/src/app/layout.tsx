@@ -9,8 +9,7 @@ import { HandOffLayer } from "@/components/hand-off";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DesktopDoor } from "@/components/os/desktop-door";
 import { Appearance } from "@/lib/appearance";
-import { MODE_COOKIE, MOTION_COOKIE, THEME_COOKIE } from "@/lib/appearance-keys";
-import { JarvisHud } from "@/components/vasishta/jarvis-hud";
+import { MODE_COOKIE, MOTION_COOKIE } from "@/lib/appearance-keys";
 
 // The system's own faces, as the desktop has them: its sans for the
 // interface and the agent's answers, its mono for code and data. Nothing is
@@ -44,8 +43,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const jar = await cookies();
   const signedIn = jar.has(COOKIE);
   // Light or dark and the motion choice, as Settings › Appearance last left them (lib/appearance.tsx).
-  const jarvis = jar.get(THEME_COOKIE)?.value === "jarvis";
-  const mode = !jarvis && jar.get(MODE_COOKIE)?.value === "light" ? "light" : "dark";
+  const mode = jar.get(MODE_COOKIE)?.value === "light" ? "light" : "dark";
   const still = jar.get(MOTION_COOKIE)?.value === "reduce";
   // suppressHydrationWarning: a phone's password manager (Chrome's, for one)
   // stamps its own attributes on <html> and on credential forms before React
@@ -55,13 +53,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className="h-full antialiased"
       data-mode={mode}
-      data-theme={jarvis ? "jarvis" : undefined}
       data-motion={still ? "reduce" : undefined}
       suppressHydrationWarning
     >
       <body className="min-h-full">
         <Appearance />
-        <JarvisHud />
         <TooltipProvider delayDuration={300}>
           {/* The rail + the leaf, sharing one collapse state so the burger moves both. */}
           <Shell signedIn={signedIn}>{children}</Shell>

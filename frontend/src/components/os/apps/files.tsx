@@ -151,6 +151,7 @@ export function FilesBrowser({ memories }: { memories: MemoryRow[] }) {
                   )}
                 >
                   <span
+                    data-file-ext
                     className={cn(
                       "relative grid h-13 w-10.5 shrink-0 place-items-end justify-center rounded-sm pb-2 font-mono text-xs font-bold",
                       m.kind === "procedure" ? "bg-paused text-background" : "bg-foreground/85 text-background",

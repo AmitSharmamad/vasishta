@@ -27,7 +27,7 @@ const NAME_PX = 144;
 
 const VERB = { move: "Look", click: "Click", double_click: "Double click", right_click: "Right click", scroll: "Scroll", type: "Type", key: "" };
 const CLICKS = new Set<Act["kind"]>(["click", "double_click", "right_click"]);
-const CAP: Record<string, string> = { Meta: "⌘", Control: "Ctrl", Escape: "Esc", " ": "Space", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→" };
+export const CAP: Record<string, string> = { Meta: "⌘", Control: "Ctrl", Escape: "Esc", " ": "Space", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→" };
 
 const NONE: Shown[] = [];
 const listeners = new Set<() => void>();

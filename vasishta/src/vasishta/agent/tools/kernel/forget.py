@@ -9,7 +9,7 @@ from vasishta.kernel.memory.call import ForgetCall, Forgotten
 from vasishta.kernel.memory.memory import Memory
 
 NAME = "forget"
-DESCRIPTION = "Delete a memory by id, so it is never recalled again."
+DESCRIPTION = "Delete a memory."
 
 
 async def forget[Row](

@@ -1,6 +1,6 @@
 ---
 title: "forget"
-description: "Delete a memory by id, so it is never recalled again."
+description: "Delete a memory."
 ---
 
 ## Synopsis
@@ -11,7 +11,7 @@ forget(id)
 
 ## Description
 
-Delete a memory by id, so it is never recalled again.
+Delete a memory.
 
 ## Fields
 

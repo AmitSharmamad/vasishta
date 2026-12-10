@@ -13,11 +13,7 @@ from vasishta.world.services.search.search import read
 from vasishta.world.services.service import Service
 
 NAME = "fetch"
-DESCRIPTION = (
-    "Read operations of one installed service in full, by the keys search returned: "
-    "the call shape with every parameter and its type, each under its document#id, the pointer "
-    "you cite when you call it."
-)
+DESCRIPTION = "Read operations in full by the keys search gave, each under the document# you cite."
 
 
 def reads(call: BaseModel) -> bool:

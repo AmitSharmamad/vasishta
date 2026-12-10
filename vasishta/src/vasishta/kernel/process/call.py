@@ -16,54 +16,38 @@ class NewCall(BaseModel):
 
     brief: str = Field(
         min_length=1,
-        description="What the new chat starts from: the task, where it stands, what is decided.",
+        description="The task, where it stands, what is decided.",
     )
-    pointers: list[Result] = Field(
-        default_factory=list,
-        description="Results of this chat the new one will need, result#hash each.",
-    )
+    pointers: list[Result] = Field(default_factory=list)
 
 
 class ForkCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    task: str = Field(
-        min_length=1, description="What the forked chat does, and what it answers with."
-    )
-    pointers: list[Result] = Field(
-        default_factory=list,
-        description="Results of this chat the forked one will need, result#hash each.",
-    )
-    wait: bool = Field(
-        default=True,
-        description="Leave out to wait for its answer. Say false only when this chat has its own "
-        "work meanwhile: the call answers at once, and the answer reaches you on its own.",
-    )
+    task: str = Field(min_length=1, description="What it does, and what it answers with.")
+    pointers: list[Result] = Field(default_factory=list)
+    wait: bool = True
 
 
 class JoinCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    chats: list[Chat] = Field(min_length=1, description="The chats to wait for, chat#hash each.")
-    first: bool = Field(default=False, description="True: back as soon as one of them ends.")
-    timeout: int | None = Field(
-        default=None, ge=1, description="Seconds at most; back with where each one stands."
-    )
+    chats: list[Chat] = Field(min_length=1)
+    first: bool = False
+    timeout: int | None = Field(default=None, ge=1, description="Seconds.")
 
 
 class StopCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    chats: list[Chat] = Field(
-        min_length=1, description="Chats this one forked, chat#hash each; theirs stop with them."
-    )
+    chats: list[Chat] = Field(min_length=1)
 
 
 class TellCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    chat: Chat = Field(description="The chat to tell, chat#hash.")
-    text: str = Field(min_length=1, description="What it is told, in your words.")
+    chat: Chat
+    text: str = Field(min_length=1)
 
 
 class PsCall(BaseModel):

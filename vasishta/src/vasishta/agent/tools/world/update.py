@@ -8,20 +8,12 @@ from pydantic import BaseModel
 from vasishta.agent.tools.traits import Traits
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
-from vasishta.world.services.registry import PLUGS
 from vasishta.world.services.update import UpdateCall, Updated, updated
 
 NAME = "update"
 DESCRIPTION = (
-    "Update installed services from specs you author in this chat: a list of name and file, one "
-    "tool for all; give every service of a batch in one call. Write the spec with python under "
-    "$OUT and give the /files path it comes back as. "
-    + " ".join(f"For {tool}, the spec is {plug.takes}." for tool, plug in PLUGS.items())
-    + " Only the documents change: operations are added, changed and dropped as the spec says. "
-    "The sign-in, the hosts and every stored credential stay as they are, whatever the spec "
-    "says of them. dry_run counts the changes and writes nothing; a real update asks the user "
-    "once for the batch. The reply is a row per name: updated, with how many documents it "
-    "adds, changes and drops, or refused with the reason."
+    "Replace installed services' documents from new specs, written as install says. Their "
+    "sign-in, hosts and credentials stay, whatever the spec says."
 )
 
 

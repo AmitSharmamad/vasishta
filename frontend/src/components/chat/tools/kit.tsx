@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { DEFAULT_APPS, appHref, type AppView } from "@/components/os/apps/media";
 import { FileMenu, packageFor, packageHref } from "@/components/os/apps/open-with";
 import { AppIcon } from "@/components/os/apps/sandbox";
+import { PACKAGES } from "@/components/os/apps";
 import { useOpenHref } from "@/components/os/open";
 import { usePackages } from "@/components/os/packages";
 import { cellFace, type Json } from "../code";
@@ -324,6 +325,12 @@ export function recordsGrid(records: { [key: string]: Json }[]): { columns: stri
 
 // --- files -----------------------------------------------------------------------
 
+/** The glyph of the installed package a file opens in, as the dock wears it. */
+function OwnIcon({ name }: { name: string }) {
+  const Icon = PACKAGES[name] ?? Icons.AppGrid;
+  return <Icon className="size-5" />;
+}
+
 function fileGlyph(type: string) {
   if (type.startsWith("image/")) return Icons.FileImage;
   if (type.startsWith("video/")) return Icons.FileVideo;
@@ -397,7 +404,7 @@ export function FileCards({ files, onOpenFile }: { files: Attachment[]; onOpenFi
               >
                 {own ? (
                   <span data-app-icon data-app={own.name} className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground" aria-hidden>
-                    <Icons.AppGrid className="size-5" />
+                    <OwnIcon name={own.name} />
                   </span>
                 ) : view ? (
                   <AppIcon view={view} className="size-10" />

@@ -1,6 +1,6 @@
 ---
 title: "remember"
-description: "Keep one body across chats, as a fact or a procedure; answers its id."
+description: "Keep one memory; answers its id."
 ---
 
 ## Synopsis
@@ -11,14 +11,14 @@ remember(body, kind?)
 
 ## Description
 
-Keep one body across chats, as a fact or a procedure; answers its id.
+Keep one memory; answers its id.
 
 ## Fields
 
 | Field | Type | Needed | What it is |
 |---|---|---|---|
-| `body` | string | yes | The one thing to keep, in the user's words. |
-| `kind` | string | no | A fact is data; a procedure is a how-to. |
+| `body` | string | yes | In the user's words. |
+| `kind` | string | no |  |
 
 ## Behaviour
 

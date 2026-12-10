@@ -30,22 +30,13 @@ GRACE_S = 5
 class PythonCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    code: str = Field(
-        min_length=1,
-        description="Python source, run as a script. Read the files you were given by their "
-        "paths; print what you need to know; write any output file under $OUT.",
-    )
+    code: str = Field(min_length=1)
 
 
 class BashCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    script: str = Field(
-        min_length=1,
-        description="A shell script, run by sh. Read the files you were given by their paths, "
-        "and the user's mounted folders under /host; print what you need to know; write any "
-        "output file under $OUT.",
-    )
+    script: str = Field(min_length=1)
 
 
 class Run(BaseModel):

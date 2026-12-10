@@ -18,15 +18,12 @@ from vasishta.world.services.registry import PLUGS
 
 NAME = "install"
 DESCRIPTION = (
-    "Install services from specs you author in this chat, or update installed ones: a list of "
-    "name and file, one tool for all; give every service of a batch in one call. Write the "
-    "spec with python under $OUT and give the /files path it comes back as. "
+    "Install services from specs, one tool a batch, or .agent packages. Write a spec with python "
+    "under $OUT. "
     + " ".join(f"For {tool}, the spec is {plug.takes}." for tool, plug in PLUGS.items())
-    + " Or install .agent packages by their /files paths: each a zip whose manifest.json names "
-    "it (name, version, description) and holds a service (a service/ file of config, auth and "
-    "documents), an app (entry under app/, opens, default_for), or both. "
-    "dry_run checks everything and writes nothing; a real install asks the user once for "
-    "the batch. The reply is a row per install: installed, or refused with the reason."
+    + " A package is a zip whose manifest.json names it (name, version, description) and holds "
+    "a service (a service/ file of config, auth and documents), an app (entry under app/, opens, "
+    "default_for), or both."
 )
 
 

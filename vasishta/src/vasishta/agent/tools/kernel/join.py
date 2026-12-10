@@ -3,10 +3,6 @@
 from vasishta.kernel.process.call import JoinCall
 
 NAME = "join"
-DESCRIPTION = (
-    "Have the answers of chats you forked without waiting, or of any of your chats: waits until "
-    "they end, or the first of them, or the time runs out. Answers each one's chat#, where it "
-    "stands and its answer."
-)
+DESCRIPTION = "Wait for your chats' answers: all, or the first with first."
 
 __all__ = ["DESCRIPTION", "NAME", "JoinCall"]

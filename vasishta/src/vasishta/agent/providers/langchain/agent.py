@@ -15,6 +15,7 @@ from langgraph.graph.state import CompiledStateGraph
 
 from vasishta.agent.providers.langchain.citations import Citations
 from vasishta.agent.providers.langchain.interrupts import Interrupts
+from vasishta.agent.providers.langchain.load import Load
 from vasishta.agent.providers.langchain.lookup import Lookup
 from vasishta.agent.providers.langchain.model import MODELS, model
 from vasishta.agent.providers.langchain.pointers import Pointers
@@ -90,6 +91,7 @@ def graphs(host: Host, checkpointer: BaseCheckpointSaver[str]) -> tuple[Graph, d
         SignIn(),
         Citations(host, connections),
         Interrupts(),
+        Load(),
     ]
     if config.window:
         kept.insert(2, Pointers(config.window_tokens))

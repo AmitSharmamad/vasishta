@@ -4,6 +4,7 @@
 // same before and after it is sent. A right click opens it, or copies it as
 // it is or as a Markdown link.
 import { Menu, copyItem } from "@/components/app/menu";
+import { Icons } from "@/lib/icons";
 
 /** The pill's classes, shared with the composer's CodeMirror widget. */
 export const CHIP_CLASS =
@@ -36,9 +37,7 @@ export function LinkChip({ href }: { href: string }) {
       ]}
     >
       <a href={href} target="_blank" rel="noreferrer" title={href} className={`${CHIP_CLASS} hover:border-foreground/30`}>
-        <span aria-hidden className="text-faint">
-          ↗
-        </span>
+        <Icons.External aria-hidden className="size-3 shrink-0 text-faint" />
         <span className="truncate">{chipLabel(href)}</span>
       </a>
     </Menu>

@@ -149,7 +149,7 @@ export function MusicApp({ raw, props, files }: { raw: string | null; props: Rec
         ) : (
           <div className="flex max-w-xs flex-col items-center gap-4 text-center">
             <span data-app-icon data-app="music" className="grid size-24 place-items-center rounded-3xl bg-secondary text-muted-foreground [&_svg]:size-10">
-              <Icons.FileAudio />
+              <Icons.Music />
             </span>
             <h2 className="type-h2">Nothing playing</h2>
             <p className="text-ui text-muted-foreground">
@@ -183,7 +183,7 @@ function TrackRow({ track, current, playing }: { track: Track; current: boolean;
       className={cn("h-auto w-full justify-start gap-3 rounded-lg p-2 text-left font-normal whitespace-normal", current && "bg-wash")}
     >
       <span data-app-icon data-app="music" className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground [&_svg]:size-4">
-        {playing ? <MiniBars /> : <Icons.FileAudio />}
+        {playing ? <MiniBars /> : <Icons.Music />}
       </span>
       <span className="flex min-w-0 flex-col">
         <span className={cn("truncate text-ui", current && "font-medium")}>{track.label}</span>
@@ -307,7 +307,7 @@ function Player({
         onEnded={() => next && go(next.href)}
       />
       <div data-app-icon data-app="music" className="relative grid aspect-square w-full max-w-64 place-items-center overflow-hidden rounded-3xl bg-secondary text-muted-foreground shadow-raised">
-        <Icons.FileAudio className={cn("size-16 transition-transform duration-500 ease-(--motion-ease) motion-reduce:transition-none", playing && "scale-90 -translate-y-4")} aria-hidden />
+        <Icons.Music className={cn("size-16 transition-transform duration-500 ease-(--motion-ease) motion-reduce:transition-none", playing && "scale-90 -translate-y-4")} aria-hidden />
         <div ref={bars} aria-hidden className={cn("absolute inset-x-6 bottom-6 flex h-16 items-end justify-between transition-opacity duration-300", playing ? "opacity-100" : "opacity-40")}>
           {Array.from({ length: BARS }, (_, i) => (
             <span key={i} className="h-full w-[3px] origin-bottom rounded-full bg-current transition-transform duration-75" style={{ transform: "scaleY(0.08)" }} />

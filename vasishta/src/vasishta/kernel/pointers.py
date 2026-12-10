@@ -20,19 +20,14 @@ class Fold(BaseModel):
 class FoldCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    first: Readable = Field(
-        description="The message to fold, by its pointer; for a range, where it starts."
-    )
-    last: Readable | None = Field(
-        default=None,
-        description="Only for a range: where it ends; every result between is folded too.",
-    )
+    first: Readable
+    last: Readable | None = None
 
 
 class UnfoldCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    block: Block = Field(description="The block to unfold, fold#hash, as its fold replied.")
+    block: Block
 
 
 class ReadCall(BaseModel):
@@ -40,13 +35,9 @@ class ReadCall(BaseModel):
 
     pointer: Readable | None = Field(
         default=None,
-        description="A message to read by its pointer, an event's too, here or in a chat this one "
-        "came from; none for the table.",
+        description="Here or in a chat this one came from.",
     )
-    chat: Chat | None = Field(
-        default=None,
-        description="Another chat, chat#hash as its opening line names it, for its table.",
-    )
+    chat: Chat | None = None
 
 
 def fold(first: str, last: str | None, reason: str) -> Fold:

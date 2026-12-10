@@ -36,7 +36,7 @@ import {
   type InjectedMemory,
   type Usage,
 } from "@/lib/chat-stream";
-import { isGlobal } from "@/lib/pauses";
+import { buttonsOf, isGlobal } from "@/lib/pauses";
 import type { PermissionDecision } from "@/lib/permission";
 import { ContinuedLine, OpeningCard } from "./continued";
 import { Step, seconds } from "./steps";
@@ -803,11 +803,11 @@ export function AccessCard({
 }
 
 /** A model step's tool calls waiting on the user under the permission mode.
- *  Each call reads as the model made it; one call takes Approve / Reject, several
- *  take a say each (or all at once) and go back together, in call order — a
- *  rejected call reaches the model as refused and is not retried. A call that
- *  changes the whole machine is asked in the desktop's dialog (lib/pauses.ts),
- *  and the card only points there. Decided, or left behind by a newer message, it settles into the calls
+ *  Each call reads as the model made it; one call takes its own two buttons
+ *  (buttonsOf: Schedule, Unschedule, Click…), several take one word for all of
+ *  them, since the agent runs them all or none. A call that changes the whole
+ *  machine is asked in the desktop's dialog (lib/pauses.ts), and the card only
+ *  points there. Decided, or left behind by a newer message, it settles into the calls
  *  and what was said. */
 export function PermissionCard({
   entry,
@@ -824,14 +824,10 @@ export function PermissionCard({
   // A call that changes the whole machine is asked in the desktop's dialog only.
   const drawn = entry.calls.some(isGlobal);
   const { checks } = usePointers();
-  const [picked, setPicked] = useState<(PermissionDecision | undefined)[]>(() => entry.calls.map(() => undefined));
   const send = (decisions: PermissionDecision[]) => {
     if (!busy) onDecide(decisions);
   };
   const every = (decision: PermissionDecision) => send(entry.calls.map(() => decision));
-  const pick = (i: number, decision: PermissionDecision) =>
-    setPicked((prev) => prev.map((d, j) => (j === i ? decision : d)));
-  const ready = picked.every((d): d is PermissionDecision => d !== undefined);
   const single = entry.calls.length === 1;
   if (!live) {
     const decided = entry.decided ?? [];
@@ -885,6 +881,7 @@ export function PermissionCard({
   const install = onlyName === "install" ? installOf(only!.args) : null;
   const uninstall = onlyName === "uninstall" ? uninstallOf(only!.args) : null;
   const update = onlyName === "update" ? updateOf(only!.args) : null;
+  const buttons = only ? buttonsOf({ tool: onlyName, args: only.args }) : null;
   return (
     <WaitCard
       glyph={only ? <CallMark tool={onlyName} args={only.args} /> : <Icons.AskPermission className="size-3.5" aria-hidden />}
@@ -911,30 +908,22 @@ export function PermissionCard({
       actions={
         drawn ? (
           <span className="text-ui text-muted-foreground">Waiting for you in the dialog</span>
-        ) : single ? (
+        ) : buttons ? (
           <>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => every("reject")}>
-              {install ? (install.dry ? "Don't check" : "Don't install") : uninstall ? "Don't uninstall" : update ? (update.dry ? "Don't check" : "Don't update") : "Reject"}
+              {buttons.no}
             </Button>
-            <Button size="sm" disabled={busy} onClick={() => every("approve")}>
-              {install ? (install.dry ? "Check" : "Install") : uninstall ? "Uninstall" : update ? (update.dry ? "Check" : "Update") : "Allow"}
+            <Button size="sm" variant={buttons.deletes ? "destructive" : "default"} disabled={busy} onClick={() => every("approve")}>
+              {buttons.yes}
             </Button>
           </>
         ) : (
           <>
-            {!ready ? (
-              <span className="mr-auto text-ui text-muted-foreground tabular-nums">
-                {picked.filter((d) => d !== undefined).length} of {entry.calls.length} decided
-              </span>
-            ) : null}
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => every("reject")}>
-              Reject all
+              Don&apos;t do any
             </Button>
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => every("approve")}>
-              Allow all
-            </Button>
-            <Button size="sm" disabled={busy || !ready} onClick={() => ready && send(picked)}>
-              Send
+            <Button size="sm" disabled={busy} onClick={() => every("approve")}>
+              Do all {entry.calls.length}
             </Button>
           </>
         )
@@ -963,9 +952,7 @@ export function PermissionCard({
             tool={call.tool}
             args={call.args}
             review={call.review}
-            said={single ? undefined : picked[i]}
             busy={busy}
-            onPick={single || drawn ? undefined : (decision) => pick(i, decision)}
           />
         ))}
       </ul>

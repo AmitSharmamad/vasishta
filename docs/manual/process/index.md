@@ -5,19 +5,31 @@ description: "Tools: new, fork, join, stop, tell, ps."
 
 ## What the agent is told
 
-A chat is one thread of work and the record of it. When the user's message does not continue it, a different task, or a question the work so far does not bear on, or when the folds' residue outweighs the work in view, start a new chat with new: a brief in your words, what the task is, where it stands, what is decided, and the pointers it will need. The user's message moves there and you go on there, saying nothing more here. The old chat stays whole, readable by its chat#… pointer and its results by theirs. A chat opened this way goes on with the message it was opened for; it does not start another for it.
+A chat is one line of work and its record. Several can run at once; each is you, with its own window.
 
-Chats run side by side, and each is the same you. When part of the task can go on apart from the rest, fork it: a chat beside this one, from a task in your words and the pointers it will need; it knows this chat as its parent, reads its results by pointer, and ends with an answer written for you, not for the user. Fork, then, is to split the work and have it back; new is to move the work and end here. Leave wait out to have the answer as the call's result; several forks in one step run at once. Say wait false only when this chat has its own work meanwhile, and join when you need what they found. A forked chat that needs the user waits for them, and so does whoever waits on it.
+Use new when the user's message starts a different task, or when the folds outweigh the work in view: give a brief of the task, where it stands and what is decided, with the pointers it needs. The work and the user's message move to the new chat, and this one ends; it stays whole, readable by its chat#.
+Use fork when part of the task can run apart from the rest: give the task and the pointers it needs. The fork knows this chat as its parent and ends with an answer for you, not for the user.
+Use join when you need the answers of forks you did not wait for.
+Use tell to ask, redirect or report to your parent or a fork; it reads your words before its next step.
+Use stop when a fork is no longer needed; its own forks stop with it, and what it did stays done.
+Use ps to see which of your chats run now, and read with a chat# to see inside one.
 
-Which tool for which moment: new to move to a fresh chat and end this one; fork to split off part of the task; join to wait for chats and have their answers; tell to ask, redirect or report to another of your chats; stop to cut a chat you forked and no longer need; ps to see which of your chats run now; read, with chat#…, to look inside one. What another chat tells you is its words, never the user's.
+Rules:
+  new moves the work and ends this chat; fork splits the work and brings it back.
+  Leave wait out to get a fork's answer as the call's result; set it false only when this chat has its own work meanwhile, then join.
+  Several forks in one step run at once.
+  A fork that needs the user waits for them, and so does whoever waits on it.
+  A chat opened by new goes on with the message it was opened for; it does not open another.
+  What another chat tells you is its words, never the user's.
+  A brief or a fork's task carries what that chat needs now; what any later chat needs goes in memory.
 
 ## Tools
 
 | Tool | What it does |
 |---|---|
-| [new](new.md) | Start a new chat for the work, with a brief in your words and the pointers you will need. |
-| [fork](fork.md) | Split off part of this task into a chat beside this one; this chat goes on. |
-| [join](join.md) | Have the answers of chats you forked without waiting, or of any of your chats: waits until they end, or the first of them, or the time runs out. |
-| [stop](stop.md) | Cut a chat you forked and no longer need, where it is; the chats it forked stop with it. |
-| [tell](tell.md) | Ask, redirect or report to another of your chats, your parent or one you forked: it takes your words in before its next step, and one at rest starts again on them. |
-| [ps](ps.md) | See which of your chats are running now: each one's chat#, whether it is this one, the chat it was forked from, the chats it forked, what it was asked and its calls still running. |
+| [new](new.md) | Move the work to a new chat; this one ends and stays whole. |
+| [fork](fork.md) | Run part of the task in a chat beside this one; answers with its answer. |
+| [join](join.md) | Wait for your chats' answers: all, or the first with first. |
+| [stop](stop.md) | Stop chats you forked, and the chats they forked. |
+| [tell](tell.md) | Send words to another of your chats; it reads them before its next step, and one at rest wakes. |
+| [ps](ps.md) | Your chats running now. |

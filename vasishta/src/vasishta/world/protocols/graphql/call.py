@@ -21,19 +21,14 @@ def operation(query: str) -> OperationDefinitionNode:
 class GraphqlCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    service: str = Field(description="The installed service to call, by name.")
+    service: str
     query: str = Field(
-        description="One query or mutation in GraphQL, with one top-level field, the one its "
-        "document names, and the fields you want back. Values go in variables: "
-        "'query($id: ID!) { issue(id: $id) { title } }'."
+        description="One top-level field, the one the document names; values go in variables."
     )
-    variables: dict[str, JsonValue] = Field(
-        default_factory=dict, description="One value per variable the query declares, as JSON."
-    )
+    variables: dict[str, JsonValue] = Field(default_factory=dict)
     headers: dict[str, str] = Field(
         default_factory=dict,
-        description="Extra headers; a name passes only when the service allows it. Credentials "
-        "are attached on the server.",
+        description="A name passes only where the service allows it.",
     )
 
     @field_validator("query")

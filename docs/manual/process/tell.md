@@ -1,6 +1,6 @@
 ---
 title: "tell"
-description: "Ask, redirect or report to another of your chats, your parent or one you forked: it takes your words in before its next step, and one at rest starts again on them."
+description: "Send words to another of your chats; it reads them before its next step, and one at rest wakes."
 ---
 
 ## Synopsis
@@ -11,14 +11,14 @@ tell(chat, text)
 
 ## Description
 
-Ask, redirect or report to another of your chats, your parent or one you forked: it takes your words in before its next step, and one at rest starts again on them. A chat waiting in fork or join is woken by it.
+Send words to another of your chats; it reads them before its next step, and one at rest wakes.
 
 ## Fields
 
 | Field | Type | Needed | What it is |
 |---|---|---|---|
-| `chat` | string | yes | The chat to tell, chat#hash. |
-| `text` | string | yes | What it is told, in your words. |
+| `chat` | string | yes |  |
+| `text` | string | yes |  |
 
 ## Behaviour
 

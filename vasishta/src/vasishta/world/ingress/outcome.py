@@ -49,8 +49,7 @@ class Agent(BaseModel):
     kind: Literal["agent"] = "agent"
     context: str = Field(
         min_length=1,
-        description="What to do with each event when it arrives in this chat, and all it needs "
-        "to know then, for this chat may have moved on by the time it comes.",
+        description="All its handling needs; this chat may have moved on by then.",
     )
 
     async def run[Row](self, host: Host, connection: AsyncConnection[Row], event: Event) -> Event:

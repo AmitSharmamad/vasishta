@@ -12,12 +12,10 @@ from vasishta.world.ingress.outcome import Outcome
 class ScheduleCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    id: TimerPointer | None = Field(
-        default=None, description="To change a timer: its id. Leave out to make a new one."
-    )
-    label: str = Field(min_length=1, description="A short name for this timer, the user's.")
-    cron: str = Field(description="When it fires: five fields, minute to weekday, in UTC.")
-    outcome: Outcome = Field(description="What each fire does: notify, action, or agent.")
+    id: TimerPointer | None = None
+    label: str = Field(min_length=1, description="The user's name for it.")
+    cron: str = Field(description="Five fields, minute to weekday, in UTC.")
+    outcome: Outcome
 
     @field_validator("cron")
     @classmethod
@@ -32,9 +30,7 @@ class ScheduleCall(BaseModel):
 class ScheduledCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    query: str | None = Field(
-        default=None, description="What you are looking for, in your words; leave out for all."
-    )
+    query: str | None = None
     count: int = Field(default=10, ge=1, le=50)
 
 

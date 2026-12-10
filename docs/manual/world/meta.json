@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "search",
+    "fetch",
+    "install",
+    "update",
+    "uninstall",
+    "rest",
+    "grpc",
+    "graphql",
+    "web"
+  ]
+}

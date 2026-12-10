@@ -24,51 +24,15 @@ import { PHOTOS, type Photo } from "./wallpapers";
 export type View = "human" | "agent";
 
 /** How the app looks (Settings › Appearance): light or dark and how much moves,
- *  on the whole app (<html data-mode data-motion>, lib/appearance.tsx); then the
- *  desktop's look, its background and colour, the options a look has, and the
- *  face, each landing on the desktop as a data attribute that os.css reads. */
+ *  on the whole app (<html data-mode data-motion>, lib/appearance.tsx); then what
+ *  sits behind the desktop, which vasishta.css and os.css draw. */
 export type Theme = {
-  /** The whole app's palette: Vasishta's own, or Jarvis, a heads-up display in arc-reactor blue (always dark). */
-  palette: "vasishta" | "jarvis";
   /** Dark, light, or whatever the system says. */
   mode: "dark" | "light" | "system";
   /** Whatever the system asks, or always still. */
   motion: "system" | "reduce";
-  /** The theme colour: the background draws in it and every surface takes a breath of it.
-   *  Custom is Halo's own three lights (haloCustom). */
-  hue: "graphite" | "ocean" | "forest" | "plum" | "ember" | "custom";
-  /** Halo: frosted surfaces over a ground lit by the theme colour (components/os/halo.tsx); it
-   *  wears Glass's frost under the hood, so "glass" stays a value the desktop draws, never one
-   *  offered (it and Minimal were retired on 2026-11-02 and move to Halo when read).
-   *  Slate: the solid desktop, no transparency. Parchment: paper by torchlight.
-   *  Retro: the old desktops in neon, an arcade after dark, with a few things to find.
-   *  Vasishta: the desktop's own: an ink system, paper apps, a colour an app (components/os/vasishta.css).
-   *  Minimal: a page and its words, as Notion keeps it: no backgrounds, no shadows, no colour. */
-  look: "halo" | "slate" | "glass" | "parchment" | "retro" | "notebook" | "zen" | "minimal" | "arch" | "vasishta";
-  /** Halo: how strongly the desktop is lit. */
-  haloLight: "subtle" | "balanced" | "vivid";
-  /** Halo: whether the light shows faintly through the windows. */
-  haloWindows: "on" | "off";
-  /** Halo: the theme colour on the dock's open-app marks, the window in front and the current tab. */
-  haloAccents: "on" | "off";
-  /** Halo's custom theme: its key, counter and bridge lights, and where they sit. */
-  haloCustom: { a: string; b: string; c: string; layout: "corners" | "horizon" | "diagonal" | "centre" | "sunset" };
-  /** Retro: the screen's scanlines, or a clean glass. */
-  scanlines: "on" | "off";
-  /** What sits behind the chat and the windows (Slate and Glass): drawn in the colour, or a photograph (lib/wallpapers.ts). */
-  wallpaper: "plain" | "mesh" | "horizon" | "grain" | "lines" | "grid" | Photo;
-  /** Glass: how much the bars, the composer and windows blur what is behind them. */
-  blur: "light" | "medium" | "heavy";
-  /** Glass: whether a window's page is glass too, or solid for reading. */
-  contents: "glass" | "solid";
-  /** Parchment: a flickering torch, a steady lamp, or plain daylight. */
-  light: "torch" | "lamp" | "daylight";
-  /** Where the dock sits: down the left edge, along the bottom, or down the right edge. A phone always has it at the foot. */
-  dock: "left" | "bottom" | "right";
-  /** Whether the dock stays, or slides away until the pointer reaches its edge (or the keyboard reaches it), giving windows the whole width. */
-  dockHide: "never" | "auto";
-  /** The face for the desktop's interface. */
-  face: "ubuntu" | "vasishta" | "instrument" | "manrope" | "onest" | "system" | "newsreader" | "garamond";
+  /** What sits behind the chat and the windows: the rings drawn for the desktop, or a photograph (lib/wallpapers.ts). */
+  wallpaper: "rings" | Photo;
 };
 
 export type Prefs = {
@@ -110,23 +74,18 @@ export const PREF_DEFAULTS: Prefs = {
   thoughtsDirection: "down",
   desktop: true,
   shortcuts: { on: true, off: [] },
-  theme: { palette: "vasishta", mode: "dark", motion: "system", hue: "graphite", look: "vasishta", haloLight: "balanced", haloWindows: "on", haloAccents: "off", haloCustom: { a: "#7c98ce", b: "#e2ac60", c: "#6c749c", layout: "corners" }, wallpaper: "plain", blur: "medium", contents: "glass", light: "torch", scanlines: "on", dock: "left", dockHide: "auto", face: "ubuntu" },
+  theme: { mode: "dark", motion: "system", wallpaper: "lake" },
 };
 
 const KEY = "vasishta:prefs";
 
-/** The backgrounds an older build offered, as the ones that took their place. */
-const WALLPAPER_WAS: Record<string, Theme["wallpaper"]> = { gradient: "mesh", aurora: "mesh", dusk: "horizon", contour: "lines", dots: "grid" };
-const WALLPAPERS: Theme["wallpaper"][] = ["plain", "mesh", "horizon", "grain", "lines", "grid", ...PHOTOS.map((photo) => photo.value)];
+const WALLPAPERS: string[] = ["rings", ...PHOTOS.map((photo) => photo.value)];
 
+/** The theme as saved, its old looks' keys left behind; a background no longer offered (an older
+ *  build's drawn ones, or none) is the default photograph. */
 function themeOf(saved: Partial<Theme> | undefined): Theme {
-  const theme = { ...PREF_DEFAULTS.theme, ...saved };
-  // Minimal and Glass were retired on 2026-11-02 (Halo is Glass's frost done right): either moves to Halo.
-  if ((theme.look as string) === "minimal" || (theme.look as string) === "glass") theme.look = "halo";
-  // Halo became the default on 2026-11-02: a theme saved before it, still on the old default, moves to it once.
-  if (saved && !("haloLight" in saved) && (saved.look ?? "slate") === "slate") theme.look = "halo";
-  const wall = String(theme.wallpaper);
-  return { ...theme, wallpaper: WALLPAPERS.includes(wall as Theme["wallpaper"]) ? theme.wallpaper : (WALLPAPER_WAS[wall] ?? "plain") };
+  const { mode, motion, wallpaper } = { ...PREF_DEFAULTS.theme, ...saved };
+  return { mode, motion, wallpaper: WALLPAPERS.includes(wallpaper) ? wallpaper : PREF_DEFAULTS.theme.wallpaper };
 }
 
 const listeners = new Set<() => void>();

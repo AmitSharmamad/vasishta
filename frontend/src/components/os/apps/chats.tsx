@@ -207,7 +207,7 @@ export function ChatsApp({ models, prompt, chats }: { models: ModelChoices | nul
             />
           ))}
           <Button variant="ghost" size="icon-sm" aria-label="New chat" title="New chat · Ctrl Shift O" onClick={() => open(null)} className="shrink-0 text-muted-foreground">
-            <Icons.Add />
+            <Icons.NewChat />
           </Button>
         </div>
       </div>

@@ -743,7 +743,7 @@ function Isolated({ tree, node, onGo }: { tree: PointerTree; node: TreeNode; onG
                     </span>
                     <span className={cn("shrink-0 rounded-full bg-wash px-2 text-xs", t.weak ? "text-danger" : t.word === "retry" ? "text-warning" : t.strength !== null ? "text-success" : "text-muted-foreground")}>
                       {t.word}
-                      {t.weak ? " ✕" : ""}
+                      {t.weak ? <Icons.Close aria-label="weak" className="ml-1 inline size-3 align-[-0.125em]" /> : null}
                       {strength(t) ? <span className="font-mono"> {strength(t)}</span> : null}
                     </span>
                   </Button>

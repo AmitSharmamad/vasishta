@@ -17,12 +17,7 @@ from vasishta.world.security.auth import Auth
 from vasishta.world.services.service import Service
 
 NAME = "rest"
-DESCRIPTION = (
-    "Call an installed REST service by name. Returns the response as it came, for every "
-    "status: status, reason, url, elapsed_ms, headers, body. A binary, oversized or cut body "
-    "is kept as a file and `file` names it. Hosts are bound and credentials attached on the "
-    "server; never send a URL or a credential."
-)
+DESCRIPTION = "Send a REST call to an installed service, as its contract says."
 
 #: The service refused the credential it was handed.
 REJECTED = frozenset({401})

@@ -1,6 +1,6 @@
 ---
 title: "new"
-description: "Start a new chat for the work, with a brief in your words and the pointers you will need."
+description: "Move the work to a new chat; this one ends and stays whole."
 ---
 
 ## Synopsis
@@ -11,14 +11,14 @@ new(brief, pointers?)
 
 ## Description
 
-Start a new chat for the work, with a brief in your words and the pointers you will need. This chat ends and stays whole; the new one reads its results by pointer as its own. For a new task, or when the folds' residue outweighs the work in view.
+Move the work to a new chat; this one ends and stays whole.
 
 ## Fields
 
 | Field | Type | Needed | What it is |
 |---|---|---|---|
-| `brief` | string | yes | What the new chat starts from: the task, where it stands, what is decided. |
-| `pointers` | list of string | no | Results of this chat the new one will need, result#hash each. |
+| `brief` | string | yes | The task, where it stands, what is decided. |
+| `pointers` | list of string | no |  |
 
 ## Behaviour
 

@@ -3,11 +3,6 @@
 from vasishta.kernel.process.call import ForkCall
 
 NAME = "fork"
-DESCRIPTION = (
-    "Split off part of this task into a chat beside this one; this chat goes on. The forked "
-    "chat starts from your task and the pointers you give, knows this chat as its parent, and "
-    "ends with an answer for you. Several forks in one step run at once. Answers its chat#, "
-    "where it stands and its answer."
-)
+DESCRIPTION = "Run part of the task in a chat beside this one; answers with its answer."
 
 __all__ = ["DESCRIPTION", "NAME", "ForkCall"]

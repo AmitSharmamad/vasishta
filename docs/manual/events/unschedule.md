@@ -1,6 +1,6 @@
 ---
 title: "unschedule"
-description: "Remove a timer by its id: no more fires, and its past fires go with it."
+description: "Remove a timer and its past fires; asks the user first."
 ---
 
 ## Synopsis
@@ -11,7 +11,7 @@ unschedule(id)
 
 ## Description
 
-Remove a timer by its id: no more fires, and its past fires go with it. Asks the user first.
+Remove a timer and its past fires; asks the user first.
 
 ## Fields
 

@@ -12,9 +12,7 @@ from vasishta.world.timer.scheduler import disarm
 from vasishta.world.timer.timer import Timer
 
 NAME = "unschedule"
-DESCRIPTION = (
-    "Remove a timer by its id: no more fires, and its past fires go with it. Asks the user first."
-)
+DESCRIPTION = "Remove a timer and its past fires; asks the user first."
 
 
 def never(call: BaseModel) -> bool:

@@ -1,6 +1,6 @@
 ---
 title: "recall"
-description: "The memories nearest your words, up to k of each kind or of one kind, best first: id, kind, body, nearness, times shown to you, times you named one."
+description: "The memories nearest your words, best first."
 ---
 
 ## Synopsis
@@ -11,15 +11,15 @@ recall(query, k?, kind?)
 
 ## Description
 
-The memories nearest your words, up to k of each kind or of one kind, best first: id, kind, body, nearness, times shown to you, times you named one.
+The memories nearest your words, best first.
 
 ## Fields
 
 | Field | Type | Needed | What it is |
 |---|---|---|---|
-| `query` | string | yes | What you need, in your own words. |
-| `k` | integer | no | How many of each kind, at most. |
-| `kind` | string or null | no | Only this kind; both when not given. |
+| `query` | string | yes |  |
+| `k` | integer | no | Per kind. |
+| `kind` | string or null | no |  |
 
 ## Behaviour
 

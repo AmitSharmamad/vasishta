@@ -4,9 +4,8 @@ from vasishta.kernel.pointers import ReadCall
 
 NAME = "read"
 DESCRIPTION = (
-    "Read a result's text by its pointer, or give no pointer for the table of every result of "
-    "this chat and the block that hides it. An event's pointer reads what arrived. A read is the "
-    "past; for a current fact, look at the world again."
+    "A message's or an event's text by pointer; with none, this chat's table; with chat, "
+    "that chat's table."
 )
 
 __all__ = ["DESCRIPTION", "NAME", "ReadCall"]

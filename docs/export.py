@@ -23,16 +23,23 @@ INSTRUCTIONS = AGENT / "instructions.md"
 SECTIONS = (
     ("Instructions", ("instructions",)),
     ("Kernel", ("window", "process", "memory")),
-    ("World", ("services", "calling", "events", "web", "sandbox")),
+    ("World", ("world", "events", "sandbox")),
     ("Computer use", ("screen",)),
 )
 #: The parts of instructions.md that hold their own words, not a tool part's.
 GLOBAL = ("identity", "security", "interrupts", "tone")
 #: A part's title where its file's name is not what it is about.
 TITLES = {"process": "Chats"}
-#: Tools given to the agent that no part names yet, shown beside the part they work like:
-#: grpc and graphql call an installed service as rest does, and calling.md names only rest.
-BESIDE = {"grpc": "calling", "graphql": "calling"}
+#: The tools each tool part of the prompt is about, in the order its page lists them.
+PARTS = {
+    "window": ("fold", "unfold", "read"),
+    "process": ("new", "fork", "join", "stop", "tell", "ps"),
+    "memory": ("remember", "recall", "revise", "forget"),
+    "world": ("search", "fetch", "install", "update", "uninstall", "rest", "grpc", "graphql", "web"),
+    "events": ("webhook", "schedule", "scheduled", "unschedule"),
+    "sandbox": ("python", "bash"),
+    "screen": ("mouse", "keyboard"),
+}
 #: The kernel tools the model is given beside SIGNATURES, bound in providers/langchain.
 KERNEL = (
     (fold.NAME, fold.DESCRIPTION, fold.FoldCall),
@@ -71,14 +78,14 @@ def tools() -> dict[str, Tool]:
 
 
 def parts() -> dict[str, Part]:
-    """Every tool part from its file beside its tools, its last line naming them."""
+    """Every tool part from its file beside its tools, with the tools PARTS gives it."""
     found = {}
     for file in AGENT.glob("tools/*/*.md"):
-        text, _, last = file.read_text().strip().rpartition("\n")
-        named = [n.strip() for n in last.removeprefix("tools:").split(",")]
-        found[file.stem] = Part(name=file.stem, text=text.strip(), tools=named)
-    for tool, name in BESIDE.items():
-        found[name].tools.append(tool)
+        text = file.read_text().strip()
+        head, _, last = text.rpartition("\n")
+        if last.startswith("tools:"):
+            text = head
+        found[file.stem] = Part(name=file.stem, text=text.strip(), tools=list(PARTS[file.stem]))
     return found
 
 
@@ -216,8 +223,6 @@ def export() -> None:
         f"## Tools A to Z\n\n| Tool | What it does |\n|---|---|\n"
         + "\n".join(sorted(rows.split("\n")))
     )
-    beside = ", ".join(f"[{n}]({p}/{n}.md)" for n, p in BESIDE.items())
-    index += f"\n\nNamed in no part of the prompt yet: {beside}."
     write(MANUAL / "index.md", page("Manual", "Every tool the agent has, and what it is told.", index))
 
 

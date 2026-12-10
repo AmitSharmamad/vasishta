@@ -9,9 +9,7 @@ from vasishta.world.services.service import Service
 class UninstallCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    names: list[str] = Field(
-        min_length=1, description="The services to uninstall; one is a list of one."
-    )
+    names: list[str] = Field(min_length=1)
 
 
 class Removed(BaseModel):

@@ -1,6 +1,6 @@
 ---
 title: "keyboard"
-description: "Type text, or press special keys, on the user's open desktop, where the last click put the focus."
+description: "Type or press keys where the focus is; answers the screen."
 ---
 
 ## Synopsis
@@ -11,14 +11,14 @@ keyboard(text?, keys?)
 
 ## Description
 
-Type text, or press special keys, on the user's open desktop, where the last click put the focus. Returns the screen after it, as mouse does. Asks the user first.
+Type or press keys where the focus is; answers the screen. Asks the user.
 
 ## Fields
 
 | Field | Type | Needed | What it is |
 |---|---|---|---|
-| `text` | string | no | What to type. With keys, the one character pressed with them, or nothing. |
-| `keys` | list of string | no | Special keys pressed together, the held ones first: ['Enter'], ['Shift', 'Tab'], or ['Meta'] with the text 'a' to select all. |
+| `text` | string | no |  |
+| `keys` | list of string | no | Held ones first: ['Shift', 'Tab'], or ['Meta'] with text 'a'. |
 
 ## Behaviour
 

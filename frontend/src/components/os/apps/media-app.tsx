@@ -139,7 +139,7 @@ function ViewerBar({ app, props, played }: { app: AppHref; props: Record<string,
   return (
     <div className="flex h-12 shrink-0 items-center gap-2 px-2 shadow-[inset_0_-1px_0_0_var(--border)]">
       <Button variant="ghost" size="sm" onClick={() => router.push(app)} className="text-muted-foreground">
-        <Icons.ChevronLeft />
+        <Icons.ArrowLeft />
         Library
       </Button>
       <span className="min-w-0 flex-1 truncate text-center text-ui font-medium">{name}</span>

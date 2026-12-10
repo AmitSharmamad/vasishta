@@ -14,18 +14,9 @@ from vasishta.world.services.search.search import rank
 
 NAME = "search"
 DESCRIPTION = (
-    "Search the installed services' documentation for what you need, in your own words; hits "
-    "rank by meaning. A word that is the name of an installed service scopes the search to that "
-    "service and is not searched for; several such words scope to any of them; a service name "
-    "alone lists its operations. Name services in `services` to scope regardless of the words. "
-    "Quotes, a leading minus or OR make the search literal, matching words instead of meaning: "
-    '"exact phrase", -word to exclude, a OR b. Each hit is one document: its id, the service, '
-    "its key, what search matched on, a score, and from your past chats how many were shown it "
-    "and how many went on to use it. A document you used after a search like this one scores "
-    "higher; the counts are hints, never grounds. "
-    "The answer says how many match in all, how many per service, and which services it "
-    "searched. Page with offset. Read a hit in full with fetch, "
-    "and cite the document, document#id, in `citations` when you call the operation."
+    "Search the installed services' documents by meaning. A word that names a service scopes "
+    "the search to it; a service name alone lists its operations. Quotes, -word and OR make "
+    "it literal."
 )
 
 

@@ -453,7 +453,7 @@ function Top({ back, to, title, children }: { back: string; to: string; title: s
     <header className="flex flex-col items-start gap-2">
       <Button variant="ghost" size="sm" asChild className="-ml-2 text-muted-foreground">
         <Link href={back} scroll={false}>
-          <Icons.ChevronLeft />
+          <Icons.ArrowLeft />
           {to}
         </Link>
       </Button>

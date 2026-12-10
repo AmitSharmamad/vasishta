@@ -12,7 +12,14 @@ from langchain_core.messages.tool import ToolCall
 from langgraph.config import get_stream_writer
 
 from vasishta.agent.providers.langchain.owner import chat_of, user_of
-from vasishta.agent.providers.langchain.pointers import calls, results, unstamp, whole, words
+from vasishta.agent.providers.langchain.pointers import (
+    EVENT,
+    calls,
+    results,
+    unstamp,
+    whole,
+    words,
+)
 from vasishta.agent.tools.kernel import recall, remember, revise
 from vasishta.host import Connections, Host
 from vasishta.kernel.injection.judge import CUT, STEERS, Judgment, Situation, Word, judged
@@ -54,7 +61,12 @@ def observations(messages: list[AnyMessage]) -> list[Observed]:
             break
         if isinstance(message, ToolMessage):
             # A call refused as malformed may carry no reason; its refusal is still observed.
-            reason = str(by_id[message.tool_call_id]["args"].get("reason", ""))
+            # An event answers no call, so it has none either.
+            reason = (
+                ""
+                if message.name == EVENT
+                else str(by_id[message.tool_call_id]["args"].get("reason", ""))
+            )
             text = unstamp(words(message.content))[1]
             found.append((index, observation(reason, text), text[:CUT], reason))
     return found[::-1]

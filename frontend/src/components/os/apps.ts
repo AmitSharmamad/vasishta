@@ -13,6 +13,7 @@
 // one of that app's places (Settings keeps its sections when it shows the
 // Appearance page); elsewhere it wears the frame of the app it is at.
 import { Icons, type IconType } from "@/lib/icons";
+import { brandIcon } from "@/lib/marks";
 import { TOOLS } from "@/components/tools/catalog";
 import { LINKS, SETTINGS } from "@/components/vasishta/primary-nav";
 import { appOf } from "./links";
@@ -23,7 +24,7 @@ export const APPS: App[] = [
   { href: "/chats", label: "Chats", Icon: Icons.Chat },
   ...LINKS.filter((link) => !link.hidden && link.href !== "/chat/new"),
   { href: "/terminal", label: "Terminal", Icon: Icons.Bash },
-  { href: "/monitor", label: "System Monitor", Icon: Icons.Chart },
+  { href: "/monitor", label: "System Monitor", Icon: Icons.Activity },
 ];
 
 /** The Library's places, down its sidebar, as a file manager lists its
@@ -60,37 +61,60 @@ export const DOCK: App[] = [
  *  (apps/media.ts DEFAULT_APPS), and the desktop's own. GitHub and Slack are packages (apps/),
  *  listed with the packages installed. */
 export const TILE_APPS: App[] = [
-  { href: "/music", label: "Music", Icon: Icons.FileAudio },
-  { href: "/videos", label: "Videos", Icon: Icons.FileVideo },
-  { href: "/youtube", label: "YouTube", Icon: Icons.Video },
+  { href: "/music", label: "Music", Icon: Icons.Music },
+  { href: "/videos", label: "Videos", Icon: Icons.Film },
+  { href: "/youtube", label: "YouTube", Icon: brandIcon("google-youtube") },
   { href: "/maps", label: "Maps", Icon: Icons.Map },
-  { href: "/gallery", label: "Gallery", Icon: Icons.FileImage },
+  { href: "/gallery", label: "Gallery", Icon: Icons.Images },
   { href: "/notepad", label: "Notepad", Icon: Icons.Notepad },
   { href: "/browser", label: "Browser", Icon: Icons.Web },
-  { href: "/text-editor", label: "Text Editor", Icon: Icons.FileCode },
-  { href: "/spreadsheet", label: "Spreadsheet", Icon: Icons.FileSheet },
+  { href: "/text-editor", label: "Text Editor", Icon: Icons.TextEditor },
+  { href: "/spreadsheet", label: "Spreadsheet", Icon: Icons.Sheet },
   { href: "/documents", label: "Documents", Icon: Icons.FileText },
   { href: "/slides", label: "Slides", Icon: Icons.FileSlides },
   { href: "/excalidraw", label: "Excalidraw", Icon: Icons.FileSketch },
   { href: "/charts", label: "Charts", Icon: Icons.Chart },
-  { href: "/vimeo", label: "Vimeo", Icon: Icons.Video },
-  { href: "/spotify", label: "Spotify", Icon: Icons.FileAudio },
-  { href: "/google-calendar", label: "Google Calendar", Icon: Icons.Schedule },
-  { href: "/google-docs", label: "Google Docs", Icon: Icons.FileText },
-  { href: "/google-sheets", label: "Google Sheets", Icon: Icons.FileSheet },
-  { href: "/google-slides", label: "Google Slides", Icon: Icons.FileSlides },
-  { href: "/google-drive", label: "Google Drive", Icon: Icons.Folder },
-  { href: "/installer", label: "Installer", Icon: Icons.Add },
+  { href: "/vimeo", label: "Vimeo", Icon: brandIcon("vimeo") },
+  { href: "/spotify", label: "Spotify", Icon: brandIcon("spotify") },
+  { href: "/google-calendar", label: "Google Calendar", Icon: brandIcon("google-calendar") },
+  { href: "/google-docs", label: "Google Docs", Icon: brandIcon("google-docs") },
+  { href: "/google-sheets", label: "Google Sheets", Icon: brandIcon("google-sheets") },
+  { href: "/google-slides", label: "Google Slides", Icon: brandIcon("google-slides") },
+  { href: "/google-drive", label: "Google Drive", Icon: brandIcon("google-drive") },
+  { href: "/installer", label: "Installer", Icon: Icons.Toolkit },
   { href: "/store", label: "Store", Icon: Icons.Store },
-  { href: "/manual", label: "Manual", Icon: Icons.Help },
-  { href: "/benchmark", label: "Benchmark", Icon: Icons.Chart },
+  { href: "/manual", label: "Manual", Icon: Icons.Manual },
+  { href: "/benchmark", label: "Benchmark", Icon: Icons.Benchmarks },
   { href: "/mario", label: "Mario", Icon: Icons.Game },
-  { href: "/fuse", label: "Fuse", Icon: Icons.Game },
+  { href: "/fuse", label: "Fuse", Icon: Icons.Bomb },
   { href: "/chess", label: "Chess", Icon: Icons.Chess },
   { href: "/tic-tac-toe", label: "Tic Tac Toe", Icon: Icons.TicTacToe },
   { href: "/sudoku", label: "Sudoku", Icon: Icons.Sudoku },
   { href: "/throttle", label: "Throttle", Icon: Icons.Bike },
 ];
+
+/** The glyph of each package installed from a .agent file, by its manifest's name: the apps of
+ *  the apps repository and the four under apps/. A package not named here wears the app grid's. */
+export const PACKAGES: Record<string, IconType> = {
+  bank: Icons.Bank,
+  calendar: Icons.Calendar,
+  chat: Icons.Channel,
+  clock: Icons.Timer,
+  github: brandIcon("github"),
+  "google-calendar": brandIcon("google-calendar"),
+  hearth: Icons.Home,
+  insurance: Icons.Insurance,
+  lantern: Icons.Cinema,
+  mail: Icons.Mail,
+  notes: Icons.Notes,
+  pigeon: Icons.Messages,
+  quill: Icons.Market,
+  raga: Icons.Piano,
+  sheets: Icons.Sheet,
+  slack: Icons.Channel,
+  tasks: Icons.List,
+  travel: Icons.Travel,
+};
 
 /** The app an address belongs to, as the path bar names it; a chat's run review belongs to the chats. */
 export function appFor(href: string): App {
@@ -99,7 +123,10 @@ export function appFor(href: string): App {
   if (known) return known;
   if (app === "chat") return { href: "/chats", label: "Chats", Icon: Icons.Chat };
   // An installed package's app: one window per package, named as its manifest names it.
-  if (app.startsWith("apps/")) return { href: `/${app}`, label: decodeURIComponent(app.slice("apps/".length)), Icon: Icons.AppGrid };
+  if (app.startsWith("apps/")) {
+    const name = decodeURIComponent(app.slice("apps/".length));
+    return { href: `/${app}`, label: name, Icon: PACKAGES[name] ?? Icons.AppGrid };
+  }
   return { href: `/${app}`, label: app || "Window", Icon: Icons.File };
 }
 
@@ -169,7 +196,7 @@ export const FRAMES: Record<string, Frame> = {
       { href: "/store?show=integrations", label: "Integrations", Icon: Icons.Services },
       { href: "/store?show=games", label: "Games", Icon: Icons.Game },
       { href: "/store?show=installed", label: "Installed", Icon: Icons.Check },
-      { href: "/store?show=updates", label: "Updates", Icon: Icons.Retry },
+      { href: "/store?show=updates", label: "Updates", Icon: Icons.Update },
     ],
     filter: "q",
     bare: "open",

@@ -233,6 +233,7 @@ function Folder({ service, documents }: { service: string; documents: Entry[] })
                   )}
                 >
                   <span
+                    data-file-ext
                     className="relative grid h-13 w-10.5 shrink-0 place-items-end justify-center rounded-sm bg-foreground/85 pb-2 font-mono text-xs font-bold text-background"
                     aria-hidden
                   >

@@ -31,6 +31,7 @@ from vasishta.agent.http.server import fitted, refused
 from vasishta.agent.providers.langchain.agent import Middleware
 from vasishta.agent.providers.langchain.citations import Citations
 from vasishta.agent.providers.langchain.interrupts import Interrupts
+from vasishta.agent.providers.langchain.lookup import Lookup
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import pauses
 from vasishta.agent.tools.world.schedule import schedule
@@ -95,7 +96,13 @@ async def served(
     host = host_for(shop.app, encryption, Outcomes(), files=folder, judge=None, **overrides)
     connections = Transaction(connection).connections
     model = Scripted(replies=[])
-    kept = [pauses(), Pointers(host.config.window_tokens), Citations(host, connections), *also]
+    kept = [
+        pauses(),
+        Lookup(host, connections),
+        Pointers(host.config.window_tokens),
+        Citations(host, connections),
+        *also,
+    ]
     graph = graph_over(host, connections, model, [*kept, Interrupts()], await saved(connection))
     built = FastAPI(exception_handlers={Refused: refused})
     host.later(fitted(built, host, connections, graph).listen())

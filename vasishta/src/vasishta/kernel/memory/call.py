@@ -12,16 +12,16 @@ Kind = Literal["fact", "procedure"]
 class RememberCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    body: str = Field(min_length=1, description="The one thing to keep, in the user's words.")
-    kind: Kind = Field(default="fact", description="A fact is data; a procedure is a how-to.")
+    body: str = Field(min_length=1, description="In the user's words.")
+    kind: Kind = "fact"
 
 
 class RecallCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    query: str = Field(min_length=1, description="What you need, in your own words.")
-    k: int = Field(default=5, ge=1, le=50, description="How many of each kind, at most.")
-    kind: Kind | None = Field(default=None, description="Only this kind; both when not given.")
+    query: str = Field(min_length=1)
+    k: int = Field(default=5, ge=1, le=50, description="Per kind.")
+    kind: Kind | None = None
 
 
 class ReviseCall(BaseModel):
@@ -32,9 +32,7 @@ class ReviseCall(BaseModel):
     kind: Kind | None = None
     pinned: bool | None = Field(
         default=None,
-        description="True makes this memory your rule for using memory, shown to you at every "
-        "turn's first call without the judge; one at most, so pinning this unpins the other. "
-        "False lets it go.",
+        description="Your rule for using memory, shown every turn; one at most.",
     )
 
 

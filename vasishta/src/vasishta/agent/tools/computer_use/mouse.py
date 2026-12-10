@@ -11,10 +11,8 @@ from vasishta.host import Host
 
 NAME = "mouse"
 DESCRIPTION = (
-    "Move, click, double click, right click or scroll at a point of the user's open desktop. "
-    "Returns the screen after it: what it landed on, the window in front, its words, and every "
-    "control with the point to click it at. A move changes nothing: use it to look. "
-    "A click asks the user first."
+    "Move, click, double click, right click or scroll at a point of the user's desktop. "
+    "Answers the screen after it, every control with its point. A click asks the user."
 )
 
 #: What only looks: the pointer moved, or a page scrolled.

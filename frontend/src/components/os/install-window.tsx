@@ -91,7 +91,7 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
   return (
     <DialogWindow
       title={words.title}
-      mark={rowsOf ? <Icons.Add /> : <Mark slug={(now ?? steps[0])?.name ?? "service"} />}
+      mark={rowsOf ? install.tool === "uninstall" ? <Icons.Uninstall /> : <Icons.Install /> : <Mark slug={(now ?? steps[0])?.name ?? "service"} />}
       head={done ? `${words.Ed} ${ok} of ${total} ${words.noun}` : `${words.ing} ${total} ${words.noun}`}
       sub={
         <span className="block truncate">
@@ -148,7 +148,7 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
                     installed ? "bg-success/15 text-success" : bad ? "bg-danger/15 text-danger" : "bg-secondary text-muted-foreground",
                   )}
                 >
-                  {installed ? <Icons.Check /> : bad ? <Icons.Close /> : removing ? <Icons.Delete /> : <Icons.Add />}
+                  {installed ? <Icons.Check /> : bad ? <Icons.Close /> : removing ? <Icons.Uninstall /> : <Icons.Install />}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex items-baseline gap-2">
@@ -208,11 +208,11 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
               </div>
             ) : s.state === "refused" ? (
               <div key={s.name}>
-                <span className="text-danger">✕</span> {s.name} refused: {s.message ?? s.refusal}
+                <Icons.Error aria-hidden className="inline size-3.5 align-[-0.125em] text-danger" /> {s.name} refused: {s.message ?? s.refusal}
               </div>
             ) : (
               <div key={s.name}>
-                <span className="text-success">✓</span> {s.name} {words.ed}
+                <Icons.StateOk aria-hidden className="inline size-3.5 align-[-0.125em] text-success" /> {s.name} {words.ed}
               </div>
             ),
           )}

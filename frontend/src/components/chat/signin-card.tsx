@@ -162,7 +162,7 @@ export function SignInCard({
         onClick={() => onDecide(false)}
         disabled={busy || saving}
       >
-        Cancel
+        Not now
       </Button>
       {standing !== null && !failure && !signIn ? (
         <Button

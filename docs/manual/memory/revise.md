@@ -1,6 +1,6 @@
 ---
 title: "revise"
-description: "Change a memory by id: its body, its kind, or whether it is your pinned rule."
+description: "Change a memory; only what you give changes."
 ---
 
 ## Synopsis
@@ -11,7 +11,7 @@ revise(id, body?, kind?, pinned?)
 
 ## Description
 
-Change a memory by id: its body, its kind, or whether it is your pinned rule. Only what you give changes.
+Change a memory; only what you give changes.
 
 ## Fields
 
@@ -20,7 +20,7 @@ Change a memory by id: its body, its kind, or whether it is your pinned rule. On
 | `id` | string | yes |  |
 | `body` | string or null | no |  |
 | `kind` | string or null | no |  |
-| `pinned` | boolean or null | no | True makes this memory your rule for using memory, shown to you at every turn's first call without the judge; one at most, so pinning this unpins the other. False lets it go. |
+| `pinned` | boolean or null | no | Your rule for using memory, shown every turn; one at most. |
 
 ## Behaviour
 

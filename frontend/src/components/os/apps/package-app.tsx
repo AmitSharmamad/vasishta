@@ -16,27 +16,29 @@
 // starts is heard.
 //
 // The page asks the window for two things (apps/bridge.ts). A `call` of the
-// agent's tools, which the window makes for it and answers: only the rest tool,
-// and only on the package's own service, the one it installed beside its app;
-// anything else is refused, so a package's app reaches no other service of the
-// user's. And a `go` to an address: a desktop page opens in its window (Connect
+// agent's tools, which the window makes for it and answers: only the tools that
+// call a service (rest, grpc and graphql, whichever its service speaks), and only
+// on the package's own service, the one it installed beside its app; anything
+// else is refused, so a package's app reaches no other service of the user's.
+// The page has no other way to its service: the browser keeps a sandboxed page
+// from the machine's own addresses. And a `go` to an address: a desktop page opens in its window (Connect
 // opens Services), a page on the web in a tab of its own.
 import { useCallback, useEffect, useRef } from "react";
 import { fileUrl } from "@/lib/files";
 import { usePrefs } from "@/lib/prefs";
 import { useOpenHref } from "../open";
 
-/** The one tool a package's page may call through its window. */
-const REST = "/api/agent/tools/rest";
+/** The tools a package's page may call through its window: those that call a service. */
+const SERVICE_TOOLS = ["rest", "grpc", "graphql"].map((name) => `/api/agent/tools/${name}`);
 
 type Call = { kind: "call"; id: number; path: string; method: string; body: string | null };
 type Answer = { status: number; body: string };
 
 const refusal = (message: string): Answer => ({ status: 403, body: JSON.stringify({ refusal: "not_allowed", message }) });
 
-/** A page's call, made for it when it is the rest tool on the package's own service, else refused. */
+/** A page's call, made for it when it is a service tool on the package's own service, else refused. */
 async function answered(name: string, call: Call): Promise<Answer> {
-  if (call.path !== REST || call.method !== "POST" || !call.body) return refusal("a package's app calls only the rest tool");
+  if (!SERVICE_TOOLS.includes(call.path) || call.method !== "POST" || !call.body) return refusal("a package's app calls only the rest, grpc and graphql tools");
   let service: unknown;
   try {
     service = (JSON.parse(call.body) as { service?: unknown }).service;
@@ -44,7 +46,7 @@ async function answered(name: string, call: Call): Promise<Answer> {
     return refusal("the call is not JSON");
   }
   if (service !== name) return refusal(`a package's app calls only its own service, ${name}`);
-  const res = await fetch(REST, { method: "POST", headers: { "content-type": "application/json" }, body: call.body }).catch(() => null);
+  const res = await fetch(call.path, { method: "POST", headers: { "content-type": "application/json" }, body: call.body }).catch(() => null);
   if (!res) return { status: 502, body: JSON.stringify({ message: "cannot reach the agent — is it running?" }) };
   return { status: res.status, body: await res.text() };
 }

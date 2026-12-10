@@ -9,10 +9,7 @@ from vasishta.kernel.memory.call import Kept, ReviseCall
 from vasishta.kernel.memory.memory import Memory
 
 NAME = "revise"
-DESCRIPTION = (
-    "Change a memory by id: its body, its kind, or whether it is your pinned rule. Only what you "
-    "give changes."
-)
+DESCRIPTION = "Change a memory; only what you give changes."
 
 
 async def revise[Row](

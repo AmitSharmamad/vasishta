@@ -1,6 +1,6 @@
 ---
 title: "python"
-description: "Run Python over the files you were given, by their paths, in a sandbox with no network: pandas, numpy, openpyxl, python-docx, python-pptx, pypdf, matplotlib and pillow are installed."
+description: "Run Python in the sandbox; its working folder is scratch."
 ---
 
 ## Synopsis
@@ -11,13 +11,13 @@ python(code)
 
 ## Description
 
-Run Python over the files you were given, by their paths, in a sandbox with no network: pandas, numpy, openpyxl, python-docx, python-pptx, pypdf, matplotlib and pillow are installed. Print what you need to know; anything written under $OUT comes back as a file. The working folder is scratch for this run. Not for calling services.
+Run Python in the sandbox; its working folder is scratch. Installed: pandas, numpy, openpyxl, python-docx, python-pptx, pypdf, matplotlib, pillow.
 
 ## Fields
 
 | Field | Type | Needed | What it is |
 |---|---|---|---|
-| `code` | string | yes | Python source, run as a script. Read the files you were given by their paths; print what you need to know; write any output file under $OUT. |
+| `code` | string | yes |  |
 
 ## Behaviour
 

@@ -17,7 +17,7 @@ import { REGISTRY, type AppEntry } from "./registry";
 export const DEFAULT_APPS = {
   Pdf: "/gallery",
   Image: "/gallery",
-  Html: "/gallery",
+  Html: "/browser",
   TextFile: "/text-editor",
   Spreadsheet: "/spreadsheet",
   Docx: "/documents",

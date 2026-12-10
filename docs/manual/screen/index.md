@@ -11,5 +11,5 @@ mouse and keyboard work the user's own desktop, the one they have open, while th
 
 | Tool | What it does |
 |---|---|
-| [mouse](mouse.md) | Move, click, double click, right click or scroll at a point of the user's open desktop. |
-| [keyboard](keyboard.md) | Type text, or press special keys, on the user's open desktop, where the last click put the focus. |
+| [mouse](mouse.md) | Move, click, double click, right click or scroll at a point of the user's desktop. |
+| [keyboard](keyboard.md) | Type or press keys where the focus is; answers the screen. |

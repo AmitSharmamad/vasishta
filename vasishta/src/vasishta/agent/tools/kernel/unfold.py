@@ -3,6 +3,6 @@
 from vasishta.kernel.pointers import UnfoldCall, unfold
 
 NAME = "unfold"
-DESCRIPTION = "Bring a block's results back whole: give the pointer its fold replied with."
+DESCRIPTION = "Bring a block's results back whole."
 
 __all__ = ["DESCRIPTION", "NAME", "UnfoldCall", "unfold"]

@@ -1,6 +1,6 @@
 ---
 title: "fold"
-description: "Fold a result you are done with for now, by its pointer, with a reason that says what it held."
+description: "Fold the results from first to last into one block; answers its fold#."
 ---
 
 ## Synopsis
@@ -11,14 +11,14 @@ fold(first, last?)
 
 ## Description
 
-Fold a result you are done with for now, by its pointer, with a reason that says what it held. Give `last` only to fold a range: every result from first to last. The fold replies with one line and the block's pointer; unfold that block to bring them back.
+Fold the results from first to last into one block; answers its fold#.
 
 ## Fields
 
 | Field | Type | Needed | What it is |
 |---|---|---|---|
-| `first` | string | yes | The message to fold, by its pointer; for a range, where it starts. |
-| `last` | string or null | no | Only for a range: where it ends; every result between is folded too. |
+| `first` | string | yes |  |
+| `last` | string or null | no |  |
 
 ## Behaviour
 

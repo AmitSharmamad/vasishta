@@ -21,7 +21,6 @@ The code holds the values: tokens in `src/app/globals.css`, motion in `src/app/m
 14. Accessibility
 15. Engineering rules that protect the look
 16. Before you ship a screen
-17. Halo, the house style
 
 ---
 
@@ -69,7 +68,7 @@ Each law, what it means here, and how to apply it.
 
 ## 3. Brand
 
-> **The house style is Halo** (decided 2026-11-02, the default look for everyone: a browser that still wore the old default, Slate, moved to Halo once). The desktop is a deep ground lit by soft light in the theme colour, with frosted surfaces over it, flat app colours, and calm chrome. It was the default look until 2026-12-06, when Arch and then, the same day, Vasishta took that place (section 11), and it is the reference for every new screen. The directions it was chosen from are in `design/desktop-directions.html`; the clickable prototype that defined its motion and interactions is `design/halo/index.html`. Section 17 holds its rules.
+> **The house style is Vasishta** (the only look since 2026-12-10; Halo, Slate, Parchment, Retro, Notebook, Zen, Arch and the Jarvis palette were removed that day, and a browser that saved one wears Vasishta). Its rules are in section 11.
 
 Vasishta is a calm workspace where an agent works beside you.
 
@@ -77,11 +76,11 @@ Vasishta is a calm workspace where an agent works beside you.
 - **Name:** always "Vasishta". The mark is the ring glyph in the top bar.
 - **One accent, saffron.** It means one thing: *something waits on you* (a question, an approval, a connection to finish). Never a button fill, a decoration or a hover.
 - **The main action is ink:** white on dark, near-black on light. Under the Vasishta look it is the colour of the app it stands in (section 11).
-- **Light lives on the ground only.** The Halo desktop is lit by soft gradients of the theme colour (section 17); surfaces, cards, buttons and text never glow or carry a gradient. Elevation is a 1px top light (dark) or a soft drop (light).
+- **Light lives on the ground only.** The rings or the photograph behind the desktop are the only picture; surfaces, cards, buttons and text never glow or carry a gradient. Elevation is a 1px top light (dark) or a soft drop (light).
 
 ## 4. Colour
 
-Eleven pigments are the only colours of the interface. Two families sit outside them, each for one job only: the **theme lights** of the Halo ground, and the **app colours** on app icons (both in section 17). The Vasishta look has app colours of its own, used inside the app too (section 11). Components use the semantic tokens, never a pigment by name for meaning.
+Eleven pigments are the only colours of the interface. One family sits outside them: the **app colours** of the Vasishta look, on each app's icon and inside its window (section 11). Components use the semantic tokens, never a pigment by name for meaning.
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
@@ -209,13 +208,16 @@ Never a card inside a card. Never a gradient, glow or coloured border on a card.
 ## 8. Icons
 
 - One set: Lucide, through the register in `src/lib/icons.tsx`. Importing an icon set elsewhere is blocked by lint.
-- One meaning, one glyph. Add a new meaning to the register first, with a comment.
-- Stroke 1.75 everywhere. 16px in controls; 24 to 40px on app tiles.
-- Service brands use `<Mark slug>` from `src/lib/marks.tsx`.
+- One meaning, one glyph, one drawing at every size: the glyph in a menu row and the app's tile are the same drawing. Add a new meaning to the register first, with a comment.
+- Lucide's grid for every glyph: 24 units, stroke 1.75, round ends and joins, no fill. Our own drawings (`components/glyphs.tsx`) keep the same grid. 16px in controls; 24 to 40px on app tiles.
+- A family shares a base, and its verb is a mark in the bottom-right corner, cut out of the base (`marked` in `glyphs.tsx`): a package with plus, refresh or minus is install, update and uninstall; a bookmark with plus, search, pencil or x is remember, recall, revise and forget; an alarm clock with plus, list or x is schedule, scheduled and unschedule; a chat with plus, arrow or stop is new, tell and stop.
+- Service brands use `<Mark slug>` from `src/lib/marks.tsx`, or `brandIcon(slug)` where an app needs its brand as a glyph (YouTube, Vimeo, Spotify, GitHub, the Google apps). No brand is redrawn.
+- An installed package's glyph is named in `PACKAGES` (`components/os/apps.ts`), by its manifest's name.
 - No emoji as icons. No decorative icons or dots before titles. No icon on the primary button.
-- App icons are flat: a soft tint of the app's colour (about 20%) behind the glyph, the glyph in a lighter tone of the same colour. Never a gradient, bevel, inner highlight or 3D look, which reads old-school.
+- App icons are flat: the app's glyph in paper on the app's colour (section 11). Never a gradient, bevel, inner highlight or 3D look, which reads old-school.
+- One action, one glyph, one word on every screen: Back is `ArrowLeft`, New chat is `NewChat`, Reload is `Retry`, the bin (`Delete`) only deletes a file or a record, and Uninstall and Forget wear their own glyphs. A control that opens a confirm ends in "…". The rules in full are the `icons` skill (`.claude/skills/icons/SKILL.md`).
 
-Key app glyphs: Chats `MessageSquare`, Memories `BrainCircuit`, Timeline `Route`, Notepad `NotebookPen`, Search `Search`, Gallery `FileImage`, Charts `ChartColumn`, Videos `FileVideo`, Store `ShoppingBag`, Library `Bookmark`, Settings `Gear`.
+Key app glyphs: Chats `MessageSquare`, Memories `BrainCircuit`, Timeline `Route`, Notepad `NotebookPen`, Search `Search`, Gallery `Images`, Charts `ChartColumn`, Videos `Film`, Music `Music`, Store `ShoppingBag`, Library `Bookmark`, Settings `Gear`.
 
 ## 9. Components
 
@@ -243,7 +245,7 @@ Reuse before inventing.
 
 **Reset with Undo, not a confirm.** A harmless reset (Appearance › Reset to defaults) acts at once and offers Undo in its toast; a confirmation dialog is only for what can't be undone.
 
-**Settings pages: one section per subject.** Short sections with an H2 and one line of what they govern, in the order people look for them (Appearance: Mode, Look, Colour and light, Windows, Dock, Typeface, Motion, Reset). A section only shows when it has something for the current choice (no Windows section for Slate).
+**Settings pages: one section per subject.** Short sections with an H2 and one line of what they govern, in the order people look for them (Appearance: Mode, Background, Motion, Reset).
 
 **Tabs and switches**
 - Tabs over results (like Google): text links with a 2px ink underline on the active one, counts muted beside the label.
@@ -310,8 +312,6 @@ The product is a desktop (`/os`). **Chats is the main app**, first in the dock. 
 
 - **Top bar:** Vasishta menu, the window in front ("Chats", "Library · Sandbox"), what waits on you; search (Ctrl K), clock, account.
 - **Dock:** Chats first, then the primitives (Library, Terminal, pinned services, Settings, Apps). Everything else lives in the app grid and the spotlight.
-- **Dock position** (Settings › Appearance › Desktop): Left (default), Bottom or Right; on a phone it is always the tab bar at the foot. Windows keep a 5rem band clear on the dock's side (`BESIDE_DOCK` in `desktop.tsx`). Everything about a tile follows the side: it magnifies along the dock's axis, its running mark sits on the outer edge (left, right or under it), and its name shows on the side away from the edge.
-- **Hide the dock** (same section): Always show or Hide automatically (the default since 2026-12-06; a browser that saved a choice keeps it). Tucked, the dock waits just past its edge and the windows take its band too; it slides in when the pointer reaches that edge (within 8px) or the keyboard tabs into it, and leaves 600ms after, never while one of its menus is open. On a phone it never hides.
 - **Opening a chat** from anywhere (a link, the spotlight, the Vasishta menu, Ctrl or middle click for a new window) goes through the desktop to the Chats app, never to a page of its own.
 - **Windows** open free, except Chats, which opens maximised. Apps opened by address (`/os?open=/help`) open over Chats.
 - **A full-screen window fills the desktop edge to edge**: square, no edge, no gap, so the whole space is the work. **A window on half of it keeps an 8px gap and 16px corners**, so two halves still read as two windows over the light.
@@ -323,21 +323,17 @@ The product is a desktop (`/os`). **Chats is the main app**, first in the dock. 
 - **The agent's pointer is the desktop's, never an app's** (added 2026-12-07, `src/atty/`): Vasishta's mark with the name `vasishta`, drawn over every window and menu, with a ring where it clicked, the keys it pressed as keycaps, and its last six acts in a row at the foot ("Click Save", "Type Design review"). The agent works at its own speed and never waits for it; a mark stays about a second after the act. A password shows as dots. `act.ts` lands an act and shows it, `land.ts` is the one code that clicks and types, on the desktop's page and, through `apps/bridge.ts`, on every package's; a package built before it has to be built and installed again. Another site's page in a window takes no act. What names a thing is its accessible name, so a control without one shows no word.
 - **Naming:** an app is named for what it holds (Notepad, Memories, Timeline). Keep names short and distinct from system features like the global search (Ctrl K).
 - **Glass** only for what floats over content: top bar, dock, menus, spotlight. Never on cards.
-- **Looks:** Vasishta (the default), Halo, Slate (the solid option), Parchment, Retro, Notebook, Zen and Arch, and the Jarvis palette, each dark and light (Parchment, Notebook and Zen keep their paper or sand in either mode). Build with semantic tokens and every look works. Check at least Vasishta dark and light, Halo dark and light, and Slate dark.
-- **Retired looks (2026-11-02):** Minimal (its windows had no background and read through each other, and its flat idea opposed Halo) and Glass (Halo is Glass's frost done right). A browser still on either moves to Halo. Halo still wears `data-look="glass"` under the hood, so Glass's frost rules in os.css stay; they are Halo's now.
-- **Notebook** (added 2026-11-02) is everything written by hand in a paper notebook: ruled paper (a faint blue rule every 28px, the red margin line beside the dock, a fine grain), blue-black ballpoint ink (`#1f2a44`), every word in the Kalam hand (code keeps its mono), the yellow highlighter as the wash for hover and selection, an orange pencil (`#a34500`) for what waits on you, and windows, the dock and buttons outlined in pen with slightly uneven corners (a full-screen window stays square). It has no Colour or Typeface section: one paper, one pen. Its tokens sit at the end of os.css, after the faces, so the hand wins over a picked typeface.
-- **Zen** (added 2026-11-02) is a raked sand garden, the one look with a real interaction (`zen.tsx`): straight grooves every 12px on a canvas behind the windows, four stones with rings raked around them, and the pointer as the rake. Grooves part around it as it passes (quickly) and settle back (slowly), so a trail stays for a moment, and they never cross. A cloud's shadow crosses every two minutes. Windows are washi paper, solid, in warm charcoal ink; answers read in Newsreader; persimmon (`#a3401a`) is what waits on you. Under reduced motion the garden is drawn once and holds still, with no cloud; in the background it draws nothing. Grooves stay light (22%) so text over the sand keeps 4.5:1 (axe can't read a canvas, so this was computed: dim 5.4:1, faint 4.5:1 on the darkest groove). No Colour section.
+- **One look, Vasishta** (2026-12-10). Settings › Appearance holds Mode, Background (the rings, or one of the 13 photographs in `lib/wallpapers.ts`, Still lake by default, the one the chat reads best over), Motion and Reset. Check every screen in dark and light, on the rings and on a bright photograph.
 - **Vasishta** (added 2026-12-06, the default look since that day: `PREF_DEFAULTS` in `lib/prefs.ts`; a browser that saved a look keeps it) is the desktop's own look. Its rules:
-  - **The system is ink, the apps are paper.** The bar, menus, popovers, the spotlight, the app grid and the switcher are dark ink in both modes; windows are white paper in light and deep slate in dark.
+  - **The system is ink, the apps are paper.** The bar, menus, popovers, the spotlight, the app grid and the switcher are dark ink in both modes; windows are white paper in light and near black in dark.
   - **Every app owns one of ten colours.** It is on the app's icon, and inside its window it is the selected place, the open tab, the main button and the focus ring, with a faint wash down the sidebar. The window carries it as `--app` and `--app-action` (`[data-window-app]` in `vasishta.css`), which feed `primary` and `ring`, so an app built on the semantic tokens needs nothing more. An app with no colour of its own gets slate.
   - **Saffron is filled once on the screen:** the bar's "Waiting for you".
   - **The chat is the desktop.** It is written on the ground itself, with no sheet and no edge: the rings keep their strong colours in the far corner, so a new chat reads over the calm ones, and once it talks the whole picture dims under it. Apps open as windows over it.
   - **One bar at the foot** holds the Vasishta menu, the apps, search, what the agent is doing, the clock and the account. It is flush with the screen's edges and 44px high, as a Linux panel is (2026-12-07), with Apps and search as icons beside the menu, so nothing stands alone in the middle. **Every open window has its own button**, its app's icon and the name of what is open in it: the chat in front (a page says it through `WindowName`, `open.ts`), the file (`itemName`, `apps/media.ts`), else the page. Chats, Library, Terminal and Settings keep an icon while they have no window; other apps' windows follow in the order they opened. A window flies to and from its own button, and the button's menu minimises and closes that window alone. Buttons are 220px, share the room as more open, show the icon alone once a name no longer reads, and then scroll, with the one in front kept in view. It stays over the windows. On a phone the bar is on top and the apps are the tabs at the foot.
-  - **Icons are drawn for it**, one SVG an app and one a kind of file, in `components/os/icons/`. A new app adds its SVG there and its line in `vasishta.css`.
+  - **Every icon is the register's glyph on its app's colour** (2026-12-10): paper on the colour, ink on sand, flat, with no shadow; the colour is `--tile`, set beside `--app` in `vasishta.css`, and an app with none is slate. A file in the Library is a paper page (`icons/page.svg`) with the glyph of the app that opens it, in that app's colour. A new app adds only its name to its colour's rule in `vasishta.css`.
   - **An installed app's page is told the mode**, light or dark, when it is ready and at each change (`apps/bridge.ts` sets `data-mode` on the page); a package built before 2026-12-06 does not hear it until it is built and installed again.
-  - Every word is in JetBrains Mono, as under Arch (2026-12-06). No Colour, Dock or Typeface section.
-- **Arch** (added 2026-11-16, restyled 2026-12-02, the default look for a part of 2026-12-06) is a riced Arch Linux desktop: a dark forest drawn as an SVG in os.css (trunks in four depths, fog between them, under a dark veil), floating windows with 8px corners and a soft shadow (full screen stays square), a title bar a step lighter than the body with Close as a red circle, a translucent status bar with search as a pill, small round dock keys filled with each app's colour (Halo's list, shared) with the one in front ringed in cyan, cyan (`#61afef`) for the main action and focus, and every word in JetBrains Mono. It has parts of its own (`arch.tsx`): a desktop menu that cascades as Openbox's does, and a fetch block the Terminal prints as it opens. Its bar holds only the Vasishta menu on the left (the workspace dots and the modules were taken off on 2026-12-06). Dark whatever the mode; saffron still means what waits on you. No Colour section. Its tokens sit at the end of os.css, after the faces, so the mono wins over a picked typeface.
-- **Slate** is the solid look, no transparency: the desktop sits a step lighter than the windows (+0.08 lightness in dark, -0.06 in light, or a 5% veil over a patterned background; a photo stays as it is), and windows carry a clear edge and a real shadow, the one in front strongest. It is the choice for older machines and for anyone who dislikes see-through surfaces.
+  - Every word is in JetBrains Mono (2026-12-06).
+  - **The background is the rings or a photograph** (2026-12-10). Over a photograph the ground takes a light dim under a new chat's words and the full one once it talks, and the composer is window paper with the picture blurred behind it (`vasishta.css`).
 
 ## 12. Motion
 
@@ -382,71 +378,6 @@ WCAG 2.2 AA on every background and theme, checked with axe, not by eye.
 - A panel that grows with content (a move list, a log) beside a fixed-shape view gets a cap and its own scroll, so the view never shrinks as the content grows (Chess: the moves keep to half the height when stacked).
 - Put `backdrop-filter` on a `::before` layer, not the element, so its menus can blur too.
 
-## 17. Halo, the house style
-
-Halo is Glass's frosted surfaces over a ground lit by the theme colour. Its code: `src/components/os/halo.tsx` (presets, the lights) and the Halo section of `src/components/os/os.css`. The desktop wears Glass's look plus `data-halo` and its options, so every frosted surface is Glass's own and only the light is Halo's.
-
-**The ground**
-- Near-black (`#0d0e13` to `#0b0c10`) with a breath of the key light at the top; in light mode, pale (`#f7f8fb` to `#eef0f4`) with daylight-soft lights.
-- Three lights per theme: **key** (the theme's main hue), **counter** (a warm neighbour), **bridge** (a hue between them, through the middle). They blend into one field, never two spots.
-- Each light fades over eight eased steps mixed in OKLab, blurred 64px (the bridge 96px), with a soft vignette at the edges and fine grain to dither banding.
-- The lights drift slowly (64s, 78s and 92s, alternating, with a slight turn), and a faint fourth light follows the pointer. Under reduced motion they hold still and the pointer light goes.
-
-**Theme colours and compositions.** A theme differs in where its light falls, as well as in colour:
-
-| Colour | Key | Counter | Bridge | Light position |
-|---|---|---|---|---|
-| Graphite | `#7c98ce` | `#e2ac60` | `#6c749c` | Corners |
-| Ocean | `#3a80ec` | `#2cb6c4` | `#605cd6` | Horizon |
-| Forest | `#34a074` | `#b8b658` | `#267c8c` | Diagonal |
-| Plum | `#9668e4` | `#de6c9c` | `#5c58cc` | Centre |
-| Ember | `#e4623e` | `#eca652` | `#aa3e5c` | Sunset |
-| Custom | your three | | | your choice of the five |
-
-Changing theme glides the colours (1.6s) and the positions (1.8s) instead of jumping.
-
-**Appearance options (Halo)**
-- **Colour:** the five presets or Custom. Custom has three colour fields (a swatch that opens the picker, and an editable hex), **Surprise me** (a harmonious set and a random position), and **Light position** with a live preview of each.
-- **Light:** Subtle (×0.55), Balanced (×1), Vivid (×1.45) on every light's opacity.
-- **Window gradient** (on by default): the key and counter lights show faintly in window pages.
-- **Theme accents** (off by default): the theme colour on the dock's open-app marks, the edge of the window in front, and the current chat tab, in dark and light alike (light mixes the colour deeper, toward black, so it reads on white). Saffron stays reserved for what waits on you.
-- Blur and Window contents work as in Glass.
-
-**Surfaces**
-- Bars, the dock, menus and dialogs: Glass's frost in the theme colour.
-- **Window pages are nearly opaque** (94%, or 100% with Window contents: Solid). Overlapping windows must never read through each other; only a hint of the light shows.
-- The window in front: a brighter top edge tinted by the key light and a deeper shadow. Never dim the windows behind (their text must keep its contrast).
-- The dock is a floating pill.
-- **The top bar has no hairline.** It is the frost as a soft vertical gradient (78% at the top to 22%), fading into the desktop.
-- **Shadows go on what floats, never on icons.** Windows, menus, dialogs and the dock keep their shadow, since depth is what separates them. App icons are flat tints with no shadow; a tint plus a shadow reads as 3D.
-
-**App colours.** Every app owns one colour, used only on its icon, flat: the tile is the colour at 22% (16% on white), the glyph the colour mixed 45% toward white (78% toward black in light mode). Never a gradient, bevel or 3D icon.
-
-| App | Colour | App | Colour |
-|---|---|---|---|
-| Chats | `#3b7bea` | Store | `#8a63e6` |
-| Library | `#d0742f` | Timeline | `#c2477a` |
-| Notepad | `#2f9e6a` | Gallery | `#3b9be0` |
-| Memories | `#1f9a9a` | Videos | `#d65a5a` |
-| Music | `#d65a9a` | Maps | `#2f9e6a` |
-| Benchmark | `#1f9a9a` | Charts | `#6a6fe0` |
-| Vimeo | `#2fa8c9` | Spotify | `#3aa35a` |
-| Google Calendar | `#2f86c9` | Google Docs | `#4a6fd6` |
-| Google Sheets | `#2e9c5b` | Google Slides | `#d98a2b` |
-| Google Drive | `#8c7ad6` | Documents | `#4f7fe6` |
-| Slides | `#e0703f` | | |
-| Browser | `#3a80ec` | | |
-| Terminal, Settings, Apps, others | `#8c93a3` | | |
-
-The colours apply wherever an app's icon shows: the dock, the app grid and a window's title bar (`:is([data-dock-tile], [data-app-icon])[data-app="…"]` in os.css, the name being the app's label in kebab case). A new app gets a colour here and in os.css, distinct from its neighbours. Games share Library's orange; GitHub is neutral, Slack is `#c2477a`.
-
-**Motion.** 120ms for a control, 200ms for things arriving, 320ms for regions, 1.2 to 1.8s for the light. Light only ever moves slowly; nothing in the chrome pulses for decoration.
-
-**Don't**
-- Don't put the light inside cards, buttons or text: it lives on the ground.
-- Don't use the theme colour for actions or status; actions are ink, status uses the state colours, waiting is saffron.
-- Don't lower window opacity to show more light.
-
 ## 16. Before you ship a screen
 
 - [ ] Follows the principles and the laws above; one primary action.
@@ -455,8 +386,7 @@ The colours apply wherever an app's icon shows: the dock, the app grid and a win
 - [ ] DESIGN.md updated with any new app, pattern, rule or lesson from this change.
 - [ ] Content padding `p-6` desktop, `p-4` phone; nothing touches an edge or overlaps.
 - [ ] Empty, loading, error, filled and long-content states all designed.
-- [ ] Works in Halo dark and light (and Slate dark), and at 375px with no horizontal scroll.
-- [ ] Under Halo, overlapping windows never read through each other.
+- [ ] Works in Vasishta dark and light, on the rings and on a photograph, and at 375px with no horizontal scroll.
 - [ ] axe passes; keyboard, focus and reduced motion checked.
 - [ ] Copy follows section 13.
 - [ ] `tsc` and `eslint` pass.

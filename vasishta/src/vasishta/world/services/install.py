@@ -20,8 +20,8 @@ class Spec(BaseModel):
 
     model_config = {"frozen": True, "extra": "forbid"}
 
-    name: str = Field(description="The service's name: lowercase letters, digits, - or _.")
-    file: str = Field(description="The path of the spec, as a tool result gave it.")
+    name: str = Field(description="Lowercase letters, digits, - or _.")
+    file: str = Field(description="The /files path it came back as.")
 
     @field_validator("name")
     @classmethod
@@ -32,16 +32,12 @@ class Spec(BaseModel):
 class InstallCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    specs: list[Spec] = Field(
-        default_factory=list, description="Services from specs, one entry each, reached by tool."
-    )
+    specs: list[Spec] = Field(default_factory=list)
     packages: list[str] = Field(
         default_factory=list,
-        description="The /files paths of .agent packages; each names itself in its manifest.",
+        description="Their /files paths.",
     )
-    tool: str | None = Field(
-        default=None, description=f"How the specs are reached: one of {', '.join(PLUGS)}."
-    )
+    tool: str | None = Field(default=None, description=f"The flavour: one of {', '.join(PLUGS)}.")
     dry_run: bool = False
 
     @model_validator(mode="after")

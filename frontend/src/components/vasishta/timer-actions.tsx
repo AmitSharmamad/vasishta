@@ -36,15 +36,15 @@ const SAYS: Record<Act, { title: string; body: string; verb: string; busy: strin
     done: "It won’t run again.",
   },
   remove: {
-    title: "Remove",
+    title: "Delete",
     body: "This deletes the timer, its past runs and their notifications. You can’t undo this.",
-    verb: "Remove timer",
-    busy: "Removing…",
+    verb: "Delete timer",
+    busy: "Deleting…",
     done: "Its past runs were deleted too.",
   },
 };
 
-/** Stop and Remove, each behind its question: `ask` opens one, `dialog` is drawn once beside what asks. */
+/** Stop and Delete, each behind its question: `ask` opens one, `dialog` is drawn once beside what asks. */
 function useActs(id: string, label: string) {
   const router = useRouter();
   const [open, setOpen] = useState<Act | null>(null);
@@ -58,7 +58,7 @@ function useActs(id: string, label: string) {
       const res = await fetch(path, { method: what === "stop" ? "POST" : "DELETE" });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(typeof body?.error === "string" ? body.error : `HTTP ${res.status}`);
-      toast.success(`${what === "stop" ? "Stopped" : "Removed"} ${label}`, { description: SAYS[what].done });
+      toast.success(`${what === "stop" ? "Stopped" : "Deleted"} ${label}`, { description: SAYS[what].done });
       setOpen(null);
       router.refresh();
     } catch (e) {
@@ -144,7 +144,7 @@ export function TimerMenu({
     copyLink("Copy link", href),
     "rule",
     ...(state === "live" ? [{ label: "Stop…", onSelect: () => ask("stop") }] : []),
-    { label: "Remove…", danger: true, onSelect: () => ask("remove") },
+    { label: "Delete…", danger: true, onSelect: () => ask("remove") },
   ];
   return (
     <>
