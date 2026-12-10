@@ -39,8 +39,8 @@ async def saver(config: Config) -> AsyncIterator[AsyncPostgresSaver]:
         yield kept
 
 
-def prompt(*, window: bool, inject: bool = True, memory: bool = True) -> str:
-    """What the model is told; a fenced part only if its switch is on: window, injected, memory.
+def prompt(*, window: bool, process: bool = True, inject: bool = True, memory: bool = True) -> str:
+    """What the model is told; a fenced part (window, process, injected) only if its switch is on.
 
     A tool part's words are in the file of its name beside its tools, and go inside its fence.
     """
@@ -48,7 +48,12 @@ def prompt(*, window: bool, inject: bool = True, memory: bool = True) -> str:
     for part in INSTRUCTIONS.parent.glob("tools/*/*.md"):
         fence = f"--- {part.stem} ---\n"
         text = text.replace(fence + fence, fence + part.read_text() + fence)
-    for name, told in (("window", window), ("injected", inject), ("memory", memory)):
+    for name, told in (
+        ("window", window),
+        ("process", window and process),
+        ("injected", inject),
+        ("memory", memory),
+    ):
         if told:
             continue
         head, _, rest = text.partition(f"--- {name} ---\n")
@@ -88,7 +93,9 @@ def graphs(host: Host, checkpointer: BaseCheckpointSaver[str]) -> tuple[Graph, d
     ]
     if config.window:
         kept.insert(2, Pointers(config.window_tokens))
-    told = prompt(window=config.window, inject=config.inject, memory=config.memory)
+    told = prompt(
+        window=config.window, process=config.process, inject=config.inject, memory=config.memory
+    )
     graph = agent(model(config), bound, kept, checkpointer, told)
     named = {name: agent(model(config, name), bound, kept, checkpointer, told) for name in MODELS}
     return graph, named

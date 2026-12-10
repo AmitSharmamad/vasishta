@@ -78,7 +78,9 @@ async def post(
     return request
 
 
-async def listen(host: Host, connection: Connection, shop: Shop, outcome: Outcome) -> Registered:
+async def listen(
+    host: Host, connection: Connection, shop: Shop, outcome: Outcome, chat: str | None = None
+) -> Registered:
     call = WebhookCall(
         service="shop",
         label="issues",
@@ -87,7 +89,7 @@ async def listen(host: Host, connection: Connection, shop: Shop, outcome: Outcom
     )
     # No vendor pings back in a test, so the call refuses and the row stays pending.
     with pytest.raises(Refused, match="no handshake"):
-        await webhook(host, connection, USER, call)
+        await webhook(host, connection, USER, call, chat=chat)
     row = await Webhook.by_label(connection, USER, call.label)
     body = shop.seen[-1]["body"]
     assert isinstance(body, dict)

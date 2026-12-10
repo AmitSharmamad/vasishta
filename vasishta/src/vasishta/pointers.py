@@ -83,10 +83,6 @@ Result = Annotated[str, BeforeValidator(partial(parsed, kinds=("result",))), STR
 Block = Annotated[str, BeforeValidator(partial(parsed, kinds=("fold",))), STRING]
 Chat = Annotated[str, BeforeValidator(partial(parsed, kinds=("chat",))), STRING]
 Readable = Annotated[
-    str, BeforeValidator(partial(parsed, kinds=("user", "answer", "result", "fold"))), STRING
-]
-#: What read takes: a message, or what arrived from outside.
-Opened = Annotated[
     str,
     BeforeValidator(partial(parsed, kinds=("user", "answer", "result", "fold", "event"))),
     STRING,

@@ -1,0 +1,9 @@
+{
+  "pages": [
+    "search",
+    "fetch",
+    "install",
+    "update",
+    "uninstall"
+  ]
+}

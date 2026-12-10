@@ -179,6 +179,12 @@ function dress(wc) {
 }
 
 function wire(wc) {
+  wc.on("will-attach-webview", (_e, prefs) => {
+    delete prefs.preload;
+    prefs.nodeIntegration = false;
+    prefs.contextIsolation = true;
+    prefs.sandbox = true;
+  });
   wc.setWindowOpenHandler(({ url }) => {
     if (!ours(url)) {
       outside(url);
@@ -228,7 +234,8 @@ function createWindow() {
     // On a Mac the traffic lights float over the rail; elsewhere the system's
     // own frame stays, its menu bar tucked behind Alt.
     ...(MAC ? { titleBarStyle: "hidden", trafficLightPosition: { x: 12, y: 12 } } : { autoHideMenuBar: true }),
-    webPreferences: { sandbox: true, contextIsolation: true },
+    // webviewTag: the desktop's Browser app shows a site's page in a <webview>.
+    webPreferences: { sandbox: true, contextIsolation: true, webviewTag: true },
   });
   wire(win.webContents);
   dress(win.webContents);

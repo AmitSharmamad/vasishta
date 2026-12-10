@@ -68,6 +68,8 @@ class Config(BaseModel):
     out: Path = Path("out")
     #: Where an installed package's app files are unpacked, one folder per package, served at /apps.
     apps: Path = Path("apps")
+    #: Where an installed CLI is fetched, one folder per CLI, seen by the sandbox as /tools.
+    tools: Path = Path("tools")
     marketplace: HttpUrl | Path | None = None
     marketplace_key: SecretStr | None = None
     marketplace_fresh_s: int = 3600
@@ -78,8 +80,9 @@ class Config(BaseModel):
     #: The context window the model is told its fill against, tokens.
     #: TODO: the model's own limit, once the provider says it, instead of one number for all.
     window_tokens: int = 512_000
-    #: Whether the model pages its own window: pointers, fold, unfold, read and the fill line.
+    #: Whether the model pages its own window, and runs its chats as processes, which need it.
     window: bool = True
+    process: bool = True
     #: Whether memories are shown to the model unasked before each of its calls; off, it recalls
     #: by hand and what it names is still counted. A block costs tokens, so this is a choice.
     inject: bool = True
@@ -130,6 +133,7 @@ def load() -> Config:
             "anthropic_key": "VASISHTA_ANTHROPIC_KEY",
             "model_timeout_s": "VASISHTA_MODEL_TIMEOUT_S",
             "window": "VASISHTA_WINDOW",
+            "process": "VASISHTA_PROCESS",
             "inject": "VASISHTA_MEMORY_INJECT",
             "memory": "VASISHTA_MEMORY",
             "admin_email": "VASISHTA_ADMIN_EMAIL",

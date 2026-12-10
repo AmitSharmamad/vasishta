@@ -1,8 +1,8 @@
-"""The window's calls and folds: what read, fold, unfold and new take, and a fold as saved."""
+"""The window's calls and folds: what read, fold and unfold take, and a fold as saved."""
 
 from pydantic import BaseModel, Field
 
-from vasishta.pointers import Block, Chat, Opened, Readable, Result, named, pointer
+from vasishta.pointers import Block, Chat, Readable, named, pointer
 from vasishta.world.core.refusals import Refusal, Refused
 
 
@@ -38,27 +38,14 @@ class UnfoldCall(BaseModel):
 class ReadCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    pointer: Opened | None = Field(
+    pointer: Readable | None = Field(
         default=None,
-        description="A message to read by its pointer, here or in a chat this one came from, or "
-        "an event by its event#hash; none for the table.",
+        description="A message to read by its pointer, an event's too, here or in a chat this one "
+        "came from; none for the table.",
     )
     chat: Chat | None = Field(
         default=None,
         description="Another chat, chat#hash as its opening line names it, for its table.",
-    )
-
-
-class NewCall(BaseModel):
-    model_config = {"frozen": True, "extra": "forbid"}
-
-    brief: str = Field(
-        min_length=1,
-        description="What the new chat starts from: the task, where it stands, what is decided.",
-    )
-    pointers: list[Result] = Field(
-        default_factory=list,
-        description="Results of this chat the new one will need, result#hash each.",
     )
 
 

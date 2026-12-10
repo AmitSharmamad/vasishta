@@ -23,6 +23,7 @@ from vasishta.agent.providers.langchain.agent import Middleware, prompt
 from vasishta.agent.providers.langchain.model import model
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import Tool, pauses
+from vasishta.agent.tools.kernel import fork, join, ps, stop, tell
 from vasishta.agent.tools.signature import SIGNATURES
 from vasishta.host import Host
 from vasishta.world.security.encryption import Encryption
@@ -86,6 +87,7 @@ async def test_a_bound_signature_answers_json_and_a_refusal_as_json(
         "unfold",
         "read",
         "new",
+        *(one.NAME for one in (fork, join, stop, tell, ps)),
     ]
 
 
@@ -179,6 +181,20 @@ async def test_without_the_window_no_pointer_tool_is_bound_and_no_section_is_tol
     assert "--- window ---" not in told
     assert "fold" not in told
     assert "--- memory ---" in told
+
+
+async def test_without_process_no_chat_tool_is_bound_and_no_section_is_told(
+    host: Host, connection: Connection
+) -> None:
+    quiet = replace(host, config=host.config.model_copy(update={"process": False}))
+    names = [tool.name for tool in bound_over(quiet, Transaction(connection).connections)]
+    assert not {"new", "fork", "join", "stop", "tell", "ps"} & set(names)
+    assert "fold" in names
+    told = prompt(window=True, process=False)
+    assert "--- process ---" not in told
+    assert "fork" not in told
+    assert "--- window ---" in told
+    assert "--- process ---" not in prompt(window=False)
 
 
 async def test_without_memory_no_memory_tool_is_bound_and_no_section_is_told(

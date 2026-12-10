@@ -92,6 +92,20 @@ class Embedder:
 
 
 @dataclass
+class Release:
+    """Answers any path with one file, as a vendor's release does, and embeds as the embedder."""
+
+    data: bytes
+    embedder: Embedder = field(default_factory=Embedder)
+
+    async def app(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["path"] == "/v1/embeddings":
+            await self.embedder.app(scope, receive, send)
+            return
+        await reply(send, 200, b"application/octet-stream", self.data)
+
+
+@dataclass
 class Outcomes:
     """What the host was asked to do for events: the code run, and what it printed."""
 
@@ -120,6 +134,7 @@ def host_with(
     """A host around any client, with any of the config's fields overridden."""
     overrides.setdefault("handshake_wait_s", 0.0)  # no vendor pings back in a test's transaction
     overrides.setdefault("window", True)  # the tests see the window whatever the env file says
+    overrides.setdefault("process", True)  # and the chat tools, the same
     overrides.setdefault("inject", True)  # and memories shown unasked, the same
     overrides.setdefault("admin_email", ACCOUNT["email"])  # the admin is the test's first user
     config = load().model_copy(update=overrides)

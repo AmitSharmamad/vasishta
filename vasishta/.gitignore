@@ -2,3 +2,4 @@ files/
 out/
 .env
 /apps/
+/tools/

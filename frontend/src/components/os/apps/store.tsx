@@ -51,6 +51,7 @@ type BuiltIn = { href: string; name: string; Icon: IconType; category: Category;
 
 const BUILT_IN: BuiltIn[] = [
   { href: "/notepad", name: "Notepad", Icon: Icons.Notepad, category: "apps", line: "The notes the agent writes for you.", about: "Every note the agent wrote, in plain text or markdown, kept in your sandbox. Read them here, copy them or download them. Ask the agent in any chat to write a new one." },
+  { href: "/browser", name: "Browser", Icon: Icons.Web, category: "apps", line: "Web pages, in tabs.", about: "Any site in a window of its own, with tabs, back, forward and the address. In the Vasishta desktop app pages open right here; in a plain browser they open in a tab of that browser." },
   { href: "/gallery", name: "Gallery", Icon: Icons.FileImage, category: "apps", line: "Images and PDFs, at a glance.", about: "Every image and PDF in your sandbox as a library. Open one for pages, thumbnails, zoom and search, or drop new files on the window to add them." },
   { href: "/videos", name: "Videos", Icon: Icons.FileVideo, category: "apps", line: "Your videos, in one place.", about: "The videos in your sandbox and the ones chats played, with a player you control. Drop a video on the window to add it." },
   { href: "/memories", name: "Memories", Icon: Icons.Memory, category: "apps", line: "What the agent remembers about you.", about: "Facts, procedures and the pinned rule the agent keeps across chats. Read them, see how often each is used, and forget what should go." },

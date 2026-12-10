@@ -14,6 +14,9 @@ from vasishta.kernel.pointers import Fold
 from vasishta.pointers import HEX, KINDS, SEP, SHORT, bare, named, pointer
 from vasishta.world.core.refusals import Refusal, Refused
 
+#: The name an event's message goes by: it answers no call, and its pointer is event#hash.
+EVENT = "event"
+
 
 def stamp(kind: str, name: str, text: str) -> str:
     """A message carries its pointer on its first line, in brackets; its text sits under it."""
@@ -34,6 +37,8 @@ def kind_of(message: AnyMessage) -> str:
     """What a message's pointer names: the user's words, an answer, a result, or a fold's block."""
     if isinstance(message, HumanMessage | AIMessage):
         return "user" if isinstance(message, HumanMessage) else "answer"
+    if message.name == EVENT:
+        return EVENT
     return "fold" if message.name == fold.NAME else "result"
 
 
@@ -112,7 +117,7 @@ def whole(messages: list[AnyMessage]) -> dict[str, str]:
 
 def about(message: AnyMessage, by_id: dict[str, ToolCall]) -> tuple[str, str]:
     """A message's source and the line standing for it: tool and reason, or the first line."""
-    if isinstance(message, ToolMessage):
+    if isinstance(message, ToolMessage) and message.name != EVENT:
         call = by_id[message.tool_call_id]
         return str(call["name"]), str(call["args"].get("reason", ""))
     return kind_of(message), unstamp(words(message.content))[1].partition("\n")[0]

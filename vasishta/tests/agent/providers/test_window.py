@@ -21,8 +21,8 @@ from tests.world.fakes import (
 from vasishta.agent.providers.langchain.agent import Graph
 from vasishta.agent.providers.langchain.owner import config_for
 from vasishta.agent.providers.langchain.pointers import Pointers, results, unstamp, words
+from vasishta.agent.providers.langchain.process import opened, opening
 from vasishta.agent.providers.langchain.tools import pauses
-from vasishta.agent.providers.langchain.window import opened, opening
 from vasishta.pointers import bare, named
 from vasishta.world.security.encryption import Encryption
 

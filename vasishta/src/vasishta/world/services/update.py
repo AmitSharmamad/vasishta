@@ -4,6 +4,8 @@ from psycopg import AsyncConnection
 from pydantic import BaseModel, Field
 
 from vasishta.host import Host
+from vasishta.world.protocols.cli.config import CliConfig
+from vasishta.world.protocols.cli.fetch import fetched
 from vasishta.world.protocols.grpc.config import GrpcConfig
 from vasishta.world.services.document import Document, Embedding
 from vasishta.world.services.install import Spec, spec_text
@@ -42,7 +44,8 @@ async def updated[Row](
     """
     service = await Service.get(connection, spec.name)
     text = spec_text(host, spec)
-    documents = describe(call.tool, text).documents
+    described = describe(call.tool, text)
+    documents = described.documents
     held = {one.key: one for one in await Document.for_service(connection, service.id)}
     kept = [(one, held[one.key]) for one in documents if one.key in held]
     counted = Updated(
@@ -58,6 +61,8 @@ async def updated[Row](
         return counted
     if isinstance(service.config, GrpcConfig):
         await service.rewrite(connection, text)  # a gRPC call reads its types from the spec
+    if isinstance(described.config, CliConfig):
+        await fetched(host, spec.name, described.config)
     await Document.replace(connection, service.id, documents)
     model = host.config.embedder.model
     pending = await Document.unembedded(connection, service.id, model)

@@ -1,38 +1,37 @@
 """Interrupts in LangChain's loop: a call not waited on runs apart, and its result is taken in."""
 
-from collections.abc import Awaitable, Callable, Coroutine
-from dataclasses import dataclass
+import json
+from collections.abc import Awaitable, Callable
 
 from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.agents.middleware.types import ModelRequest, ModelResponse, ToolCallRequest
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
-from langchain_core.runnables import RunnableConfig
-from langgraph.config import get_config
 from langgraph.runtime import Runtime
 from langgraph.types import Command
 from pydantic import BaseModel
 from pydantic_core import to_json
 
 from vasishta.agent.providers.langchain.citations import BY_NAME, split
-from vasishta.agent.providers.langchain.pointers import calls, marked, pruned, stamp, unstamp, words
+from vasishta.agent.providers.langchain.owner import lent
+from vasishta.agent.providers.langchain.pointers import (
+    EVENT,
+    calls,
+    marked,
+    pruned,
+    stamp,
+    unstamp,
+    words,
+)
 from vasishta.agent.providers.langchain.tools import ANSWERED
+from vasishta.config import Config
+from vasishta.pointers import named, short
+from vasishta.world.ingress.event import Event
+from vasishta.world.sandbox.files import stage
 
-#: The key a turn's config carries its arrivals under; a run with none waits on every call.
-ARRIVALS = "arrivals"
 #: The node whose updates carry what was taken into the chat: LangChain names a hook's node so.
 TAKEN = "Interrupts.before_model"
 #: What a tool call answers, as LangChain's loop takes it.
 Answer = ToolMessage | Command[object]
-#: What arrives for a chat while its turn runs: a late result, or a message of the user's.
-Arrived = HumanMessage | ToolMessage
-
-
-@dataclass(frozen=True)
-class Arrivals:
-    """What a turn lends its calls: where one runs apart, and where what has arrived is taken."""
-
-    apart: Callable[[Coroutine[object, object, ToolMessage]], None]
-    taken: Callable[[], list[Arrived]]
 
 
 class Running(BaseModel):
@@ -44,18 +43,6 @@ class Running(BaseModel):
     message: str = "still running; its result will reach you on its own when the run ends"
 
 
-def carrying(config: RunnableConfig, lent: Arrivals) -> RunnableConfig:
-    """The config with the turn's arrivals on it, read where a call is made."""
-    config["configurable"][ARRIVALS] = lent
-    return config
-
-
-def lent() -> Arrivals | None:
-    """The running turn's arrivals, read where a tool or a hook runs; none on a run without."""
-    found = get_config()["configurable"].get(ARRIVALS)
-    return found if isinstance(found, Arrivals) else None
-
-
 async def late(work: Awaitable[Answer]) -> ToolMessage:
     """The result of a call that was not waited on, named afresh as its run ends."""
     result = await work
@@ -63,8 +50,24 @@ async def late(work: Awaitable[Answer]) -> ToolMessage:
     return marked(result)
 
 
+def arrived(config: Config, event: Event, context: str) -> ToolMessage:
+    """An event as its chat takes it: what to do with it, then what came; a long one is a file."""
+    body = event.model_dump_json(include={"type", "received_at", "payload"})
+    if len(body) > config.response_chars:
+        file = stage(config, body.encode(), "application/json", "event.json")
+        body = json.dumps({"type": event.type, "file": file.model_dump()})
+    name = short(event.id)
+    text = f"an event this chat set up to handle, as it said then: {context}\n{body}"
+    return ToolMessage(stamp(EVENT, name, text), tool_call_id=named(EVENT, name), name=EVENT)
+
+
 def told(message: ToolMessage, saved: list[AnyMessage]) -> HumanMessage:
-    """A late result as an ordinary message: its pointer, the call it answers, then the result."""
+    """A late result as an ordinary message: its pointer, the call it answers, then the result.
+
+    An event answers no call: it reads as it came.
+    """
+    if message.name == EVENT:
+        return HumanMessage(words(message.content))
     call = calls(saved)[message.tool_call_id]
     name, text = unstamp(words(message.content))
     assert name is not None  # `late` named it

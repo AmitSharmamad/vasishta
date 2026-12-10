@@ -11,8 +11,8 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from pydantic import BaseModel, ValidationError
 from pydantic_core import to_json
 
-from vasishta.agent.providers.langchain import window
-from vasishta.agent.providers.langchain.owner import user_of
+from vasishta.agent.providers.langchain import process, window
+from vasishta.agent.providers.langchain.owner import chat_of, user_of
 from vasishta.agent.tools.kernel import forget, recall, remember, revise
 from vasishta.agent.tools.signature import SIGNATURES, Signature, malformed
 from vasishta.host import Connections, Host
@@ -74,7 +74,11 @@ class Tool:
     async def invoke(self, **fields: object) -> Answered:
         asked = self.signature.split(fields)
         traits = self.signature.traits
-        given = {"offload": self.offload} if traits is not None and traits.offloads else {}
+        given: dict[str, object] = (
+            {"offload": self.offload} if traits is not None and traits.offloads else {}
+        )
+        if traits is not None and traits.wakes:
+            given["chat"] = chat_of() if self.user_id is None else None
         user = user_of() if self.user_id is None else self.user_id
         try:
             async with self.connections() as connection:
@@ -106,9 +110,9 @@ class Pause:
 def tools(
     host: Host, connections: Connections, saver: BaseCheckpointSaver[str]
 ) -> list[StructuredTool]:
-    """Every signature as a tool over the host, then the window's tools over the chats.
+    """Every signature as a tool over the host, then the window's and the chat tools over the chats.
 
-    Memory's tools and the window's are bound only when their switch is on.
+    Each part is bound only when its switch is on; the chat tools need the window's on too.
     """
     bound = [
         StructuredTool.from_function(
@@ -122,7 +126,9 @@ def tools(
         for one in SIGNATURES
         if host.config.memory or one.name not in MEMORY
     ]
-    return [*bound, *(window.tools(host, connections, saver) if host.config.window else [])]
+    paged = window.tools(saver) if host.config.window else []
+    chats = process.tools(saver) if host.config.window and host.config.process else []
+    return [*bound, *paged, *chats]
 
 
 def pauses() -> HumanInTheLoopMiddleware:

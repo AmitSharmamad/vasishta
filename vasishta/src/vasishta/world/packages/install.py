@@ -87,3 +87,4 @@ async def removed[Row](config: Config, connection: AsyncConnection[Row], name: s
         if not had_app:
             raise
     shutil.rmtree(config.apps / name, ignore_errors=True)
+    shutil.rmtree(config.tools / name, ignore_errors=True)

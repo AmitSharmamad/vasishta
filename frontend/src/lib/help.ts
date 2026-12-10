@@ -1,10 +1,8 @@
-// Help, as the desktop's Help app reads it: the docs' own source (docs/content/docs,
-// the same MDX files the docs site builds from), read on the server and handed
+// The Manual, as the desktop's Manual app reads it: docs/manual, the Markdown
+// docs/export.py writes from the agent's own code, read on the server and handed
 // to the app whole, so the app draws every page in the app's own type and the
-// user's appearance and can never drift from the site. `server-only`: it reads
-// the disk. The order and the sections are the site's (each folder's
-// meta.json); the few site components become what the app can draw: a Card is
-// a link, a diagram is left to the site.
+// user's appearance and can never drift from the code. `server-only`: it reads
+// the disk. The order and the sections are each folder's meta.json.
 import "server-only";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -18,16 +16,13 @@ export type HelpNode =
   | { kind: "page"; slug: string; title: string }
   | { kind: "folder"; slug: string | null; name: string; title: string; description: string; children: HelpNode[] };
 
-/** One book: the user guide or the developer guide. */
+/** One book: the manual, whole. */
 export type HelpBook = { slug: string; title: string; description: string; nav: HelpNode[] };
 
 export type Help = { books: HelpBook[]; pages: Record<string, HelpPage> };
 
-/** Where the docs' source lives: beside the frontend in this repository, unless the deploy says otherwise. */
-const ROOT = process.env.VASISHTA_DOCS_DIR ?? path.join(process.cwd(), "..", "docs", "content", "docs");
-
-/** The books, by the names a system's Help gives them. */
-const BOOK_TITLES: Record<string, string> = { user: "User guide", developer: "Developer guide" };
+/** Where the manual lives: beside the frontend in this repository, unless the deploy says otherwise. */
+const ROOT = process.env.VASISHTA_DOCS_DIR ?? path.join(process.cwd(), "..", "docs", "manual");
 
 type Meta = { title?: string; description?: string; pages?: string[] };
 
@@ -97,8 +92,8 @@ async function readPage(file: string, slug: string, pages: Record<string, HelpPa
 async function walk(dir: string, base: string, pages: Record<string, HelpPage>): Promise<HelpNode[]> {
   const listed = (await meta(dir)).pages;
   const names = (await readdir(dir, { withFileTypes: true }))
-    .filter((d) => d.isDirectory() || d.name.endsWith(".mdx"))
-    .map((d) => d.name.replace(/\.mdx$/, ""))
+    .filter((d) => d.isDirectory() || d.name.endsWith(".md"))
+    .map((d) => d.name.replace(/\.md$/, ""))
     .sort((a, b) => (a === "index" ? -1 : b === "index" ? 1 : a.localeCompare(b)));
   const order = listed ? listed.flatMap((n) => (n === "..." ? names.filter((x) => !listed.includes(x)) : [n])) : names;
   const nodes: HelpNode[] = [];
@@ -112,12 +107,12 @@ async function walk(dir: string, base: string, pages: Record<string, HelpPage>):
     if ((await stat(sub).catch(() => null))?.isDirectory()) {
       const slug = `${base}/${name}`;
       const own = await meta(sub);
-      const index = (await exists(path.join(sub, "index.mdx"))) ? await readPage(path.join(sub, "index.mdx"), slug, pages) : null;
+      const index = (await exists(path.join(sub, "index.md"))) ? await readPage(path.join(sub, "index.md"), slug, pages) : null;
       const children = (await walk(sub, slug, pages)).filter((n) => !(n.kind === "page" && n.slug === slug));
       nodes.push({ kind: "folder", slug: index ? slug : null, name, title: own.title ?? index?.title ?? name, description: own.description ?? index?.description ?? "", children });
       continue;
     }
-    const file = `${sub}.mdx`;
+    const file = `${sub}.md`;
     if (!(await exists(file))) continue;
     const slug = name === "index" ? base : `${base}/${name}`;
     const page = await readPage(file, slug, pages);
@@ -130,7 +125,7 @@ async function walk(dir: string, base: string, pages: Record<string, HelpPage>):
 let kept: { at: number; help: Help | null } | null = null;
 const KEEP_MS = 60_000;
 
-/** Every book and page, or null when the docs' source isn't beside this app. */
+/** The manual and its pages, or null when docs/manual isn't beside this app. */
 export async function readHelp(): Promise<Help | null> {
   if (kept && Date.now() - kept.at < KEEP_MS) return kept.help;
   const help = await read();
@@ -141,13 +136,8 @@ export async function readHelp(): Promise<Help | null> {
 async function read(): Promise<Help | null> {
   if (!(await exists(ROOT))) return null;
   const pages: Record<string, HelpPage> = {};
-  const order = (await meta(ROOT)).pages ?? ["user", "developer"];
-  const books: HelpBook[] = [];
-  for (const name of order) {
-    const dir = path.join(ROOT, name);
-    if (!(await exists(dir))) continue;
-    const own = await meta(dir);
-    books.push({ slug: name, title: BOOK_TITLES[name] ?? own.title ?? name, description: own.description ?? "", nav: await walk(dir, name, pages) });
-  }
-  return { books, pages };
+  const own = await meta(ROOT);
+  const nav = await walk(ROOT, "manual", pages);
+  const book: HelpBook = { slug: "manual", title: own.title ?? "Manual", description: own.description ?? "", nav };
+  return { books: [book], pages };
 }

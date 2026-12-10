@@ -44,6 +44,8 @@ class WebhookConfig(BaseModel):
 
     outcome: Outcome
     registration: Registration | None = None
+    #: The chat the webhook was set up in, where an agent outcome reports; none outside a chat.
+    chat: str | None = None
     vendor_id: str | None = None
     key_id: str | None = None
 

@@ -1353,6 +1353,7 @@ body:has([data-os-desktop][data-look="retro"]) [data-slot="tooltip-content"] {
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="videos"] { --app: #d65a5a; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="music"] { --app: #d65a9a; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="maps"] { --app: #2f9e6a; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="browser"] { --app: #3a80ec; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="charts"] { --app: #6a6fe0; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="vimeo"] { --app: #2fa8c9; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="spotify"] { --app: #3aa35a; }
@@ -1419,7 +1420,7 @@ body:has([data-os-desktop][data-halo][data-halo-layout][data-contents="solid"]) 
 /* More apps, for the app grid. */
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="search"] { --app: #5b8def; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="webhooks"] { --app: #e0a43a; }
-:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="help"] { --app: #5b8def; }
+:is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="manual"] { --app: #5b8def; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="system-monitor"] { --app: #2f9e6a; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="benchmark"] { --app: #1f9a9a; }
 :is([data-halo], [data-look="arch"]) :is([data-dock-tile], [data-app-icon])[data-app="youtube"] { --app: #e05a4f; }

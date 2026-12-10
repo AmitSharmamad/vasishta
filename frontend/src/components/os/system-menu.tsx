@@ -109,9 +109,9 @@ export function SystemMenu({
           Close all windows
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => onOpen("/help")}>
+        <DropdownMenuItem onSelect={() => onOpen("/manual")}>
           <Icons.Help />
-          Help
+          Manual
           <Keys id="help" mac={mac} />
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={openShortcuts}>

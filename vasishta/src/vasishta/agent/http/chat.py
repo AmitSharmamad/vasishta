@@ -34,14 +34,15 @@ from vasishta.agent.http.events import (
     usage,
 )
 from vasishta.agent.http.memories import gated, weighed
+from vasishta.agent.http.process import lend
 from vasishta.agent.http.threads import serde, threads
 from vasishta.agent.http.turns import Payload, Turns, given
 from vasishta.agent.http.users import Me, who
 from vasishta.agent.providers.langchain.agent import Graph
 from vasishta.agent.providers.langchain.owner import config_for, owns
 from vasishta.agent.providers.langchain.pointers import begun, heard, unstamp, words
+from vasishta.agent.providers.langchain.process import opened, opening
 from vasishta.agent.providers.langchain.signin import Reply
-from vasishta.agent.providers.langchain.window import opened, opening
 from vasishta.host import Connections
 from vasishta.kernel.citation.judge import Judgment
 from vasishta.kernel.memory.log import Log, Weighed
@@ -263,7 +264,9 @@ class Chats:
         self, chat_id: str, payload: InputAgentState | Command[object], graph: Graph, user_id: UUID
     ) -> AsyncIterator[str]:
         """LangGraph's two streams folded into events, one frame each; a failure ends it."""
-        config = self.turns.config(chat_id, user_id)
+        config = lend(
+            self.turns, chat_id, user_id, partial(self.events, graph=graph, user_id=user_id)
+        )
         try:
             stream = graph.astream(payload, config=config, stream_mode=MODES)
             async for mode, data in given(self.turns.running[chat_id].early, stream):
@@ -280,18 +283,14 @@ class Chats:
     async def moved_on(
         self, graph: Graph, chat_id: str, one: dict[str, object], carried: str | None, user_id: UUID
     ) -> AsyncIterator[str]:
-        fresh = config_for(bare(str(one["chat"])), user_id)
+        """The new chat opened, and its first turn begun as any turn is, its events read here."""
+        fresh = bare(str(one["chat"]))
         first = heard(opening(chat_id, one))
-        await graph.aupdate_state(fresh, {"messages": [first]})
+        await graph.aupdate_state(config_for(fresh, user_id), {"messages": [first]})
         yield frame(moved(chat_id, one, carried))
         if carried is None:
             return
-        again = InputAgentState(messages=[heard(carried)])
-        async for mode, data in graph.astream(again, config=fresh, stream_mode=MODES):
-            for event in folded(mode, data):
-                yield frame(event)
-        held = await graph.aget_state(fresh)
-        for next_one, asked_text in begun(held.values.get("messages", [])):
-            again_on = self.moved_on(graph, bare(str(one["chat"])), next_one, asked_text, user_id)
-            async for line in again_on:
-                yield line
+        again = partial(self.events, fresh, graph=graph, user_id=user_id)
+        turn = self.turns.begin(fresh, again, InputAgentState(messages=[heard(carried)]), 1)
+        async for line in turn.read():
+            yield line

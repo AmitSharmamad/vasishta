@@ -18,3 +18,4 @@ class Traits:
     #: Takes `offload`: a long answer becomes a file unless a caller that is not the model asks.
     offloads: bool = False
     lasts: bool = False
+    wakes: bool = False

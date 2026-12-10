@@ -22,6 +22,7 @@ import { MonitorApp, type Running } from "./monitor";
 import { BenchmarkApp } from "./benchmark";
 import { MediaApp } from "./media-app";
 import { NotepadApp } from "./notepad";
+import { BrowserApp } from "./browser";
 import { ChatsApp } from "./chats";
 import { TerminalApp } from "./terminal";
 import { HelpApp } from "./help";
@@ -50,6 +51,7 @@ export type DesktopAppData =
   | { kind: "maps" }
   | { kind: "gallery"; files: FileRow[] }
   | { kind: "notepad"; files: FileRow[] }
+  | { kind: "browser" }
   | { kind: "text-editor" }
   | { kind: "spreadsheet" }
   | { kind: "documents" }
@@ -87,6 +89,7 @@ export function DesktopApp({ app }: { app: DesktopAppData }) {
   if (app.kind === "maps") return <MediaApp app="/maps" />;
   if (app.kind === "gallery") return <MediaApp app="/gallery" files={app.files} />;
   if (app.kind === "notepad") return <NotepadApp files={app.files} />;
+  if (app.kind === "browser") return <BrowserApp />;
   if (app.kind === "text-editor") return <MediaApp app="/text-editor" />;
   if (app.kind === "spreadsheet") return <MediaApp app="/spreadsheet" />;
   if (app.kind === "documents") return <MediaApp app="/documents" />;

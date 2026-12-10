@@ -11,6 +11,7 @@ from vasishta.agent.tools.traits import Traits
 from vasishta.agent.tools.world.rest import rest
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.ingress.outcome import check
 from vasishta.world.protocols.webhook.call import WebhookCall
 from vasishta.world.protocols.webhook.register import register
 from vasishta.world.protocols.webhook.webhook import Webhook
@@ -21,7 +22,7 @@ NAME = "webhook"
 DESCRIPTION = (
     "Listen to an installed service's events. Say what each one does: "
     "notify the user with a message, run your code on it with the event as JSON in $EVENT, or "
-    "start a new chat from the context you write, where you handle the event. "
+    "bring it back to this chat with the context you write, where you handle it. "
     "For a service that creates webhooks through its API, pass its create call "
     "from its documentation; our address and the signing secret are placed in it on the "
     "server and never reach you. Asks the user first."
@@ -36,7 +37,9 @@ def always(call: BaseModel) -> bool:
     return isinstance(call, WebhookCall)
 
 
-TRAITS = Traits(reads=never, sends_out=True, untrusted=True, confirms=always, cites=True)
+TRAITS = Traits(
+    reads=never, sends_out=True, untrusted=True, confirms=always, cites=True, wakes=True
+)
 
 
 #: How often the call looks at the row while it waits for the vendor's handshake.
@@ -71,14 +74,21 @@ async def proven[Row](host: Host, connection: AsyncConnection[Row], kept: Webhoo
 
 
 async def webhook[Row](
-    host: Host, connection: AsyncConnection[Row], user_id: UUID, call: WebhookCall
+    host: Host,
+    connection: AsyncConnection[Row],
+    user_id: UUID,
+    call: WebhookCall,
+    *,
+    chat: str | None = None,
 ) -> Listening:
-    """The service and its webhook row, then the protocol does the rest."""
+    """The service and its webhook row, kept with the chat it was set up in; then the protocol."""
+    check(call.outcome, chat)
     service = await Service.get(connection, call.service)
     auth = await Auth.for_service(connection, service.id, "webhook")
     sender = partial(rest, host, connection, user_id)
     row = await register(host, user_id, service.id, call, auth, sender)
-    kept = await proven(host, connection, await row.write(connection))
+    placed = row.model_copy(update={"config": row.config.model_copy(update={"chat": chat})})
+    kept = await proven(host, connection, await placed.write(connection))
     # A webhook is listening only once the vendor's handshake has landed; the row stays, pending,
     # for one that comes late, and the user's page shows it as it is.
     if kept.state == "pending_handshake":

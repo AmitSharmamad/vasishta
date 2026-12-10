@@ -9,8 +9,6 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
-from vasishta.pointers import prefixed
-
 #: What the model may do while an event is handled: everything, reads only, or nothing unasked.
 Mode = Literal["bypass", "auto", "manual"]
 COLUMNS = "id, webhook_id, timer_id, type, payload, dedupe_key, state, error, received_at"
@@ -26,13 +24,13 @@ TICK = f"""
     ON CONFLICT (webhook_id, timer_id, dedupe_key) DO NOTHING
     RETURNING {COLUMNS}
 """
-#: Whose an event is: its webhook's user, or its timer's.
-OWNER = """coalesce(
-    (SELECT w.user_id FROM world.webhooks w WHERE w.id = webhook_id),
-    (SELECT t.user_id FROM world.timers t WHERE t.id = timer_id)
-)"""
-OWNED = f"SELECT {OWNER} AS user_id FROM world.events WHERE id = %s"
-MINE = f"SELECT {COLUMNS} FROM world.events WHERE {prefixed()} = %s AND {OWNER} = %s"
+#: The events an agent outcome has not ended: still to go to their chat, or not yet answered there.
+RECEIVED = f"""
+    SELECT {COLUMNS} FROM world.events WHERE state = 'received' AND (
+        webhook_id IN (SELECT id FROM world.webhooks WHERE outcome_kind = 'agent')
+        OR timer_id IN (SELECT id FROM world.timers WHERE config -> 'outcome' ->> 'kind' = 'agent')
+    ) ORDER BY received_at
+"""
 END = f"UPDATE world.events SET state = %s, error = %s WHERE id = %s RETURNING {COLUMNS}"
 
 
@@ -95,21 +93,11 @@ class Event(BaseModel):
             return [cls.model_validate(row) for row in await cursor.fetchall()]
 
     @classmethod
-    async def mine[Row](
-        cls, connection: AsyncConnection[Row], user_id: UUID, prefix: str
-    ) -> Self | None:
-        """The user's event by the hash the model gave; none when they have no such event."""
+    async def received[Row](cls, connection: AsyncConnection[Row]) -> list[Self]:
+        """Every agent outcome's event not yet ended, oldest first: a stop left them so."""
         async with connection.cursor(row_factory=dict_row) as cursor:
-            await cursor.execute(MINE, (prefix, user_id))
-            row = await cursor.fetchone()
-        return None if row is None else cls.model_validate(row)
-
-    async def owner[Row](self, connection: AsyncConnection[Row]) -> UUID:
-        async with connection.cursor(row_factory=dict_row) as cursor:
-            await cursor.execute(OWNED, (self.id,))
-            row = await cursor.fetchone()
-        assert row is not None  # the event was written before its outcome runs
-        return UUID(str(row["user_id"]))
+            await cursor.execute(RECEIVED)
+            return [cls.model_validate(row) for row in await cursor.fetchall()]
 
     async def done[Row](self, connection: AsyncConnection[Row]) -> Self:
         async with connection.cursor(row_factory=dict_row) as cursor:

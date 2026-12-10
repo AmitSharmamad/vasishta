@@ -49,20 +49,24 @@ class Agent(BaseModel):
     kind: Literal["agent"] = "agent"
     context: str = Field(
         min_length=1,
-        description="What the new chat starts from, the user's word there: what to do with the "
-        "event, and all it needs to know. It sees nothing of this chat.",
+        description="What to do with each event when it arrives in this chat, and all it needs "
+        "to know then, for this chat may have moved on by the time it comes.",
     )
 
     async def run[Row](self, host: Host, connection: AsyncConnection[Row], event: Event) -> Event:
-        """A chat started on the event, which ends when the chat's first turn does."""
-        owner = await event.owner(connection)
-        assert host.starter.start is not None  # filled before any event can arrive
-        # Last, with nothing awaited after it: the caller commits the event before the chat reads.
-        host.later(host.starter.start(event, owner, self.context))
+        """The event handed to the chat it reports to; it ends when that chat's turn does."""
+        host.events.put_nowait(event)
         return event
 
 
 Outcome = Annotated[Notify | Action | Agent, Field(discriminator="kind")]
+
+
+def check(outcome: Outcome, chat: str | None) -> None:
+    """An agent outcome reports to the chat it is set up in; one set up outside a chat refuses."""
+    if isinstance(outcome, Agent) and chat is None:
+        message = "an agent outcome reports to the chat it is set up in; set it up from a chat"
+        raise Refused(Refusal.NOT_ALLOWED, message)
 
 
 def printed(stdout: str) -> Notify | None:

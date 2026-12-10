@@ -202,3 +202,38 @@ async def test_a_message_left_waiting_by_a_stopped_turn_goes_in_ahead_of_the_nex
         read = (await http.get(f"/chats/{chat}")).json()
         assert kinds(read) == ["message", "message", "message", "answer"]
         assert [e["content"].split("\n", 1)[1] for e in read[:3]] == ["first", "second", "third"]
+
+
+async def test_a_message_sent_to_a_new_chat_while_its_first_turn_runs_waits_for_it(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection
+) -> None:
+    waiting = Waiting()
+    host = host_for(shop.app, encryption, Outcomes(), files=folder)
+    connections = Transaction(connection).connections
+    begin = step("n1", "new", reason="done here", brief="go on there")
+    replies = [begin, AIMessage("moved"), AIMessage("there"), AIMessage("and this too")]
+    kept = [pauses(), Pointers(host.config.window_tokens), waiting, Interrupts()]
+    graph = graph_over(host, connections, Scripted(replies=replies), kept, await saved(connection))
+    async with await signed_in(application(host, connections, graph)) as http:
+        turn = asyncio.create_task(http.post("/chats", json={"text": "go"}))
+        for _ in range(2):
+            await waiting.asked.wait()
+            waiting.asked.clear()
+            waiting.free.set()
+            await asyncio.sleep(0)
+            waiting.free.clear()
+        await waiting.asked.wait()
+        listed = [one["id"] for one in (await http.get("/chats")).json()["chats"]]
+        opened = [(await http.get(f"/chats/{one}")).json()[0]["kind"] for one in listed]
+        fresh = listed[opened.index("opening")]
+        more = asyncio.create_task(http.post(f"/chats/{fresh}", json={"text": "and this"}))
+        await asyncio.sleep(QUEUED)
+        waiting.free.set()
+        await asyncio.gather(turn, more)
+        await ended(http, fresh)
+        read = (await http.get(f"/chats/{fresh}")).json()
+        assert kinds(read) == ["opening", "message", "answer", "message", "answer"]
+        assert [read[2]["content"].split("\n", 1)[1], read[4]["content"].split("\n", 1)[1]] == [
+            "there",
+            "and this too",
+        ]

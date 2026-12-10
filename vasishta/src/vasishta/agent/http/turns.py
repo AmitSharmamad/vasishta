@@ -6,7 +6,6 @@ from collections.abc import AsyncIterator, Callable, Coroutine
 from dataclasses import dataclass, field
 from functools import partial
 from typing import Annotated, Self
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
@@ -17,9 +16,10 @@ from langgraph.types import Command
 
 from vasishta.agent.http.users import Me, who
 from vasishta.agent.providers.langchain.agent import Graph
-from vasishta.agent.providers.langchain.interrupts import TAKEN, Arrivals, Arrived, carrying
-from vasishta.agent.providers.langchain.owner import CHAT, config_for, owns
+from vasishta.agent.providers.langchain.interrupts import TAKEN
+from vasishta.agent.providers.langchain.owner import CHAT, Arrived, config_for, owns
 from vasishta.agent.providers.langchain.pointers import words
+from vasishta.kernel.process.tree import below
 from vasishta.world.core.refusals import Refusal, Refused
 
 #: What a turn takes in: the user's message or their decision, or nothing when a result wakes it.
@@ -122,6 +122,10 @@ class Turns:
     calls: dict[str, set[asyncio.Task[None]]] = field(default_factory=dict)
     #: Who waits for a chat's next turn to begin.
     watching: dict[str, list[asyncio.Future[None]]] = field(default_factory=dict)
+    #: Each chat that forked, with the chats it forked.
+    children: dict[str, list[str]] = field(default_factory=dict)
+    #: Who waits, in fork or join, for another chat to tell this one something.
+    listening: dict[str, list[asyncio.Future[None]]] = field(default_factory=dict)
 
     def routes(self) -> APIRouter:
         """The running turns, one line per route."""
@@ -159,12 +163,6 @@ class Turns:
         return StreamingResponse(
             turn.read(), media_type="text/event-stream", headers={"X-Chat": chat_id, **AS_MADE}
         )
-
-    def config(self, chat_id: str, user_id: UUID) -> RunnableConfig:
-        """What the chat's running turn runs under: whose it is, and where its late results go."""
-        again = self.running[chat_id].again
-        lent = Arrivals(partial(self.apart, chat_id, again), partial(self.taken, chat_id))
-        return carrying(config_for(chat_id, user_id), lent)
 
     def aside(self, chat_id: str, work: Coroutine[object, object, None]) -> None:
         """Work for a chat that outlives its turn, kept until it ends."""
@@ -237,9 +235,19 @@ class Turns:
         return self.stream(chat_id, await self.of(chat_id, me, wait))
 
     async def stop(self, chat_id: str, me: Annotated[Me, Depends(who)]) -> dict[str, str]:
-        """POST /chats/{chat_id}/stop: the running turn cut where it is, its late calls with it."""
-        turn = await self.of(chat_id, me, 0)
-        turn.task.cancel()
-        for call in self.calls.get(chat_id, ()):
-            call.cancel()
+        """POST /chats/{chat_id}/stop: the running turn cut where it is, its late calls with it.
+
+        Every chat forked from it is cut too.
+        """
+        await self.of(chat_id, me, 0)
+        self.cut(chat_id)
         return {"stopped": chat_id}
+
+    def cut(self, chat_id: str) -> None:
+        """The chat's turn and its late calls cancelled, and every chat forked from it the same."""
+        for chat in [chat_id, *below(self.children, chat_id)]:
+            turn = self.running.get(chat)
+            if turn is not None:
+                turn.task.cancel()
+            for call in self.calls.get(chat, ()):
+                call.cancel()

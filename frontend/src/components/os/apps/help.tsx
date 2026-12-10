@@ -1,17 +1,17 @@
 "use client";
 
-// Help, the desktop's own: not the docs site in a window but an app made for
-// reading on the desktop, as a system's Help and Tips are. Its words are the
-// docs' own (lib/help.ts reads their source), its shape is the app's:
-//   Home     "How can we help?", one search, Start here (the first pages, in
-//            order), the topics as tiles, and the Developer guide at the foot.
-//   Topic    its glyph, its line, its articles as rows.
-//   Article  one reading column, the topic it belongs to above the title, On
-//            this page beside it when the window is wide, Next in the topic below.
-//   Search   titles, lines, headings and text, grouped by topic, as you type.
-// Down the left, as every app keeps its places, the guides: Home, then each guide's topics, the
-// one in view (or holding the open article) lit.
-// Where you are is the window's address (?guide, ?topic, ?page), so the title
+// The Manual, the desktop's own: every tool the agent has and what it is told,
+// in the agent's own words (docs/export.py writes them from the code, lib/help.ts
+// reads them), in a shape made for reading on the desktop, as a system's manual:
+//   Index    one search, the parts as tiles under their sections (Kernel, World…),
+//            then every tool A to Z.
+//   Topic    a part: its glyph, its line, its pages as rows.
+//   Article  one reading column, the part it belongs to above the title, On
+//            this page beside it when the window is wide, Next in the part below.
+//   Search   titles, lines, headings and text, grouped by part, as you type.
+// Down the left, as every app keeps its places: Index, then the parts under their
+// sections, the one in view (or holding the open page) lit.
+// Where you are is the window's address (?topic, ?page), so the title
 // bar's Back and Forward walk your reading; the search stays in the app, so a
 // keystroke never reloads the window. Everything is drawn in the user's
 // appearance: their mode, look, colour and typeface.
@@ -29,17 +29,16 @@ type Folder = Extract<HelpNode, { kind: "folder" }>;
 
 /** A topic's glyph, by its folder's name; the register's meanings, never a new one. */
 const GLYPHS: Record<string, IconType> = {
-  chat: Icons.Chat,
+  instructions: Icons.Agent,
+  window: Icons.Fold,
+  process: Icons.Chats,
+  memory: Icons.Memory,
   services: Icons.Services,
-  approvals: Icons.NeedsYou,
+  calling: Icons.Rest,
   events: Icons.Subscriptions,
-  memories: Icons.Memory,
-  files: Icons.Folder,
-  introduction: Icons.Docs,
-  presentation: Icons.Window,
-  world: Icons.Upstream,
-  kernel: Icons.Kernel,
-  hardware: Icons.ContextWindow,
+  web: Icons.Web,
+  sandbox: Icons.Sandbox,
+  screen: Icons.Window,
 };
 /** A topic's glyph as an element (the register's component, chosen by name). */
 const glyph = (name: string, className: string) =>
@@ -81,7 +80,7 @@ function topicOf(book: HelpBook, slug: string): Folder | undefined {
 
 export function HelpApp({ help }: { help: Help | null }) {
   const router = useRouter();
-  const path = usePathname() ?? "/help";
+  const path = usePathname() ?? "/manual";
   const search = useSearchParams();
   const [query, setQuery] = useState("");
 
@@ -90,8 +89,8 @@ export function HelpApp({ help }: { help: Help | null }) {
       <div className="grid h-full place-items-center p-6">
         <EmptyState
           icon={Icons.Help}
-          title="Help isn’t here"
-          description="The guides ship beside the app in docs/content. This build doesn’t have them."
+          title="The manual isn’t here"
+          description="It ships beside the app in docs/manual. This build doesn’t have it."
         />
       </div>
     );
@@ -102,15 +101,11 @@ export function HelpApp({ help }: { help: Help | null }) {
     const next = new URLSearchParams(params).toString();
     router.push(next ? `${path}?${next}` : path);
   };
+  const book = help.books[0]!;
+  /** A page by its address; the manual's own index is the Index. */
+  const open = (slug: string) => go(slug === book.slug ? {} : { page: slug });
   const pageSlug = search?.get("page") ?? "";
   const page = help.pages[pageSlug];
-  const bookOf = (slug: string) =>
-    help.books.find((b) => slug === b.slug || slug.startsWith(`${b.slug}/`));
-  const book =
-    (page && bookOf(page.slug)) ??
-    help.books.find((b) => b.slug === search?.get("guide")) ??
-    bookOf(search?.get("topic") ?? "") ??
-    help.books[0]!;
   const topic = search?.get("topic")
     ? shapeOf(book).topics.find(
         (t) =>
@@ -125,8 +120,8 @@ export function HelpApp({ help }: { help: Help | null }) {
 
   return (
     <div className="flex h-full min-h-0">
-      {/* The guides down the left, as every app keeps its places: Home, then each guide's topics. */}
-      <nav aria-label="Guides" className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto bg-card p-2 shadow-[1px_0_0_0_var(--border)] max-md:hidden">
+      {/* The parts down the left, as every app keeps its places: Index, then each section's parts. */}
+      <nav aria-label="Manual" className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto bg-card p-2 shadow-[1px_0_0_0_var(--border)] max-md:hidden">
         <Button
           variant="ghost"
           aria-current={home ? "page" : undefined}
@@ -134,21 +129,19 @@ export function HelpApp({ help }: { help: Help | null }) {
           className={cn("h-8 justify-start gap-2 px-2 font-normal", home ? "bg-wash text-foreground" : "text-muted-foreground")}
         >
           <Icons.Help />
-          <span className="truncate">Home</span>
+          <span className="truncate">Index</span>
         </Button>
-        {help.books.map((b) => (
-          <section key={b.slug} aria-labelledby={`guide-${b.slug}`} className="flex flex-col gap-1">
-            <h2 id={`guide-${b.slug}`} className="label-sm px-2">
-              {b.title}
-            </h2>
-            {shapeOf(b).topics.map((t) => {
+        {sectionsOf(book).map((s) => (
+          <section key={s.title} aria-label={s.title} className="flex flex-col gap-1">
+            <h2 className="label-sm px-2">{s.title}</h2>
+            {s.topics.map((t) => {
               const on = here === t;
               return (
                 <Button
-                  key={topicKey(b, t)}
+                  key={topicKey(book, t)}
                   variant="ghost"
                   aria-current={on ? "page" : undefined}
-                  onClick={() => go({ topic: topicKey(b, t) })}
+                  onClick={() => go({ topic: topicKey(book, t) })}
                   className={cn("h-8 justify-start gap-2 px-2 font-normal", on ? "bg-wash text-foreground" : "text-muted-foreground")}
                 >
                   {glyph(t.name, "size-4 shrink-0")}
@@ -161,47 +154,30 @@ export function HelpApp({ help }: { help: Help | null }) {
       </nav>
     <div className="flex min-w-0 flex-1 flex-col @container">
       {home ? null : (
-        <Bar
-          book={book}
-          query={query}
-          onQuery={setQuery}
-          onHome={() =>
-            go(book.slug === help.books[0]!.slug ? {} : { guide: book.slug })
-          }
-        />
+        <Bar book={book} query={query} onQuery={setQuery} onHome={() => go({})} />
       )}
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {/* Home keeps its own search in place, the results under it; elsewhere they take the page. */}
+        {/* The Index keeps its own search in place, the results under it; elsewhere they take the page. */}
         {!home && query.trim() ? (
-          <Results
-            help={help}
-            book={book}
-            query={query}
-            open={(slug) => go({ page: slug })}
-          />
+          <Results help={help} book={book} query={query} open={open} />
         ) : page ? (
           <Article
             book={book}
             page={page}
-            open={(slug) => go({ page: slug })}
+            open={open}
             openTopic={(t) => go({ topic: t })}
             pages={help.pages}
           />
         ) : topic ? (
-          <Topic
-            topic={topic}
-            pages={help.pages}
-            open={(slug) => go({ page: slug })}
-          />
+          <Topic topic={topic} pages={help.pages} open={open} />
         ) : (
           <Home
             help={help}
             book={book}
             query={query}
             onQuery={setQuery}
-            open={(slug) => go({ page: slug })}
+            open={open}
             openTopic={(t) => go({ topic: t })}
-            openGuide={(g) => go(g === help.books[0]!.slug ? {} : { guide: g })}
           />
         )}
       </div>
@@ -236,8 +212,8 @@ function Search({
       />
       <Input
         type="search"
-        aria-label="Search help"
-        placeholder={large ? "Search for a task or a word" : "Search help"}
+        aria-label="Search the manual"
+        placeholder={large ? "Search for a tool or a word" : "Search the manual"}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={cn("[&::-webkit-search-cancel-button]:appearance-none", large ? "h-12 rounded-full pl-12 text-read" : "h-8 pl-8")}
@@ -246,7 +222,7 @@ function Search({
   );
 }
 
-/** Off Home: a way back to it, named for the guide, and the search. */
+/** Off the Index: a way back to it, named for the manual, and the search. */
 function Bar({
   book,
   query,
@@ -275,6 +251,17 @@ function Bar({
   );
 }
 
+/** The book's parts under the section labels its meta.json gives them, in order. */
+function sectionsOf(book: HelpBook): { title: string; topics: Folder[] }[] {
+  const out: { title: string; topics: Folder[] }[] = [];
+  for (const n of book.nav) {
+    if (n.kind === "section") out.push({ title: n.title, topics: [] });
+    else if (n.kind === "folder") out.at(-1)?.topics.push(n);
+  }
+  return out.filter((s) => s.topics.length);
+}
+
+/** The Index: the search, the parts as tiles under their sections, then the manual's own index page. */
 function Home({
   help,
   book,
@@ -282,7 +269,6 @@ function Home({
   onQuery,
   open,
   openTopic,
-  openGuide,
 }: {
   help: Help;
   book: HelpBook;
@@ -290,110 +276,93 @@ function Home({
   onQuery: (q: string) => void;
   open: (slug: string) => void;
   openTopic: (topic: string) => void;
-  openGuide: (guide: string) => void;
 }) {
-  const { topics, start } = shapeOf(book);
-  const other = help.books.find((b) => b.slug !== book.slug);
+  const index = help.pages[book.slug];
   return (
     <div className="rise mx-auto flex max-w-4xl flex-col gap-10 px-8 py-10 max-md:px-5">
       <header className="flex flex-col items-center gap-4 text-center">
         <span className="grid size-12 place-items-center rounded-2xl bg-secondary text-foreground">
           <Icons.Help className="size-6" />
         </span>
-        <h1 className="type-h1">
-          {book.slug === help.books[0]!.slug ? "How can we help?" : book.title}
-        </h1>
-        {book.description ? (
-          <p className="max-w-lg text-read text-muted-foreground">
-            {book.description}
-          </p>
+        <h1 className="type-h1">{book.title}</h1>
+        {index?.description ? (
+          <p className="max-w-lg text-read text-muted-foreground">{index.description}</p>
         ) : null}
         <Search value={query} onChange={onQuery} large />
       </header>
 
       {query.trim() ? (
         <Results help={help} book={book} query={query} open={open} bare />
-      ) : null}
-
-      {query.trim() ? null : start.length ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="label-sm">Start here</h2>
-          <div className="grid gap-3 @2xl:grid-cols-3">
-            {start.map((p, i) => (
-              <Button
-                key={p.slug}
-                variant="outline"
-                onClick={() => open(p.slug)}
-                className="h-auto flex-col items-start gap-2 rounded-xl bg-card px-4 py-4 text-left font-normal whitespace-normal shadow-card"
-              >
-                <span className="text-xs text-muted-foreground">
-                  Step {i + 1}
-                </span>
-                <span className="text-ui font-medium text-foreground">
-                  {p.title}
-                </span>
-                <span className="line-clamp-2 text-ui text-muted-foreground">
-                  {help.pages[p.slug]?.description}
-                </span>
-              </Button>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {query.trim() ? null : (
-        <section className="flex flex-col gap-3">
-          <h2 className="label-sm">
-            {start.length ? "Topics" : "Chapters"}
-          </h2>
-          <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
-            {topics.map((t) => {
-              const inside = pagesOf(t.children);
-              return (
-                <Button
-                  key={t.name}
-                  variant="outline"
-                  onClick={() => openTopic(t.slug ?? `${book.slug}/${t.name}`)}
-                  className="h-auto items-start justify-start gap-3 rounded-xl bg-card px-4 py-4 text-left font-normal whitespace-normal shadow-card"
-                >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-foreground">
-                    {glyph(t.name, "size-4.5")}
-                  </span>
-                  <span className="flex min-w-0 flex-col gap-1">
-                    <span className="text-ui font-medium text-foreground">
-                      {t.title}
+      ) : (
+        sectionsOf(book).map((s) => (
+          <section key={s.title} className="flex flex-col gap-3">
+            <h2 className="label-sm">{s.title}</h2>
+            <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
+              {s.topics.map((t) => {
+                const inside = pagesOf(t.children);
+                return (
+                  <Button
+                    key={t.name}
+                    variant="outline"
+                    onClick={() => openTopic(t.slug ?? `${book.slug}/${t.name}`)}
+                    className="h-auto items-start justify-start gap-3 rounded-xl bg-card px-4 py-4 text-left font-normal whitespace-normal shadow-card"
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-foreground">
+                      {glyph(t.name, "size-4.5")}
                     </span>
-                    <span className="line-clamp-2 text-ui text-muted-foreground">
-                      {t.description || inside.map((p) => p.title).join(" · ")}
+                    <span className="flex min-w-0 flex-col gap-1">
+                      <span className="text-ui font-medium text-foreground">{t.title}</span>
+                      <span className="line-clamp-2 text-ui text-muted-foreground">
+                        {inside.map((p) => p.title).join(" · ")}
+                      </span>
                     </span>
-                    <span className="text-xs text-muted-foreground">
-                      {inside.length}{" "}
-                      {inside.length === 1 ? "article" : "articles"}
-                    </span>
-                  </span>
-                </Button>
-              );
-            })}
-          </div>
-        </section>
+                  </Button>
+                );
+              })}
+            </div>
+          </section>
+        ))
       )}
 
-      {other && !query.trim() ? (
-        <footer className="flex flex-wrap items-center justify-center gap-1 pt-2 text-ui text-muted-foreground">
-          {book.slug === help.books[0]!.slug
-            ? "Building on Vasishta?"
-            : "Using Vasishta?"}
-          <Button
-            variant="link"
-            size="sm"
-            onClick={() => openGuide(other.slug)}
-            className="h-auto gap-1 px-1 text-foreground"
-          >
-            Read the {other.title}
-            <Icons.ArrowRight className="size-3.5" />
-          </Button>
-        </footer>
-      ) : null}
+      {query.trim() || !index?.body ? null : (
+        <Body page={index} book={book} pages={help.pages} open={open} />
+      )}
+    </div>
+  );
+}
+
+/** A page's Markdown; a link to another page of the manual (its file, as on GitHub) opens it here. */
+function Body({
+  page,
+  book,
+  pages,
+  open,
+}: {
+  page: HelpPage;
+  book: HelpBook;
+  pages: Record<string, HelpPage>;
+  open: (slug: string) => void;
+}) {
+  // A folder's index.md is its folder's address, so its links start inside the folder.
+  const folder = page.slug === book.slug || shapeOf(book).topics.some((t) => t.slug === page.slug);
+  const from = folder ? `${page.slug}/` : page.slug.slice(0, page.slug.lastIndexOf("/") + 1);
+  return (
+    <div
+      onClickCapture={(event) => {
+        const href = (event.target as HTMLElement).closest("a")?.getAttribute("href") ?? "";
+        if (!href.endsWith(".md")) return;
+        const to = new URL(href, `http://manual/${from}`).pathname
+          .slice(1)
+          .replace(/\.md$/, "")
+          .replace(/\/?index$/, "");
+        if (!pages[to]) return;
+        // Stopped here, so the window's own link catcher never opens the file as a page of its own.
+        event.preventDefault();
+        event.stopPropagation();
+        open(to);
+      }}
+    >
+      <Prose source={page.body} size="reading" />
     </div>
   );
 }
@@ -514,26 +483,9 @@ function Article({
             </p>
           ) : null}
         </header>
-        {/* A link to another page of the guides opens it here; anything else leaves as a link does. */}
-        <div
-          ref={body}
-          onClickCapture={(event) => {
-            const href =
-              (event.target as HTMLElement)
-                .closest("a")
-                ?.getAttribute("href") ?? "";
-            if (!href.startsWith("/docs/")) return;
-            const to = href
-              .slice("/docs/".length)
-              .replace(/[#?].*$/, "")
-              .replace(/\/$/, "");
-            if (!pages[to]) return;
-            event.preventDefault();
-            open(to);
-          }}
-        >
+        <div ref={body}>
           {page.body ? (
-            <Prose source={page.body} size="reading" />
+            <Body page={page} book={book} pages={pages} open={open} />
           ) : (
             <p className="text-ui text-muted-foreground">
               This page is still being written.
@@ -606,7 +558,7 @@ function Results({
         .filter((p): p is HelpPage => !!p && hit(p));
       if (startRows.length)
         out.push({
-          title: b.slug === help.books[0]!.slug ? "Start here" : b.title,
+          title: b.slug === help.books[0]!.slug ? "Index" : b.title,
           rows: startRows,
         });
       for (const t of topics) {

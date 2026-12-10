@@ -15,6 +15,7 @@ services:
     volumes:
       - "./files:/files:ro"
       - "./out:/out"
+      - "./tools:/tools:ro"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     pids_limit: 64

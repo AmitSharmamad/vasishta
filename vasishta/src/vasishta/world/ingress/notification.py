@@ -12,10 +12,11 @@ from vasishta.world.core.refusals import Refusal, Refused
 
 COLUMNS = "id, event_id, message, read_at"
 #: Every row carries its event's arrival, so a list reads newest first and shows when,
-#: its timer when a timer fired it, and what its event does: an agent's has a chat to open.
+#: its timer when a timer fired it, and for an agent outcome the chat it reported to.
 WITH_EVENT = """
     SELECT n.id, n.event_id, n.message, n.read_at, e.received_at, e.timer_id,
-        coalesce(w.config, t.config) -> 'outcome' ->> 'kind' AS outcome_kind
+        CASE WHEN coalesce(w.config, t.config) -> 'outcome' ->> 'kind' = 'agent'
+            THEN coalesce(w.config, t.config) ->> 'chat' END AS chat
 """
 #: A notification's event, and the webhook or the timer it came from.
 SOURCE = """
@@ -54,7 +55,7 @@ class Notification(BaseModel):
     read_at: datetime | None
     received_at: datetime
     timer_id: UUID | None
-    outcome_kind: str
+    chat: str | None
 
     @classmethod
     async def write[Row](

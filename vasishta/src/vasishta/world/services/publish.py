@@ -6,6 +6,8 @@ from pydantic import BaseModel
 from vasishta.host import Host
 from vasishta.world.core.described import Described
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.protocols.cli.config import CliConfig
+from vasishta.world.protocols.cli.fetch import fetched
 from vasishta.world.security.auth import Auth
 from vasishta.world.security.known import known
 from vasishta.world.services.document import Document, Embedding
@@ -50,7 +52,9 @@ async def publish[Row](
 async def published[Row](
     host: Host, connection: AsyncConnection[Row], name: str, described: Described, text: str
 ) -> Installed:
-    """The row, its auth, its documents, and a vector for each document that has none."""
+    """A CLI's program first, then the row, its auth, its documents, and their vectors."""
+    if isinstance(described.config, CliConfig):
+        await fetched(host, name, described.config)
     service = await Service.install(connection, name, described.config, text)
     await Auth.write(connection, service.id, "api", described.auth)
     for kind, row in known(name).items():

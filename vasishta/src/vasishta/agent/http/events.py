@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, JsonValue
 
 from vasishta.agent.providers.langchain.interrupts import TAKEN
 from vasishta.agent.providers.langchain.pointers import words
-from vasishta.agent.providers.langchain.window import opened, opening
+from vasishta.agent.providers.langchain.process import opened, opening
 from vasishta.kernel.citation.judge import Judgment
 from vasishta.pointers import ResultId, bare
 from vasishta.world.core.refusals import Refusal

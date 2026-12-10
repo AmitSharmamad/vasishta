@@ -12,12 +12,14 @@ from vasishta.config import Config
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.sandbox.files import File, stage
 
-#: Make this run's folders, enter them, and run the command under the time cap, bare environment.
+#: Make this run's folders, enter them, and run the command under the time cap, bare environment;
+#: each installed CLI's programs come after the system's on the path, its packages on python's.
 SCRIPT = (
     'mkdir -p "/work/$1" "/out/$1" && cd "/work/$1" && run="$1" && cap="$2" && shift 2'
+    ' && bins=$(printf ":%s" /tools/*/bin) && libs=$(printf ":%s" /tools/*/python)'
     ' && exec timeout -k 1 "$cap" env -i HOME="/work/$run" OUT="/out/$run"'
-    ' PATH=/usr/local/bin:/usr/bin:/bin MPLBACKEND=Agg MPLCONFIGDIR="/work/$run/.mpl"'
-    ' PYTHONDONTWRITEBYTECODE=1 "$@"'
+    ' PATH="/usr/local/bin:/usr/bin:/bin$bins" PYTHONPATH="${libs#:}"'
+    ' MPLBACKEND=Agg MPLCONFIGDIR="/work/$run/.mpl" PYTHONDONTWRITEBYTECODE=1 "$@"'
 )
 PYTHON = ("/usr/local/bin/python3", "-I", "-")
 SHELL = ("/bin/sh", "-s")

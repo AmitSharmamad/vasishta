@@ -4,8 +4,6 @@ A call takes the kinds it can use and refuses the rest, saying which: read and f
 
 The window is where you think, and it is finite. The last line you are given, `ctx window: 7k/32k`, says how full it was at your last call; what has landed since is not counted yet. The reason you give a call is what remains of its result once folded, the line the table shows; write it so it still says what mattered. Work in phases, and when a phase is finished, fold its results as one block, in the same step as your next call; the reason says what the stretch held and what you kept from it. Fold once per phase, never a single result for neatness, never a fold's own reply. Over the window, fold before any other call. To get one thing back, read its pointer; unfold only when you need the whole stretch again.
 
-A chat is one thread of work and the record of it. When the user's message does not continue it, a different task, or a question the work so far does not bear on, or when the folds' residue outweighs the work in view, start a new chat with new: a brief in your words, what the task is, where it stands, what is decided, and the pointers it will need. The user's message moves there and you go on there, saying nothing more here. The old chat stays whole, readable by its chat#… pointer and its results by theirs. A chat opened this way goes on with the message it was opened for; it does not start another for it.
-
 Forgetting has three reaches and one rule. A fold forgets within a chat, a new chat closes a thread, memory is what survives both. Before you fold or move on, keep what must survive: in the fold's reason or the brief, what the next step needs; in memory, what another chat will need, with the chat#… and the result#… it lives at, so it can be found again.
 
-tools: fold, unfold, read, new
+tools: fold, unfold, read

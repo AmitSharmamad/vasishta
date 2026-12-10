@@ -1064,7 +1064,7 @@ function UninstallPreview({ names, review }: { names: string[]; review?: string 
 }
 
 /** The protocol in the words of the Services page. */
-const PROTOCOL: Record<string, string> = { rest: "REST API", postgres: "PostgreSQL", sql: "SQL", websocket: "WebSocket" };
+const PROTOCOL: Record<string, string> = { rest: "REST API", postgres: "PostgreSQL", sql: "SQL", websocket: "WebSocket", cli: "CLI" };
 
 /** What allowing an install does: each service as a tile (its mark, its name,
  *  the protocol it speaks), then the consequence in one line. The staged
@@ -1105,7 +1105,9 @@ function InstallPreview({ install, review, checks }: { install: Install; review?
           ? "A dry run: it reads what it is given and reports what it would add. Nothing is installed."
           : install.packages.length
             ? `Their apps go in Apps and their services in Services. You can remove ${install.services.length + install.packages.length === 1 ? "it" : "them"} later.`
-            : `Its operations become tools Vasishta can call. You can remove ${install.services.length === 1 ? "it" : "them"} later in Services.`}
+            : install.kind === "cli"
+              ? `${install.services.length === 1 ? "It is" : "They are"} downloaded once, then ${install.services.length === 1 ? "its" : "their"} commands run in the sandbox with no network. You can remove ${install.services.length === 1 ? "it" : "them"} later in Services.`
+              : `Its operations become tools Vasishta can call. You can remove ${install.services.length === 1 ? "it" : "them"} later in Services.`}
       </p>
     </div>
   );

@@ -1,0 +1,20 @@
+{
+  "title": "Manual",
+  "pages": [
+    "index",
+    "---Instructions---",
+    "instructions",
+    "---Kernel---",
+    "window",
+    "process",
+    "memory",
+    "---World---",
+    "services",
+    "calling",
+    "events",
+    "web",
+    "sandbox",
+    "---Computer use---",
+    "screen"
+  ]
+}

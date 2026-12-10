@@ -20,9 +20,8 @@ import { LocalTime } from "@/components/vasishta/local-time";
 /** The event's arrival as the unix seconds LocalTime reads. */
 export const seconds = (iso: string): number => Math.floor(Date.parse(iso) / 1000);
 
-/** The chat a notification's event started, under the event's own hash; null when it started none. */
-export const chatOf = (n: NotificationRow): string | null =>
-  n.outcome_kind === "agent" ? `/chat/${n.event_id.replaceAll("-", "").slice(0, 12)}` : null;
+/** The chat a notification's event went to; null when its outcome was no chat's. */
+export const chatOf = (n: NotificationRow): string | null => (n.chat ? `/chat/${n.chat}` : null);
 
 export async function markRead(id: string): Promise<void> {
   const res = await fetch(`/api/agent/notifications/${encodeURIComponent(id)}/read`, { method: "POST" });

@@ -41,6 +41,8 @@ class TimerConfig(BaseModel):
 
     cron: str
     outcome: Outcome
+    #: The chat the timer was set up in, where an agent outcome reports; none outside a chat.
+    chat: str | None = None
 
 
 def words(label: str, outcome: Outcome) -> str:

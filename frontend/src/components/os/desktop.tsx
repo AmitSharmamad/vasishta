@@ -267,7 +267,7 @@ export function Desktop({
   useEffect(() => catchLinks(window, go), [go]);
   // How the desktop starts, read once from its address, which then clears: Chats only on the
   // chat the address names (/os?chat=, /os?draft=), else no window; then over it the app the
-  // address asks for (/os?open=/help, F1 from another page).
+  // address asks for (/os?open=/manual, F1 from another page).
   const boot = useRef<{ chats: string | null; open: string | null } | null>(null);
   useEffect(() => {
     if (!boot.current) {
@@ -290,13 +290,13 @@ export function Desktop({
   }, [go]);
   useEffect(() => {
     // The desktop's shortcuts, from the one list (lib/shortcuts.ts), each asked at the press
-    // whether it's on: the app's own (Settings, New chat, Help) open here, as windows or a
+    // whether it's on: the app's own (Settings, New chat, Manual) open here, as windows or a
     // fresh chat; the apps follow the dock's order (Alt 1…3, Alt 0 all of them).
     const APP_KEYS: Record<string, string> = {
       "app-library": "/sandbox",
       "app-terminal": "/terminal",
       settings: "/admin/settings",
-      help: "/help",
+      help: "/manual",
     };
     const onDown = (event: KeyboardEvent) => {
       const shortcut = shortcutFor(event, "desktop");

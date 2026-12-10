@@ -1,6 +1,6 @@
 """New: the work goes on in a fresh chat, from a brief and the pointers worth keeping."""
 
-from vasishta.kernel.pointers import NewCall
+from vasishta.kernel.process.call import NewCall
 
 NAME = "new"
 DESCRIPTION = (

@@ -37,7 +37,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: "new-chat", group: "General", label: "New chat", keys: [["Mod", "Shift", "O"]], where: "app", test: (e) => mod(e) && e.shiftKey && e.key.toLowerCase() === "o" },
   { id: "settings", group: "General", label: "Settings", keys: [["Mod", ","]], where: "app", test: (e) => mod(e) && !e.shiftKey && !e.altKey && e.key === "," },
   { id: "shortcuts", group: "General", label: "Keyboard shortcuts", keys: [["Mod", "/"]], where: "app", test: (e) => mod(e) && !e.altKey && (e.key === "/" || e.code === "Slash") },
-  { id: "help", group: "General", label: "Help", keys: [["F1"]], where: "app", test: (e) => plain(e) && e.key === "F1" },
+  { id: "help", group: "General", label: "Manual", keys: [["F1"]], where: "app", test: (e) => plain(e) && e.key === "F1" },
   { id: "app-chat", group: "Apps", label: "Chat", keys: [["Alt", "1"]], where: "desktop", test: (e) => alt(e, "1") },
   { id: "app-library", group: "Apps", label: "Library", keys: [["Alt", "2"]], where: "desktop", test: (e) => alt(e, "2") },
   { id: "app-terminal", group: "Apps", label: "Terminal", keys: [["Alt", "3"]], where: "desktop", test: (e) => alt(e, "3") },

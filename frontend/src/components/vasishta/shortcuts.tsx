@@ -25,7 +25,7 @@ export function Shortcuts() {
       if (shortcut.id === "settings") router.push("/admin/settings");
       else if (shortcut.id === "new-chat") router.push("/chat/new");
       else if (shortcut.id === "shortcuts") openShortcuts();
-      else if (shortcut.id === "help") router.push("/os?open=/help");
+      else if (shortcut.id === "help") router.push("/os?open=/manual");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
