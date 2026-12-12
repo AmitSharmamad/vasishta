@@ -1,12 +1,13 @@
 // What the chat waits on you for right now that reaches past the chat: the calls
-// held for your say when one of them changes the whole machine (a service or
-// package in or out, the web's engine), with the chat's own way to answer them.
-// What stays within the chat (a timer, a webhook, a click or keys on the screen,
-// a sign-in, a call that changes nothing outside it) is asked on its card alone.
+// held for your say when one of them changes the whole machine, with the chat's
+// own way to answer them. The server says which (`reaches` on the tool's traits:
+// a service or package in or out, the web's engine); everything else (a timer, a
+// webhook, a click or keys on the screen, a sign-in) is asked on its card alone.
 // And the words of the two buttons every held call is answered with. A tiny external
-// store read through useSyncExternalStore, like installs.ts. The chat console
-// writes it while a pause is live and clears it once answered; the desktop draws
-// it as a dialog (components/os/pause-window.tsx), the one place it is asked; the
+// store read through useSyncExternalStore, like installs.ts. Each open chat writes
+// its own pause while it is live and clears only its own once answered, so a chat
+// behind never takes away the dialog of another; the desktop draws the newest one
+// as a dialog (components/os/pause-window.tsx), the one place it is asked; the
 // chat's card only points to the dialog.
 import { useSyncExternalStore } from "react";
 import type { Entry } from "./chat-stream";
@@ -19,13 +20,9 @@ export type Pause = {
   decide: (decisions: PermissionDecision[]) => void;
 };
 
-/** The tools whose calls outlast the chat: what they make or remove is every chat's. */
-const GLOBAL = new Set(["install", "update", "uninstall"]);
-
-/** A held call that changes the whole machine; the web tool's only when it pins the engine. */
-export function isGlobal(call: { tool: string; args: unknown }): boolean {
-  if (call.tool === "web") return (call.args as { pin?: unknown } | null)?.pin === true;
-  return GLOBAL.has(call.tool);
+/** A held call that changes the whole machine, as its tool on the server says. */
+export function isGlobal(call: { reaches?: boolean }): boolean {
+  return call.reaches === true;
 }
 
 /** A held call's two buttons: the one that refuses it, the one that lets it run, and whether
@@ -63,15 +60,21 @@ export function buttonsOf(call: { tool: string; args: unknown }): Buttons {
 }
 
 const listeners = new Set<() => void>();
+/** The live pause of each open chat, by the chat that holds it, oldest first. */
+const live = new Map<string, Pause>();
 let state: Pause | null = null;
 
 function changed() {
   for (const listener of listeners) listener();
 }
 
-export function showPause(next: Pause | null) {
-  if (state?.key === next?.key && state?.entry === next?.entry) return;
-  state = next;
+/** A chat's own pause, or null once it is answered; another chat's is left as it is. */
+export function showPause(chat: string, next: Pause | null) {
+  const held = live.get(chat);
+  if (held?.key === next?.key && held?.entry === next?.entry) return;
+  live.delete(chat);
+  if (next) live.set(chat, next);
+  state = [...live.values()].pop() ?? null;
   changed();
 }
 

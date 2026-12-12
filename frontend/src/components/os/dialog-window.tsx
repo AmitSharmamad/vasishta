@@ -51,15 +51,16 @@ export function DialogWindow({
           </span>
         </header>
 
-        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-5 pt-5 pb-4">
-          <div className="flex items-center gap-3">
+        {/* The question stays put; only what it holds scrolls. */}
+        <div className="flex min-h-0 flex-col gap-4 px-5 pt-5 pb-4">
+          <div className="flex shrink-0 items-center gap-3">
             <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary [&_svg]:size-6">{mark}</span>
             <div className="min-w-0">
               <h2 className="type-h2 text-balance">{head}</h2>
               {sub ? <p className="text-ui text-muted-foreground">{sub}</p> : null}
             </div>
           </div>
-          {children}
+          {children ? <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">{children}</div> : null}
         </div>
 
         <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 px-5 pt-1 pb-4">{foot}</footer>

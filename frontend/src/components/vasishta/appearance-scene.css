@@ -26,22 +26,22 @@
 
 /* Vasishta: an ink bar at the foot with the apps in it, paper windows, over the rings. */
 [data-os-scene][data-look="vasishta"] {
-  --background: #0b0c10;
-  --foreground: #f1f2f7;
-  --muted-foreground: #b0b5c5;
-  --card: #0b0c10;
-  --popover: #0b0c10;
+  --background: #151a22;
+  --foreground: #e9edf4;
+  --muted-foreground: #aab4c4;
+  --card: #151a22;
+  --popover: #151a22;
   --border: rgb(0 0 0 / 0.4);
-  --on-rings: #f1f2f7;
+  --on-rings: #e9edf4;
 }
 :root[data-mode="light"] [data-os-scene][data-look="vasishta"] {
   --background: #ffffff;
-  --foreground: #1b1e2e;
-  --muted-foreground: #5a6073;
+  --foreground: #131923;
+  --muted-foreground: #485364;
   --card: #ffffff;
   --popover: #ffffff;
-  --border: rgb(20 23 43 / 0.16);
-  --on-rings: #1b1e2e;
+  --border: rgb(19 25 35 / 0.16);
+  --on-rings: #131923;
 }
 [data-os-scene][data-look="vasishta"],
 [data-os-scene][data-look="vasishta"] :is([data-pixel], [data-face-prose], [data-face-ui]) {
@@ -57,14 +57,14 @@
   padding-left: 22%;
   border: 0;
   border-radius: 1.2cqw;
-  background-color: #171a29;
-  color: #f3f4f9;
+  background-color: #0b0e13;
+  color: #e9edf4;
 }
 [data-os-scene][data-look="vasishta"] [data-part="bar"] > :not(:last-child) {
   display: none;
 }
 [data-os-scene][data-look="vasishta"] [data-part="bar"] [data-ink="dim"] {
-  color: #b3b9cd;
+  color: #aab4c4;
 }
 [data-os-scene][data-look="vasishta"] [data-part="dock"] {
   z-index: 1;
@@ -74,11 +74,11 @@
   height: 11%;
   border: 0;
   background-color: transparent;
-  color: #f3f4f9;
+  color: #e9edf4;
 }
 [data-os-scene][data-look="vasishta"] [data-part="window"] {
   top: 8%;
 }
 [data-os-scene][data-look="vasishta"] [data-part="window"] svg {
-  color: #84478f;
+  color: #ad52c6;
 }

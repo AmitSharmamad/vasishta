@@ -10,11 +10,6 @@
 // player (render/files.tsx) and lists what played under it. A click on a
 // listed one plays it again.
 //
-// YouTube, Vimeo, Spotify and the Google apps (Calendar, Docs, Sheets, Slides,
-// Drive) are the embed alone: what a chat showed, on the window's ground, and
-// nothing else. Maps has one box on top, where a place
-// or a route like "Amsterdam to Schiphol" shows at once (the keyless map needs
-// no service), and the places shown on this desktop under it when no map is open.
 // Gallery, Text Editor, Spreadsheet, Documents, Slides and Excalidraw open a chat's
 // file with the side pane's own view for its type; Charts draws a .chart file with chart.js.
 import dynamic from "next/dynamic";
@@ -26,51 +21,20 @@ import { fileUrl } from "@/lib/files";
 import { Icons, type IconType } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { FILES, VideoFile, type Props as FileProps } from "@/components/chat/render/files";
 import { RenderPlace, RenderSession } from "@/components/chat/render/session";
 import { Failed, Loading } from "@/components/chat/viewer-status";
 import { appFor } from "../apps";
 import { chatHref } from "../links";
-import { GoogleCalendarEmbed } from "./google-calendar/google-calendar";
-import { GoogleDocEmbed } from "./google-docs/google-docs";
-import { GoogleDriveEmbed } from "./google-drive/google-drive";
-import { GoogleSheetEmbed } from "./google-sheets/google-sheets";
-import { GoogleSlidesEmbed } from "./google-slides/google-slides";
 import { MediaLibrary } from "./library";
-import { GoogleMapEmbed, type GoogleMapProps } from "./maps/google-maps";
 import { MusicApp } from "./music";
-import { SpotifyEmbed } from "./spotify/spotify";
 import { TextView } from "./text-editor/text-view";
-import { VimeoEmbed } from "./vimeo/vimeo";
-import { YouTubeEmbed } from "./youtube/youtube";
-import { DEFAULT_APPS, appHref, usePlayed, type AppHref, type Played } from "./media";
+import { appHref, usePlayed, type AppHref, type Played } from "./media";
 
 const ChartView = dynamic(() => import("./charts/chart-view").then((m) => m.ChartView), {
   ssr: false,
   loading: () => <Loading label="Loading chart…" />,
 });
-
-/** A link and the name to show it by, as every embed but the calendar takes them. */
-type Linked = { url: string; title?: string };
-
-/** The apps that show one embed: what it draws from the window's address, and what the app says while nothing is open. */
-const EMBEDS: Partial<Record<AppHref, { draw: (props: Record<string, unknown>) => ReactNode; empty: string }>> = {
-  "/youtube": {
-    draw: (p) => <YouTubeEmbed url={String(p.url ?? "")} title={p.title as string | undefined} start={p.start as number | undefined} />,
-    empty: "Nothing playing. A video a chat plays opens here.",
-  },
-  "/vimeo": { draw: (p) => <VimeoEmbed {...(p as Linked)} />, empty: "Nothing playing. A Vimeo video a chat plays opens here." },
-  "/spotify": { draw: (p) => <SpotifyEmbed {...(p as Linked)} />, empty: "Nothing playing. A song or a playlist a chat plays opens here." },
-  "/google-calendar": {
-    draw: (p) => <GoogleCalendarEmbed {...(p as Parameters<typeof GoogleCalendarEmbed>[0])} />,
-    empty: "No calendar open. A calendar a chat shows opens here.",
-  },
-  "/google-docs": { draw: (p) => <GoogleDocEmbed {...(p as Linked)} />, empty: "No document open. A Google Doc a chat shows opens here." },
-  "/google-sheets": { draw: (p) => <GoogleSheetEmbed {...(p as Linked)} />, empty: "No sheet open. A Google Sheet a chat shows opens here." },
-  "/google-slides": { draw: (p) => <GoogleSlidesEmbed {...(p as Linked)} />, empty: "No deck open. A Google Slides deck a chat shows opens here." },
-  "/google-drive": { draw: (p) => <GoogleDriveEmbed {...(p as Linked)} />, empty: "Nothing open. A Drive file or folder a chat shows opens here." },
-};
 
 export function MediaApp({ app, files = [] }: { app: AppHref; files?: FileRow[] }) {
   const search = useSearchParams();
@@ -79,14 +43,7 @@ export function MediaApp({ app, files = [] }: { app: AppHref; files?: FileRow[] 
   if (app === "/music") return <MusicApp raw={raw} props={props} files={files} />;
   if (app === "/videos") return <Videos raw={raw} props={props} files={files} />;
   if (app === "/gallery") return <Gallery raw={raw} props={props} files={files} view={search?.get("view") ?? null} />;
-  if (app === "/maps") return <Maps raw={raw} props={props} />;
-  const embed = EMBEDS[app];
-  if (!embed) return <FileApp app={app} view={search?.get("view") ?? null} raw={raw} props={props} />;
-  return props ? (
-    <Staged raw={raw!}>{embed.draw(props)}</Staged>
-  ) : (
-    <p className="grid h-full place-items-center bg-inset text-ui text-muted-foreground">{embed.empty}</p>
-  );
+  return <FileApp app={app} view={search?.get("view") ?? null} raw={raw} props={props} />;
 }
 
 /** An embed as the stage draws it: the provider's own frame, keyed on what it shows. */
@@ -221,80 +178,6 @@ function PlayedRow({ item, Glyph, current }: { item: Played; Glyph: IconType; cu
       </span>
       <span className="line-clamp-2 text-ui">{item.label}</span>
     </Button>
-  );
-}
-
-function Maps({ raw, props }: { raw: string | null; props: Record<string, unknown> | null }) {
-  const router = useRouter();
-  const played = usePlayed("/maps");
-  const [typed, setTyped] = useState("");
-  const source = played.find((p) => JSON.stringify(p.element.props) === raw);
-  const at = (p: Record<string, unknown>) => `${DEFAULT_APPS.GoogleMap}?item=${encodeURIComponent(JSON.stringify(p))}`;
-  const submit = () => {
-    const words = typed.trim();
-    if (!words) return;
-    setTyped("");
-    const [from, to] = words.split(/\s+to\s+/i);
-    router.push(at(to ? { origin: from, destination: to } : { query: words }));
-  };
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-3 px-4 py-2 shadow-[inset_0_-1px_0_0_var(--border)]">
-        <form
-          className="flex w-full max-w-2xl items-center gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit();
-          }}
-        >
-          <span className="relative flex-1">
-            <Icons.Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-faint" aria-hidden />
-            <Input
-              aria-label="A place, an address, or a route"
-              placeholder="A place, an address, or a route like Amsterdam to Schiphol"
-              value={typed}
-              onChange={(e) => setTyped(e.target.value)}
-              className="h-9 rounded-full pl-10"
-            />
-          </span>
-          <Button type="submit" disabled={!typed.trim()} className="h-9 rounded-full px-5">
-            Show
-          </Button>
-        </form>
-        <span className="flex-1" />
-        {source ? (
-          <Button variant="ghost" size="sm" onClick={() => router.push(chatHref(source.session))} className="text-muted-foreground">
-            <Icons.Chat />
-            Open chat
-          </Button>
-        ) : null}
-      </div>
-      {props ? (
-        <div className="min-h-0 flex-1">
-          <Staged raw={raw!}>
-            <GoogleMapEmbed {...(props as GoogleMapProps)} />
-          </Staged>
-        </div>
-      ) : (
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4">
-          <p className="text-xs text-faint">Shown on this desktop</p>
-          {played.length ? null : <p className="text-ui text-muted-foreground">Places and routes a chat shows open here.</p>}
-          {played.map((p) => (
-            <Button
-              key={p.id}
-              variant="ghost"
-              onClick={() => router.push(at(p.element.props))}
-              className={cn("h-auto justify-start gap-3 rounded-lg p-2 text-left font-normal whitespace-normal")}
-            >
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground">
-                <Icons.Map />
-              </span>
-              <span className="line-clamp-2 text-ui">{p.label}</span>
-            </Button>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }
 

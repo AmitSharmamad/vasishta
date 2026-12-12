@@ -78,6 +78,22 @@ export function updateTranscript(id: string, fn: (t: Transcript) => Transcript):
   notify();
 }
 
+/** The chats whose running turn a view on this page follows: one view folds a turn into the
+ *  store, and every other view of the same chat reads it from there. */
+const followed = new Set<string>();
+
+/** Take the following of the chat's running turn; false when another view follows it. */
+export function claim(id: string): boolean {
+  if (followed.has(id)) return false;
+  followed.add(id);
+  return true;
+}
+
+/** Let another view follow the chat's next turn. */
+export function unclaim(id: string): void {
+  followed.delete(id);
+}
+
 /** Drop a session's view: the next open replays it from the agent. */
 export function forgetTranscript(id: string): void {
   if (!cache.delete(id)) return;

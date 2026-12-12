@@ -130,8 +130,6 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
   { at: "terminal", title: "Terminal", show: () => ({ app: { kind: "terminal" } }) },
   { at: "music", title: "Music", show: async () => ({ app: { kind: "music", files: await sandboxFiles() } }) },
   { at: "videos", title: "Videos", show: async () => ({ app: { kind: "videos", files: await sandboxFiles() } }) },
-  { at: "youtube", title: "YouTube", show: () => ({ app: { kind: "youtube" } }) },
-  { at: "maps", title: "Maps", show: () => ({ app: { kind: "maps" } }) },
   { at: "gallery", title: "Gallery", show: async () => ({ app: { kind: "gallery", files: await sandboxFiles() } }) },
   { at: "notepad", title: "Notepad", show: async () => ({ app: { kind: "notepad", files: await sandboxFiles() } }) },
   // A page the agent wrote to open in a tab (`item`).
@@ -142,13 +140,6 @@ const PAGES: { at: string; title: string; show: (part: Part, search: Search) => 
   { at: "slides", title: "Slides", show: () => ({ app: { kind: "slides" } }) },
   { at: "excalidraw", title: "Excalidraw", show: () => ({ app: { kind: "excalidraw" } }) },
   { at: "charts", title: "Charts", show: () => ({ app: { kind: "charts" } }) },
-  { at: "vimeo", title: "Vimeo", show: () => ({ app: { kind: "vimeo" } }) },
-  { at: "spotify", title: "Spotify", show: () => ({ app: { kind: "spotify" } }) },
-  { at: "google-calendar", title: "Google Calendar", show: () => ({ app: { kind: "google-calendar" } }) },
-  { at: "google-docs", title: "Google Docs", show: () => ({ app: { kind: "google-docs" } }) },
-  { at: "google-sheets", title: "Google Sheets", show: () => ({ app: { kind: "google-sheets" } }) },
-  { at: "google-slides", title: "Google Slides", show: () => ({ app: { kind: "google-slides" } }) },
-  { at: "google-drive", title: "Google Drive", show: () => ({ app: { kind: "google-drive" } }) },
   { at: "mario", title: "Mario", show: () => ({ app: { kind: "mario" } }) },
   { at: "fuse", title: "Fuse", show: () => ({ app: { kind: "fuse" } }) },
   { at: "chess", title: "Chess", show: () => ({ app: { kind: "chess" } }) },
@@ -201,13 +192,8 @@ export async function servicesStanding(): Promise<{ ready: number; needs: string
   }
 }
 
-/** What is running on the agent's side, for System Monitor. */
+/** The listeners, for System Monitor; it reads the running chats itself, again and again. */
 async function running() {
-  const [chats, webhooks, timers, services] = await Promise.all([
-    listChats(0, 50).then((l) => l.chats),
-    listWebhooks(),
-    listTimers("", 0, 50),
-    servicesStanding(),
-  ]);
-  return { chats, webhooks, timers, services };
+  const [webhooks, timers] = await Promise.all([listWebhooks(), listTimers("", 0, 50)]);
+  return { webhooks, timers };
 }

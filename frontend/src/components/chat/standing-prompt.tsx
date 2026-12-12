@@ -26,7 +26,6 @@ type Sample = ({ mark: string } | { icon: IconType }) & { text: string };
 const SAMPLES: Sample[] = [
   { icon: Icons.Channel, text: "Post ‘standup in 5’ to #eng on Slack" },
   { mark: "discord", text: "Watch #support on Discord and tell me when someone mentions a refund" },
-  { mark: "google-youtube", text: "Play some lo-fi beats from YouTube" },
   { mark: "python", text: "Chart revenue by month from the CSV I attach" },
   { mark: "github", text: "Ping me whenever a pull request opens on my repo" },
   { mark: "stripe", text: "How do I refund a Stripe charge?" },

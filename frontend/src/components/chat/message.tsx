@@ -44,7 +44,7 @@ import { SignInCard } from "./signin-card";
 import { Caret } from "./caret";
 import { cn } from "@/lib/utils";
 import { Mark } from "@/lib/marks";
-import { Settled, WaitCard } from "./wait-card";
+import { Folded, Settled, WaitCard } from "./wait-card";
 import { RequestCard, specsOf } from "./request";
 import { usePointers } from "./pointers";
 import { ToolGlyph } from "./tool-icons";
@@ -938,14 +938,14 @@ export function PermissionCard({
           <UpdatePreview update={update} review={only.review} checks={checks} />
         ) : (
           <div className="flex flex-col gap-2">
-            {only.review ? <p className="text-ui leading-5 whitespace-pre-wrap text-muted-foreground">{only.review}</p> : null}
-            <div className="overflow-hidden rounded-lg border border-border-muted">
+            {only.review ? <Folded text={only.review} className="text-ui leading-5 text-muted-foreground" /> : null}
+            <div className="max-h-60 overflow-y-auto rounded-lg border border-border-muted">
               <RequestCard name={onlyName} args={only.args} />
             </div>
           </div>
         )
       ) : (
-      <ul className="flex flex-col gap-2">
+      <ul className="grid max-h-56 content-start gap-2 overflow-y-auto">
         {entry.calls.map((call, i) => (
           <CallRow
             key={i}

@@ -84,18 +84,20 @@ Eleven pigments are the only colours of the interface. One family sits outside t
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
-| `background` (canvas) | #121317 | #ffffff | Page and window ground |
-| `card` | #1a1b21 | #ffffff | Content you read or act on |
-| `popover` | #1e1f26 | #ffffff | Menus, dialogs |
-| `secondary` | #23242b | #f1f2f4 | Icon tiles, segmented tracks, quiet buttons |
-| `inset` | #0c0d11 | #f6f7f9 | Below the page: rails, media wells, thumbnails |
-| `foreground` (ink) | #ffffff | #16171b | Primary text, primary button fill |
-| `muted-foreground` (dim) | #9fa4ad | #575c66 | Secondary text, meta |
-| `faint` | #898d94 | #656a73 | Hints, placeholders (still 4.5:1) |
-| `accent` (saffron) | #e9b25c | #9a5800 | Only what waits on you |
-| `border` | white 8% | black 9% | Hairlines, card rings |
-| `input` | white 35% | black 45% | A field's edge, a hovered card ring (3:1) |
-| `wash` | white 5% | black 4.5% | Hover and selected fill |
+| `background` (window paper) | #151a22 | #ffffff | Page and window ground |
+| `card` | #1c222c | #f0f3f7 | Content you read or act on, fields |
+| `popover` | #1c222c | #ffffff | Menus, dialogs (ink #151a22 on the desktop) |
+| `secondary` | #232a35 | #e8ecf2 | Icon tiles, segmented tracks, quiet buttons |
+| `inset` | #11151c | #f0f3f7 | Below the page: rails, media wells, unfocused title bars |
+| `foreground` (ink) | #e9edf4 | #131923 | Primary text |
+| `muted-foreground` (dim) | #aab4c4 | #485364 | Secondary text, meta |
+| `faint` | #8994a6 | #566173 | Hints, placeholders (still 4.5:1) |
+| `accent` (saffron) | #f6b94a | #9a5d00 | Only what waits on you |
+| `border` | #262d38 | #dde2ea | Hairlines, card rings |
+| `input` | #666e7b | #858a91 | A field's edge, a switch's off track (3:1) |
+| `wash` | white 7% | ink 6% | Hover and selected fill |
+
+These are the Vasishta look's values (2026-12-12, `components/os/vasishta.css`): cool graphite, every pair measured at WCAG AA. The system blue (#4fa3f5) is the main action and focus on ink surfaces (bar, menus, dialogs) and the action of the grey system tools.
 
 **States** (use the state name, never the pigment):
 
@@ -188,7 +190,7 @@ Eleven pigments are the only colours of the interface. One family sits outside t
 
 ## 7. Shape and elevation
 
-- **Radius:** `sm` 6, `md` 8 (controls, chips), `lg` 10 (list cards, panels), `xl` 14 (dialogs, app cards, featured cards), `full` (pills, dots, avatars). App icon tiles: `rounded-xl` (48px), `rounded-2xl` (64px), `rounded-[1.25rem]` (80px).
+- **Radius** (from `--radius` 6px under Vasishta): `sm` 2, `md` 4 (controls, chips), `lg` 6 (cards, menus, panels, dialogs), `xl` 10 (app cards, featured cards), `full` (pills, dots, avatars); windows 8. App icon tiles: `rounded-xl` (48px), `rounded-2xl` (64px), `rounded-[1.25rem]` (80px).
 - **Nested corners:** outer radius = inner radius + padding. An element holding a pill is a pill.
 - **Elevation:** `shadow-card` for cards, `shadow-raised` for menus, app icon tiles and anything floating, `shadow-bar` under a sticky bar.
 - **Lines:** prefer space. When a line is needed, use an inset hairline (`shadow-[inset_0_-1px_0_0_var(--border)]`), not a border box. No coloured left borders.
@@ -211,13 +213,13 @@ Never a card inside a card. Never a gradient, glow or coloured border on a card.
 - One meaning, one glyph, one drawing at every size: the glyph in a menu row and the app's tile are the same drawing. Add a new meaning to the register first, with a comment.
 - Lucide's grid for every glyph: 24 units, stroke 1.75, round ends and joins, no fill. Our own drawings (`components/glyphs.tsx`) keep the same grid. 16px in controls; 24 to 40px on app tiles.
 - A family shares a base, and its verb is a mark in the bottom-right corner, cut out of the base (`marked` in `glyphs.tsx`): a package with plus, refresh or minus is install, update and uninstall; a bookmark with plus, search, pencil or x is remember, recall, revise and forget; an alarm clock with plus, list or x is schedule, scheduled and unschedule; a chat with plus, arrow or stop is new, tell and stop.
-- Service brands use `<Mark slug>` from `src/lib/marks.tsx`, or `brandIcon(slug)` where an app needs its brand as a glyph (YouTube, Vimeo, Spotify, GitHub, the Google apps). No brand is redrawn.
+- Service brands use `<Mark slug>` from `src/lib/marks.tsx`, or `brandIcon(slug)` where an app needs its brand as a glyph. No brand is redrawn.
 - An installed package's glyph is named in `PACKAGES` (`components/os/apps.ts`), by its manifest's name.
 - No emoji as icons. No decorative icons or dots before titles. No icon on the primary button.
 - App icons are flat: the app's glyph in paper on the app's colour (section 11). Never a gradient, bevel, inner highlight or 3D look, which reads old-school.
 - One action, one glyph, one word on every screen: Back is `ArrowLeft`, New chat is `NewChat`, Reload is `Retry`, the bin (`Delete`) only deletes a file or a record, and Uninstall and Forget wear their own glyphs. A control that opens a confirm ends in "…". The rules in full are the `icons` skill (`.claude/skills/icons/SKILL.md`).
 
-Key app glyphs: Chats `MessageSquare`, Memories `BrainCircuit`, Timeline `Route`, Notepad `NotebookPen`, Search `Search`, Gallery `Images`, Charts `ChartColumn`, Videos `Film`, Music `Music`, Store `ShoppingBag`, Library `Bookmark`, Settings `Gear`.
+Key app glyphs: Chats `MessageSquare`, Memories `BrainCircuit`, Timeline `Route`, Notepad `NotebookPen`, Gallery `Images`, Charts `ChartColumn`, Videos `Film`, Music `Music`, Store `ShoppingBag`, Library `FolderOpen`, Manual `BookOpenText`, Settings `Gear`. The Store reads the same glyphs. Window controls: Maximise is a square, Restore two stacked squares. An installed package shows its manifest name with each word capitalised (`packageLabel`, `apps.ts`); GitHub, Slack and Google Calendar wear their brand mark.
 
 ## 9. Components
 
@@ -245,7 +247,7 @@ Reuse before inventing.
 
 **Reset with Undo, not a confirm.** A harmless reset (Appearance › Reset to defaults) acts at once and offers Undo in its toast; a confirmation dialog is only for what can't be undone.
 
-**Settings pages: one section per subject.** Short sections with an H2 and one line of what they govern, in the order people look for them (Appearance: Mode, Background, Motion, Reset).
+**Settings pages: one section per subject.** Short sections with an H2 and one line of what they govern, in the order people look for them (Appearance: Mode, Background, Pointer, Motion, Reset).
 
 **Tabs and switches**
 - Tabs over results (like Google): text links with a 2px ink underline on the active one, counts muted beside the label.
@@ -260,6 +262,14 @@ Reuse before inventing.
 ## 10. Patterns
 
 **Window anatomy:** sidebar of places (optional) → toolbar (filter, count, place views, sort, Grid/List, in that order) → content. Selectors always come before actions.
+
+**When the agent waits on you** (2026-12-11): every pause is asked in one place, never two.
+- **In the desktop's dialog** only when the call changes every chat: installing, updating or uninstalling a service or package, and switching web search. The server says which, with `reaches` on the tool's traits (`agent/tools/traits.py`), sent on each `ask` event; the frontend never keeps its own list (`isGlobal` in `lib/pauses.ts` only reads it). The chat's card then holds no buttons and says "Waiting for you in the dialog"; the bar's "Waiting for you" brings a hidden dialog back. A new tool that changes every chat sets `reaches` and nothing else.
+- **On the chat's card** for everything else: timers, webhooks, clicks and keys on the screen, a call resting on a document that asks first, a sign-in. No dialog opens.
+- **Each chat owns its own pause**: a chat clears only its own (`showPause(chat, …)`), so a chat behind never takes away another's dialog; the dialog shows the newest still waiting.
+- **Buttons say the action, never Allow / Reject**: the cancel first, the action last, both from `buttonsOf` in `lib/pauses.ts`, the one owner of the words (Don't install / Install, Keep / Uninstall, Keep current / Switch, Don't schedule / Schedule, Keep as is / Reschedule, Keep timer / Unschedule, Don't listen / Listen, Don't click / Click, Don't type / Type, Don't press / Press keys, Don't run / Run; a sign-in's Not now / Connect). One that deletes (Uninstall, Unschedule) is `destructive`. Words, not icons: the family glyphs differ only in a corner mark.
+- **Several calls held together** take one answer for all (the server takes one yes or no): Don't do any / Do all N, with no say per row.
+- **Long words never make it long**: the dialog's question and buttons stay put and only what it holds scrolls; a reason or review shows three lines and Show all (`Folded`, `chat/wait-card.tsx`); a card's sentence keeps to two lines; a list of services or calls sits in its own box of about four rows; the request on a card is capped and scrolls.
 
 **Library** (Gallery, Videos): places for type, filter, Grid/List. Grid shows media tiles; List shows `RecordList`. "Add files" is the one primary action; dropping files on the window does the same.
 
@@ -283,6 +293,8 @@ Reuse before inventing.
 
 **Benchmark** (the install tool's benchmark): one place down the sidebar, Install (since 2026-12-08; the other tools' places were taken off for now). The front page is two chart cards, Score (a dot a run, a row a model, on one scale from 0 to 100%) and Cost of a run (a bar a model, the average), then the tasks by kind as cards that fill the width (the name, what it is, how many models ran it), two small kinds side by side in a wide window. No score of a model over all its tasks: the models have not run the same ones. A dot's tooltip names its task and score, and a click opens the task; the dots take no focus, as the list holds every task. A task's page (`task` in the address) and a model's page (`model` beside it) use the window's width, up to `max-w-7xl`, and the same boxes in the same places: Install calls, Config and Security scheme side by side, then APIs as a strip of five counts. On the task's page they say what is needed and its marks, under what the agent is told and how a right run goes, with the detail folded and the models that ran it below (a bar and a score a run, a line where the best possible is). On the model's page they say what one run did: a kept rule is its value and a check, a lost one has a cross, its value in `danger` and what was needed under it. Missing, invented and different operations follow in boxes that scroll inside. Several runs are a segmented control (`run` in the address). A long sign-in (OAuth) takes two columns, with the other two boxes stacked beside it; in a narrow window everything stacks. Marks in the charts and bars are `primary`, so each look draws them its own way. Every mark and value is `benchmark/charts.json` at the repo root (lib/benchmark.ts), which `benchmark/charts.py` writes with the grader's own code; the app holds only the words around them.
 
+**System Monitor** (what runs now, 2026-12-10): only what runs this moment, never history. Two numbers (chats running, live listeners), then Processes, the chats the ps tool lists (`GET /ps`, sent again by the server each time a turn begins or ends, while open), each with what it was asked, the chat it was forked from, the model it runs on, its calls still running and its tokens this turn, both live from the chat's own turn stream, and Stop as a word; a row leaves the moment its turn ends; and Listeners, the live webhooks and timers. Past chats are in Chats, services in Applications.
+
 **Notes and reading** (Notepad): list on the left titled by each note's first line, the note on the right, read-only, with Download.
 
 **Browser** (web pages, added 2026-12-09): a tab strip as Chats draws it, then one bar with Back, Forward, Reload (Stop while loading), the address and Open in your browser, then the page. In the desktop app each tab is Electron's `<webview>` (`webviewTag` in `desktop/src/main.js`), kept mounted while it is behind, so the site draws and signs in as in any browser; words that are not an address are searched on DuckDuckGo. A plain browser has no `<webview>` and most sites refuse a frame, so there the window says so and an address opens in a tab of that browser. While the pointer is held outside a page (a window dragged or resized over it), the pages let it pass.
@@ -295,6 +307,7 @@ Reuse before inventing.
 - Every open tab stays mounted, so a chat behind keeps running. One new (unnamed) chat per window; New brings it forward.
 - A turn runs on the server, apart from the page. Closing the tab or reloading does not end it: the chat opened again reads what was saved and follows the turn from its first event. Only Stop ends a turn. A message sent while a turn runs waits for it: the agent takes it in before its next step, or begins its next turn on it. Until then it sits above the box, muted, marked "Waiting for the next step"; it joins the talk at the point the agent took it in.
 - A run the agent did not wait for keeps its row working, timer running, after the turn has ended; its result lands on that same row when it arrives. The turn that result begins starts on its own, and the chat shows it without a reload.
+- **Chats a chat forked stand beside it, as tmux keeps panes** (2026-12-11, `chat/forks.tsx`). From 1024px each open fork is a pane on the right, the forked chat drawn as any chat with no input bar ("Run by the chat that forked it"), since that chat runs it through tell and stop; a 32px status line at the foot names This chat and every chat under it with its state, deeper ones marked └. A click there, or a pane's Enlarge, zooms that chat to the whole width; This chat comes back. Narrower, only the status line shows and a click zooms. A pane closes once a join or a stop has taken its chat; it stays on the status line. Which chats: the ones the chat's own fork, join and stop calls name, and the ones running under it as `GET /ps` sends them (`lib/processes.ts`, one stream for the page). A forked chat opened in its own tab also has no input bar while it runs.
 - **The agent draws nothing.** It makes files, and each file a sandbox run made stands in the talk as a card where it was made, whether or not the steps are unfolded: the step that made it ends its Worked line, the card stands under that line, and the work after it goes on in a Worked line of its own, its step numbers carried on (`cutsOf` in `chat/work.tsx`). A card is the icon the Library gives it and its name, nothing more (`FileCards` in `chat/tools/kit.tsx`). Nothing opens by itself: a click opens the file in its app's window, and a file no app opens goes to the chat's own viewer. Open with lists every app that opens it.
 - Right-click a tab: Open in new window, Copy link, Close tab. Several Chats windows can be open; a chat opened from anywhere goes to the Chats window in front.
 - The tabs a browser had open come back on the next visit.
@@ -318,7 +331,7 @@ The product is a desktop (`/os`). **Chats is the main app**, first in the dock. 
 - **One app per job in the app grid:** Chats is the only way into chats (no separate "Chat" tile).
 - **Windows come from their dock tile and go back to it.** Opening, minimising and restoring fly between the window and its app's tile (480ms out, ease-out; 320ms back, ease-in-out; from 12% scale), so a window visibly belongs to its app. Every open app has a tile: the dock's own, or one the dock adds while the app is open (Store, Search, Notepad…), which grows in (200ms) as its window flies out of it, and goes when the last window closes. The flight is decided once the tile exists; an app with no tile rises in place, and reduced motion or a page in the background skips the flight. Minimising holds the window at the tile until it hides (no flash back), and never waits on an animation longer than it lasts.
 - **Closing is not minimising.** Flying into the dock means "still there", so a closed window fades and shrinks where it is (160ms, to 96%). If it was its app's last window, the app's temporary dock tile shrinks out with it (200ms, to 40%) instead of blinking away. Chats is the exception: its last window only hides, so closing it flies into its tile like a minimise, which is where it went.
-- **An app's own code lives in its folder** under `components/os/apps/` (`gallery/`, `text-editor/`, `music/`, `youtube/`, `charts/`…), the games' way: the view or embed it draws a thing with is there, and the chat imports it from there. The apps that show one thing a chat made (Gallery, Videos, Text Editor, Spreadsheet, Documents, Slides, Excalidraw, Charts, YouTube, Vimeo, Spotify, Maps and the Google apps) share one window, `media-app.tsx`; an app that only shows what a chat made stays out of the app grid (`VIEWERS` in `desktop.tsx`).
+- **An app's own code lives in its folder** under `components/os/apps/` (`gallery/`, `text-editor/`, `music/`, `charts/`…), the games' way: the view or embed it draws a thing with is there, and the chat imports it from there. The apps that show one thing a chat made (Gallery, Videos, Text Editor, Spreadsheet, Documents, Slides, Excalidraw and Charts) share one window, `media-app.tsx`; an app that only shows what a chat made stays out of the app grid (`VIEWERS` in `desktop.tsx`).
 - **Adding an app:** an entry in `TILE_APPS` (or `APPS`) in `src/components/os/apps.ts`, a page in `src/app/os/windows.tsx`, a kind in `components/os/apps/desktop-app.tsx`, a frame in `FRAMES` if it has places or a toolbar, and a listing in the Store.
 - **The agent's pointer is the desktop's, never an app's** (added 2026-12-07, `src/atty/`): Vasishta's mark with the name `vasishta`, drawn over every window and menu, with a ring where it clicked, the keys it pressed as keycaps, and its last six acts in a row at the foot ("Click Save", "Type Design review"). The agent works at its own speed and never waits for it; a mark stays about a second after the act. A password shows as dots. `act.ts` lands an act and shows it, `land.ts` is the one code that clicks and types, on the desktop's page and, through `apps/bridge.ts`, on every package's; a package built before it has to be built and installed again. Another site's page in a window takes no act. What names a thing is its accessible name, so a control without one shows no word.
 - **Naming:** an app is named for what it holds (Notepad, Memories, Timeline). Keep names short and distinct from system features like the global search (Ctrl K).
@@ -327,13 +340,16 @@ The product is a desktop (`/os`). **Chats is the main app**, first in the dock. 
 - **Vasishta** (added 2026-12-06, the default look since that day: `PREF_DEFAULTS` in `lib/prefs.ts`; a browser that saved a look keeps it) is the desktop's own look. Its rules:
   - **The system is ink, the apps are paper.** The bar, menus, popovers, the spotlight, the app grid and the switcher are dark ink in both modes; windows are white paper in light and near black in dark.
   - **Every app owns one of ten colours.** It is on the app's icon, and inside its window it is the selected place, the open tab, the main button and the focus ring, with a faint wash down the sidebar. The window carries it as `--app` and `--app-action` (`[data-window-app]` in `vasishta.css`), which feed `primary` and `ring`, so an app built on the semantic tokens needs nothing more. An app with no colour of its own gets slate.
-  - **Saffron is filled once on the screen:** the bar's "Waiting for you".
+  - **Saffron is filled once on the screen:** the bar's "Waiting for you", in the accent token.
+  - **Windows:** 8px corners; a window not in front dims its title bar to `inset` and its controls.
+  - **App colours** (2026-12-12): indigo, blue, teal, green, yellow, orange, red, pink, purple, violet and grey, each tile with a lighter action on dark paper and a deeper one on white; yellow tiles take an ink glyph; the grey system tools act in the system blue.
   - **The chat is the desktop.** It is written on the ground itself, with no sheet and no edge: the rings keep their strong colours in the far corner, so a new chat reads over the calm ones, and once it talks the whole picture dims under it. Apps open as windows over it.
-  - **One bar at the foot** holds the Vasishta menu, the apps, search, what the agent is doing, the clock and the account. It is flush with the screen's edges and 44px high, as a Linux panel is (2026-12-07), with Apps and search as icons beside the menu, so nothing stands alone in the middle. **Every open window has its own button**, its app's icon and the name of what is open in it: the chat in front (a page says it through `WindowName`, `open.ts`), the file (`itemName`, `apps/media.ts`), else the page. Chats, Library, Terminal and Settings keep an icon while they have no window; other apps' windows follow in the order they opened. A window flies to and from its own button, and the button's menu minimises and closes that window alone. Buttons are 220px, share the room as more open, show the icon alone once a name no longer reads, and then scroll, with the one in front kept in view. It stays over the windows. On a phone the bar is on top and the apps are the tabs at the foot.
+  - **One bar at the foot** holds the Vasishta menu, the apps, search, what the agent is doing, the clock and the account. It is flush with the screen's edges and 44px high, as a Linux panel is (2026-12-07), with Apps and search as icons beside the menu, so nothing stands alone in the middle. **Every open window has its own button**, its app's icon and the name of what is open in it: the chat in front (a page says it through `WindowName`, `open.ts`), the file (`itemName`, `apps/media.ts`), else the page. Chats, Library, Terminal and Settings keep their icon first and in place, with a mark while one of their windows is open (2026-12-11); every window's button follows after a line, in the order it opened. A window flies to and from its own button, and the button's menu minimises and closes that window alone. Buttons are 220px, share the room as more open, show the icon alone once a name no longer reads, and then scroll, with the one in front kept in view. It stays over the windows. On a phone the bar is on top and the apps are the tabs at the foot.
   - **Every icon is the register's glyph on its app's colour** (2026-12-10): paper on the colour, ink on sand, flat, with no shadow; the colour is `--tile`, set beside `--app` in `vasishta.css`, and an app with none is slate. A file in the Library is a paper page (`icons/page.svg`) with the glyph of the app that opens it, in that app's colour. A new app adds only its name to its colour's rule in `vasishta.css`.
   - **An installed app's page is told the mode**, light or dark, when it is ready and at each change (`apps/bridge.ts` sets `data-mode` on the page); a package built before 2026-12-06 does not hear it until it is built and installed again.
   - Every word is in JetBrains Mono (2026-12-06).
-  - **The background is the rings or a photograph** (2026-12-10). Over a photograph the ground takes a light dim under a new chat's words and the full one once it talks, and the composer is window paper with the picture blurred behind it (`vasishta.css`).
+  - **Pointers** (2026-12-12, `components/os/cursors.ts`): 33 shapes in the Linux manner (a dark body, a white edge, a soft shadow), the set Adwaita and Breeze carry, at 24, 32 or 48px from Settings › Appearance › Pointer; os.css says which shape each place asks for. The busy pointers stay still: a browser cannot animate one. The agent's pointer is the system blue in both modes, with the rings in its badge, so it never reads as yours.
+  - **The background is the rings or a photograph** (2026-12-10). Over a photograph the ground takes a 70% dim (75% in light) under a new chat's words, enough for its dim text at 4.5:1 on a bright patch, and the full one once it talks, and the composer is window paper with the picture blurred behind it (`vasishta.css`).
 
 ## 12. Motion
 

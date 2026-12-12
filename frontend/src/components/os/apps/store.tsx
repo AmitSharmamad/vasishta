@@ -53,32 +53,23 @@ type BuiltIn = { href: string; name: string; Icon: IconType; category: Category;
 const BUILT_IN: BuiltIn[] = [
   { href: "/notepad", name: "Notepad", Icon: Icons.Notepad, category: "apps", line: "The notes the agent writes for you.", about: "Every note the agent wrote, in plain text or markdown, kept in your sandbox. Read them here, copy them or download them. Ask the agent in any chat to write a new one." },
   { href: "/browser", name: "Browser", Icon: Icons.Web, category: "apps", line: "Web pages, in tabs.", about: "Any site in a window of its own, with tabs, back, forward and the address. In the Vasishta desktop app pages open right here; in a plain browser they open in a tab of that browser." },
-  { href: "/gallery", name: "Gallery", Icon: Icons.FileImage, category: "apps", line: "Images and PDFs, at a glance.", about: "Every image and PDF in your sandbox as a library. Open one for pages, thumbnails, zoom and search, or drop new files on the window to add them." },
-  { href: "/videos", name: "Videos", Icon: Icons.FileVideo, category: "apps", line: "Your videos, in one place.", about: "The videos in your sandbox and the ones chats played, with a player you control. Drop a video on the window to add it." },
+  { href: "/gallery", name: "Gallery", Icon: Icons.Images, category: "apps", line: "Images and PDFs, at a glance.", about: "Every image and PDF in your sandbox as a library. Open one for pages, thumbnails, zoom and search, or drop new files on the window to add them." },
+  { href: "/videos", name: "Videos", Icon: Icons.Film, category: "apps", line: "Your videos, in one place.", about: "The videos in your sandbox and the ones chats played, with a player you control. Drop a video on the window to add it." },
   { href: "/memories", name: "Memories", Icon: Icons.Memory, category: "apps", line: "What the agent remembers about you.", about: "Facts, procedures and the pinned rule the agent keeps across chats. Read them, see how often each is used, and forget what should go." },
   { href: "/journey", name: "Timeline", Icon: Icons.Journey, category: "apps", line: "Your chats over time.", about: "Every chat on one axis, day by day, with the memories and documents that connect them." },
-  { href: "/music", name: "Music", Icon: Icons.FileAudio, category: "apps", line: "Plays the audio a chat shares.", about: "An audio player with a queue of what played on this desktop." },
-  { href: "/maps", name: "Maps", Icon: Icons.Map, category: "apps", line: "Places and routes.", about: "Search a place or a route like Amsterdam to Schiphol, and see the places chats showed you." },
-  { href: "/youtube", name: "YouTube", Icon: Icons.Video, category: "apps", line: "Plays a video from its link.", about: "The YouTube player for videos and music a chat plays." },
+  { href: "/music", name: "Music", Icon: Icons.Music, category: "apps", line: "Plays the audio a chat shares.", about: "An audio player with a queue of what played on this desktop." },
   { href: "/documents", name: "Documents", Icon: Icons.FileText, category: "apps", line: "Word documents, page by page.", about: "A Word document the agent made or you added, read-only, as it prints: styles, tables, pictures, headers and footnotes." },
   { href: "/slides", name: "Slides", Icon: Icons.FileSlides, category: "apps", line: "PowerPoint decks, slide by slide.", about: "A PowerPoint deck the agent made or you added, read-only: layouts, pictures, tables and charts." },
   { href: "/excalidraw", name: "Excalidraw", Icon: Icons.FileSketch, category: "apps", line: "Sketch diagrams by hand.", about: "Diagrams, flowcharts and sketches on a canvas you can draw on." },
   { href: "/charts", name: "Charts", Icon: Icons.Chart, category: "apps", line: "Charts the agent draws from data.", about: "A chart from a JSON file of chart.js's own configuration, the agent's or yours: bars, lines, pies and every type chart.js draws. Right-click the file and choose Open with, Charts." },
-  { href: "/vimeo", name: "Vimeo", Icon: Icons.Video, category: "apps", line: "Plays a Vimeo video from its link.", about: "The Vimeo player for videos a chat plays, with do-not-track on." },
-  { href: "/spotify", name: "Spotify", Icon: Icons.FileAudio, category: "apps", line: "Plays a song or a playlist from Spotify.", about: "The Spotify player for tracks, albums, playlists and podcasts a chat plays." },
-  { href: "/google-calendar", name: "Google Calendar", Icon: Icons.Schedule, category: "apps", line: "A Google calendar a chat shows.", about: "The calendars a chat shows, in Google's own read-only view by month, week or agenda." },
-  { href: "/google-docs", name: "Google Docs", Icon: Icons.FileText, category: "apps", line: "A Google Doc a chat shows.", about: "A Google Doc a chat shows, in Google's own read-only view." },
-  { href: "/google-sheets", name: "Google Sheets", Icon: Icons.FileSheet, category: "apps", line: "A Google Sheet a chat shows.", about: "A Google Sheet a chat shows, in Google's own read-only view, on the tab its link names." },
-  { href: "/google-slides", name: "Google Slides", Icon: Icons.FileSlides, category: "apps", line: "A Google Slides deck a chat shows.", about: "A Google Slides deck a chat shows, in Google's own slide player." },
-  { href: "/google-drive", name: "Google Drive", Icon: Icons.Folder, category: "apps", line: "A Drive file or folder a chat shows.", about: "A Drive file in Drive's own previewer, or a folder as its file list." },
   { href: "/terminal", name: "Terminal", Icon: Icons.Bash, category: "apps", line: "A shell in the sandbox.", about: "Run commands in the agent's sandbox." },
-  { href: "/monitor", name: "System Monitor", Icon: Icons.Chart, category: "apps", line: "What is running right now.", about: "Chats, webhooks, timers and services, and how each one stands." },
+  { href: "/monitor", name: "System Monitor", Icon: Icons.Activity, category: "apps", line: "What is running right now.", about: "The chats running now, with their model, tokens and Stop, and the webhooks and timers that listen." },
   { href: "/tools", name: "Tools", Icon: Icons.Tools, category: "apps", line: "The agent's tools, run by hand.", about: "Install and uninstall services, call one, listen to one with a webhook, and run Bash or Python in the sandbox: the same tools the agent calls." },
-  { href: "/benchmark", name: "Benchmark", Icon: Icons.Chart, category: "apps", line: "How models do at installing services.", about: "The install benchmark: every run's score and the cost of a run by model, then the tasks. A task's page says what it is, how it is graded, and how each model's runs did on every rule." },
+  { href: "/benchmark", name: "Benchmark", Icon: Icons.Benchmarks, category: "apps", line: "How models do at installing services.", about: "The install benchmark: every run's score and the cost of a run by model, then the tasks. A task's page says what it is, how it is graded, and how each model's runs did on every rule." },
   { href: "/chess", name: "Chess", Icon: Icons.Chess, category: "games", line: "A game against the engine.", about: "Classic chess against a built-in engine." },
   { href: "/sudoku", name: "Sudoku", Icon: Icons.Sudoku, category: "games", line: "Number puzzles, fresh each time.", about: "A new sudoku every game, with notes and checks." },
   { href: "/mario", name: "Mario", Icon: Icons.Game, category: "games", line: "A side-scrolling platformer.", about: "Run and jump through a few short levels." },
-  { href: "/fuse", name: "Fuse", Icon: Icons.Game, category: "games", line: "A bomb maze.", about: "Lay bombs, break crates for power-ups, clear the critters and find the hatch." },
+  { href: "/fuse", name: "Fuse", Icon: Icons.Bomb, category: "games", line: "A bomb maze.", about: "Lay bombs, break crates for power-ups, clear the critters and find the hatch." },
   { href: "/tic-tac-toe", name: "Tic Tac Toe", Icon: Icons.TicTacToe, category: "games", line: "Three in a row.", about: "The classic, against the computer." },
   { href: "/throttle", name: "Throttle", Icon: Icons.Bike, category: "games", line: "A street bike brawl.", about: "Race the pack through five roads, fight them off their bikes, dodge the traffic and stay ahead of the law." },
 ];
@@ -91,10 +82,7 @@ type Listing = { key: string; name: string; line: string; category: Category; pk
 
 /** The packages that come with Vasishta, by their brand's own spelling and one line of what they bring. */
 const KNOWN: Record<string, { name: string; line: string }> = {
-  github: { name: "GitHub", line: "Repositories and issues, for you and the agent." },
   raga: { name: "Raga", line: "Songs the agent writes, played here." },
-  slack: { name: "Slack", line: "Channels and messages, for you and the agent." },
-  tinyfish: { name: "TinyFish", line: "Web search and browsing for the agent." },
 };
 const titled = (name: string) => KNOWN[name]?.name ?? name.charAt(0).toUpperCase() + name.slice(1);
 /** A package's one line: its known line, else its description's first clause without the name it starts with. */

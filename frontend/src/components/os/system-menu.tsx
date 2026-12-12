@@ -110,7 +110,7 @@ export function SystemMenu({
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => onOpen("/manual")}>
-          <Icons.Help />
+          <Icons.Manual />
           Manual
           <Keys id="help" mac={mac} />
         </DropdownMenuItem>

@@ -281,16 +281,8 @@ export function FileViewer({
 
 /** What kind of thing is on the stage, in a word, by the view that draws it. */
 const KINDS: Record<string, string> = {
-  YouTube: "YouTube video",
-  Vimeo: "Vimeo video",
   Video: "Video",
-  Spotify: "Spotify",
   Audio: "Audio",
-  GoogleMap: "Map",
-  GoogleCalendar: "Calendar",
-  GoogleSheet: "Google Sheet",
-  GoogleDoc: "Google Doc",
-  GoogleDrive: "Drive folder",
   Spreadsheet: "Spreadsheet",
   Docx: "Word document",
   Pptx: "PowerPoint deck",

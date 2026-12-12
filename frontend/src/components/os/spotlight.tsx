@@ -97,7 +97,7 @@ export function Spotlight({
                 {chats.slice(0, 4).map((row) => (
                   <Menu key={row.id} items={menuOf(`/chat/${encodeURIComponent(row.id)}`)}>
 <CommandItem value={`chat ${row.id}`} onSelect={() => go(`/chat/${encodeURIComponent(row.id)}`)}>
-                    <Icons.Chats />
+                    <Icons.Chat />
                     <span className="truncate">{row.name}</span>
                   </CommandItem>
 </Menu>
@@ -149,7 +149,7 @@ export function Spotlight({
                   .map((row) => (
                     <Menu key={row.id} items={menuOf(`/chat/${encodeURIComponent(row.id)}`)}>
 <CommandItem value={`chat ${row.id}`} onSelect={() => go(`/chat/${encodeURIComponent(row.id)}`)}>
-                      <Icons.Chats />
+                      <Icons.Chat />
                       <span className="truncate">{row.name}</span>
                     </CommandItem>
 </Menu>

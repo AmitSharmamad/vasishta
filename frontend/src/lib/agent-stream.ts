@@ -38,7 +38,7 @@ export type AgentEvent =
   | { kind: "usage"; input: number; output: number; cached: number }
   | { kind: "tool_call"; id: string; name: string; call: Record<string, unknown> }
   | { kind: "tool_result"; id: string; name: string; result: string; judgment?: Judgment | null }
-  | { kind: "ask"; name: string; call: Record<string, unknown>; description: string }
+  | { kind: "ask"; name: string; call: Record<string, unknown>; description: string; reaches: boolean }
   | { kind: "signin"; service: string; refusal: SignInRefusal; message: string }
   | { kind: "answer"; content: string }
   | { kind: "error"; message: string }
@@ -165,6 +165,16 @@ export async function tellChat(id: string, message: Outgoing): Promise<void> {
 /** The chat's running turn cut where it is: `POST /chats/{id}/stop`. */
 export async function stopChat(id: string): Promise<void> {
   await fetch(`/api/agent/chats/${encodeURIComponent(id)}/stop`, { method: "POST" });
+}
+
+/** One of the user's chats running now, as the ps tool lists it. */
+export type ProcessRow = { chat: string; here: boolean; parent: string | null; children: string[]; asked: string; calls: string[]; model: string | null };
+
+/** `GET /ps` — the user's chats running now, then the list again each time a turn begins or ends. */
+export async function* listProcesses(signal: AbortSignal): AsyncGenerator<ProcessRow[]> {
+  const res = await fetch("/api/agent/ps", { signal });
+  if (!res.ok || !res.body) throw new StreamError(`the agent replied HTTP ${res.status}`, res.status);
+  for await (const item of parseSse(res.body)) yield item.data as unknown as ProcessRow[];
 }
 
 /** One file up to the agent's server, its facts back; the path is what a message cites. */

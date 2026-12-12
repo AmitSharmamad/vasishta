@@ -25,9 +25,9 @@ const theme = createTheme({
   settings: {
     background: "var(--card)",
     foreground: "var(--color-ink)",
-    caret: "var(--color-accent)",
-    selection: "rgb(233 178 92 / 0.18)",
-    selectionMatch: "rgb(233 178 92 / 0.12)",
+    caret: "var(--primary)",
+    selection: "color-mix(in oklab, var(--primary) 24%, transparent)",
+    selectionMatch: "color-mix(in oklab, var(--primary) 14%, transparent)",
     lineHighlight: "transparent",
     gutterBackground: "var(--card)",
     gutterForeground: "var(--color-faint)",

@@ -1,8 +1,7 @@
 // The desktop's apps, in one list: the rail's own links (but the chat, which is
 // the desktop's ground), then the desktop's own apps, Terminal and System
-// Monitor; and the apps a chat's players, maps and files open in (Music,
-// Videos, YouTube, Maps, Gallery, Text Editor, Spreadsheet, Documents, Slides,
-// Excalidraw, Charts, Vimeo, Spotify and the Google apps),
+// Monitor; and the apps a chat's files open in (Music, Videos, Gallery, Text
+// Editor, Spreadsheet, Documents, Slides, Excalidraw and Charts),
 // shown in the app grid the dock's Apps tile opens. The dock, the app grid,
 // the spotlight and every window's icon and path bar read them here.
 //
@@ -58,13 +57,11 @@ export const DOCK: App[] = [
 ];
 
 /** The apps beyond the places, listed in the app grid: those a chat plays or shows things in
- *  (apps/media.ts DEFAULT_APPS), and the desktop's own. GitHub and Slack are packages (apps/),
- *  listed with the packages installed. */
+ *  (apps/media.ts DEFAULT_APPS), and the desktop's own. Raga is a package (apps/), listed with
+ *  the packages installed. */
 export const TILE_APPS: App[] = [
   { href: "/music", label: "Music", Icon: Icons.Music },
   { href: "/videos", label: "Videos", Icon: Icons.Film },
-  { href: "/youtube", label: "YouTube", Icon: brandIcon("google-youtube") },
-  { href: "/maps", label: "Maps", Icon: Icons.Map },
   { href: "/gallery", label: "Gallery", Icon: Icons.Images },
   { href: "/notepad", label: "Notepad", Icon: Icons.Notepad },
   { href: "/browser", label: "Browser", Icon: Icons.Web },
@@ -74,13 +71,6 @@ export const TILE_APPS: App[] = [
   { href: "/slides", label: "Slides", Icon: Icons.FileSlides },
   { href: "/excalidraw", label: "Excalidraw", Icon: Icons.FileSketch },
   { href: "/charts", label: "Charts", Icon: Icons.Chart },
-  { href: "/vimeo", label: "Vimeo", Icon: brandIcon("vimeo") },
-  { href: "/spotify", label: "Spotify", Icon: brandIcon("spotify") },
-  { href: "/google-calendar", label: "Google Calendar", Icon: brandIcon("google-calendar") },
-  { href: "/google-docs", label: "Google Docs", Icon: brandIcon("google-docs") },
-  { href: "/google-sheets", label: "Google Sheets", Icon: brandIcon("google-sheets") },
-  { href: "/google-slides", label: "Google Slides", Icon: brandIcon("google-slides") },
-  { href: "/google-drive", label: "Google Drive", Icon: brandIcon("google-drive") },
   { href: "/installer", label: "Installer", Icon: Icons.Toolkit },
   { href: "/store", label: "Store", Icon: Icons.Store },
   { href: "/manual", label: "Manual", Icon: Icons.Manual },
@@ -94,14 +84,12 @@ export const TILE_APPS: App[] = [
 ];
 
 /** The glyph of each package installed from a .agent file, by its manifest's name: the apps of
- *  the apps repository and the four under apps/. A package not named here wears the app grid's. */
+ *  the apps repository and Raga under apps/. A package not named here wears the app grid's. */
 export const PACKAGES: Record<string, IconType> = {
   bank: Icons.Bank,
   calendar: Icons.Calendar,
   chat: Icons.Channel,
   clock: Icons.Timer,
-  github: brandIcon("github"),
-  "google-calendar": brandIcon("google-calendar"),
   hearth: Icons.Home,
   insurance: Icons.Insurance,
   lantern: Icons.Cinema,
@@ -111,10 +99,21 @@ export const PACKAGES: Record<string, IconType> = {
   quill: Icons.Market,
   raga: Icons.Piano,
   sheets: Icons.Sheet,
-  slack: Icons.Channel,
   tasks: Icons.List,
   travel: Icons.Travel,
+  github: brandIcon("github"),
+  slack: brandIcon("slack"),
+  "google-calendar": brandIcon("google-calendar"),
 };
+
+/** A package's name as people read it: its manifest's name, each word capitalised (bank: Bank,
+ *  google-calendar: Google Calendar). */
+export function packageLabel(name: string): string {
+  return name
+    .split(/[-_]/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
 
 /** The app an address belongs to, as the path bar names it; a chat's run review belongs to the chats. */
 export function appFor(href: string): App {
@@ -125,7 +124,7 @@ export function appFor(href: string): App {
   // An installed package's app: one window per package, named as its manifest names it.
   if (app.startsWith("apps/")) {
     const name = decodeURIComponent(app.slice("apps/".length));
-    return { href: `/${app}`, label: name, Icon: PACKAGES[name] ?? Icons.AppGrid };
+    return { href: `/${app}`, label: packageLabel(name), Icon: PACKAGES[name] ?? Icons.AppGrid };
   }
   return { href: `/${app}`, label: app || "Window", Icon: Icons.File };
 }

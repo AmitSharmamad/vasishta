@@ -8,11 +8,23 @@
 import "@excalidraw/excalidraw/index.css";
 import { Excalidraw } from "@excalidraw/excalidraw";
 import type { ExcalidrawInitialDataState } from "@excalidraw/excalidraw/types";
+import { useEffect, useRef, useState } from "react";
+import { usePrefs } from "@/lib/prefs";
 
 export function ExcalidrawView({ url }: { url: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const { theme } = usePrefs();
+  const [mode, setMode] = useState<"light" | "dark">("dark");
+  // Light or dark as the window is drawn, read again on the next frame after the mode changes.
+  useEffect(() => {
+    const next = requestAnimationFrame(() => {
+      if (box.current) setMode(getComputedStyle(box.current).colorScheme === "light" ? "light" : "dark");
+    });
+    return () => cancelAnimationFrame(next);
+  }, [theme]);
   return (
-    <div className="h-full min-h-0">
-      <Excalidraw theme="dark" initialData={() => scene(url)} />
+    <div ref={box} className="h-full min-h-0">
+      <Excalidraw theme={mode} initialData={() => scene(url)} />
     </div>
   );
 }

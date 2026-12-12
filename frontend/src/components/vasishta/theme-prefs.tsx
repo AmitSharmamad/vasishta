@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { SettingsSection } from "@/components/app/settings-section";
+import { POINTER_SIZES } from "@/components/os/cursors";
 import { ARCH_VARIABLE } from "@/components/os/look";
 import { Icons } from "@/lib/icons";
 import "./appearance-scene.css";
@@ -274,6 +275,18 @@ export function ThemePrefs() {
                 </Tile>
               ))}
             </div>
+          </Option>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection level={3} id="pointer" title="Pointer" description="How large the pointer is drawn.">
+        <div className={STACK}>
+          <Option id="theme-pointer" label="Pointer size" quiet>
+            <Words
+              value={theme.pointer}
+              onPick={set("pointer")}
+              choices={POINTER_SIZES.map((size) => ({ value: size, label: `${size} px` }))}
+            />
           </Option>
         </div>
       </SettingsSection>

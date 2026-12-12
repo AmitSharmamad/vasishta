@@ -17,7 +17,7 @@
 // only through `rename`, so the move is expected and the turn in flight keeps
 // streaming. Any other change of address (a link, Back, New) mounts a fresh
 // console for the chat the address names.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Page, PageBody, PageHeader } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,7 @@ import {
 import {
   addUsage,
   argsOf,
+  hashOf,
   NO_USAGE,
   pointerOf,
   stillRunning,
@@ -47,11 +48,14 @@ import {
 import { nameStartedChat, useFreshChats } from "@/lib/new-chat";
 import { reviewOf, type PermissionDecision } from "@/lib/permission";
 import { setPref, usePrefs } from "@/lib/prefs";
+import { useRunning } from "@/lib/processes";
 import {
+  claim,
   forgetTranscript,
   nameOf,
   NEW,
   transcriptOf,
+  unclaim,
   updateTranscript,
   useTranscript,
 } from "@/lib/transcript";
@@ -60,6 +64,7 @@ import { cn } from "@/lib/utils";
 import { Icons } from "@/lib/icons";
 import { CountBadge } from "@/components/app/count-badge";
 import { Composer } from "./composer";
+import { ForkPanes, StatusLine, forkRuns, forksOf } from "./forks";
 import { PointerProvider } from "./pointers";
 import { HINTS, NewChatStart, StagePreview, type Idea } from "./new-chat";
 import { useWide } from "./render/stage-card";
@@ -180,9 +185,10 @@ export function fold(prev: Entry[], event: AgentEvent): Entry[] {
         const entry = next[i];
         // A call the agent did not wait for is answered twice: at once, that it runs, and
         // later with its result, which takes the first answer's place on the row.
+        // A fork not waited on answers at once that its chat runs, and later with that chat's answer.
         if (
           entry?.kind === "tool" &&
-          (entry.result === undefined || stillRunning(entry.result)) &&
+          (entry.result === undefined || stillRunning(entry.result) || (entry.name === "fork" && forkRuns(entry.result))) &&
           entry.callId === event.id
         ) {
           next[i] = {
@@ -222,6 +228,7 @@ export function fold(prev: Entry[], event: AgentEvent): Entry[] {
       const call = {
         tool: event.name,
         args: event.call,
+        reaches: event.reaches === true,
         ...(review ? { review } : {}),
       };
       if (last?.kind === "permission" && last.decided === undefined) {
@@ -348,6 +355,12 @@ export function EmbeddedChat({ onChat, ...props }: ConsoleProps & { onChat: (id:
   return <ChatConsole {...props} embedded rename={(to) => { const id = chatAt(new URL(to, window.location.origin).pathname); if (id) onChat(id); }} />;
 }
 
+/** A forked chat in a pane of the chat that forked it (forks.tsx): read and followed as any
+ *  chat is, with no header, no input bar and no panes of its own. */
+export function PaneChat({ chat }: { chat: string }) {
+  return <ChatConsole chat={chat} models={null} prompt={null} embedded pane rename={() => {}} />;
+}
+
 function ChatConsole({
   chat,
   models,
@@ -355,6 +368,7 @@ function ChatConsole({
   initialDraft = "",
   rename,
   embedded = false,
+  pane = false,
   send: sendFirst = false,
 }: ConsoleProps & {
   /** A new chat that sends its draft as soon as it opens (the desktop's Ask box). */
@@ -363,12 +377,17 @@ function ChatConsole({
   rename: (path: string) => void;
   /** In a tab of the Chats app rather than a page of its own. */
   embedded?: boolean;
+  /** In a pane of the chat that forked it. */
+  pane?: boolean;
 }) {
   const prefs = usePrefs();
   const [id, setId] = useState<string | null>(chat);
   const view = id ?? NEW;
   const transcript = useTranscript(view);
   const { entries } = transcript;
+  // The chats running now: whether this one runs a turn this page did not begin, whether it was
+  // forked, and the chats under it.
+  const running = useRunning();
 
   const [draft, setDraft] = useState(initialDraft);
   const [busy, setBusy] = useState(false);
@@ -623,10 +642,19 @@ function ChatConsole({
       };
       try {
         const controller = new AbortController();
-        const live = await followChat(id, controller.signal);
+        // Asked first and read while it answers: a turn's stream begins with its first frame,
+        // so nothing is lost, and a turn quiet for a while (a forked chat's first model call)
+        // does not hold back what the chat already says.
+        const following = followChat(id, controller.signal);
         await replay();
-        if (live) {
-          await runTurn(() => live, controller);
+        const live = await following;
+        // Another view of this chat already follows its turn: this one reads the store it fills.
+        if (live && claim(id)) {
+          try {
+            await runTurn(() => live, controller);
+          } finally {
+            unclaim(id);
+          }
           if (!controller.signal.aborted) await replay();
         }
       } catch (error) {
@@ -652,9 +680,12 @@ function ChatConsole({
    *  the page asks again while a run is still owed. */
   const owed =
     !busy &&
-    (queued.length > 0 || entries.some((e) => e.kind === "tool" && e.result !== undefined && stillRunning(e.result)));
+    (queued.length > 0 ||
+      running.some((row) => hashOf(row.chat) === id) ||
+      entries.some((e) => e.kind === "tool" && e.result !== undefined && (stillRunning(e.result) || (e.name === "fork" && forkRuns(e.result)))));
   useEffect(() => {
-    if (!owed || !id) return;
+    // A chat still being read as it opens is already followed by that read.
+    if (!owed || !id || loading.current.has(id)) return;
     const controller = new AbortController();
     let followed = false;
     void (async () => {
@@ -662,8 +693,13 @@ function ChatConsole({
         const live = await followChat(id, controller.signal, FOLLOW_WAIT).catch(() => undefined);
         if (live === undefined) return;
         if (live) {
+          if (!claim(id)) return;
           followed = true;
-          await runTurn(() => live, controller);
+          try {
+            await runTurn(() => live, controller);
+          } finally {
+            unclaim(id);
+          }
           return;
         }
       }
@@ -766,16 +802,18 @@ function ChatConsole({
   // What this chat waits on you for, for the desktop's own dialog (lib/pauses.ts):
   // the last entry while it is undecided and nothing runs, when a call of it reaches
   // past the chat, answered the chat's own way. The rest is asked on its card alone.
+  // This chat's own name in the store, so it only ever clears its own pause.
+  const owner = useId();
   const answers = useRef(decideCalls);
   useEffect(() => {
     answers.current = decideCalls;
   });
   useEffect(() => {
     const tail = entries[entries.length - 1];
-    if (busy || tail?.kind !== "permission" || tail.decided !== undefined || !tail.calls.some(isGlobal)) return showPause(null);
-    showPause({ key: `${view}:${entries.length}`, entry: tail, decide: (d) => void answers.current(d) });
-  }, [entries, busy, view]);
-  useEffect(() => () => showPause(null), []);
+    if (busy || tail?.kind !== "permission" || tail.decided !== undefined || !tail.calls.some(isGlobal)) return showPause(owner, null);
+    showPause(owner, { key: `${view}:${entries.length}`, entry: tail, decide: (d) => void answers.current(d) });
+  }, [entries, busy, view, owner]);
+  useEffect(() => () => showPause(owner, null), [owner]);
 
   // A new chat asked to send its draft does so once it has mounted. On the next tick, so a
   // mount that is undone at once (React's development double run) sends nothing.
@@ -878,12 +916,22 @@ function ChatConsole({
   const ran = entries.some((e) => e.kind === "tool");
   const panel = usePanelWidth();
   const wide = useWide(`(min-width: ${staging ? 1024 + panel : 1024}px)`);
-  const thinking = !!id && ran && prefs.showThoughts && wide;
+  const thinking = !!id && ran && prefs.showThoughts && wide && !pane;
   const asking =
     !busy && tail?.kind === "permission" && tail.decided === undefined;
   // A card waits on you (a sign-in, a folder, calls to allow): the composer's edge holds saffron.
   const waiting = !busy && isPause(tail) && tail.decided === undefined;
   const name = nameOf(entries);
+  const parent = running.find((row) => hashOf(row.chat) === id)?.parent ?? null;
+  // A turn another view of this chat follows: drawn live from the store that view fills.
+  const elsewhere = !busy && running.some((row) => hashOf(row.chat) === id);
+  // A forked chat is run by the chat that forked it, through tell and stop: it takes no input.
+  const driven = pane || parent !== null;
+  const forks = id && !pane ? forksOf(id, entries, running) : [];
+  const [zoom, setZoom] = useState<string | null>(null);
+  const zoomed = forks.find((fork) => fork.chat === zoom) ?? null;
+  // The panes stand beside the talk where there is room; elsewhere a chat is zoomed from the status line.
+  const side = wide && forks.some((fork) => fork.open);
 
   // The talk: the transcript over the composer, alone or beside the Tool of Thoughts.
   const talk = (
@@ -895,7 +943,7 @@ function ChatConsole({
       <span className="run-glow -z-10" data-on={busy ? "" : undefined} data-turn={busy ? "running" : undefined} aria-hidden />
       <TranscriptView
         entries={entries}
-        busy={busy}
+        busy={busy || elsewhere}
         onSignIn={decideSignIn}
         onAnswer={() => {}}
         onDecide={() => {}}
@@ -910,7 +958,11 @@ function ChatConsole({
         sessionId={view}
         onReview={id && !busy && !thinking && wide ? () => setPref("showThoughts", true) : undefined}
       />
-      {asking ? (
+      {driven ? (
+        <p className="shrink-0 px-4 py-3 text-center text-xs text-muted-foreground">
+          Run by the chat that forked it{parent ? <span className="font-mono"> {parent}</span> : null}: no input here
+        </p>
+      ) : asking ? (
         <div className="shrink-0 pb-5" />
       ) : (
         <div className="rise shrink-0">
@@ -967,7 +1019,7 @@ function ChatConsole({
         // (8px around a 32px button) with the talk straight under it, no window-body gap.
         className={cn(embedded ? "h-full [&>header>div]:py-2 [&>header+*]:pt-0!" : "h-dvh", "flex-none overflow-clip [--header-pad:12px]")}
       >
-        <PageHeader
+        {pane ? null : <PageHeader
           compact
           title={name || "New chat"}
           actions={
@@ -1008,8 +1060,8 @@ function ChatConsole({
               ) : null}
             </>
           }
-        />
-        {entries.length === 0 ? (
+        />}
+        {entries.length === 0 && !pane ? (
           <div className="flex min-h-0 flex-1">
             <NewChatStart
               prompt={prompt}
@@ -1048,6 +1100,7 @@ function ChatConsole({
           <div className="flex min-h-0 flex-1">
             {/* The Tool of Thoughts sits beside the talk, the edge between them dragged to share the width.
                 The talk keeps its place in the group when the pane comes or goes, so the box keeps its focus. */}
+            <div className={cn("flex min-h-0 min-w-0 flex-1", zoomed && "hidden")}>
             <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
               <ResizablePanel id="talk" minSize={thinking ? 420 : 0} className="flex min-h-0 flex-col">
                 {talk}
@@ -1063,8 +1116,12 @@ function ChatConsole({
                 </>
               ) : null}
             </ResizablePanelGroup>
+            </div>
+            {/* The chats under this one: beside the talk where there is room, or one zoomed in its place. */}
+            <ForkPanes forks={forks} zoom={zoomed ? zoomed.chat : null} side={side} pane={(chat) => <PaneChat chat={chat} />} onZoom={setZoom} />
           </div>
         )}
+        {id && forks.length ? <StatusLine chat={id} forks={forks} zoom={zoomed ? zoomed.chat : null} onZoom={setZoom} /> : null}
       </Page>
     </PointerProvider>
   );

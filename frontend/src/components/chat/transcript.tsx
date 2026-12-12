@@ -144,7 +144,7 @@ export function TranscriptView({
   }
   return (
     <div className="relative min-h-0 flex-1">
-      <div ref={scrollRef} onScroll={onScroll} className="-mx-3 h-full overflow-y-auto px-3 py-6 [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,transparent,black_24px,black_calc(100%-24px),transparent)] [&::-webkit-scrollbar]:hidden">
+      <div ref={scrollRef} onScroll={onScroll} className="relative -mx-3 h-full overflow-y-auto px-3 py-6 [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,transparent,black_24px,black_calc(100%-24px),transparent)] [&::-webkit-scrollbar]:hidden">
         {visible.length === 0 ? (
           <div className="flex h-full items-center justify-center">{empty}</div>
         ) : (

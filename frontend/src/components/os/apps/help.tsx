@@ -86,7 +86,7 @@ export function HelpApp({ help }: { help: Help | null }) {
     return (
       <div className="grid h-full place-items-center p-6">
         <EmptyState
-          icon={Icons.Help}
+          icon={Icons.Manual}
           title="The manual isn’t here"
           description="It ships beside the app in docs/manual. This build doesn’t have it."
         />
@@ -126,7 +126,7 @@ export function HelpApp({ help }: { help: Help | null }) {
           onClick={() => go({})}
           className={cn("h-8 justify-start gap-2 px-2 font-normal", home ? "bg-wash text-foreground" : "text-muted-foreground")}
         >
-          <Icons.Help />
+          <Icons.Manual />
           <span className="truncate">Index</span>
         </Button>
         {sectionsOf(book).map((s) => (
@@ -240,7 +240,7 @@ function Bar({
         onClick={onHome}
         className="gap-2 px-2 font-medium"
       >
-        <Icons.Help />
+        <Icons.Manual />
         {book.title}
       </Button>
       <span className="flex-1" />
@@ -280,7 +280,7 @@ function Home({
     <div className="rise mx-auto flex max-w-4xl flex-col gap-10 px-8 py-10 max-md:px-5">
       <header className="flex flex-col items-center gap-4 text-center">
         <span className="grid size-12 place-items-center rounded-2xl bg-secondary text-foreground">
-          <Icons.Help className="size-6" />
+          <Icons.Manual className="size-6" />
         </span>
         <h1 className="type-h1">{book.title}</h1>
         {index?.description ? (

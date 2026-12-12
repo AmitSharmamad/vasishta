@@ -28,8 +28,6 @@ export type Idea = {
 };
 
 export const IDEAS: Idea[] = [
-  { id: "watch", glyph: <Mark slug="google-youtube" />, text: "Play some lo-fi beats from YouTube", hint: "Plays beside the chat while you keep talking" },
-  { id: "route", glyph: <Icons.Map aria-hidden />, text: "Show the route from Amsterdam Centraal to Schiphol", hint: "Maps, Docs and Sheets open on the stage" },
   { id: "chart", glyph: <Icons.Chart aria-hidden />, text: "Chart revenue by month from a CSV", hint: "Attach the file, then send", fill: "Chart revenue by month from this CSV" },
   { id: "listen", glyph: <Icons.Webhook aria-hidden />, text: "Ping me whenever a pull request opens on my repo", hint: "Name the repo; it keeps watching after you leave", fill: "Ping me whenever a pull request opens on " },
   { id: "timer", glyph: <Icons.Timer aria-hidden />, text: "Every weekday at 9, send me the top Hacker News story", hint: "Timers that wake it up" },
@@ -133,8 +131,6 @@ function IdeaRow({ idea, onPick }: { idea: Idea; onPick: (idea: Idea) => void })
 // ── The stage, previewed ──────────────────────────────────────────────────
 
 const REEL: { idea: string; label: string; draw: (live: boolean) => ReactNode }[] = [
-  { idea: "watch", label: "A player", draw: (live) => <PlayerExample live={live} /> },
-  { idea: "route", label: "A route", draw: (live) => <RouteExample live={live} /> },
   { idea: "chart", label: "A chart", draw: () => <ChartExample /> },
   { idea: "listen", label: "A listener", draw: (live) => <ListenerExample live={live} /> },
 ];
@@ -285,7 +281,7 @@ function Deck({ at, onSelect }: { at: number; onSelect: (i: number) => void }) {
                 }}
               >
                 <div className="reel-in relative h-full" style={{ animationDelay: `${(3 - d) * 90}ms` }}>
-                  {/* The front card is redrawn as it arrives, so its route draws and its bars grow again. */}
+                  {/* The front card is redrawn as it arrives, so its bars grow again. */}
                   <div key={d === 0 ? `front-${at}` : r.idea} className="h-full">
                     {r.draw(d === 0 && !still)}
                   </div>
@@ -311,77 +307,6 @@ function Shot({ children, className }: { children: ReactNode; className?: string
     <div className={cn("relative h-full overflow-hidden rounded-xl border border-border bg-card shadow-raised shadow-[0_32px_64px_-24px_rgb(0_0_0/0.75)]", className)}>
       {children}
     </div>
-  );
-}
-
-function PlayerExample({ live }: { live: boolean }) {
-  return (
-    <Shot className="bg-background">
-      {/* A poster lit from the top left, the way a video still reads. */}
-      <div className="absolute inset-0 bg-[radial-gradient(90%_70%_at_18%_12%,rgb(255_255_255/0.10),transparent_60%),radial-gradient(70%_60%_at_100%_100%,rgb(255_255_255/0.05),transparent_70%)]" />
-      <div className="absolute inset-x-6 top-6 flex items-center gap-3">
-        <span className="grid size-8 place-items-center rounded-full bg-secondary text-xs font-medium text-foreground">L</span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-foreground">lofi hip hop radio, beats to relax and study to</p>
-          <p className="text-xs text-muted-foreground">Lofi Girl</p>
-        </div>
-        <span className="flex items-center gap-2 rounded-full bg-background/70 px-2 py-1 text-xs text-foreground">
-          {live ? (
-            <span className="flex h-2.5 items-end gap-px">
-              <span className="eq-bar w-0.5 bg-danger" />
-              <span className="eq-bar w-0.5 bg-danger [animation-delay:-0.3s]" />
-              <span className="eq-bar w-0.5 bg-danger [animation-delay:-0.6s]" />
-            </span>
-          ) : (
-            <span className="size-1.5 rounded-full bg-danger" />
-          )}
-          Live
-        </span>
-      </div>
-      <span className="absolute inset-0 m-auto grid size-14 place-items-center rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur-sm">
-        <Icons.Play className="ml-1 size-5 fill-current text-foreground" />
-      </span>
-      <div className="absolute inset-x-6 bottom-5 flex items-center gap-3 text-xs text-muted-foreground tabular-nums">
-        <span className="relative h-1 flex-1 overflow-hidden rounded-full bg-white/15">
-          <span className={cn("absolute inset-y-0 left-0 w-2/5 rounded-full bg-foreground", live && "reel-progress")} />
-        </span>
-        1:24:07
-      </div>
-    </Shot>
-  );
-}
-
-const ROUTE = "M352 70 C 320 110, 300 150, 250 178 S 140 222, 96 258";
-
-function RouteExample({ live }: { live: boolean }) {
-  return (
-    <Shot className="bg-inset">
-      <svg viewBox="0 0 440 302" className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
-        <path d="M-10 92 C 90 70, 170 120, 260 96 S 400 60, 460 80 L 460 132 C 380 118, 300 150, 230 146 S 80 118, -10 140 Z" className="fill-foreground/[0.05]" />
-        <g className="stroke-foreground/10" strokeWidth="1.5" fill="none">
-          <path d="M60 -10 L110 320" />
-          <path d="M210 -10 L180 320" />
-          <path d="M330 -10 L350 320" />
-          <path d="M-10 210 L460 186" />
-          <path d="M-10 260 L460 250" />
-        </g>
-        <rect x="236" y="196" width="70" height="44" rx="6" className="fill-foreground/[0.04]" />
-        <path d={ROUTE} pathLength={1} className="route-draw stroke-info" strokeWidth="4" strokeLinecap="round" fill="none" />
-        <circle cx="352" cy="70" r="7" className="fill-foreground" />
-        <circle cx="96" cy="258" r="10" className="fill-info/25" />
-        <circle cx="96" cy="258" r="6" className="fill-info" />
-        {/* The train on its way, once the route has drawn. */}
-        {live ? (
-          <circle r="5" className="fill-foreground">
-            <animateMotion dur="5s" begin="1.8s" repeatCount="indefinite" path={ROUTE} calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1" />
-          </circle>
-        ) : null}
-      </svg>
-      <div className="absolute top-4 left-4 rounded-lg border border-border bg-popover px-3 py-2 shadow-raised">
-        <p className="text-sm font-medium text-foreground">17 min by train</p>
-        <p className="text-xs text-muted-foreground">Amsterdam Centraal to Schiphol</p>
-      </div>
-    </Shot>
   );
 }
 

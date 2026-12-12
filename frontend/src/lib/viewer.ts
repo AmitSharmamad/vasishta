@@ -57,7 +57,7 @@ export function useViewer(): Viewer | null {
 }
 
 /** What keeps playing when it is put away: files and the players. */
-const MEDIA = new Set(["Audio", "Video", "YouTube", "Vimeo", "Spotify"]);
+const MEDIA = new Set(["Audio", "Video"]);
 const isMedia = (viewer: Viewer) => MEDIA.has(viewer.view ?? "");
 
 /** One thing the agent made in a chat, as the stage lists it: a tab that

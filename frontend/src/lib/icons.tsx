@@ -142,7 +142,6 @@ import {
   Plug,
   Upload,
   BookMarked,
-  Bookmark,
   CircleUserRound,
   Keyboard,
   Box,
@@ -254,7 +253,7 @@ export const Icons = {
   Sudoku: Puzzle, // the desktop's Sudoku
   Bike, // the desktop's Throttle
   Corpus: Library,
-  Library: Bookmark, // the desktop's Library: what the agent keeps (memories, subscriptions, timeline); Corpus keeps the books
+  Library: FolderOpen, // the desktop's Library: the sandbox's files and the places beside them
   Services: Blocks, // the services the agent is connected to
   Toolkit: Package,
   Tools: Wrench, // tool calls as a whole · an unknown tool
@@ -333,8 +332,8 @@ export const Icons = {
   Enlarge: Maximize2,
   Shrink: Minimize2,
   Minimise: Minus, // a desktop window folds away into the dock
-  Maximise: Maximize2, // a desktop window fills the desktop, as Enlarge grows a view
-  Restore: Minimize2, // a filled desktop window goes back to its own size
+  Maximise: Square, // a desktop window fills the desktop: a square, as desktops draw it
+  Restore: Copy, // a filled desktop window goes back to its own size: two stacked squares
   Repository: BookMarked, // a code repository, as GitHub draws one; the branch is Spawn's
   Issue: CircleDot, // an issue in a repository
   OpenPanel: PanelRightOpen,

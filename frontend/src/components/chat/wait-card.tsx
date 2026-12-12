@@ -6,10 +6,15 @@
 // on you), one sentence; the fix in the body; Cancel first and the main action
 // last. No bands or dividers inside: one surface, 16px in, 16px between. Live, it rises in with one saffron ring and keeps a
 // faint saffron edge until it is answered. Answered, it becomes `Settled` —
-// one line saying what you did.
-import type { ReactNode } from "react";
+// one line saying what you did. Long words never make it long: the sentence
+// keeps to two lines, and a reason or a review folds to three (Folded).
+import { useState, type ReactNode } from "react";
 import { Icons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+
+/** Words past this many fold to three lines behind Show all. */
+const LONG_WORDS = 280;
 
 export function WaitCard({
   glyph,
@@ -50,7 +55,7 @@ export function WaitCard({
         >
           {glyph ?? <Icons.NeedsYou />}
         </span>
-        <p className="min-w-0 flex-1 text-ui text-muted-foreground">
+        <p className="line-clamp-2 min-w-0 flex-1 text-ui text-muted-foreground">
           <span className="font-medium text-foreground">{who}</span> {sentence}
         </p>
         {aside ? <span className="flex shrink-0 items-center gap-2">{aside}</span> : null}
@@ -58,6 +63,28 @@ export function WaitCard({
       {children ? <div className="flex flex-col gap-3">{children}</div> : null}
       {actions ? <footer className="flex flex-wrap items-center justify-end gap-2">{actions}</footer> : null}
     </section>
+  );
+}
+
+/** A wait's long words (a reason, a review): three lines, and Show all for the rest. */
+export function Folded({ text, className }: { text: string; className?: string }) {
+  const [whole, setWhole] = useState(false);
+  const long = text.length > LONG_WORDS;
+  return (
+    <>
+      <p className={cn("break-words whitespace-pre-wrap", className, long && !whole && "line-clamp-3")}>{text}</p>
+      {long ? (
+        <Button
+          variant="link"
+          size="xs"
+          onClick={() => setWhole((w) => !w)}
+          aria-expanded={whole}
+          className="h-auto self-start justify-self-start p-0 text-xs text-muted-foreground"
+        >
+          {whole ? "Show less" : "Show all"}
+        </Button>
+      ) : null}
+    </>
   );
 }
 

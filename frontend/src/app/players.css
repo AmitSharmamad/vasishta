@@ -1,9 +1,11 @@
 /* ── Players ─────────────────────────────────────────────────────────────────
    Plyr in the app's own ink, not its stock skin: white controls and track on
    the card ground, mono times, no brand blue anywhere. Plyr reads all of
-   this from its own CSS variables, so the players need no markup of ours. */
+   this from its own CSS variables, so the players need no markup of ours. They are set on each
+   player too, so a player reads the tokens of the window it stands in, light or dark. */
 
-:root {
+:root,
+.plyr {
   --plyr-color-main: var(--color-ink);
   --plyr-font-family: var(--font-stack);
   --plyr-font-size-time: 0.75rem;
@@ -19,11 +21,11 @@
   --plyr-range-thumb-background: var(--color-ink);
   --plyr-range-thumb-shadow: none;
   --plyr-range-fill-background: var(--color-ink);
-  --plyr-audio-range-track-background: rgb(255 255 255 / 0.1);
+  --plyr-audio-range-track-background: color-mix(in oklab, var(--color-ink) 16%, transparent);
   --plyr-video-range-track-background: rgb(255 255 255 / 0.18);
-  --plyr-audio-progress-buffered-background: rgb(255 255 255 / 0.16);
+  --plyr-audio-progress-buffered-background: color-mix(in oklab, var(--color-ink) 24%, transparent);
   --plyr-video-progress-buffered-background: rgb(255 255 255 / 0.24);
-  --plyr-audio-range-thumb-active-shadow-color: rgb(255 255 255 / 0.18);
+  --plyr-audio-range-thumb-active-shadow-color: color-mix(in oklab, var(--color-ink) 18%, transparent);
   --plyr-range-thumb-active-shadow-width: 4px;
 
   /* audio: the controls sit on the card, dim until hovered */
@@ -59,11 +61,11 @@
    Plyr paints it in the main colour with a white glyph, which would vanish. */
 .plyr .plyr__control--overlaid {
   background: rgb(255 255 255 / 0.9);
-  color: var(--color-canvas);
+  color: #0b0e13;
 }
 .plyr .plyr__control--overlaid:hover,
 .plyr .plyr__control--overlaid:focus-visible {
-  background: var(--color-ink);
+  background: #ffffff;
 }
 .plyr__time {
   font-variant-numeric: tabular-nums;

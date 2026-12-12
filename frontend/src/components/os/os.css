@@ -5,9 +5,9 @@
    The faces: every role the theme names (globals.css) points at Ubuntu Sans,
    code at Ubuntu Sans Mono, the system's own faces behind them.
 
-   The cursors, drawn for the desktop in the Linux desktop's own look: black
-   with a white edge and a soft shadow under it, one variable per cursor and
-   one rule per place that asks for it. The splitters of a resizable panel set
+   The cursors, drawn for the desktop in the Linux desktop's own look (cursors.ts, which sets one
+   variable per cursor on the body at the size chosen in Settings › Appearance), and one rule per
+   place that asks for it. The splitters of a resizable panel set
    their cursor on every element while one is held or rested on; the rules
    naming `data-separator` outrank theirs by specificity. */
 body:has([data-os-desktop]) {
@@ -19,21 +19,6 @@ body:has([data-os-desktop]) {
   --font-prose: var(--font-stack);
   --font-mono: var(--os-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-family: var(--font-stack);
-  --cursor-arrow: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cpath%20d%3D%27M3.5%202.5v15.6l3.9-3.6%202.6%205.8%202.3-1-2.6-5.7h5.3z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 3 2;
-  --cursor-hand: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cpath%20d%3D%27M9%203.2a1.4%201.4%200%200%201%202.8%200v6.2h.3V8.2a1.4%201.4%200%200%201%202.8%200v1.4h.3a1.4%201.4%200%200%201%202.8.2v.8a1.4%201.4%200%200%201%202.8.3v4.8c0%203.4-2.4%205.9-5.9%205.9h-1.7c-2%200-3.4-.8-4.5-2.4l-3.4-5a1.5%201.5%200%200%201%202.4-1.8L9%2014.6z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 10 2;
-  --cursor-text: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cpath%20d%3D%27M8.5%203.5h2.2c.6%200%201%20.3%201.3.7.3-.4.7-.7%201.3-.7h2.2v1.6h-1.6c-.6%200-.9.3-.9.9v12c0%20.6.3.9.9.9h1.6v1.6h-2.2c-.6%200-1-.3-1.3-.7-.3.4-.7.7-1.3.7H8.5v-1.6h1.6c.6%200%20.9-.3.9-.9V6c0-.6-.3-.9-.9-.9H8.5z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.1%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 12 12;
-  --cursor-grab: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cpath%20d%3D%27M7.2%2012.6V8.4a1.4%201.4%200%200%201%202.8%200v2.4-5.6a1.4%201.4%200%200%201%202.8%200v5.2-6a1.4%201.4%200%200%201%202.8%200v6.3-4.4a1.4%201.4%200%200%201%202.8%200v8.4c0%203.4-2.3%205.8-5.7%205.8h-1.4c-2%200-3.3-.8-4.4-2.4L4.7%2014a1.4%201.4%200%200%201%202.2-1.6z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 12 12;
-  --cursor-grabbing: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cpath%20d%3D%27M7%2010.5a1.6%201.6%200%200%201%203.1-.4%201.6%201.6%200%200%201%203-.2%201.6%201.6%200%200%201%203%20.3%201.6%201.6%200%200%201%202.9%201v4.2c0%203-2.2%205.1-5.2%205.1h-1.6c-2%200-3.3-.8-4.3-2.4L5.6%2015a1.5%201.5%200%200%201%201.4-2.2z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 12 12;
-  --cursor-not-allowed: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cpath%20d%3D%27M3.5%202.5v15.6l3.9-3.6%202.6%205.8%202.3-1-2.6-5.7h5.3z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2716.5%27%20cy%3D%2717%27%20r%3D%274.6%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%2716.5%27%20cy%3D%2717%27%20r%3D%273.5%27%20fill%3D%27none%27%20stroke%3D%27%23c01c28%27%20stroke-width%3D%271.6%27%2F%3E%3Cpath%20d%3D%27M14%2019.5l5-5%27%20stroke%3D%27%23c01c28%27%20stroke-width%3D%271.6%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 3 2;
-  --cursor-ew-resize: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cg%20transform%3D%27rotate(0%2012%2012)%27%3E%3Cpath%20d%3D%27M2.5%2012l4.5-4.5v3h10v-3l4.5%204.5-4.5%204.5v-3h-10v3z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") 12 12;
-  --cursor-ns-resize: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cg%20transform%3D%27rotate(90%2012%2012)%27%3E%3Cpath%20d%3D%27M2.5%2012l4.5-4.5v3h10v-3l4.5%204.5-4.5%204.5v-3h-10v3z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") 12 12;
-  --cursor-nwse-resize: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cg%20transform%3D%27rotate(45%2012%2012)%27%3E%3Cpath%20d%3D%27M2.5%2012l4.5-4.5v3h10v-3l4.5%204.5-4.5%204.5v-3h-10v3z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") 12 12;
-  --cursor-nesw-resize: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cg%20transform%3D%27rotate(-45%2012%2012)%27%3E%3Cpath%20d%3D%27M2.5%2012l4.5-4.5v3h10v-3l4.5%204.5-4.5%204.5v-3h-10v3z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") 12 12;
-  --cursor-col-resize: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cg%20transform%3D%27rotate(0%2012%2012)%27%3E%3Cpath%20d%3D%27M10.4%204h3.2v16h-3.2z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M1.5%2012l4-3.6v7.2zM22.5%2012l-4-3.6v7.2z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") 12 12;
-  --cursor-row-resize: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cg%20transform%3D%27rotate(90%2012%2012)%27%3E%3Cpath%20d%3D%27M10.4%204h3.2v16h-3.2z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M1.5%2012l4-3.6v7.2zM22.5%2012l-4-3.6v7.2z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") 12 12;
-  --cursor-move: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cpath%20d%3D%27M12%201.8l3.4%203.6h-2.1v5.3h5.3V8.6l3.6%203.4-3.6%203.4v-2.1h-5.3v5.3h2.1L12%2022.2l-3.4-3.6h2.1v-5.3H5.4v2.1L1.8%2012l3.6-3.4v2.1h5.3V5.4H8.6z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 12 12;
-  --cursor-progress: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Cpath%20d%3D%27M3.5%202.5v15.6l3.9-3.6%202.6%205.8%202.3-1-2.6-5.7h5.3z%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2717%27%20cy%3D%2717%27%20r%3D%274.4%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M17%2013.8a3.2%203.2%200%200%201%203.2%203.2%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.6%27%20fill%3D%27none%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 3 2;
-  --cursor-wait: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27s%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20in%3D%27SourceAlpha%27%20stdDeviation%3D%270.9%27%2F%3E%3CfeOffset%20dx%3D%270.4%27%20dy%3D%271%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27linear%27%20slope%3D%270.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeMerge%3E%3CfeMergeNode%2F%3E%3CfeMergeNode%20in%3D%27SourceGraphic%27%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url(%23s)%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%278%27%20fill%3D%27%23121317%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.4%27%2F%3E%3Cpath%20d%3D%27M12%206a6%206%200%200%201%206%206%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.2%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 12 12;
   cursor: var(--cursor-arrow), default;
 }
 
@@ -76,11 +61,11 @@ body:has([data-os-desktop]) :is(.cursor-grab:active, .cursor-grabbing) {
   cursor: var(--cursor-grabbing), grabbing;
 }
 
-body:has([data-os-desktop]) :is(.cursor-ew-resize, .cursor-e-resize, .cursor-w-resize) {
+body:has([data-os-desktop]) .cursor-ew-resize {
   cursor: var(--cursor-ew-resize), ew-resize;
 }
 
-body:has([data-os-desktop]) :is(.cursor-ns-resize, .cursor-n-resize, .cursor-s-resize) {
+body:has([data-os-desktop]) .cursor-ns-resize {
   cursor: var(--cursor-ns-resize), ns-resize;
 }
 
@@ -102,6 +87,78 @@ body:has([data-os-desktop]) .cursor-progress {
 
 body:has([data-os-desktop]) .cursor-wait {
   cursor: var(--cursor-wait), wait;
+}
+
+body:has([data-os-desktop]) .cursor-help {
+  cursor: var(--cursor-help), help;
+}
+
+body:has([data-os-desktop]) .cursor-copy {
+  cursor: var(--cursor-copy), copy;
+}
+
+body:has([data-os-desktop]) .cursor-alias {
+  cursor: var(--cursor-alias), alias;
+}
+
+body:has([data-os-desktop]) .cursor-context-menu {
+  cursor: var(--cursor-context-menu), context-menu;
+}
+
+body:has([data-os-desktop]) .cursor-crosshair {
+  cursor: var(--cursor-crosshair), crosshair;
+}
+
+body:has([data-os-desktop]) .cursor-cell {
+  cursor: var(--cursor-cell), cell;
+}
+
+body:has([data-os-desktop]) .cursor-vertical-text {
+  cursor: var(--cursor-vertical-text), vertical-text;
+}
+
+body:has([data-os-desktop]) .cursor-zoom-in {
+  cursor: var(--cursor-zoom-in), zoom-in;
+}
+
+body:has([data-os-desktop]) .cursor-zoom-out {
+  cursor: var(--cursor-zoom-out), zoom-out;
+}
+
+body:has([data-os-desktop]) .cursor-all-scroll {
+  cursor: var(--cursor-all-scroll), all-scroll;
+}
+
+body:has([data-os-desktop]) .cursor-n-resize {
+  cursor: var(--cursor-n-resize), n-resize;
+}
+
+body:has([data-os-desktop]) .cursor-e-resize {
+  cursor: var(--cursor-e-resize), e-resize;
+}
+
+body:has([data-os-desktop]) .cursor-s-resize {
+  cursor: var(--cursor-s-resize), s-resize;
+}
+
+body:has([data-os-desktop]) .cursor-w-resize {
+  cursor: var(--cursor-w-resize), w-resize;
+}
+
+body:has([data-os-desktop]) .cursor-ne-resize {
+  cursor: var(--cursor-ne-resize), ne-resize;
+}
+
+body:has([data-os-desktop]) .cursor-se-resize {
+  cursor: var(--cursor-se-resize), se-resize;
+}
+
+body:has([data-os-desktop]) .cursor-sw-resize {
+  cursor: var(--cursor-sw-resize), sw-resize;
+}
+
+body:has([data-os-desktop]) .cursor-nw-resize {
+  cursor: var(--cursor-nw-resize), nw-resize;
 }
 
 body:has([data-os-desktop]):has([data-separator="hover"][aria-orientation="vertical"], [data-separator="active"][aria-orientation="vertical"]) * {

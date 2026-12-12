@@ -58,18 +58,20 @@ export function SheetView({ url, name }: { url: string; name: string }) {
       if (event.relatedTarget instanceof HTMLElement && !box.contains(event.relatedTarget)) event.relatedTarget.focus();
     };
     box.addEventListener("focusin", giveBack);
+    // Light or dark as the window around the sheet is drawn.
+    const light = getComputedStyle(box).colorScheme === "light";
     const { univer, univerAPI } = createUniver({
       locale: LocaleType.EN_US,
       locales: { [LocaleType.EN_US]: mergeLocales(sheetsCoreEnUS) },
-      darkMode: true,
+      darkMode: !light,
       presets: [UniverSheetsCorePreset({ container: box, header: false, toolbar: false, contextMenu: false })],
     });
     univerAPI.setPermissionDialogVisible(false);
     // Univer paints on a canvas, so it can't read the app's CSS: its accent
-    // ramp (the selection, the active header) is set from the app's ink at
-    // runtime — white, with translucent tints below — instead of its blue.
-    const ink = getComputedStyle(document.documentElement).getPropertyValue("--color-ink").trim() || "white";
-    const tint = (a: number) => `rgba(255, 255, 255, ${a})`;
+    // ramp (the selection, the active header) is set at runtime from the
+    // window's own colour (Spreadsheet's), with translucent tints of the ink below.
+    const ink = getComputedStyle(box).getPropertyValue("--primary").trim() || "white";
+    const tint = (a: number) => (light ? `rgba(19, 25, 35, ${a})` : `rgba(255, 255, 255, ${a})`);
     univerAPI.setTheme({
       ...defaultTheme,
       primary: {

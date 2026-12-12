@@ -1,42 +1,46 @@
 "use client";
 
-// Throttle, as a desktop app: an original street-bike brawler, a pseudo-3D
-// road race drawn on a canvas that fits the window. Its courses are road.ts,
-// its art sprites.ts, its rules game.ts, its drawing draw.ts and its engine
-// note sound.ts; this file runs the clock and hands the keyboard to the game
-// while the window has the focus. Losing the focus pauses it.
+// Throttle, as a desktop app: an original street-bike brawler in the old
+// pixel style, a road race at 320 by 240 blown up to fit the window. Its art
+// is paint.ts and sprites.ts, its courses road.ts, its rules game.ts, its
+// drawing draw.ts, its lettering font.ts, its sound sound.ts and its music tune.ts; this file
+// runs the clock, hands the keyboard to the game while the window has the
+// focus, and keeps the season in the browser between visits.
 import { useEffect, useRef } from "react";
-import { draw } from "./draw";
-import { H, MAX, W, newWorld, step, type Keys } from "./game";
+import { H, W, draw } from "./draw";
+import { COURSES } from "./road";
+import { MAX, fresh, gearOf, newWorld, step, type Keys, type Save } from "./game";
 import { Sound } from "./sound";
 import { bake } from "./sprites";
 
 const FRAME = 1000 / 60;
+const SAVED = "throttle-season";
 
 type Held = "left" | "right" | "up" | "down";
 
-const HELD: Record<string, Held> = {
-  ArrowLeft: "left",
-  KeyA: "left",
-  ArrowRight: "right",
-  KeyD: "right",
-  ArrowUp: "up",
-  KeyW: "up",
-  Space: "up",
-  ArrowDown: "down",
-  KeyS: "down",
+const HELD: Record<string, Held> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+const TAPS: Record<string, "tapL" | "tapR" | "tapU" | "tapD"> = { ArrowLeft: "tapL", ArrowRight: "tapR", ArrowUp: "tapU", ArrowDown: "tapD" };
+const PRESSES: Record<string, "hitL" | "hitR" | "kickL" | "kickR" | "enter" | "back"> = {
+  KeyZ: "hitL",
+  KeyX: "hitR",
+  KeyC: "kickL",
+  KeyV: "kickR",
+  Enter: "enter",
+  Space: "enter",
+  Escape: "back",
+  Backspace: "back",
 };
 
-const STRIKES: Record<string, "hitL" | "hitR" | "kickL" | "kickR"> = {
-  KeyZ: "hitL",
-  KeyJ: "hitL",
-  KeyX: "hitR",
-  KeyK: "hitR",
-  KeyC: "kickL",
-  KeyN: "kickL",
-  KeyV: "kickR",
-  KeyM: "kickR",
-};
+/** The season saved before, if it reads as one. */
+function load(): Save {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVED) ?? "null") as Save | null;
+    if (raw && Array.isArray(raw.qualified) && raw.qualified.length === COURSES.length) return raw;
+  } catch {
+    // A save that does not read starts a new season.
+  }
+  return fresh();
+}
 
 export function ThrottleApp() {
   const box = useRef<HTMLDivElement>(null);
@@ -48,23 +52,22 @@ export function ThrottleApp() {
     const ctx = canvas?.getContext("2d");
     if (!frame || !canvas || !ctx) return;
     const art = bake();
-    const world = newWorld();
+    const world = newWorld(load());
     const sound = new Sound();
-    const keys: Keys = { left: false, right: false, up: false, down: false, hitL: false, hitR: false, kickL: false, kickR: false, start: false, tapL: false, tapR: false };
+    const keys: Keys = { left: false, right: false, up: false, down: false, hitL: false, hitR: false, kickL: false, kickR: false, enter: false, back: false, tapL: false, tapR: false, tapU: false, tapD: false };
     let focused = false;
+    let phase = world.phase;
 
     const onDown = (event: KeyboardEvent) => {
       if (event.altKey || event.metaKey || event.ctrlKey) return;
       sound.wake();
       const held = HELD[event.code];
-      const strike = STRIKES[event.code];
-      if (event.code === "Enter") keys.start = true;
-      else if (event.code === "KeyQ") sound.muted = !sound.muted;
-      else if (strike) {
-        if (!event.repeat) keys[strike] = true;
+      const press = PRESSES[event.code];
+      if (event.code === "KeyM") sound.muted = !sound.muted;
+      else if (press) {
+        if (!event.repeat) keys[press] = true;
       } else if (held) {
-        if (!event.repeat && held === "left") keys.tapL = true;
-        if (!event.repeat && held === "right") keys.tapR = true;
+        if (!event.repeat) keys[TAPS[event.code]] = true;
         keys[held] = true;
       } else return;
       event.preventDefault();
@@ -84,17 +87,11 @@ export function ThrottleApp() {
     frame.addEventListener("focus", onFocus);
     frame.addEventListener("blur", onBlur);
 
-    // The canvas fills as much of the window as keeps the game's shape, and
-    // its pixels are the screen's own (capped, so a huge window stays smooth).
+    // The canvas keeps its 320 by 240 pixels and the window blows it up as large as keeps its shape, every pixel a hard square.
     const fit = new ResizeObserver(() => {
       const room = Math.min(frame.clientWidth / W, frame.clientHeight / H);
-      const width = Math.max(1, Math.floor(W * room));
-      const height = Math.max(1, Math.floor(H * room));
-      const density = Math.min(window.devicePixelRatio || 1, 2400 / width);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      canvas.width = Math.round(width * density);
-      canvas.height = Math.round(height * density);
+      canvas.style.width = `${Math.max(1, Math.floor(W * room))}px`;
+      canvas.style.height = `${Math.max(1, Math.floor(H * room))}px`;
     });
     fit.observe(frame);
 
@@ -107,8 +104,17 @@ export function ThrottleApp() {
       for (; owed >= FRAME; owed -= FRAME) if (focused) step(world, keys);
       for (const name of world.sounds) sound.play(name);
       world.sounds.length = 0;
+      if (world.phase !== phase) {
+        phase = world.phase;
+        if (phase === "select" || phase === "result") localStorage.setItem(SAVED, JSON.stringify(world.save));
+      }
+      const p = world.player;
       const riding = world.phase === "grid" || world.phase === "race" || world.phase === "finish";
-      sound.rev(world.phase === "grid" ? (keys.up ? 0.35 : 0.05) : world.player.speed / MAX, focused && riding);
+      const speed = p.speed / MAX;
+      // On the grid the engine revs with the throttle; down, it idles.
+      const rev = world.phase === "grid" ? (keys.up ? 0.75 : 0.12) : p.crash ? 0.1 : gearOf(world).rev;
+      const racing = world.phase === "race" && !p.crash;
+      sound.ride(rev, p.crash ? 0 : speed, keys.up && riding, racing && !p.air && Math.abs(p.x) > 1, racing && keys.down && speed > 0.35, focused && riding);
       sound.music(focused);
       draw(ctx, world, art, focused);
       raf = requestAnimationFrame(tick);
@@ -136,7 +142,7 @@ export function ThrottleApp() {
       onPointerDown={() => box.current?.focus({ preventScroll: true })}
       className="flex h-full w-full items-center justify-center overflow-hidden bg-canvas outline-none"
     >
-      <canvas ref={screen} width={W} height={H} />
+      <canvas ref={screen} width={W} height={H} style={{ imageRendering: "pixelated" }} />
     </div>
   );
 }

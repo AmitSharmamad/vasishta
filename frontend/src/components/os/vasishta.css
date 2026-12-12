@@ -11,97 +11,100 @@
 
 /* Paper: the windows, dialogs and the chat. */
 body:has([data-os-desktop][data-look="vasishta"]) {
-  --radius: 0.625rem;
-  --color-canvas: #0b0c10;
-  --color-ink: #f1f2f7;
-  --color-dim: #b0b5c5;
-  --color-faint: #9ca2b4;
-  --color-line: #7c8396;
-  --color-accent: #f5bd62; /* saffron: what waits on you */
-  --color-accent-foreground: #2a1a00;
-  --color-success: #8ccb93;
-  --color-warning: #f09d82;
-  --color-danger: #ff9a9d;
-  --color-paused: #d69be0;
-  --color-info: #86c1ee;
-  --color-moss: #8ccb93;
-  --color-ochre: #f09d82;
-  --color-madder: #ff9a9d;
-  --color-murrey: #d69be0;
-  --color-verdigris: #86c1ee;
-  --app: #4a56b0;
-  --app-action: #a7b0f6;
-  --background: #0b0c10;
-  --foreground: #f1f2f7;
-  --card: #16171d;
-  --card-foreground: #f1f2f7;
-  --popover: #16171d;
-  --popover-foreground: #f1f2f7;
+  --radius: 0.375rem;
+  --color-canvas: #151a22;
+  --color-ink: #e9edf4;
+  --color-dim: #aab4c4;
+  --color-faint: #8994a6;
+  --color-line: #666e7b;
+  --color-accent: #f6b94a; /* saffron: what waits on you */
+  --color-accent-foreground: #0b0e13;
+  --color-success: #6fd19a;
+  --color-warning: #f7a26a;
+  --color-danger: #ff8f8f;
+  --color-paused: #c7a5ff;
+  --color-info: #6cc3f0;
+  --color-moss: #6fd19a;
+  --color-ochre: #f7a26a;
+  --color-madder: #ff8f8f;
+  --color-murrey: #c7a5ff;
+  --color-verdigris: #6cc3f0;
+  --app: #5d6778;
+  --app-action: #4fa3f5;
+  --background: #151a22;
+  --foreground: #e9edf4;
+  --card: #1c222c;
+  --card-foreground: #e9edf4;
+  --popover: #1c222c;
+  --popover-foreground: #e9edf4;
   --primary: var(--app-action);
-  --primary-foreground: #14161f;
-  --secondary: #23252e;
-  --secondary-foreground: #f1f2f7;
-  --muted: #16171d;
-  --muted-foreground: #b0b5c5;
-  --destructive: #ff9a9d;
-  --destructive-fill: #c8394a;
-  --border: #24262f;
-  --input: #7c8396;
-  --field: #0b0c10;
+  --primary-foreground: #0b0e13;
+  --secondary: #232a35;
+  --secondary-foreground: #e9edf4;
+  --muted: #1c222c;
+  --muted-foreground: #aab4c4;
+  --destructive: #ff8f8f;
+  --destructive-fill: #c93a43;
+  --border: #262d38;
+  --input: #666e7b;
+  --field: #1c222c;
   --ring: var(--app-action);
-  --wash: rgb(255 255 255 / 0.08);
-  --wash-foreground: #f1f2f7;
-  --inset: #0e0f14;
-  --border-muted: #24262f;
+  --wash: rgb(255 255 255 / 0.07);
+  --wash-foreground: #e9edf4;
+  --inset: #11151c;
+  --border-muted: #262d38;
   --shadow-card: none;
-  --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.5), 0 22px 60px rgb(10 13 36 / 0.4);
+  --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.45);
   --shadow-field: none;
-  --shadow-bar: 0 1px 0 0 #24262f;
+  --shadow-bar: 0 1px 0 0 #262d38;
   --font-stack: var(--os-arch), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-prose: var(--os-arch), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-mono: var(--os-arch), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* The agent's pointer (atty/cursor.tsx): the system blue in both modes, so it never reads as yours. */
+  --agent: #4fa3f5;
+  --agent-ink: #0b0e13;
   color-scheme: dark;
 }
 :root[data-mode="light"] body:has([data-os-desktop][data-look="vasishta"]) {
   --color-canvas: #ffffff;
-  --color-ink: #1b1e2e;
-  --color-dim: #5a6073;
-  --color-faint: #656b7e;
-  --color-line: #8c92a3;
-  --color-accent: #8a5200;
+  --color-ink: #131923;
+  --color-dim: #485364;
+  --color-faint: #566173;
+  --color-line: #858a91;
+  --color-accent: #9a5d00;
   --color-accent-foreground: #ffffff;
-  --color-success: #33743d;
-  --color-warning: #ad482b;
-  --color-danger: #b92f3a;
-  --color-paused: #7d3f88;
-  --color-info: #1d6aa3;
-  --color-moss: #33743d;
-  --color-ochre: #ad482b;
-  --color-madder: #b92f3a;
-  --color-murrey: #7d3f88;
-  --color-verdigris: #1d6aa3;
-  --app-action: #4450ad;
+  --color-success: #137a45;
+  --color-warning: #a14b0c;
+  --color-danger: #b4323a;
+  --color-paused: #6e45b8;
+  --color-info: #0c6a96;
+  --color-moss: #137a45;
+  --color-ochre: #a14b0c;
+  --color-madder: #b4323a;
+  --color-murrey: #6e45b8;
+  --color-verdigris: #0c6a96;
+  --app-action: #1372c0;
   --background: #ffffff;
-  --foreground: #1b1e2e;
-  --card: #f4f5f8;
-  --card-foreground: #1b1e2e;
+  --foreground: #131923;
+  --card: #f0f3f7;
+  --card-foreground: #131923;
   --popover: #ffffff;
-  --popover-foreground: #1b1e2e;
+  --popover-foreground: #131923;
   --primary-foreground: #ffffff;
-  --secondary: #e8eaf0;
-  --secondary-foreground: #1b1e2e;
-  --muted: #f4f5f8;
-  --muted-foreground: #5a6073;
-  --destructive: #b92f3a;
-  --border: #e4e6ed;
-  --input: #8c92a3;
+  --secondary: #e8ecf2;
+  --secondary-foreground: #131923;
+  --muted: #f0f3f7;
+  --muted-foreground: #485364;
+  --destructive: #b4323a;
+  --border: #dde2ea;
+  --input: #858a91;
   --field: #ffffff;
-  --wash: rgb(27 30 46 / 0.06);
-  --wash-foreground: #1b1e2e;
-  --inset: #f4f5f8;
-  --border-muted: #e4e6ed;
-  --shadow-raised: 0 0 0 1px rgb(20 23 43 / 0.18), 0 22px 60px rgb(10 13 36 / 0.3);
-  --shadow-bar: 0 1px 0 0 #e4e6ed;
+  --wash: rgb(19 25 35 / 0.06);
+  --wash-foreground: #131923;
+  --inset: #f0f3f7;
+  --border-muted: #dde2ea;
+  --shadow-raised: 0 0 0 1px rgb(19 25 35 / 0.14), 0 16px 40px rgb(19 25 35 / 0.18);
+  --shadow-bar: 0 1px 0 0 #dde2ea;
   color-scheme: light;
 }
 body:has([data-os-desktop][data-look="vasishta"]) ::selection {
@@ -115,59 +118,59 @@ body:has([data-os-desktop][data-look="vasishta"]) :focus-visible {
 /* Ink: what belongs to the system, the same in light and dark. */
 [data-os-desktop][data-look="vasishta"] :is([data-os-bar], [data-os-dock], [data-os-system], [data-os-glass-menu]),
 body:has([data-os-desktop][data-look="vasishta"]) :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"], [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="select-content"], [data-slot="tooltip-content"]) {
-  --color-canvas: #171a29;
-  --color-ink: #f3f4f9;
-  --color-dim: #b3b9cd;
-  --color-faint: #a0a7be;
-  --color-line: #7a81a0;
-  --color-accent: #f5bd62;
-  --color-accent-foreground: #2a1a00;
-  --color-success: #8ccb93;
-  --color-warning: #f09d82;
-  --color-danger: #ff9a9d;
-  --color-paused: #d69be0;
-  --color-info: #86c1ee;
-  --color-moss: #8ccb93;
-  --color-ochre: #f09d82;
-  --color-madder: #ff9a9d;
-  --color-murrey: #d69be0;
-  --color-verdigris: #86c1ee;
-  --background: #171a29;
-  --foreground: #f3f4f9;
-  --card: #222637;
-  --card-foreground: #f3f4f9;
-  --popover: #171a29;
-  --popover-foreground: #f3f4f9;
-  --primary: #f3f4f9;
-  --primary-foreground: #171a29;
-  --secondary: #323750;
-  --secondary-foreground: #f3f4f9;
-  --muted: #222637;
-  --muted-foreground: #b3b9cd;
-  --destructive: #ff9a9d;
-  --border: #2f344a;
-  --input: #7a81a0;
-  --field: #222637;
-  --ring: #f3f4f9;
-  --wash: rgb(255 255 255 / 0.1);
-  --wash-foreground: #f3f4f9;
-  --inset: #171a29;
-  --border-muted: #2f344a;
+  --color-canvas: #151a22;
+  --color-ink: #e9edf4;
+  --color-dim: #aab4c4;
+  --color-faint: #8994a6;
+  --color-line: #666e7b;
+  --color-accent: #f6b94a;
+  --color-accent-foreground: #0b0e13;
+  --color-success: #6fd19a;
+  --color-warning: #f7a26a;
+  --color-danger: #ff8f8f;
+  --color-paused: #c7a5ff;
+  --color-info: #6cc3f0;
+  --color-moss: #6fd19a;
+  --color-ochre: #f7a26a;
+  --color-madder: #ff8f8f;
+  --color-murrey: #c7a5ff;
+  --color-verdigris: #6cc3f0;
+  --background: #151a22;
+  --foreground: #e9edf4;
+  --card: #1c222c;
+  --card-foreground: #e9edf4;
+  --popover: #151a22;
+  --popover-foreground: #e9edf4;
+  --primary: #4fa3f5; /* system blue: the main action and focus on ink */
+  --primary-foreground: #0b0e13;
+  --secondary: #262d38;
+  --secondary-foreground: #e9edf4;
+  --muted: #1c222c;
+  --muted-foreground: #aab4c4;
+  --destructive: #ff8f8f;
+  --border: #262d38;
+  --input: #666e7b;
+  --field: #1c222c;
+  --ring: #4fa3f5;
+  --wash: rgb(255 255 255 / 0.08);
+  --wash-foreground: #e9edf4;
+  --inset: #11151c;
+  --border-muted: #262d38;
   --shadow-card: none;
-  --shadow-raised: 0 0 0 1px rgb(140 148 184 / 0.3), 0 16px 44px rgb(6 8 20 / 0.5);
+  --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.5);
   --shadow-bar: none;
   color: var(--foreground);
   color-scheme: dark;
 }
 :root[data-mode="dark"] [data-os-desktop][data-look="vasishta"] :is([data-os-bar], [data-os-dock], [data-os-system], [data-os-glass-menu]),
 :root[data-mode="dark"] body:has([data-os-desktop][data-look="vasishta"]) :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"], [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="select-content"], [data-slot="tooltip-content"]) {
-  --color-canvas: #0e1019;
-  --background: #0e1019;
-  --popover: #0e1019;
-  --inset: #0e1019;
-  --card: #1a1d2b;
-  --muted: #1a1d2b;
-  --field: #1a1d2b;
+  --color-canvas: #151a22;
+  --background: #151a22;
+  --popover: #151a22;
+  --inset: #11151c;
+  --card: #1c222c;
+  --muted: #1c222c;
+  --field: #1c222c;
 }
 
 /* The ground: nested rings, drawn for this look. */
@@ -187,31 +190,31 @@ body:has([data-os-desktop][data-look="vasishta"]) :is([data-slot="dropdown-menu-
    the far corner, so a new chat reads over the calm ones; once it talks, the whole picture
    dims under it, behind the bar too, so no edge shows. */
 [data-os-desktop][data-look="vasishta"] [data-os-ground] {
-  --background: #12152d;
-  --muted-foreground: #c3c8d8;
-  --color-dim: #c3c8d8;
-  --faint: #b4bacb;
-  --color-faint: #b4bacb;
+  --background: #0f131a;
+  --muted-foreground: #b8c1cf;
+  --color-dim: #b8c1cf;
+  --faint: #9aa4b5;
+  --color-faint: #9aa4b5;
 }
 :root[data-mode="light"] [data-os-desktop][data-look="vasishta"] [data-os-ground] {
-  --background: #eef3fa;
-  --muted-foreground: #4a5066;
-  --color-dim: #4a5066;
-  --faint: #565c72;
-  --color-faint: #565c72;
+  --background: #f3f5f9;
+  --muted-foreground: #485364;
+  --color-dim: #485364;
+  --faint: #566173;
+  --color-faint: #566173;
 }
 [data-os-desktop][data-look="vasishta"] [data-os-ground]::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-color: #10132a;
+  background-color: #0f131a;
   opacity: 0;
   pointer-events: none;
   transition: opacity 400ms var(--motion-ease);
 }
 :root[data-mode="light"] [data-os-desktop][data-look="vasishta"] [data-os-ground]::before {
-  background-color: #eef3fa;
+  background-color: #f3f5f9;
 }
 [data-os-desktop][data-look="vasishta"] [data-os-ground]:not(:has(ul[aria-label="Ideas"]))::before {
   opacity: 0.84;
@@ -222,7 +225,7 @@ body:has([data-os-desktop][data-look="vasishta"]) :is([data-slot="dropdown-menu-
 }
 [data-os-desktop][data-look="vasishta"] [data-os-ground] [data-slot="composer"] {
   border-color: transparent;
-  background-color: #1d2138;
+  background-color: #1c222c;
 }
 :root[data-mode="light"] [data-os-desktop][data-look="vasishta"] [data-os-ground] [data-slot="composer"] {
   background-color: #ffffff;
@@ -230,18 +233,18 @@ body:has([data-os-desktop][data-look="vasishta"]) :is([data-slot="dropdown-menu-
 /* Over a photograph (Settings › Appearance › Background): a light dim under a new chat's words,
    the full one once it talks, and the box is window paper with the picture blurred behind it. */
 [data-os-desktop][data-look="vasishta"][data-os-photo] [data-os-ground]::before {
-  background-color: #08090c;
-  opacity: 0.45;
+  background-color: #0b0e13;
+  opacity: 0.7;
 }
 :root[data-mode="light"] [data-os-desktop][data-look="vasishta"][data-os-photo] [data-os-ground]::before {
-  background-color: #eef3fa;
-  opacity: 0.65;
+  background-color: #f3f5f9;
+  opacity: 0.75;
 }
 :is(:root, :root[data-mode="light"]) [data-os-desktop][data-look="vasishta"][data-os-photo] [data-os-ground]:not(:has(ul[aria-label="Ideas"]))::before {
   opacity: 0.84;
 }
 [data-os-desktop][data-look="vasishta"][data-os-photo] [data-os-ground] [data-slot="composer"] {
-  background-color: rgb(22 23 29 / 0.88);
+  background-color: rgb(28 34 44 / 0.9);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
@@ -252,11 +255,11 @@ body:has([data-os-desktop][data-look="vasishta"]) :is([data-slot="dropdown-menu-
 /* The one bar, from a tablet up: flush along the foot, the apps in it (desktop.tsx). On a phone
    the bar stays on top and the apps are the tabs at the foot. */
 [data-os-desktop][data-look="vasishta"] [data-os-bar] {
-  background-color: var(--background);
+  background-color: #0b0e13;
 }
 [data-os-desktop][data-look="vasishta"] [data-os-dock] {
   border-color: var(--border);
-  background-color: var(--background);
+  background-color: #0b0e13;
 }
 [data-os-desktop][data-look="vasishta"] [data-dock-tile] {
   scale: none !important;
@@ -363,16 +366,16 @@ body:has([data-os-desktop][data-look="vasishta"]) :is([data-slot="dropdown-menu-
 [data-os-desktop][data-look="vasishta"] [data-os-bar] .gate-arrive {
   height: 2.125rem;
   border-color: transparent;
-  border-radius: 0.625rem;
-  background-color: #f5ae3d;
-  color: #2a1a00;
+  border-radius: 0.375rem;
+  background-color: var(--color-accent);
+  color: var(--color-accent-foreground);
   font-weight: 600;
 }
 [data-os-desktop][data-look="vasishta"] [data-os-bar] .gate-arrive svg {
-  color: #2a1a00;
+  color: var(--color-accent-foreground);
 }
 
-/* Windows: paper, 12px corners, the one in front lifted furthest. */
+/* Windows: paper, 8px corners, the one in front lifted furthest; the others dim their title bar. */
 [data-os-desktop][data-look="vasishta"] [data-os-window] {
   --primary: var(--app-action);
   --ring: var(--app-action);
@@ -380,20 +383,27 @@ body:has([data-os-desktop][data-look="vasishta"]) :is([data-slot="dropdown-menu-
 }
 [data-os-desktop][data-look="vasishta"] [data-os-window]:not(.rounded-none) {
   border-color: rgb(0 0 0 / 0.5);
-  border-radius: 0.75rem;
-  box-shadow: 0 8px 22px rgb(10 13 36 / 0.15);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.18);
 }
 :root[data-mode="light"] [data-os-desktop][data-look="vasishta"] [data-os-window]:not(.rounded-none) {
-  border-color: rgb(20 23 43 / 0.18);
+  border-color: rgb(19 25 35 / 0.16);
 }
 [data-os-desktop][data-look="vasishta"] [data-os-window][data-focused]:not(.rounded-none) {
-  box-shadow: 0 22px 60px rgb(10 13 36 / 0.4);
+  box-shadow: 0 22px 60px rgb(0 0 0 / 0.4);
 }
 [data-os-desktop][data-look="vasishta"] [data-os-titlebar] {
   background-color: var(--background);
 }
+[data-os-desktop][data-look="vasishta"] [data-os-window]:not([data-focused]) [data-os-titlebar] {
+  background-color: var(--inset);
+  color: var(--muted-foreground);
+}
+[data-os-desktop][data-look="vasishta"] [data-os-window]:not([data-focused]) [data-os-titlebar] button {
+  opacity: 0.6;
+}
 [data-os-desktop][data-look="vasishta"] [data-os-titlebar] button[aria-label="Close"]:hover {
-  background-color: #c8394a;
+  background-color: var(--destructive-fill);
   color: #ffffff;
 }
 
@@ -409,9 +419,10 @@ body:has([data-os-desktop][data-look="vasishta"]) :is([data-slot="dropdown-menu-
 [data-os-desktop][data-look="vasishta"] [data-os-window] nav[aria-label="Places"] button svg {
   color: var(--primary);
 }
-:root[data-mode="dark"] [data-os-desktop][data-look="vasishta"] [data-os-window] [role="group"] > [aria-pressed="true"] {
-  background-color: #5a617a;
-  color: #ffffff;
+[data-os-desktop][data-look="vasishta"] [data-os-window] [role="group"] > [aria-pressed="true"] {
+  background-color: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--border);
 }
 [data-os-desktop][data-look="vasishta"] [data-chat-tab="on"] {
   box-shadow: inset 0 -2px var(--primary);
@@ -421,42 +432,44 @@ body:has([data-os-desktop][data-look="vasishta"]) :is([data-slot="dropdown-menu-
   box-shadow: none;
 }
 
-/* Each app's colour: its fill, and its main action in dark, then in light. */
-[data-os-desktop][data-look="vasishta"] :is([data-window-app="chats"], [data-window-app="charts"], [data-window-app="documents"], [data-window-app="google-docs"], [data-app="chats"], [data-app="charts"], [data-app="documents"], [data-app="google-docs"], [data-app="mail"], [data-app="tasks"]) { --app: #4a56b0; --app-action: #a7b0f6; --tile: #4a56b0; }
-:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="chats"], [data-window-app="charts"], [data-window-app="documents"], [data-window-app="google-docs"]) { --app-action: #4450ad; }
-[data-os-desktop][data-look="vasishta"] :is([data-window-app="library"], [data-window-app="manual"], [data-window-app="tic-tac-toe"], [data-window-app="vimeo"], [data-window-app="google-calendar"], [data-app="library"], [data-app="manual"], [data-app="tic-tac-toe"], [data-app="vimeo"], [data-app="google-calendar"], [data-app="calendar"], [data-app="travel"]) { --app: #4b93cf; --app-action: #86c1ee; --tile: #4b93cf; }
-:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="library"], [data-window-app="manual"], [data-window-app="tic-tac-toe"], [data-window-app="vimeo"], [data-window-app="google-calendar"]) { --app-action: #1d6aa3; }
-[data-os-desktop][data-look="vasishta"] :is([data-window-app="browser"], [data-app="browser"], [data-app="calendar"], [data-app="travel"]) { --app: #4b93cf; --app-action: #86c1ee; --tile: #4b93cf; }
-:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] [data-window-app="browser"] { --app-action: #1d6aa3; }
-[data-os-desktop][data-look="vasishta"] :is([data-window-app="terminal"], [data-window-app="clock"], [data-window-app="fuse"], [data-window-app="github"], [data-app="terminal"], [data-app="clock"], [data-app="fuse"], [data-app="github"]) { --app: #262a40; --app-action: #c6cae0; --tile: #262a40; }
-:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="terminal"], [data-window-app="clock"], [data-window-app="fuse"], [data-window-app="github"]) { --app-action: #2f3450; }
-[data-os-desktop][data-look="vasishta"] :is([data-window-app="notepad"], [data-window-app="tools"], [data-window-app="chess"], [data-window-app="google-slides"], [data-app="notepad"], [data-app="tools"], [data-app="chess"], [data-app="google-slides"], [data-app="notes"]) { --app: #e3c48f; --app-action: #e3c48f; --tile: #e3c48f; }
-:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="notepad"], [data-window-app="tools"], [data-window-app="chess"], [data-window-app="google-slides"]) { --app-action: #7a5a25; }
-[data-os-desktop][data-look="vasishta"] :is([data-window-app="memories"], [data-window-app="excalidraw"], [data-window-app="sudoku"], [data-window-app="slack"], [data-app="memories"], [data-app="excalidraw"], [data-app="sudoku"], [data-app="slack"], [data-app="chat"]) { --app: #84478f; --app-action: #d69be0; --tile: #84478f; }
-:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="memories"], [data-window-app="excalidraw"], [data-window-app="sudoku"], [data-window-app="slack"]) { --app-action: #7d3f88; }
-[data-os-desktop][data-look="vasishta"] :is([data-window-app="system-monitor"], [data-window-app="spreadsheet"], [data-window-app="maps"], [data-window-app="throttle"], [data-window-app="spotify"], [data-window-app="google-sheets"], [data-window-app="google-drive"], [data-app="system-monitor"], [data-app="spreadsheet"], [data-app="maps"], [data-app="throttle"], [data-app="spotify"], [data-app="google-sheets"], [data-app="google-drive"], [data-app="bank"], [data-app="quill"], [data-app="sheets"]) { --app: #4f9a5b; --app-action: #8ccb93; --tile: #4f9a5b; }
-:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="system-monitor"], [data-window-app="spreadsheet"], [data-window-app="maps"], [data-window-app="throttle"], [data-window-app="spotify"], [data-window-app="google-sheets"], [data-window-app="google-drive"]) { --app-action: #33743d; }
-[data-os-desktop][data-look="vasishta"] :is([data-window-app="store"], [data-window-app="videos"], [data-window-app="slides"], [data-window-app="mario"], [data-window-app="youtube"], [data-app="store"], [data-app="videos"], [data-app="slides"], [data-app="mario"], [data-app="youtube"], [data-app="hearth"]) { --app: #d0694a; --app-action: #f09d82; --tile: #d0694a; }
-:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="store"], [data-window-app="videos"], [data-window-app="slides"], [data-window-app="mario"], [data-window-app="youtube"]) { --app-action: #ad482b; }
-[data-os-desktop][data-look="vasishta"] :is([data-window-app="settings"], [data-window-app="installer"], [data-app="settings"], [data-app="installer"], [data-app="insurance"]) { --app: #667085; --app-action: #b0b8ca; --tile: #667085; }
-:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="settings"], [data-window-app="installer"]) { --app-action: #4e576b; }
-[data-os-desktop][data-look="vasishta"] :is([data-window-app="timeline"], [data-window-app="notifications"], [data-window-app="music"], [data-window-app="raga"], [data-app="timeline"], [data-app="notifications"], [data-app="music"], [data-app="raga"], [data-app="lantern"]) { --app: #cf5577; --app-action: #f293ac; --tile: #cf5577; }
-:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="timeline"], [data-window-app="notifications"], [data-window-app="music"], [data-window-app="raga"]) { --app-action: #b5385d; }
-[data-os-desktop][data-look="vasishta"] :is([data-window-app="webhooks"], [data-window-app="benchmark"], [data-window-app="text-editor"], [data-window-app="gallery"], [data-app="webhooks"], [data-app="benchmark"], [data-app="text-editor"], [data-app="gallery"], [data-app="pigeon"]) { --app: #1f8a86; --app-action: #6cc7c1; --tile: #1f8a86; }
-:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="webhooks"], [data-window-app="benchmark"], [data-window-app="text-editor"], [data-window-app="gallery"]) { --app-action: #0f7470; }
+/* Each app's colour: its tile, and its main action in dark, then in light (each measured at
+   6.5:1 on dark paper and 5:1 on white). Desktop apps and installed packages share the list.
+   The grey system tools act in the system blue, so their switches and buttons read as on. */
+[data-os-desktop][data-look="vasishta"] :is([data-window-app="chats"], [data-window-app="tasks"], [data-app="chats"], [data-app="tasks"]) { --app: #5c67de; --app-action: #8696ff; --tile: #5c67de; }
+:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="chats"], [data-window-app="tasks"]) { --app-action: #5862d9; }
+[data-os-desktop][data-look="vasishta"] :is([data-window-app="browser"], [data-window-app="manual"], [data-window-app="documents"], [data-window-app="tic-tac-toe"], [data-window-app="calendar"], [data-window-app="mail"], [data-app="browser"], [data-app="manual"], [data-app="documents"], [data-app="tic-tac-toe"], [data-app="calendar"], [data-app="mail"]) { --app: #2f86d6; --app-action: #4fa3f5; --tile: #2f86d6; }
+:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="browser"], [data-window-app="manual"], [data-window-app="documents"], [data-window-app="tic-tac-toe"], [data-window-app="calendar"], [data-window-app="mail"]) { --app-action: #1372c0; }
+[data-os-desktop][data-look="vasishta"] :is([data-window-app="library"], [data-window-app="text-editor"], [data-window-app="webhooks"], [data-window-app="pigeon"], [data-window-app="travel"], [data-app="library"], [data-app="text-editor"], [data-app="webhooks"], [data-app="pigeon"], [data-app="travel"]) { --app: #10958d; --app-action: #3bafa6; --tile: #10958d; }
+:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="library"], [data-window-app="text-editor"], [data-window-app="webhooks"], [data-window-app="pigeon"], [data-window-app="travel"]) { --app-action: #007d76; }
+[data-os-desktop][data-look="vasishta"] :is([data-window-app="system-monitor"], [data-window-app="spreadsheet"], [data-window-app="throttle"], [data-window-app="bank"], [data-window-app="quill"], [data-window-app="sheets"], [data-app="system-monitor"], [data-app="spreadsheet"], [data-app="throttle"], [data-app="bank"], [data-app="quill"], [data-app="sheets"]) { --app: #2e9d5c; --app-action: #47b26f; --tile: #2e9d5c; }
+:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="system-monitor"], [data-window-app="spreadsheet"], [data-window-app="throttle"], [data-window-app="bank"], [data-window-app="quill"], [data-window-app="sheets"]) { --app-action: #058044; }
+[data-os-desktop][data-look="vasishta"] :is([data-window-app="notepad"], [data-window-app="clock"], [data-window-app="tools"], [data-window-app="chess"], [data-window-app="notes"], [data-app="notepad"], [data-app="clock"], [data-app="tools"], [data-app="chess"], [data-app="notes"]) { --app: #f2b53f; --app-action: #f2b53f; --tile: #f2b53f; }
+:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="notepad"], [data-window-app="clock"], [data-window-app="tools"], [data-window-app="chess"], [data-window-app="notes"]) { --app-action: #926701; }
+[data-os-desktop][data-look="vasishta"] :is([data-window-app="store"], [data-window-app="slides"], [data-window-app="mario"], [data-window-app="hearth"], [data-app="store"], [data-app="slides"], [data-app="mario"], [data-app="hearth"]) { --app: #e8743a; --app-action: #f37d44; --tile: #e8743a; }
+:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="store"], [data-window-app="slides"], [data-window-app="mario"], [data-window-app="hearth"]) { --app-action: #bb4d02; }
+[data-os-desktop][data-look="vasishta"] :is([data-window-app="videos"], [data-window-app="fuse"], [data-window-app="lantern"], [data-app="videos"], [data-app="fuse"], [data-app="lantern"]) { --app: #df4f55; --app-action: #fe7173; --tile: #df4f55; }
+:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="videos"], [data-window-app="fuse"], [data-window-app="lantern"]) { --app-action: #c93a43; }
+[data-os-desktop][data-look="vasishta"] :is([data-window-app="music"], [data-window-app="timeline"], [data-window-app="notifications"], [data-window-app="raga"], [data-app="music"], [data-app="timeline"], [data-app="notifications"], [data-app="raga"]) { --app: #d6457e; --app-action: #fe6ca1; --tile: #d6457e; }
+:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="music"], [data-window-app="timeline"], [data-window-app="notifications"], [data-window-app="raga"]) { --app-action: #c73672; }
+[data-os-desktop][data-look="vasishta"] :is([data-window-app="memories"], [data-window-app="excalidraw"], [data-window-app="sudoku"], [data-app="memories"], [data-app="excalidraw"], [data-app="sudoku"]) { --app: #ad52c6; --app-action: #d67af0; --tile: #ad52c6; }
+:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="memories"], [data-window-app="excalidraw"], [data-window-app="sudoku"]) { --app-action: #a247ba; }
+[data-os-desktop][data-look="vasishta"] :is([data-window-app="gallery"], [data-window-app="charts"], [data-window-app="chat"], [data-app="gallery"], [data-app="charts"], [data-app="chat"]) { --app: #7d5ce8; --app-action: #a18eff; --tile: #7d5ce8; }
+:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="gallery"], [data-window-app="charts"], [data-window-app="chat"]) { --app-action: #7755e0; }
+[data-os-desktop][data-look="vasishta"] :is([data-window-app="settings"], [data-window-app="installer"], [data-window-app="benchmark"], [data-window-app="terminal"], [data-window-app="insurance"], [data-app="settings"], [data-app="installer"], [data-app="benchmark"], [data-app="terminal"], [data-app="insurance"]) { --app: #5d6778; --app-action: #4fa3f5; --tile: #5d6778; }
+:root[data-mode="light"] [data-os-desktop][data-look="vasishta"] :is([data-window-app="settings"], [data-window-app="installer"], [data-window-app="benchmark"], [data-window-app="terminal"], [data-window-app="insurance"]) { --app-action: #1372c0; }
 
 /* Each app's icon, wherever it shows: its own glyph from the register (apps.ts), in paper on
    the app's colour (--tile, set with --app above), flat. An app with no colour of its own (an
-   installed package not named above) is slate. Notepad, Tools, Chess and Google Slides are
-   sand, so their glyph is ink. */
+   installed package not named above) is slate. Notepad, Clock, Tools, Chess and Notes are
+   yellow, so their glyph is ink. */
 [data-os-desktop][data-look="vasishta"] :is([data-dock-tile], [data-app-icon], [data-app-art]) {
   border-radius: 24%;
-  background-color: var(--tile, #667085);
-  color: #fdf8ee;
+  background-color: var(--tile, #5d6778);
+  color: #ffffff;
   box-shadow: none;
 }
-[data-os-desktop][data-look="vasishta"] :is([data-dock-tile], [data-app-icon], [data-app-art]):is([data-app="notepad"], [data-app="tools"], [data-app="chess"], [data-app="google-slides"], [data-app="notes"]) {
-  color: #3b2c10;
+[data-os-desktop][data-look="vasishta"] :is([data-dock-tile], [data-app-icon], [data-app-art]):is([data-app="notepad"], [data-app="clock"], [data-app="tools"], [data-app="chess"], [data-app="notes"]) {
+  color: #131923;
 }
 [data-os-desktop][data-look="vasishta"] [data-dock-tile][data-app="apps"] {
   background-color: var(--secondary);
@@ -471,7 +484,7 @@ body:has([data-os-desktop][data-look="vasishta"]) :is([data-slot="dropdown-menu-
 [data-os-desktop][data-look="vasishta"] [data-app-icon][data-file] {
   border-radius: 0;
   background: url("./icons/page.svg") center / 100% 100% no-repeat;
-  color: var(--tile, #667085);
+  color: var(--tile, #5d6778);
 }
 [data-os-desktop][data-look="vasishta"] [data-app-icon][data-file] > svg {
   margin-top: 22%;
@@ -481,5 +494,5 @@ body:has([data-os-desktop][data-look="vasishta"]) :is([data-slot="dropdown-menu-
   width: 3.25rem;
   border-radius: 0;
   background: url("./icons/page.svg") center / 100% 100% no-repeat;
-  color: #667085;
+  color: #5d6778;
 }

@@ -21,7 +21,13 @@ export type PermissionDecision = "approve" | "reject";
 /** One call the model step paused on: the tool, the arguments it would run
  *  with, and — when the tool reviews its own call (install, uninstall) — what
  *  it will do, in the tool's words. */
-export type PermissionCall = { tool: string; args: unknown; review?: string };
+export type PermissionCall = {
+  tool: string;
+  args: unknown;
+  review?: string;
+  /** Its tool says the call reaches past the chat (the server's `reaches`): the desktop's dialog asks it. */
+  reaches?: boolean;
+};
 
 /** LangChain's own description of a held call is a stock line plus the raw
  *  call; only a tool's own review is worth showing. */

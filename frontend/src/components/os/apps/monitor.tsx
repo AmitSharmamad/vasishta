@@ -1,148 +1,192 @@
 "use client";
 
-// System Monitor: what is running on the agent's side. Three numbers across
-// the top (chats today, live listeners, services ready), a bar for every hour
-// of today lit by how many chats moved in it, then tabs: the chats as
-// processes (when each began, when it last moved, how long it has run), the
-// listeners (webhooks and timers, and what each does when it fires), and the
-// services' standing. Refresh reads it all again.
+// System Monitor: what runs right now, and only that. Two numbers across the
+// top (chats running, live listeners), then tabs: the chats running as the ps
+// tool lists them (GET /ps, which the server sends again each time a turn
+// begins or ends, while the window is open), each with what it was asked, the chat it
+// was forked from and the model it runs on; each row follows its chat's turn
+// (GET /chats/{id}/turn) for its calls still running and its tokens, and leaves
+// when the turn ends; and Stop. Then the live listeners (webhooks and timers,
+// when each fires and what it does). A chat's row opens it.
+import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { useRouter } from "next/navigation";
-import type { ChatRow, TimerRow, WebhookRow } from "@/lib/agent";
+import type { TimerRow, WebhookRow } from "@/lib/agent";
+import { followChat, listProcesses, stopChat, type ProcessRow } from "@/lib/agent-stream";
+import { addUsage, fmtTokens, hashOf, NO_USAGE, usageLine, type Usage } from "@/lib/chat-stream";
 import { cronToEnglish } from "@/lib/cron";
-import { Icons } from "@/lib/icons";
+import { EmptyState } from "@/components/app/empty-state";
+import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export type Running = {
-  chats: ChatRow[];
   webhooks: WebhookRow[];
   timers: TimerRow[];
-  services: { ready: number; needs: string[] };
 };
 
-const isToday = (at: string) => new Date(at).toDateString() === new Date().toDateString();
+/** The user's chats running now, as the server sends them on each change; null until the first, and while it fails. */
+function useProcesses(): [ProcessRow[] | null, Dispatch<SetStateAction<ProcessRow[] | null>>, boolean] {
+  const [processes, setProcesses] = useState<ProcessRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const control = new AbortController();
+    const read = async () => {
+      for await (const rows of listProcesses(control.signal)) {
+        setProcesses(rows);
+        setFailed(false);
+      }
+    };
+    read().catch(() => {
+      if (!control.signal.aborted) setFailed(true);
+    });
+    return () => control.abort();
+  }, []);
+  return [processes, setProcesses, failed];
+}
 
-function span(from: string, to: string): string {
-  const minutes = Math.max(0, Math.round((Date.parse(to) - Date.parse(from)) / 60_000));
-  return minutes < 60 ? `${minutes} min` : minutes < 24 * 60 ? `${Math.round(minutes / 60)} h` : `${Math.round(minutes / 1440)} d`;
+/** One running chat's row: it follows the chat's turn for its calls and tokens, and calls `ended` once the turn is over. */
+function ProcessLine({ row, ended, stop }: { row: ProcessRow; ended: (chat: string) => void; stop: (chat: string) => void }) {
+  const router = useRouter();
+  const [usage, setUsage] = useState<Usage>(NO_USAGE);
+  /** The calls still running, by call id, as the turn tells them; null until it tells one, so the read's own list shows. */
+  const [calls, setCalls] = useState<Map<string, string> | null>(null);
+  useEffect(() => {
+    const control = new AbortController();
+    const follow = async () => {
+      const turn = await followChat(hashOf(row.chat), control.signal);
+      for await (const event of turn?.events ?? []) {
+        if (event.kind === "usage") setUsage((sum) => addUsage(sum, event));
+        if (event.kind === "tool_call") setCalls((now) => new Map(now ?? []).set(event.id, `${event.name}: ${String(event.call.reason ?? "")}`));
+        if (event.kind === "tool_result")
+          setCalls((now) => {
+            const next = new Map(now ?? []);
+            next.delete(event.id);
+            return next;
+          });
+      }
+      if (!control.signal.aborted) ended(row.chat);
+    };
+    follow().catch(() => undefined);
+    return () => control.abort();
+  }, [row.chat, ended]);
+  const going = calls ? [...calls.values()] : row.calls;
+  const tokens = usage.input + usage.output;
+
+  return (
+    <TableRow className="cursor-pointer" onClick={() => router.push(`/chat/${encodeURIComponent(hashOf(row.chat))}`)}>
+      <TableCell className="w-full max-w-0 truncate" title={row.asked}>{row.asked}</TableCell>
+      <TableCell className="font-mono text-muted-foreground">{row.parent ?? "You"}</TableCell>
+      <TableCell className="max-w-40 truncate font-mono text-muted-foreground" title={row.model ?? undefined}>{row.model ?? "Starting"}</TableCell>
+      <TableCell className="max-w-48 truncate text-muted-foreground" title={going.join("\n")}>{going.join(", ") || "Thinking"}</TableCell>
+      <TableCell className="text-right tabular-nums text-muted-foreground" title={tokens > 0 ? usageLine(usage) : undefined}>{tokens > 0 ? fmtTokens(tokens) : "None yet"}</TableCell>
+      <TableCell className="text-right">
+        <Button
+          variant="outline"
+          size="xs"
+          onClick={(event) => {
+            event.stopPropagation();
+            stop(row.chat);
+          }}
+        >
+          Stop
+        </Button>
+      </TableCell>
+    </TableRow>
+  );
 }
 
 export function MonitorApp({ running }: { running: Running }) {
-  const router = useRouter();
-  const today = running.chats.filter((c) => isToday(c.at));
-  const hours = Array.from({ length: 24 }, (_, h) => today.filter((c) => new Date(c.at).getHours() === h).length);
-  const peak = Math.max(1, ...hours);
-  const live = running.webhooks.filter((w) => w.state === "live").length + running.timers.filter((t) => t.state === "live").length;
+  const [processes, setProcesses, failed] = useProcesses();
+  const webhooks = running.webhooks.filter((w) => w.state === "live");
+  const timers = running.timers.filter((t) => t.state === "live");
   const stats = [
-    { label: "Chats today", value: today.length },
-    { label: "Live listeners", value: live },
-    { label: "Services ready", value: running.services.ready, note: running.services.needs.length ? `${running.services.needs.length} need you` : undefined },
+    { label: "Chats running", value: processes === null ? <Working label="Reading" /> : processes.length },
+    { label: "Live listeners", value: webhooks.length + timers.length },
   ];
+  /** A chat whose turn is over leaves the list at once. */
+  const ended = useCallback((chat: string) => setProcesses((now) => now && now.filter((one) => one.chat !== chat)), [setProcesses]);
+  /** The chat's turn cut, and every chat forked from it; its row goes when its turn ends, the next read says the rest. */
+  const stop = (chat: string) => void stopChat(hashOf(chat));
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         {stats.map((s) => (
           <div key={s.label} className="flex flex-col gap-1 rounded-lg bg-card p-3 shadow-card">
             <span className="text-xs text-faint">{s.label}</span>
             <span className="text-xl font-semibold tabular-nums">{s.value}</span>
-            {s.note ? <span className="text-xs text-warning">{s.note}</span> : null}
           </div>
         ))}
       </div>
 
-      <figure className="flex flex-col gap-2 rounded-lg bg-card p-3 shadow-card">
-        <figcaption className="flex items-center justify-between text-xs text-faint">
-          Chat activity today, by hour
-          <Button variant="ghost" size="xs" onClick={() => router.refresh()}>
-            <Icons.Retry />
-            Reload
-          </Button>
-        </figcaption>
-        <div className="flex h-24 items-end gap-1" role="img" aria-label={`Chat activity by hour; busiest hour has ${peak}`}>
-          {hours.map((n, h) => (
-            <span key={h} title={`${h}:00 · ${n}`} className="flex-1 rounded-t-sm bg-success/70" style={{ height: `${n ? Math.max(8, (n / peak) * 100) : 2}%`, opacity: n ? 1 : 0.25 }} />
-          ))}
-        </div>
-        <div className="flex justify-between text-xs text-faint tabular-nums">
-          <span>00</span>
-          <span>06</span>
-          <span>12</span>
-          <span>18</span>
-          <span>23</span>
-        </div>
-      </figure>
-
-      <Tabs defaultValue="chats">
+      <Tabs defaultValue="processes">
         <TabsList>
-          <TabsTrigger value="chats">Chats</TabsTrigger>
+          <TabsTrigger value="processes">Processes</TabsTrigger>
           <TabsTrigger value="listeners">Listeners</TabsTrigger>
-          <TabsTrigger value="services">Services</TabsTrigger>
         </TabsList>
-        <TabsContent value="chats">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Chat</TableHead>
-                <TableHead>Began</TableHead>
-                <TableHead>Last moved</TableHead>
-                <TableHead className="text-right">Ran for</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {running.chats.slice(0, 20).map((c) => (
-                <TableRow key={c.id} className="cursor-pointer" onClick={() => router.push(`/chat/${encodeURIComponent(c.id)}`)}>
-                  <TableCell className="max-w-72 truncate">{c.name}</TableCell>
-                  <TableCell className="tabular-nums text-muted-foreground">{new Date(c.started).toLocaleString()}</TableCell>
-                  <TableCell className="tabular-nums text-muted-foreground">{new Date(c.at).toLocaleString()}</TableCell>
-                  <TableCell className="text-right tabular-nums">{span(c.started, c.at)}</TableCell>
+        <TabsContent value="processes">
+          {processes === null && failed ? (
+            <EmptyState title="Cannot read what runs" description="The agent's server did not answer. This tries again by itself." />
+          ) : processes === null ? (
+            <div className="py-6">
+              <Working label="Reading what runs" />
+            </div>
+          ) : processes.length === 0 ? (
+            <EmptyState title="No chat is running" description="A chat shows here while it works, and leaves when it ends." />
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Chat</TableHead>
+                  <TableHead>Forked from</TableHead>
+                  <TableHead>Model</TableHead>
+                  <TableHead>Running now</TableHead>
+                  <TableHead className="text-right">Tokens</TableHead>
+                  <TableHead />
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {processes.map((p) => (
+                  <ProcessLine key={p.chat} row={p} ended={ended} stop={stop} />
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </TabsContent>
         <TabsContent value="listeners">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Listener</TableHead>
-                <TableHead>Kind</TableHead>
-                <TableHead>When it fires</TableHead>
-                <TableHead>Does</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {running.webhooks.map((w) => (
-                <TableRow key={w.id}>
-                  <TableCell>{w.label}</TableCell>
-                  <TableCell className="text-muted-foreground">Webhook · {w.state}</TableCell>
-                  <TableCell className="text-muted-foreground">On an event</TableCell>
-                  <TableCell>{w.config.outcome.kind}</TableCell>
+          {webhooks.length + timers.length === 0 ? (
+            <EmptyState title="No listener is live" description="A webhook or a timer a chat sets up shows here while it listens." />
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Listener</TableHead>
+                  <TableHead>Kind</TableHead>
+                  <TableHead>When it fires</TableHead>
+                  <TableHead>Does</TableHead>
                 </TableRow>
-              ))}
-              {running.timers.map((t) => (
-                <TableRow key={t.id}>
-                  <TableCell>{t.label}</TableCell>
-                  <TableCell className="text-muted-foreground">Timer · {t.state}</TableCell>
-                  <TableCell className="text-muted-foreground">{cronToEnglish(t.config.cron)}</TableCell>
-                  <TableCell>{t.config.outcome.kind}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TabsContent>
-        <TabsContent value="services" className="flex flex-col gap-2 pt-2 text-ui">
-          <span className="flex items-center gap-2">
-            <Icons.Check className="size-4 text-success" />
-            {running.services.ready} ready
-          </span>
-          {running.services.needs.map((name) => (
-            <span key={name} className="flex items-center gap-2 text-warning">
-              <Icons.NeedsYou className="size-4" />
-              {name} needs you
-            </span>
-          ))}
+              </TableHeader>
+              <TableBody>
+                {webhooks.map((w) => (
+                  <TableRow key={w.id}>
+                    <TableCell>{w.label}</TableCell>
+                    <TableCell className="text-muted-foreground">Webhook</TableCell>
+                    <TableCell className="text-muted-foreground">On an event</TableCell>
+                    <TableCell>{w.config.outcome.kind}</TableCell>
+                  </TableRow>
+                ))}
+                {timers.map((t) => (
+                  <TableRow key={t.id}>
+                    <TableCell>{t.label}</TableCell>
+                    <TableCell className="text-muted-foreground">Timer</TableCell>
+                    <TableCell className="text-muted-foreground">{cronToEnglish(t.config.cron)}</TableCell>
+                    <TableCell>{t.config.outcome.kind}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </TabsContent>
       </Tabs>
     </div>

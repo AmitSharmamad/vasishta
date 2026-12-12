@@ -19,6 +19,7 @@ import { useSyncExternalStore } from "react";
 import { permissionModeOf, type PermissionMode } from "./permission";
 import { migrated } from "./storage";
 import { PHOTOS, type Photo } from "./wallpapers";
+import { POINTER_SIZES, type PointerSize } from "@/components/os/cursors";
 
 /** How tool calls read across the transcript. */
 export type View = "human" | "agent";
@@ -33,6 +34,8 @@ export type Theme = {
   motion: "system" | "reduce";
   /** What sits behind the chat and the windows: the rings drawn for the desktop, or a photograph (lib/wallpapers.ts). */
   wallpaper: "rings" | Photo;
+  /** How large the pointers are drawn, in pixels (components/os/cursors.ts). */
+  pointer: PointerSize;
 };
 
 export type Prefs = {
@@ -74,7 +77,7 @@ export const PREF_DEFAULTS: Prefs = {
   thoughtsDirection: "down",
   desktop: true,
   shortcuts: { on: true, off: [] },
-  theme: { mode: "dark", motion: "system", wallpaper: "lake" },
+  theme: { mode: "dark", motion: "system", wallpaper: "lake", pointer: "24" },
 };
 
 const KEY = "vasishta:prefs";
@@ -84,8 +87,13 @@ const WALLPAPERS: string[] = ["rings", ...PHOTOS.map((photo) => photo.value)];
 /** The theme as saved, its old looks' keys left behind; a background no longer offered (an older
  *  build's drawn ones, or none) is the default photograph. */
 function themeOf(saved: Partial<Theme> | undefined): Theme {
-  const { mode, motion, wallpaper } = { ...PREF_DEFAULTS.theme, ...saved };
-  return { mode, motion, wallpaper: WALLPAPERS.includes(wallpaper) ? wallpaper : PREF_DEFAULTS.theme.wallpaper };
+  const { mode, motion, wallpaper, pointer } = { ...PREF_DEFAULTS.theme, ...saved };
+  return {
+    mode,
+    motion,
+    wallpaper: WALLPAPERS.includes(wallpaper) ? wallpaper : PREF_DEFAULTS.theme.wallpaper,
+    pointer: POINTER_SIZES.includes(pointer) ? pointer : PREF_DEFAULTS.theme.pointer,
+  };
 }
 
 const listeners = new Set<() => void>();

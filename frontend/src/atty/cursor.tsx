@@ -9,6 +9,7 @@
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Kbd } from "@/components/ui/kbd";
+import { Icons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import type { Act, Landed } from "./land";
 import { useActs } from "./listen";
@@ -86,13 +87,13 @@ export function Cursor() {
         )}
       </svg>
       <div aria-hidden className="absolute top-0 left-0" style={{ transform: `translate(${last.x}px, ${last.y}px)` }}>
-        <svg viewBox="0 0 24 24" className="size-6 fill-foreground stroke-background" strokeWidth="1.5" strokeLinejoin="round">
+        <svg viewBox="0 0 24 24" className="size-6 fill-(--agent) stroke-white" strokeWidth="1.5" strokeLinejoin="round">
           <path d="M1 1l15 11.5-7 .8L5.500 20z" />
         </svg>
         <div className={cn("absolute top-5 flex flex-col gap-2", left ? "right-0 items-end" : "left-4 items-start")}>
-          <span className="flex items-center gap-2 rounded-full bg-foreground py-1 pr-3 pl-1 text-xs font-semibold text-background shadow-raised">
-            <span className="grid size-5 place-items-center rounded-full bg-background">
-              <span className="size-2.5 rounded-full border-2 border-foreground" />
+          <span className="flex items-center gap-2 rounded-full bg-(--agent) py-1 pr-3 pl-1 text-xs font-semibold text-(--agent-ink) shadow-raised">
+            <span className="grid size-5 place-items-center rounded-full bg-(--agent-ink) text-(--agent)">
+              <Icons.Rings className="size-3.5" />
             </span>
             vasishta
           </span>

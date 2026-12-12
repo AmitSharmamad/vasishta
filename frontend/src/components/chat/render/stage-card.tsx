@@ -7,7 +7,6 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { stillness } from "@/lib/appearance";
 import { Icons } from "@/lib/icons";
-import { Mark } from "@/lib/marks";
 import { Button } from "@/components/ui/button";
 import { Menu, type MenuItem } from "@/components/app/menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -17,25 +16,14 @@ import { cn } from "@/lib/utils";
  *  card, on its tab. */
 export function stageGlyph(view: string): ReactNode {
   switch (view) {
-    case "YouTube":
-      return <Mark slug="google-youtube" />;
-    case "Vimeo":
     case "Video":
       return <Icons.FileVideo aria-hidden />;
-    case "Spotify":
     case "Audio":
       return <Icons.FileAudio aria-hidden />;
-    case "GoogleMap":
-      return <Icons.Map aria-hidden />;
-    case "GoogleCalendar":
-      return <Icons.Schedule aria-hidden />;
-    case "GoogleSheet":
     case "Spreadsheet":
       return <Icons.FileSheet aria-hidden />;
     case "Pptx":
       return <Icons.FileSlides aria-hidden />;
-    case "GoogleDrive":
-      return <Icons.Folder aria-hidden />;
     case "Image":
       return <Icons.FileImage aria-hidden />;
     case "TextFile":
@@ -76,7 +64,7 @@ export function StageCard({
   /** The component that draws it, for its glyph. */
   view: string;
   title: string;
-  /** What it is, in words: "YouTube", "Google Doc", "PDF". */
+  /** What it is, in words: "Word document", "PDF". */
   kind: string;
   /** On the stage right now. */
   showing: boolean;

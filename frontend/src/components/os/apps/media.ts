@@ -3,7 +3,7 @@
 // Which desktop app opens what a chat shows — each catalog component's default
 // app, a few apps each over a family of types, as a desktop opens a file in
 // its default app — and what the agent has played or shown on this desktop:
-// every file, YouTube video and Google map a chat opened in a window since the
+// every file a chat opened in a window since the
 // desktop opened, newest first, with the chat it came from. The desktop writes
 // it when it opens one in its app's window (desktop.tsx); the apps read it as
 // their list. It lives as long as the page. And which desktop apps open a
@@ -25,15 +25,6 @@ export const DEFAULT_APPS = {
   Audio: "/music",
   Video: "/videos",
   Excalidraw: "/excalidraw",
-  YouTube: "/youtube",
-  GoogleMap: "/maps",
-  Vimeo: "/vimeo",
-  Spotify: "/spotify",
-  GoogleCalendar: "/google-calendar",
-  GoogleDoc: "/google-docs",
-  GoogleSheet: "/google-sheets",
-  GoogleSlides: "/google-slides",
-  GoogleDrive: "/google-drive",
   // Not a catalog component: a JSON file of chart.js's configuration, opened in Charts from Open with.
   Chart: "/charts",
   // Not a catalog component: the view lib/files.ts gives a .agent file, so it opens in the installer.

@@ -47,7 +47,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { APPS, DOCK, PACKAGES, PLACES, TILE_APPS, appFor, inSettings, windowOf, type App } from "./apps";
+import { APPS, DOCK, PACKAGES, PLACES, TILE_APPS, appFor, inSettings, packageLabel, windowOf, type App } from "./apps";
 import { DEFAULT_APPS, appHref, itemName, remember, type AppView } from "./apps/media";
 import { appOf, catchLinks, chatHref, routeOf, type Route } from "./links";
 import { Banner, WorkingPill, useWaiting } from "./banner";
@@ -153,7 +153,7 @@ export function Desktop({
   const packages = usePackages();
   const packaged: App[] = packages
     .filter((row) => row.entry)
-    .map((row) => ({ href: `/apps/${encodeURIComponent(row.name)}`, label: row.name, Icon: PACKAGES[row.name] ?? Icons.AppGrid }));
+    .map((row) => ({ href: `/apps/${encodeURIComponent(row.name)}`, label: packageLabel(row.name), Icon: PACKAGES[row.name] ?? Icons.AppGrid }));
 
   /** Follow a route: a chat swaps the ground; a page opens in its app's window
    *  (sent there when `follow`, raised as it stands when not), or in a fresh one. */
@@ -199,7 +199,7 @@ export function Desktop({
     [go],
   );
 
-  // A chat staging a YouTube video or a Google map: on the desktop it plays in
+  // A chat staging what is not a file: on the desktop it opens in
   // its app's window (apps/media-app.tsx) instead of the stage, which closes.
   // A file of the chat stays on the stage beside it; its card's window icon
   // opens it in its app instead.
@@ -419,19 +419,22 @@ export function Desktop({
       <Icon />
     </DockTile>
   );
-  /** Vasishta's bar: each app the dock keeps, as its windows or its icon while it has none, then every other window. */
+  /** Vasishta's bar: each app the dock keeps, in its place whether open or not, then every window in the order it opened. */
   const windows = (
     <Dock>
-      {KEPT.flatMap((app) => {
-        const mine = wins.filter((w) => windowOf(w.at) === windowOf(app.href));
-        if (mine.length) return mine.map((w) => windowTile(w, app, mine.length > 1));
-        return [
-          <DockTile key={app.label} label={app.label} running={false} onClick={() => open(app.href)} menu={tileMenu(app.href, app.label)}>
-            <app.Icon />
-          </DockTile>,
-        ];
-      })}
-      {wins.filter((w) => !KEPT.some((app) => windowOf(app.href) === windowOf(w.at))).map((w) => windowTile(w, appFor(w.at), true))}
+      {KEPT.map((app) => (
+        <DockTile
+          key={app.label}
+          label={app.label}
+          running={wins.some((w) => windowOf(w.at) === windowOf(app.href))}
+          onClick={() => open(app.href)}
+          menu={tileMenu(app.href, app.label)}
+        >
+          <app.Icon />
+        </DockTile>
+      ))}
+      {wins.length ? <span className="mx-1 my-auto h-6 w-px shrink-0 bg-border" aria-hidden /> : null}
+      {wins.map((w) => windowTile(w, KEPT.find((app) => windowOf(app.href) === windowOf(w.at)) ?? appFor(w.at), true))}
     </Dock>
   );
   /** The apps, inside the bar: each window by name from a tablet up, a tab an app on a phone. */
@@ -916,12 +919,12 @@ function WindowCard({ title, app, Icon, faded = false, onClick }: { title: strin
 
 /** Every app, large, over the dimmed desktop, as a desktop's app grid lays them
  *  out: on top a filter over these apps alone (Enter opens the first left), then the chat and every app (the dock's, the
- *  desktop's own, Music, Videos, YouTube and Maps) in name order. A click on the ground closes it. */
+ *  desktop's own, Music and Videos) in name order. A click on the ground closes it. */
 /** The Library, as the grid names it: the window over the places. */
 const LIBRARY = { href: "/sandbox", label: "Library", Icon: Icons.Library };
 /** Apps that only show a file a chat made: they open from that file, not from the grid.
  *  Gallery, Videos and Music have libraries of their own, so they stand in the grid. */
-const VIEWERS = ["/text-editor", "/spreadsheet", "/documents", "/slides", "/installer", "/charts", "/google-calendar", "/google-docs", "/google-sheets", "/google-slides", "/google-drive"];
+const VIEWERS = ["/text-editor", "/spreadsheet", "/documents", "/slides", "/installer", "/charts"];
 
 function AppGrid({ more, onOpen, onFresh, onClose }: { more: App[]; onOpen: (href: string) => void; onFresh: (href: string) => void; onClose: () => void }) {
   const [typed, setTyped] = useState("");
@@ -936,7 +939,7 @@ function AppGrid({ more, onOpen, onFresh, onClose }: { more: App[]; onOpen: (hre
   return (
     <div
       data-os-system
-      className="absolute inset-0 z-30 overflow-y-auto bg-background/70 px-6 py-6 backdrop-blur-xl transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
+      className="absolute inset-0 z-30 overflow-y-auto bg-background/90 px-6 py-6 backdrop-blur-xl transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none"
       onPointerDown={(event) => event.target === event.currentTarget && onClose()}
     >
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-10" onPointerDown={(event) => event.target === event.currentTarget && onClose()}>
