@@ -1,0 +1,9 @@
+{
+  "name": "throttle",
+  "version": "1.0.0",
+  "description": "Throttle: a street bike race and brawl.",
+  "app": {
+    "entry": "/throttle",
+    "description": "A street bike race and brawl in real time. Arrow keys ride; Z and X hit left and right, C and V kick left and right; Enter or Space starts, Escape or Backspace goes back. It pauses when the window loses the focus."
+  }
+}

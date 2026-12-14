@@ -1,0 +1,9 @@
+{
+  "name": "store",
+  "version": "1.0.0",
+  "description": "Store: the packages there are to install, and the apps built in.",
+  "app": {
+    "entry": "/store",
+    "description": "The packages on offer to install, and the desktop's own apps, with places for Discover, Apps, Integrations, Games, Installed and Updates, and a filter. Read it with see; act on it with mouse and keyboard."
+  }
+}

@@ -4,6 +4,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 from typing import Literal, Self
+from uuid import UUID
 
 from psycopg import AsyncConnection
 from psycopg.rows import dict_row
@@ -14,20 +15,24 @@ from vasishta.host import Connections, Host
 from vasishta.world.core.refusals import Refused
 
 FILE = Path(__file__).with_name("apps.json")
-Origin = Literal["desktop", "package"]
-COLUMNS = "name, description, opens, default_for, control, version, entry"
+#: How a default package's entry names the desktop's own window: an address, not a file.
+ROUTE = "/"
+Origin = Literal["desktop", "package", "default"]
+COLUMNS = "name, description, opens, default_for, control, version, entry, icon, service_id"
 HELD = f"SELECT {COLUMNS}, model FROM world.apps WHERE origin = 'desktop'"
 SHOWN = f"SELECT {COLUMNS}, origin, updated_at FROM world.apps ORDER BY name"
 UPSERT = f"""
     INSERT INTO world.apps ({COLUMNS}, origin, model, vector)
-    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
     ON CONFLICT (name) DO UPDATE SET description = EXCLUDED.description,
         opens = EXCLUDED.opens, default_for = EXCLUDED.default_for, control = EXCLUDED.control,
-        version = EXCLUDED.version, entry = EXCLUDED.entry, origin = EXCLUDED.origin,
+        version = EXCLUDED.version, entry = EXCLUDED.entry, icon = EXCLUDED.icon,
+        service_id = EXCLUDED.service_id, origin = EXCLUDED.origin,
         model = EXCLUDED.model, vector = EXCLUDED.vector, updated_at = now()
 """
 GONE = "DELETE FROM world.apps WHERE origin = 'desktop' AND NOT (name = ANY(%s))"
 REMOVE = "DELETE FROM world.apps WHERE name = %s AND origin = 'package'"
+RETIRED = "DELETE FROM world.apps WHERE origin = 'default' AND NOT (name = ANY(%s))"
 
 
 class App(BaseModel):
@@ -43,6 +48,9 @@ class App(BaseModel):
     #: A package's version and the file its window loads; the desktop's own apps have neither.
     version: str | None = None
     entry: str | None = None
+    #: A package's icon and the service it brought; the desktop's own apps have neither.
+    icon: str | None = None
+    service_id: UUID | None = None
 
     def text(self) -> str:
         """What is embedded: the name, the line, and the types, so a type finds its app too."""
@@ -52,7 +60,7 @@ class App(BaseModel):
         """The row's values in the order UPSERT names them, but the vector."""
         control = None if self.control is None else Jsonb(self.control)
         own = (self.name, self.description, self.opens, self.default_for, control)
-        return (*own, self.version, self.entry, origin, model)
+        return (*own, self.version, self.entry, self.icon, self.service_id, origin, model)
 
     @classmethod
     def held(cls, row: dict[str, object]) -> Self:
@@ -71,8 +79,15 @@ class Shown(BaseModel):
     control: dict[str, JsonValue] | None
     version: str | None
     entry: str | None
+    icon: str | None
+    service_id: UUID | None
     origin: Origin
     updated_at: datetime
+
+
+def address(entry: str | None) -> str | None:
+    """A default package's desktop address, from its entry; none for any other app."""
+    return entry if entry is not None and entry.startswith(ROUTE) else None
 
 
 def load(path: Path = FILE) -> tuple[App, ...]:
@@ -116,15 +131,22 @@ async def registered_at_boot(host: Host, connections: Connections) -> None:
         return
 
 
-async def installed[Row](host: Host, connection: AsyncConnection[Row], app: App) -> None:
-    """A package's app, embedded and written; a boot never touches it."""
-    await written(host, connection, [app], "package")
+async def installed[Row](
+    host: Host, connection: AsyncConnection[Row], app: App, origin: Origin = "package"
+) -> None:
+    """A package's app, embedded and written under its origin; the desktop's boot leaves it."""
+    await written(host, connection, [app], origin)
 
 
 async def removed[Row](connection: AsyncConnection[Row], name: str) -> bool:
     """A package's app row gone; false when no package of that name had one."""
     cursor = await connection.execute(REMOVE, (name,))
     return cursor.rowcount > 0
+
+
+async def retired[Row](connection: AsyncConnection[Row], names: list[str]) -> None:
+    """The default packages' rows whose names the server no longer ships, gone."""
+    await connection.execute(RETIRED, (names,))
 
 
 async def listed[Row](connection: AsyncConnection[Row]) -> list[Shown]:

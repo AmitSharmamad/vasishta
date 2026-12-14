@@ -1,6 +1,6 @@
 ---
 title: "update"
-description: "Replace installed services' documents from new specs, written as install says."
+description: "Replace installed services' documents from new specs, each written to /protocols/<tool>/schema.json."
 ---
 
 ## Synopsis
@@ -11,7 +11,7 @@ update(specs, tool, dry_run?)
 
 ## Description
 
-Replace installed services' documents from new specs, written as install says. Their sign-in, hosts and credentials stay, whatever the spec says.
+Replace installed services' documents from new specs, each written to /protocols/<tool>/schema.json. Their sign-in, hosts and credentials stay, whatever the spec says.
 
 ## Fields
 

@@ -39,14 +39,20 @@ async def test_every_table_exists_with_a_primary_key(
     assert set(keyed) == TABLES
 
 
-async def test_every_foreign_key_cascades(connection: psycopg.AsyncConnection[DictRow]) -> None:
+async def test_every_foreign_key_cascades_but_an_apps_link_to_its_service(
+    connection: psycopg.AsyncConnection[DictRow],
+) -> None:
     rules = await column(
         connection,
-        "SELECT delete_rule FROM information_schema.referential_constraints"
-        " WHERE constraint_schema = 'world'",
+        "SELECT k.table_name || '.' || k.column_name || ' ' || r.delete_rule"
+        " FROM information_schema.referential_constraints r"
+        " JOIN information_schema.key_column_usage k"
+        " ON k.constraint_schema = r.constraint_schema AND k.constraint_name = r.constraint_name"
+        " WHERE r.constraint_schema = 'world'",
     )
     assert rules
-    assert set(rules) == {"CASCADE"}
+    kept = {rule for rule in rules if not str(rule).endswith(" CASCADE")}
+    assert kept == {"apps.service_id SET NULL"}
 
 
 async def test_every_jsonb_column_says_whose_shape_it_is(

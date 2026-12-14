@@ -112,7 +112,7 @@ export function FilesBrowser({ memories }: { memories: MemoryRow[] }) {
         ) : null
       }
     >
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-6 max-md:p-4">
         {shown.length && view === "list" ? (
           <Table>
             <TableHeader>
@@ -147,7 +147,7 @@ export function FilesBrowser({ memories }: { memories: MemoryRow[] }) {
                   aria-pressed={m.id === chosen}
                   className={cn(
                     "h-auto w-full min-w-0 flex-col justify-start gap-2 overflow-hidden rounded-lg px-2 py-2 font-normal whitespace-normal",
-                    m.id === chosen && "bg-info/15 ring-1 ring-info/40 hover:bg-info/15",
+                    m.id === chosen && "bg-primary/15 ring-1 ring-primary/40 hover:bg-primary/15",
                   )}
                 >
                   <span

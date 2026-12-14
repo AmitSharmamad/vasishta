@@ -21,6 +21,7 @@ import { fileUrl } from "@/lib/files";
 import { Icons, type IconType } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/app/empty-state";
 import { FILES, VideoFile, type Props as FileProps } from "@/components/chat/render/files";
 import { RenderPlace, RenderSession } from "@/components/chat/render/session";
 import { Failed, Loading } from "@/components/chat/viewer-status";
@@ -87,8 +88,9 @@ function Gallery({ raw, props, files, view }: { raw: string | null; props: Recor
   );
 }
 
-/** Over an open file: back to the library, the file's name, the chat it came from, and Download. */
-function ViewerBar({ app, props, played }: { app: AppHref; props: Record<string, unknown>; played: Played[] }) {
+/** Over an open file: back to its app's list (the Library for Gallery and Videos), the file's
+ *  name, the chat it came from, and Download. Every viewer wears it. */
+function ViewerBar({ app, props, played, back = "Library" }: { app: AppHref; props: Record<string, unknown>; played: Played[]; back?: string }) {
   const router = useRouter();
   const source = played.find((p) => p.element.props.path === props.path);
   const path = String(props.path ?? "");
@@ -97,7 +99,7 @@ function ViewerBar({ app, props, played }: { app: AppHref; props: Record<string,
     <div className="flex h-12 shrink-0 items-center gap-2 px-2 shadow-[inset_0_-1px_0_0_var(--border)]">
       <Button variant="ghost" size="sm" onClick={() => router.push(app)} className="text-muted-foreground">
         <Icons.ArrowLeft />
-        Library
+        {back}
       </Button>
       <span className="min-w-0 flex-1 truncate text-center text-ui font-medium">{name}</span>
       {source ? (
@@ -141,22 +143,27 @@ function FileApp({ app, view, raw, props }: { app: AppHref; view: string | null;
     const path = props.path;
     const name = typeof props.name === "string" ? props.name : path.slice(path.lastIndexOf("/") + 1);
     return (
-      <Staged raw={raw!}>
-        <ChartView url={fileUrl({ staged_file: path, name, content_type: "", bytes: 0 })} title={name} />
-      </Staged>
+      <div className="flex h-full min-h-0 flex-col">
+        <ViewerBar app={app} props={props} played={played} back={label} />
+        <Staged raw={raw!}>
+          <ChartView url={fileUrl({ staged_file: path, name, content_type: "", bytes: 0 })} title={name} />
+        </Staged>
+      </div>
     );
   }
   if (props && Draw) {
     return (
-      <Staged raw={raw!}>
-        <Draw {...(props as FileProps)} />
-      </Staged>
+      <div className="flex h-full min-h-0 flex-col">
+        <ViewerBar app={app} props={props} played={played} back={label} />
+        <Staged raw={raw!}>
+          <Draw {...(props as FileProps)} />
+        </Staged>
+      </div>
     );
   }
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto p-4">
-      <p className="text-xs text-faint">Opened on this desktop</p>
-      {played.length ? null : <p className="text-ui text-muted-foreground">A file a chat opens in {label} shows here.</p>}
+    <div className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto p-6 max-md:p-4">
+      {played.length ? <p className="label-sm">Opened on this desktop</p> : <EmptyState icon={Icon} title={`Nothing open in ${label}`} description={`A file a chat opens in ${label} shows here.`} />}
       {played.map((p) => (
         <PlayedRow key={p.id} item={p} Glyph={Icon} current={false} />
       ))}

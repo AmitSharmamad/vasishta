@@ -1,0 +1,9 @@
+{
+  "name": "settings",
+  "version": "1.0.0",
+  "description": "Settings: the desktop's own preferences.",
+  "app": {
+    "entry": "/admin/settings",
+    "description": "The desktop's preferences, the look and the chat view among them, and the users. Change a setting only when the user asks for it. Read it with see; act on it with mouse and keyboard."
+  }
+}

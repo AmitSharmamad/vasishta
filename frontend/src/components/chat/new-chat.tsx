@@ -1,9 +1,9 @@
 "use client";
 
-// What a new chat opens on. On the left a centred start: the name, the model
-// and the standing prompt, the composer, then ideas, each one a prompt that
-// works today. A ready idea sends at once; one that needs a detail from you
-// (a file, a repo) lands in the box with the cursor at its end. On the right,
+// What a new chat opens on. On the left a centred start: the greeting and the
+// standing prompt, then the composer. The ideas, each one a prompt that works
+// today, roll through the empty box. A ready idea sends at once; one that needs
+// a detail from you (a file, a repo) lands in the box with the cursor at its end. On the right,
 // from lg up, the stage as it will be: a slow reel of the things the agent
 // makes (a player, a route, a chart, a live listener), each with the prompt
 // that makes it and Try this. The examples are drawn, not fetched: they show
@@ -57,12 +57,10 @@ function useDayPart(): string | null {
 export function NewChatStart({
   prompt,
   composer,
-  onPick,
 }: {
   prompt: string | null;
   /** The console's composer, placed under the greeting. */
   composer: ReactNode;
-  onPick: (idea: Idea) => void;
 }) {
   const [open, setOpen] = useState(false);
   const part = useDayPart();
@@ -70,7 +68,7 @@ export function NewChatStart({
   return (
     <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
       <div className="m-auto w-full max-w-2xl px-4 py-10 sm:px-8">
-        <h2 key={part ?? "ask"} className="type-h1" aria-label={hello.join(" ")}>
+        <h2 key={part ?? "ask"} className="type-h1 text-center text-balance" aria-label={hello.join(" ")}>
           {hello.map((word, i) => (
             <span key={i} aria-hidden>
               <span className="word-in" style={{ animationDelay: `${i * 70}ms` }}>
@@ -79,52 +77,19 @@ export function NewChatStart({
             </span>
           ))}
         </h2>
-        <p className="rise mt-2 text-ui text-muted-foreground [animation-delay:320ms]">
-          Ask in plain words. What I make opens on the stage and stays there while we talk.
-        </p>
-        <p className="rise mt-1 text-xs text-muted-foreground [animation-delay:360ms]">
+        <p className="rise mt-1 text-center text-xs text-muted-foreground [animation-delay:360ms]">
           {prompt ? (
             <>
               <Button variant="link" size="sm" onClick={() => setOpen(true)} className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground">
-                Standing prompt
+                About Me
               </Button>
               <StandingPromptDialog prompt={prompt} open={open} onOpenChange={setOpen} />
             </>
           ) : null}
         </p>
         <div className="rise mt-6 [animation-delay:400ms] [&>form]:max-w-none [&>form]:pb-0">{composer}</div>
-        <ul aria-label="Ideas" className="mt-6 grid gap-1">
-          {IDEAS.map((idea, i) => (
-            <li key={idea.id} className="rise" style={{ animationDelay: `${480 + i * 50}ms` }}>
-              <IdeaRow idea={idea} onPick={onPick} />
-            </li>
-          ))}
-        </ul>
       </div>
     </div>
-  );
-}
-
-function IdeaRow({ idea, onPick }: { idea: Idea; onPick: (idea: Idea) => void }) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      onClick={() => onPick(idea)}
-      className="group/idea h-auto w-full justify-start gap-3 rounded-lg px-3 py-2 text-left font-normal whitespace-normal hover:bg-wash"
-    >
-      <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary text-muted-foreground transition-[color,background-color,transform] duration-200 ease-(--motion-ease) group-hover/idea:scale-105 group-hover/idea:bg-foreground/10 group-hover/idea:text-foreground group-focus-visible/idea:text-foreground motion-reduce:transition-none [&_svg]:size-4">
-        {idea.glyph}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-ui text-foreground">{idea.text}</span>
-        <span className="block text-xs text-muted-foreground">{idea.fill ? `Fills the box. ${idea.hint}` : idea.hint}</span>
-      </span>
-      <Icons.ArrowRight
-        className="size-4 shrink-0 -translate-x-1 text-muted-foreground opacity-0 transition-[opacity,transform] duration-200 group-hover/idea:translate-x-0 group-hover/idea:opacity-100 group-focus-visible/idea:translate-x-0 group-focus-visible/idea:opacity-100"
-        aria-hidden
-      />
-    </Button>
   );
 }
 

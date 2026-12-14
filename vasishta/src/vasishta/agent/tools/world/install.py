@@ -14,14 +14,12 @@ from vasishta.world.packages import install as packages
 from vasishta.world.packages.manifest import Package
 from vasishta.world.services.install import InstallCall, Spec, package_of, spec_text
 from vasishta.world.services.publish import Installed, describe, publish, summary
-from vasishta.world.services.registry import PLUGS
 
 NAME = "install"
 DESCRIPTION = (
-    "Install services from specs, one tool a batch, or .agent packages. Write a spec with python "
-    "under $OUT. "
-    + " ".join(f"For {tool}, the spec is {plug.takes}." for tool, plug in PLUGS.items())
-    + " A package is a zip whose manifest.json names it (name, version, description) and holds "
+    "Install services from specs, one tool a batch, or .agent packages. Before writing a spec, "
+    "read /protocols/<tool>/schema.json, then write the spec to it with python under $OUT. "
+    "A package is a zip whose manifest.json names it (name, version, description) and holds "
     "a service (a service/ file of config, auth and documents), an app (entry under app/, opens, "
     "default_for), or both."
 )
@@ -35,7 +33,7 @@ def real(call: BaseModel) -> bool:
     return isinstance(call, InstallCall) and not call.dry_run
 
 
-TRAITS = Traits(reads=dry, sends_out=False, untrusted=False, confirms=real)
+TRAITS = Traits(reads=dry, sends_out=False, untrusted=False, confirms=real, reaches=real)
 
 
 class Outcome(BaseModel):
@@ -54,6 +52,8 @@ async def one[Row](
 ) -> Installed:
     """A dry run describes and reports; a real install writes everything the file declares."""
     if isinstance(opened, Package):
+        if call.dry_run:
+            await packages.allowed(connection, opened)
         return (
             packages.summary(opened, written=False)
             if call.dry_run

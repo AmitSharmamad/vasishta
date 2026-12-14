@@ -47,6 +47,15 @@ def turn_of(messages: list[AnyMessage]) -> tuple[str, str]:
     return "", ""
 
 
+def model_of(messages: list[AnyMessage]) -> str | None:
+    """The model that wrote the latest reply, as its provider names it; none before the first."""
+    for message in reversed(messages):
+        if isinstance(message, AIMessage):
+            name = message.response_metadata.get("model_name")
+            return name if isinstance(name, str) else None
+    return None
+
+
 def observations(messages: list[AnyMessage]) -> list[Observed]:
     """What arrived since the model last spoke: the message, or each result keyed by its reason."""
     by_id = calls(messages)

@@ -2,14 +2,14 @@
 
 // What a new chat opens on. The empty transcript names the app, the model, and
 // how to write; the standing prompt itself — the exact system prompt the agent
-// is assembled with — reads in a dialog, mono and pre-wrapped, because its
-// indented map is aligned with spaces and only monospace keeps it true. Under
+// is assembled with — reads in a dialog as markdown, each line kept. Under
 // it, sample asks — one per thing the agent can actually reach — shown as
 // plain labels, not controls.
 import { useState } from "react";
 import { Icons, type IconType } from "@/lib/icons";
 import { Mark } from "@/lib/marks";
 import { Button } from "@/components/ui/button";
+import { Prose } from "@/components/vasishta/markdown";
 import {
   Dialog,
   DialogContent,
@@ -60,7 +60,7 @@ export function EmptyTranscript({
             <>
               <span aria-hidden>·</span>
               <Button variant="link" size="sm" onClick={() => setOpen(true)} className="h-auto p-0 text-ui">
-                Standing prompt
+                About Me
               </Button>
             </>
           ) : null}
@@ -105,15 +105,15 @@ export function StandingPromptDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Standing prompt</DialogTitle>
+          <DialogTitle>About Me</DialogTitle>
           <DialogDescription>
             What the agent is assembled with, before you write.
           </DialogDescription>
         </DialogHeader>
         {prompt ? (
-          <pre className="max-h-[60vh] overflow-auto font-mono text-ui leading-6 whitespace-pre-wrap text-foreground">
-            {prompt}
-          </pre>
+          <div className="max-h-[60vh] overflow-auto">
+            <Prose source={prompt} breaks />
+          </div>
         ) : (
           <p className="text-sm text-muted-foreground">
             The standing prompt couldn&rsquo;t be read — the agent may be down.

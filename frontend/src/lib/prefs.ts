@@ -16,7 +16,6 @@
 // picker beside the model's), whether chats open on the desktop (/os), and
 // how that desktop looks (its theme, drawn by components/os/os.css).
 import { useSyncExternalStore } from "react";
-import { permissionModeOf, type PermissionMode } from "./permission";
 import { migrated } from "./storage";
 import { PHOTOS, type Photo } from "./wallpapers";
 import { POINTER_SIZES, type PointerSize } from "@/components/os/cursors";
@@ -24,9 +23,10 @@ import { POINTER_SIZES, type PointerSize } from "@/components/os/cursors";
 /** How tool calls read across the transcript. */
 export type View = "human" | "agent";
 
-/** How the app looks (Settings › Appearance): light or dark and how much moves,
+/** How the app looks and sounds (Settings › Appearance): light or dark and how much moves,
  *  on the whole app (<html data-mode data-motion>, lib/appearance.tsx); then what
- *  sits behind the desktop, which vasishta.css and os.css draw. */
+ *  sits behind the desktop, which vasishta.css and os.css draw; then whether typing
+ *  and clicks make a sound (lib/sounds.ts). */
 export type Theme = {
   /** Dark, light, or whatever the system says. */
   mode: "dark" | "light" | "system";
@@ -36,13 +36,20 @@ export type Theme = {
   wallpaper: "rings" | Photo;
   /** How large the pointers are drawn, in pixels (components/os/cursors.ts). */
   pointer: PointerSize;
+  /** Whether the user's typing and mouse clicks make their sounds (lib/sounds.ts). */
+  sounds: boolean;
+  /** What a key sounds like: made live with Web Audio, or a real blue switch keyboard's recording (public/sounds). */
+  keys: (typeof KEY_SOUNDS)[number];
+  /** How loud the sounds play, from 0 to 1. */
+  volume: number;
 };
+
+/** The two key sounds, made live first. */
+export const KEY_SOUNDS = ["synthesised", "recorded"] as const;
 
 export type Prefs = {
   /** The model spec a turn is sent with; null rides the server's startup --model. */
   model: string | null;
-  /** The permission mode every turn is sent with. */
-  permissionMode: PermissionMode;
   /** Tool calls as sentences and rendered responses, or as the model made and saw them. */
   view: View;
   /** Whether tool-call rows show in the transcript at all, or the thread reads
@@ -69,7 +76,6 @@ export type Prefs = {
 
 export const PREF_DEFAULTS: Prefs = {
   model: null,
-  permissionMode: "manual",
   view: "human",
   showTools: true,
   showThinking: true,
@@ -77,7 +83,7 @@ export const PREF_DEFAULTS: Prefs = {
   thoughtsDirection: "down",
   desktop: true,
   shortcuts: { on: true, off: [] },
-  theme: { mode: "dark", motion: "system", wallpaper: "lake", pointer: "24" },
+  theme: { mode: "dark", motion: "system", wallpaper: "lake", pointer: "24", sounds: true, keys: "synthesised", volume: 0.3 },
 };
 
 const KEY = "vasishta:prefs";
@@ -87,12 +93,15 @@ const WALLPAPERS: string[] = ["rings", ...PHOTOS.map((photo) => photo.value)];
 /** The theme as saved, its old looks' keys left behind; a background no longer offered (an older
  *  build's drawn ones, or none) is the default photograph. */
 function themeOf(saved: Partial<Theme> | undefined): Theme {
-  const { mode, motion, wallpaper, pointer } = { ...PREF_DEFAULTS.theme, ...saved };
+  const { mode, motion, wallpaper, pointer, sounds, keys, volume } = { ...PREF_DEFAULTS.theme, ...saved };
   return {
     mode,
     motion,
     wallpaper: WALLPAPERS.includes(wallpaper) ? wallpaper : PREF_DEFAULTS.theme.wallpaper,
     pointer: POINTER_SIZES.includes(pointer) ? pointer : PREF_DEFAULTS.theme.pointer,
+    sounds,
+    keys: KEY_SOUNDS.includes(keys) ? keys : PREF_DEFAULTS.theme.keys,
+    volume,
   };
 }
 
@@ -105,11 +114,9 @@ function read(): Prefs {
     // Merge over defaults so a stored blob written by an older build (missing a
     // key) still yields a complete Prefs.
     const prefs: Prefs = saved ? { ...PREF_DEFAULTS, ...JSON.parse(saved) } : { ...PREF_DEFAULTS };
-    // An older build stored null for "the server's mode"; that reads as Manual now.
     return {
       ...prefs,
       desktop: PREF_DEFAULTS.desktop,
-      permissionMode: permissionModeOf(prefs.permissionMode) ?? PREF_DEFAULTS.permissionMode,
       theme: themeOf(prefs.theme),
       shortcuts: { ...PREF_DEFAULTS.shortcuts, ...prefs.shortcuts },
     };

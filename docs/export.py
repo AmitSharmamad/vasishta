@@ -11,6 +11,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from vasishta.agent.tools.computer_use import opens
 from vasishta.agent.tools.kernel import fold, fork, join, new, ps, read, stop, tell, unfold
 from vasishta.agent.tools.signature import SIGNATURES
 from vasishta.agent.tools.traits import Traits
@@ -38,7 +39,7 @@ PARTS = {
     "world": ("search", "fetch", "install", "update", "uninstall", "rest", "grpc", "graphql", "web"),
     "events": ("webhook", "schedule", "scheduled", "unschedule"),
     "sandbox": ("python", "bash"),
-    "screen": ("mouse", "keyboard"),
+    "screen": ("mouse", "keyboard", "open", "see", "close"),
 }
 #: The kernel tools the model is given beside SIGNATURES, bound in providers/langchain.
 KERNEL = (
@@ -74,6 +75,8 @@ class Part(BaseModel):
 def tools() -> dict[str, Tool]:
     given = [Tool(name=s.name, description=s.description, call=s.call, traits=s.traits) for s in SIGNATURES]
     given += [Tool(name=n, description=d, call=c, traits=None) for n, d, c in KERNEL]
+    # Open is bound in providers/langchain too, but is a computer use tool with traits of its own.
+    given.append(Tool(name=opens.NAME, description=opens.DESCRIPTION, call=opens.OpenCall, traits=opens.TRAITS))
     return {t.name: t for t in given}
 
 
@@ -90,10 +93,9 @@ def parts() -> dict[str, Part]:
 
 
 def told(name: str) -> str:
-    """A part of instructions.md that holds its own words, between its two fences."""
-    fence = f"--- {name} ---\n"
-    _, _, rest = INSTRUCTIONS.read_text().partition(fence)
-    return rest.partition(fence)[0].strip()
+    """A part of instructions.md that holds its own words, from its heading to the next."""
+    _, _, rest = INSTRUCTIONS.read_text().partition(f"# {name}\n")
+    return rest.partition("\n# ")[0].strip()
 
 
 def first(text: str) -> str:
@@ -133,7 +135,9 @@ def fields(tool: Tool) -> str:
 
 
 def answer(value: object) -> str:
-    """A trait as the reader asks it: yes, no, always, never, or by the call."""
+    """A trait as the reader asks it: yes, no, always, never, or by the call; none is never."""
+    if value is None:
+        return "never"
     if isinstance(value, bool):
         return "yes" if value else "no"
     name = getattr(value, "__name__", "")
@@ -144,9 +148,11 @@ def behaviour(tool: Tool) -> str:
     if tool.traits is None:
         return "A kernel tool: it works inside the agent and touches nothing outside."
     t = tool.traits
+    # A call that cites a document asks first when that document says so (its hitl).
+    asks = "when a document it cites asks first" if t.confirms is None and t.cites else answer(t.confirms)
     return "\n".join(
         (
-            f"- Asks the user first: {answer(t.confirms)}",
+            f"- Asks the user first: {asks}",
             f"- Reads: {answer(t.reads)}",
             f"- Sends out: {answer(t.sends_out)}",
             f"- Its result is untrusted: {answer(t.untrusted)}",

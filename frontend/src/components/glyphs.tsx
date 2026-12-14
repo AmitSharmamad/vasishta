@@ -13,10 +13,12 @@
 import { AlarmClock, Bookmark, createLucideIcon, Database, MessageSquare, Package, type LucideIcon, type LucideProps } from "lucide-react";
 import { forwardRef, useId, type ReactNode } from "react";
 
+// The Vasishta mark as a line: two rings and the core, each centre stepped toward the
+// bottom-right corner as the rings wallpaper draws them.
 export const Rings = createLucideIcon("rings", [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "outer" }],
-  ["circle", { cx: "12", cy: "12", r: "6.5", key: "middle" }],
-  ["circle", { cx: "12", cy: "12", r: "3", key: "inner" }],
+  ["circle", { cx: "11.25", cy: "11.25", r: "9.5", key: "outer" }],
+  ["circle", { cx: "12.68", cy: "12.68", r: "5", key: "middle" }],
+  ["circle", { cx: "13.64", cy: "13.64", r: "2", fill: "currentColor", stroke: "none", key: "core" }],
 ]);
 
 export const ContextWindow = createLucideIcon("context-window", [

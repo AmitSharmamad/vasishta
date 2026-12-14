@@ -1,0 +1,9 @@
+{
+  "name": "memories",
+  "version": "1.0.0",
+  "description": "Memories: what the agent keeps across chats.",
+  "app": {
+    "entry": "/memories",
+    "description": "The agent's memories, facts and procedures, most used first, with a filter and the kind chips; a row opens the memory and Forget removes it. open memory# shows one. Read it with see; act on it with mouse and keyboard."
+  }
+}

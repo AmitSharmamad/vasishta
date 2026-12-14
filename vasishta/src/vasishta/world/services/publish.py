@@ -1,5 +1,7 @@
 """Write a described service into the world: the row, its auth, its documents, their vectors."""
 
+from uuid import UUID
+
 from psycopg import AsyncConnection
 from pydantic import BaseModel
 
@@ -60,9 +62,17 @@ async def published[Row](
     for kind, row in known(name).items():
         if kind != "api":
             await Auth.write(connection, service.id, kind, row)
-    await Document.replace(connection, service.id, described.documents)
+    await indexed(host, connection, service.id, described)
+    return summary(name, described, written=True)
+
+
+async def indexed[Row](
+    host: Host, connection: AsyncConnection[Row], service_id: UUID, described: Described
+) -> None:
+    """The service's documents replaced by these, and the new and changed ones embedded."""
+    await Document.replace(connection, service_id, described.documents)
     model = host.config.embedder.model
-    pending = await Document.unembedded(connection, service.id, model)
+    pending = await Document.unembedded(connection, service_id, model)
     vectors = await host.embed([d.searchable for d in pending])
     await Embedding.write(
         connection,
@@ -71,4 +81,3 @@ async def published[Row](
             for d, v in zip(pending, vectors, strict=True)
         ],
     )
-    return summary(name, described, written=True)

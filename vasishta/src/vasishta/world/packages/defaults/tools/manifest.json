@@ -1,0 +1,9 @@
+{
+  "name": "tools",
+  "version": "1.0.0",
+  "description": "Tools: the world's tools, driven by hand.",
+  "app": {
+    "entry": "/tools",
+    "description": "The tools the agent calls on services and the sandbox, each with its own page where the user can run it by hand. Read it with see; act on it with mouse and keyboard."
+  }
+}

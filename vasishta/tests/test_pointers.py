@@ -17,6 +17,7 @@ from vasishta.pointers import (
     checked,
     named,
     parsed,
+    parts,
     pointer,
     prefixed,
     short,
@@ -43,7 +44,18 @@ def test_the_kinds_are_the_closed_set_the_surface_offers() -> None:
         "document",
         "timer",
         "event",
+        "window",
+        "app",
+        "file",
     )
+
+
+def test_a_files_pointer_names_its_path_under_the_files_folder() -> None:
+    assert checked("file#/files/plan.md", ("file",)) == "file#/files/plan.md"
+    assert parts("file#/files/notes/plan.md") == ("file", "/files/notes/plan.md")
+    for wrong in ("file#plan.md", "file#/files/", "file#/etc/passwd", "file#a1b2c3d4e5f6"):
+        with pytest.raises(ValueError, match="kind#hash"):
+            checked(wrong, ("file",))
 
 
 def test_a_pointer_the_model_writes_is_kind_hash_and_only_its_kinds_pass() -> None:

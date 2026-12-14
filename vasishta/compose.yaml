@@ -16,6 +16,8 @@ services:
       - "./files:/files:ro"
       - "./out:/out"
       - "./tools:/tools:ro"
+      # Each protocol's schema.json, the form install and update read a spec in.
+      - "./src/vasishta/world/protocols:/protocols:ro"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     pids_limit: 64

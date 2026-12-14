@@ -155,6 +155,8 @@ class Ask(BaseModel):
     name: str
     call: dict[str, JsonValue]
     description: str
+    #: Its tool says the call reaches past the chat, so the desktop asks it, not the chat.
+    reaches: bool
 
 
 class SignIn(BaseModel):

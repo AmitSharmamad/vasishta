@@ -28,12 +28,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import type { PermissionMode } from "@/lib/permission";
 import type { ModelChoices } from "./console";
 import { ModelPicker } from "./model-picker";
-import { PermissionPicker } from "./permission-picker";
 
-import { useElapsed } from "./steps";
 
 /** 412 → "412 B", 2_150 → "2.1 KB" — matches the transcript's size face. */
 function sizeOf(bytes: number): string {
@@ -109,48 +106,15 @@ function WindowMeter({
   );
 }
 
-/** How long the turn has run, from the request's send to its end, beside the
- *  meter: the same tick as the tool rows while it runs, then the final time
- *  held until the next request. */
-function TurnClock({
-  sentAt,
-  doneAt,
-  busy,
-}: {
-  sentAt?: number;
-  doneAt?: number;
-  busy: boolean;
-}) {
-  const clock = useElapsed(sentAt, busy ? undefined : doneAt, busy);
-  if (clock === null) return null;
-  return (
-    <span
-      className={cn(
-        "text-xs tabular-nums",
-        busy ? "text-foreground" : "text-muted-foreground",
-      )}
-      aria-label={
-        busy ? `Turn running for ${clock}` : `Last turn took ${clock}`
-      }
-    >
-      {clock}
-    </span>
-  );
-}
-
 export function Composer({
   draft,
   onDraftChange,
   busy,
-  sentAt,
-  doneAt,
   onSubmit,
   onStop,
   models,
   model,
   onModelChange,
-  permissionMode,
-  onPermissionModeChange,
   attachments,
   uploading,
   uploadError,
@@ -165,17 +129,12 @@ export function Composer({
   draft: string;
   onDraftChange: (draft: string) => void;
   busy: boolean;
-  /** When the last request was sent and when its turn ended; the clock beside the meter runs between them. */
-  sentAt?: number;
-  doneAt?: number;
   onSubmit: () => void;
   onStop: () => void;
   /** The models a turn may run on; the window's capacity rides here, for the meter. */
   models: ModelChoices | null;
   model: string | null;
   onModelChange: (spec: string | null) => void;
-  permissionMode: PermissionMode;
-  onPermissionModeChange: (mode: PermissionMode) => void;
   attachments: Attachment[];
   uploading: boolean;
   uploadError: string | null;
@@ -222,6 +181,28 @@ export function Composer({
       className="mx-auto w-full max-w-3xl shrink-0 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       suppressHydrationWarning
     >
+      {/* Over the box, in the composer's own flow: uploading on the left; how
+          full the window is and the model on the right. */}
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 pb-2">
+        <span className="flex items-center gap-3">
+          {uploading ? (
+            <span className="text-xs text-muted-foreground" aria-live="polite">
+              Uploading…
+            </span>
+          ) : null}
+        </span>
+        <span className="flex items-center gap-3">
+          {used > 0 && models ? (
+            <WindowMeter used={used} capacity={models.window} usage={usage} />
+          ) : null}
+          <ModelPicker
+            models={models}
+            value={model}
+            onChange={onModelChange}
+            disabled={busy}
+          />
+        </span>
+      </div>
       <div
         onDragEnter={(e) => {
           e.preventDefault();
@@ -244,7 +225,7 @@ export function Composer({
         }}
         data-slot="composer"
         className={cn(
-          "relative rounded-xl border border-border bg-field shadow-field transition-colors focus-within:border-foreground/20",
+          "relative rounded-lg border border-border bg-field shadow-field transition-colors focus-within:border-foreground/20",
           dragging && "border-foreground/30 bg-wash",
         )}
       >
@@ -382,35 +363,6 @@ export function Composer({
             {uploadError}
           </p>
         ) : null}
-      </div>
-      {/* Under the box, in the composer's own flow — never over the transcript:
-          the permission mode on the left; the model, how full the window is and
-          how long the turn has run on the right. */}
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 pt-2">
-        <span className="flex items-center gap-3">
-          <PermissionPicker
-            value={permissionMode}
-            onChange={onPermissionModeChange}
-            disabled={busy}
-          />
-          {uploading ? (
-            <span className="text-xs text-muted-foreground" aria-live="polite">
-              Uploading…
-            </span>
-          ) : null}
-        </span>
-        <span className="flex items-center gap-3">
-          <ModelPicker
-            models={models}
-            value={model}
-            onChange={onModelChange}
-            disabled={busy}
-          />
-          {used > 0 && models ? (
-            <WindowMeter used={used} capacity={models.window} usage={usage} />
-          ) : null}
-          <TurnClock sentAt={sentAt} doneAt={doneAt} busy={busy} />
-        </span>
       </div>
     </form>
   );

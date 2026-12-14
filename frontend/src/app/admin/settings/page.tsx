@@ -85,8 +85,8 @@ async function UsersGroup() {
         <ValueList>
           {users.map((u) => (
             <ValueRow key={u.id} label={u.name}>
-              <span className="font-mono text-xs">{u.email}</span>
-              <span className="text-muted-foreground"> · {u.email === me.email ? "Admin" : "User"} · </span>
+              <span className="font-mono text-xs">{u.username}</span>
+              <span className="text-muted-foreground"> · {u.username === me.username ? "Admin" : "User"} · </span>
               <LocalTime seconds={Date.parse(u.created_at) / 1000} relative />
             </ValueRow>
           ))}

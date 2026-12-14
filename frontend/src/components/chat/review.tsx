@@ -180,7 +180,7 @@ export function RunReviewView({ chat, entries, onClose }: { chat: string; entrie
             {run.services.length ? (
               <section aria-label="Outcome" className="rounded-lg bg-card p-5 shadow-card">
                 <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="text-xl font-semibold text-foreground">{installed} installed</span>
+                  <span className="type-h2 text-foreground">{installed} installed</span>
                   <span className="text-ui text-muted-foreground">of {run.services.length} services tried</span>
                 </p>
                 <div className="mt-4 mb-3 flex h-1.5 gap-1 overflow-hidden rounded-full" role="img" aria-label={`${by("first").length} on the first try, ${by("retry").length} after retries, ${by("refused").length} not installable`}>

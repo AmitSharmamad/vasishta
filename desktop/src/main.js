@@ -14,8 +14,10 @@ import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
 import { join } from "node:path";
-import { BrowserWindow, Menu, app, nativeImage, screen, session, shell } from "electron";
-import { LOCAL, startWeb, stopWeb } from "./server.js";
+import { pathToFileURL } from "node:url";
+import { BrowserWindow, Menu, app, clipboard, ipcMain, nativeImage, screen, session, shell } from "electron";
+import { failure, progress } from "./progress.js";
+import { LOCAL, startWeb, stopHeldDev, stopWeb, webSteps } from "./server.js";
 
 const HERE = import.meta.dirname;
 const MAC = process.platform === "darwin";
@@ -65,6 +67,10 @@ let win = null;
 let web = null;
 let origin = null;
 let lightsKey = null;
+// The boot as the splash last heard it, and which try it belongs to: a retry's
+// steps must never be overwritten by the one before it, still winding down.
+let boot = null;
+let attempt = 0;
 
 // --- remembered between launches: the window's frame and the last page -------
 
@@ -120,7 +126,7 @@ async function signIn() {
   if (!setup.ok) throw new Error(`Vasishta could not read its user.\n\n${await setup.text()}`);
   const { required, admin } = await setup.json();
   if (required) {
-    const account = { email: admin, password: saved?.password ?? randomBytes(32).toString("base64url") };
+    const account = { username: admin, password: saved?.password ?? randomBytes(32).toString("base64url") };
     // Kept before the user is made: a crash between the two must not lose the password.
     writeFileSync(accountFile(), JSON.stringify(account), { mode: 0o600 });
     const made = await ask("/setup", { ...account, name: userInfo().username });
@@ -149,9 +155,81 @@ function go(path) {
   if (win && origin) void win.webContents.loadURL(origin + path);
 }
 
-function splash(error) {
-  void win?.webContents.loadFile(join(HERE, "chrome", "splash.html"), error ? { query: { error } } : undefined);
+const SPLASH = join(HERE, "chrome", "splash.html");
+const onSplash = (url) => url.split(/[?#]/)[0] === pathToFileURL(SPLASH).href;
+
+function splash() {
+  if (win && !onSplash(win.webContents.getURL())) void win.webContents.loadFile(SPLASH);
 }
+
+function tell(state) {
+  boot = state;
+  if (win && onSplash(win.webContents.getURL())) win.webContents.send("boot:state", state);
+}
+
+/** The boot as text, for a bug report. */
+function diagnostics() {
+  if (!boot) return "";
+  const mark = { ok: "  OK  ", run: "  ..  ", fail: " FAIL ", skip: " SKIP ", wait: "      " };
+  const lines = [`Vasishta ${boot.version} (${boot.mode}) on ${process.platform} ${process.arch}`, ""];
+  for (const s of boot.steps) lines.push(`[${mark[s.state]}] ${s.label}${s.note ? ` (${s.note})` : ""}`);
+  const f = boot.failure;
+  if (f) lines.push("", f.headline, f.explain, ...(f.detail ? ["", f.detail] : []), ...(f.log ? ["", `Log: ${f.log}`] : []));
+  return lines.join("\n");
+}
+
+/** Start the web face (and, packaged, everything behind it), showing each step on the splash. */
+async function launch() {
+  const run = ++attempt;
+  web = null;
+  origin = null;
+  splash();
+  const mode = process.env.VASISHTA_DESKTOP_URL ? "attached" : LOCAL ? "packaged" : "from the repo";
+  const steps = progress((state) => run === attempt && tell(state), { version: app.getVersion(), mode });
+  steps.plan([...webSteps(), ...(LOCAL ? [{ id: "signin", label: "Signing in" }] : []), { id: "open", label: "Opening Vasishta" }]);
+  try {
+    const started = await startWeb(steps);
+    if (run !== attempt) return;
+    web = started;
+    origin = new URL(web.url).origin;
+    if (LOCAL) await steps.run("signin", signIn);
+    steps.begin("open");
+    go(readState().path ?? "/");
+  } catch (err) {
+    if (run === attempt) steps.fail(failure(err));
+  }
+}
+
+/** The splash's calls, from the splash page only. */
+function answer(handler) {
+  return (event, ...args) => (onSplash(event.senderFrame?.url ?? "") ? handler(...args) : undefined);
+}
+
+ipcMain.handle("boot:state", answer(() => boot));
+ipcMain.handle(
+  "boot:act",
+  answer(async (id) => {
+    const f = boot?.failure;
+    if (id === "retry") void launch();
+    else if (id === "fix" && f?.fix?.kind === "replace") {
+      try {
+        await stopHeldDev(f.fix.pid);
+      } catch (err) {
+        return { error: err instanceof Error ? err.message : String(err) };
+      }
+      void launch();
+    } else if (id === "log" && f?.log) await shell.openPath(f.log);
+    else if (id === "copy") clipboard.writeText(diagnostics());
+    return {};
+  }),
+);
+
+// A picture of a part of the web face's own page, for the agent's see; asked by our page only.
+ipcMain.handle("desktop:picture", async (event, box) => {
+  if (!win || !ours(event.senderFrame?.url ?? "")) return null;
+  const taken = await win.webContents.capturePage(box);
+  return taken.toPNG().toString("base64");
+});
 
 function travel(where) {
   const history = win?.webContents.navigationHistory;
@@ -235,7 +313,8 @@ function createWindow() {
     // own frame stays, its menu bar tucked behind Alt.
     ...(MAC ? { titleBarStyle: "hidden", trafficLightPosition: { x: 12, y: 12 } } : { autoHideMenuBar: true }),
     // webviewTag: the desktop's Browser app shows a site's page in a <webview>.
-    webPreferences: { sandbox: true, contextIsolation: true, webviewTag: true },
+    // The preload gives the splash (a file: page) its window on the boot, and nothing to any other page.
+    webPreferences: { sandbox: true, contextIsolation: true, webviewTag: true, preload: join(HERE, "chrome", "splash-preload.cjs") },
   });
   wire(win.webContents);
   dress(win.webContents);
@@ -347,14 +426,7 @@ app.whenReady().then(async () => {
   Menu.setApplicationMenu(menu());
   createWindow();
 
-  try {
-    web = await startWeb();
-    origin = new URL(web.url).origin;
-    if (LOCAL) await signIn();
-    go(readState().path ?? "/");
-  } catch (err) {
-    splash(err instanceof Error ? err.message : String(err));
-  }
+  await launch();
 });
 
 app.on("activate", () => {

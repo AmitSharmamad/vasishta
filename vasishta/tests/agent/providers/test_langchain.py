@@ -22,8 +22,9 @@ from vasishta.agent.http.server import application
 from vasishta.agent.providers.langchain.agent import Middleware, prompt
 from vasishta.agent.providers.langchain.model import model
 from vasishta.agent.providers.langchain.pointers import Pointers
-from vasishta.agent.providers.langchain.tools import Tool, pauses
-from vasishta.agent.tools.kernel import fork, join, ps, stop, tell
+from vasishta.agent.providers.langchain.tools import Tool, pauses, reaches
+from vasishta.agent.tools.computer_use import close, opens, see
+from vasishta.agent.tools.kernel import fork, join, new, ps, stop, tell
 from vasishta.agent.tools.signature import SIGNATURES
 from vasishta.host import Host
 from vasishta.world.security.encryption import Encryption
@@ -79,6 +80,7 @@ async def test_a_bound_signature_answers_json_and_a_refusal_as_json(
         "bash",
         "mouse",
         "keyboard",
+        *(one.NAME for one in (see, close)),
         "remember",
         "recall",
         "revise",
@@ -86,8 +88,7 @@ async def test_a_bound_signature_answers_json_and_a_refusal_as_json(
         "fold",
         "unfold",
         "read",
-        "new",
-        *(one.NAME for one in (fork, join, stop, tell, ps)),
+        *(one.NAME for one in (opens, new, fork, join, stop, tell, ps)),
     ]
 
 
@@ -124,9 +125,17 @@ def test_the_pause_is_on_every_signature_that_confirms() -> None:
         "web",
         "schedule",
         "unschedule",
-        "mouse",
-        "keyboard",
     }
+
+
+def test_a_held_call_reaches_past_the_chat_only_when_its_tool_says_so() -> None:
+    given: dict[str, object] = {"reason": "the user asked", "citations": []}
+    assert reaches({"name": "uninstall", "args": {**given, "names": ["github"]}})
+    assert reaches({"name": "web", "args": {**given, "pin": True, "service": "brave"}})
+    assert not reaches({"name": "web", "args": {**given, "endpoint": "/search"}})
+    assert not reaches({"name": "unschedule", "args": {**given, "id": "timer#c551277490bb"}})
+    assert not reaches({"name": "mouse", "args": {**given, "action": "click", "x": 1, "y": 2}})
+    assert not reaches({"name": "uninstall", "args": {**given, "names": []}})
 
 
 async def test_a_turn_pauses_on_a_confirming_call_and_resumes_on_the_decision(
@@ -150,6 +159,7 @@ async def test_a_turn_pauses_on_a_confirming_call_and_resumes_on_the_decision(
         ("tool_call", "uninstall"),
         ("ask", "uninstall"),
     ]
+    assert frames(opened.text)[1][1]["reaches"] is True
     resumed = await client.post(f"/chats/{chat}", json={"approve": True})
     seen = frames(resumed.text)
     assert [k for k, _ in seen] == ["tool_result", "text", "answer"]
@@ -178,9 +188,9 @@ async def test_without_the_window_no_pointer_tool_is_bound_and_no_section_is_tol
     assert "fold" not in names
     assert "rest" in names
     told = prompt(window=False)
-    assert "--- window ---" not in told
+    assert "\n# window\n" not in told
     assert "fold" not in told
-    assert "--- memory ---" in told
+    assert "\n# memory\n" in told
 
 
 async def test_without_process_no_chat_tool_is_bound_and_no_section_is_told(
@@ -191,10 +201,10 @@ async def test_without_process_no_chat_tool_is_bound_and_no_section_is_told(
     assert not {"new", "fork", "join", "stop", "tell", "ps"} & set(names)
     assert "fold" in names
     told = prompt(window=True, process=False)
-    assert "--- process ---" not in told
+    assert "\n# process\n" not in told
     assert "fork" not in told
-    assert "--- window ---" in told
-    assert "--- process ---" not in prompt(window=False)
+    assert "\n# window\n" in told
+    assert "\n# process\n" not in prompt(window=False)
 
 
 async def test_without_memory_no_memory_tool_is_bound_and_no_section_is_told(
@@ -205,15 +215,15 @@ async def test_without_memory_no_memory_tool_is_bound_and_no_section_is_told(
     assert "recall" not in names
     assert "rest" in names
     told = prompt(window=True, memory=False)
-    assert "--- memory ---" not in told
-    assert "--- injected ---" not in told
-    assert "--- window ---" in told
+    assert "\n# memory\n" not in told
+    assert "\n## injected\n" not in told
+    assert "\n# window\n" in told
 
 
 def test_without_injection_the_model_is_not_told_memories_are_shown_unasked() -> None:
     told = prompt(window=True, inject=False)
-    assert "--- injected ---" not in told
+    assert "\n## injected\n" not in told
     assert "shown to you by pointer" not in told
-    assert "--- memory ---" in told
+    assert "\n# memory\n" in told
     assert "recall finds them" in told
-    assert "--- injected ---" in prompt(window=True)
+    assert "\n## injected\n" in prompt(window=True)

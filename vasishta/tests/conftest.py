@@ -45,10 +45,12 @@ INITS = (SOURCE / "world" / "init.sql", SOURCE / "agent" / "init.sql")
 SALT = bytes(SALT_BYTES)
 HASH = hashed(SecretStr(ACCOUNT["password"]), SALT)
 USERS = """
-    INSERT INTO agent.users (id, email, name, salt, hash)
+    INSERT INTO agent.users (id, username, name, salt, hash)
     VALUES (%s, %s, %s, %s, %s), (%s, %s, %s, %s, %s)
 """
-SOMEONE = "INSERT INTO agent.users (email, name, salt, hash) VALUES (%s, %s, %s, %s) RETURNING id"
+SOMEONE = (
+    "INSERT INTO agent.users (username, name, salt, hash) VALUES (%s, %s, %s, %s) RETURNING id"
+)
 
 
 @pytest.fixture
@@ -60,8 +62,8 @@ async def connection() -> AsyncIterator[psycopg.AsyncConnection[DictRow]]:
     async with opened, opened.transaction(force_rollback=True):
         for init in INITS:
             await opened.execute(init.read_text())
-        admin = (USER, ACCOUNT["email"], ACCOUNT["name"], SALT, HASH)
-        other = (OTHER, OTHERS["email"], OTHERS["name"], SALT, HASH)
+        admin = (USER, ACCOUNT["username"], ACCOUNT["name"], SALT, HASH)
+        other = (OTHER, OTHERS["username"], OTHERS["name"], SALT, HASH)
         rows = (*admin, *other)
         await opened.execute(USERS, rows)
         yield opened

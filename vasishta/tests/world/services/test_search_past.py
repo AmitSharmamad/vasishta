@@ -10,8 +10,8 @@ from psycopg.rows import DictRow
 from pydantic_core import to_json
 
 from tests.world.fakes import OTHER, USER, Embedder, host_for, vector
+from tests.world.services.test_search import documents
 from vasishta.agent.tools.world.install import install
-from vasishta.agent.tools.world.search import search
 from vasishta.host import Host
 from vasishta.kernel.citation.check import Document
 from vasishta.kernel.citation.impressions import Impression
@@ -93,7 +93,7 @@ async def test_a_literal_query_and_a_listing_ask_nothing_of_the_past(
 async def test_the_tool_lifts_what_this_users_call_rested_on_after_the_same_search(
     host: Host, connection: Connection
 ) -> None:
-    before = await search(host, connection, USER, ASKING)
+    before = await documents(host, connection, USER, ASKING)
     last = before.hits[-1]
     assert before.vector is not None
     page = [(last.service, last.key, 3, last.score)]
@@ -103,11 +103,11 @@ async def test_the_tool_lifts_what_this_users_call_rested_on_after_the_same_sear
     document = Document(id=last.id, service=last.service, key=last.key, content="{}", hitl=False)
     seen = {(last.service, last.key): ("s1", 3)}
     await Click.write(connection, USER, "k1", "c1", "rest", ([document], UNJUDGED, 200), seen)
-    after = await search(host, connection, USER, ASKING)
+    after = await documents(host, connection, USER, ASKING)
     assert {hit.key: hit.score for hit in after.hits}[last.key] == pytest.approx(
         last.score * MOST, abs=1e-5
     )
-    others = await search(host, connection, OTHER, ASKING)
+    others = await documents(host, connection, OTHER, ASKING)
     assert [(hit.key, hit.score) for hit in others.hits] == [
         (hit.key, hit.score) for hit in before.hits
     ]

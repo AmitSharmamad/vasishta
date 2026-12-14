@@ -20,6 +20,7 @@ from tests.world.fakes import (
     login,
     signed_in,
 )
+from vasishta.agent.http.accounts import made_at_boot
 from vasishta.agent.http.server import application
 from vasishta.agent.http.users import COOKIE
 from vasishta.config import Config
@@ -28,7 +29,7 @@ from vasishta.world.security.encryption import Encryption
 
 #: A day past how long a token lasts.
 LAPSE = timedelta(days=Config.model_fields["token_days"].default + 1)
-THIRD = {"email": "third@example.test", "name": "third", "password": ACCOUNT["password"]}
+THIRD = {"username": "third@example.test", "name": "third", "password": ACCOUNT["password"]}
 
 
 def past_the_lapse() -> float:
@@ -59,12 +60,12 @@ def bare(app: FastAPI, token: str = "") -> httpx.AsyncClient:
 
 
 @pytest.mark.usefixtures("nobody")
-async def test_the_admin_is_made_once_at_the_reserved_email_and_signed_in_by_a_cookie(
+async def test_the_admin_is_made_once_at_the_reserved_username_and_signed_in_by_a_cookie(
     host: Host, connection: Connection
 ) -> None:
     app = app_on(host, connection)
     client = bare(app)
-    assert (await client.get("/setup")).json() == {"required": True, "admin": ACCOUNT["email"]}
+    assert (await client.get("/setup")).json() == {"required": True, "admin": ACCOUNT["username"]}
     other = await client.post("/setup", json=OTHERS)
     assert (other.status_code, other.json()["refusal"]) == (403, "not_allowed")
     made = await client.post("/setup", json=ACCOUNT)
@@ -81,8 +82,26 @@ async def test_the_admin_is_made_once_at_the_reserved_email_and_signed_in_by_a_c
     assert (again.status_code, again.json()["refusal"]) == (409, "not_live")
     me = await bare(app, made.cookies[COOKIE]).get("/me")
     assert (me.json()["name"], me.json()["admin"]) == ("user", True)
-    short = await bare(app).post("/setup", json={"email": "x@y.z", "name": "x", "password": "y"})
+    short = await bare(app).post("/setup", json={"username": "x@y.z", "name": "x", "password": "y"})
     assert short.status_code == 422
+
+
+@pytest.mark.usefixtures("nobody")
+async def test_a_fresh_installation_boots_with_the_admin_signed_in_as_admin_and_admin(
+    encryption: Encryption, connection: Connection
+) -> None:
+    host = host_for(Embedder().app, encryption, admin_username="admin")
+    connections = Transaction(connection).connections
+    await made_at_boot(host, connections)
+    await made_at_boot(host, connections)
+    cursor = await connection.execute("SELECT username, name FROM agent.users")
+    assert await cursor.fetchall() == [{"username": "admin", "name": "admin"}]
+    app = app_on(host, connection)
+    assert (await bare(app).get("/setup")).json()["required"] is False
+    signed = await bare(app).post("/login", json={"username": "admin", "password": "admin"})
+    assert (signed.status_code, signed.json()["admin"]) == (200, True)
+    wrong = await bare(app).post("/login", json={"username": "admin", "password": "nimda"})
+    assert wrong.status_code == 401
 
 
 async def test_a_password_is_checked_and_a_wrong_one_refused(
@@ -95,7 +114,7 @@ async def test_a_password_is_checked_and_a_wrong_one_refused(
     assert (await bare(app, right.cookies[COOKIE]).get("/me")).is_success
     wrongs = (
         {**login(ACCOUNT), "password": "not the password"},
-        {**login(ACCOUNT), "email": "nobody@example.test"},
+        {**login(ACCOUNT), "username": "nobody@example.test"},
     )
     for wrong in wrongs:
         refused = await bare(app).post("/login", json=wrong)
@@ -145,17 +164,17 @@ async def test_the_admin_adds_the_users_and_nobody_else_lists_or_adds(
     admin = await signed_in(app)
     other = await signed_in(app, OTHERS)
     listed = (await admin.get("/users")).json()
-    assert [row["email"] for row in listed] == [ACCOUNT["email"], OTHERS["email"]]
+    assert [row["username"] for row in listed] == [ACCOUNT["username"], OTHERS["username"]]
     assert all("hash" not in row and "salt" not in row for row in listed)
     added = await admin.post("/users", json=THIRD)
-    assert (added.status_code, added.json()["email"]) == (200, THIRD["email"])
+    assert (added.status_code, added.json()["username"]) == (200, THIRD["username"])
     signed = await bare(app).post("/login", json=login(THIRD))
     assert (signed.status_code, signed.json()["admin"]) == (200, False)
     taken = await admin.post("/users", json={**THIRD, "name": "again"})
     assert (taken.status_code, taken.json()["refusal"]) == (422, "malformed_call")
-    cased = await admin.post("/users", json={**THIRD, "email": " Third@Example.test "})
+    cased = await admin.post("/users", json={**THIRD, "username": " Third@Example.test "})
     assert cased.status_code == 422
-    refused = await other.post("/users", json={**THIRD, "email": "fourth@example.test"})
+    refused = await other.post("/users", json={**THIRD, "username": "fourth@example.test"})
     assert (refused.status_code, refused.json()["refusal"]) == (403, "not_allowed")
     assert (await other.get("/users")).status_code == 403
     assert (await bare(app).get("/users")).status_code == 401

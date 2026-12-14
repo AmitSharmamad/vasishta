@@ -1,0 +1,9 @@
+{
+  "name": "system-monitor",
+  "version": "1.0.0",
+  "description": "System Monitor: what runs right now.",
+  "app": {
+    "entry": "/monitor",
+    "description": "The chats running now, as ps lists them, each with what it was asked, the chat it was forked from and its model, and the live listeners. Read it with see; act on it with mouse and keyboard."
+  }
+}

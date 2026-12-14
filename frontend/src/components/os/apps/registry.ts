@@ -72,3 +72,8 @@ export const REGISTRY: AppEntry[] = [
     defaultFor: [],
   },
 ];
+
+/** Where an installed app opens, by its name: a desktop app at its own address, a package's under /apps. */
+export function appAddress(name: string): string {
+  return REGISTRY.find((entry) => entry.name === name)?.href ?? `/apps/${encodeURIComponent(name)}`;
+}

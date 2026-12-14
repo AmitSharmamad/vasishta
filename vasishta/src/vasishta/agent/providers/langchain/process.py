@@ -11,10 +11,8 @@ from langgraph.types import Command
 from pydantic import create_model
 from pydantic_core import to_json
 
-from vasishta.agent.providers.langchain.lookup import turn_of
 from vasishta.agent.providers.langchain.owner import Arrivals, chat_of, lent, user_of
 from vasishta.agent.providers.langchain.pointers import (
-    calls,
     folds,
     heard,
     marked,
@@ -22,6 +20,7 @@ from vasishta.agent.providers.langchain.pointers import (
     unstamp,
     words,
 )
+from vasishta.agent.providers.langchain.ps import running
 from vasishta.agent.providers.langchain.window import (
     FORKED,
     OPENING,
@@ -34,8 +33,10 @@ from vasishta.agent.providers.langchain.window import (
 )
 from vasishta.agent.tools.kernel import fork, join, new, ps, stop, tell
 from vasishta.agent.tools.signature import Reason, malformed
+from vasishta.computer_use.window import Window
+from vasishta.host import Connections
 from vasishta.kernel.process import tree
-from vasishta.kernel.process.call import Joined, Process, Stopped, Told
+from vasishta.kernel.process.call import Joined, Stopped, Told
 from vasishta.pointers import bare, named, pointer, shown
 from vasishta.world.core.refusals import Refusal, Refused
 
@@ -140,16 +141,6 @@ async def mine(saver: BaseCheckpointSaver[str], chats: list[str]) -> None:
             raise Refused(Refusal.MALFORMED_CALL, f"no chat {shown('chat', chat_id)} of yours")
 
 
-def going(messages: list[AnyMessage]) -> list[str]:
-    """The calls still running in a chat, each as its tool and its reason."""
-    answered = {m.tool_call_id for m in messages if isinstance(m, ToolMessage)}
-    return [
-        f"{call['name']}: {call['args'].get('reason', '')}"
-        for call in calls(messages).values()
-        if call["id"] not in answered
-    ]
-
-
 @dataclass(frozen=True)
 class NewTool:
     async def invoke(self, **fields: object) -> Command[object]:
@@ -245,6 +236,7 @@ class TellTool:
 @dataclass(frozen=True)
 class PsTool:
     saver: BaseCheckpointSaver[str]
+    connections: Connections
 
     async def invoke(self, **fields: object) -> Command[object]:
         given = Injected.model_validate(fields)
@@ -252,25 +244,16 @@ class PsTool:
             turn = arrivals()
         except Refused as error:
             return refused(given.tool_call_id, ps.NAME, error)
-        here, rows = chat_of(), []
-        for chat_id in list(turn.running):
-            messages = await saved(self.saver, chat_id, user_of())
-            if not messages:
-                continue  # another user's chat
-            parents = tree.above(turn.children, chat_id)
-            row = Process(
-                chat=shown("chat", chat_id),
-                here=chat_id == here,
-                parent=shown("chat", parents[0]) if parents else None,
-                children=[shown("chat", one) for one in turn.children.get(chat_id, [])],
-                asked=turn_of(messages)[1],
-                calls=going(messages),
-            )
-            rows.append(row)
-        return answer(given.tool_call_id, ps.NAME, to_json(rows).decode())
+        read = {one: await saved(self.saver, one, user_of()) for one in list(turn.running)}
+        owned = {one: kept for one, kept in read.items() if kept}  # none for another user's chat
+        rows = running(owned, turn.children, chat_of())
+        async with self.connections() as connection:
+            windows = await Window.listed(connection, user_of())
+        listed = {"chats": list(rows), "windows": windows}
+        return answer(given.tool_call_id, ps.NAME, to_json(listed).decode())
 
 
-def tools(saver: BaseCheckpointSaver[str]) -> list[StructuredTool]:
+def tools(saver: BaseCheckpointSaver[str], connections: Connections) -> list[StructuredTool]:
     """The six chat tools, their schema the call with reason first and the state injected."""
     bound = (
         (new, new.NewCall, NewTool().invoke),
@@ -278,7 +261,7 @@ def tools(saver: BaseCheckpointSaver[str]) -> list[StructuredTool]:
         (join, join.JoinCall, JoinTool(saver).invoke),
         (stop, stop.StopCall, StopTool().invoke),
         (tell, tell.TellCall, TellTool(saver).invoke),
-        (ps, ps.PsCall, PsTool(saver).invoke),
+        (ps, ps.PsCall, PsTool(saver, connections).invoke),
     )
     return [
         StructuredTool.from_function(

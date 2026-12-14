@@ -58,9 +58,7 @@ export function SystemMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" aria-label="Vasishta menu" className="gap-2 rounded-lg px-2 font-semibold text-foreground data-[state=open]:bg-wash">
-          <span aria-hidden className="grid size-[18px] place-items-center rounded-md bg-foreground">
-            <span className="size-2 rounded-full border-2 border-background" />
-          </span>
+          <img src="/icon.svg" alt="" aria-hidden className="size-5" />
           <span className="max-md:hidden">Vasishta</span>
         </Button>
       </DropdownMenuTrigger>

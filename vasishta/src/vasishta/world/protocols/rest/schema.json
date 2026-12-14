@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rest spec",
+  "description": "The spec install and update read for a rest service. Write it with python under $OUT, as JSON, and give its /files path. An OpenAPI 3.1 document. Search finds each operation by its summary, description, parameters and request body, so keep them whole.",
+  "type": "object",
+  "required": [
+    "openapi",
+    "servers",
+    "paths"
+  ],
+  "properties": {
+    "openapi": {
+      "enum": [
+        "3.1.0",
+        "3.1.1"
+      ]
+    },
+    "info": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "servers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The first is the real origin calls go to, with no {variables}."
+          }
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "security": {
+      "type": "array",
+      "description": "The first requirement names the scheme used; none uses the first scheme declared.",
+      "items": {
+        "type": "object"
+      }
+    },
+    "components": {
+      "type": "object",
+      "properties": {
+        "securitySchemes": {
+          "type": "object",
+          "description": "No scheme means a public API.",
+          "additionalProperties": {
+            "$ref": "#/$defs/restScheme"
+          }
+        }
+      }
+    }
+  },
+  "$comment": "Every $ref is local ('#/...') and resolves.",
+  "$defs": {
+    "restScheme": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "scheme"
+          ],
+          "properties": {
+            "type": {
+              "const": "http"
+            },
+            "scheme": {
+              "enum": [
+                "bearer",
+                "basic"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "in",
+            "name"
+          ],
+          "properties": {
+            "type": {
+              "const": "apiKey"
+            },
+            "in": {
+              "enum": [
+                "header",
+                "query"
+              ]
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "flows"
+          ],
+          "properties": {
+            "type": {
+              "const": "oauth2"
+            },
+            "flows": {
+              "type": "object",
+              "minProperties": 1,
+              "properties": {
+                "authorizationCode": {
+                  "type": "object",
+                  "required": [
+                    "tokenUrl"
+                  ],
+                  "properties": {
+                    "authorizationUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "tokenUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "scopes": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "clientCredentials": {
+                  "type": "object",
+                  "required": [
+                    "tokenUrl"
+                  ],
+                  "properties": {
+                    "tokenUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

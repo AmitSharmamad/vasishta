@@ -179,7 +179,7 @@ export function UserMessage({
         // and inline code set on the page ground so they read inside the bubble.
         // A right click copies it as typed.
         <Menu label="Your message" items={[Object.assign(copyItem("Copy", text, "message"), { primary: true })]}>
-          <div className="rounded-xl bg-secondary px-4 py-2 text-foreground [&_code]:bg-background [&_pre]:bg-background [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&>div>:first-child]:mt-0 [&>div>:last-child]:mb-0">
+          <div className="rounded-lg bg-secondary px-4 py-2 text-foreground [&_code]:bg-background [&_pre]:bg-background [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&>div>:first-child]:mt-0 [&>div>:last-child]:mb-0">
             <Prose source={text} size="answer" breaks chips />
           </div>
         </Menu>
@@ -313,7 +313,7 @@ export function Thinking({ entry, streaming }: { entry: Extract<Entry, { kind: "
           bare && "pointer-events-none",
         )}
       >
-        <span className="relative z-10 grid size-5.5 shrink-0 place-items-center rounded-full bg-background" aria-hidden>
+        <span className="relative z-10 grid size-5.5 shrink-0 place-items-center rounded-full border border-border bg-card" aria-hidden>
           <Icons.Thinking className="size-3.5 text-faint" />
         </span>
         <span className={cn("min-w-0 flex-1 truncate text-ui", streaming ? "shimmer-text" : "text-muted-foreground")}>
@@ -399,7 +399,7 @@ export function InjectedMemories({
         aria-expanded={open}
         className="group/mem -mx-2 h-auto min-h-9 w-[calc(100%+1rem)] justify-start gap-2 rounded-lg px-2 py-2 text-left font-normal hover:bg-wash has-[>svg]:px-2"
       >
-        <span ref={glyph} className="relative z-10 grid size-5.5 shrink-0 place-items-center rounded-full bg-background" aria-hidden>
+        <span ref={glyph} className="relative z-10 grid size-5.5 shrink-0 place-items-center rounded-full border border-border bg-card" aria-hidden>
           <Icons.Memory className="size-3.5 text-faint" />
         </span>
         <span className="min-w-0 flex-1 truncate text-ui text-muted-foreground">
@@ -523,7 +523,7 @@ function ShownMemory({ memory }: { memory: InjectedMemory }) {
 export function Pending() {
   return (
     <p className="rise flex h-6 items-center gap-2 text-ui" aria-live="polite">
-      <span className="grid size-6 shrink-0 place-items-center rounded-md border border-border bg-card shadow-card" aria-hidden>
+      <span className="grid size-6 shrink-0 place-items-center rounded-full border border-border bg-card" aria-hidden>
         <Icons.Thinking className="size-3.5 text-foreground" />
       </span>
       <span className="shimmer-text">Thinking</span>
@@ -604,7 +604,7 @@ export function QuestionCard({
       <div className="flex flex-col gap-3">
         <Said text={entry.question} />
         {said ? (
-          <div className="ml-auto w-fit max-w-[85%] rounded-xl bg-secondary px-4 py-2 text-prose break-words whitespace-pre-wrap text-foreground md:max-w-[75%]">
+          <div className="ml-auto w-fit max-w-[85%] rounded-lg bg-secondary px-4 py-2 text-prose break-words whitespace-pre-wrap text-foreground md:max-w-[75%]">
             {answerFace(answered)}
           </div>
         ) : (

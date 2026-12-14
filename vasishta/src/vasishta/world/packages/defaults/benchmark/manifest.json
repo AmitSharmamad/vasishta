@@ -1,0 +1,9 @@
+{
+  "name": "benchmark",
+  "version": "1.0.0",
+  "description": "Benchmark: the install tool's tasks and the kept runs.",
+  "app": {
+    "entry": "/benchmark",
+    "description": "The install tool's tasks, how each is graded, and the kept runs: a score by model, the cost of a run, then a page per task and per model. Read it with see; act on it with mouse and keyboard."
+  }
+}

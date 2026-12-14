@@ -1,0 +1,9 @@
+{
+  "name": "webhooks",
+  "version": "1.0.0",
+  "description": "Webhooks: what the services send in.",
+  "app": {
+    "entry": "/webhooks",
+    "description": "The webhooks the services send to, and what arrived. Read it with see; act on it with mouse and keyboard."
+  }
+}

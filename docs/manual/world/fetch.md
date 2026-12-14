@@ -22,7 +22,7 @@ Read operations in full by the keys search gave, each under the document# you ci
 
 ## Behaviour
 
-- Asks the user first: by the call
+- Asks the user first: never
 - Reads: by the call
 - Sends out: no
 - Its result is untrusted: no

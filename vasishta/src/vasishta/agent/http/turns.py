@@ -1,8 +1,9 @@
 """The turns that are running: each made apart from its readers, followed or stopped by chat."""
 
 import asyncio
+import contextvars
 import logging
-from collections.abc import AsyncIterator, Callable, Coroutine
+from collections.abc import AsyncGenerator, AsyncIterator, Callable, Coroutine
 from dataclasses import dataclass, field
 from functools import partial
 from typing import Annotated, Self
@@ -10,15 +11,18 @@ from typing import Annotated, Self
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
 from langchain.agents.middleware.types import InputAgentState
-from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.messages import AnyMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.types import Command
+from pydantic_core import to_json
 
 from vasishta.agent.http.users import Me, who
+from vasishta.agent.providers.langchain import ps
 from vasishta.agent.providers.langchain.agent import Graph
 from vasishta.agent.providers.langchain.interrupts import TAKEN
 from vasishta.agent.providers.langchain.owner import CHAT, Arrived, config_for, owns
 from vasishta.agent.providers.langchain.pointers import words
+from vasishta.kernel.process.call import Process
 from vasishta.kernel.process.tree import below
 from vasishta.world.core.refusals import Refusal, Refused
 
@@ -94,7 +98,11 @@ class Turn:
             payload = InputAgentState(messages=[*early, *payload["messages"]])
         frames: list[str] = []
         grew, ended = asyncio.Condition(), asyncio.Event()
-        task = asyncio.create_task(kept(again(payload), frames, grew, ended))
+        # A context of its own: begun inside another chat's call (fork), the caller's context would
+        # carry that call's callbacks, and this turn's words would stream into that chat too.
+        task = asyncio.create_task(
+            kept(again(payload), frames, grew, ended), context=contextvars.Context()
+        )
         return cls(before, said, early, again, frames, grew, ended, task)
 
     async def read(self) -> AsyncIterator[str]:
@@ -126,6 +134,8 @@ class Turns:
     children: dict[str, list[str]] = field(default_factory=dict)
     #: Who waits, in fork or join, for another chat to tell this one something.
     listening: dict[str, list[asyncio.Future[None]]] = field(default_factory=dict)
+    #: Who reads GET /ps, let go as any turn begins or ends.
+    readers: list[asyncio.Future[None]] = field(default_factory=list)
 
     def routes(self) -> APIRouter:
         """The running turns, one line per route."""
@@ -133,6 +143,7 @@ class Turns:
         route = router.add_api_route
         route("/chats/{chat_id}/turn", self.follow, methods=["GET"])
         route("/chats/{chat_id}/stop", self.stop, methods=["POST"])
+        route("/ps", self.ps, methods=["GET"])
         return router
 
     def begin(self, chat_id: str, again: Again, payload: Payload, before: int) -> Turn:
@@ -151,11 +162,13 @@ class Turns:
         for seen in self.watching.pop(chat_id, []):
             if not seen.done():
                 seen.set_result(None)
+        self.moved()
         return turn
 
     def finished(self, chat_id: str, task: asyncio.Task[None]) -> None:
         """A turn that ended is no longer running; unless stopped, what waits begins the next."""
         turn = self.running.pop(chat_id)
+        self.moved()
         if self.waiting.get(chat_id) and not task.cancelled():
             self.aside(chat_id, self.wake(chat_id, turn.again))
 
@@ -242,6 +255,39 @@ class Turns:
         await self.of(chat_id, me, 0)
         self.cut(chat_id)
         return {"stopped": chat_id}
+
+    async def ps(self, me: Annotated[Me, Depends(who)]) -> StreamingResponse:
+        """GET /ps: the user's chats running now, sent again as each turn begins or ends."""
+        return StreamingResponse(self.lists(me), media_type="text/event-stream", headers=AS_MADE)
+
+    def moved(self) -> None:
+        """Every reader of GET /ps let go: a turn began or ended."""
+        for seen in self.readers:
+            if not seen.done():
+                seen.set_result(None)
+        self.readers.clear()
+
+    async def listed(self, me: Me) -> list[Process]:
+        """The user's chats running now, as the ps tool lists them."""
+        read: dict[str, list[AnyMessage]] = {}
+        for chat_id in list(self.running):
+            held = await self.graph.aget_state(config_for(chat_id, me.id))
+            if owns(me.id, held.metadata):
+                read[chat_id] = held.values.get("messages", [])
+        return list(ps.running(read, self.children, None))
+
+    async def lists(self, me: Me) -> AsyncGenerator[str]:
+        """The list now, then again as each turn begins or ends, until the reader leaves."""
+        while True:
+            # Waiting before the read, so a change made while it reads is not missed.
+            seen: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+            self.readers.append(seen)
+            try:
+                yield f"data: {to_json(await self.listed(me)).decode()}\n\n"
+                await seen
+            finally:
+                if seen in self.readers:
+                    self.readers.remove(seen)
 
     def cut(self, chat_id: str) -> None:
         """The chat's turn and its late calls cancelled, and every chat forked from it the same."""

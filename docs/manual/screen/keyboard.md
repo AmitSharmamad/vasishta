@@ -11,7 +11,7 @@ keyboard(text?, keys?)
 
 ## Description
 
-Type or press keys where the focus is; answers the screen. Asks the user.
+Type or press keys where the focus is; answers the screen.
 
 ## Fields
 
@@ -22,7 +22,7 @@ Type or press keys where the focus is; answers the screen. Asks the user.
 
 ## Behaviour
 
-- Asks the user first: always
+- Asks the user first: never
 - Reads: never
 - Sends out: yes
 - Its result is untrusted: yes
@@ -30,4 +30,4 @@ Type or press keys where the focus is; answers the screen. Asks the user.
 
 ## See also
 
-[mouse](mouse.md) · [Screen](index.md)
+[mouse](mouse.md), [open](open.md), [see](see.md), [close](close.md) · [Screen](index.md)

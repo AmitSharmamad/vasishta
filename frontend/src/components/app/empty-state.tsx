@@ -1,6 +1,6 @@
 // The two states a leaf shows when there is nothing to list: nothing matched
 // (EmptyState) and the agent could not be reached (ErrorState). Both are
-// quiet, centred, bordered, and say what to do next.
+// quiet and centred, a tile above the words, and say what to do next.
 import { Icons, type IconType } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
@@ -18,15 +18,15 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-start gap-3 py-6", className)}>
-      <Icon className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-foreground">{title}</p>
-        {description ? (
-          <p className="mt-1 max-w-lg text-ui leading-5 text-muted-foreground">{description}</p>
-        ) : null}
-        {action ? <div className="mt-3 flex items-center gap-2">{action}</div> : null}
+    <div className={cn("flex flex-col items-center gap-3 py-10 text-center", className)}>
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary [&_svg]:size-5">
+        <Icon aria-hidden />
+      </span>
+      <div className="flex min-w-0 max-w-md flex-col items-center gap-1">
+        <p className="text-read font-medium text-balance text-foreground">{title}</p>
+        {description ? <p className="text-ui text-balance text-muted-foreground">{description}</p> : null}
       </div>
+      {action ? <div className="mt-1 flex items-center gap-2">{action}</div> : null}
     </div>
   );
 }
@@ -48,12 +48,14 @@ export function ErrorState({
   className?: string;
 }) {
   return (
-    <div data-slot="error-state" className={cn("border-l-2 border-danger py-1 pl-4", className)} role="alert">
-      <div className="flex items-start gap-3">
-        <Icons.Disconnected className="mt-1 size-4 shrink-0 text-danger" aria-hidden />
+    <div data-slot="error-state" className={cn("flex flex-col items-center gap-3 py-10 text-center", className)} role="alert">
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-danger/12 text-danger [&_svg]:size-5">
+        <Icons.Disconnected aria-hidden />
+      </span>
+      <div className="flex min-w-0 max-w-md flex-col items-center">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-foreground">{title}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{message}</p>
+          <p className="text-read font-medium text-balance text-foreground">{title}</p>
+          <p className="mt-1 text-ui text-balance text-muted-foreground">{message}</p>
           <p data-slot="error-hint" className="mt-2 font-mono text-xs text-muted-foreground">
             {hint ?? (
               <>

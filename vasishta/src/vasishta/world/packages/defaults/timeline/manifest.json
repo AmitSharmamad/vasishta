@@ -1,0 +1,9 @@
+{
+  "name": "timeline",
+  "version": "1.0.0",
+  "description": "Timeline: every chat on one axis, by day.",
+  "app": {
+    "entry": "/journey",
+    "description": "Every chat on one axis, days first, a day opening into its hours, each chat opening its view; the links between chats, memories and cited documents show once one is in focus. Read it with see; act on it with mouse and keyboard."
+  }
+}

@@ -6,12 +6,11 @@
 // Any part of the app opens it with openShortcuts(); it is mounted once.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Icons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { usePrefs } from "@/lib/prefs";
 import { SHORTCUTS, keysFor, type ShortcutGroup } from "@/lib/shortcuts";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/app/search-field";
 import { Kbd } from "@/components/ui/kbd";
 
 const OPEN = "vasishta:shortcuts";
@@ -71,10 +70,7 @@ export function ShortcutsDialog() {
             {shortcuts.on ? "Every shortcut, and the keys that press it." : "Shortcuts are off. Turn them on in Settings."}
           </DialogDescription>
         </DialogHeader>
-        <span className="relative">
-          <Icons.Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" aria-hidden />
-          <Input aria-label="Search shortcuts" placeholder="Search shortcuts" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" />
-        </span>
+        <SearchField aria-label="Search shortcuts" placeholder="Search shortcuts" value={query} onChange={(e) => setQuery(e.target.value)} />
         <div className="-mx-6 min-h-0 flex-1 overflow-y-auto px-6">
           {shown.length ? null : <p className="py-6 text-center text-ui text-muted-foreground">No shortcut matches.</p>}
           {GROUPS.map((group) => {

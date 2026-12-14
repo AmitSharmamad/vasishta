@@ -42,13 +42,13 @@ DIMENSIONS = 8
 #: unless it says otherwise, and another, for what must stay apart.
 USER = UUID(int=0)
 OTHER = UUID(int=1)
-ACCOUNT = {"email": "admin@example.test", "name": "user", "password": "a long enough password"}
-OTHERS = {"email": "other@example.test", "name": "other", "password": "a long enough password"}
+ACCOUNT = {"username": "admin@example.test", "name": "user", "password": "a long enough password"}
+OTHERS = {"username": "other@example.test", "name": "other", "password": "a long enough password"}
 
 
 def login(account: dict[str, str]) -> dict[str, str]:
-    """What an account signs in with: its email and its password, the name left off."""
-    return {"email": account["email"], "password": account["password"]}
+    """What an account signs in with: its username and its password, the name left off."""
+    return {"username": account["username"], "password": account["password"]}
 
 
 async def body_of(receive: Receive) -> bytes:
@@ -136,7 +136,9 @@ def host_with(
     overrides.setdefault("window", True)  # the tests see the window whatever the env file says
     overrides.setdefault("process", True)  # and the chat tools, the same
     overrides.setdefault("inject", True)  # and memories shown unasked, the same
-    overrides.setdefault("admin_email", ACCOUNT["email"])  # the admin is the test's first user
+    overrides.setdefault(
+        "admin_username", ACCOUNT["username"]
+    )  # the admin is the test's first user
     config = load().model_copy(update=overrides)
     return Host(
         config=config,

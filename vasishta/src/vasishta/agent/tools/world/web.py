@@ -28,7 +28,7 @@ def pins(call: BaseModel) -> bool:
     return isinstance(call, WebCall) and call.pin
 
 
-TRAITS = Traits(reads=reads, sends_out=True, untrusted=True, confirms=pins)
+TRAITS = Traits(reads=reads, sends_out=True, untrusted=True, confirms=pins, reaches=pins)
 
 
 async def web[Row](

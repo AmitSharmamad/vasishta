@@ -21,7 +21,7 @@ Run sh in the sandbox; its working folder is scratch. Has ls, cat, head, wc, gre
 
 ## Behaviour
 
-- Asks the user first: by the call
+- Asks the user first: never
 - Reads: always
 - Sends out: no
 - Its result is untrusted: no

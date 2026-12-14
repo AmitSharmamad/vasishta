@@ -1,4 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#e9b25c"/>
-  <path d="M20 18 L32 46 L44 18" fill="none" stroke="#121317" stroke-width="5.5" stroke-linejoin="miter"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- The Vasishta mark, small: three flat discs rising from the tile's bottom-right corner,
+       in the rings wallpaper's colours, clipped by the tile. -->
+  <clipPath id="tile"><rect width="24" height="24" rx="5.5" /></clipPath>
+  <rect width="24" height="24" rx="5.5" fill="#1e2531" />
+  <g clip-path="url(#tile)">
+    <circle cx="15" cy="15" r="14" fill="#2f3a78" />
+    <circle cx="17.04" cy="17.04" r="9.2" fill="#a4537c" />
+    <circle cx="18.99" cy="18.99" r="4.6" fill="#f3c896" />
+  </g>
 </svg>

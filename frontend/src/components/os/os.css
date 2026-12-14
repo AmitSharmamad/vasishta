@@ -290,10 +290,11 @@ body:has([data-os-desktop]):has([data-separator="hover"][aria-orientation="horiz
   display: none;
 }
 
-/* On the desktop the top bar already names the chat, so the ground's own
-   header draws no band of its own over the background and keeps its title for
-   screen readers only; its actions (the Stage button and the rest) stay. */
+/* On the desktop the ground's own header draws no band of its own over the
+   background and keeps its title for screen readers only; its actions (the
+   Tool of Thoughts, the Stage) stay, a little way down from the screen's top. */
 [data-os-desktop] [data-os-ground] [data-slot="page-header"] {
+  padding-top: 1rem;
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

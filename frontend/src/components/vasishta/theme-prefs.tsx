@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { SettingsSection } from "@/components/app/settings-section";
 import { POINTER_SIZES } from "@/components/os/cursors";
+import { SEGMENTED, segment } from "@/components/app/segmented";
 import { ARCH_VARIABLE } from "@/components/os/look";
 import { Icons } from "@/lib/icons";
 import "./appearance-scene.css";
@@ -19,6 +20,7 @@ import { PREF_DEFAULTS, setPref, usePrefs, type Theme } from "@/lib/prefs";
 import { PHOTOS, photoOf } from "@/lib/wallpapers";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
 
 /** What can sit behind the desktop: the rings drawn for it, then the photographs. */
 const BACKGROUNDS: { value: Theme["wallpaper"]; label: string }[] = [{ value: "rings", label: "Rings" }, ...PHOTOS];
@@ -65,7 +67,7 @@ function Words<V extends string>({
   onPick: (value: V) => void;
 }) {
   return (
-    <span className="inline-flex gap-1 rounded-full bg-wash p-1">
+    <span className={SEGMENTED}>
       {choices.map((choice) => (
         <Button
           key={choice.value}
@@ -74,12 +76,7 @@ function Words<V extends string>({
           role="radio"
           aria-checked={choice.value === value}
           onClick={() => onPick(choice.value)}
-          className={cn(
-            "rounded-full px-3",
-            choice.value === value
-              ? "bg-card font-semibold text-foreground shadow-card hover:bg-card"
-              : "text-muted-foreground",
-          )}
+          className={segment(choice.value === value)}
         >
           {choice.label}
         </Button>
@@ -288,6 +285,45 @@ export function ThemePrefs() {
               choices={POINTER_SIZES.map((size) => ({ value: size, label: `${size} px` }))}
             />
           </Option>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection level={3} id="sound" title="Sound">
+        <div className={STACK}>
+          <SwitchRow
+            id="theme-sounds"
+            label="Typing and click sounds"
+            description="A mechanical keyboard's blue switch click as you type, the same for every key, and a click as you press the mouse."
+            checked={theme.sounds}
+            onChange={set("sounds")}
+          />
+          <Option id="theme-keys" label="Key sound">
+            <Words
+              value={theme.keys}
+              onPick={set("keys")}
+              choices={[
+                { value: "synthesised", label: "Synthesised" },
+                { value: "recorded", label: "Recorded blue switch" },
+              ]}
+            />
+          </Option>
+          <div className="grid gap-3">
+            <Label id="theme-volume" className="text-ui font-medium text-foreground">
+              Volume
+            </Label>
+            <div className="flex items-center gap-3">
+              <Slider
+                aria-labelledby="theme-volume"
+                min={0}
+                max={1}
+                step={0.05}
+                value={[theme.volume]}
+                onValueChange={([value]) => set("volume")(value!)}
+                className="max-w-xs"
+              />
+              <span className="w-10 text-right text-ui text-muted-foreground tabular-nums">{Math.round(theme.volume * 100)}%</span>
+            </div>
+          </div>
         </div>
       </SettingsSection>
 

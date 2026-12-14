@@ -1,4 +1,7 @@
-"""Rank: read the query, scope, one side, load and lift the hits, page. Read: documents by key."""
+"""Rank: read the query, scope, one side, load and lift the hits, page. Read: documents by key.
+
+Apps are ranked by the same sides over every installed app, with no lift.
+"""
 
 from collections import Counter
 from collections.abc import Collection
@@ -8,9 +11,12 @@ from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 
 from vasishta.host import Host
+from vasishta.world.apps.registry import address
 from vasishta.world.core.described import Document
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.services.search.call import (
+    AppHit,
+    Apps,
     FetchCall,
     Found,
     Hit,
@@ -48,6 +54,26 @@ DOCUMENTS = """
     SELECT d.id, d.key, d.searchable, d.content, d.hitl FROM world.documents d
     WHERE d.service_id = %s AND d.key = ANY(%s)
 """
+#: Every installed app in scope, the desktop's and the packages', by one side's score; ties break
+#: on the name. A scope of services keeps the apps of those services.
+APP = """
+    SELECT a.name, a.description, a.opens, a.entry, s.name AS service, {score} AS score
+    FROM world.apps a LEFT JOIN world.services s ON s.id = a.service_id
+    WHERE (%(service_ids)s::uuid[] IS NULL OR a.service_id = ANY(%(service_ids)s))
+      AND {match}
+    ORDER BY score DESC, a.name
+    LIMIT %(limit)s
+"""
+#: An app's words for the lexical side: its name, its line, and the types it opens.
+WORDS = (
+    "to_tsvector('english', a.name || ' ' || a.description || ' ' || array_to_string(a.opens, ' '))"
+)
+ASKED = "websearch_to_tsquery('english', %(query)s)"
+APPS: dict[Side, str] = {
+    "dense": APP.format(score="1 - (a.vector <=> %(vector)s::vector)", match="a.model = %(model)s"),
+    "lexical": APP.format(score=f"ts_rank_cd({WORDS}, {ASKED})", match=f"{WORDS} @@ {ASKED}"),
+    "listing": APP.format(score="0.0", match="true"),
+}
 Ranked = list[tuple[UUID, float]]
 
 
@@ -165,6 +191,45 @@ async def rank[Row](
         offset=call.offset,
         hits=page,
         vector=vector,
+    )
+
+
+async def apps[Row](host: Host, connection: AsyncConnection[Row], call: SearchCall) -> Apps:
+    """The installed apps in the scope the call or the query names, by the side the query takes."""
+    known = set() if call.services else await installed(connection)
+    query = Query.of(call.query, known)
+    names = call.services or list(query.named)
+    taken = chosen(query)
+    vector = (await host.embed([query.text]))[0] if taken == "dense" else None
+    values = {
+        "service_ids": await scope(connection, names),
+        "query": query.text,
+        "vector": None if vector is None else str(vector),
+        "model": host.config.embedder.model,
+        "limit": REACH,
+    }
+    async with connection.cursor(row_factory=dict_row) as cursor:
+        await cursor.execute(APPS[taken], values)
+        hits = [
+            AppHit(
+                id=row["name"],
+                service=row["service"],
+                description=row["description"],
+                opens=row["opens"],
+                address=address(row["entry"]),
+                score=round(float(row["score"]), DECIMALS),
+            )
+            for row in await cursor.fetchall()
+        ]
+    page = hits[call.offset : call.offset + call.limit]
+    return Apps(
+        query=call.query,
+        side=taken,
+        services=names,
+        count=len(page),
+        total=len(hits),
+        offset=call.offset,
+        hits=page,
     )
 
 

@@ -13,7 +13,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SEGMENTED, segment } from "@/components/app/segmented";
+import { SearchField } from "@/components/app/search-field";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +22,6 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Icons } from "@/lib/icons";
 import { Menu, copyItem } from "@/components/app/menu";
 import { FRAMES, PLACES, atPlace, type Frame, type View } from "./apps";
 import { appOf } from "./links";
@@ -78,7 +78,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
   return (
     <div className="flex min-h-0 flex-1">
       {side.length ? (
-        <nav aria-label="Places" className="flex w-52 shrink-0 flex-col gap-1 overflow-y-auto bg-card p-2 shadow-[1px_0_0_0_var(--border)] max-md:hidden">
+        <nav aria-label="Places" data-places="sidebar" className="flex w-56 shrink-0 flex-col gap-1 overflow-y-auto bg-card p-2 shadow-[1px_0_0_0_var(--border)] max-md:hidden">
           {side.map(({ href: to, label, Icon }) => {
             const on = sideAt(to);
             const follow = () => (placed || kept ? router.push(to) : goTo(to));
@@ -110,7 +110,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
       <div className="flex min-w-0 flex-1 flex-col">
         {/* On a phone the sidebar is hidden, so the places ride a row across the top. */}
         {placed ? (
-          <nav aria-label="Places" className="flex shrink-0 gap-1 overflow-x-auto px-3 py-2 shadow-[inset_0_-1px_0_0_var(--border)] md:hidden">
+          <nav aria-label="Places" data-places="sidebar" className="flex shrink-0 gap-1 overflow-x-auto px-3 py-2 shadow-[inset_0_-1px_0_0_var(--border)] md:hidden">
             {PLACES.map(({ href: to, label, Icon }) => (
               <Button
                 key={to}
@@ -131,7 +131,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
             {frame.filter ? <Filter key={here?.href ?? path} value={search?.get(frame.filter) ?? ""} onSettle={(q) => router.replace(withParam(frame.filter!, q))} /> : null}
             <span className="flex-1" />
             {views ? (
-              <div role="group" aria-label="Show" className="flex shrink-0 rounded-md bg-secondary p-1">
+              <div role="group" aria-label="Show" className={SEGMENTED}>
                 {views.map(({ href: to, label }) => (
                   <Button
                     key={to}
@@ -139,7 +139,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
                     size="xs"
                     aria-pressed={to === here?.href}
                     onClick={() => goTo(to)}
-                    className={cn("px-2", to === here?.href ? "bg-background text-foreground shadow-card hover:bg-background" : "text-muted-foreground")}
+                    className={segment(to === here?.href)}
                   >
                     {label}
                   </Button>
@@ -165,7 +165,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
               </DropdownMenu>
             ) : null}
             {view ? (
-              <div role="group" aria-label="View" className="flex rounded-md bg-secondary p-1">
+              <div role="group" aria-label="View" className={SEGMENTED}>
                 {(["grid", "list"] as const).map((v) => (
                   <Button
                     key={v}
@@ -173,7 +173,7 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
                     size="xs"
                     aria-pressed={v === view}
                     onClick={() => router.replace(withParam("view", v === frame.view ? "" : v))}
-                    className={cn("px-2", v === view ? "bg-background text-foreground shadow-card hover:bg-background" : "text-muted-foreground")}
+                    className={segment(v === view)}
                   >
                     {v === "grid" ? "Grid" : "List"}
                   </Button>
@@ -199,9 +199,6 @@ function Filter({ value, onSettle }: { value: string; onSettle: (q: string) => v
     return () => clearTimeout(timer);
   }, [text, value, onSettle]);
   return (
-    <span className="relative">
-      <Icons.Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint" aria-hidden />
-      <Input aria-label="Filter" placeholder="Filter" value={text} onChange={(e) => setText(e.target.value)} className="h-8 w-60 pl-8" />
-    </span>
+    <SearchField aria-label="Filter" placeholder="Filter" value={text} onChange={(e) => setText(e.target.value)} className="w-60" />
   );
 }

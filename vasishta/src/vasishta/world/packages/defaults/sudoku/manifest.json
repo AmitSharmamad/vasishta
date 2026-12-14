@@ -1,0 +1,9 @@
+{
+  "name": "sudoku",
+  "version": "1.0.0",
+  "description": "Sudoku at three levels.",
+  "app": {
+    "entry": "/sudoku",
+    "description": "Sudoku with a number pad beside the grid. Click a cell, then a digit on the pad, or type 1 to 9; arrow keys move, Backspace erases, N switches to notes. A digit that clashes with its row, column or box shows in red."
+  }
+}

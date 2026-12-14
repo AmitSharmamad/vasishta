@@ -53,16 +53,20 @@ CREATE TABLE world.apps (
     default_for text[]      NOT NULL DEFAULT '{}',
     control     jsonb,
     version     text,
-    origin      text        NOT NULL DEFAULT 'desktop' CHECK (origin IN ('desktop', 'package')),
+    origin      text        NOT NULL DEFAULT 'desktop' CHECK (origin IN ('desktop', 'package', 'default')),
     entry       text,
+    icon        text,
+    service_id  uuid        REFERENCES world.services ON DELETE SET NULL,
     model       text        NOT NULL,
     vector      vector      NOT NULL,
     updated_at  timestamptz NOT NULL DEFAULT now()
 );
-COMMENT ON COLUMN world.apps.origin IS 'desktop: declared by the frontend and registered at boot; package: installed from a .agent file, with its version and the entry file its window loads';
+COMMENT ON COLUMN world.apps.origin IS 'desktop: declared by the frontend and registered at boot; package: installed from a .agent file, with its version and the entry file its window loads; default: a package the server ships and installs at boot, which nobody uninstalls';
 COMMENT ON COLUMN world.apps.opens IS 'types the app handles: a MIME type (application/pdf), an extension (chart.json), or a link''s host (youtube.com)';
 COMMENT ON COLUMN world.apps.default_for IS 'the types this app opens by default, one app per type; the user''s own choice overrides it';
 COMMENT ON COLUMN world.apps.control IS 'the commands an app accepts and the state it reports, for an app the agent drives; null when it only opens';
+COMMENT ON COLUMN world.apps.icon IS 'a package''s icon, a file beside its entry; null when it brought none and the desktop draws its own';
+COMMENT ON COLUMN world.apps.service_id IS 'the service the same package installed; null for the desktop''s apps, an app alone, or once the service is uninstalled on its own';
 CREATE INDEX apps_by_type ON world.apps USING gin (opens);
 
 -- How each service is proven on each path, and the secrets.

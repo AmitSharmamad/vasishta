@@ -1,20 +1,9 @@
-// Permission modes: whether a non-kernel tool call runs, or first asks the
-// person. The mode rides every turn request (`permission_mode`), Manual unless
-// the person picked another; a request without one (a loop turn, an older
-// client) gets the agent's VASISHTA_PERMISSION_MODE. A paused turn arrives as the
+// Pauses: a tool call whose tool says it confirms asks the user first; the
+// server decides which, by the tool's traits. A paused turn arrives as the
 // `permission` event (or a pending interrupt carrying `action_requests`) —
 // LangChain's HITL request: every call of one model step that needs a say,
 // together. The resume carries one approve | reject per call, in order, to
 // POST /chats/{id}.
-
-// Two modes: Manual and Auto. Bypass was ruled out; a stored "bypass" reads as Manual (permissionModeOf).
-export const PERMISSION_MODES = ["manual", "auto"] as const;
-export type PermissionMode = (typeof PERMISSION_MODES)[number];
-
-export const PERMISSION_FACE: Record<PermissionMode, { label: string; hint: string }> = {
-  auto: { label: "Auto", hint: "Reads run, writes ask first" },
-  manual: { label: "Manual", hint: "Every tool call asks first" },
-};
 
 export type PermissionDecision = "approve" | "reject";
 
@@ -37,10 +26,6 @@ const DEFAULT_DESCRIPTIONS = ["Tool call needs your approval", "Tool execution r
 export function reviewOf(description: unknown): string | undefined {
   const text = typeof description === "string" ? description.trim() : "";
   return text && !DEFAULT_DESCRIPTIONS.some((stock) => text.startsWith(stock)) ? text : undefined;
-}
-
-export function permissionModeOf(value: unknown): PermissionMode | null {
-  return PERMISSION_MODES.includes(value as PermissionMode) ? (value as PermissionMode) : null;
 }
 
 /** The calls a HITL request names, in the order the decisions must come back. */

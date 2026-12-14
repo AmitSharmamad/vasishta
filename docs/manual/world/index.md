@@ -15,6 +15,7 @@ A service is one installed thing of the user's, under a name:
     contract: the call's shape, every parameter and its type;
     hitl: whether a call on it asks the user first.
 A service is installed from a spec of its flavour, or from a package. A service that is not installed does not exist.
+A package may also bring an app, app#name: the window the user works the service in. The desktop has its own apps too, with no service. search with kind app finds every app, each with its service if it has one; act through the service's documents unless the user asks for the screen.
 
 An executor is the tool of one flavour. It is dumb: it takes the service's address and sign-in from the server, sends exactly the call you write, and returns what came back, whole. All it knows of a service is what you write from its documents; a service's documents say which executor calls it.
 web is an executor whose service is the engine pinned to it.
@@ -37,7 +38,7 @@ Rules:
 | [search](search.md) | Search the installed services' documents by meaning. |
 | [fetch](fetch.md) | Read operations in full by the keys search gave, each under the document# you cite. |
 | [install](install.md) | Install services from specs, one tool a batch, or .agent packages. |
-| [update](update.md) | Replace installed services' documents from new specs, written as install says. |
+| [update](update.md) | Replace installed services' documents from new specs, each written to /protocols/<tool>/schema.json. |
 | [uninstall](uninstall.md) | Remove services and packages with all they brought: documents, sign-in, credentials, webhooks, events, notifications, a package's app. |
 | [rest](rest.md) | Send a REST call to an installed service, as its contract says. |
 | [grpc](grpc.md) | Send a gRPC call to an installed service, as its contract says: a name under types stands for that type's fields, and a name ending in ? may be left out. |

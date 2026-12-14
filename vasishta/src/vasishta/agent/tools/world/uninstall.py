@@ -28,7 +28,7 @@ def always(call: BaseModel) -> bool:
     return isinstance(call, UninstallCall)
 
 
-TRAITS = Traits(reads=never, sends_out=False, untrusted=False, confirms=always)
+TRAITS = Traits(reads=never, sends_out=False, untrusted=False, confirms=always, reaches=always)
 
 
 class Outcome(BaseModel):

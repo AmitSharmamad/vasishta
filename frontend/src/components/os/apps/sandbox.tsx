@@ -131,7 +131,7 @@ export function SandboxBrowser({ files, apps = [] }: { files: FileRow[]; apps?: 
         ) : null
       }
     >
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-6 max-md:p-4">
         {list.length && view === "list" ? (
           <Table>
             <TableHeader>
@@ -171,7 +171,7 @@ export function SandboxBrowser({ files, apps = [] }: { files: FileRow[]; apps?: 
                   aria-pressed={f.path === chosen}
                   className={cn(
                     "h-auto w-full min-w-0 flex-col justify-start gap-2 overflow-hidden rounded-lg px-2 py-2 font-normal whitespace-normal",
-                    f.path === chosen && "bg-info/15 ring-1 ring-info/40 hover:bg-info/15",
+                    f.path === chosen && "bg-primary/15 ring-1 ring-primary/40 hover:bg-primary/15",
                   )}
                 >
                   {f.view ? (

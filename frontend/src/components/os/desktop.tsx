@@ -31,7 +31,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import type { ChatRow } from "@/lib/agent";
+import type { AppRow, ChatRow } from "@/lib/agent";
 import { EmbeddedChat, type ModelChoices } from "@/components/chat/console";
 import { FILES } from "@/components/chat/render/files";
 import { RenderWindow, type OpenWindow } from "@/components/chat/render/session";
@@ -42,6 +42,10 @@ import { useInstall } from "@/lib/installs";
 import { usePrefs } from "@/lib/prefs";
 import { usePause } from "@/lib/pauses";
 import { Cursor } from "@/atty/cursor";
+import { newId, report, serve, showsOf, type Opening, type Shown } from "@/atty/windows";
+import { docHref } from "@/lib/search-url";
+import { viewOf } from "@/lib/files";
+import { useSounds } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,6 +53,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { APPS, DOCK, PACKAGES, PLACES, TILE_APPS, appFor, inSettings, packageLabel, windowOf, type App } from "./apps";
 import { DEFAULT_APPS, appHref, itemName, remember, type AppView } from "./apps/media";
+import { appAddress } from "./apps/registry";
 import { appOf, catchLinks, chatHref, routeOf, type Route } from "./links";
 import { Banner, WorkingPill, useWaiting } from "./banner";
 import { ClockMenu } from "./clock-menu";
@@ -60,6 +65,8 @@ import { DesktopOpen } from "./open";
 import { Menu, type MenuItem } from "@/components/app/menu";
 import { InstallPill, InstallWindow } from "./install-window";
 import { usePackages } from "./packages";
+import { AgentPane, PANE_WIDTH } from "./agent-pane";
+import { packageFor, packageHref } from "./apps/open-with";
 import { PauseWindow } from "./pause-window";
 import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
@@ -71,7 +78,31 @@ import { photoOf } from "@/lib/wallpapers";
 import type { Snap } from "./snap-layouts";
 
 /** One window: where it opened, where it is now, and an address the desktop last sent it to. */
-type Win = { id: number; start: string; at: string; goTo?: { href: string; n: number }; z: number; hidden: boolean; title: string; name?: string; snap?: Snap };
+/** A window: `key` names it to the agent (atty/windows.ts); `agent` when the agent's open opened it, `by` the
+ *  chat that asked, `taken` once the user has taken it over in the agent's pane (agent-pane.tsx). */
+type Win = { id: number; key: string; agent?: boolean; by?: string; taken?: boolean; shows?: string | null; start: string; at: string; goTo?: { href: string; n: number }; z: number; hidden: boolean; title: string; name?: string; snap?: Snap };
+
+/** The address a window opens on for what the agent's open found (atty/windows.ts); null when no app opens it. */
+function hrefOf(opening: Opening, packages: AppRow[]): string | null {
+  if (opening.kind === "file") {
+    const file = { path: opening.id, name: opening.id.slice(opening.id.lastIndexOf("/") + 1), content_type: "" };
+    const own = packageFor(packages, file);
+    const view = viewOf(file);
+    if (own) return packageHref(own, file);
+    return view && view in DEFAULT_APPS ? appHref(view as AppView, { type: view, props: { path: file.path, name: file.name } }) : null;
+  }
+  const chat = opening.chat ?? opening.id;
+  const at = opening.chat ? `&at=${encodeURIComponent(opening.id)}` : "";
+  const hrefs: Record<string, string> = {
+    chat: `/chats?chat=${encodeURIComponent(chat)}${at}`,
+    memory: appHref("Memory", { type: "Memory", props: { id: opening.id } }),
+    document: docHref({ id: opening.id }),
+    timer: `/clock/${encodeURIComponent(opening.id)}`,
+    // A default package answers its desktop address; any other app, its name.
+    app: opening.id.startsWith("/") ? opening.id : appAddress(opening.id),
+  };
+  return hrefs[opening.chat ? "chat" : opening.kind] ?? null;
+}
 
 /** Bring one window to the front, shown. */
 function raise(all: Win[], id: number): Win[] {
@@ -108,6 +139,7 @@ export function Desktop({
 }) {
   const router = useRouter();
   useDesktopLook();
+  useSounds();
   const { theme } = usePrefs();
   /** The bar from a tablet up: a button a window, by name, as a Linux panel's; on a phone, a tab an app. */
   const named = useWide();
@@ -120,7 +152,7 @@ export function Desktop({
   const [locked, setLocked] = useState(false);
   /** About Vasishta, or its makers, open from the system menu. */
   const [about, setAbout] = useState<"none" | "about" | "makers">("none");
-  const [who, setWho] = useState<{ name: string; email: string } | null>(null);
+  const [who, setWho] = useState<{ name: string; username: string } | null>(null);
   const [switching, setSwitching] = useState<number | null>(null);
   const switchAt = useRef<number | null>(null);
   const viewer = useViewer();
@@ -143,7 +175,7 @@ export function Desktop({
     let alive = true;
     fetch("/api/agent/me")
       .then((res) => (res.ok ? res.json() : null))
-      .then((me: { name: string; email: string } | null) => alive && setWho(me))
+      .then((me: { name: string; username: string } | null) => alive && setWho(me))
       .catch(() => {});
     return () => {
       alive = false;
@@ -175,7 +207,7 @@ export function Desktop({
           return raise(all.map((w) => (w.id === open.id ? { ...w, goTo: sent } : w)), open.id);
         }
         const id = Math.max(0, ...all.map((w) => w.id)) + 1;
-        return raise([...all, { id, start: route.href, at: route.href, z: 0, hidden: false, title: "" }], id);
+        return raise([...all, { id, key: newId(), start: route.href, at: route.href, z: 0, hidden: false, title: "" }], id);
       });
     },
     [],
@@ -269,6 +301,17 @@ export function Desktop({
     }, 0);
     return () => clearTimeout(timer);
   }, [go]);
+  /** New chat, from the bar, the menu or Ctrl Shift O, where you are: a new tab in the Chats
+   *  window in front, else the chat on the ground begun again and the desktop shown. */
+  const newChat = useCallback(() => {
+    const top = [...wins].sort((a, b) => b.z - a.z).find((w) => !w.hidden);
+    if (top && windowOf(top.at) === windowOf("/chats")) {
+      go({ kind: "chat", chat: null, hash: "" });
+      return;
+    }
+    setTalk((t) => (t.id ? { id: null, n: t.n + 1 } : t));
+    setWins(minimised);
+  }, [wins, go]);
   useEffect(() => {
     // The desktop's shortcuts, from the one list (lib/shortcuts.ts), each asked at the press
     // whether it's on: the app's own (Settings, New chat, Manual) open here, as windows or a
@@ -303,7 +346,7 @@ export function Desktop({
         go({ kind: "window", href: "/chats" }, false, false);
       } else if (shortcut.id === "new-chat") {
         event.preventDefault();
-        go({ kind: "chat", chat: null, hash: "" });
+        newChat();
       } else if (shortcut.id === "apps") {
         event.preventDefault();
         setOver((o) => (o === "apps" ? "none" : "apps"));
@@ -337,12 +380,12 @@ export function Desktop({
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
     };
-  }, [go, router]);
+  }, [go, newChat, router]);
 
   /** A right click on the ground itself, never on what the chat holds. */
   const bare = (target: Element) => !target.closest("a, button, pre, code, [data-os-window], [data-os-dock]");
   const menuItems: MenuItem[] = [
-    { label: "New chat", Icon: Icons.NewChat, onSelect: () => go({ kind: "chat", chat: null, hash: "" }) },
+    { label: "New chat", Icon: Icons.NewChat, onSelect: newChat },
     { label: "Open Files", Icon: Icons.Folder, onSelect: () => open("/sandbox") },
     { label: "Open Terminal", Icon: Icons.Bash, onSelect: () => open("/terminal") },
     "rule",
@@ -374,6 +417,59 @@ export function Desktop({
     : null;
   const front = frontWin?.id;
   const focus = (id: number) => setWins((all) => raise(all, id));
+  /** The windows in the agent's pane, as they opened, and the one on top of it. */
+  const docked = wins.filter((w) => w.agent && !w.hidden);
+  const paneFront = [...docked].sort((a, b) => b.z - a.z)[0]?.key ?? null;
+  // The windows as the agent's open, see and close reach them: the list each render, the moves while mounted.
+  const shownToAgent: Shown[] = order.map((w) => ({
+      id: w.key,
+      app: appFor(w.at).label,
+      shows: w.shows === undefined ? showsOf(w.at) : w.shows,
+      title: itemName(w.at) || w.name || w.title || appFor(w.at).label,
+      state: w.hidden ? "minimised" : w.id === front ? "front" : "open",
+      opened_by: w.agent ? "agent" : "user",
+  }));
+  const packagesRef = useRef(packages);
+  const winsRef = useRef(wins);
+  useEffect(() => {
+    packagesRef.current = packages;
+    winsRef.current = wins;
+    report(shownToAgent);
+  });
+  useEffect(() => {
+    serve({
+      open: (opening) => {
+        if (opening.kind === "window") {
+          const one = winsRef.current.find((w) => w.key === opening.id);
+          if (one) setWins((all) => raise(all, one.id));
+          return one ? one.key : null;
+        }
+        const href = hrefOf(opening, packagesRef.current);
+        const route = href ? routeOf(new URL(href, window.location.origin)) : null;
+        if (route?.kind !== "window") return null;
+        const key = newId();
+        setWins((all) => {
+          const was = [...all].sort((a, b) => b.z - a.z).find((w) => !w.hidden);
+          const id = Math.max(0, ...all.map((w) => w.id)) + 1;
+          const made = { id, key, agent: true, by: opening.by ?? undefined, start: route.href, at: route.href, z: 0, hidden: false, title: "" };
+          const opened = raise([...all, made], id);
+          // Behind the window in front: it keeps the front, so the user's work stays where it was.
+          return was ? raise(opened, was.id) : opened;
+        });
+        return key;
+      },
+      close: (key) => setWins((all) => closing(all, (w) => w.key === key)),
+      raise: (key) => {
+        const was = [...winsRef.current].sort((a, b) => b.z - a.z).find((w) => !w.hidden)?.key ?? null;
+        setWins((all) => {
+          const one = all.find((w) => w.key === key);
+          return one ? raise(all, one.id) : all;
+        });
+        return was;
+      },
+    });
+    return () => serve(null);
+  }, []);
   const running = (href: string) => wins.some((w) => appOf(w.at) === appOf(href));
   /** The apps open in a window that the dock has no tile for, one each, in the order they opened. */
   const opened = [...new Map(wins.filter((w) => !inSettings(w.at) && !DOCKED.has(appOf(w.at))).map((w) => [appOf(w.at), appFor(w.at)])).values()];
@@ -419,7 +515,9 @@ export function Desktop({
       <Icon />
     </DockTile>
   );
-  /** Vasishta's bar: each app the dock keeps, in its place whether open or not, then every window in the order it opened. */
+  /** The windows of apps the dock does not keep: those the bar gives a button of their own. */
+  const unkept = wins.filter((w) => !KEPT.some((app) => windowOf(app.href) === windowOf(w.at)));
+  /** Vasishta's bar: each app the dock keeps, in its place whether open or not, its windows behind it; then every other window in the order it opened. */
   const windows = (
     <Dock>
       {KEPT.map((app) => (
@@ -427,14 +525,15 @@ export function Desktop({
           key={app.label}
           label={app.label}
           running={wins.some((w) => windowOf(w.at) === windowOf(app.href))}
+          front={!!frontWin && windowOf(frontWin.at) === windowOf(app.href)}
           onClick={() => open(app.href)}
           menu={tileMenu(app.href, app.label)}
         >
           <app.Icon />
         </DockTile>
       ))}
-      {wins.length ? <span className="mx-1 my-auto h-6 w-px shrink-0 bg-border" aria-hidden /> : null}
-      {wins.map((w) => windowTile(w, KEPT.find((app) => windowOf(app.href) === windowOf(w.at)) ?? appFor(w.at), true))}
+      {unkept.length ? <span className="mx-1 my-auto h-6 w-px shrink-0 bg-border" aria-hidden /> : null}
+      {unkept.map((w) => windowTile(w, appFor(w.at), true))}
     </Dock>
   );
   /** The apps, inside the bar: each window by name from a tablet up, a tab an app on a phone. */
@@ -551,13 +650,21 @@ export function Desktop({
                   <Icons.AppGrid />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="top">Apps</TooltipContent>
+              <TooltipContent side="bottom">Apps</TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="flex">{search}</span>
               </TooltipTrigger>
-              <TooltipContent side="top">Search or ask · Ctrl K</TooltipContent>
+              <TooltipContent side="bottom">Search or ask · Ctrl K</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon-lg" aria-label="New chat" onClick={newChat}>
+                  <Icons.NewChat />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">New chat · Ctrl Shift O</TooltipContent>
             </Tooltip>
             <span className="mx-1 h-6 w-px shrink-0 bg-border" aria-hidden />
           </>
@@ -594,16 +701,10 @@ export function Desktop({
           data-os-ground
           // A click on the desktop itself brings it forward: every window minimises, none closes.
           onPointerDown={() => wins.some((w) => !w.hidden) && home()}
-          className="absolute inset-0 isolate flex flex-col max-md:bottom-15 [&_.h-dvh]:h-full"
-          // The stage's panel takes its width from the chat too, as it does from the windows.
-          style={beside}
+          className="absolute inset-0 isolate flex flex-col transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none max-md:bottom-15 max-md:right-0! [&_.h-dvh]:h-full"
+          // The stage's panel takes its width from the chat too, as it does from the windows; so does the agent's pane.
+          style={docked.length ? { right: PANE_WIDTH } : beside}
         >
-          {talk.id ? (
-            <Button variant="ghost" size="sm" onClick={() => setTalk({ id: null, n: talk.n + 1 })} className="absolute top-2 left-2 z-30 text-muted-foreground">
-              <Icons.NewChat aria-hidden />
-              New chat
-            </Button>
-          ) : null}
           {/* The chat on the ground, as the Chats app draws a new one: it stays mounted under the windows. */}
           <EmbeddedChat key={talk.n} chat={null} models={models} prompt={prompt} onChat={(id) => setTalk((t) => ({ ...t, id }))} />
         </main>
@@ -615,6 +716,16 @@ export function Desktop({
           )}
           style={beside}
         >
+          <AgentPane
+            tabs={docked.map((w) => ({ key: w.key, title: itemName(w.at) || w.name || w.title || appFor(w.at).label, app: appKeyOf(w.at), taken: Boolean(w.taken) }))}
+            front={paneFront}
+            waiting={waiting !== null}
+            onRaise={(key) => setWins((all) => raise(all, all.find((w) => w.key === key)!.id))}
+            onStop={() => {
+              for (const chat of new Set(docked.flatMap((w) => (w.by ? [w.by] : []))))
+                void fetch(`/api/agent/chats/${encodeURIComponent(chat)}/stop`, { method: "POST" }).catch(() => null);
+            }}
+          />
           {wins.map((w) => (
             <OsWindow
               key={w.id}
@@ -623,10 +734,15 @@ export function Desktop({
               z={w.z}
               hidden={w.hidden}
               place={w.id}
+              windowKey={w.key}
+              docked={Boolean(w.agent) && !w.hidden}
+              taken={w.taken}
+              onTake={() => !w.taken && setWins((all) => all.map((o) => (o.id === w.id ? { ...o, taken: true } : o)))}
               focused={w.id === front}
               onFocus={() => front !== w.id && focus(w.id)}
               onTitle={(title) => setWins((all) => (all.some((o) => o.id === w.id && o.title !== title) ? all.map((o) => (o.id === w.id ? { ...o, title } : o)) : all))}
               onName={(name) => setWins((all) => (all.some((o) => o.id === w.id && o.name !== name) ? all.map((o) => (o.id === w.id ? { ...o, name } : o)) : all))}
+              onShows={(shows) => setWins((all) => (all.some((o) => o.id === w.id && o.shows !== shows) ? all.map((o) => (o.id === w.id ? { ...o, shows } : o)) : all))}
               onPlace={(at) => setWins((all) => (all.some((o) => o.id === w.id && o.at !== at) ? all.map((o) => (o.id === w.id ? { ...o, at } : o)) : all))}
               onSnap={(snap) => setWins((all) => (all.some((o) => o.id === w.id && (o.snap ?? "free") !== snap) ? all.map((o) => (o.id === w.id ? { ...o, snap } : o)) : all))}
               onHide={() => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, hidden: true } : o)))}
@@ -686,7 +802,7 @@ export function Desktop({
       <AboutDialog open={about === "about"} onOpenChange={(o) => setAbout(o ? "about" : "none")} onMakers={() => setAbout("makers")} />
       <MakersDialog open={about === "makers"} onOpenChange={(o) => setAbout(o ? "makers" : "none")} onBack={() => setAbout("about")} />
       <Cursor />
-      {locked ? <LockScreen who={who?.name ?? null} email={who?.email ?? null} onUnlock={() => setLocked(false)} /> : null}
+      {locked ? <LockScreen who={who?.name ?? null} username={who?.username ?? null} onUnlock={() => setLocked(false)} /> : null}
     </div>
     </RenderWindow.Provider>
     </DesktopOpen.Provider>
@@ -798,7 +914,6 @@ function DockTile({
           >
             {children}
           </span>
-          {shown ? <span className="min-w-0 truncate">{shown.name}</span> : null}
           {running || front ? (
             <span
               aria-hidden
@@ -815,7 +930,7 @@ function DockTile({
         </Button>
       </TooltipTrigger>
       </Menu>
-      <TooltipContent side="top">{said}</TooltipContent>
+      <TooltipContent side="bottom">{said}</TooltipContent>
     </Tooltip>
   );
 }

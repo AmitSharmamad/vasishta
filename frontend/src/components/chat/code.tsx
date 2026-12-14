@@ -57,7 +57,7 @@ export function Clamp({ children, long }: { children: ReactNode; long: boolean }
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-card to-transparent" />
       ) : null}
       <div className={cn("flex justify-center", all ? "pt-2" : "absolute inset-x-0 bottom-1")}>
-        <Button variant="outline" size="xs" onClick={() => setAll((v) => !v)} className="rounded-full bg-card">
+        <Button variant="link" size="xs" onClick={() => setAll((v) => !v)} aria-expanded={all} className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground">
           {all ? "Show less" : "Show all"}
         </Button>
       </div>

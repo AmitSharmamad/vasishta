@@ -15,6 +15,7 @@ import type { Charts, Check, Count, Differs, Held, Part, Run, Service, Task } fr
 import { Icons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/app/empty-state";
+import { SEGMENTED, segment } from "@/components/app/segmented";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -865,24 +866,21 @@ function ModelPage({ task, runs, at }: { task: Task; runs: Run[]; at: number }) 
     <article className="mx-auto flex max-w-7xl flex-col gap-4">
       <Top back={address(task.id)} to={titleOf(task)} title={run.model}>
         {runs.length > 1 ? (
-          <nav aria-label="Runs" className="flex rounded-md bg-secondary p-0.5 text-ui">
+          <nav aria-label="Runs" className={SEGMENTED}>
             {runs.map((one, i) => (
               <Link
                 key={one.run}
                 href={address(task.id, one.model, i + 1)}
                 scroll={false}
                 aria-current={i === at ? "page" : undefined}
-                className={cn(
-                  "rounded-sm px-3 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  i === at ? "bg-background font-medium shadow-card" : "text-muted-foreground hover:text-foreground",
-                )}
+                className={segment(i === at)}
               >
                 Run {i + 1}
               </Link>
             ))}
           </nav>
         ) : null}
-        <b className="text-2xl font-semibold">{pct(score(run))}</b>
+        <b className="type-h1">{pct(score(run))}</b>
       </Top>
       <div className="flex flex-col gap-3 pb-2">
         <RunBar run={run} task={task} />

@@ -1,6 +1,6 @@
 [
   {
-    "name": "Preview",
+    "name": "Gallery",
     "description": "Opens a PDF or an image: pages, thumbnails, zoom, search and text selection for a PDF; zoom and pan for an image.",
     "opens": [
       "application/pdf",
@@ -47,6 +47,28 @@
       "xls",
       "xlsb",
       "ods"
+    ],
+    "control": null
+  },
+  {
+    "name": "Documents",
+    "description": "Opens a Word document read-only, page by page as it prints: styles, tables, pictures, headers and footnotes.",
+    "opens": [
+      "docx"
+    ],
+    "default_for": [
+      "docx"
+    ],
+    "control": null
+  },
+  {
+    "name": "Slides",
+    "description": "Opens a PowerPoint deck read-only, slide by slide: layouts, pictures, tables and charts.",
+    "opens": [
+      "pptx"
+    ],
+    "default_for": [
+      "pptx"
     ],
     "control": null
   },
@@ -137,29 +159,13 @@
     "control": null
   },
   {
-    "name": "YouTube",
-    "description": "Plays a YouTube video, music or song from its link.",
+    "name": "Charts",
+    "description": "A chart drawn by chart.js from a JSON file of chart.js's own configuration (type, data, options), any type chart.js draws; opened with Open with, since Text Editor opens JSON by default.",
     "opens": [
-      "youtube.com",
-      "youtu.be"
+      "application/json",
+      "json"
     ],
-    "default_for": [
-      "youtube.com",
-      "youtu.be"
-    ],
-    "control": null
-  },
-  {
-    "name": "Maps",
-    "description": "A Google map: a place searched and pinned, a route between two points, or a point centered.",
-    "opens": [
-      "maps.google.com",
-      "google.com/maps"
-    ],
-    "default_for": [
-      "maps.google.com",
-      "google.com/maps"
-    ],
+    "default_for": [],
     "control": null
   }
 ]

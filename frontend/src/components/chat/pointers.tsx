@@ -19,6 +19,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -117,9 +118,12 @@ const PointerContext = createContext<{
 
 export function PointerProvider({
   entries,
+  at,
   children,
 }: {
   entries: Entry[];
+  /** A hash to jump to once it is in the transcript, as a chip's click jumps. */
+  at?: string;
   children: ReactNode;
 }) {
   const [target, setTarget] = useState<Target>(null);
@@ -162,6 +166,13 @@ export function PointerProvider({
       hidden: hiddenBy(order, foldsOf(entries)),
     };
   }, [entries]);
+  // The agent's open of a message or result: one jump, once it is in the transcript.
+  const jumpedTo = useRef<string | null>(null);
+  useEffect(() => {
+    if (!at || jumpedTo.current === at || !known.has(at)) return;
+    jumpedTo.current = at;
+    setTarget((t) => ({ hash: at, n: (t?.n ?? 0) + 1 }));
+  }, [at, known]);
   const value = useMemo(
     () => ({
       known,

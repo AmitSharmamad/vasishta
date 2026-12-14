@@ -108,6 +108,23 @@ def test_a_named_file_the_zip_lacks_refuses() -> None:
     assert refused(packed(manifest(), without_entry)).message == "the package has no app/index.html"
 
 
+def test_an_icon_is_a_file_under_app_that_the_zip_carries() -> None:
+    outside = {**APP, "icon": "icon.svg"}
+    assert "icon is a file under app/" in refused(packed(manifest(app=outside))).message
+    missing = {**APP, "icon": "app/icon.svg"}
+    assert refused(packed(manifest(app=missing))).message == "the package has no app/icon.svg"
+
+
+def test_an_app_may_say_how_it_works_and_name_a_desktop_address_with_no_file() -> None:
+    told = {**APP, "description": "Click a cell.", "opens": [], "default_for": []}
+    package = opened(packed(manifest(app=told)), LIMIT)
+    assert package.manifest.app is not None
+    assert package.manifest.app.description == "Click a cell."
+    routed = {"entry": "/chess"}
+    assert opened(packed(manifest(service=None, app=routed), {}), LIMIT).app == {}
+    assert "or a desktop address" in refused(packed(manifest(app={"entry": "chess"}))).message
+
+
 def test_a_service_file_keeps_the_described_shape() -> None:
     bad = {**SERVICE, "documents": []}
     files = {**FILES, "service/service.json": json.dumps(bad).encode()}

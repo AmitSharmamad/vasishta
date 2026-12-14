@@ -21,7 +21,7 @@ import type { Help, HelpBook, HelpNode, HelpPage } from "@/lib/help";
 import { Icons, type IconType } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/app/search-field";
 import { EmptyState } from "@/components/app/empty-state";
 import { Prose } from "@/components/vasishta/markdown";
 
@@ -119,7 +119,7 @@ export function HelpApp({ help }: { help: Help | null }) {
   return (
     <div className="flex h-full min-h-0">
       {/* The parts down the left, as every app keeps its places: Index, then each section's parts. */}
-      <nav aria-label="Manual" className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto bg-card p-2 shadow-[1px_0_0_0_var(--border)] max-md:hidden">
+      <nav aria-label="Manual" data-places="sidebar" className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto bg-card p-2 shadow-[1px_0_0_0_var(--border)] max-md:hidden">
         <Button
           variant="ghost"
           aria-current={home ? "page" : undefined}
@@ -201,20 +201,14 @@ function Search({
         large ? "w-full max-w-xl" : "w-64 max-w-full",
       )}
     >
-      <Icons.Search
-        className={cn(
-          "pointer-events-none absolute top-1/2 -translate-y-1/2 text-faint",
-          large ? "left-4 size-5" : "left-2.5 size-3.5",
-        )}
-        aria-hidden
-      />
-      <Input
+      <SearchField
+        large={large}
         type="search"
         aria-label="Search the manual"
         placeholder={large ? "Search for a tool or a word" : "Search the manual"}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={cn("[&::-webkit-search-cancel-button]:appearance-none", large ? "h-12 rounded-full pl-12 text-read" : "h-8 pl-8")}
+        className="[&::-webkit-search-cancel-button]:appearance-none"
       />
     </span>
   );
@@ -277,9 +271,9 @@ function Home({
 }) {
   const index = help.pages[book.slug];
   return (
-    <div className="rise mx-auto flex max-w-4xl flex-col gap-10 px-8 py-10 max-md:px-5">
+    <div className="rise mx-auto flex max-w-4xl flex-col gap-10 p-6 max-md:p-4">
       <header className="flex flex-col items-center gap-4 text-center">
-        <span className="grid size-12 place-items-center rounded-2xl bg-secondary text-foreground">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary [&_svg]:size-6">
           <Icons.Manual className="size-6" />
         </span>
         <h1 className="type-h1">{book.title}</h1>
@@ -305,7 +299,7 @@ function Home({
                     onClick={() => openTopic(t.slug ?? `${book.slug}/${t.name}`)}
                     className="h-auto items-start justify-start gap-3 rounded-xl bg-card px-4 py-4 text-left font-normal whitespace-normal shadow-card"
                   >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-foreground">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary [&_svg]:size-4">
                       {glyph(t.name, "size-4.5")}
                     </span>
                     <span className="flex min-w-0 flex-col gap-1">
@@ -376,9 +370,9 @@ function Topic({
 }) {
   const inside = pagesOf(topic.children);
   return (
-    <div className="rise mx-auto flex max-w-2xl flex-col gap-6 px-8 py-8 max-md:px-5">
+    <div className="rise mx-auto flex max-w-2xl flex-col gap-6 p-6 max-md:p-4">
       <header className="flex items-start gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary text-foreground">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary [&_svg]:size-6">
           {glyph(topic.name, "size-6")}
         </span>
         <span className="flex flex-col gap-1">
@@ -457,7 +451,7 @@ function Article({
   return (
     <div
       key={page.slug}
-      className="rise mx-auto flex max-w-5xl gap-10 px-8 py-8 max-md:px-5"
+      className="rise mx-auto flex max-w-5xl gap-10 p-6 max-md:p-4"
     >
       <div className="flex max-w-[68ch] min-w-0 flex-1 flex-col gap-6">
         <header className="flex flex-col gap-2">
@@ -470,7 +464,7 @@ function Article({
               }
               className="-ml-2 w-fit gap-2 text-muted-foreground"
             >
-              <Icons.ArrowLeft className="size-3.5" />
+              <Icons.ArrowLeft />
               {topic.title}
             </Button>
           ) : null}
@@ -579,7 +573,7 @@ function Results({
     <div
       className={cn(
         "mx-auto flex w-full max-w-2xl flex-col gap-6",
-        !bare && "px-8 py-8 max-md:px-5",
+        !bare && "p-6 max-md:p-4",
       )}
     >
       <p className="text-ui text-muted-foreground" role="status">

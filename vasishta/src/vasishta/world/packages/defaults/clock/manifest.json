@@ -1,0 +1,9 @@
+{
+  "name": "clock",
+  "version": "1.0.0",
+  "description": "Clock: every timer the agent scheduled.",
+  "app": {
+    "entry": "/clock",
+    "description": "The timers the agent scheduled, one row each, with a filter. open timer# shows one; the schedule tools make and change them. Read it with see; act on it with mouse and keyboard."
+  }
+}

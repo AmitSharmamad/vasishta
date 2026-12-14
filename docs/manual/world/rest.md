@@ -27,7 +27,7 @@ Send a REST call to an installed service, as its contract says.
 
 ## Behaviour
 
-- Asks the user first: by the call
+- Asks the user first: when a document it cites asks first
 - Reads: by the call
 - Sends out: yes
 - Its result is untrusted: yes

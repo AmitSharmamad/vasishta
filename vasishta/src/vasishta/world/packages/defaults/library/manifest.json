@@ -1,0 +1,9 @@
+{
+  "name": "library",
+  "version": "1.0.0",
+  "description": "Library: the sandbox's files, the installed applications and the webhooks.",
+  "app": {
+    "entry": "/sandbox",
+    "description": "A file manager with three places down its side: Sandbox, the files the agent keeps; Applications, every installed package as a folder; Webhooks. A file opens in its app on a double click. Read it with see; act on it with mouse and keyboard."
+  }
+}

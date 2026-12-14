@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bar at the top</title>
+<meta name="claude:search" content="Two dark mock-ups of the same desktop with a chat on a landscape photograph: one with the app bar along the bottom edge, one with the same bar moved to the top edge.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f1319;--line:#262d38;--ink:#e9edf4;--dim:#aab4c4;--faint:#8994a6;--sec:#232a35}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-x:clip}
+.pics{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:28px}
+.screen{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;border:1px solid var(--line);font-size:clamp(7px,1vw,11px);
+ background:
+  radial-gradient(60% 30% at 50% 42%,rgb(240 150 80/.35),transparent 70%),
+  linear-gradient(180deg,#2b3140 0%,#3a3a44 30%,#4b3f3a 40%,#2d4a2c 46%,#24402a 70%,#1c3322 100%)}
+.screen:before{content:"";position:absolute;inset:0;background:rgb(10 14 20/.62)}
+.screen>*{position:absolute}
+.bar{left:0;right:0;height:7.5%;background:rgb(17 21 28/.94);display:flex;align-items:center;gap:1.4%;padding:0 1.6%}
+.bar.bottom{bottom:0;border-top:1px solid var(--line)}
+.bar.top{top:0;border-bottom:1px solid var(--line)}
+.bar i{display:block;height:52%;aspect-ratio:1;border-radius:22%}
+.mk{background:radial-gradient(circle at 70% 70%,#e9774f 0 22%,#7a6cf0 23% 45%,#3b4ab8 46%)}
+.gl{border:1.5px solid var(--dim);border-radius:30%!important;height:40%!important}
+.ln{width:1px;height:45%!important;aspect-ratio:auto!important;background:var(--line);border-radius:0!important}
+.ch{background:#5b5bd6;box-shadow:0 0 0 2px rgb(255 255 255/.12)}
+.lb{background:#1f9e8a}.tm{background:#596273}.st{background:#596273}
+.bar .sp{flex:1}
+.bar span{color:var(--dim);white-space:nowrap}
+.av{background:var(--sec);border-radius:50%!important;height:44%!important}
+.tot{right:13%;color:var(--dim);display:flex;gap:.6em;align-items:center}
+.tot b{display:inline-block;width:1em;height:1em;border:1.5px solid var(--dim);border-radius:3px}
+.msg{right:13%;width:22%;background:rgb(35 42 53/.88);border-radius:6px;padding:.9% 1.2%;text-align:right}
+.ans{left:13%;right:13%;line-height:1.6}
+.ans em{display:block;font-style:normal;color:var(--dim)}
+.ans s{display:block;height:.7em;border-radius:3px;background:rgb(233 237 244/.28);margin:.7em 0;text-decoration:none}
+.meta{left:13%;right:13%;display:flex;justify-content:flex-end;gap:1.6%;color:var(--dim)}
+.meta u{text-decoration:none;display:inline-flex;align-items:center;gap:.4em}
+.meta u:before{content:"";width:.9em;height:.9em;border-radius:50%;border:2px solid var(--line);border-top-color:var(--dim)}
+.box{left:13%;right:13%;height:7%;background:rgb(28 34 44/.95);border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;gap:2%;padding:0 1.4%;color:var(--faint)}
+.box b{margin-left:auto;height:62%;aspect-ratio:1;border-radius:4px;background:#2f6cad}
+</style>
+</head>
+<body>
+<div class="pics">
+
+<div class="screen" aria-label="The bar at the bottom">
+  <div class="tot" style="top:4%"><b></b>Tool of Thoughts</div>
+  <div class="msg" style="top:12%">hi</div>
+  <div class="ans" style="top:22%"><em>Worked</em>Hi! What can I help you with?<s style="width:62%"></s><s style="width:38%"></s></div>
+  <div class="meta" style="bottom:20.5%"><u>1%</u><span>gpt-6-luna</span></div>
+  <div class="box" style="bottom:11%">+ &nbsp;Message Vasishta<b></b></div>
+  <div class="bar bottom"><i class="mk"></i><i class="gl"></i><i class="gl"></i><i class="gl"></i><i class="ln"></i><i class="ch"></i><i class="lb"></i><i class="tm"></i><i class="st"></i><span class="sp"></span><span>Mon 14 Dec 15:34</span><i class="av"></i></div>
+</div>
+
+<div class="screen" aria-label="The bar at the top">
+  <div class="bar top"><i class="mk"></i><i class="gl"></i><i class="gl"></i><i class="gl"></i><i class="ln"></i><i class="ch"></i><i class="lb"></i><i class="tm"></i><i class="st"></i><span class="sp"></span><span>Mon 14 Dec 15:34</span><i class="av"></i></div>
+  <div class="tot" style="top:11%"><b></b>Tool of Thoughts</div>
+  <div class="msg" style="top:19%">hi</div>
+  <div class="ans" style="top:29%"><em>Worked</em>Hi! What can I help you with?<s style="width:62%"></s><s style="width:38%"></s></div>
+  <div class="meta" style="bottom:13%"><u>1%</u><span>gpt-6-luna</span></div>
+  <div class="box" style="bottom:3.5%">+ &nbsp;Message Vasishta<b></b></div>
+</div>
+
+</div>
+</body>
+</html>

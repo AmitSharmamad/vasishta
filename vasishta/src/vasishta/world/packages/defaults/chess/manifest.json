@@ -1,0 +1,9 @@
+{
+  "name": "chess",
+  "version": "1.0.0",
+  "description": "Chess against the computer or a friend.",
+  "app": {
+    "entry": "/chess",
+    "description": "Chess on a board with the moves so far and the game's controls beside it. Against the computer the user has White; on the same board two players take turns. To move: see the board, click a piece, then click the square it goes to. The computer answers by itself."
+  }
+}

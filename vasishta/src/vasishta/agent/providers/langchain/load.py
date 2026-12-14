@@ -13,13 +13,26 @@ from pydantic import create_model
 
 from vasishta.agent.providers.langchain.pointers import unstamped, words
 from vasishta.agent.providers.langchain.window import Injected, answer, own, refused
+from vasishta.agent.tools.computer_use import close, keyboard, mouse, see
 from vasishta.agent.tools.kernel import load_tools
 from vasishta.agent.tools.signature import SIGNATURES, Reason, malformed
 from vasishta.agent.tools.world import bash, fetch, python, rest, search, web
 from vasishta.world.core.refusals import Refusal, Refused
 
-#: The world tools every chat is shown from its start; the kernel's and memory's are always shown.
-DEFAULT = (rest.NAME, web.NAME, search.NAME, fetch.NAME, python.NAME, bash.NAME)
+#: The world and computer use tools every chat is shown from its start; the kernel's and memory's
+#: are always shown.
+DEFAULT = (
+    rest.NAME,
+    web.NAME,
+    search.NAME,
+    fetch.NAME,
+    python.NAME,
+    bash.NAME,
+    mouse.NAME,
+    keyboard.NAME,
+    see.NAME,
+    close.NAME,
+)
 #: The tools a chat loads by name: every world and computer use tool past the default ones.
 LOADABLE = tuple(
     one.name for one in SIGNATURES if one.traits is not None and one.name not in DEFAULT

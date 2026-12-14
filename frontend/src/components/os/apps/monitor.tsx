@@ -14,7 +14,7 @@ import type { TimerRow, WebhookRow } from "@/lib/agent";
 import { followChat, listProcesses, stopChat, type ProcessRow } from "@/lib/agent-stream";
 import { addUsage, fmtTokens, hashOf, NO_USAGE, usageLine, type Usage } from "@/lib/chat-stream";
 import { cronToEnglish } from "@/lib/cron";
-import { EmptyState } from "@/components/app/empty-state";
+import { EmptyState, ErrorState } from "@/components/app/empty-state";
 import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -110,12 +110,12 @@ export function MonitorApp({ running }: { running: Running }) {
   const stop = (chat: string) => void stopChat(hashOf(chat));
 
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="flex flex-col gap-4 p-6 max-md:p-4">
       <div className="grid grid-cols-2 gap-2">
         {stats.map((s) => (
           <div key={s.label} className="flex flex-col gap-1 rounded-lg bg-card p-3 shadow-card">
             <span className="text-xs text-faint">{s.label}</span>
-            <span className="text-xl font-semibold tabular-nums">{s.value}</span>
+            <span className="type-h1 tabular-nums">{s.value}</span>
           </div>
         ))}
       </div>
@@ -127,7 +127,7 @@ export function MonitorApp({ running }: { running: Running }) {
         </TabsList>
         <TabsContent value="processes">
           {processes === null && failed ? (
-            <EmptyState title="Cannot read what runs" description="The agent's server did not answer. This tries again by itself." />
+            <ErrorState title="Cannot read what runs" message="The agent's server did not answer. This tries again by itself." hint="" />
           ) : processes === null ? (
             <div className="py-6">
               <Working label="Reading what runs" />

@@ -10,22 +10,18 @@ from vasishta.computer_use.call import KeyboardCall, Screen
 from vasishta.host import Host
 
 NAME = "keyboard"
-DESCRIPTION = "Type or press keys where the focus is; answers the screen. Asks the user."
+DESCRIPTION = "Type or press keys where the focus is; answers the screen."
 
 
 def never(call: BaseModel) -> bool:
     return not isinstance(call, KeyboardCall)
 
 
-def always(call: BaseModel) -> bool:
-    return isinstance(call, KeyboardCall)
-
-
-TRAITS = Traits(reads=never, sends_out=True, untrusted=True, confirms=always)
+TRAITS = Traits(reads=never, sends_out=True, untrusted=True)
 
 
 async def keyboard[Row](
     host: Host, connection: AsyncConnection[Row], user_id: UUID, call: KeyboardCall
 ) -> Screen:
     del connection
-    return await host.desktop.send(user_id, call)
+    return await host.desktop.send(user_id, NAME, call)

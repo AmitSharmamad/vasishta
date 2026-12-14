@@ -1,6 +1,6 @@
 ---
 title: "ps"
-description: "Your chats running now."
+description: "Your chats running now, and the windows open on the user's desktop."
 ---
 
 ## Synopsis
@@ -11,7 +11,7 @@ ps()
 
 ## Description
 
-Your chats running now.
+Your chats running now, and the windows open on the user's desktop.
 
 ## Fields
 

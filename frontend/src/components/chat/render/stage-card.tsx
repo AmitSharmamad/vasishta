@@ -96,7 +96,7 @@ export function StageCard({
     ...(onWindow ? [{ label: "Open in its app", onSelect: onWindow }] : []),
   ];
   const frame = cn(
-    "group/card rise w-full max-w-md rounded-xl border border-border bg-card shadow-card",
+    "group/card rise w-full max-w-md rounded-lg border border-border bg-card shadow-card",
     "transition-[border-color,background-color] duration-200 hover:border-foreground/20 hover:bg-card",
     showing && "border-foreground/15",
   );

@@ -17,6 +17,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseEnv, promisify } from "node:util";
 import { app } from "electron";
+import { BootError } from "./progress.js";
 
 const BOOT_MS = 180_000; // a cold `next dev` compiles its first page slowly
 const TAIL = 40;
@@ -149,8 +150,13 @@ async function boot(url, proc, ready = answers) {
     await new Promise((r) => setTimeout(r, 400));
   }
   proc.stop();
-  const why = exited ? `The ${proc.name} server exited before it answered.` : `The ${proc.name} server never answered.`;
-  throw new Error(`${why}\n\n${proc.tail.join("\n")}\n\nFull log: ${proc.file}`);
+  const why = exited ? `The ${proc.name} server exited before it answered` : `The ${proc.name} server never answered`;
+  throw new BootError(why, {
+    explain: "Its last lines are below; the full log has the rest.",
+    note: exited ? "exited during startup" : `no answer in ${BOOT_MS / 1000}s`,
+    detail: proc.tail.join("\n"),
+    log: proc.file,
+  });
 }
 
 const exec = promisify(execFile);
@@ -168,7 +174,10 @@ async function closed(data) {
       rmSync(lock, { force: true });
       rmSync(join(data, ".s.PGSQL.5432.lock"), { force: true });
     } else if (Date.now() > deadline) {
-      throw new Error(`The database in ${data} is still open in process ${pid}. Quit it, then reopen Vasishta.`);
+      throw new BootError("The database is still open elsewhere", {
+        explain: `The database in ${data} is held by process ${pid}. Quit that process, then try again.`,
+        note: `held by process ${pid}`,
+      });
     } else await new Promise((r) => setTimeout(r, 200));
   }
 }
@@ -203,17 +212,33 @@ async function startPostgres() {
 }
 
 /** The bundled agent server, its settings and its files in the app's own data folder. */
-async function startAgent() {
+async function startAgent(progress) {
   const url = `http://127.0.0.1:${AGENT_PORT}`;
-  if (await answers(url)) throw new Error(`Something else already answers on ${url}. Quit it, then reopen Vasishta.`);
+  if (await answers(url)) {
+    throw new BootError(`Port ${AGENT_PORT} is taken`, {
+      explain: `Something else already answers on ${url}, where Vasishta runs its agent server. Quit it, then try again.`,
+      note: `${url} already answers`,
+    });
+  }
   const home = app.getPath("userData");
   const settings = join(home, ".env");
-  if (!existsSync(settings)) throw new Error(`No settings at ${settings}.\n\nvasishta/.env.example lists them.`);
+  if (!existsSync(settings)) {
+    throw new BootError("Vasishta has no settings", {
+      explain: `There is no settings file at ${settings}. vasishta/.env.example lists what goes in it.`,
+      note: "no settings file",
+    });
+  }
   // A blank line is a setting left unset, as config.py reads it.
   const given = Object.entries(parseEnv(readFileSync(settings, "utf8"))).filter(([, value]) => value);
   const named = given.some(([name]) => name === "VASISHTA_DSN") || process.env.VASISHTA_DSN;
   // A database the settings name is used as it is, and the app's own stays closed.
-  const own = named ? {} : { VASISHTA_DSN: (await startPostgres()).url };
+  let own = {};
+  if (named) progress.skip("database", "the settings name one");
+  else own = { VASISHTA_DSN: (await progress.run("database", startPostgres)).url };
+  return progress.run("agent", () => runAgent(url, home, given, own));
+}
+
+async function runAgent(url, home, given, own) {
   const python = join(process.resourcesPath, "server", "bin", "python3");
   const args = ["-m", "uvicorn", "vasishta.agent.http.server:app", "--factory", "--host", "127.0.0.1", "--port", String(AGENT_PORT)];
   // Its wait for open connections is capped, so an app reopened at once never has two servers' timers running.
@@ -221,8 +246,8 @@ async function startAgent() {
   const proc = run("agent", python, args, {
     cwd: home,
     env: {
-      // The app's own user, unless the settings name one.
-      VASISHTA_ADMIN_EMAIL: "user@localhost",
+      // The app's own user, unless the settings name one; made at the first boot, password admin.
+      VASISHTA_ADMIN_USERNAME: "admin",
       ...Object.fromEntries(given),
       ...process.env,
       ...own,
@@ -235,36 +260,123 @@ async function startAgent() {
   return boot(url, proc);
 }
 
-export async function startWeb() {
+/** The steps startWeb takes, in order, for the splash to list before they run. */
+export function webSteps() {
+  if (process.env.VASISHTA_DESKTOP_URL) return [{ id: "web", label: `Attaching to ${process.env.VASISHTA_DESKTOP_URL}` }];
+  if (LOCAL) {
+    return [
+      { id: "database", label: "Starting the database" },
+      { id: "agent", label: `Starting the agent server on :${AGENT_PORT}` },
+      { id: "web", label: "Starting the web face" },
+    ];
+  }
+  return [
+    { id: "find", label: "Looking for a running web face" },
+    { id: "web", label: "Starting the web face · next dev" },
+  ];
+}
+
+const frontendDir = () => resolve(app.getAppPath(), "..", "frontend");
+
+/** A `next dev` that holds frontend/.next/dev/lock yet failed runningDev's check:
+ *  alive, and Next by its command line. Next allows one per folder, so a new one
+ *  would only exit. Whether the agent answers tells a stale server from an agent
+ *  that is simply not running. */
+async function heldDev(frontend) {
+  try {
+    const { pid, appUrl } = JSON.parse(readFileSync(join(frontend, ".next", "dev", "lock"), "utf8"));
+    if (!Number.isInteger(pid) || pid <= 0) return null;
+    const { stdout } = await exec("/bin/ps", ["-o", "command=", "-p", String(pid)]);
+    if (!/\bnext\b|next-server/.test(stdout)) return null;
+    return { pid, url: appUrl?.replace(/\/$/, "") ?? "" };
+  } catch {
+    return null; // no lock, or its process is gone
+  }
+}
+
+/** Stop the stale `next dev` heldDev found, after making sure the lock still
+ *  names it, and wait for it to go. */
+export async function stopHeldDev(pid) {
+  const held = await heldDev(frontendDir());
+  if (!held || held.pid !== pid) return; // gone already, or someone else's now
+  const gone = async (ms) => {
+    const deadline = Date.now() + ms;
+    while (Date.now() < deadline) {
+      try {
+        process.kill(pid, 0);
+      } catch {
+        return true;
+      }
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    return false;
+  };
+  process.kill(pid, "SIGTERM");
+  if (await gone(5000)) return;
+  process.kill(pid, "SIGKILL");
+  if (!(await gone(2000))) throw new BootError("The old web server wouldn’t stop", { explain: `Process ${pid} is still running. Stop it with kill -9 ${pid}, then try again.` });
+}
+
+export async function startWeb(progress) {
   const attach = process.env.VASISHTA_DESKTOP_URL;
-  if (attach) return { url: attach.replace(/\/$/, ""), stop: () => {} };
+  if (attach) return progress.run("web", async () => ({ url: attach.replace(/\/$/, ""), stop: () => {} }));
 
   const env = { ...process.env, VASISHTA_API_URL: apiUrl() };
 
   if (LOCAL) {
-    const agent = await startAgent();
-    const dir = join(process.resourcesPath, "web");
-    const port = await freePort();
-    const proc = run("web", process.execPath, [join(dir, "server.js")], {
-      cwd: dir,
-      env: { ...env, VASISHTA_AGENT_URL: agent.url, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", PORT: String(port), HOSTNAME: "127.0.0.1" },
+    const agent = await startAgent(progress);
+    return progress.run("web", async () => {
+      const dir = join(process.resourcesPath, "web");
+      const port = await freePort();
+      progress.label("web", `Starting the web face on :${port}`);
+      const proc = run("web", process.execPath, [join(dir, "server.js")], {
+        cwd: dir,
+        env: { ...env, VASISHTA_AGENT_URL: agent.url, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", PORT: String(port), HOSTNAME: "127.0.0.1" },
+      });
+      return boot(`http://127.0.0.1:${port}`, proc);
     });
-    return boot(`http://127.0.0.1:${port}`, proc);
   }
 
   // From the repo. localhost, never 127.0.0.1: `next dev` refuses its chunks
   // to any host but its own, and the page would never hydrate.
-  const cli = `http://localhost:${process.env.VASISHTA_WEB_PORT ?? 3000}`;
-  if (await answers(cli)) return { url: cli, stop: () => {} };
-  const frontend = resolve(app.getAppPath(), "..", "frontend");
-  if (!existsSync(join(frontend, "node_modules"))) {
-    throw new Error(`No frontend dependencies in ${frontend}.\n\nRun \`vasishta install\` (or \`bun install\` there) first.`);
+  const frontend = frontendDir();
+  const found = await progress.run("find", async () => {
+    const cli = `http://localhost:${process.env.VASISHTA_WEB_PORT ?? 3000}`;
+    if (await answers(cli)) return cli;
+    // Someone else's `next dev` there (a terminal's, an earlier launch's): use it,
+    // and leave it running on quit, since it isn't ours.
+    return runningDev(frontend);
+  });
+  if (found) {
+    progress.label("find", `Found the web face at ${found}`);
+    progress.skip("web", "already running");
+    return { url: found, stop: () => {} };
   }
-  // Someone else's `next dev` there (a terminal's, an earlier launch's): use it,
-  // and leave it running on quit, since it isn't ours.
-  const running = await runningDev(frontend);
-  if (running) return { url: running, stop: () => {} };
-  const port = await freePort();
-  const proc = run("web", process.env.BUN ?? "bun", ["run", "dev", "--port", String(port)], { cwd: frontend, env });
-  return boot(`http://localhost:${port}`, proc);
+  return progress.run("web", async () => {
+    if (!existsSync(join(frontend, "node_modules"))) {
+      throw new BootError("The frontend isn’t installed", {
+        explain: `There are no packages in ${frontend}/node_modules. Run vasishta install (or bun install there), then try again.`,
+        note: "no node_modules in frontend/",
+      });
+    }
+    const held = await heldDev(frontend);
+    if (held) {
+      const agent = apiUrl();
+      if (!(await answers(agent))) {
+        throw new BootError("The agent server isn’t answering", {
+          explain: `The web face is up at ${held.url}, but nothing answers at ${agent}. Start the agent server (make server), then try again.`,
+          note: `nothing at ${agent}`,
+        });
+      }
+      throw new BootError("An earlier Vasishta web server is still running", {
+        explain: `It holds frontend/ at ${held.url} (process ${held.pid}), probably left over from an earlier launch: it serves pages but no longer reaches the agent. Stop it and Vasishta starts a fresh one.`,
+        note: `frontend/ is held by process ${held.pid} at ${held.url}`,
+        fix: { kind: "replace", pid: held.pid, label: "Stop it and restart" },
+      });
+    }
+    const port = await freePort();
+    progress.label("web", `Starting the web face · next dev on :${port}`);
+    const proc = run("web", process.env.BUN ?? "bun", ["run", "dev", "--port", String(port)], { cwd: frontend, env });
+    return boot(`http://localhost:${port}`, proc);
+  });
 }

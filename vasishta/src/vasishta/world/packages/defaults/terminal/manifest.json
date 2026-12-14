@@ -1,0 +1,9 @@
+{
+  "name": "terminal",
+  "version": "1.0.0",
+  "description": "Terminal: a shell in the sandbox.",
+  "app": {
+    "entry": "/terminal",
+    "description": "A shell in the sandbox, as docker exec gives one: type a command with keyboard and press Enter; see reads what it printed. Closing the window ends the shell."
+  }
+}

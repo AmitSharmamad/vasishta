@@ -1,0 +1,9 @@
+{
+  "name": "installer",
+  "version": "1.0.0",
+  "description": "Installer: a .agent package checked and installed.",
+  "app": {
+    "entry": "/installer",
+    "description": "A .agent file opened on the desktop lands here: it is checked first, then shown as its halves, a service and an app, and Install installs it on the user's click. The agent installs with the install tool, not here. Read it with see; act on it with mouse and keyboard."
+  }
+}

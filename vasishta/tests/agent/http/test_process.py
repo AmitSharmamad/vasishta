@@ -142,6 +142,23 @@ async def test_a_fork_waited_on_answers_with_the_forked_chats_answer(
         assert "count the boxes" in said(child)[0]
 
 
+async def test_a_forked_chats_words_stay_off_the_stream_of_the_chat_that_forked_it(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection
+) -> None:
+    split = step("f1", "fork", reason="count apart", task="count the boxes")
+    model = Scripted(replies=[split, AIMessage(content="three"), AIMessage(content="it is three")])
+    async with await client(shop, encryption, folder, connection, (model, free())) as http:
+        streamed = (await http.post("/chats", json={"text": "how many boxes"})).text
+    frames = [
+        json.loads(line[len("data: ") :])
+        for line in streamed.splitlines()
+        if line.startswith("data: ")
+    ]
+    texts = [frame["content"] for frame in frames if frame["kind"] == "text"]
+    assert "three" not in texts
+    assert "it is three" in texts
+
+
 async def test_two_forks_in_one_step_run_at_once_and_each_answers(
     shop: Shop, encryption: Encryption, folder: Path, connection: Connection
 ) -> None:
@@ -206,7 +223,9 @@ async def test_ps_shows_a_forked_chat_running_and_stop_cuts_it(
         await turn
         await settled(http, [chat, child])
         read = (await http.get(f"/chats/{chat}")).json()
-        listed = TypeAdapter(list[Process]).validate_json(results(read, "ps")[0])
+        shown = json.loads(results(read, "ps")[0])
+        assert shown["windows"] == []
+        listed = TypeAdapter(list[Process]).validate_python(shown["chats"])
         rows = {row.chat: row for row in listed}
         here, forked = rows[f"chat#{chat}"], rows[f"chat#{child}"]
         assert (here.here, here.children, forked.here) == (True, [f"chat#{child}"], False)

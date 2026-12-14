@@ -262,7 +262,7 @@ export function BrowserApp({ file }: { file: Page | null }) {
         {!tab.file && (!tab.url || inside === false) ? (
           <div className="absolute inset-0 grid place-items-center p-6">
             <div className="flex max-w-sm flex-col items-center gap-3 text-center">
-              <span className="grid size-12 place-items-center rounded-xl bg-secondary text-muted-foreground [&_svg]:size-6">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary [&_svg]:size-6">
                 <Icons.Web />
               </span>
               <p className="text-read font-medium">{inside === false ? "Pages open in a tab of your browser" : "Type an address"}</p>

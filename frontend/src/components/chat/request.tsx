@@ -24,6 +24,7 @@ import {
 } from "@/lib/chat-stream";
 import { cronToEnglish } from "@/lib/cron";
 import { cn } from "@/lib/utils";
+import { SEGMENTED, segment } from "@/components/app/segmented";
 import { stillness } from "@/lib/appearance";
 import { Kbd } from "@/components/ui/kbd";
 import { CAP } from "@/atty/cursor";
@@ -935,7 +936,7 @@ export function Segments({
   options: Array<{ value: string; label: string; meta?: number | null }>;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1" role="tablist">
+    <div className={SEGMENTED} role="tablist">
       {options.map((o) => (
         <Button
           key={o.value}
@@ -945,10 +946,7 @@ export function Segments({
           size="xs"
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={cn(
-            "h-6 px-2 text-xs font-normal text-muted-foreground",
-            value === o.value && "bg-wash text-foreground",
-          )}
+          className={segment(value === o.value)}
         >
           {o.label}
           {o.meta ? <span className="font-mono text-xs text-faint tabular-nums">{o.meta}</span> : null}
@@ -1052,6 +1050,7 @@ function MouseReplay({ action, x, y }: { action: string; x: number; y: number })
           <svg viewBox="0 0 24 24" className="size-4 fill-foreground stroke-background" strokeWidth="1.5" strokeLinejoin="round">
             <path d="M1 1l15 11.5-7 .8L5.500 20z" />
           </svg>
+          <img src="/rishi.svg" alt="" className="absolute top-3 left-3 size-5 max-w-none rounded-full shadow-raised" />
         </div>
       </div>
       <ReplayButton onClick={replay} />

@@ -12,8 +12,9 @@ from vasishta.world.services.update import UpdateCall, Updated, updated
 
 NAME = "update"
 DESCRIPTION = (
-    "Replace installed services' documents from new specs, written as install says. Their "
-    "sign-in, hosts and credentials stay, whatever the spec says."
+    "Replace installed services' documents from new specs, each written to "
+    "/protocols/<tool>/schema.json. Their sign-in, hosts and credentials stay, whatever the spec "
+    "says."
 )
 
 
@@ -25,7 +26,7 @@ def real(call: BaseModel) -> bool:
     return isinstance(call, UpdateCall) and not call.dry_run
 
 
-TRAITS = Traits(reads=dry, sends_out=False, untrusted=False, confirms=real)
+TRAITS = Traits(reads=dry, sends_out=False, untrusted=False, confirms=real, reaches=real)
 
 
 class Outcome(BaseModel):

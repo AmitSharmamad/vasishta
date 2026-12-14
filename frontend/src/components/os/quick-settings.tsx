@@ -2,7 +2,7 @@
 
 // The top bar's right corner and the menu it opens: who is signed in, with
 // Settings, Lock (lock.tsx) and Log out; then tiles for what you reach for mid-chat (the
-// permission mode, the model, whether thinking, tool calls and the agent's
+// model, whether thinking, tool calls and the agent's
 // view show, and the desktop itself), all the same preferences the composer
 // and Settings set (lib/prefs), so a change here shows there at once; then how
 // the services stand. Turning the desktop off goes back to the chat page.
@@ -10,7 +10,6 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { standing } from "@/app/os/actions";
 import { Icons, type IconType } from "@/lib/icons";
-import { PERMISSION_FACE } from "@/lib/permission";
 import { setPref, usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 import { Working } from "@/components/motion";
@@ -47,14 +46,12 @@ export function QuickSettings({
     setPref("desktop", false);
     router.push(chat ? `/chat/${encodeURIComponent(chat)}` : "/chat/new");
   };
-  const mode = PERMISSION_FACE[prefs.permissionMode];
 
   return (
     <Popover onOpenChange={read}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="xs" className="rounded-full px-3 data-[state=open]:bg-wash">
-          <Icons.Permission />
-          {mode.label}
+        <Button variant="ghost" size="xs" aria-label="Quick settings" className="rounded-full px-3 data-[state=open]:bg-wash">
+          <Icons.Settings />
           <Icons.ChevronDown />
         </Button>
       </PopoverTrigger>
@@ -76,13 +73,6 @@ export function QuickSettings({
         </header>
 
         <div className="grid grid-cols-2 gap-2">
-          <Tile
-            Icon={Icons.Permission}
-            label={mode.label}
-            hint={mode.hint}
-            on={prefs.permissionMode !== "manual"}
-            onClick={() => setPref("permissionMode", prefs.permissionMode === "manual" ? "auto" : "manual")}
-          />
           <div className="flex h-12 items-center gap-2 rounded-full bg-secondary pr-1 pl-3">
             <Icons.Model className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">

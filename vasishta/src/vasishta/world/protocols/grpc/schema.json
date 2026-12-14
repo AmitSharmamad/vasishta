@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "grpc spec",
+  "description": "The spec install and update read for a grpc service. Write it with python under $OUT, as JSON, and give its /files path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "url",
+    "version",
+    "auth",
+    "descriptors"
+  ],
+  "properties": {
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "The real origin, with its port: 'https://api.example.com:443'."
+    },
+    "version": {
+      "type": "string"
+    },
+    "auth": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/public"
+        },
+        {
+          "$ref": "#/$defs/key"
+        },
+        {
+          "$ref": "#/$defs/basic"
+        },
+        {
+          "$ref": "#/$defs/oauth"
+        },
+        {
+          "$ref": "#/$defs/saml"
+        }
+      ]
+    },
+    "descriptors": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "description": "The vendor's .proto files as one FileDescriptorSet, compiled with grpc_tools.protoc.main(['protoc', '-I<folder>', '-I' + grpc_tools.__path__[0] + '/_proto', '--include_imports', '--include_source_info', '--descriptor_set_out=<out>', '<file>.proto']). Search finds each method by its comment."
+    }
+  },
+  "$defs": {
+    "public": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "public"
+        }
+      }
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "place",
+        "name"
+      ],
+      "description": "grpc takes a header only.",
+      "properties": {
+        "type": {
+          "const": "key"
+        },
+        "place": {
+          "enum": [
+            "header",
+            "query"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "prefix": {
+          "type": "string"
+        }
+      }
+    },
+    "basic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "basic"
+        }
+      }
+    },
+    "oauth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "grant",
+        "token_url"
+      ],
+      "properties": {
+        "type": {
+          "const": "oauth"
+        },
+        "grant": {
+          "enum": [
+            "authorization_code",
+            "client_credentials",
+            "device",
+            "saml_bearer"
+          ]
+        },
+        "token_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "authorize_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "audience": {
+          "type": "string"
+        },
+        "header": {
+          "type": "string",
+          "default": "Authorization"
+        },
+        "prefix": {
+          "type": "string",
+          "default": "Bearer"
+        }
+      }
+    },
+    "saml": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "token_url",
+        "issuer",
+        "certificate",
+        "audience",
+        "entity_id"
+      ],
+      "properties": {
+        "type": {
+          "const": "saml"
+        },
+        "token_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "issuer": {
+          "type": "string"
+        },
+        "certificate": {
+          "type": "string"
+        },
+        "audience": {
+          "type": "string"
+        },
+        "entity_id": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

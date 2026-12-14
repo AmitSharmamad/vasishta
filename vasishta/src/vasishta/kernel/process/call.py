@@ -24,8 +24,17 @@ class NewCall(BaseModel):
 class ForkCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
-    task: str = Field(min_length=1, description="What it does, and what it answers with.")
-    pointers: list[Result] = Field(default_factory=list)
+    task: str = Field(
+        min_length=1,
+        description=(
+            "What it does and what it answers with, complete on its own: it sees nothing of "
+            "this chat but this and the pointers."
+        ),
+    )
+    pointers: list[Result] = Field(
+        default_factory=list,
+        description="The results of this chat it needs; it reads them by pointer.",
+    )
     wait: bool = True
 
 
@@ -91,3 +100,5 @@ class Process(BaseModel):
     asked: str
     #: Its calls still running, each as its tool and reason.
     calls: list[str]
+    #: The model that wrote its latest reply; none before its first.
+    model: str | None

@@ -30,6 +30,7 @@ import { Note, Ticket, TimerLine } from "./request";
 import { FileTiles, plural } from "./tools/kit";
 import { Mark } from "@/lib/marks";
 import { FileMenu } from "@/components/os/apps/open-with";
+import { appAddress } from "@/components/os/apps/registry";
 
 export type View = {
   key: string;
@@ -920,7 +921,9 @@ function sandbox(ctx: Ctx): Reading {
   };
 }
 
-type Hit = { id: string; service: string; key: string; searchable: string };
+/** A document hit, or an app hit (`app#name`, from a search with kind app): its key is then the app's name,
+ *  and `address` a default package's desktop address. */
+type Hit = { id: string; service: string; key: string; searchable: string; app: boolean; address: string | null };
 type FoundPage = { hits: Hit[]; total: number; facets: [string, number][] };
 
 function searchParts(body: string): FoundPage {
@@ -929,13 +932,22 @@ function searchParts(body: string): FoundPage {
   const hits: Hit[] = [];
   for (const item of list) {
     const h = asRecord(item);
-    if (!h || typeof h.key !== "string" || typeof h.id !== "string") continue;
+    if (!h || typeof h.id !== "string") continue;
     const service = typeof h.service === "string" ? h.service : "";
+    if (h.id.startsWith("app#")) {
+      const description = typeof h.description === "string" ? h.description : "";
+      const address = typeof h.address === "string" ? h.address : null;
+      hits.push({ id: h.id, service, key: h.id.slice("app#".length), searchable: description, app: true, address });
+      continue;
+    }
+    if (typeof h.key !== "string") continue;
     hits.push({
       id: h.id,
       service,
       key: h.key,
       searchable: typeof h.searchable === "string" ? h.searchable : "",
+      app: false,
+      address: null,
     });
   }
   const facets = asRecord(rec?.facets);
@@ -991,6 +1003,25 @@ function search(ctx: Ctx): { status: ReactNode; views: View[] } {
 }
 
 function SearchHit({ hit }: { hit: Hit }) {
+  if (hit.app) {
+    return (
+      <li className="grid min-w-0 gap-1 px-3 py-3">
+        <p className="flex min-w-0 items-center gap-2 text-xs text-faint">
+          <Mark slug={hit.key} className="size-3" />
+          <span className="min-w-0 truncate font-mono">{hit.id}</span>
+          {hit.service ? (
+            <>
+              <span aria-hidden>›</span>
+              <span className="shrink-0">{hit.service}</span>
+            </>
+          ) : null}
+        </p>
+        <Link href={hit.address ?? appAddress(hit.key)} className="text-read leading-6 text-foreground hover:underline">
+          {hit.searchable}
+        </Link>
+      </li>
+    );
+  }
   return (
     <li className="grid min-w-0 gap-1 px-3 py-3">
       <p className="flex min-w-0 items-center gap-2 text-xs text-faint">

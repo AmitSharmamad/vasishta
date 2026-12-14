@@ -18,6 +18,7 @@ from vasishta.agent.providers.langchain.interrupts import Interrupts
 from vasishta.agent.providers.langchain.load import Load
 from vasishta.agent.providers.langchain.lookup import Lookup
 from vasishta.agent.providers.langchain.model import MODELS, model
+from vasishta.agent.providers.langchain.pictures import Pictures
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.signin import SignIn
 from vasishta.agent.providers.langchain.tools import pauses, tools
@@ -41,25 +42,29 @@ async def saver(config: Config) -> AsyncIterator[AsyncPostgresSaver]:
 
 
 def prompt(*, window: bool, process: bool = True, inject: bool = True, memory: bool = True) -> str:
-    """What the model is told; a fenced part (window, process, injected) only if its switch is on.
+    """What the model is told; a headed part (window, process, injected) only if its switch is on.
 
-    A tool part's words are in the file of its name beside its tools, and go inside its fence.
+    A tool part's file goes under its heading; a part runs to the next heading as high as its own.
     """
     text = INSTRUCTIONS.read_text()
     for part in INSTRUCTIONS.parent.glob("tools/*/*.md"):
-        fence = f"--- {part.stem} ---\n"
-        text = text.replace(fence + fence, fence + part.read_text() + fence)
-    for name, told in (
-        ("window", window),
-        ("process", window and process),
-        ("injected", inject),
-        ("memory", memory),
+        heading = f"# {part.stem}\n"
+        text = text.replace(heading, heading + part.read_text())
+    for heading, told in (
+        ("# window", window),
+        ("# process", window and process),
+        ("## injected", inject),
+        ("# memory", memory),
     ):
         if told:
             continue
-        head, _, rest = text.partition(f"--- {name} ---\n")
-        _, _, tail = rest.partition(f"--- {name} ---\n")
-        text = head + tail
+        lines = text.split("\n")
+        start = lines.index(heading)
+        level = len(heading) - len(heading.lstrip("#"))
+        end = start + 1
+        while end < len(lines) and not 0 < len(lines[end]) - len(lines[end].lstrip("#")) <= level:
+            end += 1
+        text = "\n".join(lines[:start] + lines[end:])
     return text
 
 
@@ -92,6 +97,7 @@ def graphs(host: Host, checkpointer: BaseCheckpointSaver[str]) -> tuple[Graph, d
         Citations(host, connections),
         Interrupts(),
         Load(),
+        Pictures(config),
     ]
     if config.window:
         kept.insert(2, Pointers(config.window_tokens))

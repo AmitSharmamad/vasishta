@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "bun scripts/export-apps.ts && next dev",
+    "build": "bun scripts/export-apps.ts && next build",
     "start": "next start",
     "lint": "eslint",
     "apps:export": "bun scripts/export-apps.ts"

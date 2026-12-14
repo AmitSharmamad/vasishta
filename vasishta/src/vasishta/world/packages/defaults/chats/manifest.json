@@ -1,0 +1,9 @@
+{
+  "name": "chats",
+  "version": "1.0.0",
+  "description": "Chats: every chat with the user, as tabs, with the chat history down the side.",
+  "app": {
+    "entry": "/chats",
+    "description": "The user's chats as tabs, with the history down the left; a dot marks a chat that works or waits. open chat# shows one chat in it. Read it with see; act on it with mouse and keyboard."
+  }
+}

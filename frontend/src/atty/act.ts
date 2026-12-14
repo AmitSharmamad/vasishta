@@ -10,7 +10,7 @@ import { land, type Act, type Landed, type Look } from "./land";
 import { look, type Control, type Seen } from "./look";
 
 /** The desktop as the server's Screen has it (vasishta/computer_use/call.py), less what the act landed on. */
-type Screen = Seen & { window: string | null };
+export type Screen = Seen & { window: string | null; id: string | null };
 
 /** The pages that land acts: a package's, as the server serves them. */
 const PACKAGE = "/api/agent/apps/";
@@ -55,8 +55,10 @@ export async function act(one: Act): Promise<Landed | null> {
   let at = frame;
   if ("x" in one) {
     const under = document.elementFromPoint(one.x, one.y);
+    // A window the user took over in the agent's pane takes no act of the agent's.
+    if (under?.closest("[data-window-taken]")) return null;
     at = under instanceof HTMLIFrameElement ? under : null;
-  }
+  } else if ((frame ?? focused)?.closest("[data-window-taken]")) return null;
   if (one.kind !== "move" && one.kind !== "scroll") {
     frame = at;
     // As a person's click does: the browser types only into the page that has the focus.
@@ -83,6 +85,7 @@ async function once(): Promise<Screen> {
   const pages = await Promise.all(frames.map(within));
   return {
     window: front?.getAttribute("aria-label") ?? null,
+    id: front?.getAttribute("data-window-key") ?? null,
     text: [own.text, ...pages.filter((one) => front?.contains(one.at)).map((one) => one.text)].filter(Boolean).join("\n"),
     controls: [...own.controls, ...pages.flatMap((one) => one.controls)],
   };
@@ -101,4 +104,45 @@ export async function screen(): Promise<Screen> {
   }
   if (!frame) focused = document.activeElement;
   return seen;
+}
+
+/** One window by the id the agent names it by; null when it is not open. */
+export const windowOf = (id: string) => document.querySelector<HTMLElement>(`[data-os-window][data-window-key="${CSS.escape(id)}"]`);
+
+/** One window as it is now, wherever it stands: its words and controls, and those of the pages inside it. */
+async function inWindow(at: HTMLElement): Promise<Screen> {
+  const own = look(at);
+  const frames = [...at.querySelectorAll("iframe")].filter((one) => one.checkVisibility());
+  const pages = await Promise.all(frames.map(within));
+  return {
+    window: at.getAttribute("aria-label"),
+    id: at.getAttribute("data-window-key"),
+    text: [own.text, ...pages.map((one) => one.text)].filter(Boolean).join("\n"),
+    controls: [...own.controls, ...pages.flatMap((one) => one.controls)],
+  };
+}
+
+/** One window once it has settled, as the screen after an act is. */
+export async function seen(at: HTMLElement): Promise<Screen> {
+  await wait(STEP_MS);
+  let last = await inWindow(at);
+  for (let n = 1; n < LOOKS; n += 1) {
+    await wait(STEP_MS);
+    const next = await inWindow(at);
+    const same = JSON.stringify(next) === JSON.stringify(last);
+    last = next;
+    if (same) break;
+  }
+  return last;
+}
+
+/** The desktop app's one way to a picture of a part of its page (desktop/src/chrome/splash-preload.cjs). */
+type Pictures = { picture: (box: { x: number; y: number; width: number; height: number }) => Promise<string | null> };
+
+/** A picture of one window as base64 PNG; null in a plain browser, which takes no picture of itself. */
+export async function picture(at: HTMLElement): Promise<string | null> {
+  const app = (window as unknown as { vasishta?: Pictures }).vasishta;
+  if (!app) return null;
+  const box = at.getBoundingClientRect();
+  return app.picture({ x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) });
 }

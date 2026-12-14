@@ -8,10 +8,9 @@
 // whenever a tab names a new chat, so what you just started shows at the top.
 import { useEffect, useState } from "react";
 import type { ChatList, ChatRow } from "@/lib/agent";
-import { Icons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/app/search-field";
 import { Menu, copyItem } from "@/components/app/menu";
 import { byDay } from "@/components/vasishta/primary-nav";
 import { chatHref } from "../links";
@@ -74,13 +73,11 @@ export function ChatHistory({
   return (
     <aside
       aria-label="Chat history"
-      className="flex w-64 shrink-0 flex-col bg-card shadow-[1px_0_0_0_var(--border)] max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-20 max-md:shadow-raised"
+      data-places="sidebar"
+      className="flex w-56 shrink-0 flex-col bg-card shadow-[1px_0_0_0_var(--border)] max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-20 max-md:shadow-raised"
     >
       <div className="flex h-12 shrink-0 items-center px-2">
-        <span className="relative block w-full">
-          <Icons.Search className="pointer-events-none absolute top-1/2 left-2 size-3 -translate-y-1/2 text-faint" aria-hidden />
-          <Input aria-label="Filter chats" placeholder="Filter chats" value={q} onChange={(e) => setQ(e.target.value)} className="h-8 pl-8" />
-        </span>
+        <SearchField aria-label="Filter chats" placeholder="Filter chats" value={q} onChange={(e) => setQ(e.target.value)} wrapClassName="w-full" />
       </div>
       <nav aria-label="Chats" className="scroll-quiet flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2 pb-2">
         {byDay(shown).map((group) => (

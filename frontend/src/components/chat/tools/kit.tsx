@@ -400,7 +400,7 @@ export function FileCards({ files, onOpenFile }: { files: Attachment[]; onOpenFi
                 variant="ghost"
                 onClick={open}
                 title={`Open ${f.name}`}
-                className="h-auto max-w-104 min-w-0 shrink justify-start rounded-xl border border-border bg-card py-2 pr-4 pl-2 text-foreground shadow-card hover:border-input hover:bg-card hover:text-foreground max-md:max-w-full"
+                className="h-auto max-w-104 min-w-0 shrink justify-start rounded-lg border border-border bg-card py-2 pr-4 pl-2 text-foreground shadow-card hover:border-input hover:bg-card hover:text-foreground max-md:max-w-full"
               >
                 {own ? (
                   <span data-app-icon data-app={own.name} className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground" aria-hidden>

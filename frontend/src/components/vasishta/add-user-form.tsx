@@ -1,9 +1,9 @@
 "use client";
 
-// One more user, added by the admin: an email, a name and a password (12+)
+// One more user, added by the admin: a username, a name and a password (12+)
 // sent to the agent's POST /users through the /api/agent rewrite, as the
 // sign-in form sends its own. The server refuses anyone but the admin and any
-// email already signed up; the refusal shows here. On success the list above
+// username already signed up; the refusal shows here. On success the list above
 // refreshes. There is no changing a password later, so the admin tells the
 // user what they chose.
 import { useRouter } from "next/navigation";
@@ -18,7 +18,7 @@ const MIN_PASSWORD = 12;
 export function AddUserForm() {
   const router = useRouter();
   const id = useId();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,12 +36,12 @@ export function AddUserForm() {
       const res = await fetch("/api/agent/users", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, name, password }),
+        body: JSON.stringify({ username, name, password }),
       });
       const body = await res.json().catch(() => ({}));
       if (res.ok) {
-        setAdded(email);
-        setEmail("");
+        setAdded(username);
+        setUsername("");
         setName("");
         setPassword("");
         router.refresh();
@@ -58,8 +58,8 @@ export function AddUserForm() {
     <form onSubmit={submit} className="grid gap-4 rounded-lg border border-border bg-card p-4 shadow-card" autoComplete="off">
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="grid gap-2">
-          <Label htmlFor={`${id}-e`}>Email</Label>
-          <Input id={`${id}-e`} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Label htmlFor={`${id}-e`}>Username</Label>
+          <Input id={`${id}-e`} type="text" autoComplete="off" value={username} onChange={(e) => setUsername(e.target.value)} required />
         </div>
         <div className="grid gap-2">
           <Label htmlFor={`${id}-n`}>Name</Label>
@@ -78,7 +78,7 @@ export function AddUserForm() {
           />
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">At least {MIN_PASSWORD} characters. They sign in with this email and password, and cannot change it; tell them what you chose.</p>
+      <p className="text-xs text-muted-foreground">At least {MIN_PASSWORD} characters. They sign in with this username and password, and cannot change it; tell them what you chose.</p>
       {error ? (
         <p role="alert" className="text-ui text-danger">
           {error}
@@ -90,7 +90,7 @@ export function AddUserForm() {
         </p>
       ) : null}
       <div>
-        <Button type="submit" disabled={busy || !email || !name || !password || short}>
+        <Button type="submit" disabled={busy || !username || !name || !password || short}>
           <Icons.User /> {busy ? "Adding…" : "Add user"}
         </Button>
       </div>

@@ -40,8 +40,8 @@ export function WaitCard({
   return (
     <section
       className={cn(
-        "flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-card",
-        live ? "gate-arrive border-accent/40" : "border-border",
+        "flex flex-col gap-4 rounded-lg border border-border bg-card p-4 shadow-card",
+        live && "gate-arrive",
       )}
     >
       {/* One mark, not two: what is asking, in the saffron of a person's turn. */}

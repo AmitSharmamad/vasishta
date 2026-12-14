@@ -155,7 +155,7 @@ function Makers() {
               {m.initials}
             </span>
             <span className="flex min-w-0 flex-col gap-1">
-              <span className="text-lg font-semibold text-foreground">{m.name}</span>
+              <span className="type-h3 text-foreground">{m.name}</span>
               <span className="text-ui text-muted-foreground">{[m.role, m.place].filter(Boolean).join(" · ")}</span>
             </span>
           </div>

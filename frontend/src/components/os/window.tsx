@@ -31,19 +31,24 @@ import { cn } from "@/lib/utils";
 import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState } from "@/components/app/empty-state";
+import { SkeletonBody } from "@/components/app/page-skeleton";
 import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
 import { DesktopApp, type DesktopAppData } from "./apps/desktop-app";
 import { appFor, frameFor, inSettings, windowOf } from "./apps";
 import { WindowFrame } from "./frame";
 import { appOf, catchLinks, routeOf, type Route } from "./links";
-import { DesktopOpen, WindowName, linkTo } from "./open";
+import { DesktopOpen, WindowName, WindowShows, linkTo } from "./open";
 import { SNAP_NAMES, SnapLayouts, type Snap } from "./snap-layouts";
+import { PANE_WIDTH } from "./agent-pane";
 
 type Shown = ({ title: string } & ({ page: ReactNode } | { app: DesktopAppData })) | null | "error";
 
 
 /** How close to an edge a drag ends to snap there. */
 const EDGE = 12;
+
+/** A docked window's place: the agent's pane under its head and tabs (agent-pane.tsx). */
+const DOCKED = { top: 76, right: 12, bottom: 12, width: `calc(${PANE_WIDTH} - 24px)` };
 
 const SNAPPED: Record<Exclude<Snap, "free">, string> = {
   // Full screen fills the desktop edge to edge (square, no edge): the whole space is the work.
@@ -80,10 +85,15 @@ export function OsWindow({
   z,
   hidden,
   place,
+  windowKey,
+  docked = false,
+  taken = false,
+  onTake,
   focused,
   onFocus,
   onTitle,
   onName,
+  onShows,
   onPlace,
   onSnap,
   onHide,
@@ -98,11 +108,21 @@ export function OsWindow({
   hidden: boolean;
   /** Its place in the cascade, so new windows do not stack exactly. */
   place: number;
+  /** What the agent names it by (atty/windows.ts). */
+  windowKey: string;
+  /** In the agent's pane (agent-pane.tsx): its place is the pane's, lit in the agent's blue. */
+  docked?: boolean;
+  /** Docked, and the user has taken it over: the agent's hands stay out of it. */
+  taken?: boolean;
+  /** The user's own press inside a docked window. */
+  onTake?: () => void;
   focused: boolean;
   onFocus: () => void;
   onTitle: (title: string) => void;
   /** What its page says is open in it (open.ts WindowName). */
   onName: (name: string) => void;
+  /** What its page says it shows, as a pointer (open.ts WindowShows). */
+  onShows: (pointer: string | null) => void;
   /** Where it is now, each time that changes. */
   onPlace: (href: string) => void;
   /** Where it sits, each time that changes, so the chat can give way to a window beside it. */
@@ -363,23 +383,30 @@ export function OsWindow({
         ref={box}
         data-os-window
         data-window-app={tileKey}
+        data-window-key={windowKey}
+        data-docked={docked ? "" : undefined}
+        data-window-taken={taken ? "" : undefined}
         data-focused={focused ? "" : undefined}
         aria-label={title || "Window"}
         hidden={hidden}
-        onPointerDownCapture={onFocus}
-        style={snap === "free" ? { zIndex: z, left: spot.x, top: spot.y, ...size } : { zIndex: z }}
+        onPointerDownCapture={(e) => {
+          onFocus();
+          // The agent's own clicks are the page's (atty/land.ts) and never trusted; a person's are.
+          if (docked && e.isTrusted) onTake?.();
+        }}
+        style={docked ? { zIndex: z, ...DOCKED } : snap === "free" ? { zIndex: z, left: spot.x, top: spot.y, ...size } : { zIndex: z }}
         className={cn(
           "absolute flex flex-col overflow-hidden rounded-[14px] border bg-card shadow-raised",
           "transition-[opacity,scale,translate] duration-300 ease-(--motion-ease) motion-reduce:transition-none",
           focused ? "border-foreground/15" : "border-border",
-          snap === "free" ? "h-[min(640px,85%)] w-[min(880px,75%)] min-h-48 min-w-80" : SNAPPED[snap],
+          docked ? "rounded-lg ring-2 ring-(--agent)" : snap === "free" ? "h-[min(640px,85%)] w-[min(880px,75%)] min-h-48 min-w-80" : SNAPPED[snap],
           "max-md:inset-0! max-md:h-full! max-md:w-full! max-md:rounded-none max-md:border-0",
         )}
       >
         <Menu items={barMenu} label="Window">
         <div
           data-os-titlebar
-          onPointerDown={drag}
+          onPointerDown={docked ? undefined : drag}
           onDoubleClick={() => setSnap(snap === "max" ? "free" : "max")}
           className={cn(
             "grid h-10 shrink-0 cursor-grab grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 shadow-bar select-none active:cursor-grabbing",
@@ -414,25 +441,23 @@ export function OsWindow({
                 </Button>
               </span>
             ))}
-            {/* An installed package's page runs sandboxed (os/apps/package-app.tsx): said once, in the path. */}
-            {appOf(href).startsWith("apps/") ? (
-              <span
-                title="Sandboxed: this page reaches nothing but the file the desktop hands it"
-                className="ml-1 flex h-5.5 shrink-0 items-center gap-1 rounded-full bg-wash px-2 text-xs font-normal text-muted-foreground max-md:hidden"
-              >
-                <Icons.Permission className="size-3" aria-hidden />
-                Sandboxed
-              </span>
-            ) : null}
           </nav>
           <span className="flex items-center justify-end gap-1">
-            <Button variant="ghost" size="icon-sm" aria-label="Reload" onClick={router.refresh} className="text-muted-foreground max-md:hidden">
-              <Icons.Retry />
-            </Button>
+            {/* The agent's mark: on a docked window while it is the agent's, and on any window it is lit in (atty/listen.ts). */}
+            {taken ? null : (
+              <span
+                role="img"
+                aria-label="Vasishta is using this"
+                title="Vasishta is using this"
+                className={cn("mr-1 size-6 shrink-0 place-items-center text-(--agent) [[data-agent-lit]_&]:grid", docked ? "grid" : "hidden")}
+              >
+                <Icons.Rings aria-hidden className="size-4" />
+              </span>
+            )}
             <Button variant="ghost" size="icon-sm" aria-label="Minimise" onClick={hide} className="text-muted-foreground max-md:hidden">
               <Icons.Minimise />
             </Button>
-            <SnapLayouts snap={snap} onSnap={setSnap} />
+            {docked ? null : <SnapLayouts snap={snap} onSnap={setSnap} />}
             <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={close} className="text-muted-foreground hover:bg-danger/15 hover:text-foreground">
               <Icons.Close />
             </Button>
@@ -442,6 +467,7 @@ export function OsWindow({
         <div ref={body} data-os-window-body className="flex min-h-0 flex-1 flex-col bg-background">
           <DesktopOpen.Provider value={openHere}>
           <WindowName.Provider value={onName}>
+          <WindowShows.Provider value={onShows}>
           <AppRouterContext.Provider value={router}>
             <PathnameContext.Provider value={url.pathname}>
               <SearchParamsContext.Provider value={url.searchParams}>
@@ -470,13 +496,23 @@ export function OsWindow({
                       }
                     />
                   ) : (
-                    shown && ("app" in shown ? <DesktopApp app={shown.app} /> : shown.page)
+                    shown === undefined ? (
+                      // While the page loads: rows shaped like a list, fading in after a beat so a fast load never shows them.
+                      <div className="p-6 max-md:p-4" aria-busy>
+                        <SkeletonBody shape="list" />
+                      </div>
+                    ) : "app" in shown ? (
+                      <DesktopApp app={shown.app} />
+                    ) : (
+                      shown.page
+                    )
                   )}
                   </WindowFrame>
                 </NavigationPromisesContext.Provider>
               </SearchParamsContext.Provider>
             </PathnameContext.Provider>
           </AppRouterContext.Provider>
+          </WindowShows.Provider>
           </WindowName.Provider>
           </DesktopOpen.Provider>
         </div>

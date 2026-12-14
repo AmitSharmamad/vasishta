@@ -75,7 +75,7 @@ function Folders({ services, open, panel }: { services: ServiceRow[]; open: stri
 
   return (
     <div className="flex h-full min-h-0">
-      <section className={cn("flex min-h-0 flex-col gap-3 overflow-y-auto", panel ? "w-80 shrink-0 p-3" : "min-w-0 flex-1 p-4")}>
+      <section className={cn("flex min-h-0 flex-col gap-3 overflow-y-auto", panel ? "w-80 shrink-0 p-4" : "min-w-0 flex-1 p-6 max-md:p-4")}>
         {list.length && view === "list" ? (
           <Table>
             <TableHeader>
@@ -116,7 +116,7 @@ function Folders({ services, open, panel }: { services: ServiceRow[]; open: stri
                   aria-pressed={s.name === chosen}
                   className={cn(
                     "h-auto w-full min-w-0 flex-col justify-start gap-2 overflow-hidden rounded-lg px-2 py-2 font-normal whitespace-normal",
-                    s.name === chosen && "bg-info/15 ring-1 ring-info/40 hover:bg-info/15",
+                    s.name === chosen && "bg-primary/15 ring-1 ring-primary/40 hover:bg-primary/15",
                   )}
                 >
                   <span className="relative grid h-13 w-16 shrink-0 place-items-center" aria-hidden>
@@ -180,12 +180,12 @@ function Folder({ service, documents }: { service: string; documents: Entry[] })
         ) : null
       }
     >
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-6 max-md:p-4">
         <nav aria-label="Folder" className="flex items-center gap-1 text-ui text-muted-foreground">
-          <Button variant="ghost" size="sm" onClick={() => go("/applications")}>
+          <Button variant="ghost" size="sm" onClick={() => go("/applications")} className="-ml-2 text-muted-foreground">
+            <Icons.ArrowLeft />
             Applications
           </Button>
-          <Icons.ChevronRight className="size-4" aria-hidden />
           <span className="flex items-center gap-2 px-2 text-foreground">
             <Mark slug={service} />
             {service}
@@ -229,7 +229,7 @@ function Folder({ service, documents }: { service: string; documents: Entry[] })
                   title={d.key}
                   className={cn(
                     "h-auto w-full min-w-0 flex-col justify-start gap-2 overflow-hidden rounded-lg px-2 py-2 font-normal whitespace-normal",
-                    d.id === chosen && "bg-info/15 ring-1 ring-info/40 hover:bg-info/15",
+                    d.id === chosen && "bg-primary/15 ring-1 ring-primary/40 hover:bg-primary/15",
                   )}
                 >
                   <span

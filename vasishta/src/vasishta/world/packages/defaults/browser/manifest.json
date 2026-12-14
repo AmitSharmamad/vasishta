@@ -1,0 +1,9 @@
+{
+  "name": "browser",
+  "version": "1.0.0",
+  "description": "Browser: web pages in tabs.",
+  "app": {
+    "entry": "/browser",
+    "description": "Web pages in tabs, with back, forward, reload and the address bar. To visit a page: open app#browser, click the address bar, type the address with keyboard and press Enter. In the desktop app every tab is a real Chromium, so sites draw, sign in and play as in any browser. Read it with see; act on it with mouse and keyboard."
+  }
+}

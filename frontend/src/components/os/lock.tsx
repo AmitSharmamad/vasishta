@@ -16,10 +16,11 @@ import { Label } from "@/components/ui/label";
 import { SignInFields } from "@/components/vasishta/sign-in";
 import { useDesktopLook } from "./look";
 
-const GROUND =
-  "fixed inset-0 z-[45] flex flex-col items-center bg-inset text-foreground [background-image:radial-gradient(70%_60%_at_50%_30%,color-mix(in_oklab,var(--color-verdigris)_10%,transparent),transparent_70%)]";
+// The lock and sign-in ground: the desktop's own wallpaper, blurred and dimmed under the system's
+// ink, above every other layer (the banner, the switcher, menus, the agent's pointer).
+const GROUND = "fixed inset-0 z-[70] flex flex-col items-center bg-background/70 text-foreground backdrop-blur-2xl";
 
-export function LockScreen({ who, email, onUnlock }: { who: string | null; email: string | null; onUnlock: () => void }) {
+export function LockScreen({ who, username, onUnlock }: { who: string | null; username: string | null; onUnlock: () => void }) {
   const [asking, setAsking] = useState(false);
   const [notes, setNotes] = useState<NotificationRow[]>([]);
   const [, startReading] = useTransition();
@@ -34,9 +35,9 @@ export function LockScreen({ who, email, onUnlock }: { who: string | null; email
   }, []);
 
   return (
-    <div className={GROUND} onClick={() => setAsking(true)} role="dialog" aria-label="Locked">
+    <div data-os-system className={GROUND} onClick={() => setAsking(true)} role="dialog" aria-label="Locked">
       {asking ? (
-        <Unlock who={who} email={email} onUnlock={onUnlock} />
+        <Unlock who={who} username={username} onUnlock={onUnlock} />
       ) : (
         <>
           <Time />
@@ -59,21 +60,21 @@ export function LockScreen({ who, email, onUnlock }: { who: string | null; email
   );
 }
 
-/** The password, for the user who locked; a new sign-in through the agent's /login, by their email. */
-function Unlock({ who, email, onUnlock }: { who: string | null; email: string | null; onUnlock: () => void }) {
+/** The password, for the user who locked; a new sign-in through the agent's /login, by their username. */
+function Unlock({ who, username, onUnlock }: { who: string | null; username: string | null; onUnlock: () => void }) {
   const id = useId();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (busy || !email) return;
+    if (busy || !username) return;
     setBusy(true);
     setError(null);
     const res = await fetch("/api/agent/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ username, password }),
     }).catch(() => null);
     setBusy(false);
     if (res?.ok) return onUnlock();
@@ -101,12 +102,14 @@ function Unlock({ who, email, onUnlock }: { who: string | null; email: string | 
 export function LoginScreen({ unreachable }: { unreachable: string | null }) {
   useDesktopLook();
   return (
-    <div data-os-desktop className={GROUND}>
-      <Door who={null}>
-        <div className="w-80">
-          <SignInFields next="/os" unreachable={unreachable} />
-        </div>
-      </Door>
+    <div data-os-desktop data-look="vasishta" className="fixed inset-0">
+      <div data-os-system className={GROUND}>
+        <Door who={null}>
+          <div className="w-80">
+            <SignInFields next="/os" unreachable={unreachable} />
+          </div>
+        </Door>
+      </div>
     </div>
   );
 }
@@ -117,7 +120,7 @@ function Door({ who, children }: { who: string | null; children: ReactNode }) {
       <span className="grid size-24 place-items-center rounded-full bg-secondary text-3xl font-semibold shadow-card" aria-hidden>
         {who ? who.slice(0, 1).toUpperCase() : <Icons.User className="size-10" />}
       </span>
-      <span className="text-xl font-semibold">{who ?? "Sign in"}</span>
+      <span className="type-h2">{who ?? "Sign in"}</span>
       {children}
     </div>
   );
@@ -127,8 +130,8 @@ function Time() {
   const [time, date] = useSyncExternalStore(everyFewSeconds, now, () => "|").split("|");
   return (
     <>
-      <span className="mt-[18vh] text-8xl font-light tracking-tight tabular-nums">{time}</span>
-      <span className="mt-1 text-xl text-muted-foreground">{date}</span>
+      <span className="mt-[18vh] text-8xl font-medium tabular-nums">{time}</span>
+      <span className="mt-2 text-lg text-muted-foreground">{date}</span>
     </>
   );
 }

@@ -301,6 +301,8 @@ type ConsoleProps = {
   prompt: string | null;
   /** Text the composer opens with (a new chat's `?draft=`); never sent for the user. */
   initialDraft?: string;
+  /** A message's or result's hash to jump to once the chat is read (the agent's open). */
+  at?: string;
 };
 
 /** The chat an address names: null at /chat/new, undefined off the chat pages. */
@@ -366,6 +368,7 @@ function ChatConsole({
   models,
   prompt,
   initialDraft = "",
+  at,
   rename,
   embedded = false,
   pane = false,
@@ -392,7 +395,6 @@ function ChatConsole({
   const [draft, setDraft] = useState(initialDraft);
   const [busy, setBusy] = useState(false);
   /** When the last request was sent and when its turn ended: the composer's clock runs between them, then holds. */
-  const [span, setSpan] = useState<{ sentAt?: number; doneAt?: number }>({});
   const [staged, setStaged] = useState<{
     view: string;
     files: Attachment[];
@@ -520,7 +522,6 @@ function ChatConsole({
    *  from this page: the controller only ends the reading, when the page goes. */
   const runTurn = async (open: (signal: AbortSignal) => Turn, controller = new AbortController()) => {
     setBusy(true);
-    setSpan({ sentAt: Date.now() });
     follow(true);
     abortRef.current = controller;
     // Events fold in batches, one store write a frame: a token at a time, each
@@ -608,7 +609,6 @@ function ChatConsole({
       runningRef.current = null;
       drawnRef.current = 0;
       setEntries(settle);
-      setSpan((prev) => ({ ...prev, doneAt: Date.now() }));
       setBusy(false);
     }
   };
@@ -983,17 +983,11 @@ function ChatConsole({
             onDraftChange={setDraft}
             busy={busy}
             waiting={waiting}
-            sentAt={span.sentAt}
-            doneAt={span.doneAt}
             onSubmit={submit}
             onStop={stop}
             models={models}
             model={prefs.model}
             onModelChange={(spec) => setPref("model", spec)}
-            permissionMode={prefs.permissionMode}
-            onPermissionModeChange={(mode) =>
-              setPref("permissionMode", mode)
-            }
             used={transcript.window}
             usage={transcript.usage}
             attachments={attachments}
@@ -1008,7 +1002,7 @@ function ChatConsole({
   );
 
   return (
-    <PointerProvider entries={entries}>
+    <PointerProvider entries={entries} at={at}>
       {/* The leaf fills the viewport and clips — never hides — its overflow: an
           overflow-hidden box is still a scroll container, and the transcript's
           scrollIntoView would scroll it too, dragging the composer up by the
@@ -1017,7 +1011,13 @@ function ChatConsole({
         width="wide"
         // In a Chats window the tab names the chat, so the header is only its actions: a 48px bar
         // (8px around a 32px button) with the talk straight under it, no window-body gap.
-        className={cn(embedded ? "h-full [&>header>div]:py-2 [&>header+*]:pt-0!" : "h-dvh", "flex-none overflow-clip [--header-pad:12px]")}
+        // The bar keeps the talk's 768px column (its own 32px sides added), so its actions stand over the
+        // answer's right edge; with the Tool of Thoughts open it spans both, its toggle over the pane.
+        className={cn(
+          embedded ? "h-full [&>header>div]:py-2 [&>header+*]:pt-0!" : "h-dvh",
+          !thinking && "sm:[&>header>div]:max-w-[calc(var(--container-3xl)+4rem)]",
+          "flex-none overflow-clip [--header-pad:12px]",
+        )}
       >
         {pane ? null : <PageHeader
           compact
@@ -1065,7 +1065,6 @@ function ChatConsole({
           <div className="flex min-h-0 flex-1">
             <NewChatStart
               prompt={prompt}
-              onPick={pick}
               composer={
                 <Composer
                   hints={HINTS}
@@ -1073,17 +1072,11 @@ function ChatConsole({
                   draft={draft}
                   onDraftChange={setDraft}
                   busy={busy}
-                  sentAt={span.sentAt}
-                  doneAt={span.doneAt}
                   onSubmit={submit}
                   onStop={stop}
                   models={models}
                   model={prefs.model}
                   onModelChange={(spec) => setPref("model", spec)}
-                  permissionMode={prefs.permissionMode}
-                  onPermissionModeChange={(mode) =>
-                    setPref("permissionMode", mode)
-                  }
                   used={transcript.window}
                   usage={transcript.usage}
                   attachments={attachments}

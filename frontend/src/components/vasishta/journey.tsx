@@ -20,7 +20,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/app/search-field";
 import { Kbd } from "@/components/ui/kbd";
 import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
 import { copyLink } from "@/components/app/link-menu";
@@ -426,12 +426,9 @@ function DayList({
 
   return (
     <div className="grid min-w-0 gap-3 lg:h-full lg:min-h-0 lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:content-start">
-      <div role="search" className="relative flex items-center">
-        <Icons.Search
-          className="pointer-events-none absolute left-3 size-4 text-muted-foreground"
-          aria-hidden
-        />
-        <Input
+      <div role="search">
+        <SearchField
+          wrapClassName="w-full"
           id="days-search"
           value={query}
           onChange={(e) => onQuery(e.target.value)}
@@ -452,8 +449,8 @@ function DayList({
           aria-controls="days-list"
           autoComplete="off"
           spellCheck={false}
-          className="pr-9 pl-9"
-        />
+          className="pr-9"
+        >
         {query ? (
           <Button
             variant="ghost"
@@ -469,6 +466,7 @@ function DayList({
             /
           </Kbd>
         )}
+        </SearchField>
       </div>
       {found ? (
         <p className="px-1 text-xs text-muted-foreground" aria-live="polite">
@@ -480,6 +478,7 @@ function DayList({
       <nav
         id="days-list"
         aria-label="Days"
+        data-places="list"
         onKeyDown={onKey}
         className="scroll-quiet relative -mx-2 flex gap-1 overflow-x-auto px-2 pb-2 lg:mx-0 lg:block lg:min-h-0 lg:overflow-x-visible lg:overflow-y-auto lg:px-0 lg:pb-8"
       >

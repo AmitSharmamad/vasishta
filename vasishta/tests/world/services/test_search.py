@@ -3,6 +3,7 @@
 import json
 from collections.abc import Mapping
 from pathlib import Path
+from uuid import UUID
 
 import psycopg
 import pytest
@@ -19,11 +20,18 @@ from vasishta.pointers import SHORT, shown
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.security.encryption import Encryption
 from vasishta.world.services.install import InstallCall, Spec
-from vasishta.world.services.search.call import FetchCall, SearchCall, Standing
+from vasishta.world.services.search.call import FetchCall, Found, SearchCall, Standing
 from vasishta.world.services.search.query import Query
 from vasishta.world.services.search.search import rank
 
 Connection = psycopg.AsyncConnection[DictRow]
+
+
+async def documents(host: Host, connection: Connection, user_id: UUID, call: SearchCall) -> Found:
+    """The search tool's answer for a search of documents, the kind every call here asks for."""
+    found = await search(host, connection, user_id, call)
+    assert isinstance(found, Found)
+    return found
 
 
 def spec(paths: Mapping[str, object]) -> bytes:
@@ -90,7 +98,7 @@ def test_a_query_is_read_as_text_names_and_whether_it_is_literal() -> None:
 async def test_words_rank_every_installed_service_by_meaning(
     host: Host, connection: Connection, embedder: Embedder
 ) -> None:
-    found = await search(host, connection, USER, SearchCall(query="refund an order", limit=3))
+    found = await documents(host, connection, USER, SearchCall(query="refund an order", limit=3))
     assert (found.query, found.services, found.count, found.offset) == (
         "refund an order",
         [],
@@ -113,7 +121,7 @@ async def test_words_rank_every_installed_service_by_meaning(
 async def test_a_service_word_scopes_and_is_not_searched_for(
     host: Host, connection: Connection, embedder: Embedder
 ) -> None:
-    found = await search(host, connection, USER, SearchCall(query="shop refund", limit=5))
+    found = await documents(host, connection, USER, SearchCall(query="shop refund", limit=5))
     assert found.services == ["shop"]
     assert {hit.service for hit in found.hits} == {"shop"}
     assert (found.total, found.facets) == (len(SHOP), {"shop": len(SHOP)})
@@ -123,7 +131,7 @@ async def test_a_service_word_scopes_and_is_not_searched_for(
 async def test_several_service_words_scope_to_any_of_them(
     host: Host, connection: Connection, embedder: Embedder
 ) -> None:
-    found = await search(host, connection, USER, SearchCall(query="mail shop message", limit=5))
+    found = await documents(host, connection, USER, SearchCall(query="mail shop message", limit=5))
     assert found.services == ["mail", "shop"]
     assert found.facets == {"mail": len(MAIL), "shop": len(SHOP)}
     assert embedder.seen[-1] == ["message"]
@@ -133,7 +141,7 @@ async def test_a_bare_service_name_lists_its_operations_by_key_whatever_its_case
     host: Host, connection: Connection, embedder: Embedder
 ) -> None:
     embedded = len(embedder.seen)
-    found = await search(host, connection, USER, SearchCall(query="Shop", limit=5))
+    found = await documents(host, connection, USER, SearchCall(query="Shop", limit=5))
     assert found.services == ["shop"]
     assert [hit.key for hit in found.hits] == sorted(SHOP_KEYS)
     assert {hit.score for hit in found.hits} == {0.0}
@@ -147,7 +155,7 @@ async def test_explicit_services_win_and_other_names_stay_words(
     host: Host, connection: Connection, embedder: Embedder
 ) -> None:
     call = SearchCall(query="mail orders", services=["shop"], limit=5)
-    found = await search(host, connection, USER, call)
+    found = await documents(host, connection, USER, call)
     assert found.services == ["shop"]
     assert {hit.service for hit in found.hits} == {"shop"}
     assert embedder.seen[-1] == ["mail orders"]
@@ -157,7 +165,7 @@ async def test_a_quoted_service_name_is_a_literal_word_and_not_a_scope(
     host: Host, connection: Connection, embedder: Embedder
 ) -> None:
     embedded = len(embedder.seen)
-    found = await search(host, connection, USER, SearchCall(query='"mail"', limit=5))
+    found = await documents(host, connection, USER, SearchCall(query='"mail"', limit=5))
     assert (found.services, found.total, found.hits) == ([], 0, [])
     assert len(embedder.seen) == embedded
 
@@ -166,11 +174,13 @@ async def test_a_literal_query_matches_words_and_never_embeds(
     host: Host, connection: Connection, embedder: Embedder
 ) -> None:
     embedded = len(embedder.seen)
-    phrase = await search(host, connection, USER, SearchCall(query='"refund an order"', limit=5))
+    phrase = await documents(host, connection, USER, SearchCall(query='"refund an order"', limit=5))
     assert [hit.key for hit in phrase.hits] == ["POST /orders/{id}/refund"]
-    without = await search(host, connection, USER, SearchCall(query="order -refund", limit=5))
+    without = await documents(host, connection, USER, SearchCall(query="order -refund", limit=5))
     assert [hit.key for hit in without.hits] == ["GET /orders"]
-    either = await search(host, connection, USER, SearchCall(query="warehouses OR inbox", limit=5))
+    either = await documents(
+        host, connection, USER, SearchCall(query="warehouses OR inbox", limit=5)
+    )
     assert [(hit.service, hit.key) for hit in either.hits] == [
         ("mail", "POST /messages"),
         ("shop", "GET /warehouses"),
@@ -181,7 +191,7 @@ async def test_a_literal_query_matches_words_and_never_embeds(
 async def test_a_literal_query_keeps_to_the_service_word(
     host: Host, connection: Connection
 ) -> None:
-    found = await search(host, connection, USER, SearchCall(query='shop "order"', limit=5))
+    found = await documents(host, connection, USER, SearchCall(query='shop "order"', limit=5))
     assert found.services == ["shop"]
     assert [hit.key for hit in found.hits] == ["GET /orders", "POST /orders/{id}/refund"]
 
@@ -190,30 +200,30 @@ async def test_an_unknown_service_refuses_when_named_and_is_a_word_when_written(
     host: Host, connection: Connection, embedder: Embedder
 ) -> None:
     with pytest.raises(Refused) as refused:
-        await search(host, connection, USER, SearchCall(query="list", services=["nothing"]))
+        await documents(host, connection, USER, SearchCall(query="list", services=["nothing"]))
     assert refused.value.refusal is Refusal.UNKNOWN_SERVICE
-    found = await search(host, connection, USER, SearchCall(query="nothing orders", limit=2))
+    found = await documents(host, connection, USER, SearchCall(query="nothing orders", limit=2))
     assert found.services == []
     assert embedder.seen[-1] == ["nothing orders"]
 
 
 async def test_a_page_walks_the_ranking(host: Host, connection: Connection) -> None:
     call = SearchCall(query="list", services=["mail", "shop"], limit=2)
-    first = await search(host, connection, USER, call)
-    second = await search(host, connection, USER, call.model_copy(update={"offset": 2}))
+    first = await documents(host, connection, USER, call)
+    second = await documents(host, connection, USER, call.model_copy(update={"offset": 2}))
     assert list(first.facets) == ["mail", "shop"]
     assert first.total == second.total == EVERY
     assert (first.count, second.offset) == (2, 2)
     assert {hit.key for hit in first.hits}.isdisjoint({hit.key for hit in second.hits})
     assert first.hits[0].score >= second.hits[0].score
-    past = await search(host, connection, USER, call.model_copy(update={"offset": 500}))
+    past = await documents(host, connection, USER, call.model_copy(update={"offset": 500}))
     assert (past.count, past.hits, past.total) == (0, [], first.total)
 
 
 async def test_two_identical_calls_answer_byte_for_byte(host: Host, connection: Connection) -> None:
     call = SearchCall(query="list the orders", limit=5)
-    first = await search(host, connection, USER, call)
-    second = await search(host, connection, USER, call)
+    first = await documents(host, connection, USER, call)
+    second = await documents(host, connection, USER, call)
     assert to_json(first) == to_json(second)
 
 

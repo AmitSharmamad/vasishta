@@ -467,7 +467,7 @@ function Detail({
 function Bring({ Icon, title, line, action }: { Icon: IconType; title: string; line: string; action?: ReactNode }) {
   return (
     <li className="flex items-center gap-3 px-4 py-3 not-first:shadow-[inset_0_1px_0_0_var(--border)]">
-      <span className="grid size-9 shrink-0 place-items-center rounded-md bg-secondary text-muted-foreground [&_svg]:size-4">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary [&_svg]:size-4">
         <Icon />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">

@@ -3,12 +3,12 @@
 
 CREATE SCHEMA agent;
 
--- Who signs in: the admin, at the email the config reserves, and the users they add; an email,
+-- Who signs in: the admin, at the username the config reserves, and the users they add; a username,
 -- a name to show, and a scrypt hash of the password, never the password.
 
 CREATE TABLE agent.users (
     id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
-    email      text        NOT NULL UNIQUE,
+    username   text        NOT NULL UNIQUE,
     name       text        NOT NULL,
     salt       bytea       NOT NULL,
     hash       bytea       NOT NULL,
@@ -131,3 +131,21 @@ COMMENT ON COLUMN agent.click_log.status IS 'the HTTP status the world answered 
 COMMENT ON COLUMN agent.click_log.search_call_id IS 'the search of this chat that last showed the document before the call, with the position it held there; null when none did';
 CREATE INDEX click_log_by_document ON agent.click_log (user_id, service, key);
 CREATE INDEX click_log_by_chat ON agent.click_log (chat_id);
+
+-- The windows open on each user's desktop, as the desktop page reports them: it sends its whole
+-- list when it connects and after every change, and the rows follow it.
+
+CREATE TABLE agent.windows (
+    user_id   uuid        NOT NULL REFERENCES agent.users ON DELETE CASCADE,
+    id        text        NOT NULL,
+    app       text        NOT NULL,
+    shows     text,
+    title     text        NOT NULL,
+    state     text        NOT NULL CHECK (state IN ('front', 'open', 'minimised')),
+    opened_by text        NOT NULL CHECK (opened_by IN ('user', 'agent')),
+    opened_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, id)
+);
+COMMENT ON COLUMN agent.windows.id IS 'twelve hex characters the page gives the window; the agent names it window#id';
+COMMENT ON COLUMN agent.windows.shows IS 'what it shows, as its pointer: file#/files/plan.md, chat#, timer#; null for an app''s own page';
+COMMENT ON COLUMN agent.windows.opened_by IS 'agent for a window the open tool opened, which close may close; user for every other';

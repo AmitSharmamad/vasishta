@@ -1,6 +1,9 @@
 {
   "pages": [
     "mouse",
-    "keyboard"
+    "keyboard",
+    "open",
+    "see",
+    "close"
   ]
 }

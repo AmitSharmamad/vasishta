@@ -1,0 +1,9 @@
+{
+  "name": "tic-tac-toe",
+  "version": "1.0.0",
+  "description": "Tic Tac Toe against the computer or a friend.",
+  "app": {
+    "entry": "/tic-tac-toe",
+    "description": "Tic Tac Toe on a three by three board, against the computer, Easy or Hard, or two players on the same board; X goes first, then turns alternate who starts. Click a cell to place a mark; the score is above the board, the controls below."
+  }
+}

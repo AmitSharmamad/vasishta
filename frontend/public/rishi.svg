@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- The rishi under the agent's pointer: white jata tied high, the ash lines on his brow, a long
+       white beard and an ochre robe, cut to a circle with a white edge so it reads on any ground. -->
+  <clipPath id="disc"><circle cx="50" cy="50" r="46"/></clipPath><circle cx="50" cy="50" r="46" fill="#1e2531"/><g clip-path="url(#disc)">
+  <circle cx="50" cy="44" r="30" fill="#5d4589"/>
+  <path d="M10 100C10 82 24 72 50 72C76 72 90 82 90 100Z" fill="#e0806f"/>
+  <path d="M20 84C32 76 46 76 62 92L56 100H38C34 94 28 88 20 84Z" fill="#a4537c"/>
+  <path d="M42.16 35.80C40.76 27.40 43.56 18.30 50.00 14.10C56.44 18.30 59.24 27.40 57.84 35.80Z" fill="#eef1f6"/><path d="M42.72 30.20L57.28 30.20" stroke="#a4537c" stroke-width="2.24" stroke-linecap="round"/><circle cx="50" cy="47" r="14" fill="#d9a273"/><path d="M36.00 48.40C35.44 38.60 41.60 32.44 50.00 32.44C58.40 32.44 64.56 38.60 64.00 48.40C62.04 41.96 57.00 38.32 50.00 38.32C43.00 38.32 37.96 41.96 36.00 48.40Z" fill="#eef1f6"/><path d="M43.00 43.36L57.00 43.36M43.00 47.00L57.00 47.00" stroke="#eef1f6" stroke-width="1.96" stroke-linecap="round"/><path d="M38.24 52.60C41.04 58.76 44.96 60.16 50.00 60.16C55.04 60.16 58.96 58.76 61.76 52.60C63.44 65.20 58.40 80.60 50.00 90.40C41.60 80.60 36.56 65.20 38.24 52.60Z" fill="#eef1f6"/><path d="M43.56 55.68C46.64 53.44 53.36 53.44 56.44 55.68" stroke="#eef1f6" stroke-width="2.80" stroke-linecap="round" fill="none"/></g>
+  <circle cx="50" cy="50" r="46" fill="none" stroke="#ffffff" stroke-width="6"/>
+</svg>

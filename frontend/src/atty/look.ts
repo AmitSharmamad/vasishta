@@ -69,16 +69,17 @@ function control(at: HTMLElement): Control | null {
   return { role: roleOf(at), name: labelled(at) || line(at.innerText ?? ""), value: valueOf(at), x, y };
 }
 
-/** What is read as words: in a package its whole page; on the desktop the window in front and what opened over it. */
-function read(): HTMLElement[] {
+/** What is read as words: in a package its whole page; on the desktop the window in front and what opened over it, or the one window asked for. */
+function read(at?: HTMLElement): HTMLElement[] {
+  if (at) return [at];
   if (parent !== window) return [document.body];
   return [...document.querySelectorAll<HTMLElement>(`[data-os-window][data-focused],${OVER}`)].filter((one) => one.checkVisibility() && !one.parentElement?.closest(`[data-os-window],${OVER}`));
 }
 
-export function look(): Seen {
-  const worked = [...document.body.querySelectorAll<HTMLElement>("*")].filter((one) => one.matches(WORKED) || (one instanceof HTMLElement && hand(one) && !hand(one.parentElement)));
+export function look(at?: HTMLElement): Seen {
+  const worked = [...(at ?? document.body).querySelectorAll<HTMLElement>("*")].filter((one) => one.matches(WORKED) || (one instanceof HTMLElement && hand(one) && !hand(one.parentElement)));
   return {
-    text: read().flatMap((one) => lines(one.innerText)).join("\n").slice(0, TEXT_CHARS),
+    text: read(at).flatMap((one) => lines(one.innerText)).join("\n").slice(0, TEXT_CHARS),
     controls: worked.map(control).filter((one) => one !== null && (one.name !== "" || one.role === "textbox")) as Control[],
   };
 }

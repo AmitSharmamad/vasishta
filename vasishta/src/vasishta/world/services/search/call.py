@@ -1,17 +1,22 @@
-"""What search and fetch take, what search answers, and what the logs say of a document."""
+"""What search and fetch take, what search answers, and what the logs say of a document.
+
+Search finds one kind at a time: the documents of the services, or the installed apps.
+"""
 
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from vasishta.pointers import DocumentId
+from vasishta.pointers import AppId, DocumentId
 
 #: A page of hits is at most this many; a fetch reads at most this many keys.
 LIMIT_MOST = 10
 KEYS_MOST = 20
 #: Which side ranked a search: by meaning, by words, or the listing a bare service name asks for.
 Side = Literal["dense", "lexical", "listing"]
+#: What a search finds, as pointer kinds: a service's operations, or an installed app.
+Kind = Literal["document", "app"]
 
 
 class SearchCall(BaseModel):
@@ -24,6 +29,13 @@ class SearchCall(BaseModel):
     )
     offset: int = Field(default=0, ge=0)
     limit: int = Field(default=5, ge=1, le=LIMIT_MOST)
+    kind: Kind = Field(
+        default="document",
+        description=(
+            "document: the services' operations, to call. app: the installed apps, to work on "
+            "the screen, only when the user asks for the screen or no service fits."
+        ),
+    )
 
 
 class FetchCall(BaseModel):
@@ -81,3 +93,32 @@ class Found(BaseModel):
     hits: list[Hit]
     #: The query's vector, for the log to keep; none for a literal or a listing. Never sent out.
     vector: list[float] | None = Field(default=None, exclude=True)
+
+
+class AppHit(BaseModel):
+    model_config = {"frozen": True}
+
+    #: The app, as the model names it: app#name.
+    id: AppId
+    #: The service the same package installed; none for the desktop's own apps and an app alone.
+    service: str | None
+    description: str
+    #: The types it opens: a MIME type, an extension, or a link's host.
+    opens: list[str]
+    #: A default package's desktop address; none for any other app.
+    address: str | None
+    score: float
+
+
+class Apps(BaseModel):
+    """One page of a search for apps: the hits, and how many match in all."""
+
+    model_config = {"frozen": True}
+
+    query: str
+    side: Side
+    services: list[str]
+    count: int
+    total: int
+    offset: int
+    hits: list[AppHit]

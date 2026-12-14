@@ -1,0 +1,9 @@
+{
+  "name": "manual",
+  "version": "1.0.0",
+  "description": "Manual: every tool the agent has, in its own words.",
+  "app": {
+    "entry": "/manual",
+    "description": "Every tool the agent has and what it is told, as a manual: an index with one search, a page per part, every tool from A to Z. Read it with see; act on it with mouse and keyboard."
+  }
+}

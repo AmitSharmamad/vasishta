@@ -104,8 +104,8 @@ export function InlineText({ url, name }: { url: string; name: string }) {
         )}
         {all ? null : <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-b from-transparent to-background" />}
       </div>
-      <Button type="button" variant="link" size="sm" onClick={() => setAll((on) => !on)} aria-expanded={all} className="h-auto self-start p-0 text-xs text-muted-foreground hover:text-foreground">
-        {all ? "Show less" : "Show more"}
+      <Button type="button" variant="link" size="xs" onClick={() => setAll((on) => !on)} aria-expanded={all} className="h-auto self-start p-0 text-xs text-muted-foreground hover:text-foreground">
+        {all ? "Show less" : "Show all"}
       </Button>
     </div>
   );

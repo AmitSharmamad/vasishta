@@ -28,9 +28,10 @@ import { Button } from "@/components/ui/button";
 import { Menu, copyItem } from "@/components/app/menu";
 import { ChatHistory } from "./chat-history";
 import { chatHref } from "../links";
-import { WindowName, linkTo, useOpenHref } from "../open";
+import { WindowName, WindowShows, linkTo, useOpenHref } from "../open";
 
-type Tab = { key: number; chat: string | null; draft: string; send: boolean };
+/** `at`: a message or result to jump to once the chat is read (the agent's open). */
+type Tab = { key: number; chat: string | null; draft: string; send: boolean; at?: string };
 type Status = { working: boolean; waiting: boolean };
 
 const KEY = "vasishta:chat-tabs";
@@ -89,12 +90,13 @@ export function ChatsApp({ models, prompt, chats }: { models: ModelChoices | nul
   });
 
   /** Opens a chat in a tab, or brings its tab forward; null is the one new chat. */
-  const open = (chat: string | null, draft = "", send = false) => {
+  const open = (chat: string | null, draft = "", send = false, at?: string) => {
     const all = now.current;
     const there = all.find((t) => t.chat === chat);
+    if (there && at) setTabs((was) => was.map((t) => (t.key === there.key ? { ...t, at } : t)));
     if (there && !(chat === null && draft)) return setAt(there.key);
     // A draft for the new chat starts it again with the draft in its box (or sent, when asked).
-    const tab = tabOf(chat, draft, send);
+    const tab = { ...tabOf(chat, draft, send), at };
     const next = there ? all.map((t) => (t === there ? tab : t)) : [...all, tab];
     now.current = next;
     setTabs(next);
@@ -106,7 +108,7 @@ export function ChatsApp({ models, prompt, chats }: { models: ModelChoices | nul
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const chat = search?.get("chat");
-    if (chat) return open(chat);
+    if (chat) return open(chat, "", false, search?.get("at") ?? undefined);
     if (search?.get("new")) return open(null, search.get("draft") ?? "", search.get("send") === "1");
     if (search?.get("restore")) {
       const back = saved();
@@ -154,6 +156,10 @@ export function ChatsApp({ models, prompt, chats }: { models: ModelChoices | nul
   const tell = useContext(WindowName);
   const frontName = useChatName(front?.chat ?? null, chats);
   useEffect(() => tell?.(frontName), [tell, frontName]);
+  // The chat in front, as the window shows it to the agent (atty/windows.ts).
+  const showTo = useContext(WindowShows);
+  const shown = front?.chat ?? null;
+  useEffect(() => showTo?.(shown ? `chat#${shown}` : null), [showTo, shown]);
 
   /** Arrow keys walk the tabs, as a tab list's do. */
   const onKeys = (event: React.KeyboardEvent) => {
@@ -320,7 +326,7 @@ function TabPanel({
   const [first] = useState(tab.chat);
   return (
     <div ref={box} hidden={!on} className={cn("absolute inset-0 flex-col [&_.h-dvh]:h-full", on ? "flex" : "hidden")}>
-      <EmbeddedChat chat={first} models={models} prompt={prompt} initialDraft={tab.draft} send={tab.send} onChat={onChat} />
+      <EmbeddedChat chat={first} models={models} prompt={prompt} initialDraft={tab.draft} send={tab.send} at={tab.at} onChat={onChat} />
     </div>
   );
 }

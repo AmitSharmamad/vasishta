@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "graphql spec",
+  "description": "The spec install and update read for a graphql service. Write it with python under $OUT, as JSON, and give its /files path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "url",
+    "version",
+    "auth",
+    "schema"
+  ],
+  "properties": {
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "The one address calls are posted to."
+    },
+    "version": {
+      "type": "string"
+    },
+    "auth": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/public"
+        },
+        {
+          "$ref": "#/$defs/key"
+        },
+        {
+          "$ref": "#/$defs/basic"
+        },
+        {
+          "$ref": "#/$defs/oauth"
+        },
+        {
+          "$ref": "#/$defs/saml"
+        },
+        {
+          "$ref": "#/$defs/signed"
+        }
+      ]
+    },
+    "schema": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "The vendor's .graphql file as text."
+        },
+        {
+          "type": "object",
+          "description": "The API's answer to the full introspection query, the object with __schema, descriptions included."
+        }
+      ],
+      "description": "Search finds each operation by its description."
+    }
+  },
+  "$defs": {
+    "public": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "public"
+        }
+      }
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "place",
+        "name"
+      ],
+      "description": "grpc takes a header only.",
+      "properties": {
+        "type": {
+          "const": "key"
+        },
+        "place": {
+          "enum": [
+            "header",
+            "query"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "prefix": {
+          "type": "string"
+        }
+      }
+    },
+    "basic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "basic"
+        }
+      }
+    },
+    "oauth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "grant",
+        "token_url"
+      ],
+      "properties": {
+        "type": {
+          "const": "oauth"
+        },
+        "grant": {
+          "enum": [
+            "authorization_code",
+            "client_credentials",
+            "device",
+            "saml_bearer"
+          ]
+        },
+        "token_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "authorize_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "audience": {
+          "type": "string"
+        },
+        "header": {
+          "type": "string",
+          "default": "Authorization"
+        },
+        "prefix": {
+          "type": "string",
+          "default": "Bearer"
+        }
+      }
+    },
+    "saml": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "token_url",
+        "issuer",
+        "certificate",
+        "audience",
+        "entity_id"
+      ],
+      "properties": {
+        "type": {
+          "const": "saml"
+        },
+        "token_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "issuer": {
+          "type": "string"
+        },
+        "certificate": {
+          "type": "string"
+        },
+        "audience": {
+          "type": "string"
+        },
+        "entity_id": {
+          "type": "string"
+        }
+      }
+    },
+    "signed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "algorithm",
+        "region",
+        "service"
+      ],
+      "properties": {
+        "type": {
+          "const": "signed"
+        },
+        "algorithm": {
+          "const": "aws_sigv4"
+        },
+        "region": {
+          "type": "string"
+        },
+        "service": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

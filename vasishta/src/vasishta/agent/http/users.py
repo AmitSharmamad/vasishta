@@ -1,6 +1,6 @@
 """Who signs in: the users' rows, the tokens' rows, and who a guarded request is.
 
-The admin is the user at the email the config reserves; accounts.py is the routes.
+The admin is the user at the username the config reserves; accounts.py is the routes.
 """
 
 import hashlib
@@ -19,38 +19,40 @@ from vasishta.world.core.refusals import Refusal, Refused
 COOKIE = "vasishta"
 #: The shortest password a user may choose.
 PASSWORD_LEAST = 12
+#: A fresh installation's admin, its username and its password both, so it signs in at once.
+ADMIN = "admin"
 SALT_BYTES = 16
 TOKEN_BYTES = 32
 #: scrypt's cost, by the names its paper gives them: the interactive setting.
 N, R, P = 2**14, 8, 1
 
-COLUMNS = "id, email, name, salt, hash, created_at"
+COLUMNS = "id, username, name, salt, hash, created_at"
 #: The first user, only while there is none, in one statement so two setups cannot both land.
 FIRST = f"""
-    INSERT INTO agent.users (email, name, salt, hash)
+    INSERT INTO agent.users (username, name, salt, hash)
     SELECT %s, %s, %s, %s WHERE NOT EXISTS (SELECT FROM agent.users)
     RETURNING {COLUMNS}
 """
-#: One more user; a taken email lands no row, so the connection stays usable.
+#: One more user; a taken username lands no row, so the connection stays usable.
 ADD = f"""
-    INSERT INTO agent.users (email, name, salt, hash) VALUES (%s, %s, %s, %s)
-    ON CONFLICT (email) DO NOTHING RETURNING {COLUMNS}
+    INSERT INTO agent.users (username, name, salt, hash) VALUES (%s, %s, %s, %s)
+    ON CONFLICT (username) DO NOTHING RETURNING {COLUMNS}
 """
 #: Every user, the first made first: the admin, then the users they added.
-LISTED = "SELECT id, email, name, created_at FROM agent.users ORDER BY created_at, id"
+LISTED = "SELECT id, username, name, created_at FROM agent.users ORDER BY created_at, id"
 #: Who a token is, while it has not lapsed.
 WHO = """
-    SELECT u.id, u.email, u.name, t.expires_at
+    SELECT u.id, u.username, u.name, t.expires_at
     FROM agent.tokens t JOIN agent.users u ON u.id = t.user_id
     WHERE t.token = %s AND t.expires_at > %s
 """
 
 
-def plain(email: str) -> str:
-    """An email as a row keeps it: trimmed and lowercase; one with no @ inside is refused."""
-    kept = email.strip().lower()
-    if "@" not in kept[1:-1]:
-        message = "an email is a name, an @, and a host"
+def plain(username: str) -> str:
+    """A username as a row keeps it, trimmed and lowercase; one with a space inside refuses."""
+    kept = username.strip().lower()
+    if not kept or len(kept.split()) > 1:
+        message = "a username is one word, with no spaces"
         raise ValueError(message)
     return kept
 
@@ -60,23 +62,25 @@ class Login(BaseModel):
 
     model_config = {"frozen": True, "extra": "forbid"}
 
-    email: str = Field(min_length=3)
-    password: SecretStr = Field(min_length=PASSWORD_LEAST)
+    username: str = Field(min_length=1)
+    #: Any length signs in; a new password keeps PASSWORD_LEAST (Account).
+    password: SecretStr = Field(min_length=1)
 
-    @field_validator("email")
+    @field_validator("username")
     @classmethod
-    def kept(cls, email: str) -> str:
-        return plain(email)
+    def kept(cls, username: str) -> str:
+        return plain(username)
 
 
 class Account(Login):
     """What a user is signed up with: their sign-in, and the name to show them by."""
 
+    password: SecretStr = Field(min_length=PASSWORD_LEAST)
     name: str = Field(min_length=1)
 
 
 class Setup(BaseModel):
-    """GET /setup: whether the admin is still to be made, and the email they sign up with."""
+    """GET /setup: whether the admin is still to be made, and the username they sign up with."""
 
     model_config = {"frozen": True}
 
@@ -85,12 +89,12 @@ class Setup(BaseModel):
 
 
 class User(BaseModel):
-    """One row of agent.users: an email, a name and the password's hash, never the password."""
+    """One row of agent.users: a username, a name and the password's hash, never the password."""
 
     model_config = {"frozen": True}
 
     id: UUID
-    email: str
+    username: str
     name: str
     salt: bytes
     hash: bytes
@@ -107,11 +111,11 @@ class User(BaseModel):
 
     @classmethod
     async def first[Row](
-        cls, connection: AsyncConnection[Row], email: str, name: str, salt: bytes, key: bytes
+        cls, connection: AsyncConnection[Row], username: str, name: str, salt: bytes, key: bytes
     ) -> Self:
         """The first user, the key scrypt derived from the password; refused once one exists."""
         async with connection.cursor(row_factory=dict_row) as cursor:
-            await cursor.execute(FIRST, (email, name, salt, key))
+            await cursor.execute(FIRST, (username, name, salt, key))
             row = await cursor.fetchone()
         if row is None:
             raise Refused(Refusal.NOT_LIVE, "the admin is made; sign in instead")
@@ -119,23 +123,23 @@ class User(BaseModel):
 
     @classmethod
     async def add[Row](
-        cls, connection: AsyncConnection[Row], email: str, name: str, salt: bytes, key: bytes
+        cls, connection: AsyncConnection[Row], username: str, name: str, salt: bytes, key: bytes
     ) -> Self:
-        """One more user; an email already signed up refuses."""
+        """One more user; a username already signed up refuses."""
         async with connection.cursor(row_factory=dict_row) as cursor:
-            await cursor.execute(ADD, (email, name, salt, key))
+            await cursor.execute(ADD, (username, name, salt, key))
             row = await cursor.fetchone()
         if row is None:
-            raise Refused(Refusal.MALFORMED_CALL, f"{email} is signed up already")
+            raise Refused(Refusal.MALFORMED_CALL, f"{username} is signed up already")
         return cls.model_validate(row)
 
     @classmethod
-    async def by_email[Row](
-        cls, connection: AsyncConnection[Row], email: str, missing: Refused
+    async def by_username[Row](
+        cls, connection: AsyncConnection[Row], username: str, missing: Refused
     ) -> Self:
-        query = f"SELECT {COLUMNS} FROM agent.users WHERE email = %s"
+        query = f"SELECT {COLUMNS} FROM agent.users WHERE username = %s"
         async with connection.cursor(row_factory=dict_row) as cursor:
-            await cursor.execute(query, (email,))
+            await cursor.execute(query, (username,))
             row = await cursor.fetchone()
         if row is None:
             raise missing
@@ -143,12 +147,12 @@ class User(BaseModel):
 
 
 class Named(BaseModel):
-    """One user as the list shows them: the email, the name, when they were made; no hash."""
+    """One user as the list shows them: the username, the name, when they were made; no hash."""
 
     model_config = {"frozen": True}
 
     id: UUID
-    email: str
+    username: str
     name: str
     created_at: datetime
 
@@ -165,7 +169,7 @@ class Me(BaseModel):
     model_config = {"frozen": True}
 
     id: UUID
-    email: str
+    username: str
     name: str
     admin: bool
     expires_at: datetime
@@ -179,13 +183,13 @@ class Me(BaseModel):
         reserved: str,
         missing: Refused,
     ) -> Self:
-        """Who the token is, the admin when at the reserved email; none, or lapsed, refuses."""
+        """Who the token is, the admin when at the reserved username; none, or lapsed, refuses."""
         async with connection.cursor(row_factory=dict_row) as cursor:
             await cursor.execute(WHO, (digest(token), now))
             row = await cursor.fetchone()
         if row is None:
             raise missing
-        return cls.model_validate({**row, "admin": row["email"] == reserved})
+        return cls.model_validate({**row, "admin": row["username"] == reserved})
 
 
 class Token(BaseModel):

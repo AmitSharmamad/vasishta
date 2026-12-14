@@ -1,8 +1,10 @@
-"""What mouse and keyboard take, the act a desktop is sent, and the screen it answers with."""
+"""What the computer use tools take, the act a desktop is sent, and what the desktop answers."""
 
 from typing import Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
+
+from vasishta.pointers import Openable, WindowId, WindowPointer
 
 #: The keys that are not characters, as the browser names them.
 Key = Literal[
@@ -58,13 +60,56 @@ class KeyboardCall(BaseModel):
         return self
 
 
+class OpenCall(BaseModel):
+    model_config = {"frozen": True, "extra": "forbid"}
+
+    pointer: Openable = Field(
+        description=(
+            "What to open, as its pointer: file#/files/plan.md, chat#, memory#, document#, "
+            "timer#, window#, app#name, or a message or result of this chat."
+        )
+    )
+
+
+class Opening(BaseModel):
+    """What the page is told to open, once the server has found it."""
+
+    model_config = {"frozen": True}
+
+    kind: str
+    #: The file's path, the chat's id, the row's whole id, or the message's hash.
+    id: str
+    #: The chat that holds a message or a result; none for every other kind.
+    chat: str | None = None
+    #: The chat that asked for it, so the desktop's Stop reaches that chat's turn.
+    by: str | None = None
+
+
+class SeeCall(BaseModel):
+    model_config = {"frozen": True, "extra": "forbid"}
+
+    window: WindowPointer
+    image: bool = Field(
+        default=False,
+        description="True for a picture of the window too, when you read pictures.",
+    )
+
+
+class CloseCall(BaseModel):
+    model_config = {"frozen": True, "extra": "forbid"}
+
+    window: WindowPointer
+
+
 class Act(BaseModel):
     """One call on its way to the user's desktop, under the id its screen comes back by."""
 
     model_config = {"frozen": True}
 
     id: str
-    call: MouseCall | KeyboardCall
+    #: The tool it comes from, so the page knows a see from a close.
+    tool: str
+    call: MouseCall | KeyboardCall | Opening | SeeCall | CloseCall
 
 
 class Control(BaseModel):
@@ -81,14 +126,57 @@ class Control(BaseModel):
 
 
 class Screen(BaseModel):
-    """The desktop after an act, as the user sees it."""
+    """The desktop after an act, as the user sees it; after a see, the one window seen."""
 
     model_config = {"frozen": True}
 
     #: The name of what the act landed on; none when nothing there took it.
     landed: str | None
-    #: The window in front; none when no window is open.
+    #: The window in front, or the one opened or seen; none when no window is open.
     window: str | None
-    #: The words the window in front shows.
+    #: The words the window shows.
     text: str
     controls: list[Control]
+    #: The window's id: the one opened or seen, else the one in front; none when none is open.
+    id: WindowId | None = None
+    #: Where the picture of the window is kept, after a see that asked for one.
+    picture: str | None = None
+
+
+#: Where a window stands on the desktop.
+State = Literal["front", "open", "minimised"]
+
+
+class Shown(BaseModel):
+    """One window as the desktop page reports it."""
+
+    model_config = {"frozen": True, "extra": "forbid"}
+
+    id: str = Field(min_length=12, max_length=12)
+    app: str
+    #: What it shows, as its pointer: a file, a chat, a timer; none for an app's own page.
+    shows: str | None
+    title: str
+    state: State
+    opened_by: Literal["user", "agent"]
+
+
+class Report(BaseModel):
+    """The page's whole list of windows: sent when it connects and after every change."""
+
+    model_config = {"frozen": True, "extra": "forbid"}
+
+    kind: Literal["windows"]
+    windows: list[Shown]
+
+
+class Answer(BaseModel):
+    """The page's answer to one act: the screen after it, and the picture when one was asked."""
+
+    model_config = {"frozen": True, "extra": "forbid"}
+
+    kind: Literal["screen"]
+    act: str
+    screen: Screen
+    #: The picture as base64 PNG; none when none was asked, or the page cannot take one.
+    picture: str | None = None

@@ -43,6 +43,7 @@ from vasishta.agent.providers.langchain.owner import config_for, owns
 from vasishta.agent.providers.langchain.pointers import begun, heard, unstamp, words
 from vasishta.agent.providers.langchain.process import opened, opening
 from vasishta.agent.providers.langchain.signin import Reply
+from vasishta.agent.providers.langchain.tools import reaches
 from vasishta.host import Connections
 from vasishta.kernel.citation.judge import Judgment
 from vasishta.kernel.memory.log import Log, Weighed
@@ -102,7 +103,7 @@ def asked(pauses: object) -> list[Event]:
     for pause in pauses if isinstance(pauses, tuple) else ():
         if "action_requests" in pause.value:
             events += [
-                Ask(name=one["name"], call=one["args"], description=one["description"])
+                Ask.model_validate({**one, "call": one["args"], "reaches": reaches(one)})
                 for one in pause.value["action_requests"]
             ]
         else:

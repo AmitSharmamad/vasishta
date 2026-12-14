@@ -1,55 +1,61 @@
-"""The desktop's routes: an act taken by the page that listens, and its screen handed back."""
+"""What the desktop page sends: its windows kept as rows, a screen handed to its call."""
 
 import asyncio
-
-import httpx
-import pytest
+import base64
+from datetime import UTC, datetime
+from pathlib import Path
 
 from tests.conftest import Connection
-from tests.world.fakes import (
-    USER,
-    Embedder,
-    Scripted,
-    Transaction,
-    graph_over,
-    host_for,
-    signed_in,
-)
-from vasishta.agent.http.server import application
-from vasishta.computer_use.call import MouseCall
-from vasishta.host import Host
+from tests.world.fakes import ACCOUNT, USER, Embedder, Transaction, host_for
+from vasishta.agent.http.desktop import Desktops
+from vasishta.agent.http.users import Me
+from vasishta.computer_use.call import Answer, Report, Screen, SeeCall, Shown
+from vasishta.computer_use.window import Window
 from vasishta.world.security.encryption import Encryption
 
-CONTROL = {"role": "button", "name": "Save", "value": None, "x": 5, "y": 6}
-SCREEN = {"landed": "Save", "window": "Calendar", "text": "Team lunch", "controls": [CONTROL]}
+ME = Me(
+    id=USER,
+    username=ACCOUNT["username"],
+    name=ACCOUNT["name"],
+    admin=True,
+    expires_at=datetime.now(UTC),
+)
+SCREEN = Screen(landed=None, window="plan.docx", text="Q3 plan", controls=[], id="a1f3c0e2d9b4")
+PLAN = Shown(
+    id="a1f3c0e2d9b4",
+    app="Documents",
+    shows="file#/files/plan.docx",
+    title="plan.docx",
+    state="front",
+    opened_by="user",
+)
 
 
-@pytest.fixture
-def host(encryption: Encryption) -> Host:
-    return host_for(Embedder().app, encryption)
-
-
-@pytest.fixture
-async def client(host: Host, connection: Connection) -> httpx.AsyncClient:
-    connections = Transaction(connection).connections
-    graph = graph_over(host, connections, Scripted(replies=[]), [])
-    return await signed_in(application(host, connections, graph))
-
-
-async def test_a_page_takes_the_act_and_its_screen_reaches_the_call(
-    client: httpx.AsyncClient, host: Host
+async def test_the_pages_list_becomes_the_rows(
+    encryption: Encryption, connection: Connection
 ) -> None:
-    sending = asyncio.create_task(host.desktop.send(USER, MouseCall(action="click", x=5, y=6)))
-    await asyncio.sleep(0)
-    act = (await client.get("/desktop/acts")).json()
-    assert act["call"] == {"action": "click", "x": 5, "y": 6, "scroll_y": None}
-    answered = await client.post(f"/desktop/acts/{act['id']}", json=SCREEN)
-    assert answered.status_code == 200
-    assert (await sending).model_dump() == SCREEN
-    late = await client.post(f"/desktop/acts/{act['id']}", json=SCREEN)
-    assert (late.status_code, late.json()["refusal"]) == (409, "not_live")
+    host = host_for(Embedder().app, encryption)
+    desktops = Desktops(host, Transaction(connection).connections)
+    await desktops.heard(ME, Report(kind="windows", windows=[PLAN]))
+    assert [one.title for one in await Window.listed(connection, USER)] == ["plan.docx"]
+    await desktops.heard(ME, Report(kind="windows", windows=[]))
+    assert await Window.listed(connection, USER) == []
 
 
-async def test_the_desktop_is_behind_sign_in(client: httpx.AsyncClient) -> None:
-    client.cookies.clear()
-    assert (await client.get("/desktop/acts")).status_code == 401
+async def test_a_screen_reaches_its_call_with_the_picture_kept_as_a_file(
+    encryption: Encryption, connection: Connection, folder: Path
+) -> None:
+    host = host_for(Embedder().app, encryption, files=folder)
+    desktops = Desktops(host, Transaction(connection).connections)
+    page = host.desktop.connect(USER)
+    sending = asyncio.create_task(
+        host.desktop.send(USER, "see", SeeCall(window=PLAN.id, image=True))
+    )
+    act = await page.get()
+    assert act is not None
+    picture = base64.b64encode(b"\x89PNG picture").decode()
+    await desktops.heard(ME, Answer(kind="screen", act=act.id, screen=SCREEN, picture=picture))
+    seen = await sending
+    assert seen.picture is not None
+    assert (folder / seen.picture.removeprefix("/files/")).read_bytes() == b"\x89PNG picture"
+    await desktops.heard(ME, Answer(kind="screen", act=act.id, screen=SCREEN))

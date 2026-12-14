@@ -108,7 +108,7 @@ function Month() {
     <div className="flex flex-col gap-2">
       <div className="px-1">
         <div className="text-xs text-muted-foreground">{now.toLocaleDateString(undefined, { weekday: "long" })}</div>
-        <div className="text-lg font-semibold">{now.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}</div>
+        <div className="type-h2">{now.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}</div>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-xs tabular-nums">
         {WEEK.map((d, i) => (

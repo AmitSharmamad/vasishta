@@ -21,7 +21,7 @@ Run Python in the sandbox; its working folder is scratch. Installed: pandas, num
 
 ## Behaviour
 
-- Asks the user first: by the call
+- Asks the user first: never
 - Reads: always
 - Sends out: no
 - Its result is untrusted: no

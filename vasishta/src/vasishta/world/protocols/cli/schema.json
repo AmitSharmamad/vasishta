@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cli spec",
+  "description": "The spec install and update read for a cli service. Write it with python under $OUT, as JSON, and give its /files path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "commands"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "pip"
+      ]
+    },
+    {
+      "required": [
+        "binary"
+      ]
+    }
+  ],
+  "properties": {
+    "tool": {
+      "const": "cli"
+    },
+    "version": {
+      "type": "string"
+    },
+    "commands": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "usage"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "usage": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One plain line of how to run it with bash."
+          }
+        }
+      }
+    },
+    "pip": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "description": "A package name, never an option; run as 'python -m <module>'."
+      }
+    },
+    "binary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "sha256",
+        "command"
+      ],
+      "description": "A Linux aarch64 program, or a .tar.gz or .zip holding one; fetched once, run in the sandbox with no network.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One plain name, as 'rg'."
+        },
+        "member": {
+          "type": "string",
+          "description": "Its path inside the archive."
+        }
+      }
+    }
+  }
+}

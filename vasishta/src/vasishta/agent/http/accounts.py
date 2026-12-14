@@ -1,6 +1,6 @@
 """Sign-up, sign-in and sign-out, and the users listed and added: the routes over users.py.
 
-The admin signs up first, at the reserved email, and alone adds the others. No password changes.
+The admin is made at boot, or signs up first, and alone adds the others. No password changes.
 """
 
 import asyncio
@@ -13,9 +13,11 @@ from typing import Annotated
 from fastapi import APIRouter, Cookie, Depends, Request, Response
 from fastapi.requests import HTTPConnection
 from psycopg import AsyncConnection
+from pydantic import SecretStr
 
 from vasishta.agent.http.seeds import sown
 from vasishta.agent.http.users import (
+    ADMIN,
     COOKIE,
     SALT_BYTES,
     TOKEN_BYTES,
@@ -38,6 +40,24 @@ def admin_only(me: Me) -> None:
     """A route the admin alone may take."""
     if not me.admin:
         raise Refused(Refusal.NOT_ALLOWED, "only the admin does this")
+
+
+async def made_at_boot(host: Host, connections: Connections) -> None:
+    """On a fresh installation, the admin made with ADMIN as its password and its seeds sown.
+
+    The embedder not answering leaves the admin made and unsown.
+    """
+    async with connections() as connection:
+        if await User.made(connection):
+            return
+        salt = secrets.token_bytes(SALT_BYTES)
+        made = await asyncio.to_thread(hashed, SecretStr(ADMIN), salt)
+        user = await User.first(connection, plain(host.config.admin_username), ADMIN, salt, made)
+    try:
+        async with connections() as connection:
+            await sown(host, connection, user.id)
+    except Refused:
+        return
 
 
 @dataclass(frozen=True)
@@ -69,30 +89,30 @@ class Users:
 
     @property
     def reserved(self) -> str:
-        """The admin's email, as the config names it and as a row would keep it."""
-        return plain(self.host.config.admin_email)
+        """The admin's username, as the config names it and as a row would keep it."""
+        return plain(self.host.config.admin_username)
 
     async def required(self) -> Setup:
-        """GET /setup: true until the admin is made, and the email they sign up with."""
+        """GET /setup: true until the admin is made, and the username they sign up with."""
         async with self.connections() as connection:
             return Setup(required=not await User.made(connection), admin=self.reserved)
 
     async def setup(self, account: Account, request: Request, response: Response) -> Me:
-        """POST /setup: the admin, made and signed in; another email, or a second time, refuses."""
-        if account.email != self.reserved:
+        """POST /setup: the admin, made and signed in; another username, or again, refuses."""
+        if account.username != self.reserved:
             raise Refused(Refusal.NOT_ALLOWED, f"the admin signs up first, at {self.reserved}")
         salt = secrets.token_bytes(SALT_BYTES)
         made = await asyncio.to_thread(hashed, account.password, salt)
         async with self.connections() as connection:
-            user = await User.first(connection, account.email, account.name, salt, made)
+            user = await User.first(connection, account.username, account.name, salt, made)
             await sown(self.host, connection, user.id)
             return await self.signed(connection, user, request, response)
 
     async def login(self, login: Login, request: Request, response: Response) -> Me:
-        """POST /login: the email and the password checked, a new token set in the cookie."""
-        rejected = Refused(Refusal.CREDENTIAL_REJECTED, "the email or the password is wrong")
+        """POST /login: the username and the password checked, a new token set in the cookie."""
+        rejected = Refused(Refusal.CREDENTIAL_REJECTED, "the username or the password is wrong")
         async with self.connections() as connection:
-            user = await User.by_email(connection, login.email, rejected)
+            user = await User.by_username(connection, login.username, rejected)
             given = await asyncio.to_thread(hashed, login.password, user.salt)
             if not hmac.compare_digest(given, user.hash):
                 raise rejected
@@ -105,14 +125,14 @@ class Users:
             return await Named.listed(connection)
 
     async def add(self, account: Account, me: Annotated[Me, Depends(who)]) -> Named:
-        """POST /users: one more user, added by the admin alone; a taken email refuses."""
+        """POST /users: one more user, added by the admin alone; a taken username refuses."""
         admin_only(me)
         salt = secrets.token_bytes(SALT_BYTES)
         made = await asyncio.to_thread(hashed, account.password, salt)
         async with self.connections() as connection:
-            user = await User.add(connection, account.email, account.name, salt, made)
+            user = await User.add(connection, account.username, account.name, salt, made)
             await sown(self.host, connection, user.id)
-        return Named(id=user.id, email=user.email, name=user.name, created_at=user.created_at)
+        return Named(id=user.id, username=user.username, name=user.name, created_at=user.created_at)
 
     async def signed[Row](
         self, connection: AsyncConnection[Row], user: User, request: Request, response: Response
@@ -129,9 +149,13 @@ class Users:
             samesite="lax",
             secure=request.url.scheme == "https",
         )
-        admin = user.email == self.reserved
+        admin = user.username == self.reserved
         return Me(
-            id=user.id, email=user.email, name=user.name, admin=admin, expires_at=kept.expires_at
+            id=user.id,
+            username=user.username,
+            name=user.name,
+            admin=admin,
+            expires_at=kept.expires_at,
         )
 
     async def whom(self, token: str) -> Me:

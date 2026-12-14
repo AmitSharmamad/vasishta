@@ -8,7 +8,7 @@ import uvicorn
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from vasishta.agent.http.accounts import Users
+from vasishta.agent.http.accounts import Users, made_at_boot
 from vasishta.agent.http.apps import Apps
 from vasishta.agent.http.chat import Chats
 from vasishta.agent.http.credentials import Credentials
@@ -33,6 +33,7 @@ from vasishta.host import Connections, Host, build, close
 from vasishta.world.apps.registry import registered_at_boot
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.ingress.event import Event
+from vasishta.world.packages.bootstrap import bootstrapped_at_boot
 from vasishta.world.sandbox.run import PYTHON, run
 from vasishta.world.timer.scheduler import armed
 
@@ -105,7 +106,7 @@ def fitted(
     built.include_router(Journey(connections, graph).routes(), dependencies=guard)
     built.include_router(Tools(host, connections).routes(), dependencies=guard)
     built.include_router(Terminal(host.config).routes(), dependencies=guard)
-    built.include_router(Desktops(host).routes(), dependencies=guard)
+    built.include_router(Desktops(host, connections).routes(), dependencies=guard)
     built.mount("/webhooks", webhooks.inbound)
     return Ingress(host, connections, chats)
 
@@ -137,7 +138,9 @@ async def served(built: FastAPI) -> AsyncIterator[None]:
             async with host.pool.connection() as connection:
                 for event in await Event.received(connection):
                     host.events.put_nowait(event)
+            await made_at_boot(host, host.pool.connection)
             await registered_at_boot(host, host.pool.connection)
+            await bootstrapped_at_boot(host, host.pool.connection)
             host.scheduler.start()
             yield
     finally:

@@ -193,7 +193,7 @@ function Installer({ file }: { file: { path: string; name: string } | null }) {
             <ul className="overflow-hidden rounded-lg border border-border bg-card">
               {halves.map((h) => (
                 <li key={h.key} className="flex items-center gap-3 border-border px-3 py-3 not-first:border-t">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground [&_svg]:size-4.5">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary [&_svg]:size-4">
                     <h.Icon />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -319,7 +319,7 @@ function Uninstaller({ name }: { name: string }) {
             <ul className="overflow-hidden rounded-lg border border-border bg-card">
               {halves.map((h) => (
                 <li key={h.key} className="flex items-center gap-3 border-border px-3 py-3 not-first:border-t">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground [&_svg]:size-4.5">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary [&_svg]:size-4">
                     <h.Icon />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1">

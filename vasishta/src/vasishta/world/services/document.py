@@ -7,9 +7,12 @@ from psycopg import AsyncConnection
 from psycopg.rows import dict_row
 from pydantic import BaseModel
 
+from vasishta.pointers import prefixed
 from vasishta.world.core import described
+from vasishta.world.core.refusals import Refusal, Refused
 
 COLUMNS = "id, service_id, key, searchable, content, hitl"
+FOUND = f"SELECT {COLUMNS} FROM world.documents WHERE {prefixed()} = %s LIMIT 2"
 WRITE = f"""
     INSERT INTO world.documents (service_id, key, searchable, content, hitl)
     VALUES (%s, %s, %s, %s, %s)
@@ -62,6 +65,16 @@ class Document(BaseModel):
                 (service_id, [document.key for document in documents]),
             )
         return changed
+
+    @classmethod
+    async def get[Row](cls, connection: AsyncConnection[Row], prefix: str) -> Self:
+        """The one document the twelve characters name; none, or more than one, refuses."""
+        async with connection.cursor(row_factory=dict_row) as cursor:
+            await cursor.execute(FOUND, (prefix,))
+            rows = await cursor.fetchall()
+        if len(rows) != 1:
+            raise Refused(Refusal.MALFORMED_CALL, f"no one document starts with {prefix}")
+        return cls.model_validate(rows[0])
 
     @classmethod
     async def for_service[Row](

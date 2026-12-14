@@ -91,8 +91,8 @@ def package_block(package: Package) -> str:
     if package.service is not None:
         lines += reached(manifest.name, package.service.described())
     if manifest.app is not None:
-        types = ", ".join(manifest.app.opens)
-        lines.append(f"An app that opens {types}, run in its own sandboxed window")
+        opens = f" that opens {', '.join(manifest.app.opens)}" if manifest.app.opens else ""
+        lines.append(f"An app{opens}, run in its own sandboxed window")
     return "\n".join(lines)
 
 

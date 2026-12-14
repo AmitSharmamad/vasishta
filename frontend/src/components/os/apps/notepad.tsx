@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Menu, copyItem } from "@/components/app/menu";
+import { EmptyState } from "@/components/app/empty-state";
 import { TextView } from "@/components/os/apps/text-editor/text-view";
 
 /** How many notes are read for their titles; older ones list by file name. */
@@ -67,20 +68,18 @@ export function NotepadApp({ files }: { files: FileRow[] }) {
   if (!notes.length) {
     return (
       <div className="grid h-full place-items-center p-6">
-        <div className="flex max-w-sm flex-col items-center gap-3 text-center">
-          <span className="grid size-12 place-items-center rounded-xl bg-secondary text-muted-foreground [&_svg]:size-6">
-            <Icons.Notepad />
-          </span>
-          <p className="text-read font-medium">No notes yet</p>
-          <p className="text-ui text-muted-foreground">The agent writes notes here. Ask it in a chat, for example “make a note of what we decided”.</p>
-        </div>
+        <EmptyState
+          icon={Icons.Notepad}
+          title="No notes yet"
+          description="The agent writes notes here. Ask it in a chat, for example “make a note of what we decided”."
+        />
       </div>
     );
   }
 
   return (
     <div className="flex h-full min-h-0">
-      <aside aria-label="Notes" className="flex w-64 shrink-0 flex-col bg-card shadow-[1px_0_0_0_var(--border)] max-md:w-52">
+      <aside aria-label="Notes" data-places="sidebar" className="flex w-56 shrink-0 flex-col bg-card shadow-[1px_0_0_0_var(--border)] max-md:w-52">
         <div className="p-3 pb-2">
           <span className="relative block">
             <Icons.Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint" aria-hidden />

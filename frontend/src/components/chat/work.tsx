@@ -105,7 +105,7 @@ function PauseRow({ entry }: { entry: Pause }) {
   return (
     <div className="-mx-2 flex min-h-9 items-center gap-2 rounded-lg px-2">
       <Node state="idle" tone="you">
-        <Icons.NeedsYou className="size-3 text-accent" aria-hidden />
+        <Icons.NeedsYou className="size-3 text-muted-foreground" aria-hidden />
       </Node>
       <span className="min-w-0 flex-1 truncate text-ui text-foreground">{said}</span>
     </div>
@@ -381,7 +381,7 @@ export function WorkBlock({
               !openable && "pointer-events-none",
             )}
           >
-            <span className="grid size-6 shrink-0 place-items-center rounded-md border border-border bg-card shadow-card" aria-hidden>
+            <span className="grid size-6 shrink-0 place-items-center rounded-full border border-border bg-card" aria-hidden>
               {/* The glyph of what runs now, settling in as each call takes
                   over — white, the agent's ink; saffron is kept for a person. */}
               <Arriving key={nowGlyph ?? "thinking"} fly={nowGlyph !== null}>
@@ -428,7 +428,7 @@ export function WorkBlock({
                 {used.length > 3 ? <span className="ml-1 text-xs text-faint tabular-nums">+{used.length - 3}</span> : null}
               </span>
             ) : (
-              <span className="grid size-6 shrink-0 place-items-center rounded-full border border-border bg-secondary" aria-hidden>
+              <span className="grid size-6 shrink-0 place-items-center rounded-full border border-border bg-card" aria-hidden>
                 <Icons.Thinking className="size-3 text-muted-foreground" />
               </span>
             )}

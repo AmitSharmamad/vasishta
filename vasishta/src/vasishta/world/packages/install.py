@@ -1,32 +1,38 @@
-"""A package into the world: its service published, its app unpacked and registered; and out."""
+"""A package into the world: its service published, its app unpacked and registered; and out.
+
+Installed again, its config and sign-in stay; a default package alone opens a desktop address.
+"""
 
 import shutil
 from pathlib import Path
+from uuid import UUID
 
 from psycopg import AsyncConnection
 
 from vasishta.config import Config
 from vasishta.host import Host
 from vasishta.world.apps import registry
-from vasishta.world.apps.registry import App
+from vasishta.world.apps.registry import ROUTE, App, Origin
 from vasishta.world.core.refusals import Refusal, Refused
-from vasishta.world.packages.manifest import APP, Manifest, Package
-from vasishta.world.services.publish import Installed, published
+from vasishta.world.packages.manifest import APP, Manifest, Package, ServiceHalf
+from vasishta.world.services.publish import Installed, indexed, published
 from vasishta.world.services.service import Service, plain
 
 
-def as_app(manifest: Manifest) -> App:
+def as_app(manifest: Manifest, service_id: UUID | None) -> App:
     """The row a package's app half makes, under the package's name and version."""
     half = manifest.app
     assert half is not None
     return App(
         name=manifest.name,
-        description=manifest.description,
+        description=manifest.description if half.description is None else half.description,
         opens=half.opens,
         default_for=half.default_for,
         control=half.control,
         version=manifest.version,
         entry=half.entry.removeprefix(APP),
+        icon=None if half.icon is None else half.icon.removeprefix(APP),
+        service_id=service_id,
     )
 
 
@@ -65,21 +71,63 @@ def located(config: Config, name: str, path: str) -> Path:
     return found
 
 
+async def defaults[Row](connection: AsyncConnection[Row]) -> set[str]:
+    """The names of the default packages installed."""
+    return {one.name for one in await registry.listed(connection) if one.origin == "default"}
+
+
+async def allowed[Row](connection: AsyncConnection[Row], package: Package) -> None:
+    """A package that is not default refuses a desktop address, and a default package's name."""
+    half = package.manifest.app
+    if half is not None and half.entry.startswith(ROUTE):
+        raise Refused(Refusal.NOT_ALLOWED, "only a default package opens a desktop address")
+    if package.name in await defaults(connection):
+        raise Refused(Refusal.NOT_ALLOWED, f"{package.name} is a default package's name")
+
+
 async def installed[Row](
-    host: Host, connection: AsyncConnection[Row], package: Package
+    host: Host, connection: AsyncConnection[Row], package: Package, origin: Origin = "package"
 ) -> Installed:
-    """Both halves under one name: the service published as any is, the app registered and kept."""
+    """Both halves under one name: the service written, the app registered and kept."""
+    if origin != "default":
+        await allowed(connection, package)
+    half = package.manifest.app
+    service_id = None
     if package.service is not None:
-        text = package.service.text
-        await published(host, connection, package.name, package.service.described(), text)
-    if package.manifest.app is not None:
-        await registry.installed(host, connection, as_app(package.manifest))
+        service_id = await serviced(host, connection, package.name, package.service)
+    if half is not None:
+        await registry.installed(host, connection, as_app(package.manifest, service_id), origin)
+    if package.app:
         unpacked(host.config, package.name, package.app)
     return summary(package, written=True)
 
 
+async def serviced[Row](
+    host: Host, connection: AsyncConnection[Row], name: str, half: ServiceHalf
+) -> UUID:
+    """A new name published whole; an installed one keeps its config and sign-in.
+
+    Its spec, its hash and its documents are replaced.
+    """
+    described = half.described()
+    try:
+        held = await Service.get(connection, name)
+    except Refused:
+        await published(host, connection, name, described, half.text)
+        return (await Service.get(connection, name)).id
+    config = held.config.model_copy(update={"hash": described.config.model_dump()["hash"]})
+    service = await Service.install(connection, name, config, half.text)
+    await indexed(host, connection, service.id, described)
+    return service.id
+
+
 async def removed[Row](config: Config, connection: AsyncConnection[Row], name: str) -> None:
-    """The service row, the app row and the unpacked files; a name with neither refuses."""
+    """The service row, the app row and the unpacked files; a name with neither refuses.
+
+    A default package is never removed.
+    """
+    if name in await defaults(connection):
+        raise Refused(Refusal.NOT_ALLOWED, f"{name} is a default package and is never uninstalled")
     had_app = await registry.removed(connection, name)
     try:
         await Service.remove(connection, name)

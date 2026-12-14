@@ -1,0 +1,9 @@
+{
+  "name": "mario",
+  "version": "1.0.0",
+  "description": "Mario: a side scrolling platformer.",
+  "app": {
+    "entry": "/mario",
+    "description": "A side scrolling platformer in real time. Arrow keys or A and D move; Space, Up, W or Z jump; Shift or X run; C or F throw. It pauses when the window loses the focus, so every look with see lags the game."
+  }
+}

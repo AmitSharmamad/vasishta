@@ -1,0 +1,9 @@
+{
+  "name": "fuse",
+  "version": "1.0.0",
+  "description": "Fuse: a bomb maze.",
+  "app": {
+    "entry": "/fuse",
+    "description": "A bomb maze in real time: a miner lays bombs that blow in a cross, breaks crates for power ups and clears the yard. Arrow keys or W, A, S, D move; Space, X or Z drop a bomb. It pauses when the window loses the focus."
+  }
+}

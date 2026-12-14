@@ -1,6 +1,7 @@
 """A package installs through the one install tool: both halves written, reviewed, and removed."""
 
 import hashlib
+import json
 from pathlib import Path
 
 import pytest
@@ -95,6 +96,13 @@ async def test_a_dry_run_reports_both_halves_and_writes_nothing(
         await Service.get(connection, "things")
 
 
+async def test_an_app_that_opens_no_type_is_reviewed_without_one(host: Host, files: Path) -> None:
+    plain = manifest(name="plain", service=None, app={**APP, "opens": [], "default_for": []})
+    (files / "plain.agent").write_bytes(packed(plain))
+    text = review(host, call("/files/plain.agent"))
+    assert "An app, run in its own sandboxed window" in text
+
+
 async def test_the_review_says_what_each_half_asks(host: Host) -> None:
     text = review(host, call())
     assert "Install package 'things' 1.2.0" in text
@@ -152,6 +160,46 @@ async def test_installing_again_replaces_and_a_boot_leaves_the_package_alone(
     assert gone.removed
     with pytest.raises(Refused):
         await Service.get(connection, "things")
+
+
+async def test_installing_again_keeps_the_config_and_sign_in_and_replaces_documents_and_app(
+    host: Host, connection: Connection, files: Path
+) -> None:
+    await install(host, connection, USER, call())
+    before = await Service.get(connection, "things")
+    service = json.loads(FILES["service/service.json"])
+    service["config"]["url"] = "https://other.example.test/v2"
+    service["auth"]["allowed_hosts"] = ["other.example.test"]
+    service["documents"] = service["documents"][:1]
+    text = json.dumps(service).encode()
+    newer = manifest(version="1.3.0", app={**APP, "icon": "app/icon.svg"})
+    files_now = {"service/service.json": text, "app/index.html": PAGE, "app/icon.svg": b"<svg/>"}
+    (files / "things.agent").write_bytes(packed(newer, files_now))
+    (outcome,) = await install(host, connection, USER, call())
+    assert outcome.installed is not None, outcome
+    after = await Service.get(connection, "things")
+    config = after.config.model_dump(mode="json")
+    assert (after.id, after.spec) == (before.id, text.decode())
+    assert (config["url"], config["hash"]) == (
+        "https://api.example.test/v1",
+        hashlib.sha256(text).hexdigest(),
+    )
+    auth = await Auth.for_service(connection, after.id, "api")
+    assert auth.config.model_dump()["allowed_hosts"] == ["api.example.test"]
+    assert [d.key for d in await Document.for_service(connection, after.id)] == ["GET /things"]
+    (row,) = [row for row in await listed(connection) if row.origin == "package"]
+    assert (row.version, row.icon, row.service_id) == ("1.3.0", "icon.svg", after.id)
+    assert (host.config.apps / "things" / "icon.svg").read_bytes() == b"<svg/>"
+
+
+async def test_a_service_uninstalled_on_its_own_leaves_the_app_unlinked(
+    host: Host, connection: Connection
+) -> None:
+    await install(host, connection, USER, call())
+    await Service.remove(connection, "things")
+    assert [
+        (row.name, row.service_id) for row in await listed(connection) if row.origin == "package"
+    ] == [("things", None)]
 
 
 async def test_a_bad_package_takes_only_itself_down_and_is_named_by_its_file(

@@ -9,6 +9,7 @@ from typing import Self
 
 from pydantic import BaseModel, Field, JsonValue, ValidationError, field_validator, model_validator
 
+from vasishta.world.apps.registry import ROUTE
 from vasishta.world.core.described import Described, Document
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.security.registry import AuthConfig
@@ -22,19 +23,26 @@ DIGITS = set("0123456789.")
 
 
 class AppHalf(BaseModel):
-    """The app of a package: the file its window loads, and the types it opens."""
+    """The app of a package: its window, its icon, the types it opens, and how it works."""
 
     model_config = {"frozen": True, "extra": "forbid"}
 
+    #: The file its window loads, under app/; a default package names a desktop address instead.
     entry: str
-    opens: list[str] = Field(min_length=1)
+    opens: list[str] = []
     default_for: list[str] = []
     control: dict[str, JsonValue] | None = None
+    icon: str | None = None
+    #: How the app works, for the agent: what it opens and how to use it. None keeps the package's.
+    description: str | None = Field(default=None, min_length=1)
 
     @model_validator(mode="after")
     def whole(self) -> Self:
-        if not self.entry.startswith(APP):
-            message = f"entry is a file under {APP}"
+        if not self.entry.startswith((APP, ROUTE)):
+            message = f"entry is a file under {APP}, or a desktop address starting with {ROUTE}"
+            raise ValueError(message)
+        if self.icon is not None and not self.icon.startswith(APP):
+            message = f"icon is a file under {APP}"
             raise ValueError(message)
         if set(self.default_for) - set(self.opens):
             message = "default_for names only types in opens"
@@ -170,8 +178,9 @@ def service_of(manifest: Manifest, held: dict[str, bytes]) -> ServiceHalf | None
 def app_of(manifest: Manifest, held: dict[str, bytes]) -> dict[str, bytes]:
     if manifest.app is None:
         return {}
-    if manifest.app.entry not in held:
-        raise Refused(Refusal.PAYLOAD_INVALID, f"the package has no {manifest.app.entry}")
+    for path in (manifest.app.entry, manifest.app.icon):
+        if path is not None and path.startswith(APP) and path not in held:
+            raise Refused(Refusal.PAYLOAD_INVALID, f"the package has no {path}")
     return {path: data for path, data in held.items() if path.startswith(APP)}
 
 

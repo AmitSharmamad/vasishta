@@ -1,0 +1,9 @@
+{
+  "name": "notepad",
+  "version": "1.0.0",
+  "description": "Notepad: the notes the agent wrote.",
+  "app": {
+    "entry": "/notepad",
+    "description": "The notes the agent wrote, read only: markdown or plain text files in the sandbox, newest first, each titled by its first line, with a filter. To add a note, write the file with python or bash under $OUT; it shows here. Read it with see; act on it with mouse and keyboard."
+  }
+}

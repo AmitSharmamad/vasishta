@@ -1,6 +1,6 @@
 // Write the apps' declarations into the agent's package as apps.json, the file the server
 // registers into world.apps at boot — so the agent is served exactly what the desktop opens.
-// Run as `bun run apps:export` whenever registry.ts changes.
+// Run before `dev` and `build`, and by hand as `bun run apps:export`.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { REGISTRY } from "../src/components/os/apps/registry";

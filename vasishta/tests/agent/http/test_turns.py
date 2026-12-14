@@ -1,18 +1,23 @@
 """A turn runs apart from its reader: it ends without one, is followed late, and is stopped."""
 
 import asyncio
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
+from uuid import uuid4
 
 import httpx
 from langchain.agents.middleware import AgentMiddleware, AgentState
-from langchain.agents.middleware.types import ModelRequest, ModelResponse
+from langchain.agents.middleware.types import InputAgentState, ModelRequest, ModelResponse
 from langchain_core.messages import AIMessage
 
 from tests.agent.http.test_chats import saved
 from tests.conftest import Connection, Shop
 from tests.world.fakes import Outcomes, Scripted, Transaction, graph_over, host_for, signed_in, step
 from vasishta.agent.http.server import application
+from vasishta.agent.http.turns import Payload, Turns
+from vasishta.agent.http.users import Me
 from vasishta.agent.providers.langchain.interrupts import Interrupts
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import pauses
@@ -20,6 +25,8 @@ from vasishta.world.security.encryption import Encryption
 
 #: Seconds for a message sent to a running turn to reach its place in the wait.
 QUEUED = 0.3
+#: Who reads GET /ps in the test that reads it.
+ME = Me(id=uuid4(), username="me@example.com", name="Me", admin=False, expires_at=datetime.now(UTC))
 
 
 class Waiting(AgentMiddleware[AgentState[None], None, None]):
@@ -237,3 +244,30 @@ async def test_a_message_sent_to_a_new_chat_while_its_first_turn_runs_waits_for_
             "there",
             "and this too",
         ]
+
+
+async def held(gate: asyncio.Event, payload: Payload) -> AsyncIterator[str]:
+    """A turn that makes one frame once the gate opens, whatever it took in."""
+    await gate.wait()
+    yield f"data: {payload!r}\n\n"
+
+
+async def test_ps_sends_the_list_again_as_a_turn_begins_and_again_as_it_ends(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection
+) -> None:
+    host = host_for(shop.app, encryption, Outcomes(), files=folder)
+    connections = Transaction(connection).connections
+    graph = graph_over(host, connections, Scripted(replies=[]), [], await saved(connection))
+    turns = Turns(graph)
+    reading = turns.lists(ME)
+    first = await anext(reading)
+    gate = asyncio.Event()
+    turns.begin("c1", partial(held, gate), InputAgentState(messages=[]), 0)
+    begun = await anext(reading)
+    gate.set()
+    ended = await anext(reading)
+    await reading.aclose()
+    # The chat is no one's saved chat, so each list is empty; what is proven is that one is sent.
+    assert [first, begun, ended] == ["data: []\n\n"] * 3
+    assert turns.running == {}
+    assert turns.readers == []

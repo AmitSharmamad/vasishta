@@ -20,7 +20,7 @@ from vasishta.agent.http.server import application
 from vasishta.host import Host
 from vasishta.world.security.encryption import Encryption
 
-THIRD = {"email": "third@example.test", "name": "third", "password": ACCOUNT["password"]}
+THIRD = {"username": "third@example.test", "name": "third", "password": ACCOUNT["password"]}
 OPENS = "When the user asks for something a service would do, look before you ask"
 
 

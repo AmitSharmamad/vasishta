@@ -1,6 +1,6 @@
 "use client";
 
-// First run, one step: the admin, at the email the server reserves, with a name
+// First run, one step: the admin, at the username the server reserves, with a name
 // and a password (12+), made by the agent's /setup, which signs them in on the
 // spot with its cookie.
 import { useRouter } from "next/navigation";
@@ -45,7 +45,7 @@ function CreateAdmin({ unreachable, admin, onDone }: { unreachable: string | nul
     const res = await fetch("/api/agent/setup", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: admin, name, password }),
+      body: JSON.stringify({ username: admin, name, password }),
     });
     if (res.ok) return onDone();
     const body = await res.json().catch(() => ({}));
@@ -58,7 +58,7 @@ function CreateAdmin({ unreachable, admin, onDone }: { unreachable: string | nul
       <CardHeader>
         <CardTitle>Create the admin</CardTitle>
         <CardDescription>
-          There is no user yet. The admin is made first, at the reserved email, and signs in as they are created.
+          There is no user yet. The admin is made first, at the reserved username, and signs in as they are created.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -66,8 +66,8 @@ function CreateAdmin({ unreachable, admin, onDone }: { unreachable: string | nul
             stamps its own attributes here before React hydrates. */}
         <form onSubmit={submit} className="grid gap-4" suppressHydrationWarning>
           <div className="grid gap-2">
-            <Label htmlFor={`${id}-e`}>Email</Label>
-            <Input id={`${id}-e`} suppressHydrationWarning type="email" autoComplete="username" value={admin} readOnly />
+            <Label htmlFor={`${id}-e`}>Username</Label>
+            <Input id={`${id}-e`} suppressHydrationWarning type="text" autoComplete="username" value={admin} readOnly />
             <p className="text-xs text-muted-foreground">Reserved for the admin on the server.</p>
           </div>
           <div className="grid gap-2">

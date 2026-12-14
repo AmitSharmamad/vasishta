@@ -1,5 +1,5 @@
 // Next's navigation, for an app running alone in its package's window: the
-// app's own addresses (its home, as `/github?repo=…`) are kept here, in the
+// app's own addresses (its home, as `/raga`) are kept here, in the
 // page, so the desktop's app code moves between its views exactly as it does
 // in a desktop window; any other address is handed to the window to open. The
 // build puts this module where the app imports `next/navigation`.

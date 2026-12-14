@@ -12,7 +12,7 @@ from vasishta.host import Host
 NAME = "mouse"
 DESCRIPTION = (
     "Move, click, double click, right click or scroll at a point of the user's desktop. "
-    "Answers the screen after it, every control with its point. A click asks the user."
+    "Answers the screen after it, every control with its point."
 )
 
 #: What only looks: the pointer moved, or a page scrolled.
@@ -23,15 +23,11 @@ def looks(call: BaseModel) -> bool:
     return isinstance(call, MouseCall) and call.action in LOOKS
 
 
-def clicks(call: BaseModel) -> bool:
-    return not looks(call)
-
-
-TRAITS = Traits(reads=looks, sends_out=True, untrusted=True, confirms=clicks)
+TRAITS = Traits(reads=looks, sends_out=True, untrusted=True)
 
 
 async def mouse[Row](
     host: Host, connection: AsyncConnection[Row], user_id: UUID, call: MouseCall
 ) -> Screen:
     del connection
-    return await host.desktop.send(user_id, call)
+    return await host.desktop.send(user_id, NAME, call)

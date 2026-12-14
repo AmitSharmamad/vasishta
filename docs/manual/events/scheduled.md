@@ -22,7 +22,7 @@ Your timers nearest a query, or all of them with none.
 
 ## Behaviour
 
-- Asks the user first: by the call
+- Asks the user first: never
 - Reads: always
 - Sends out: no
 - Its result is untrusted: no

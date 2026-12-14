@@ -12,6 +12,10 @@ export const DesktopOpen = createContext<((href: string, fresh: boolean) => void
 /** Where a window's page says what is open in it (the chat in front), for the window's button in the bar. */
 export const WindowName = createContext<((name: string) => void) | null>(null);
 
+/** Where a window's page says what it shows, as its pointer (chat# for the chat in front), for the
+ *  windows the desktop reports to the agent (atty/windows.ts); null for nothing of its own. */
+export const WindowShows = createContext<((pointer: string | null) => void) | null>(null);
+
 /** True inside the desktop, where "Open in new window" means a desktop window. */
 export const useOnDesktop = () => useContext(DesktopOpen) !== null;
 

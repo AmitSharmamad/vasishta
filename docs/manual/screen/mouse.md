@@ -11,7 +11,7 @@ mouse(action, x, y, scroll_y?)
 
 ## Description
 
-Move, click, double click, right click or scroll at a point of the user's desktop. Answers the screen after it, every control with its point. A click asks the user.
+Move, click, double click, right click or scroll at a point of the user's desktop. Answers the screen after it, every control with its point.
 
 ## Fields
 
@@ -24,7 +24,7 @@ Move, click, double click, right click or scroll at a point of the user's deskto
 
 ## Behaviour
 
-- Asks the user first: by the call
+- Asks the user first: never
 - Reads: by the call
 - Sends out: yes
 - Its result is untrusted: yes
@@ -32,4 +32,4 @@ Move, click, double click, right click or scroll at a point of the user's deskto
 
 ## See also
 
-[keyboard](keyboard.md) · [Screen](index.md)
+[keyboard](keyboard.md), [open](open.md), [see](see.md), [close](close.md) · [Screen](index.md)

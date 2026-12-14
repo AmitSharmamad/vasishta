@@ -5,13 +5,14 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from langchain.agents.middleware import HumanInTheLoopMiddleware, InterruptOnConfig
+from langchain.agents.middleware.human_in_the_loop import ActionRequest
 from langchain.agents.middleware.types import ToolCallRequest
 from langchain_core.tools import StructuredTool
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from pydantic import BaseModel, ValidationError
 from pydantic_core import to_json
 
-from vasishta.agent.providers.langchain import process, window
+from vasishta.agent.providers.langchain import desktop, process, window
 from vasishta.agent.providers.langchain.owner import chat_of, user_of
 from vasishta.agent.tools.kernel import forget, recall, remember, revise
 from vasishta.agent.tools.signature import SIGNATURES, Signature, malformed
@@ -107,6 +108,19 @@ class Pause:
         return self.confirms(asked.call)
 
 
+def reaches(request: ActionRequest) -> bool:
+    """Whether a held call reaches past the chat, by its tool's traits: the desktop asks it."""
+    signature = next((one for one in SIGNATURES if one.name == request["name"]), None)
+    traits = signature.traits if signature is not None else None
+    if signature is None or traits is None or traits.reaches is None:
+        return False
+    try:
+        held = signature.split(request["args"])
+    except ValidationError:
+        return False
+    return traits.reaches(held.call)
+
+
 def tools(
     host: Host, connections: Connections, saver: BaseCheckpointSaver[str]
 ) -> list[StructuredTool]:
@@ -127,8 +141,9 @@ def tools(
         if host.config.memory or one.name not in MEMORY
     ]
     paged = window.tools(saver) if host.config.window else []
-    chats = process.tools(saver) if host.config.window and host.config.process else []
-    return [*bound, *paged, *chats]
+    opened = desktop.tools(host, connections, saver) if host.config.window else []
+    chats = process.tools(saver, connections) if host.config.window and host.config.process else []
+    return [*bound, *paged, *opened, *chats]
 
 
 def pauses() -> HumanInTheLoopMiddleware:

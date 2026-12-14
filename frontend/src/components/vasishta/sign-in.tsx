@@ -30,11 +30,11 @@ export function SignInForm({ next, unreachable }: { next: string; unreachable: s
   );
 }
 
-/** The email, the password and the button, with no frame of their own. */
+/** The username, the password and the button, with no frame of their own. */
 export function SignInFields({ next, unreachable }: { next: string; unreachable: string | null }) {
   const router = useRouter();
   const id = useId();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(unreachable);
@@ -47,7 +47,7 @@ export function SignInFields({ next, unreachable }: { next: string; unreachable:
     const res = await fetch("/api/agent/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ username, password }),
     });
     if (res.ok) {
       router.replace(next);
@@ -64,15 +64,15 @@ export function SignInFields({ next, unreachable }: { next: string; unreachable:
   return (
     <form onSubmit={submit} className="grid gap-4" suppressHydrationWarning>
       <div className="grid gap-2">
-        <Label htmlFor={`${id}-u`}>Email</Label>
+        <Label htmlFor={`${id}-u`}>Username</Label>
         <Input
           id={`${id}-u`}
           suppressHydrationWarning
-          type="email"
+          type="text"
           autoComplete="username"
           autoFocus
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
           required
         />
       </div>
@@ -93,7 +93,7 @@ export function SignInFields({ next, unreachable }: { next: string; unreachable:
           {error}
         </p>
       ) : null}
-      <Button type="submit" disabled={busy || !email || !password}>
+      <Button type="submit" disabled={busy || !username || !password}>
         <Icons.SignIn /> {busy ? "Signing in…" : "Sign in"}
       </Button>
     </form>

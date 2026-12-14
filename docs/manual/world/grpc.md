@@ -24,7 +24,7 @@ Send a gRPC call to an installed service, as its contract says: a name under typ
 
 ## Behaviour
 
-- Asks the user first: by the call
+- Asks the user first: when a document it cites asks first
 - Reads: never
 - Sends out: yes
 - Its result is untrusted: yes
