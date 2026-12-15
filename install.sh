@@ -12,7 +12,7 @@ set -eu
 
 REPO="${VASISHTA_REPO:-https://github.com/AmitSharmamad/vasishta.git}"
 DIR="${VASISHTA_HOME:-$HOME/vasishta}"
-MODEL="openrouter:openai/gpt-6-luna"
+MODEL="openrouter:deepseek/deepseek-v4.1-flash-1214"
 LOG="$(mktemp -t vasishta-install.XXXXXX)"
 TOTAL=9
 DONE=0

@@ -14,6 +14,7 @@ MODELS = (
     "openrouter:anthropic/claude-haiku-5.5",
     "openrouter:meta/muse-spark-1.3-contributor",
     "openrouter:deepseek/deepseek-v4.1-flash-1017",
+    "openrouter:deepseek/deepseek-v4.1-flash-1214",
     "openrouter:recursive/flint-v1.0:free",
     "openrouter:inception/mercury-2.5",
     "ollama:lfm3:1.7b-mlx-bf16",

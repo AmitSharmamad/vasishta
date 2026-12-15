@@ -5,11 +5,12 @@ from dataclasses import dataclass
 from functools import partial
 from uuid import UUID
 
+from langchain.agents.middleware.types import ToolCallRequest
 from langchain_core.messages import AnyMessage
 from langchain_core.tools import StructuredTool
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.types import Command
-from pydantic import create_model
+from pydantic import ValidationError, create_model
 
 from vasishta.agent.providers.langchain.owner import chat_of, user_of
 from vasishta.agent.providers.langchain.pointers import results
@@ -146,6 +147,15 @@ class OpenTool:
         except Refused as error:
             return refused(given.tool_call_id, opens.NAME, error)
         return answer(given.tool_call_id, opens.NAME, window.model_dump_json())
+
+
+def asks(request: ToolCallRequest) -> bool:
+    """Whether an open asks the user first, by open's traits; one that does not fit is refused."""
+    try:
+        call = opens.OpenCall.model_validate(own(request.tool_call["args"]))
+    except ValidationError:
+        return False
+    return opens.apps(call)
 
 
 def tools(

@@ -699,8 +699,9 @@ export function Desktop({
             Isolated, so its own sticky header stacks inside the ground, under every window. */}
         <main
           data-os-ground
-          // A click on the desktop itself brings it forward: every window minimises, none closes.
-          onPointerDown={() => wins.some((w) => !w.hidden) && home()}
+          // A click on the desktop itself brings it forward: every window minimises, none closes,
+          // but the agent's pane keeps its windows.
+          onPointerDown={() => wins.some((w) => !w.hidden && !w.agent) && setWins((all) => all.map((w) => (w.agent ? w : { ...w, hidden: true })))}
           className="absolute inset-0 isolate flex flex-col transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none max-md:bottom-15 max-md:right-0! [&_.h-dvh]:h-full"
           // The stage's panel takes its width from the chat too, as it does from the windows; so does the agent's pane.
           style={docked.length ? { right: PANE_WIDTH } : beside}

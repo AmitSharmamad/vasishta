@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from vasishta.agent.tools.traits import Traits
 from vasishta.computer_use.call import OpenCall
+from vasishta.pointers import parts
 
 NAME = "open"
 DESCRIPTION = (
@@ -17,8 +18,12 @@ def always(call: BaseModel) -> bool:
     return isinstance(call, OpenCall)
 
 
+def apps(call: BaseModel) -> bool:
+    return isinstance(call, OpenCall) and parts(call.pointer)[0] == "app"
+
+
 #: What open is, as see's and close's traits say what they are; it is bound outside SIGNATURES,
-#: so the gate never reads this, and the Manual does (docs/export.py).
-TRAITS = Traits(reads=always, sends_out=False, untrusted=False)
+#: so the gate reads only its confirms (desktop.asks), and the Manual all of it (docs/export.py).
+TRAITS = Traits(reads=always, sends_out=False, untrusted=False, confirms=apps)
 
 __all__ = ["DESCRIPTION", "NAME", "TRAITS", "OpenCall"]

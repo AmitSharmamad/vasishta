@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.agents.middleware.types import ModelRequest, ModelResponse
-from langchain_core.messages import AnyMessage, ToolMessage
+from langchain_core.messages import AnyMessage, HumanMessage, ToolMessage
 
 from vasishta.agent.providers.langchain.pointers import unstamped, words
 from vasishta.agent.tools.computer_use import see
@@ -17,6 +17,8 @@ from vasishta.world.sandbox.files import read
 
 #: Said in a picture's place to a model that reads none.
 LEFT_OUT = "The picture is left out: this model reads no pictures. Call see with image false."
+#: Said with a picture, so the model knows which see it comes from.
+SHOWN = "The picture of the window the see above asked for."
 
 
 def kept(message: AnyMessage) -> str | None:
@@ -32,21 +34,23 @@ def kept(message: AnyMessage) -> str | None:
 class Pictured:
     config: Config
 
-    async def message(self, message: AnyMessage, *, reads: bool) -> AnyMessage:
-        """A see's result with its picture as an image, or with a sentence in its place."""
+    async def message(
+        self, message: AnyMessage, *, reads: bool
+    ) -> tuple[AnyMessage, list[HumanMessage]]:
+        """A see's result, and its picture as the user's image; or a sentence in its place."""
         path = kept(message)
         if path is None:
-            return message
+            return message, []
         text = words(message.content)
         if not reads:
-            return message.model_copy(update={"content": f"{text}\n{LEFT_OUT}"})
+            return message.model_copy(update={"content": f"{text}\n{LEFT_OUT}"}), []
         data = base64.b64encode(await asyncio.to_thread(read, self.config, path)).decode()
         image = {"type": "image", "base64": data, "mime_type": "image/png"}
-        return message.model_copy(update={"content": [{"type": "text", "text": text}, image]})
+        return message, [HumanMessage(content=[{"type": "text", "text": SHOWN}, image])]
 
 
 class Pictures(AgentMiddleware[AgentState[None], None, None]):
-    """Before each model call, each picture see kept goes in as an image the model reads.
+    """Before each model call, each picture see kept goes in as an image after its result.
 
     The checkpoint keeps the picture's path, never the image.
     """
@@ -60,7 +64,14 @@ class Pictures(AgentMiddleware[AgentState[None], None, None]):
         request: ModelRequest[None],
         handler: Callable[[ModelRequest[None]], Awaitable[ModelResponse[None]]],
     ) -> ModelResponse[None]:
-        profile = request.model.profile or {}
-        reads = bool(profile.get("image_tool_message"))
-        messages = [await self.pictured.message(one, reads=reads) for one in request.messages]
-        return await handler(request.override(messages=messages))
+        reads = bool((request.model.profile or {}).get("image_inputs"))
+        messages: list[AnyMessage] = []
+        held: list[HumanMessage] = []
+        for one in request.messages:
+            # A picture waits until the tool results of one turn end: none may come between them.
+            if not isinstance(one, ToolMessage):
+                messages, held = [*messages, *held], []
+            shown, pictures = await self.pictured.message(one, reads=reads)
+            messages.append(shown)
+            held += pictures
+        return await handler(request.override(messages=[*messages, *held]))

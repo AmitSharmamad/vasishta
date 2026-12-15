@@ -125,6 +125,7 @@ def test_the_pause_is_on_every_signature_that_confirms() -> None:
         "web",
         "schedule",
         "unschedule",
+        "open",
     }
 
 

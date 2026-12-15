@@ -1,8 +1,8 @@
 "use client";
 
 // The agent's own pointer, drawn over every window: the rishi under it, a
-// ring where it clicked and a line from where it came, the keys it pressed, and its
-// last acts in a row at the foot. It draws what act.ts did and knows no app. The
+// ring where it clicked and a line from where it came, and the keys it pressed.
+// It draws what act.ts did and knows no app. The
 // agent never waits for it: a mark outlasts the act that made it, so a fast agent
 // still leaves something to read. A tiny external store read through
 // useSyncExternalStore, like lib/pauses.ts.
@@ -16,7 +16,7 @@ import { useActs } from "./listen";
 /** One act as it is shown: where the pointer was and is, and its words or its keys. */
 type Shown = { n: number; kind: Act["kind"] | OnWindow; from: { x: number; y: number }; x: number; y: number; words: string; keys: string[] };
 
-/** The acts kept in the row: what a glance takes in. */
+/** The acts kept, whose click rings still show: what a glance takes in. */
 const KEPT = 6;
 /** Enough of a typed text to know it by. */
 const WORDS_CHARS = 40;
@@ -27,7 +27,6 @@ const NAME_PX = 144;
 
 /** What the agent's open, see and close do to a window (windows.ts). */
 type OnWindow = "open" | "see" | "close";
-const VERB = { move: "Look", click: "Click", double_click: "Double click", right_click: "Right click", scroll: "Scroll", type: "Type", key: "", open: "Open", see: "See", close: "Close" };
 const CLICKS = new Set<Shown["kind"]>(["click", "double_click", "right_click"]);
 export const CAP: Record<string, string> = { Meta: "⌘", Control: "Ctrl", Escape: "Esc", " ": "Space", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→" };
 
@@ -109,15 +108,6 @@ export function Cursor() {
           ) : null}
         </div>
       </div>
-      <ol aria-label="What Vasishta just did" className="absolute inset-x-4 bottom-14 flex justify-start gap-2 overflow-hidden max-md:bottom-16">
-        {shown.map((one) => (
-          <li key={one.n} className="flex h-8 min-w-0 items-center gap-2 rounded-md bg-popover px-2 text-xs text-muted-foreground shadow-raised last:shrink-0">
-            {VERB[one.kind]}
-            {one.words ? <span className="truncate font-medium text-popover-foreground">{one.words}</span> : null}
-            <Keys keys={one.keys} className="bg-secondary text-secondary-foreground" />
-          </li>
-        ))}
-      </ol>
     </div>,
     document.body,
   );

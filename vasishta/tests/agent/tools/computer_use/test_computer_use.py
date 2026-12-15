@@ -6,11 +6,12 @@ import pytest
 
 from tests.conftest import Connection
 from tests.world.fakes import USER, Embedder, host_for
-from vasishta.agent.tools.computer_use import close, keyboard, mouse, see
+from vasishta.agent.tools.computer_use import close, keyboard, mouse, opens, see
 from vasishta.computer_use.call import (
     CloseCall,
     KeyboardCall,
     MouseCall,
+    OpenCall,
     Screen,
     SeeCall,
     Shown,
@@ -88,3 +89,9 @@ async def test_see_refuses_a_picture_it_cannot_have_and_close_refuses_the_users_
     shut = close.close(host, connection, USER, CloseCall(window=PLAN.id))
     seen, _ = await asyncio.gather(shut, answered(host, page))
     assert seen == SCREEN
+
+
+def test_open_asks_the_user_first_only_for_an_app() -> None:
+    assert opens.apps(OpenCall(pointer="app#raga"))
+    assert not opens.apps(OpenCall(pointer="file#/files/plan.md"))
+    assert not opens.apps(OpenCall(pointer="window#a1f3c0e2d9b4"))

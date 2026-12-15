@@ -14,6 +14,7 @@ from pydantic_core import to_json
 
 from vasishta.agent.providers.langchain import desktop, process, window
 from vasishta.agent.providers.langchain.owner import chat_of, user_of
+from vasishta.agent.tools.computer_use import opens
 from vasishta.agent.tools.kernel import forget, recall, remember, revise
 from vasishta.agent.tools.signature import SIGNATURES, Signature, malformed
 from vasishta.host import Connections, Host
@@ -147,7 +148,7 @@ def tools(
 
 
 def pauses() -> HumanInTheLoopMiddleware:
-    """LangChain's own pause, on every signature whose traits say it confirms."""
+    """LangChain's own pause, on every signature whose traits say it confirms, and on open."""
     asked: dict[str, bool | InterruptOnConfig] = {
         one.name: InterruptOnConfig(
             allowed_decisions=["approve", "reject"], when=Pause(one, one.traits.confirms).when
@@ -155,4 +156,7 @@ def pauses() -> HumanInTheLoopMiddleware:
         for one in SIGNATURES
         if one.traits is not None and one.traits.confirms is not None
     }
+    asked[opens.NAME] = InterruptOnConfig(
+        allowed_decisions=["approve", "reject"], when=desktop.asks
+    )
     return HumanInTheLoopMiddleware(interrupt_on=asked)
