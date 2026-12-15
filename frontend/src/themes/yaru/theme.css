@@ -1,0 +1,153 @@
+/* Yaru, after Ubuntu: an aubergine ground and one orange. The apps stand down the left edge, each
+   glyph in its own colour on the same quiet tile. */
+
+/* Dark: the windows, and the bar in either mode. */
+:is(body:has([data-os-desktop][data-look="yaru"]), [data-os-scene][data-look="yaru"]),
+[data-os-desktop][data-look="yaru"] [data-os-bar] {
+  --radius: 0.5rem;
+  --background: #2c2c2c;
+  --foreground: #f7f7f7;
+  --card: #3a3a3a;
+  --popover: #3a3a3a;
+  --secondary: #484848;
+  --inset: #252525;
+  --titlebar: #343434;
+  --border: #474747;
+  --input: #868686;
+  --field: #3a3a3a;
+  --wash: rgb(255 255 255 / 0.08);
+  --muted-foreground: #bdbdbd;
+  --color-faint: #a7a7a7;
+  --action: #c34113;
+  --primary-foreground: #ffffff;
+  --mark: #dd957b;
+  --color-accent: #f9c440;
+  --color-accent-foreground: #1c1605;
+  --waiting: #f9c440;
+  --waiting-ink: #1c1605;
+  --color-success: #7ad58b;
+  --color-warning: #ffb27a;
+  --color-danger: #ff9a94;
+  --color-paused: #d9a0e0;
+  --color-info: #8cc4f0;
+  --bar: #1d0716;
+  --bar-ink: #f7f7f7;
+  --ground: #2c001e;
+  --ground-dim: #bdbdbd;
+  --ground-faint: #a7a7a7;
+  --composer: #3a3a3a;
+  --composer-photo: rgb(58 58 58 / 0.9);
+  --window-edge: #151515;
+  --window-radius: 0.75rem;
+  --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.45);
+  --tile-ground: #3d2a38;
+  --tile-edge: #573f50;
+  --app-indigo: #8f97f0;
+  --app-blue: #5ea0e6;
+  --app-teal: #35b0a5;
+  --app-green: #4fb568;
+  --app-yellow: #f0b429;
+  --app-orange: #f0703f;
+  --app-red: #ee5a6a;
+  --app-pink: #ea74a8;
+  --app-purple: #c07bc9;
+  --app-violet: #a88cf0;
+  --app-grey: #a9a9a9;
+  --font-stack: var(--os-sans), system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+/* Light. */
+:root[data-mode="light"] :is(body:has([data-os-desktop][data-look="yaru"]), [data-os-scene][data-look="yaru"]) {
+  --background: #ffffff;
+  --foreground: #2b2b2b;
+  --card: #f4f2f3;
+  --popover: #ffffff;
+  --secondary: #eaeaea;
+  --inset: #f4f2f3;
+  --titlebar: #ebe9ea;
+  --border: #dcd8da;
+  --input: #8d8a8c;
+  --field: #ffffff;
+  --wash: rgb(43 43 43 / 0.07);
+  --muted-foreground: #5a5658;
+  --color-faint: #6e6b6c;
+  --action: #c34113;
+  --primary-foreground: #ffffff;
+  --mark: #b33c11;
+  --color-accent: #816621;
+  --color-accent-foreground: #ffffff;
+  --waiting: #f9c440;
+  --waiting-ink: #1c1605;
+  --color-success: #0e7a35;
+  --color-warning: #9a4a00;
+  --color-danger: #b81f2c;
+  --color-paused: #7a3a86;
+  --color-info: #0b62a8;
+  --bar: #2c001e;
+  --bar-ink: #f7f7f7;
+  --ground: #f6ecef;
+  --ground-dim: #5a5658;
+  --ground-faint: #5e5b5d;
+  --composer: #ffffff;
+  --composer-photo: rgb(255 255 255 / 0.9);
+  --window-edge: #cbbfc5;
+  --shadow-raised: 0 0 0 1px rgb(43 43 43 / 0.14), 0 16px 40px rgb(43 43 43 / 0.18);
+  --tile-ground: #ffffff;
+  --tile-edge: #d9cfd4;
+  --app-indigo: #4b55c4;
+  --app-blue: #1f74c4;
+  --app-teal: #0f857b;
+  --app-green: #2a8a45;
+  --app-yellow: #a87400;
+  --app-orange: #c9481a;
+  --app-red: #c7303f;
+  --app-pink: #bd3f78;
+  --app-purple: #8b3f96;
+  --app-violet: #6a4fc4;
+  --app-grey: #666666;
+  color-scheme: light;
+}
+
+/* A file's page is white in dark too, so the glyph on it is deeper than the app's colour. */
+:root[data-mode="dark"] body:has([data-os-desktop][data-look="yaru"]) {
+  --file-shade: 45%;
+}
+
+/* The ground: the rings, in this theme's colours. */
+:is([data-os-desktop], [data-os-swatch])[data-look="yaru"] {
+  background: #2c001e url("./rings-dark.svg") center / cover;
+}
+:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch])[data-look="yaru"] {
+  background: #f6ecef url("./rings-light.svg") center / cover;
+}
+
+/* The clock stands in the middle of the bar. */
+@media (width >= 48rem) {
+  [data-os-desktop][data-look="yaru"] [data-os-bar] button[aria-label^="Notifications"] {
+    position: absolute;
+    top: 0.375rem;
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
+/* An app's icon: its glyph in its colour, on the one tile every app shares. */
+[data-os-desktop][data-look="yaru"] :is([data-dock-tile], [data-app-icon], [data-app-art]):not([data-file]):has(svg) {
+  border-radius: 30%;
+  background-color: var(--tile-ground);
+  color: var(--tile, var(--app-grey));
+  box-shadow: inset 0 0 0 1px var(--tile-edge);
+}
+
+/* A window's buttons: three rounds, the close of the window in front in orange. */
+[data-os-desktop][data-look="yaru"] [data-os-titlebar] > span:last-child > button {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background-color: var(--wash);
+}
+[data-os-desktop][data-look="yaru"] [data-os-window][data-focused] [data-os-titlebar] button[aria-label="Close"] {
+  background-color: var(--action);
+  color: #ffffff;
+}

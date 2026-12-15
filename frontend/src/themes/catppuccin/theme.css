@@ -1,0 +1,173 @@
+/* Catppuccin, after Hyprland: pastels on deep navy, everything round. The bar is three islands,
+   windows tile beside the chat, and mauve rings the one in use. */
+
+/* Dark. */
+:is(body:has([data-os-desktop][data-look="catppuccin"]), [data-os-scene][data-look="catppuccin"]) {
+  --radius: 0.75rem;
+  --background: #1e1e2e;
+  --foreground: #cdd6f4;
+  --card: #313244;
+  --popover: #1e1e2e;
+  --secondary: #37384a;
+  --inset: #181825;
+  --titlebar: #1e1e2e;
+  --border: #3a3b4f;
+  --input: #7d7e8b;
+  --field: #313244;
+  --wash: rgb(255 255 255 / 0.08);
+  --muted-foreground: #b0b7d3;
+  --color-faint: #9aa0ba;
+  --action: #cba6f7;
+  --primary-foreground: #11111b;
+  --mark: #cba6f7;
+  --color-accent: #f9e2af;
+  --color-accent-foreground: #1c1605;
+  --waiting: #f9e2af;
+  --waiting-ink: #1c1605;
+  --color-success: #a6e3a1;
+  --color-warning: #fab387;
+  --color-danger: #f38ba8;
+  --color-paused: #b4befe;
+  --color-info: #89dceb;
+  --bar: #181825;
+  --bar-ink: #cdd6f4;
+  --ground: #11111b;
+  --ground-dim: #b0b7d3;
+  --ground-faint: #9aa0ba;
+  --composer: #313244;
+  --composer-photo: rgb(49 50 68 / 0.9);
+  --window-edge: #45475a;
+  --window-radius: 1rem;
+  --shadow-raised: 0 0 0 1px #45475a;
+  --app-indigo: #b4befe;
+  --app-blue: #89b4fa;
+  --app-teal: #94e2d5;
+  --app-green: #a6e3a1;
+  --app-yellow: #f9e2af;
+  --app-orange: #fab387;
+  --app-red: #f38ba8;
+  --app-pink: #f5c2e7;
+  --app-purple: #cba6f7;
+  --app-violet: #bca4fb;
+  --app-grey: #a6adc8;
+  --on-tile: #11111b;
+  --font-stack: var(--os-figtree), system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+/* Light. */
+:root[data-mode="light"] :is(body:has([data-os-desktop][data-look="catppuccin"]), [data-os-scene][data-look="catppuccin"]) {
+  --background: #f5f6f9;
+  --foreground: #43465f;
+  --card: #e6e9ef;
+  --popover: #f5f6f9;
+  --secondary: #e3e4ea;
+  --inset: #eaedf2;
+  --titlebar: #f5f6f9;
+  --border: #ccd0da;
+  --input: #7e8187;
+  --field: #f5f6f9;
+  --wash: rgb(67 70 95 / 0.07);
+  --muted-foreground: #5c5f77;
+  --color-faint: #636578;
+  --action: #8839ef;
+  --primary-foreground: #ffffff;
+  --mark: #7a33d7;
+  --color-accent: #7d602f;
+  --color-accent-foreground: #ffffff;
+  --waiting: #f0b95a;
+  --waiting-ink: #1c1605;
+  --color-success: #2c701d;
+  --color-warning: #a34300;
+  --color-danger: #c40e36;
+  --color-paused: #565bc8;
+  --color-info: #0a6a86;
+  --bar: #f5f6f9;
+  --bar-ink: #43465f;
+  --ground: #eff1f5;
+  --ground-dim: #5c5f77;
+  --ground-faint: #5e6172;
+  --composer: #f5f6f9;
+  --composer-photo: rgb(245 246 249 / 0.9);
+  --window-edge: #bcc0cc;
+  --shadow-raised: 0 0 0 1px #bcc0cc;
+  --app-indigo: #5a6af0;
+  --app-blue: #1e66f5;
+  --app-teal: #179299;
+  --app-green: #40a02b;
+  --app-yellow: #df8e1d;
+  --app-orange: #f4600b;
+  --app-red: #d20f39;
+  --app-pink: #d0559f;
+  --app-purple: #8839ef;
+  --app-violet: #7048e8;
+  --app-grey: #6c6f85;
+  --on-tile: #ffffff;
+  color-scheme: light;
+}
+
+/* A file's page is white in dark too, so the glyph on it is deeper than the app's colour. */
+:root[data-mode="dark"] body:has([data-os-desktop][data-look="catppuccin"]) {
+  --file-shade: 45%;
+}
+
+/* The ground: the rings, in this theme's colours. */
+:is([data-os-desktop], [data-os-swatch])[data-look="catppuccin"] {
+  background: #11111b url("./rings-dark.svg") center / cover;
+}
+:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch])[data-look="catppuccin"] {
+  background: #eff1f5 url("./rings-light.svg") center / cover;
+}
+
+/* The bar is three islands: the menu, the apps, the clock and the account. */
+@media (width >= 48rem) {
+  [data-os-desktop][data-look="catppuccin"] [data-os-bar] {
+    height: 3rem;
+    margin: 0.5rem 0.5rem 0;
+    padding: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+  [data-os-desktop][data-look="catppuccin"] :is([data-bar-start], [data-bar-end], [data-os-dock]) {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 100%;
+    padding: 0 0.5rem;
+    border-radius: 1rem;
+    background-color: var(--bar);
+  }
+  [data-os-desktop][data-look="catppuccin"] [data-bar-start] > :last-child {
+    display: none;
+  }
+  [data-os-desktop][data-look="catppuccin"] [data-os-dock] {
+    flex: 0 1 auto;
+    margin: 0 auto;
+  }
+}
+
+/* An app's icon: a round in its pastel. */
+[data-os-desktop][data-look="catppuccin"] :is([data-dock-tile], [data-app-icon], [data-app-art]):not([data-file]):has(svg) {
+  border-radius: 999px;
+}
+
+/* In the bar the tile is small, so is its glyph. In the base layer, where an !important outranks the
+   tile's own size utility (desktop.tsx). */
+@layer base {
+  @media (width >= 48rem) {
+    [data-os-desktop][data-look="catppuccin"] [data-os-bar] [data-dock-tile] > svg {
+      width: 1rem !important;
+      height: 1rem !important;
+    }
+  }
+}
+
+/* Windows lie flat; mauve rings the one in use. */
+[data-os-desktop][data-look="catppuccin"] [data-os-window]:not(.rounded-none) {
+  border-width: 2px;
+  box-shadow: none;
+}
+[data-os-desktop][data-look="catppuccin"] [data-os-window][data-focused]:not(.rounded-none) {
+  border-color: var(--action);
+  box-shadow: none;
+}

@@ -20,7 +20,7 @@
 // app's window as it stands. The file
 // viewer the chat opens stays the app's own, docked on the right. Behind it
 // all, the background picked in Settings (lib/prefs.ts Theme), the rings or a
-// photograph, drawn by vasishta.css and os.css; the face and the desktop's
+// photograph, drawn by its theme (src/themes) and os.css; the face and the desktop's
 // own pointer and hand (look.ts).
 //
 // Keys, as on the desktops this one borrows from: Super L locks (lock.tsx),
@@ -72,6 +72,8 @@ import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
 import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
 import { OsWindow, appKeyOf } from "./window";
+import { lookOf, type Look } from "@/themes";
+import { tileAt, chatRoom } from "./tiles";
 import { stillness } from "@/lib/appearance";
 import { shortcutFor, shortcutOn } from "@/lib/shortcuts";
 import { photoOf } from "@/lib/wallpapers";
@@ -143,6 +145,9 @@ export function Desktop({
   const { theme } = usePrefs();
   /** The bar from a tablet up: a button a window, by name, as a Linux panel's; on a phone, a tab an app. */
   const named = useWide();
+  const look = lookOf(theme.look);
+  /** Windows side by side beside the chat, where the theme has them so and the screen has the room. */
+  const tiles = useWide("(min-width: 80rem)") && Boolean(look.tiles);
   /** All that holds a chat: the ground and the windows over it. */
   const ground = useRef<HTMLDivElement>(null);
   /** The chat on the ground: the one it talks in, null while new, and how many New chat has begun there. */
@@ -420,6 +425,8 @@ export function Desktop({
   /** The windows in the agent's pane, as they opened, and the one on top of it. */
   const docked = wins.filter((w) => w.agent && !w.hidden);
   const paneFront = [...docked].sort((a, b) => b.z - a.z)[0]?.key ?? null;
+  /** The windows standing side by side, in the order they opened: all in sight but one that fills the desktop. */
+  const tiled = tiles ? wins.filter((w) => !w.hidden && !w.agent && w.snap !== "max") : [];
   // The windows as the agent's open, see and close reach them: the list each render, the moves while mounted.
   const shownToAgent: Shown[] = order.map((w) => ({
       id: w.key,
@@ -625,12 +632,14 @@ export function Desktop({
     <RenderWindow.Provider value={openWindow}>
     <div
       data-os-desktop
-      data-look="vasishta"
+      data-look={theme.look}
+      data-bar={look.bar}
       {...photoOf(theme.wallpaper, "full")}
       data-waiting={waiting ? "" : undefined}
       className="fixed inset-0 z-40 flex flex-col bg-background text-foreground"
     >
       <header data-os-bar className="relative z-[1] flex h-10 shrink-0 items-center gap-1 bg-inset px-2 shadow-bar">
+        <span data-bar-start className="contents">
         {/* The mark is the system menu, as the Apple menu is: About first, the overview inside. */}
         <SystemMenu
           who={who?.name ?? null}
@@ -669,6 +678,7 @@ export function Desktop({
             <span className="mx-1 h-6 w-px shrink-0 bg-border" aria-hidden />
           </>
         ) : null}
+        </span>
         {apps}
         {/* Where you are: the window in front, or the chat on the ground. The chat's name is
             its switcher: it opens your chats (history-menu.tsx), New chat first. */}
@@ -684,9 +694,11 @@ export function Desktop({
             {search}
           </>
         )}
+        <span data-bar-end className="contents">
         {state}
         <ClockMenu unread={unread} onOpen={open} />
         <UserMenu who={who?.name ?? null} onLock={() => setLocked(true)} onSettings={() => open("/admin/settings")} />
+        </span>
       </header>
 
       <Menu
@@ -700,11 +712,11 @@ export function Desktop({
         <main
           data-os-ground
           // A click on the desktop itself brings it forward: every window minimises, none closes,
-          // but the agent's pane keeps its windows.
-          onPointerDown={() => wins.some((w) => !w.hidden && !w.agent) && setWins((all) => all.map((w) => (w.agent ? w : { ...w, hidden: true })))}
+          // but the agent's pane keeps its windows, and windows beside the chat stay beside it.
+          onPointerDown={() => !tiled.length && wins.some((w) => !w.hidden && !w.agent) && setWins((all) => all.map((w) => (w.agent ? w : { ...w, hidden: true })))}
           className="absolute inset-0 isolate flex flex-col transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none max-md:bottom-15 max-md:right-0! [&_.h-dvh]:h-full"
           // The stage's panel takes its width from the chat too, as it does from the windows; so does the agent's pane.
-          style={docked.length ? { right: PANE_WIDTH } : beside}
+          style={tiled.length ? { right: chatRoom(docked.length ? PANE_WIDTH : split ? `${panel}px` : "0px") } : docked.length ? { right: PANE_WIDTH } : beside}
         >
           {/* The chat on the ground, as the Chats app draws a new one: it stays mounted under the windows. */}
           <EmbeddedChat key={talk.n} chat={null} models={models} prompt={prompt} onChat={(id) => setTalk((t) => ({ ...t, id }))} />
@@ -738,6 +750,8 @@ export function Desktop({
               windowKey={w.key}
               docked={Boolean(w.agent) && !w.hidden}
               taken={w.taken}
+              tiles={tiles && !w.agent}
+              tile={tiled.includes(w) ? tileAt(tiled.indexOf(w), tiled.length, docked.length ? PANE_WIDTH : "0px") : undefined}
               onTake={() => !w.taken && setWins((all) => all.map((o) => (o.id === w.id ? { ...o, taken: true } : o)))}
               focused={w.id === front}
               onFocus={() => front !== w.id && focus(w.id)}
@@ -860,6 +874,9 @@ function Dock({ children }: { children: ReactNode }) {
   );
 }
 
+/** The side of a tile its name shows on: away from the edge the theme keeps the apps at. */
+const TIP: Record<Look["bar"], "top" | "bottom" | "right"> = { top: "bottom", foot: "top", dash: "top", left: "right" };
+
 /** One app in the dock: its glyph on a tile, a dot beside it while its window is
  *  open and a longer bar while it is the one in front, its name on hover or focus. */
 function DockTile({
@@ -884,6 +901,7 @@ function DockTile({
   children: ReactNode;
 }) {
   const tile = useRef<HTMLSpanElement>(null);
+  const { bar } = lookOf(usePrefs().theme.look);
   const said = shown && shown.name !== label ? `${shown.name} · ${label}` : label;
   // In a bar with more apps than fit, the tile of the app that comes to the front scrolls into view.
   useEffect(() => {
@@ -931,7 +949,7 @@ function DockTile({
         </Button>
       </TooltipTrigger>
       </Menu>
-      <TooltipContent side="bottom">{said}</TooltipContent>
+      <TooltipContent side={TIP[bar]}>{said}</TooltipContent>
     </Tooltip>
   );
 }

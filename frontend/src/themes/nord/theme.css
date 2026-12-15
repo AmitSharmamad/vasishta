@@ -1,0 +1,138 @@
+/* Nord, after Sway: arctic blues and square edges, every word in the mono. Windows tile beside the
+   chat; an app's icon is its glyph alone. */
+
+/* Dark. */
+:is(body:has([data-os-desktop][data-look="nord"]), [data-os-scene][data-look="nord"]) {
+  --radius: 0rem;
+  --background: #2e3440;
+  --foreground: #eceff4;
+  --card: #3b4252;
+  --popover: #2e3440;
+  --secondary: #494e59;
+  --inset: #2a303b;
+  --titlebar: #3b4252;
+  --border: #434c5e;
+  --input: #8a909b;
+  --field: #3b4252;
+  --wash: rgb(255 255 255 / 0.08);
+  --muted-foreground: #bcc5d3;
+  --color-faint: #a9b1be;
+  --action: #88c0d0;
+  --primary-foreground: #1d232d;
+  --mark: #8ac1d1;
+  --color-accent: #ebcb8b;
+  --color-accent-foreground: #1c1605;
+  --waiting: #ebcb8b;
+  --waiting-ink: #1c1605;
+  --color-success: #a3be8c;
+  --color-warning: #e1a28e;
+  --color-danger: #e8a0a6;
+  --color-paused: #c9a6c4;
+  --color-info: #8fbcbb;
+  --bar: #242933;
+  --bar-ink: #eceff4;
+  --ground: #272d38;
+  --ground-dim: #bcc5d3;
+  --ground-faint: #a7afbd;
+  --composer: #3b4252;
+  --composer-photo: rgb(59 66 82 / 0.9);
+  --window-edge: #4c566a;
+  --window-radius: 0;
+  --shadow-raised: 0 0 0 1px #4c566a;
+  --app-indigo: #9aa5e0;
+  --app-blue: #81a1c1;
+  --app-teal: #8fbcbb;
+  --app-green: #a3be8c;
+  --app-yellow: #ebcb8b;
+  --app-orange: #d08770;
+  --app-red: #d5808a;
+  --app-pink: #d592ad;
+  --app-purple: #b48ead;
+  --app-violet: #a99bd0;
+  --app-grey: #aab4c5;
+  --font-stack: var(--os-arch), ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+/* Light. */
+:root[data-mode="light"] :is(body:has([data-os-desktop][data-look="nord"]), [data-os-scene][data-look="nord"]) {
+  --background: #f8f9fb;
+  --foreground: #2e3440;
+  --card: #eceff4;
+  --popover: #f8f9fb;
+  --secondary: #e4e5e8;
+  --inset: #eceff4;
+  --titlebar: #dfe4ec;
+  --border: #cfd6e1;
+  --input: #848990;
+  --field: #f8f9fb;
+  --wash: rgb(46 52 64 / 0.07);
+  --muted-foreground: #4c566a;
+  --color-faint: #626a7b;
+  --action: #46658f;
+  --primary-foreground: #ffffff;
+  --mark: #45638c;
+  --color-accent: #756545;
+  --color-accent-foreground: #ffffff;
+  --waiting: #ebcb8b;
+  --waiting-ink: #1c1605;
+  --color-success: #4b6b33;
+  --color-warning: #96492f;
+  --color-danger: #a23c47;
+  --color-paused: #7a4f7f;
+  --color-info: #2f6673;
+  --bar: #e5e9f0;
+  --bar-ink: #2e3440;
+  --ground: #e5e9f0;
+  --ground-dim: #4c566a;
+  --ground-faint: #565c6c;
+  --composer: #f8f9fb;
+  --composer-photo: rgb(248 249 251 / 0.9);
+  --window-edge: #b3bdcc;
+  --shadow-raised: 0 0 0 1px #b3bdcc;
+  --app-indigo: #5560a8;
+  --app-blue: #4c6f9c;
+  --app-teal: #3f7f7e;
+  --app-green: #5c7d42;
+  --app-yellow: #96731f;
+  --app-orange: #b05f45;
+  --app-red: #a9444f;
+  --app-pink: #a84a74;
+  --app-purple: #85598a;
+  --app-violet: #6d5ca0;
+  --app-grey: #5a6579;
+  color-scheme: light;
+}
+
+/* A file's page is white in dark too, so the glyph on it is deeper than the app's colour. */
+:root[data-mode="dark"] body:has([data-os-desktop][data-look="nord"]) {
+  --file-shade: 45%;
+}
+
+/* The ground: the rings, in this theme's colours. */
+:is([data-os-desktop], [data-os-swatch])[data-look="nord"] {
+  background: #272d38 url("./rings-dark.svg") center / cover;
+}
+:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch])[data-look="nord"] {
+  background: #e5e9f0 url("./rings-light.svg") center / cover;
+}
+
+/* An app's icon: its glyph alone, in its colour. */
+[data-os-desktop][data-look="nord"] :is([data-dock-tile], [data-app-icon], [data-app-art]):not([data-file]):has(svg) {
+  background-color: transparent;
+  color: var(--tile, var(--app-grey));
+}
+[data-os-desktop][data-look="nord"] :is([data-dock-tile], [data-app-icon], [data-app-art]):not([data-file]):has(svg) > svg {
+  width: 72% !important;
+  height: 72% !important;
+}
+
+/* Windows lie flat; the one in use is edged in the action's colour. */
+[data-os-desktop][data-look="nord"] [data-os-window]:not(.rounded-none) {
+  border-width: 2px;
+  box-shadow: none;
+}
+[data-os-desktop][data-look="nord"] [data-os-window][data-focused]:not(.rounded-none) {
+  border-color: var(--action);
+  box-shadow: none;
+}

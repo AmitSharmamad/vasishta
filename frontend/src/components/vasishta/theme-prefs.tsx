@@ -1,10 +1,10 @@
 "use client";
 
-// Settings › Appearance: light or dark and how much moves, for the whole app;
-// then what sits behind the desktop, the rings or a photograph. It all lives in
+// Settings › Appearance: the desktop's theme; light or dark and how much moves,
+// for the whole app; then what sits behind the desktop, the rings or a photograph. It all lives in
 // this browser (lib/prefs.ts), so a choice lands at once on every open page.
-// Every swatch is drawn by the desktop's own rules (components/os/vasishta.css
-// and os.css, read off the same data attributes the desktop wears), so a
+// Every swatch is drawn by the desktop's own rules (src/themes and
+// components/os/os.css, read off the same data attributes the desktop wears), so a
 // swatch and the desktop can never disagree.
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ import { SettingsSection } from "@/components/app/settings-section";
 import { POINTER_SIZES } from "@/components/os/cursors";
 import { SEGMENTED, segment } from "@/components/app/segmented";
 import { ARCH_VARIABLE } from "@/components/os/look";
+import { LOOK_NAMES, lookOf } from "@/themes";
 import { Icons } from "@/lib/icons";
 import "./appearance-scene.css";
 import { toast } from "sonner";
@@ -119,14 +120,16 @@ const STACK = "flex flex-col gap-8";
 /** A small desktop drawn in the choice: the bar, the greeting, the composer and a window, in
  *  real words, over the background (appearance-scene.css). Its sizes are in container units. */
 function Scene({ theme, className }: { theme: Theme; className?: string }) {
+  const look = lookOf(theme.look);
   return (
     <div
       aria-hidden
       data-os-swatch
       data-os-scene
-      data-look="vasishta"
+      data-look={theme.look}
+      data-bar={look.bar}
       {...photoOf(theme.wallpaper, "small")}
-      className={cn("relative w-full overflow-hidden [container-type:inline-size]", ARCH_VARIABLE, className)}
+      className={cn("relative w-full overflow-hidden [container-type:inline-size]", ARCH_VARIABLE, look.font, className)}
     >
       <div
         data-part="bar"
@@ -229,6 +232,20 @@ export function ThemePrefs() {
 
   return (
     <>
+      <SettingsSection level={3} id="theme" title="Theme" description="How the desktop looks: its colours, its bar and its windows.">
+        <Option id="theme-look" label="Theme" quiet>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {LOOK_NAMES.map((look) => (
+              // A theme comes with its own rings behind it; a photograph can be picked again below.
+              <Tile key={look} on={theme.look === look} label={lookOf(look).label} onPick={() => setPref("theme", { ...theme, look, wallpaper: "rings" })}>
+                <Scene theme={{ ...theme, look, wallpaper: "rings" }} className={cn(SWATCH, theme.look === look && RING)} />
+                <span className="text-left text-ui text-muted-foreground">{lookOf(look).label}</span>
+              </Tile>
+            ))}
+          </div>
+        </Option>
+      </SettingsSection>
+
       <SettingsSection level={3} id="mode" title="Mode" description="Light or dark, everywhere in the app.">
         <div className={STACK}>
           <Option id="theme-mode" label="Mode" quiet>
@@ -264,7 +281,7 @@ export function ThemePrefs() {
                 <Tile key={wall.value} on={theme.wallpaper === wall.value} label={wall.label} onPick={() => set("wallpaper")(wall.value)}>
                   <span
                     data-os-swatch
-                    data-look="vasishta"
+                    data-look={theme.look}
                     {...photoOf(wall.value, "small")}
                     className={cn(SWATCH, theme.wallpaper === wall.value && RING)}
                   />

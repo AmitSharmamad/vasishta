@@ -1,7 +1,7 @@
 /* ── The Appearance preview (theme-prefs.tsx Scene) ─────────────────────────
    A small desktop drawn in the choice being made, so the settings page shows
    the background before you leave it: it comes from the desktop's own
-   swatch rules (vasishta.css and os.css, [data-os-swatch]); the surfaces and inks are
+   swatch rules (src/themes and os.css, [data-os-swatch]); the surfaces and inks are
    set here, scoped to the scene, so the page around it stays as it is. Every
    rule reads the same data attributes the desktop wears, so the scene follows
    each change at once. */
@@ -24,61 +24,66 @@
   color: var(--muted-foreground);
 }
 
-/* Vasishta: an ink bar at the foot with the apps in it, paper windows, over the rings. */
-[data-os-scene][data-look="vasishta"] {
-  --background: #151a22;
-  --foreground: #e9edf4;
-  --muted-foreground: #aab4c4;
-  --card: #151a22;
-  --popover: #151a22;
-  --border: rgb(0 0 0 / 0.4);
-  --on-rings: #e9edf4;
+/* In the theme's own colours and face (src/themes), with the apps where it keeps them. */
+[data-os-scene][data-look] {
+  --card: var(--background);
+  --popover: var(--background);
+  --border: var(--window-edge);
 }
-:root[data-mode="light"] [data-os-scene][data-look="vasishta"] {
-  --background: #ffffff;
-  --foreground: #131923;
-  --muted-foreground: #485364;
-  --card: #ffffff;
-  --popover: #ffffff;
-  --border: rgb(19 25 35 / 0.16);
-  --on-rings: #131923;
+[data-os-scene][data-look],
+[data-os-scene][data-look] :is([data-pixel], [data-face-prose], [data-face-ui]) {
+  font-family: var(--font-stack);
 }
-[data-os-scene][data-look="vasishta"],
-[data-os-scene][data-look="vasishta"] :is([data-pixel], [data-face-prose], [data-face-ui]) {
-  font-family: var(--os-arch, ui-monospace), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+[data-os-scene][data-look] [data-face-prose] {
+  color: var(--foreground);
 }
-[data-os-scene][data-look="vasishta"] [data-face-prose],
-[data-os-scene][data-look="vasishta"] [data-face-prose] + [data-ink="dim"] {
-  color: var(--on-rings);
+[data-os-scene][data-look] [data-face-prose] + [data-ink="dim"] {
+  color: var(--ground-dim);
 }
-[data-os-scene][data-look="vasishta"] [data-part="bar"] {
-  inset: auto 1.5% 2.5%;
-  height: 11%;
-  padding-left: 22%;
+[data-os-scene][data-look] [data-part="composer"] {
+  background-color: var(--composer);
+}
+[data-os-scene][data-look] :is([data-part="bar"], [data-part="dock"]) {
   border: 0;
-  border-radius: 1.2cqw;
-  background-color: #0b0e13;
-  color: #e9edf4;
+  background-color: var(--bar);
+  color: var(--bar-ink);
 }
-[data-os-scene][data-look="vasishta"] [data-part="bar"] > :not(:last-child) {
+[data-os-scene][data-look] [data-part="bar"] [data-ink="dim"] {
   display: none;
 }
-[data-os-scene][data-look="vasishta"] [data-part="bar"] [data-ink="dim"] {
-  color: #aab4c4;
-}
-[data-os-scene][data-look="vasishta"] [data-part="dock"] {
+[data-os-scene][data-look] [data-part="dock"] {
   z-index: 1;
-  inset: auto auto 2.5% 2.5%;
+  inset: 0 auto auto 14%;
   flex-direction: row;
   width: 20%;
-  height: 11%;
-  border: 0;
-  background-color: transparent;
-  color: #e9edf4;
+  height: 9%;
 }
-[data-os-scene][data-look="vasishta"] [data-part="window"] {
-  top: 8%;
+[data-os-scene][data-bar="foot"] :is([data-part="bar"], [data-part="dock"]) {
+  top: auto;
+  bottom: 0;
 }
-[data-os-scene][data-look="vasishta"] [data-part="window"] svg {
-  color: #ad52c6;
+[data-os-scene][data-bar="dash"] [data-part="dock"] {
+  inset: auto auto 2% 38%;
+  width: 24%;
+  height: 10%;
+}
+[data-os-scene][data-bar="left"] [data-part="dock"] {
+  inset: 9% auto 0 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 1.6cqw;
+  width: 5%;
+  height: auto;
+  padding-top: 1.6cqw;
+  border-radius: 0;
+}
+[data-os-scene][data-look] [data-part="window"] {
+  top: 14%;
+  border-radius: calc(var(--window-radius) / 2);
+}
+[data-os-scene][data-look] [data-part="titlebar"] {
+  background-color: var(--titlebar, var(--background));
+}
+[data-os-scene][data-look] [data-part="window"] svg {
+  color: var(--app-purple);
 }

@@ -14,20 +14,23 @@
 // reference until a set) — the same shape <Shell/> uses for the rail's
 // open/closed bit. Also the permission mode turns ask for (the composer's
 // picker beside the model's), whether chats open on the desktop (/os), and
-// how that desktop looks (its theme, drawn by components/os/os.css).
+// how that desktop looks (its theme, drawn by components/os/os.css and src/themes).
 import { useSyncExternalStore } from "react";
 import { migrated } from "./storage";
 import { PHOTOS, type Photo } from "./wallpapers";
 import { POINTER_SIZES, type PointerSize } from "@/components/os/cursors";
+import { LOOK_NAMES, type LookName } from "@/themes";
 
 /** How tool calls read across the transcript. */
 export type View = "human" | "agent";
 
 /** How the app looks and sounds (Settings › Appearance): light or dark and how much moves,
  *  on the whole app (<html data-mode data-motion>, lib/appearance.tsx); then what
- *  sits behind the desktop, which vasishta.css and os.css draw; then whether typing
+ *  sits behind the desktop, which the theme and os.css draw; then whether typing
  *  and clicks make a sound (lib/sounds.ts). */
 export type Theme = {
+  /** The theme the desktop wears (src/themes). */
+  look: LookName;
   /** Dark, light, or whatever the system says. */
   mode: "dark" | "light" | "system";
   /** Whatever the system asks, or always still. */
@@ -83,18 +86,19 @@ export const PREF_DEFAULTS: Prefs = {
   thoughtsDirection: "down",
   desktop: true,
   shortcuts: { on: true, off: [] },
-  theme: { mode: "dark", motion: "system", wallpaper: "lake", pointer: "24", sounds: true, keys: "synthesised", volume: 0.3 },
+  theme: { look: "vasishta", mode: "dark", motion: "system", wallpaper: "lake", pointer: "24", sounds: true, keys: "synthesised", volume: 0.3 },
 };
 
 const KEY = "vasishta:prefs";
 
 const WALLPAPERS: string[] = ["rings", ...PHOTOS.map((photo) => photo.value)];
 
-/** The theme as saved, its old looks' keys left behind; a background no longer offered (an older
+/** The theme as saved, a look no longer offered left behind for the default; a background no longer offered (an older
  *  build's drawn ones, or none) is the default photograph. */
 function themeOf(saved: Partial<Theme> | undefined): Theme {
-  const { mode, motion, wallpaper, pointer, sounds, keys, volume } = { ...PREF_DEFAULTS.theme, ...saved };
+  const { look, mode, motion, wallpaper, pointer, sounds, keys, volume } = { ...PREF_DEFAULTS.theme, ...saved };
   return {
+    look: LOOK_NAMES.includes(look) ? look : PREF_DEFAULTS.theme.look,
     mode,
     motion,
     wallpaper: WALLPAPERS.includes(wallpaper) ? wallpaper : PREF_DEFAULTS.theme.wallpaper,

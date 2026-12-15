@@ -10,6 +10,8 @@ import { useRef, useState } from "react";
 import { Icons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { usePrefs } from "@/lib/prefs";
+import { lookOf } from "@/themes";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export type Snap = "free" | "max" | "left" | "right";
@@ -60,7 +62,12 @@ function Picture({ place }: { place: Snap }) {
   );
 }
 
-export function SnapLayouts({ snap, onSnap }: { snap: Snap; onSnap: (place: Snap) => void }) {
+/** The places a window can take: where windows stand side by side (themes Look.tiles) the halves
+ *  are the desktop's to give, so it only fills or goes back among them. */
+export const placesOf = (tiles: boolean): Snap[] => (tiles ? ["max", "free"] : ["max", "right", "left", "free"]);
+
+export function SnapLayouts({ snap, tiles, onSnap }: { snap: Snap; tiles: boolean; onSnap: (place: Snap) => void }) {
+  const { Maximise, Restore } = lookOf(usePrefs().theme.look).controls ?? Icons;
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const later = (fn: () => void, ms: number) => {
@@ -68,7 +75,7 @@ export function SnapLayouts({ snap, onSnap }: { snap: Snap; onSnap: (place: Snap
     timer.current = setTimeout(fn, ms);
   };
   const stay = () => timer.current && clearTimeout(timer.current);
-  const places: Snap[] = ["max", "right", "left", "free"];
+  const places = placesOf(tiles);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -93,7 +100,7 @@ export function SnapLayouts({ snap, onSnap }: { snap: Snap; onSnap: (place: Snap
           onPointerLeave={() => later(() => setOpen(false), LEAVE_MS)}
           className="text-muted-foreground max-md:hidden"
         >
-          {snap === "max" ? <Icons.Restore /> : <Icons.Maximise />}
+          {snap === "max" ? <Restore /> : <Maximise />}
         </Button>
       </PopoverTrigger>
       <PopoverContent

@@ -10,6 +10,7 @@ import { useEffect, useId, useState, useSyncExternalStore, useTransition, type R
 import { today } from "@/app/os/actions";
 import type { NotificationRow } from "@/lib/agent";
 import { Icons } from "@/lib/icons";
+import { usePrefs } from "@/lib/prefs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -101,8 +102,9 @@ function Unlock({ who, username, onUnlock }: { who: string | null; username: str
 /** The desktop for a browser that is not signed in: the app's sign-in form on the lock ground. */
 export function LoginScreen({ unreachable }: { unreachable: string | null }) {
   useDesktopLook();
+  const { theme } = usePrefs();
   return (
-    <div data-os-desktop data-look="vasishta" className="fixed inset-0">
+    <div data-os-desktop data-look={theme.look} className="fixed inset-0">
       <div data-os-system className={GROUND}>
         <Door who={null}>
           <div className="w-80">

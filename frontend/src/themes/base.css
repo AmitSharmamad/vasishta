@@ -1,0 +1,421 @@
+/* ── What every theme shares ────────────────────────────────────────────────
+   The rules of the desktop's look, with no colours of their own: each reads values a theme sets
+   in its folder (themes/<name>/theme.css), under its own data-look, so one theme never reaches
+   another. A theme sets the surfaces, inks and states, the bar, the ground, the window's edge and
+   corners, the eleven app colours, and its face. They come after os.css. */
+
+/* The names that only repeat another, drawn from the theme's values: on the page, on the Appearance
+   preview, and again on what belongs to the system, where a theme may set other values. */
+:is(body:has([data-os-desktop][data-look]), [data-os-scene][data-look]),
+[data-os-desktop][data-look] :is([data-os-bar], [data-os-dock], [data-os-system], [data-os-glass-menu]),
+body:has([data-os-desktop][data-look]) :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"], [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="select-content"], [data-slot="tooltip-content"]) {
+  --color-canvas: var(--background);
+  --color-ink: var(--foreground);
+  --color-dim: var(--muted-foreground);
+  --color-line: var(--input);
+  --color-moss: var(--color-success);
+  --color-ochre: var(--color-warning);
+  --color-madder: var(--color-danger);
+  --color-murrey: var(--color-paused);
+  --color-verdigris: var(--color-info);
+  --app: var(--app-grey);
+  --app-action: var(--action);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --primary: var(--action);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--card);
+  --destructive: var(--color-danger);
+  --destructive-fill: #c93a43;
+  --ring: var(--mark, var(--action));
+  --wash-foreground: var(--foreground);
+  --border-muted: var(--border);
+  --shadow-card: none;
+  --shadow-field: none;
+  --shadow-bar: 0 1px 0 0 var(--border);
+}
+:is(body:has([data-os-desktop][data-look]), [data-os-scene][data-look]) {
+  --font-prose: var(--font-stack);
+  --font-mono: var(--os-arch), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* The agent's pointer (atty/cursor.tsx): the same blue in every theme, so it never reads as yours. */
+  --agent: #4fa3f5;
+  --agent-ink: #0b0e13;
+}
+[data-os-desktop][data-look] :is([data-os-bar], [data-os-dock], [data-os-system], [data-os-glass-menu]),
+body:has([data-os-desktop][data-look]) :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"], [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="select-content"], [data-slot="tooltip-content"]) {
+  --shadow-bar: none;
+  color: var(--foreground);
+}
+body:has([data-os-desktop][data-look]) ::selection {
+  background: color-mix(in oklab, var(--primary) 30%, transparent);
+  color: inherit;
+}
+body:has([data-os-desktop][data-look]) :focus-visible {
+  outline-color: var(--ring);
+}
+/* Words in the action's colour take the shade of it that reads as text. */
+body:has([data-os-desktop][data-look]) .text-primary {
+  color: var(--mark, var(--primary));
+}
+
+@media (width < 80rem) and (orientation: landscape) {
+  /* Less room beside the chat: the picture moves over, so its strong rings stay clear of the words. */
+  :root [data-os-desktop][data-look][data-look]:not([data-os-photo]) {
+    background-position: left center;
+  }
+}
+/* The chat is written on the desktop itself: no sheet, no edge. The rings keep their colour in
+   the far corner, so a new chat reads over the calm ones; once it talks, the whole picture
+   dims under it, behind the bar too, so no edge shows. */
+[data-os-desktop][data-look] [data-os-ground] {
+  --background: var(--ground);
+  --muted-foreground: var(--ground-dim);
+  --color-dim: var(--ground-dim);
+  --faint: var(--ground-faint);
+  --color-faint: var(--ground-faint);
+}
+[data-os-desktop][data-look] [data-os-ground]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--ground);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms var(--motion-ease);
+}
+[data-os-desktop][data-look] [data-os-ground]:not(:has(ul[aria-label="Ideas"]))::before {
+  opacity: 0.84;
+}
+/* What waits on you is the bar's yellow; no lit edge across the desktop. */
+[data-os-desktop][data-look] [data-os-aura] {
+  display: none;
+}
+[data-os-desktop][data-look] [data-os-ground] [data-slot="composer"] {
+  border-color: transparent;
+  background-color: var(--composer);
+}
+/* Over a photograph (Settings › Appearance › Background): a light dim under a new chat's words,
+   the full one once it talks, and the box is window paper with the picture blurred behind it. */
+[data-os-desktop][data-look][data-os-photo] [data-os-ground]::before {
+  background-color: var(--ground-photo, var(--ground));
+  opacity: 0.7;
+}
+:root[data-mode="light"] [data-os-desktop][data-look][data-os-photo] [data-os-ground]::before {
+  opacity: 0.75;
+}
+:is(:root, :root[data-mode="light"]) [data-os-desktop][data-look][data-os-photo] [data-os-ground]:not(:has(ul[aria-label="Ideas"]))::before {
+  opacity: 0.84;
+}
+[data-os-desktop][data-look][data-os-photo] [data-os-ground] [data-slot="composer"] {
+  background-color: var(--composer-photo);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* The one bar, from a tablet up: flush along the top, the apps in it (desktop.tsx), unless the theme
+   places them elsewhere (data-bar, below). On a phone the apps are the tabs at the foot. */
+[data-os-desktop][data-look] [data-os-bar] {
+  background-color: var(--bar);
+}
+[data-os-desktop][data-look] [data-os-dock] {
+  border-color: var(--border);
+  background-color: var(--bar);
+}
+[data-os-desktop][data-look] [data-dock-tile] {
+  scale: none !important;
+}
+@media (width < 48rem) {
+  /* The dock is the bar's child: with the bar unplaced, the tabs sit at the desktop's foot. */
+  [data-os-desktop][data-look] [data-os-bar] {
+    position: static;
+  }
+}
+@media (width >= 48rem) {
+  [data-os-desktop][data-look] [data-os-bar] {
+    /* Over the windows: one dragged high slides under the bar. */
+    z-index: 11;
+    height: 2.75rem;
+    box-shadow: 0 1px 0 0 var(--border);
+  }
+  [data-os-desktop][data-look] [data-os-bar] button[aria-label^="Search or ask"] {
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-color: transparent;
+    color: var(--foreground);
+  }
+  [data-os-desktop][data-look] [data-os-bar] button[aria-label^="Search or ask"] > :not(svg) {
+    display: none;
+  }
+  [data-os-desktop][data-look] [data-os-bar] [data-dock-button] {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  [data-os-desktop][data-look] [data-os-bar] [data-dock-tile] {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  [data-os-desktop][data-look] [data-os-bar] [data-dock-mark] {
+    bottom: 0;
+    height: 0.1875rem;
+  }
+  [data-os-desktop][data-look] [data-os-dock] {
+    flex: 1;
+    /* The apps scroll with no scrollbar: it would take a quarter of the bar's height. */
+    scrollbar-width: none;
+  }
+  [data-os-desktop][data-look] [data-os-dock]::-webkit-scrollbar {
+    display: none;
+  }
+  /* A window's button: its app's icon alone, its name in the tooltip. */
+  [data-os-desktop][data-look] [data-os-bar] [data-dock-window] {
+    flex: none;
+    width: 2.75rem;
+    height: 2.25rem;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    background-color: var(--card);
+    color: var(--muted-foreground);
+    font-weight: 400;
+  }
+  [data-os-desktop][data-look] [data-os-bar] [data-dock-window]:is(:hover, [aria-current]) {
+    background-color: var(--secondary);
+    color: var(--foreground);
+  }
+  [data-os-desktop][data-look] [data-os-bar] [data-dock-window] [data-dock-tile] {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  [data-os-desktop][data-look] [data-os-bar] [data-dock-window] [data-dock-mark] {
+    left: 0;
+    width: 100%;
+    height: 0.125rem;
+    translate: none;
+    border-radius: 0;
+    background-color: var(--color-line);
+  }
+  [data-os-desktop][data-look] [data-os-bar] [data-dock-window][aria-current] [data-dock-mark] {
+    background-color: var(--foreground);
+  }
+  [data-os-desktop][data-look] [data-os-bar] button[aria-label="Vasishta menu"] > span:last-child {
+    display: none;
+  }
+  /* The stage beside the chat starts under the bar. */
+  body:has([data-os-desktop][data-look]) [data-stage] {
+    top: 3.25rem !important;
+    bottom: 0.5rem;
+  }
+}
+
+/* Where the theme keeps the apps, from a tablet up (data-bar, from its theme.ts): in the bar along
+   the top, in the same bar along the foot, floating at the foot, or down the left edge. Out of the
+   bar, the dock is placed on the desktop itself and the desktop keeps room for it. */
+@media (width >= 48rem) {
+  [data-os-desktop][data-bar="foot"] [data-os-bar] {
+    order: 1;
+  }
+  body:has([data-os-desktop][data-bar="foot"]) [data-stage][data-stage] {
+    top: 0.5rem !important;
+    bottom: 3.75rem;
+  }
+  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-os-bar] {
+    position: static;
+  }
+  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-bar-end] {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-bar-start] > :last-child {
+    display: none;
+  }
+  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-os-dock] {
+    position: absolute;
+    border: 1px solid var(--window-edge);
+  }
+  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-os-dock] [data-dock-button][data-dock-button] {
+    flex: none;
+    width: 3.25rem;
+    height: 3.25rem;
+    background-color: transparent;
+  }
+  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-os-dock] [data-dock-button][aria-current] {
+    border-radius: calc(var(--radius) + 0.25rem);
+    background-color: var(--wash);
+  }
+  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-os-dock] [data-dock-button] [data-dock-tile][data-dock-tile] {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  [data-os-desktop][data-bar="dash"] {
+    padding-bottom: 5rem;
+  }
+  [data-os-desktop][data-bar="dash"] [data-os-dock] {
+    bottom: 0.5rem;
+    left: 50%;
+    translate: -50% 0;
+    width: max-content;
+    max-width: calc(100% - 1rem);
+    height: 4rem;
+    padding: 0 0.5rem;
+    border-radius: calc(var(--radius) * 2);
+  }
+  body:has([data-os-desktop][data-bar="dash"]) [data-stage][data-stage] {
+    bottom: 5rem;
+  }
+  [data-os-desktop][data-bar="left"] {
+    padding-left: 4rem;
+  }
+  [data-os-desktop][data-bar="left"] [data-os-bar] {
+    margin-left: -4rem;
+  }
+  [data-os-desktop][data-bar="left"] [data-os-dock] {
+    top: 2.75rem;
+    bottom: 0;
+    left: 0;
+    flex-direction: column;
+    width: 4rem;
+    height: auto;
+    padding: 0.5rem 0;
+    overflow: hidden auto;
+    border-width: 0 1px 0 0;
+  }
+  /* The line between the kept apps and the open windows lies across the column. */
+  [data-os-desktop][data-bar="left"] [data-os-dock] > span {
+    width: 1.5rem;
+    height: 1px;
+    margin: 0.25rem 0;
+  }
+  [data-os-desktop][data-bar="left"] [data-os-dock] [data-dock-button] [data-dock-mark][data-dock-mark] {
+    bottom: auto;
+    left: 0;
+    width: 0.1875rem;
+    height: 0.5rem;
+    translate: none;
+    background-color: var(--mark, var(--foreground));
+  }
+  [data-os-desktop][data-bar="left"] [data-os-dock] [data-dock-button][aria-current] [data-dock-mark][data-dock-mark] {
+    height: 1.5rem;
+  }
+}
+
+/* What waits on you: the one filled yellow on the screen. */
+[data-os-desktop][data-look] [data-os-bar] .gate-arrive {
+  height: 2.125rem;
+  border-color: transparent;
+  border-radius: var(--radius);
+  background-color: var(--waiting, var(--color-accent));
+  color: var(--waiting-ink, var(--color-accent-foreground));
+  font-weight: 600;
+}
+[data-os-desktop][data-look] [data-os-bar] .gate-arrive svg {
+  color: var(--waiting-ink, var(--color-accent-foreground));
+}
+
+/* Windows: paper, the theme's corners, the one in front lifted furthest; the others dim their title bar. */
+[data-os-desktop][data-look] [data-os-window] {
+  --primary: var(--app-action);
+  --ring: var(--mark, var(--app-action));
+  background-color: var(--background);
+}
+[data-os-desktop][data-look] [data-os-window]:not(.rounded-none) {
+  border-color: var(--window-edge);
+  border-radius: var(--window-radius);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.18);
+}
+[data-os-desktop][data-look] [data-os-window][data-focused]:not(.rounded-none) {
+  box-shadow: 0 22px 60px rgb(0 0 0 / 0.4);
+}
+[data-os-desktop][data-look] [data-os-titlebar] {
+  background-color: var(--titlebar, var(--background));
+}
+[data-os-desktop][data-look] [data-os-window]:not([data-focused]) [data-os-titlebar] {
+  background-color: var(--inset);
+  color: var(--muted-foreground);
+}
+[data-os-desktop][data-look] [data-os-window]:not([data-focused]) [data-os-titlebar] button {
+  opacity: 0.6;
+}
+[data-os-desktop][data-look] [data-os-titlebar] button[aria-label="Close"]:hover {
+  background-color: var(--destructive-fill);
+  color: #ffffff;
+}
+
+/* An app's colour in its window: a wash down its sidebar, the place it is at (any list an app
+   marks data-places: the frame's places, chat history, the Manual's parts, Notepad's notes,
+   Timeline's days), the glyphs of its places, the tab in front. */
+[data-os-desktop][data-look] [data-os-window] [data-places="sidebar"] {
+  background-color: color-mix(in oklab, var(--app) var(--app-wash, 0%), var(--inset));
+}
+[data-os-desktop][data-look] [data-os-window] [data-places] [aria-current] {
+  background-color: color-mix(in oklab, var(--primary) 16%, var(--background));
+  color: var(--foreground);
+  font-weight: 600;
+}
+[data-os-desktop][data-look] [data-os-window] [data-places="sidebar"] button svg {
+  color: var(--mark, var(--primary));
+}
+[data-os-desktop][data-look] [data-chat-tab="on"] {
+  box-shadow: inset 0 -2px var(--mark, var(--primary));
+}
+[data-os-desktop][data-look] [data-slot="button"][data-variant="default"] {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Which of the eleven colours each app wears: its tile, and its main action, which is the theme's
+   one action unless the theme gives each colour its own (vasishta). Desktop apps and installed
+   packages share the list. */
+[data-os-desktop][data-look] :is([data-window-app="chats"], [data-window-app="tasks"], [data-app="chats"], [data-app="tasks"]) { --app: var(--app-indigo); --app-action: var(--action-indigo, var(--action)); --tile: var(--app-indigo); }
+[data-os-desktop][data-look] :is([data-window-app="browser"], [data-window-app="manual"], [data-window-app="documents"], [data-window-app="tic-tac-toe"], [data-window-app="calendar"], [data-window-app="mail"], [data-app="browser"], [data-app="manual"], [data-app="documents"], [data-app="tic-tac-toe"], [data-app="calendar"], [data-app="mail"]) { --app: var(--app-blue); --app-action: var(--action-blue, var(--action)); --tile: var(--app-blue); }
+[data-os-desktop][data-look] :is([data-window-app="library"], [data-window-app="text-editor"], [data-window-app="webhooks"], [data-window-app="pigeon"], [data-window-app="travel"], [data-app="library"], [data-app="text-editor"], [data-app="webhooks"], [data-app="pigeon"], [data-app="travel"]) { --app: var(--app-teal); --app-action: var(--action-teal, var(--action)); --tile: var(--app-teal); }
+[data-os-desktop][data-look] :is([data-window-app="system-monitor"], [data-window-app="spreadsheet"], [data-window-app="throttle"], [data-window-app="bank"], [data-window-app="quill"], [data-window-app="sheets"], [data-app="system-monitor"], [data-app="spreadsheet"], [data-app="throttle"], [data-app="bank"], [data-app="quill"], [data-app="sheets"]) { --app: var(--app-green); --app-action: var(--action-green, var(--action)); --tile: var(--app-green); }
+[data-os-desktop][data-look] :is([data-window-app="notepad"], [data-window-app="clock"], [data-window-app="tools"], [data-window-app="chess"], [data-window-app="notes"], [data-app="notepad"], [data-app="clock"], [data-app="tools"], [data-app="chess"], [data-app="notes"]) { --app: var(--app-yellow); --app-action: var(--action-yellow, var(--action)); --tile: var(--app-yellow); }
+[data-os-desktop][data-look] :is([data-window-app="store"], [data-window-app="slides"], [data-window-app="mario"], [data-window-app="hearth"], [data-app="store"], [data-app="slides"], [data-app="mario"], [data-app="hearth"]) { --app: var(--app-orange); --app-action: var(--action-orange, var(--action)); --tile: var(--app-orange); }
+[data-os-desktop][data-look] :is([data-window-app="videos"], [data-window-app="fuse"], [data-window-app="lantern"], [data-app="videos"], [data-app="fuse"], [data-app="lantern"]) { --app: var(--app-red); --app-action: var(--action-red, var(--action)); --tile: var(--app-red); }
+[data-os-desktop][data-look] :is([data-window-app="music"], [data-window-app="timeline"], [data-window-app="notifications"], [data-window-app="raga"], [data-app="music"], [data-app="timeline"], [data-app="notifications"], [data-app="raga"]) { --app: var(--app-pink); --app-action: var(--action-pink, var(--action)); --tile: var(--app-pink); }
+[data-os-desktop][data-look] :is([data-window-app="memories"], [data-window-app="excalidraw"], [data-window-app="sudoku"], [data-app="memories"], [data-app="excalidraw"], [data-app="sudoku"]) { --app: var(--app-purple); --app-action: var(--action-purple, var(--action)); --tile: var(--app-purple); }
+[data-os-desktop][data-look] :is([data-window-app="gallery"], [data-window-app="charts"], [data-window-app="chat"], [data-app="gallery"], [data-app="charts"], [data-app="chat"]) { --app: var(--app-violet); --app-action: var(--action-violet, var(--action)); --tile: var(--app-violet); }
+[data-os-desktop][data-look] :is([data-window-app="settings"], [data-window-app="installer"], [data-window-app="benchmark"], [data-window-app="terminal"], [data-window-app="insurance"], [data-app="settings"], [data-app="installer"], [data-app="benchmark"], [data-app="terminal"], [data-app="insurance"]) { --app: var(--app-grey); --app-action: var(--action-grey, var(--action)); --tile: var(--app-grey); }
+
+/* Each app's icon, wherever it shows: its own glyph from the register (apps.ts), in paper on
+   the app's colour (--tile, set with --app above), flat. An app with no colour of its own (an
+   installed package not named above) is slate. Notepad, Clock, Tools, Chess and Notes are
+   yellow, so their glyph is ink. A theme that draws its icons another way says so in its folder. */
+[data-os-desktop][data-look] :is([data-dock-tile], [data-app-icon], [data-app-art]) {
+  border-radius: 24%;
+  background-color: var(--tile, var(--app-grey));
+  color: var(--on-tile, #ffffff);
+  box-shadow: none;
+}
+[data-os-desktop][data-look] :is([data-dock-tile], [data-app-icon], [data-app-art]):is([data-app="notepad"], [data-app="clock"], [data-app="tools"], [data-app="chess"], [data-app="notes"]) {
+  color: var(--on-yellow, var(--on-tile, #131923));
+}
+[data-os-desktop][data-look] [data-dock-tile][data-app="apps"] {
+  background-color: var(--secondary);
+  color: var(--foreground);
+}
+/* The bar's and the spotlight's small art: the glyph inside the tile, not over its edge. */
+[data-os-desktop][data-look] [data-app-art] > svg {
+  width: 66% !important;
+  height: 66% !important;
+}
+/* A file in the Library: a paper page, the glyph of the app that opens it in that app's colour. */
+[data-os-desktop][data-look] [data-app-icon][data-file] {
+  border-radius: 0;
+  background: url("../components/os/icons/page.svg") center / 100% 100% no-repeat;
+  color: color-mix(in srgb, var(--tile, var(--app-grey)), #000000 var(--file-shade, 0%));
+}
+[data-os-desktop][data-look] [data-app-icon][data-file] > svg {
+  margin-top: 22%;
+}
+/* A file no app opens: the same page, its extension in slate. */
+[data-os-desktop][data-look] [data-file-ext] {
+  width: 3.25rem;
+  border-radius: 0;
+  background: url("../components/os/icons/page.svg") center / 100% 100% no-repeat;
+  color: #5d6778;
+}

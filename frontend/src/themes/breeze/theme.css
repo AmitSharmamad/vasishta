@@ -1,0 +1,137 @@
+/* Breeze, after KDE Plasma: crisp greys and a clear blue. One panel at the foot holds everything;
+   a window's buttons are arrows and a round close. */
+
+/* Dark. */
+:is(body:has([data-os-desktop][data-look="breeze"]), [data-os-scene][data-look="breeze"]) {
+  --radius: 0.3125rem;
+  --background: #1b1e20;
+  --foreground: #fcfcfc;
+  --card: #292c30;
+  --popover: #292c30;
+  --secondary: #3b3d3f;
+  --inset: #202326;
+  --titlebar: #292c30;
+  --border: #3d4146;
+  --input: #73767a;
+  --field: #292c30;
+  --wash: rgb(255 255 255 / 0.08);
+  --muted-foreground: #b3b8bd;
+  --color-faint: #9ca1a5;
+  --action: #3daee9;
+  --primary-foreground: #0b1a22;
+  --mark: #3daee9;
+  --color-accent: #fdbc4b;
+  --color-accent-foreground: #1c1605;
+  --waiting: #fdbc4b;
+  --waiting-ink: #1c1605;
+  --color-success: #4fd98a;
+  --color-warning: #ffab6b;
+  --color-danger: #ff8f96;
+  --color-paused: #c79be0;
+  --color-info: #6cc6f5;
+  --bar: #292c30;
+  --bar-ink: #fcfcfc;
+  --ground: #14202b;
+  --ground-dim: #b3b8bd;
+  --ground-faint: #9ca1a5;
+  --composer: #292c30;
+  --composer-photo: rgb(41 44 48 / 0.9);
+  --window-edge: #0d0f10;
+  --window-radius: 0.375rem;
+  --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.45);
+  --app-indigo: #5b6fd0;
+  --app-blue: #2f8fd0;
+  --app-teal: #16a085;
+  --app-green: #25a75c;
+  --app-yellow: #fdbc4b;
+  --app-orange: #e76d00;
+  --app-red: #da4453;
+  --app-pink: #d6578f;
+  --app-purple: #9b59b6;
+  --app-violet: #7e63cc;
+  --app-grey: #7f8c8d;
+  --font-stack: var(--os-noto), system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+/* Light. */
+:root[data-mode="light"] :is(body:has([data-os-desktop][data-look="breeze"]), [data-os-scene][data-look="breeze"]) {
+  --background: #fcfcfc;
+  --foreground: #232629;
+  --card: #eff0f1;
+  --popover: #fcfcfc;
+  --secondary: #e6e7e7;
+  --inset: #eff0f1;
+  --titlebar: #dee0e2;
+  --border: #cdd0d3;
+  --input: #87898b;
+  --field: #fcfcfc;
+  --wash: rgb(35 38 41 / 0.07);
+  --muted-foreground: #555b61;
+  --color-faint: #676c71;
+  --action: #2374a8;
+  --primary-foreground: #ffffff;
+  --mark: #1f6897;
+  --color-accent: #896628;
+  --color-accent-foreground: #ffffff;
+  --waiting: #fdbc4b;
+  --waiting-ink: #1c1605;
+  --color-success: #1a7742;
+  --color-warning: #9b4a00;
+  --color-danger: #b92b3a;
+  --color-paused: #7b3f98;
+  --color-info: #1d6a9c;
+  --bar: #eff0f1;
+  --bar-ink: #232629;
+  --ground: #e3eef5;
+  --ground-dim: #555b61;
+  --ground-faint: #585c60;
+  --composer: #fcfcfc;
+  --composer-photo: rgb(252 252 252 / 0.9);
+  --window-edge: #aab2b8;
+  --shadow-raised: 0 0 0 1px rgb(35 38 41 / 0.14), 0 16px 40px rgb(35 38 41 / 0.18);
+  color-scheme: light;
+}
+
+/* The ground: the rings, in this theme's colours. */
+:is([data-os-desktop], [data-os-swatch])[data-look="breeze"] {
+  background: #14202b url("./rings-dark.svg") center / cover;
+}
+:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch])[data-look="breeze"] {
+  background: #e3eef5 url("./rings-light.svg") center / cover;
+}
+
+/* The panel floats a little off the foot. */
+@media (width >= 48rem) {
+  [data-os-desktop][data-look="breeze"] [data-os-bar] {
+    margin: 0 0.5rem 0.5rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 0 0 1px var(--window-edge);
+  }
+}
+
+/* An app's icon: a small-cornered tile in two flat halves. */
+[data-os-desktop][data-look="breeze"] :is([data-dock-tile], [data-app-icon], [data-app-art]):not([data-file]):has(svg) {
+  border-radius: 12%;
+  background-image: linear-gradient(transparent 50%, rgb(0 0 0 / 0.13) 50%);
+}
+
+/* In the bar the tile is small, so is its glyph. In the base layer, where an !important outranks the
+   tile's own size utility (desktop.tsx). */
+@layer base {
+  @media (width >= 48rem) {
+    [data-os-desktop][data-look="breeze"] [data-os-bar] [data-dock-tile] > svg {
+      width: 1rem !important;
+      height: 1rem !important;
+    }
+  }
+}
+
+/* A window's buttons: the arrows are bare (theme.ts), the close of the window in front is filled. */
+[data-os-desktop][data-look="breeze"] [data-os-window][data-focused] [data-os-titlebar] button[aria-label="Close"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background-color: var(--foreground);
+  color: var(--background);
+}

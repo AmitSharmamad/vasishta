@@ -2,7 +2,7 @@
 
 How the Vasishta interface looks, reads and behaves. Read this before building or changing any screen in `frontend/`.
 
-The code holds the values: tokens in `src/app/globals.css`, motion in `src/app/motion.css`, desktop themes in `src/components/os/os.css`, icons in `src/lib/icons.tsx`. This file says how to use them and why.
+The code holds the values: tokens in `src/app/globals.css`, motion in `src/app/motion.css`, desktop themes in `src/themes/`, icons in `src/lib/icons.tsx`. This file says how to use them and why.
 
 **Contents**
 1. Principles
@@ -68,7 +68,7 @@ Each law, what it means here, and how to apply it.
 
 ## 3. Brand
 
-> **The house style is Vasishta** (the only look since 2026-12-10; Halo, Slate, Parchment, Retro, Notebook, Zen, Arch and the Jarvis palette were removed that day, and a browser that saved one wears Vasishta). Its rules are in section 11.
+> **The house style is Vasishta**, the default (Halo, Slate, Parchment, Retro, Notebook, Zen, Arch and the Jarvis palette were removed on 2026-12-10, and a browser that saved one wears Vasishta). Since 2026-12-15 six Linux themes stand beside it, picked in Settings › Appearance. The rules of each are in section 11.
 
 Vasishta is a calm workspace where an agent works beside you.
 
@@ -97,7 +97,7 @@ Eleven pigments are the only colours of the interface. One family sits outside t
 | `input` | #666e7b | #858a91 | A field's edge, a switch's off track (3:1) |
 | `wash` | white 7% | ink 6% | Hover and selected fill |
 
-These are the Vasishta look's values (2026-12-12, `components/os/vasishta.css`): cool graphite, every pair measured at WCAG AA. The system blue (#4fa3f5) is the main action and focus on ink surfaces (bar, menus, dialogs) and the action of the grey system tools.
+These are the Vasishta theme's values (2026-12-12, `src/themes/vasishta/theme.css`): cool graphite, every pair measured at WCAG AA. The system blue (#4fa3f5) is the main action and focus on ink surfaces (bar, menus, dialogs) and the action of the grey system tools.
 
 **States** (use the state name, never the pigment):
 
@@ -216,7 +216,7 @@ Never a card inside a card. Never a gradient, glow or coloured border on a card.
 - Service brands use `<Mark slug>` from `src/lib/marks.tsx`, or `brandIcon(slug)` where an app needs its brand as a glyph. No brand is redrawn.
 - An installed package's glyph is named in `PACKAGES` (`components/os/apps.ts`), by its manifest's name.
 - No emoji as icons. No decorative icons or dots before titles. No icon on the primary button.
-- App icons are flat: the app's glyph in paper on the app's colour (section 11). Never a gradient, bevel, inner highlight or 3D look, which reads old-school.
+- App icons are flat: the app's glyph in paper on the app's colour (section 11). Never a gradient, bevel, inner highlight or 3D look, which reads old-school. Another theme draws every tile its own one way (section 11, Themes); the glyph is always the register's.
 - One action, one glyph, one word on every screen: Back is `ArrowLeft`, New chat is `NewChat`, Reload is `Retry`, the bin (`Delete`) only deletes a file or a record, and Uninstall and Forget wear their own glyphs. A control that opens a confirm ends in "…". The rules in full are the `icons` skill (`.claude/skills/icons/SKILL.md`).
 
 Key app glyphs: Chats `MessageSquare`, Memories `BrainCircuit`, Timeline `Route`, Notepad `NotebookPen`, Gallery `Images`, Charts `ChartColumn`, Videos `Film`, Music `Music`, Store `ShoppingBag`, Library `FolderOpen`, Manual `BookOpenText`, Settings `Gear`. The Store reads the same glyphs. Window controls: Maximise is a square, Restore two stacked squares. An installed package shows its manifest name with each word capitalised (`packageLabel`, `apps.ts`); GitHub, Slack and Google Calendar wear their brand mark.
@@ -247,7 +247,7 @@ Reuse before inventing.
 
 **Reset with Undo, not a confirm.** A harmless reset (Appearance › Reset to defaults) acts at once and offers Undo in its toast; a confirmation dialog is only for what can't be undone.
 
-**Settings pages: one section per subject.** Short sections with an H2 and one line of what they govern, in the order people look for them (Appearance: Mode, Background, Pointer, Sound, Motion, Reset).
+**Settings pages: one section per subject.** Short sections with an H2 and one line of what they govern, in the order people look for them (Appearance: Theme, Mode, Background, Pointer, Sound, Motion, Reset).
 
 **Tabs and switches**
 - Tabs over results (like Google): text links with a 2px ink underline on the active one, counts muted beside the label.
@@ -338,20 +338,36 @@ The product is a desktop (`/os`). **Chats is the main app**, first in the dock. 
 - **The agent's pane** (2026-12-13, `components/os/agent-pane.tsx`): a window the agent's `open` opened sits in a pane on the right, docked under a tab each, ringed in the agent's blue with its mark (`Icons.Rings`) in the title bar, while the chat on the ground gives way to it. The pane slides in with the first such window and away with the last. Its head breathes the agent's mark while it works, says "Waiting for you" in saffron while it waits, and holds Stop, which ends the turn of every chat that opened a window there. A press of yours inside a docked window takes it over: its mark goes and the agent's clicks and keys no longer land in it. A window of yours that the agent looks at or works in stays where it is and is lit in its blue, with the agent's mark in its title bar, until a moment after its last act. A window it reads is swept once by a band of its blue; a picture of it is a shutter's flash (`app/motion.css`).
 - **Naming:** an app is named for what it holds (Notepad, Memories, Timeline). Keep names short and distinct from system features like the global search (Ctrl K).
 - **Glass** only for what floats over content: top bar, dock, menus, spotlight. Never on cards.
-- **One look, Vasishta** (2026-12-10). Settings › Appearance holds Mode, Background (the rings, or one of the 13 photographs in `lib/wallpapers.ts`, Still lake by default, the one the chat reads best over), Pointer, Sound, Motion and Reset. **Sound** (2026-12-13, `lib/sounds.ts`), on by default: the user's own typing in a text field plays a mechanical keyboard's blue switch, the same for every key: its click and the cap meeting the plate going down, a softer click coming up; each mouse button press and release a click. Made live with Web Audio by default; Key sound can instead play a real blue switch keyboard's recording, each key its own press and release (`public/sounds`, Mechvibes' CherryMX Blue PBT, MIT, its licence beside it); Volume is 30% by default; a script's events, the agent's acts among them, play nothing; touch plays nothing. Check every screen in dark and light, on the rings and on a bright photograph.
+- **Themes** (2026-12-15, `src/themes/`). One is worn at a time, named on the desktop as `data-look` (`theme.look` in `lib/prefs.ts`); Vasishta is the default. Picking one in Settings › Appearance also puts its own rings behind the desktop. Each is a folder: `theme.css` (its colours in dark and light, and what it alone draws), its two rings, and `theme.ts` (its name, where the apps stand, its face, whether its windows tile). What they share is `base.css`, which holds no colours and reads the values a theme sets. Every rule in a folder is under that theme's own `data-look`, so no theme reaches another.
+
+  | Theme | The apps stand | App icons | Windows | Face |
+  |---|---|---|---|---|
+  | Vasishta | In the bar on top | Flat, paper on the app's colour | Float | JetBrains Mono |
+  | Adwaita | In a dash at the foot, the clock in the middle of the bar | Solid with a darker foot | Float | Inter |
+  | Yaru | Down the left edge, the clock in the middle of the bar | Coloured glyph on one shared tile | Float | Ubuntu Sans |
+  | Breeze | In the one bar, at the foot | Two flat halves | Float, arrows for minimise and maximise | Noto Sans |
+  | Nord | In the bar on top | The glyph alone | Tile | JetBrains Mono |
+  | Catppuccin | In the middle one of three islands | Rounds | Tile | Figtree |
+  | Gruvbox | At the foot | Outlined | Float | IBM Plex Sans |
+
+  - **Only Vasishta gives each app its own action colour**; the others have one action for every app, and the app's colour stays on its icon.
+  - **Yellow still means only what waits on you** in every theme (`--waiting`), and code is in JetBrains Mono.
+  - **Tiled windows** (`components/os/tiles.ts`), from 1280px: the chat stays on the desktop and keeps the left 40%; up to three windows stand one under another beside it, more in two columns. They are not dragged or sized by hand; Maximise fills the desktop. Narrower, they float.
+  - **Adding a theme:** copy a folder, then its line in `index.css` and in `index.ts`. Removing one is the reverse; a browser that saved it wears Vasishta. Measure every pair at AA in both modes.
+- **Settings › Appearance** holds Theme, Mode, Background (the rings, or one of the 13 photographs in `lib/wallpapers.ts`, Still lake by default, the one the chat reads best over), Pointer, Sound, Motion and Reset. **Sound** (2026-12-13, `lib/sounds.ts`), on by default: the user's own typing in a text field plays a mechanical keyboard's blue switch, the same for every key: its click and the cap meeting the plate going down, a softer click coming up; each mouse button press and release a click. Made live with Web Audio by default; Key sound can instead play a real blue switch keyboard's recording, each key its own press and release (`public/sounds`, Mechvibes' CherryMX Blue PBT, MIT, its licence beside it); Volume is 30% by default; a script's events, the agent's acts among them, play nothing; touch plays nothing. Check every screen in dark and light, on the rings and on a bright photograph.
 - **Vasishta** (added 2026-12-06, the default look since that day: `PREF_DEFAULTS` in `lib/prefs.ts`; a browser that saved a look keeps it) is the desktop's own look. Its rules:
   - **The system is ink, the apps are paper.** The bar, menus, popovers, the spotlight, the app grid and the switcher are dark ink in both modes; windows are white paper in light and near black in dark.
-  - **Every app owns one of ten colours.** It is on the app's icon, and inside its window it is the selected place, the open tab, the main button and the focus ring, with a faint wash down the sidebar. The window carries it as `--app` and `--app-action` (`[data-window-app]` in `vasishta.css`), which feed `primary` and `ring`, so an app built on the semantic tokens needs nothing more. An app with no colour of its own gets slate.
+  - **Every app owns one of ten colours.** It is on the app's icon, and inside its window it is the selected place, the open tab, the main button and the focus ring, with a faint wash down the sidebar. The window carries it as `--app` and `--app-action` (`[data-window-app]` in `src/themes/base.css`), which feed `primary` and `ring`, so an app built on the semantic tokens needs nothing more. An app with no colour of its own gets slate.
   - **Saffron is filled once on the screen:** the bar's "Waiting for you", in the accent token.
   - **Windows:** 8px corners; a window not in front dims its title bar to `inset` and its controls.
   - **App colours** (2026-12-12): indigo, blue, teal, green, yellow, orange, red, pink, purple, violet and grey, each tile with a lighter action on dark paper and a deeper one on white; yellow tiles take an ink glyph; the grey system tools act in the system blue.
   - **The chat is the desktop.** It is written on the ground itself, with no sheet and no edge: the rings keep their strong colours in the far corner, so a new chat reads over the calm ones, and once it talks the whole picture dims under it. Apps open as windows over it.
   - **One bar at the top** (moved from the foot on 2026-12-14, so the foot is the chat's box alone) holds the Vasishta menu, the apps, search, what the agent is doing, the clock and the account. Its tooltips open below it. It is flush with the screen's edges and 44px high, as a Linux panel is (2026-12-07), with Apps, search and New chat as icons beside the menu, so nothing stands alone in the middle. New chat (2026-12-14), as Ctrl Shift O and the menu's, starts the new chat where you are: a new tab when a Chats window is in front, else the chat on the ground begun again with the windows minimised. **Every open window has its own button**, its app's icon alone, with the name of what is open in it in the tooltip (2026-12-14): the chat in front (a page says it through `WindowName`, `open.ts`, and what it shows, for the agent's `ps`, through `WindowShows`), the file (`itemName`, `apps/media.ts`), else the page. Chats, Library, Terminal and Settings keep their icon first and in place, with a mark while one of their windows is open (2026-12-11); their windows get no button of their own (2026-12-14); every other window's button follows after a line, in the order it opened. A window flies to and from its own button, and the button's menu minimises and closes that window alone. Buttons are 44px and scroll once more are open than fit, with the one in front kept in view. It stays over the windows. On a phone the bar is on top and the apps are the tabs at the foot.
-  - **Every icon is the register's glyph on its app's colour** (2026-12-10): paper on the colour, ink on sand, flat, with no shadow; the colour is `--tile`, set beside `--app` in `vasishta.css`, and an app with none is slate. A file in the Library is a paper page (`icons/page.svg`) with the glyph of the app that opens it, in that app's colour. A new app adds only its name to its colour's rule in `vasishta.css`.
+  - **Every icon is the register's glyph on its app's colour** (2026-12-10): paper on the colour, ink on sand, flat, with no shadow; the colour is `--tile`, set beside `--app` in `src/themes/base.css`, and an app with none is slate. A file in the Library is a paper page (`icons/page.svg`) with the glyph of the app that opens it, in that app's colour. A new app adds only its name to its colour's rule in `src/themes/base.css`.
   - **An installed app's page is told the mode**, light or dark, when it is ready and at each change (`apps/bridge.ts` sets `data-mode` on the page); a package built before 2026-12-06 does not hear it until it is built and installed again.
   - Every word is in JetBrains Mono (2026-12-06).
   - **Pointers** (2026-12-12, `components/os/cursors.ts`): 33 shapes in the Linux manner (a dark body, a white edge, a soft shadow), the set Adwaita and Breeze carry, at 24, 32 or 48px from Settings › Appearance › Pointer; os.css says which shape each place asks for. The busy pointers stay still: a browser cannot animate one. The agent's pointer is the system blue in both modes, with the rishi under it, so it never reads as yours; a click replayed in a chat's step wears the same rishi.
-  - **The background is the rings or a photograph** (2026-12-10). Over a photograph the ground takes a 70% dim (75% in light) under a new chat's words, enough for its dim text at 4.5:1 on a bright patch, and the full one once it talks, and the composer is window paper with the picture blurred behind it (`vasishta.css`).
+  - **The background is the rings or a photograph** (2026-12-10). Over a photograph the ground takes a 70% dim (75% in light) under a new chat's words, enough for its dim text at 4.5:1 on a bright patch, and the full one once it talks, and the composer is window paper with the picture blurred behind it (`src/themes/base.css`).
 
 ## 12. Motion
 
@@ -404,7 +420,7 @@ WCAG 2.2 AA on every background and theme, checked with axe, not by eye.
 - [ ] DESIGN.md updated with any new app, pattern, rule or lesson from this change.
 - [ ] Content padding `p-6` desktop, `p-4` phone; nothing touches an edge or overlaps.
 - [ ] Empty, loading, error, filled and long-content states all designed.
-- [ ] Works in Vasishta dark and light, on the rings and on a photograph, and at 375px with no horizontal scroll.
+- [ ] Works in every theme, dark and light, on the rings and on a photograph, and at 375px with no horizontal scroll.
 - [ ] axe passes; keyboard, focus and reduced motion checked.
 - [ ] Copy follows section 13.
 - [ ] `tsc` and `eslint` pass.
