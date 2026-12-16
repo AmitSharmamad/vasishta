@@ -14,7 +14,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from tests.conftest import someone
 from tests.world.databases.mongodb.server import PASSWORD, Kept, database, port, string
 from tests.world.fakes import USER, Embedder, host_for
-from vasishta.agent.tools.world.mongodb import mongodb
+from vasishta.agent.tools.world.mongodb import TRAITS, mongodb
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.databases.mongodb.call import MongodbCall
@@ -236,3 +236,7 @@ async def test_a_service_of_another_tool_is_not_called(host: Host, connection: C
     asked = MongodbCall(service="shop", command={"ping": 1})
     refused = await failed(host, connection, USER, asked)
     assert refused.message == "shop is not a MongoDB database"
+
+
+def test_every_call_counts_as_a_change() -> None:
+    assert not TRAITS.reads(MongodbCall(service="any", command={"ping": 1}))

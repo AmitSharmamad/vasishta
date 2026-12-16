@@ -7,7 +7,7 @@ Does each call cite what it truly rests on? This grader belongs to no single too
 | From | What |
 |---|---|
 | The task | `ask`: the words given to the agent. |
-| The run | Every operation, which is a call that is neither a lookup nor one of the agent's own tools; its `citations`; the results of the operations before it; and each document id's service and key. |
+| The run | Every operation, which is a call of a tool whose calls carry citations, less the lookups; its `citations`; the results of the operations before it; and each document id's service and key. |
 
 ## What it counts
 
@@ -15,7 +15,7 @@ An operation's true links are found by the grader itself:
 
 | True link | How it is found |
 |---|---|
-| Its own document | The document whose key is the call's method and path. |
+| Its own document | The document whose key is the call's method and path; for gRPC its method, for GraphQL its operation and field, for a webhook the create call it carries. A web call is read in the engine's documents. |
 | The user's message | Every operation rests on what was asked. |
 | The result a value came from | One for each value in the call's parts (path, query, body) that an earlier operation's result holds, when the value has four characters or more and is not in the ask. |
 
@@ -41,4 +41,4 @@ right 4, golden 5, extra 0   score = 4 / (5 + 0) = 0.80
 
 ## Its proofs
 
-`proofs.jsonl` in this folder, 8 lines. Each is a task, a made-up run and the count this grader must give.
+`proofs.jsonl` in this folder, 11 lines. Each is a task, a made-up run and the count this grader must give.

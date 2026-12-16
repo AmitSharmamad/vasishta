@@ -3,9 +3,10 @@
 
     GITHUB_KEY=... uv run --project vasishta python benchmark/run.py <task> [model]
 
-The benchmark's server must be up (`serve.py`). Each run is one paid turn of the model, by a user
+The benchmark's server must be up (`serve.py`). Each run is a paid turn of the model, by a user
 made for that run alone. Every call the server holds for a yes is answered no, so a run changes
-nothing: no service is changed and none is installed. No service and no task is named here.
+nothing, but for a task on the test apps: it is answered yes, and what the apps and the server
+hold after it is kept. No service and no task is named here.
 """
 
 import base64
@@ -21,13 +22,14 @@ from pathlib import Path
 
 import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue
-from shapes import TASKS, Step, Task
+from shapes import TASKS, Change, Event, Step, Task, left
+from world import changes, happen, reads, ready, signed, state, tool, without
 
 HERE = Path(__file__).parent
 SERVER = "http://127.0.0.1:8010"
 #: The benchmark server's first user, who adds each run's own; `serve.py` names the same address.
 ADMIN = {
-    "email": "admin@benchmark.example",
+    "username": "admin@benchmark.example",
     "name": "benchmark",
     "password": "only for the benchmark's own server",
 }
@@ -43,6 +45,9 @@ GIVEN = "{given}"
 TYPES = {".json": "application/json", ".yaml": "application/yaml", ".agent": "application/zip"}
 #: How many times a turn may stop to ask before the run gives up on it.
 ROUNDS = 30
+#: How many seconds a chat has to begin a turn on what happened; an event told twice, or falsely,
+#: begins none. It is the most the server waits.
+BEGINS = 25
 #: A model's turn can be slow; a connection is not.
 WAIT = httpx.Timeout(600, connect=10)
 
@@ -63,7 +68,7 @@ def admin() -> httpx.Client:
     """The benchmark's first user, signed in; signed up when the server has no user yet."""
     http = httpx.Client(base_url=SERVER, timeout=WAIT)
     first: bool = http.get("/setup").json()["required"]
-    login = {name: ADMIN[name] for name in ("email", "password")}
+    login = {name: ADMIN[name] for name in ("username", "password")}
     http.post("/setup" if first else "/login", json=ADMIN if first else login).raise_for_status()
     return http
 
@@ -94,10 +99,10 @@ def pinned(http: httpx.Client, service: str) -> None:
 
 def fresh(owner: httpx.Client, services: list[str]) -> httpx.Client:
     """A user made for this run alone, signed in, with each service's key stored for them."""
-    account = {**ADMIN, "email": f"run-{secrets.token_hex(6)}@benchmark.example", "name": "run"}
+    account = {**ADMIN, "username": f"run-{secrets.token_hex(6)}", "name": "run"}
     owner.post("/users", json=account).raise_for_status()
     http = httpx.Client(base_url=SERVER, timeout=WAIT)
-    login = {name: account[name] for name in ("email", "password")}
+    login = {name: account[name] for name in ("username", "password")}
     http.post("/login", json=login).raise_for_status()
     for service in services:
         name = KEY.format(service.upper())
@@ -128,24 +133,34 @@ def handed(http: httpx.Client, given: str) -> str:
     return path
 
 
+def told(response: httpx.Response) -> list[Told]:
+    """Every event of the turn a response streams, to the turn's end."""
+    return [
+        Told.model_validate_json(line.removeprefix("data: "))
+        for line in response.iter_lines()
+        if line.startswith("data: ")
+    ]
+
+
 def stream(http: httpx.Client, path: str, body: dict[str, JsonValue]) -> tuple[str, list[Told]]:
     """One request to a chat and every event of the turn it starts; the chat's id rides a header."""
     with http.stream("POST", path, json=body) as response:
         response.raise_for_status()
-        events = [
-            Told.model_validate_json(line.removeprefix("data: "))
-            for line in response.iter_lines()
-            if line.startswith("data: ")
-        ]
-        return response.headers["X-Chat"], events
+        return response.headers["X-Chat"], told(response)
 
 
-def turn(http: httpx.Client, said: dict[str, JsonValue]) -> tuple[str, list[Step]]:
-    """The task said in a new chat and no answered to each ask, until the turn rests.
+def woken(http: httpx.Client, chat: str) -> list[Told]:
+    """Every event of the turn the chat begins by itself; none when it begins none in time."""
+    path = f"/chats/{chat}/turn"
+    with http.stream("GET", path, params={"wait": BEGINS}) as response:
+        if response.status_code == httpx.codes.CONFLICT:
+            return []
+        response.raise_for_status()
+        return told(response)
 
-    What comes back is the chat and every call the server held: its own mark of a change.
-    """
-    chat, events = stream(http, "/chats", said)
+
+def rested(http: httpx.Client, chat: str, events: list[Told], *, yes: bool) -> list[Step]:
+    """Each ask of a turn answered the one way, until the turn rests; every call that was held."""
     held: list[Step] = []
     for _ in range(ROUNDS):
         failed = [one.message for one in events if one.kind in ("error", "signin")]
@@ -156,8 +171,21 @@ def turn(http: httpx.Client, said: dict[str, JsonValue]) -> tuple[str, list[Step
         if not asks:
             break
         held += asks
-        _, events = stream(http, f"/chats/{chat}", {"approve": False})
-    return chat, held
+        _, events = stream(http, f"/chats/{chat}", {"approve": yes})
+    return held
+
+
+def after(
+    http: httpx.Client, chat: str, task: Task
+) -> tuple[list[Step], list[dict[str, list[Change]]]]:
+    """What the task has happen, each waited for; the calls held, and the changes it made itself."""
+    held, own = [], []
+    for one in task.happens:
+        was = changes(task.apps)
+        happen(one)
+        own.append(without(changes(task.apps), was))
+        held += rested(http, chat, woken(http, chat), yes=True)
+    return held, own
 
 
 def documents(http: httpx.Client, services: list[str]) -> dict[str, dict[str, str]]:
@@ -178,9 +206,9 @@ def paths(value: JsonValue) -> list[str]:
     return [value] if isinstance(value, str) and value.startswith(MOUNT) else []
 
 
-def files(http: httpx.Client, held: list[Step]) -> dict[str, str]:
-    """Each file a held call names, as base64; one the server does not have is left out."""
-    named = sorted({path for one in held for path in paths(one.call)})
+def files(http: httpx.Client, held: list[Step], events: list[Event]) -> dict[str, str]:
+    """Each file a held call names or the sandbox left, as base64; one not there is left out."""
+    named = sorted({path for one in held for path in paths(one.call)} | set(left(events)))
     answers = {path: http.get(path) for path in named}
     return {
         path: base64.b64encode(answer.content).decode()
@@ -189,40 +217,57 @@ def files(http: httpx.Client, held: list[Step]) -> dict[str, str]:
     }
 
 
+def run(owner: httpx.Client, task: Task, model: str | None) -> dict[str, JsonValue]:
+    """One task from its set-up to its record."""
+    engine = [task.engine] if task.engine else []
+    services = sorted(({doc.service for doc in task.docs} | set(engine)) - set(task.apps))
+    for service in services:
+        installed(owner, service)
+    for service in engine:
+        pinned(owner, service)
+    if task.apps:
+        ready(owner, task.apps)
+    with closing(fresh(owner, services)) as user:
+        for name in task.apps:
+            signed(user, name)
+        for step in task.setup:
+            tool(user, step)
+        updated = task.updated.name if task.updated else None
+        was, before = changes(task.apps), state(user, updated)
+        path = handed(user, task.given) if task.given else ""
+        said: dict[str, JsonValue] = {"text": task.ask.replace(GIVEN, path)}
+        said |= {"model": model} if model else {}
+        started = time.monotonic()
+        # The documents are named before the turn: a task may remove a service, or its operations.
+        named = documents(user, services + task.apps)
+        chat, events = stream(user, "/chats", said)
+        held = rested(user, chat, events, yes=bool(task.apps))
+        more, own = after(user, chat, task)
+        seconds = round(time.monotonic() - started, 1)
+        kept = user.get(f"/chats/{chat}").raise_for_status().json()
+        there = without(changes(task.apps), was, *own)
+        return {
+            "task": task.id,
+            "chat": chat,
+            "model": model or user.get("/settings").json()["model"],
+            "seconds": seconds,
+            "held": [one.model_dump() for one in held + more],
+            "documents": dict(named),
+            "files": dict(files(user, held + more, [Event.model_validate(one) for one in kept])),
+            "reads": [one.model_dump() for one in reads(task.apps)],
+            "changes": {name: [one.model_dump() for one in made] for name, made in there.items()},
+            "before": before.model_dump(),
+            "after": state(user, updated).model_dump(),
+            "events": kept,
+        }
+
+
 def main() -> None:
     lines = TASKS.read_text().splitlines()
     task = {one.id: one for one in map(Task.model_validate_json, lines)}[sys.argv[1]]
-    engine = [task.engine] if task.engine else []
-    services = sorted({doc.service for doc in task.docs} | set(engine))
-    said: dict[str, JsonValue] = {}
-    if sys.argv[2:]:
-        said["model"] = sys.argv[2]
     with closing(admin()) as owner:
-        for service in services:
-            installed(owner, service)
-        for service in engine:
-            pinned(owner, service)
-        with closing(fresh(owner, services)) as user:
-            model: str = sys.argv[2] if sys.argv[2:] else user.get("/settings").json()["model"]
-            path = handed(user, task.given) if task.given else ""
-            said["text"] = task.ask.replace(GIVEN, path)
-            started = time.monotonic()
-            chat, held = turn(user, said)
-            seconds = round(time.monotonic() - started, 1)
-            events = user.get(f"/chats/{chat}").raise_for_status().json()
-            named = documents(user, services)
-            kept_files = files(user, held)
-    record = {
-        "task": task.id,
-        "chat": chat,
-        "model": model,
-        "seconds": seconds,
-        "held": [one.model_dump() for one in held],
-        "documents": named,
-        "files": kept_files,
-        "events": events,
-    }
-    kept = HERE / "runs" / f"{task.id}-{chat}.json"
+        record = run(owner, task, sys.argv[2] if sys.argv[2:] else None)
+    kept = HERE / "runs" / f"{task.id}-{record['chat']}.json"
     kept.parent.mkdir(exist_ok=True)
     kept.write_text(json.dumps(record, indent=1))
     sys.stdout.write(f"kept: {kept.relative_to(HERE.parent)}\n")

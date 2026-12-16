@@ -130,3 +130,14 @@ async def test_placed_puts_the_turns_earlier_lines_after_its_message_and_new_one
     assert str(laid[1].content).startswith(f"{HEADER}\n- {first} (fact, in view,")
     assert str(laid[4].content).startswith(f"{HEADER}\n- {later} (fact, in view,")
     assert placed(messages, [(2, [])], []) == messages
+
+
+def test_with_no_user_message_there_is_no_turn_and_a_result_that_is_no_json_holds_nothing() -> None:
+    assert turn_of([AIMessage(content="hello")]) == ("", "")
+    call = ToolCall(id="c1", name="recall", args={"reason": "look"})
+    text = stamp("result", "b" * 12, "the memory is down")
+    messages: list[AnyMessage] = [
+        AIMessage(content="", tool_calls=[call]),
+        ToolMessage(text, tool_call_id="c1", name="recall"),
+    ]
+    assert holding(messages) == []

@@ -20,7 +20,13 @@ from tests.world.fakes import (
 )
 from vasishta.agent.providers.langchain.agent import Graph
 from vasishta.agent.providers.langchain.owner import config_for
-from vasishta.agent.providers.langchain.pointers import Pointers, results, unstamp, words
+from vasishta.agent.providers.langchain.pointers import (
+    Pointers,
+    answered,
+    results,
+    unstamp,
+    words,
+)
 from vasishta.agent.providers.langchain.process import opened, opening
 from vasishta.agent.providers.langchain.tools import pauses
 from vasishta.pointers import bare, named
@@ -186,3 +192,45 @@ async def test_another_users_chat_reads_as_nothing_by_its_pointer_or_along_a_cha
     await graph.ainvoke(InputAgentState(messages=[HumanMessage("read it")]), claimed)
     answered = replies((await graph.aget_state(claimed)).values["messages"])["r9"]
     assert '"refusal": "malformed_call"' in answered
+
+
+async def test_a_run_the_server_did_not_begin_has_no_other_chat_to_run(
+    shop: Shop, encryption: Encryption, connection: Connection
+) -> None:
+    host = host_for(shop.app, encryption, Outcomes())
+    calls = [
+        step("f1", "fork", reason="apart", task="look"),
+        step("j1", "join", reason="wait", chats=["a1b2c3d4e5f6"]),
+        step("t1", "tell", reason="say", chat="a1b2c3d4e5f6", text="hi"),
+        step("p1", "ps", reason="look"),
+        step("s1", "stop", reason="enough", chats=["a1b2c3d4e5f6"]),
+    ]
+    model = Scripted(replies=[*calls, AIMessage(content="alone")])
+    kept = [pauses(), Pointers(host.config.window_tokens)]
+    graph = graph_over(host, Transaction(connection).connections, model, kept)
+    config = config_for("1" * 12, USER)
+    await graph.ainvoke(InputAgentState(messages=[HumanMessage("go")]), config)
+    told = replies((await graph.aget_state(config)).values["messages"])
+    assert {json.loads(one)["refusal"] for one in told.values()} == {"not_live"}
+    assert len(told) == len(calls)
+
+
+def test_a_reply_of_blocks_with_no_words_still_gets_its_pointer() -> None:
+    block: dict[str, object] = {"type": "tool_use", "id": "c1", "name": "rest", "input": {}}
+    content = answered(AIMessage(content=[block])).content
+    assert content[0] == block
+    assert unstamp(words(content))[0] is not None
+
+
+async def test_a_fold_of_a_message_not_in_the_chat_refuses(
+    shop: Shop, encryption: Encryption, connection: Connection
+) -> None:
+    host = host_for(shop.app, encryption, Outcomes())
+    gone = step("f1", "fold", reason="done", first="result#9801971717c5")
+    model = Scripted(replies=[gone, AIMessage(content="could not")])
+    kept = [pauses(), Pointers(host.config.window_tokens)]
+    graph = graph_over(host, Transaction(connection).connections, model, kept)
+    config = config_for("1" * 12, USER)
+    await graph.ainvoke(InputAgentState(messages=[HumanMessage("tidy")]), config)
+    told = replies((await graph.aget_state(config)).values["messages"])
+    assert "#9801971717c5 in this chat" in json.loads(told["f1"])["message"]

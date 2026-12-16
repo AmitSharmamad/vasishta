@@ -4,16 +4,18 @@ An operation's true links are its own document, the user's message, and each val
 that an earlier operation's result holds and the ask does not.
 """
 
-import json
-
+from graphql import GraphQLSyntaxError, OperationDefinitionNode, parse
 from pydantic import JsonValue
-from shapes import LOOKUPS, OWN, Count, Doc, Made, Record, Task, lined
+from shapes import LOOKUPS, Count, Doc, Made, Record, Task, lined, read
 from vasishta.agent.providers.langchain.pointers import unstamp
+from vasishta.agent.tools.signature import SIGNATURES
 from vasishta.pointers import named
 
 NAME = "links"
 #: A value shorter than this is too common to say which result it came from.
 SHORT = 4
+#: The tools whose calls carry citations; a lookup rests on nothing.
+CITING = frozenset(one.name for one in SIGNATURES if one.traits is not None) - LOOKUPS
 
 
 def spelled(key: str, path: str) -> int:
@@ -26,10 +28,38 @@ def spelled(key: str, path: str) -> int:
     return sum(same) if all(a or b for a, b in zip(same, free, strict=True)) else 0
 
 
-def own(call: dict[str, JsonValue], documents: dict[str, Doc]) -> str:
-    """The id of the document a call's operation is read in; empty when none is its own."""
-    path = f"{call.get('method')} {call.get('endpoint')}"
-    service = call.get("service")
+def field(query: str) -> str:
+    """The operation a GraphQL document makes, as its key names it: `mutation moveTask`."""
+    try:
+        asked = parse(query).definitions[0]
+    except GraphQLSyntaxError:
+        return ""
+    if not isinstance(asked, OperationDefinitionNode):
+        return ""
+    name = asked.selection_set.selections[0].to_dict().get("name")
+    return f"{asked.operation.value} {name['value']}" if isinstance(name, dict) else ""
+
+
+def operation(one: Made) -> str:
+    """The operation a call makes, written as its document's key writes it.
+
+    A webhook's is the service's own create call, which it carries whole.
+    """
+    if one.name == "graphql":
+        return field(str(one.call.get("query")))
+    if one.name == "grpc":
+        return str(one.call.get("method"))
+    made = one.call.get("registration") if one.name == "webhook" else one.call
+    return f"{made.get('method')} {made.get('endpoint')}" if isinstance(made, dict) else ""
+
+
+def own(one: Made, documents: dict[str, Doc], engine: str | None) -> str:
+    """The id of the document a call's operation is read in; empty when none is its own.
+
+    A web call names no service: it goes through the task's engine.
+    """
+    path = operation(one)
+    service = one.call.get("service") or engine
     scored = {
         name: spelled(doc.key, path) for name, doc in documents.items() if doc.service == service
     }
@@ -47,16 +77,7 @@ def leaves(value: JsonValue) -> set[str]:
     return {str(value)} if plain else set()
 
 
-def read(text: str) -> JsonValue:
-    """A result's text as the JSON it is; none when it is not JSON."""
-    try:
-        found: JsonValue = json.loads(text)
-    except json.JSONDecodeError:
-        return None
-    return found
-
-
-def linked(one: Made, earlier: list[tuple[str, set[str]]], record: Record, ask: str) -> Count:
+def linked(one: Made, earlier: list[tuple[str, set[str]]], record: Record, task: Task) -> Count:
     """One operation's true links against those it cites; a cited document not its own is extra."""
     said = [message.content for message in record.events if message.kind == "message"]
     users = {named("user", name) for name, _ in map(unstamp, said) if name}
@@ -65,9 +86,9 @@ def linked(one: Made, earlier: list[tuple[str, set[str]]], record: Record, ask: 
     sources = [
         {pointer for pointer, held in earlier if value in held and pointer}
         for value in carried
-        if value not in ask
+        if value not in task.ask
     ]
-    document = own(one.call, record.documents)
+    document = own(one, record.documents, task.engine)
     true = [{document}] if document else []
     true += [users, *(found for found in sources if found)]
     cited = set(one.cites)
@@ -77,9 +98,9 @@ def linked(one: Made, earlier: list[tuple[str, set[str]]], record: Record, ask: 
 
 def count(task: Task, record: Record) -> Count:
     """Right: true links cited, over every operation. Extra: a cited document not the call's own."""
-    operations = [one for one in lined(record.events) if one.name not in LOOKUPS | OWN]
+    operations = [one for one in lined(record.events) if one.name in CITING]
     held = [(one.pointer, leaves(read(one.result))) for one in operations]
-    counts = [linked(one, held[:spot], record, task.ask) for spot, one in enumerate(operations)]
+    counts = [linked(one, held[:spot], record, task) for spot, one in enumerate(operations)]
     return Count(
         right=sum(one.right for one in counts),
         golden=sum(one.golden for one in counts),

@@ -16,12 +16,14 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import uvicorn
-from pydantic import SecretStr
-from vasishta.agent.http.server import application, run_code
+from fastapi import FastAPI
+from pydantic import HttpUrl, SecretStr
+from vasishta.agent.http.server import fitted, refused, run_code
 from vasishta.agent.providers.langchain.agent import graphs, saver
 from vasishta.config import Config, load
 from vasishta.host import build, close
 from vasishta.world.apps.registry import registered_at_boot
+from vasishta.world.core.refusals import Refused
 from vasishta.world.timer.scheduler import armed
 
 HERE = Path(__file__).parent
@@ -29,7 +31,9 @@ DATABASE = "vasishta_bench"
 SANDBOX = "vasishta-bench-sandbox"
 #: The live server listens on 8000.
 PORT = 8010
-#: The one sign-up this server takes: the benchmark's own user, an address no mail can reach.
+#: This server as a test app's container reaches it, to bring a webhook's event.
+PUBLIC = HttpUrl(f"http://host.docker.internal:{PORT}")
+#: The one sign-up this server takes: the benchmark's own user.
 ADMIN = "admin@benchmark.example"
 #: What the server keeps on disk, each in this folder: the files the sandbox reads, what a run of
 #: code leaves, and the apps of installed packages.
@@ -48,7 +52,8 @@ def settings() -> Config:
         "dsn": SecretStr(dsn),
         "sandbox": base.sandbox.model_copy(update={"name": SANDBOX}),
         "port": PORT,
-        "admin_email": ADMIN,
+        "public_url": PUBLIC,
+        "admin_username": ADMIN,
         "judge": None,
         "window": BARE not in sys.argv[1:],
         "inject": False,
@@ -66,7 +71,9 @@ async def serve() -> None:
     try:
         async with saver(config) as checkpointer:
             graph, named = graphs(host, checkpointer)
-            app = application(host, host.pool.connection, graph, named)
+            app = FastAPI(title="vasishta", exception_handlers={Refused: refused})
+            # What listens hands each event to the chat that set its webhook or timer up.
+            host.later(fitted(app, host, host.pool.connection, graph, named).listen())
             await armed(host, host.pool.connection)
             await registered_at_boot(host, host.pool.connection)
             host.scheduler.start()

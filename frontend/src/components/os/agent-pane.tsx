@@ -6,6 +6,7 @@
 // saffron, or that you took every window over, and holds Stop, which ends the turn of every
 // chat that opened a window here. The windows themselves are the desktop's (window.tsx,
 // docked); the pane draws only the head and the tabs over them.
+import { useState } from "react";
 import { Icons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -13,8 +14,13 @@ import { Button } from "@/components/ui/button";
 /** One of the pane's windows: its id, its name, its app's tile, and whether you took it over. */
 export type PaneTab = { key: string; title: string; app: string; taken: boolean };
 
-/** The pane's width, which the chat on the ground gives way to (desktop.tsx). */
-export const PANE_WIDTH = "min(46vw, 860px)";
+/** The pane's width, which the chat on the ground gives way to (desktop.tsx): the one its left
+ *  edge was dragged to (`--agent-pane`, set on the ground), else its own. */
+export const PANE_WIDTH = "var(--agent-pane, min(46vw, 860px))";
+
+/** The least the pane and the chat beside it keep, as the stage's divider has them (chat/file-viewer.tsx). */
+const MIN_PANE = 360;
+const MIN_CHAT = 520;
 
 export function AgentPane({
   tabs,
@@ -22,6 +28,7 @@ export function AgentPane({
   waiting,
   onRaise,
   onStop,
+  onWidth,
 }: {
   tabs: PaneTab[];
   /** The tab whose window is on top. */
@@ -29,7 +36,10 @@ export function AgentPane({
   waiting: boolean;
   onRaise: (key: string) => void;
   onStop: () => void;
+  /** The width its edge was dragged to, as CSS; null for its own again. */
+  onWidth: (width: string | null) => void;
 }) {
+  const [resizing, setResizing] = useState(false);
   const on = tabs.length > 0;
   /** Every window in the pane taken over: the agent's hands are out of all of them. */
   const yours = on && tabs.every((tab) => tab.taken);
@@ -39,12 +49,35 @@ export function AgentPane({
       aria-label="Vasishta's windows"
       aria-hidden={!on}
       data-agent-pane
+      data-resizing={resizing ? "" : undefined}
       style={{ width: PANE_WIDTH }}
       className={cn(
         "absolute inset-y-0 right-0 flex flex-col border-l border-border bg-inset transition-transform duration-300 ease-(--motion-ease) motion-reduce:transition-none max-md:hidden",
         on ? "translate-x-0" : "pointer-events-none translate-x-full",
       )}
     >
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize pane"
+        title="Drag to resize, double-click to reset"
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setResizing(true);
+        }}
+        onPointerMove={(e) => {
+          if (!resizing) return;
+          const width = e.currentTarget.parentElement!.getBoundingClientRect().right - e.clientX;
+          onWidth(`clamp(${MIN_PANE}px, ${Math.round(width)}px, 100% - ${MIN_CHAT}px)`);
+        }}
+        onLostPointerCapture={() => setResizing(false)}
+        onDoubleClick={() => onWidth(null)}
+        className={cn(
+          "absolute inset-y-0 left-0 z-50 w-1.5 cursor-ew-resize touch-none transition-colors select-none hover:bg-border motion-reduce:transition-none",
+          resizing && "bg-foreground/60",
+        )}
+      />
       <div className="flex h-10 shrink-0 items-center gap-2 px-3 shadow-bar">
         <Icons.Rings aria-hidden className={cn("size-4", waiting ? "text-accent" : yours ? "text-muted-foreground" : "agent-breathe text-(--agent)")} />
         <span className={cn("text-ui font-medium", waiting ? "text-accent" : "text-foreground")} aria-live="polite">

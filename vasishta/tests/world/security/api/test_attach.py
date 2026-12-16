@@ -3,14 +3,17 @@
 from datetime import UTC, datetime
 from urllib.parse import parse_qs, urlsplit
 
+import httpx
 import pytest
 from pydantic import HttpUrl, SecretStr
 
+from tests.world.fakes import unheard
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.security.api.basic import Basic
 from vasishta.world.security.api.calling import Request
+from vasishta.world.security.api.connection import Connection
 from vasishta.world.security.api.key import Key
-from vasishta.world.security.api.oauth import OAuth
+from vasishta.world.security.api.oauth import OAuth, granted
 from vasishta.world.security.api.saml import Saml
 from vasishta.world.security.encryption import Encryption
 
@@ -80,3 +83,30 @@ def test_saml_rides_the_exchanged_token_as_a_bearer() -> None:
         entity_id="vasishta",
     )
     assert saml.attach(SECRET, CALL, NOW).headers == {"Authorization": "Bearer ghp_abc"}
+
+
+def test_a_connection_string_goes_on_no_request() -> None:
+    with pytest.raises(Refused, match="does not go on a request"):
+        Connection(allowed_hosts=[]).attach(SECRET, CALL, NOW)
+
+
+@pytest.mark.parametrize("answer", [[], {"access_token": 5}, {"error": "no"}])
+def test_an_answer_with_no_token_in_it_is_rejected(answer: object) -> None:
+    with pytest.raises(Refused) as refused:
+        granted(answer, NOW)
+    assert refused.value.refusal is Refusal.CREDENTIAL_REJECTED
+
+
+async def test_a_token_is_not_renewed_without_a_refresh_token_or_an_endpoint(
+    encryption: Encryption,
+) -> None:
+    oauth = OAuth(
+        allowed_hosts=[],
+        grant="authorization_code",
+        token_url=HttpUrl("https://id.example.test/token"),
+    ).with_app(encryption, "app-1", SecretStr("shh"))
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=unheard)) as http:
+        assert await oauth.renew(http, encryption, None) is None
+        with pytest.raises(Refused) as refused:
+            await oauth.renew(http, encryption, SecretStr("ref1"))
+    assert refused.value.refusal is Refusal.UNREACHABLE

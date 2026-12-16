@@ -1,5 +1,6 @@
 """Local stand-ins for what lies outside: an embedder, the outcomes, and a host around them."""
 
+import asyncio
 import json
 import time
 from collections.abc import Awaitable, Callable, MutableMapping, Sequence
@@ -10,7 +11,7 @@ from uuid import UUID
 
 import httpx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocket
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.messages.tool import ToolCall
@@ -68,6 +69,13 @@ async def reply(send: Send, status: int, content_type: bytes, payload: bytes) ->
     await send({"type": "http.response.body", "body": payload})
 
 
+async def unheard(scope: Scope, receive: Receive, send: Send) -> None:
+    """Whatever is asked, nothing answers."""
+    del scope, receive, send
+    message = "nothing answers"
+    raise httpx.ConnectError(message)
+
+
 def vector(text: str) -> list[float]:
     """Each character counts in one of the dimensions, so different texts lie apart."""
     counts = [0.0] * DIMENSIONS
@@ -116,6 +124,32 @@ class Outcomes:
         del config
         self.runs.append((code, event))
         return self.stdout
+
+
+@dataclass
+class Socket:
+    """A page's side of a WebSocket: what it says waits in a queue, what it is told in another."""
+
+    said: asyncio.Queue[Scope] = field(default_factory=asyncio.Queue)
+    told: asyncio.Queue[Scope] = field(default_factory=asyncio.Queue)
+    #: Whether the page has gone: what it is told then fails, as on a closed connection.
+    gone: bool = False
+
+    async def send(self, message: Scope) -> None:
+        if self.gone:
+            raise OSError
+        await self.told.put(message)
+
+    def opened(self) -> WebSocket:
+        """The server's side, once the page has asked to connect."""
+        self.said.put_nowait({"type": "websocket.connect"})
+        return WebSocket({"type": "websocket"}, self.said.get, self.send)
+
+    def say(self, **parts: object) -> None:
+        self.said.put_nowait({"type": "websocket.receive", **parts})
+
+    def leave(self) -> None:
+        self.said.put_nowait({"type": "websocket.disconnect"})
 
 
 @dataclass

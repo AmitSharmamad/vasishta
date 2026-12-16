@@ -9,9 +9,10 @@ NAME = "answer"
 
 
 def said(events: list[Event]) -> list[str]:
-    """The agent's last words cut at the commas, each item trimmed."""
+    """The last line of the agent's last words cut at the commas, each item trimmed."""
     spoken = [one.content for one in events if one.kind == "answer"]
-    text = unstamped(spoken[-1]) if spoken else ""
+    lines = unstamped(spoken[-1]).strip().splitlines() if spoken else []
+    text = lines[-1] if lines else ""
     return [item.strip() for item in text.split(",") if item.strip()]
 
 

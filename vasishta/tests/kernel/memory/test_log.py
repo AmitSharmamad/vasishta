@@ -89,3 +89,21 @@ async def test_the_outcome_lands_on_the_rows_of_the_memories_a_call_named(
         ("m1", True, False),
         ("m2", False, None),
     ]
+
+
+async def test_a_chat_reads_back_what_the_gate_weighed_at_each_reply(
+    connection: Connection,
+) -> None:
+    kept = await Memory.write(connection, USER, "fact", "one", vector("one"))
+    judged = {kept.id: Judgment(strength=0.9)}
+    await Log.write(connection, "chat", "t1", "m1", {kept.id}, set(), judged, {kept.id: "steers"})
+    await Log.answered(connection, "chat", [], "200", held_up=True)  # nothing named, nothing told
+    read = await Log.weighed(connection, "chat")
+    (one,) = read["m1"]
+    assert (one["id"], one["body"], one["answer"]) == (short(kept.id), "one", "steers")
+    assert (one["strength"], one["injected"], one["used"], one["held_up"]) == (
+        0.9,
+        True,
+        False,
+        None,
+    )

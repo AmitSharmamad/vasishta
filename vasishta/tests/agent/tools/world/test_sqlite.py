@@ -13,7 +13,7 @@ from pydantic import SecretStr
 
 from tests.conftest import someone
 from tests.world.fakes import USER, Embedder, host_for
-from vasishta.agent.tools.world.sqlite import sqlite
+from vasishta.agent.tools.world.sqlite import TRAITS, sqlite
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.databases.sqlite.call import SqliteCall
@@ -240,3 +240,7 @@ async def test_a_service_of_another_tool_or_sign_in_and_a_user_with_no_path_are_
     await Auth.write(connection, service.id, "api", Public(allowed_hosts=[]))
     refused = await failed(host, connection, user, call("SELECT 1"))
     assert refused.message == "notes has no path to open"
+
+
+def test_every_call_counts_as_a_change() -> None:
+    assert not TRAITS.reads(SqliteCall(service="any", statement="SELECT 1"))

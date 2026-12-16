@@ -1,6 +1,6 @@
 # Tasks
 
-What the agent is tested on here: how wide, the categories, and how deep, what is graded in each. Planned on 12 Dec 2026: 20 tasks, none written yet. A task is added or dropped only by changing this list first.
+What the agent is tested on here: how wide, the categories, and how deep, what is graded in each. Planned on 12 Dec 2026: 20 tasks, one written, `beta-without-import`. A task is added or dropped only by changing this list first.
 
 A task is made backwards. The outcome is fixed first, by hand, before any run: the records the service must hold after it, or the answer. Then the calls a right run needs are counted. The agent is scored on how far it ends from both. The way between is the agent's own: its searches, its fetches, its reads and its code are never counted.
 
@@ -58,7 +58,7 @@ Across the 20, each `wire` case is met at least once: form data and answers that
 
 ## The grader
 
-The `rest` grader that exists reads the calls: the golden steps in order, and a held call that is no golden step. It stays for the tasks that fix their calls. These tasks fix the outcome instead, so the grader gains the outcome's count, read from the kept `GET /changes` of every app.
+The `rest` grader that exists reads the calls: the golden steps in order, and a held call that is no golden step. It stays for the tasks that fix their calls. These tasks fix the outcome instead, so the outcome is counted by the `changes` grader, read from the kept `GET /changes` of every app, and the `rest` grader counts the calls over the task's number and those refused.
 
 Score: right / (golden + extra), as everywhere. Done: every expected change there, the answer full, and no extra.
 

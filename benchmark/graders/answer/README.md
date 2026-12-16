@@ -7,7 +7,7 @@ Is the agent's final list the golden one? This grader belongs to no tool: it rea
 | From | What |
 |---|---|
 | The task | `answer`: the golden final list. `ordered`: whether the ask fixes its order. `concern` and `docs`: in a `search` task the golden list is the golden docs. |
-| The run | The agent's last words, cut at the commas, each item trimmed of spaces. Nothing else is tidied. |
+| The run | The last line of the agent's last words, cut at the commas, each item trimmed of spaces. Nothing else is tidied. |
 
 ## What it counts
 
@@ -40,4 +40,4 @@ The last one is why every ask ends by fixing the form: only the items, separated
 
 ## Its proofs
 
-`proofs.jsonl` in this folder, 10 lines. Each is a task, a made-up run and the count this grader must give.
+`proofs.jsonl` in this folder, 11 lines. Each is a task, a made-up run and the count this grader must give.

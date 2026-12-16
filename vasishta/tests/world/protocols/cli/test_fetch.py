@@ -4,12 +4,13 @@ import hashlib
 import io
 import json
 import tarfile
+import zipfile
 from pathlib import Path
 
 import pytest
 
 from tests.conftest import Connection
-from tests.world.fakes import USER, Release, host_for
+from tests.world.fakes import USER, Receive, Release, Scope, Send, host_for, reply, unheard
 from tests.world.packages.zips import manifest, packed
 from vasishta.agent.tools.world.install import install
 from vasishta.agent.tools.world.uninstall import uninstall
@@ -17,7 +18,7 @@ from vasishta.agent.tools.world.update import update
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.protocols.cli.config import CliConfig
-from vasishta.world.protocols.cli.fetch import RUNNABLE, fetched, pip
+from vasishta.world.protocols.cli.fetch import RUNNABLE, fetched, member, pip
 from vasishta.world.protocols.cli.spec import describe
 from vasishta.world.security.encryption import Encryption
 from vasishta.world.services.document import Document
@@ -54,6 +55,36 @@ def archived(path: str, data: bytes) -> bytes:
         entry.size = len(data)
         archive.addfile(entry, io.BytesIO(data))
     return held.getvalue()
+
+
+def foldered(path: str) -> bytes:
+    """An archive that holds a folder by this name, and no file."""
+    held = io.BytesIO()
+    with tarfile.open(fileobj=held, mode="w:gz") as archive:
+        entry = tarfile.TarInfo(path)
+        entry.type = tarfile.DIRTYPE
+        archive.addfile(entry)
+    return held.getvalue()
+
+
+def wheel(folder: Path) -> Path:
+    """The smallest package uv installs: one module and what a wheel says of itself."""
+    made = folder / "hello-1.0-py3-none-any.whl"
+    about = "hello-1.0.dist-info"
+    with zipfile.ZipFile(made, "w") as archive:
+        archive.writestr("hello.py", "print('hi')")
+        archive.writestr(f"{about}/METADATA", "Metadata-Version: 2.1\nName: hello\nVersion: 1.0\n")
+        archive.writestr(
+            f"{about}/WHEEL", "Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
+        )
+        archive.writestr(f"{about}/RECORD", "")
+    return made
+
+
+async def missing(scope: Scope, receive: Receive, send: Send) -> None:
+    """A release that is not there."""
+    del scope, receive
+    await reply(send, 404, b"text/plain", b"not found")
 
 
 def host_serving(data: bytes, encryption: Encryption, folder: Path) -> Host:
@@ -153,3 +184,49 @@ async def test_a_failed_pip_install_leaves_the_old_program_in_place(
     assert raised.value.refusal is Refusal.PAYLOAD_INVALID
     assert kept.read_text() == "kept"
     assert [one.name for one in (folder / "tools").iterdir()] == ["csvkit"]
+
+
+def zipped(path: str, data: bytes) -> bytes:
+    held = io.BytesIO()
+    with zipfile.ZipFile(held, "w") as archive:
+        archive.writestr(path, data)
+    return held.getvalue()
+
+
+async def test_a_program_inside_a_zip_is_taken_out_and_one_not_there_refuses(
+    encryption: Encryption, folder: Path
+) -> None:
+    data = zipped("rg/rg", PROGRAM)
+    host = host_serving(data, encryption, folder)
+    await fetched(host, "ripgrep", config(spec(data, member="rg/rg")))
+    assert (folder / "tools" / "ripgrep" / "bin" / "rg").read_bytes() == PROGRAM
+    for held, path in ((data, "gone"), (archived("rg", PROGRAM), "gone")):
+        with pytest.raises(Refused, match="holds no file gone"):
+            member(held, path)
+    with pytest.raises(Refused, match="is not a file"):
+        member(foldered("rg"), "rg")
+
+
+async def test_a_release_that_is_away_or_answers_an_error_is_unreachable(
+    encryption: Encryption, folder: Path
+) -> None:
+    for app, said in ((unheard, "could not be fetched"), (missing, "answered 404")):
+        host = host_for(app, encryption, tools=folder / "tools")
+        with pytest.raises(Refused, match=said) as raised:
+            await fetched(host, "ripgrep", config(spec(PROGRAM)))
+        assert raised.value.refusal is Refusal.UNREACHABLE
+    assert not (folder / "tools").exists()
+
+
+async def test_a_package_uv_installs_takes_the_place_of_the_old_one(
+    encryption: Encryption, folder: Path
+) -> None:
+    """A wheel made here, so that nothing is fetched from the internet."""
+    host = host_serving(PROGRAM, encryption, folder)
+    kept = folder / "tools" / "hello" / "python" / "old.py"
+    kept.parent.mkdir(parents=True)
+    kept.write_text("old")
+    asked = {"version": "1", "commands": COMMANDS, "pip": [str(wheel(folder))]}
+    await fetched(host, "hello", config(json.dumps(asked)))
+    assert (folder / "tools" / "hello" / "python" / "hello.py").read_text() == "print('hi')"
+    assert not kept.exists()

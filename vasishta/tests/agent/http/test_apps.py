@@ -53,8 +53,8 @@ async def test_every_app_is_listed_with_where_it_came_from(client: httpx.AsyncCl
     assert answer.status_code == 200
     rows = {row["name"]: row for row in answer.json()}
     assert len(rows) == len(APPS) + 1
-    assert rows["Preview"]["origin"] == "desktop"
-    assert (rows["Preview"]["version"], rows["Preview"]["entry"]) == (None, None)
+    assert rows["Gallery"]["origin"] == "desktop"
+    assert (rows["Gallery"]["version"], rows["Gallery"]["entry"]) == (None, None)
     things = rows["things"]
     assert (things["origin"], things["version"], things["entry"]) == (
         "package",

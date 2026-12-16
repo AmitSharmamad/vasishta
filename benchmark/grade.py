@@ -13,11 +13,19 @@ from collections.abc import Callable
 from pathlib import Path
 
 from graders.answer import grader as answer
+from graders.changes import grader as changes
 from graders.fetch import grader as fetch
+from graders.graphql import grader as graphql
+from graders.grpc import grader as grpc
 from graders.install import grader as install
 from graders.links import grader as links
+from graders.python import grader as python
 from graders.rest import grader as rest
+from graders.schedule import grader as schedule
 from graders.search import grader as search
+from graders.uninstall import grader as uninstall
+from graders.update import grader as update
+from graders.webhook import grader as webhook
 from pydantic import BaseModel, ConfigDict
 from shapes import TASKS, Count, Record, Task, total
 
@@ -30,14 +38,21 @@ GRADERS: dict[str, Callable[[Task, Record], Count]] = {
     search.NAME: search.count,
     fetch.NAME: fetch.count,
     rest.NAME: rest.count,
+    grpc.NAME: grpc.count,
+    graphql.NAME: graphql.count,
     install.NAME: install.count,
+    uninstall.NAME: uninstall.count,
+    update.NAME: update.count,
+    webhook.NAME: webhook.count,
+    schedule.NAME: schedule.count,
+    python.NAME: python.count,
+    changes.NAME: changes.count,
     links.NAME: links.count,
     answer.NAME: answer.count,
 }
-#: The graders whose count must be full for a task to be done: its operations, what it
-#: installs, and its final list. A wasted search or a link left uncited loses marks and leaves
-#: a done task done.
-DONE = (rest.NAME, install.NAME, answer.NAME)
+#: The graders whose count may fall short in a task that is done: a wasted search, a contract
+#: read twice or a link left uncited loses marks and nothing else.
+LOOSE = (search.NAME, fetch.NAME, links.NAME)
 
 
 class Grade(BaseModel):
@@ -75,7 +90,7 @@ def grade(task: Task, record: Record) -> Grade:
     stray = unasked(record)
     counts = {name: count(task, record) for name, count in GRADERS.items()} | stray
     kept = {name: count for name, count in counts.items() if count.golden or count.extra}
-    done = not stray and all(full(kept[name]) for name in DONE if name in kept)
+    done = not stray and all(full(one) for name, one in kept.items() if name not in LOOSE)
     return Grade(counts=kept, done=done)
 
 

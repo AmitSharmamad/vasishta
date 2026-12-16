@@ -8,18 +8,21 @@ import pytest
 from pydantic import SecretStr
 
 from tests.conftest import BY_API, Connection, Shop
-from tests.world.fakes import USER, Outcomes
+from tests.world.fakes import USER, Outcomes, vector
 from tests.world.protocols.webhook.test_receive import BODY, count, listen, post, signed
 from vasishta.agent.tools.world.webhook import webhook
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.ingress.event import Event
 from vasishta.world.ingress.outcome import Notify, printed
 from vasishta.world.protocols.webhook.call import WebhookCall
-from vasishta.world.protocols.webhook.webhook import Registration
+from vasishta.world.protocols.webhook.loop import loop
+from vasishta.world.protocols.webhook.webhook import Registration, Webhook
 from vasishta.world.security.auth import Auth
 from vasishta.world.security.encryption import Encryption
 from vasishta.world.security.webhook.handshake import NoHandshake
 from vasishta.world.security.webhook.signing import Vendor
+from vasishta.world.timer.timer import Timer, TimerConfig
 
 
 @pytest.mark.parametrize(
@@ -96,3 +99,16 @@ async def test_a_row_on_the_api_path_does_not_prove_an_event(
     with pytest.raises(Refused) as refused:
         api.signing()
     assert refused.value.refusal is Refusal.MALFORMED_CALL
+
+
+async def test_a_tick_has_no_webhook_and_a_label_nobody_gave_is_refused(
+    host: Host, connection: Connection
+) -> None:
+    daily = TimerConfig(cron="0 9 * * *", outcome=Notify(message="m"))
+    timer = await Timer.write(connection, USER, "standup", daily, vector("standup"))
+    tick = await Event.tick(connection, timer.id, {"label": "standup", "at": "t"}, "t")
+    assert tick is not None
+    with pytest.raises(Refused, match="a timer's fire"):
+        await loop(host, connection, tick)
+    with pytest.raises(Refused, match="no webhook called issues"):
+        await Webhook.by_label(connection, USER, "issues")

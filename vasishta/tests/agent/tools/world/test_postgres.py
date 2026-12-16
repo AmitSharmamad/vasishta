@@ -14,7 +14,7 @@ from pydantic import JsonValue, SecretStr
 from tests.conftest import someone
 from tests.world.databases.postgres.tables import DSN, HOST, LOW, PASSWORD, Made, making
 from tests.world.fakes import USER, Embedder, host_for
-from vasishta.agent.tools.world.postgres import postgres
+from vasishta.agent.tools.world.postgres import TRAITS, postgres
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.databases.postgres.call import PostgresCall
@@ -242,3 +242,7 @@ async def test_a_service_of_another_tool_or_another_sign_in_is_not_called(
     await Auth.write(connection, service.id, "api", key)
     refused = await failed(host, connection, user, call("SELECT 1"))
     assert refused.message == "tasks has no connection string"
+
+
+def test_every_call_counts_as_a_change() -> None:
+    assert not TRAITS.reads(PostgresCall(service="any", statement="SELECT 1"))

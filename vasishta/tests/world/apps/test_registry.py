@@ -8,7 +8,7 @@ from tests.world.fakes import Embedder, Outcomes, Transaction, host_for
 from vasishta.world.apps.registry import APPS, FILE, App, load, registered, registered_at_boot
 from vasishta.world.security.encryption import Encryption
 
-PREVIEW = next(app for app in APPS if app.name == "Preview")
+GALLERY = next(app for app in APPS if app.name == "Gallery")
 CHART = App(name="Chart", description="A chart.", opens=["chart.json"], default_for=[])
 HELD = "SELECT name, model, default_for FROM world.apps ORDER BY name"
 
@@ -20,8 +20,8 @@ async def rows(connection: Connection) -> list[tuple[str, str, list[str]]]:
 
 def test_the_shipped_file_loads_as_the_desktop_exported_it() -> None:
     assert [row["name"] for row in json.loads(FILE.read_text())] == [app.name for app in APPS]
-    assert "pdf" in PREVIEW.opens
-    assert "pdf" in PREVIEW.default_for
+    assert "pdf" in GALLERY.opens
+    assert "pdf" in GALLERY.default_for
     assert all(set(app.default_for) <= set(app.opens) for app in APPS)
     assert all(app.control is None for app in APPS)
 
@@ -43,14 +43,14 @@ async def test_the_table_is_made_equal_to_the_file_and_embeds_only_what_changed(
     assert embedder.seen == [[app.text() for app in APPS]]
     assert await registered(host, connection) == []
     assert len(embedder.seen) == 1
-    changed = PREVIEW.model_copy(update={"default_for": ["pdf"]})
+    changed = GALLERY.model_copy(update={"default_for": ["pdf"]})
     assert await registered(host, connection, (changed,)) == [changed]
     assert embedder.seen[-1] == [changed.text()]
-    assert await rows(connection) == [("Preview", model, ["pdf"])]
+    assert await rows(connection) == [("Gallery", model, ["pdf"])]
     renamed = host.config.embedder.model_copy(update={"model": "other"})
     other = host_for(embedder.app, encryption, Outcomes(), embedder=renamed)
     assert await registered(other, connection, (changed,)) == [changed]
-    assert await rows(connection) == [("Preview", "other", ["pdf"])]
+    assert await rows(connection) == [("Gallery", "other", ["pdf"])]
 
 
 async def test_an_embedder_not_answering_leaves_the_table_as_it_was(

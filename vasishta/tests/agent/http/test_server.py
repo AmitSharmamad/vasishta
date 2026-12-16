@@ -109,6 +109,7 @@ async def test_a_file_goes_up_by_name_and_comes_down_by_its_path(
     assert kept["path"].endswith(".csv")
     down = await client.get(kept["path"])
     assert (down.status_code, down.content) == (200, b"a,b\n")
+    assert [one["path"] for one in (await client.get("/files")).json()] == [kept["path"]]
     nothing = await client.get("/files/nothing")
     assert (nothing.status_code, nothing.json()["refusal"]) == (422, "malformed_call")
 

@@ -2,15 +2,23 @@
 
 import base64
 import json
+from uuid import uuid4
 
 import pytest
-from pydantic import JsonValue
+from pydantic import HttpUrl, JsonValue
 
 from tests.world.protocols.grpc.notes import KEY, PUBLIC, compiled, spec
+from vasishta.config import load
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.protocols.grpc.call import GrpcCall
+from vasishta.world.protocols.grpc.checks import check
 from vasishta.world.protocols.grpc.config import GrpcConfig
+from vasishta.world.protocols.grpc.result import kept, read
+from vasishta.world.protocols.grpc.send import Sent
 from vasishta.world.protocols.grpc.spec import describe
 from vasishta.world.security.api.key import Key
+from vasishta.world.security.auth import Auth
+from vasishta.world.security.webhook.token import Token
 
 URL = "https://notes.example.test:8443"
 SHAPE: JsonValue = {
@@ -84,3 +92,29 @@ def varint(number: int) -> bytes:
         out.append(number & 127 | 128)
         number >>= 7
     return bytes([*out, number])
+
+
+def test_metadata_is_kept_as_text_repeats_joined_and_no_secret_echoed() -> None:
+    given: list[tuple[str, str | bytes]] = [
+        ("a", "1"),
+        ("a", "2"),
+        ("trace-bin", b"x"),
+        ("echo", "token shh"),
+    ]
+    assert kept(given, ["shh"]) == {"a": "1, 2"}
+
+
+def test_a_reply_that_is_not_the_methods_type_is_refused() -> None:
+    config = GrpcConfig(url=HttpUrl(URL), version="1", hash="h")
+    proven = Auth(
+        id=uuid4(),
+        kind="api",
+        config=Key(allowed_hosts=["notes.example.test"], place="header", name="authorization"),
+    )
+    asked = GrpcCall(service="notes", method="notes.Notes/Echo", message={"name": "a"})
+    prepared = check(asked, config, proven, spec(URL, KEY).decode())
+    with pytest.raises(Refused, match=r"notes\.Note we can read"):
+        read(Sent([b"\xff\xff"], "closed", 1), prepared, [], load(), 1000)
+    unproven = Auth(id=uuid4(), kind="api", config=Token(header="X"))
+    with pytest.raises(Refused, match="no way to be called"):
+        check(asked, config, unproven, None)

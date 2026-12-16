@@ -5,7 +5,9 @@ from dataclasses import replace
 from uuid import UUID
 
 import pytest
+from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import AIMessage
+from langchain_ollama import ChatOllama
 
 from tests.conftest import Connection, Shop
 from tests.world.fakes import (
@@ -163,8 +165,8 @@ async def test_a_turn_pauses_on_a_confirming_call_and_resumes_on_the_decision(
     assert frames(opened.text)[1][1]["reaches"] is True
     resumed = await client.post(f"/chats/{chat}", json={"approve": True})
     seen = frames(resumed.text)
-    assert [k for k, _ in seen] == ["tool_result", "text", "answer"]
-    pointer, result = str(seen[0][1]["result"]).split("\n", 1)
+    assert [k for k, _ in seen] == ["uninstalling", "uninstalling", "tool_result", "text", "answer"]
+    pointer, result = str(seen[2][1]["result"]).split("\n", 1)
     assert pointer.startswith("[result#")
     assert len(pointer) == len("[result#]") + 12
     assert [(o["name"], o["removed"]) for o in json.loads(result)] == [("shop", True)]
@@ -228,3 +230,12 @@ def test_without_injection_the_model_is_not_told_memories_are_shown_unasked() ->
     assert "\n# memory\n" in told
     assert "recall finds them" in told
     assert "\n## injected\n" in prompt(window=True)
+
+
+def test_a_model_is_made_by_the_provider_its_name_begins_with(host: Host) -> None:
+    local = model(host.config, "ollama:lfm3")
+    assert isinstance(local, ChatOllama)
+    assert local.model == "lfm3"
+    direct = model(host.config, "anthropic:claude-opus-5-5")
+    assert isinstance(direct, ChatAnthropic)
+    assert direct.model == "claude-opus-5-5"

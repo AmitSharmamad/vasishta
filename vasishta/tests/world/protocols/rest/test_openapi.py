@@ -124,3 +124,14 @@ def test_types_are_written_the_way_a_call_needs_them() -> None:
     )
     assert folded == {"a": "string", "b?": "number"}
     assert json_type({"format": "date"}) == "any"
+
+
+def test_a_path_that_does_not_parse_and_paths_that_are_no_mapping_are_refused() -> None:
+    with pytest.raises(Refused, match="malformed path"):
+        cut({"paths": {"/a/{id": {"get": {"summary": "A"}}}})
+    with pytest.raises(Refused, match="not a mapping"):
+        cut({"paths": ["/a"]})
+
+
+def test_a_schema_that_is_none_is_any() -> None:
+    assert json_type(None) == "any"

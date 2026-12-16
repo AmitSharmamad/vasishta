@@ -7,6 +7,7 @@ from vasishta.agent.tools.signature import SIGNATURES
 from vasishta.world.services.uninstall import UninstallCall
 
 FIRST = ["reason", "citations"]
+SPECS = {"tool": "rest", "specs": [{"name": "shop", "file": "/files/shop.json"}]}
 RESTS = {"reason": "the shop is retired", "citations": ["user#9801971717c5"]}
 
 
@@ -41,3 +42,31 @@ def test_a_call_without_a_reason_a_source_list_or_with_a_stray_field_is_refused(
         uninstall.split({**RESTS, "citations": ["result"], "names": ["shop"]})  # not a pointer
     with pytest.raises(ValidationError):
         uninstall.split({**RESTS, "names": ["shop"], "force": True})
+
+
+@pytest.mark.parametrize(
+    ("name", "given", "reads"),
+    [
+        ("bash", {"script": "ls"}, True),
+        ("python", {"code": "print(1)"}, True),
+        ("fetch", {"service": "shop", "keys": ["GET /x"]}, True),
+        ("scheduled", {}, True),
+        ("see", {"window": "a1f3c0e2d9b4"}, True),
+        ("close", {"window": "a1f3c0e2d9b4"}, True),
+        ("install", {"packages": ["/files/a.agent"], "dry_run": True}, True),
+        ("install", {"packages": ["/files/a.agent"]}, False),
+        ("update", {**SPECS, "dry_run": True}, True),
+        ("update", SPECS, False),
+        ("unschedule", {"id": "timer#c551277490bb"}, False),
+    ],
+)
+def test_each_tool_says_whether_a_call_only_reads(
+    name: str, given: dict[str, object], *, reads: bool
+) -> None:
+    one = next(one for one in SIGNATURES if one.name == name)
+    assert one.traits is not None
+    call = one.call.model_validate(given)
+    assert one.traits.reads(call) is reads
+    if name in ("install", "update", "unschedule"):
+        assert one.traits.confirms is not None
+        assert one.traits.confirms(call) is not reads

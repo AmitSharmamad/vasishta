@@ -73,3 +73,13 @@ async def test_stopped_removed_and_the_fires_read(
     assert host.scheduler.get_job(str(timer.id)) is None
     assert (await client.delete(f"/timers/{timer.id}")).json() == {"removed": str(timer.id)}
     assert (await client.get(f"/timers/{timer.id}/events")).status_code == 422
+
+
+async def test_a_live_timer_removed_fires_no_more(
+    client: httpx.AsyncClient, host: Host, connection: Connection
+) -> None:
+    timer = await kept(host, connection, "standup")
+    assert host.scheduler.get_job(str(timer.id)) is not None
+    assert (await client.delete(f"/timers/{timer.id}")).json() == {"removed": str(timer.id)}
+    assert host.scheduler.get_job(str(timer.id)) is None
+    assert (await client.get("/timers")).json() == []

@@ -1,6 +1,7 @@
 """The edges of installing: a bad name, a spec too big or not text, an embedder that fails."""
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import psycopg
@@ -8,7 +9,7 @@ import pytest
 from psycopg.rows import DictRow
 from pydantic import ValidationError
 
-from tests.world.fakes import USER, Receive, Scope, Send, body_of, host_for, reply
+from tests.world.fakes import USER, Receive, Scope, Send, body_of, host_for, reply, unheard
 from vasishta.agent.tools.world.install import install
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
@@ -102,3 +103,23 @@ async def test_installed_lists_by_name_and_uninstall_review_names_the_service(
     assert await Service.installed(connection) == []
     with pytest.raises(Refused):
         await uninstall_review(connection, UninstallCall(names=["nothing"]))
+
+
+async def test_an_embedder_that_is_not_there_is_unreachable(encryption: Encryption) -> None:
+    with pytest.raises(Refused, match="did not answer") as refused:
+        await host_for(unheard, encryption).embed(["a"])
+    assert refused.value.refusal is Refusal.UNREACHABLE
+
+
+def test_a_package_too_large_is_refused_unread(host: Host, files: Path) -> None:
+    small = replace(host, config=host.config.model_copy(update={"package_bytes": 3}))
+    (files / "big.agent").write_bytes(b"four")
+    with pytest.raises(Refused) as refused:
+        review(small, InstallCall(packages=["/files/big.agent"]))
+    assert refused.value.refusal is Refusal.TOO_LARGE
+
+
+@pytest.mark.usefixtures("service_id")
+async def test_the_uninstall_review_has_a_line_for_each_service(connection: Connection) -> None:
+    said = await uninstall_review(connection, UninstallCall(names=["shop"]))
+    assert said == "Uninstall service 'shop' and everything stored for it"

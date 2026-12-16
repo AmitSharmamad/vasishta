@@ -1,0 +1,18 @@
+{
+  "bank": {"port": 4106, "client": {"client_id": "bank-test-client", "client_secret": "bank-test-secret"}, "types": "grpc"},
+  "calendar": {"port": 4101, "client": {"client_id": "calendar-test-client", "client_secret": "calendar-test-secret"}, "webhook": {"type": "token", "header": "X-Calendar-Token", "type_header": "X-Calendar-Event", "id_header": "X-Calendar-Delivery", "url_paths": ["/url"], "secret_paths": ["/token"], "reply_id_path": "/id"}},
+  "chat": {"port": 4102, "key": "chat-test-token"},
+  "clock": {"port": 4103},
+  "hearth": {"port": 4111, "key": "hearth-test-key"},
+  "insurance": {"port": 4107, "key": "maya@halden.example:insurance-test-password"},
+  "lantern": {"port": 4113, "client": {"client_id": "lantern-test-client", "client_secret": "lantern-test-secret"}},
+  "mail": {"port": 4104, "client": {"client_id": "mail-test-client", "client_secret": "mail-test-secret"}},
+  "mail-test": {"port": 4104, "package": "mail", "client": {"client_id": "mail-test-client", "client_secret": "mail-test-secret"}},
+  "notes": {"port": 4109, "key": "notes-test-key"},
+  "pigeon": {"port": 4112, "key": "pigeon-test-token"},
+  "quill": {"port": 4114, "client": {"client_id": "quill-test-client", "client_secret": "quill-test-secret"}, "token": true},
+  "sheets": {"port": 4110, "key": "sheets-test-key", "types": "grpc"},
+  "tasks": {"port": 4108, "client": {"client_id": "tasks-test-client", "client_secret": "tasks-test-secret"}, "token": true},
+  "travel": {"port": 4105, "key": "skylark-test-key:skylark-test-secret"},
+  "travel-old": {"port": 4105, "package": "travel", "key": "skylark-test-key:skylark-test-secret"}
+}

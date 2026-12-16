@@ -11,7 +11,7 @@ from langgraph.types import Command
 from tests.conftest import Connection, Shop
 from tests.world.fakes import USER, Outcomes, Scripted, Transaction, graph_over, host_for, step
 from vasishta.agent.providers.langchain.agent import Graph
-from vasishta.agent.providers.langchain.citations import Citations
+from vasishta.agent.providers.langchain.citations import BY_NAME, Citations, reply_of, split
 from vasishta.agent.providers.langchain.owner import config_for
 from vasishta.agent.providers.langchain.pointers import Pointers, heard, unstamp
 from vasishta.host import Host
@@ -165,3 +165,10 @@ async def test_a_call_resting_on_an_unflagged_document_runs_without_a_pause(
     _, answers = await turn(graph, "go")
     assert (await graph.aget_state(CONFIG)).tasks == ()
     assert json.loads(answers["r1"])["status"] == 201
+
+
+def test_a_call_that_does_not_fit_is_not_read_and_one_no_reply_made_has_none() -> None:
+    uninstall = BY_NAME["uninstall"]
+    assert split(uninstall, {"names": ["shop"]}) is None
+    assert split(None, {}) is None
+    assert reply_of([HumanMessage("hi"), AIMessage(content="hello")], "c1") == ""

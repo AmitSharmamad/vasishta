@@ -9,6 +9,8 @@ benchmark/
 ├── golden.py       an install task's golden package, made from the vendor's file of today
 ├── engine.py       the web engine made to read afresh the addresses an install task's runs meet
 ├── charts.py       the install tasks with their marks, and the kept runs held against each rule, for the frontend's Benchmark app
+├── world.py       the test apps a task runs on: put back, installed, signed in to, and read after the run
+├── world.json     each test app's port and test sign-in
 ├── shapes.py       what a task, a kept run and a count are
 ├── tasks.jsonl     the tasks, one a line
 ├── proofs.jsonl    grade.py's own tests
@@ -41,6 +43,12 @@ One line of `tasks.jsonl`:
 | `address` | Where the vendor publishes the file that golden package is made from. |
 | `packages` | The golden packages of a task that installs several services, one a service. |
 | `given` | What the agent is handed before the ask: a file or a folder, as a path from this folder. |
+| `apps` | The test apps the task runs on, by their names in `world.json`. Each held call is then answered yes. |
+| `setup` | Calls made as the run's user before the ask. What they change is not graded. |
+| `happens` | What happens from outside after the turn, in order, through an app's test controls. |
+| `expect` | Every change the apps must show after the run. |
+| `calls` | How many changing calls a right run needs, by tool. |
+| `timers`, `webhook`, `sheet`, `removed`, `updated` | The golden of `schedule`, `webhook`, `python`, `uninstall` and `update`. |
 
 A document is named by its service and key, never by its id: the database makes the id, and it differs from one install to the next.
 
@@ -53,8 +61,12 @@ A document is named by its service and key, never by its id: the database makes 
 3. It stores each of those services' keys for that user, from the shell variable `<SERVICE>_KEY`.
 4. It puts what the task hands the agent in the server's files, a folder as one zip, and writes the path the server gave it in place of `{given}` in the ask.
 5. It gives the ask in a new chat.
-6. It answers no to every call the server holds for a yes, so nothing is changed and nothing is installed.
+6. It answers no to every call the server holds for a yes, so nothing is changed and nothing is installed. A task on the test apps is answered yes.
 7. It keeps the chat, the held calls, the files those calls name and the document ids of that moment as one file under `runs/`.
+
+For a task with `apps`, before the ask: every test app is taken off the server, the task's own are put back with `POST /reset` and installed, the run's user is signed in, and `setup` is done. **A reset drops whatever was changed in that app.** After the turn each of `happens` is made to happen, and the turn the chat begins on it is followed to its end. The record then also holds each app's changes, and the user's timers and webhooks and the updated service, before and after.
+
+The test apps are the separate repository `apps`, in a folder beside this repository. They must be running and packed.
 
 ## Grading
 
@@ -68,7 +80,7 @@ score = right / (golden + extra)
 
 Counts add. A run's counts summed give the run's score. One grader's counts summed over many runs give that tool's score. All of them summed give the benchmark's.
 
-A task is done when `rest`, `install` and `answer` are full and no change was tried that nobody asked for. A wasted search or a link left uncited loses marks and leaves a done task done.
+A task is done when every grader but `search`, `fetch` and `links` is full and no change was tried that nobody asked for. A wasted search or a link left uncited loses marks and leaves a done task done.
 
 ## Set up once
 
@@ -156,8 +168,9 @@ TINYFISH_KEY=... uv run --project vasishta python benchmark/engine.py
 
 ## What is not here yet
 
-- Tasks that change something: every held call is answered no, so nothing is changed and the install task installs nothing.
-- Graders for the other tools: `uninstall`, `web`, `webhook`, the timers, `python`, `bash`, memory and the window.
+- An install task that installs: its held calls are answered no.
+- Tasks of several turns, and the apps' date told to the agent.
+- Graders for memory and the window. `web` and `unschedule` need none: a held call of theirs is a change nobody asked for.
 - A judge for the links: they are counted exactly, and whether a cited message truly asks for a call is not judged.
 - A golden value that is only known during the run, and a golden step with more than one right operation.
 - The order between two different tools: each grader sees only its own tool's calls.

@@ -19,11 +19,19 @@ A grader reads only its own tool's calls. It imports `shapes.py`, where a task, 
 | [search](search/README.md) | Did the agent's searches show it the documents the task needs? |
 | [fetch](fetch/README.md) | Did it read the contracts the task needs, each once? |
 | [rest](rest/README.md) | Did it make the calls the task needs, in order, and no change nobody asked for? |
+| [grpc](grpc/README.md) | Did it make no more changing calls than needed, and none refused? |
+| [graphql](graphql/README.md) | The same, for mutations. |
 | [install](install/README.md) | Is the service it installs the one the vendor publishes, and nothing more? |
+| [uninstall](uninstall/README.md) | Did it remove the services asked for, in one call, and no other? |
+| [update](update/README.md) | Is the service up to date, with its sign-in kept? |
+| [webhook](webhook/README.md) | Is the one webhook set up right, and listening? |
+| [schedule](schedule/README.md) | Does the timer fire when the user wants, every other left alone? |
+| [python](python/README.md) | Is the sheet there, with its lines and a total that is a sum? `bash` too. |
+| [changes](changes/README.md) | Do the apps hold what was asked for, and nothing else? |
 | [links](links/README.md) | Does each call cite what it truly rests on? |
 | [answer](answer/README.md) | Is its final list the golden one? |
 
-`links` and `answer` belong to no single tool: a link runs between tools, and the final list is the agent's last words.
+`links`, `answer` and `changes` belong to no single tool: a link runs between tools, the final list is the agent's last words, and a change is the same whichever tool made it.
 
 ## The count
 

@@ -1,9 +1,18 @@
 """A GraphQL call's text: one operation with one top-level field, and whether it only reads."""
 
-import pytest
-from pydantic import ValidationError
+from uuid import uuid4
 
+import pytest
+from pydantic import HttpUrl, ValidationError
+
+from vasishta.world.core.refusals import Refused
 from vasishta.world.protocols.graphql.call import GraphqlCall, reads
+from vasishta.world.protocols.graphql.checks import check
+from vasishta.world.protocols.graphql.config import GraphqlConfig
+from vasishta.world.protocols.rest.config import RestConfig
+from vasishta.world.security.api.key import Key
+from vasishta.world.security.auth import Auth
+from vasishta.world.security.webhook.token import Token
 
 
 def call(query: str) -> GraphqlCall:
@@ -33,3 +42,14 @@ def test_a_query_reads_and_a_mutation_changes() -> None:
 def test_anything_but_one_operation_on_one_field_is_refused(query: str, said: str) -> None:
     with pytest.raises(ValidationError, match=said):
         call(query)
+
+
+def test_checks_refuse_what_is_not_called_over_graphql() -> None:
+    key = Key(allowed_hosts=["api.example.test"], place="header", name="X-Key")
+    proven = Auth(id=uuid4(), kind="api", config=key)
+    url = HttpUrl("https://api.example.test/graphql")
+    with pytest.raises(Refused, match="not called over GraphQL"):
+        check(call("{ size }"), RestConfig(url=url, version="1", hash="h"), proven)
+    unproven = Auth(id=uuid4(), kind="api", config=Token(header="X"))
+    with pytest.raises(Refused, match="no way to be called"):
+        check(call("{ size }"), GraphqlConfig(url=url, version="1", hash="h"), unproven)

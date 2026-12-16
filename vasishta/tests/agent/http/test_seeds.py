@@ -14,9 +14,12 @@ from tests.world.fakes import (
     graph_over,
     host_for,
     signed_in,
+    unheard,
 )
+from vasishta.agent.http.accounts import made_at_boot
 from vasishta.agent.http.seeds import SEEDS
 from vasishta.agent.http.server import application
+from vasishta.agent.http.users import Named
 from vasishta.host import Host
 from vasishta.world.security.encryption import Encryption
 
@@ -66,3 +69,15 @@ async def test_sign_up_refuses_while_the_embedder_does_not_answer(
     app = app_on(deaf, connection)
     refused = await bare(app).post("/setup", json=ACCOUNT)
     assert refused.json()["refusal"] == "unreachable"
+
+
+@pytest.mark.usefixtures("nobody")
+async def test_at_boot_the_admin_is_made_unsown_while_the_embedder_does_not_answer(
+    encryption: Encryption, connection: Connection
+) -> None:
+    deaf = host_for(unheard, encryption, Outcomes())
+    await made_at_boot(deaf, Transaction(connection).connections)
+    (made,) = await Named.listed(connection)
+    assert made.username == ACCOUNT["username"]
+    cursor = await connection.execute("SELECT count(*) FROM agent.memories")
+    assert await cursor.fetchone() == {"count": 0}

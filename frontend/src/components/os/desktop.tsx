@@ -714,7 +714,7 @@ export function Desktop({
           // A click on the desktop itself brings it forward: every window minimises, none closes,
           // but the agent's pane keeps its windows, and windows beside the chat stay beside it.
           onPointerDown={() => !tiled.length && wins.some((w) => !w.hidden && !w.agent) && setWins((all) => all.map((w) => (w.agent ? w : { ...w, hidden: true })))}
-          className="absolute inset-0 isolate flex flex-col transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none max-md:bottom-15 max-md:right-0! [&_.h-dvh]:h-full"
+          className="absolute inset-0 isolate flex flex-col transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none in-[:has(>*>[data-agent-pane][data-resizing])]:transition-none max-md:bottom-15 max-md:right-0! [&_.h-dvh]:h-full"
           // The stage's panel takes its width from the chat too, as it does from the windows; so does the agent's pane.
           style={tiled.length ? { right: chatRoom(docked.length ? PANE_WIDTH : split ? `${panel}px` : "0px") } : docked.length ? { right: PANE_WIDTH } : beside}
         >
@@ -738,6 +738,7 @@ export function Desktop({
               for (const chat of new Set(docked.flatMap((w) => (w.by ? [w.by] : []))))
                 void fetch(`/api/agent/chats/${encodeURIComponent(chat)}/stop`, { method: "POST" }).catch(() => null);
             }}
+            onWidth={(width) => ground.current?.style.setProperty("--agent-pane", width)}
           />
           {wins.map((w) => (
             <OsWindow

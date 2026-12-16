@@ -81,6 +81,7 @@ async def test_signin_from_begin_to_reveal(
     user = await someone(connection)
     signin = SignIn(state="s3cr3t-state", verifier="v", expires_at=NOW + timedelta(minutes=10))
     pending = await Credential.begin_signin(connection, encryption, auth_id, user, signin)
+    assert pending.standing(NOW) == "missing"
     with pytest.raises(Refused) as refused:
         pending.reveal(encryption)
     assert refused.value.refusal is Refusal.SIGN_IN_REQUIRED

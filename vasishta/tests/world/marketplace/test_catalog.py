@@ -7,7 +7,7 @@ import pytest
 from pydantic import SecretStr
 
 from tests.conftest import Connection
-from tests.world.fakes import USER, host_for
+from tests.world.fakes import USER, host_for, unheard
 from tests.world.marketplace.stores import ADDRESS, FILE, Store, catalog, listed
 from tests.world.packages.zips import manifest, packed
 from vasishta.agent.tools.world.install import install
@@ -178,3 +178,10 @@ async def test_a_file_is_kept_only_when_it_is_the_one_the_catalog_lists(
         await file(host, over)
     assert large.value.refusal == Refusal.TOO_LARGE
     assert len(store.seen) == seen
+
+
+async def test_an_address_that_is_not_there_refuses(encryption: Encryption) -> None:
+    away = host_for(unheard, encryption, marketplace=ADDRESS)
+    with pytest.raises(Refused, match="did not answer") as refused:
+        await refreshed(away, Kept())
+    assert refused.value.refusal is Refusal.UNREACHABLE

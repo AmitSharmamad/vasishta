@@ -2,6 +2,7 @@
 
 from vasishta.world.security.webhook.handshake import ACCEPTED, Echo, ExpectTest, NoHandshake
 from vasishta.world.security.webhook.paths import at, header
+from vasishta.world.security.webhook.signing import User
 from vasishta.world.security.webhook.token import Token
 
 PAYLOAD = {"type": "url_verification", "challenge": "abc", "items": [{"name": "Invoice"}]}
@@ -51,3 +52,8 @@ def test_an_expected_test_is_accepted_and_is_not_an_event() -> None:
 def test_no_handshake_means_everything_is_an_event_and_the_webhook_starts_live() -> None:
     assert NoHandshake().answer("ping", PAYLOAD) is None
     assert NoHandshake().starts == "live"
+
+
+def test_a_secret_the_user_pastes_is_neither_made_nor_read_from_a_reply() -> None:
+    assert User().made() is None
+    assert User().read({"secret": "s"}) is None
