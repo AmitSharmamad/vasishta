@@ -1,0 +1,11 @@
+# One run's own sandbox: the server's, under the run's name, on the run's folder.
+services:
+  sandbox:
+    extends:
+      file: ../vasishta/compose.yaml
+      service: sandbox
+    container_name: ${NAME}
+    volumes:
+      - "${FOLDER}/files:/files:ro"
+      - "${FOLDER}/out:/out"
+      - "${FOLDER}/tools:/tools:ro"

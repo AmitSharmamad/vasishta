@@ -1,7 +1,5 @@
 """Search scopes by the services named, words rank by meaning, operators by words; fetch reads."""
 
-import json
-from collections.abc import Mapping
 from pathlib import Path
 from uuid import UUID
 
@@ -12,6 +10,7 @@ from pydantic import ValidationError
 from pydantic_core import to_json
 
 from tests.world.fakes import USER, Embedder, host_for
+from tests.world.services.test_install import PUBLIC, operation, spec
 from vasishta.agent.tools.world.fetch import fetch
 from vasishta.agent.tools.world.install import install
 from vasishta.agent.tools.world.search import search
@@ -34,23 +33,12 @@ async def documents(host: Host, connection: Connection, user_id: UUID, call: Sea
     return found
 
 
-def spec(paths: Mapping[str, object]) -> bytes:
-    return json.dumps(
-        {
-            "openapi": "3.1.0",
-            "info": {"version": "1"},
-            "servers": [{"url": "https://api.example.test"}],
-            "paths": dict(paths),
-        }
-    ).encode()
-
-
-SHOP = {
-    "/orders": {"get": {"summary": "List the orders of a customer"}},
-    "/orders/{id}/refund": {"post": {"summary": "Refund an order to the customer"}},
-    "/warehouses": {"get": {"summary": "List warehouses and their stock"}},
-}
-MAIL = {"/messages": {"post": {"summary": "Send a message to an inbox"}}}
+SHOP = [
+    operation("GET /orders", "List the orders of a customer"),
+    operation("POST /orders/{id}/refund", "Refund an order to the customer"),
+    operation("GET /warehouses", "List warehouses and their stock"),
+]
+MAIL = [operation("POST /messages", "Send a message to an inbox")]
 EVERY = len(SHOP) + len(MAIL)
 
 
@@ -63,8 +51,8 @@ def embedder() -> Embedder:
 async def host(
     connection: Connection, encryption: Encryption, folder: Path, embedder: Embedder
 ) -> Host:
-    (folder / "shop.json").write_bytes(spec(SHOP))
-    (folder / "mail.json").write_bytes(spec(MAIL))
+    (folder / "shop.json").write_bytes(spec(PUBLIC, SHOP))
+    (folder / "mail.json").write_bytes(spec(PUBLIC, MAIL))
     host = host_for(embedder.app, encryption, files=folder)
     specs = [Spec(name="shop", file="/files/shop.json"), Spec(name="mail", file="/files/mail.json")]
     await install(host, connection, USER, InstallCall(specs=specs, tool="rest"))

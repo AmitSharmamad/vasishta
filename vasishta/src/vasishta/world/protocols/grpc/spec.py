@@ -15,18 +15,6 @@ from vasishta.world.security.api.key import Key
 from vasishta.world.security.api.signed import Signed
 from vasishta.world.security.registry import AuthConfig
 
-TAKES = (
-    "a JSON object of url, version, auth and descriptors: url the real origin, as "
-    "'https://api.example.com:443'; version a string; auth one of {'type': 'public'}, "
-    "{'type': 'key', 'place': 'header', 'name': 'authorization', 'prefix': 'Bearer'}, "
-    "{'type': 'basic'}, or {'type': 'oauth', 'grant': 'authorization_code', 'token_url': ..., "
-    "'authorize_url': ..., 'scopes': [...]}; descriptors the vendor's .proto files compiled in "
-    "python with grpc_tools.protoc.main(['protoc', '-I<folder>', "
-    "'-I' + grpc_tools.__path__[0] + '/_proto', '--include_imports', "
-    "'--include_source_info', '--descriptor_set_out=<out>', '<file>.proto']), the file it "
-    "writes as base64; each method's comment is what search finds"
-)
-
 
 class GrpcSpec(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}

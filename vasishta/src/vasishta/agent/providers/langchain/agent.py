@@ -7,6 +7,7 @@ from pathlib import Path
 from langchain.agents import create_agent
 from langchain.agents.middleware import AgentMiddleware
 from langchain.agents.middleware.types import AgentState, InputAgentState, OutputAgentState
+from langchain_anthropic.middleware import AnthropicPromptCachingMiddleware
 from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import StructuredTool
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -101,6 +102,9 @@ def graphs(host: Host, checkpointer: BaseCheckpointSaver[str]) -> tuple[Graph, d
     ]
     if config.window:
         kept.insert(2, Pointers(config.window_tokens))
+    else:
+        # With the window on, its fill line changes every request, so the cache is never read.
+        kept.append(AnthropicPromptCachingMiddleware(unsupported_model_behavior="ignore"))
     told = prompt(
         window=config.window, process=config.process, inject=config.inject, memory=config.memory
     )

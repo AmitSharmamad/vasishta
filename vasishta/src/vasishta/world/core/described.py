@@ -1,7 +1,5 @@
 """What a protocol or database says about a service from its spec: the one plug services take."""
 
-from collections.abc import Callable
-
 from pydantic import BaseModel
 
 from vasishta.pointers import DocumentId
@@ -30,12 +28,3 @@ class Described(BaseModel):
     config: BaseModel
     auth: AuthConfig
     documents: list[Document]
-
-
-class Plug(BaseModel):
-    """How a tool installs a service: what its spec form is, and how it describes one."""
-
-    model_config = {"frozen": True, "arbitrary_types_allowed": True}
-
-    takes: str
-    describe: Callable[[str], Described]

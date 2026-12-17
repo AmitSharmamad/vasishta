@@ -103,6 +103,15 @@ class ServiceFile(BaseModel):
             return {**data, "config": {"hash": "", **data["config"]}}
         return data
 
+    @model_validator(mode="after")
+    def marked(self) -> Self:
+        """Every document says whether a call asks the user first; a missing hitl refuses."""
+        unsaid = [one.key for one in self.documents if "hitl" not in one.model_fields_set]
+        if unsaid:
+            message = f"these documents do not say their hitl: {', '.join(unsaid)}"
+            raise ValueError(message)
+        return self
+
 
 @dataclass(frozen=True)
 class ServiceHalf:

@@ -8,8 +8,10 @@ from pydantic import BaseModel
 from vasishta.host import Host
 from vasishta.world.core.described import Described
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.packages.manifest import ServiceFile, ServiceHalf, parsed
 from vasishta.world.protocols.cli.config import CliConfig
 from vasishta.world.protocols.cli.fetch import fetched
+from vasishta.world.protocols.grpc import spec as grpc
 from vasishta.world.security.auth import Auth
 from vasishta.world.security.known import known
 from vasishta.world.services.document import Document, Embedding
@@ -31,11 +33,13 @@ class Installed(BaseModel):
 
 
 def describe(tool: str, text: str) -> Described:
-    """The plug for this tool; a tool that cannot be installed from a spec refuses."""
-    plug = PLUGS.get(tool)
-    if plug is None:
+    """The service file as written; gRPC alone has a spec of its own, which its calls read."""
+    if tool not in PLUGS:
         raise Refused(Refusal.MALFORMED_CALL, f"{tool} is not installed from a spec")
-    return plug.describe(text)
+    if tool == "grpc":
+        return grpc.describe(text)
+    file = parsed(ServiceFile, text.encode(), "the service file")
+    return ServiceHalf(file, text).described()
 
 
 def summary(name: str, described: Described, *, written: bool) -> Installed:

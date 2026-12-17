@@ -4,7 +4,7 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from graphql import build_schema, get_introspection_query, graphql_sync
+from graphql import build_schema, graphql_sync
 from pydantic import JsonValue
 
 from tests.world.fakes import Embedder, Receive, Scope, Send, body_of, reply
@@ -50,15 +50,23 @@ PUBLIC: dict[str, JsonValue] = {"type": "public"}
 Answer = tuple[int, bytes, bytes]
 
 
-def spec(auth: dict[str, JsonValue] = PUBLIC, **parts: object) -> str:
-    return json.dumps({"url": URL, "version": "1", "auth": auth, "schema": SCHEMA, **parts})
+def operation(key: str, *, hitl: bool) -> dict[str, JsonValue]:
+    return {"key": key, "searchable": key, "content": "{}", "hitl": hitl}
 
 
-def introspected() -> dict[str, JsonValue]:
-    """What the vendor's API says of its own schema when asked."""
-    said = graphql_sync(build_schema(SCHEMA), get_introspection_query()).data
-    assert said is not None
-    return said
+OPERATIONS = [operation("query note", hitl=False), operation("mutation keep", hitl=True)]
+
+
+def service_file(
+    auth: dict[str, JsonValue] = PUBLIC, documents: list[dict[str, JsonValue]] = OPERATIONS
+) -> str:
+    """The service file of the notes vendor."""
+    made = {
+        "config": {"tool": "graphql", "url": URL, "version": "1"},
+        "auth": {**auth, "allowed_hosts": ["notes.example.test"]},
+        "documents": documents,
+    }
+    return json.dumps(made)
 
 
 def note(name: str, **more: JsonValue) -> dict[str, JsonValue]:

@@ -70,6 +70,13 @@ def test_digests_are_checked_when_the_manifest_gives_them() -> None:
     assert "app/none.js does not match" in refused(packed(manifest(files=missing))).message
 
 
+def test_a_document_that_does_not_say_its_hitl_refuses_by_key() -> None:
+    silent = {"key": "GET /things", "searchable": "List things", "content": "GET /things"}
+    service = json.dumps({**SERVICE, "documents": [silent]}).encode()
+    files = {**FILES, "service/service.json": service}
+    assert "do not say their hitl: GET /things" in refused(packed(manifest(), files)).message
+
+
 def test_what_is_not_a_package_refuses_by_name() -> None:
     assert refused(b"not a zip").message == "a package is a zip file"
     assert refused(packed(None)).message == "the package has no manifest.json"

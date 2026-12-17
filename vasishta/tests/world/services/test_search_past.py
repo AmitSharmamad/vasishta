@@ -1,6 +1,5 @@
 """A document the user's calls rested on after a search like this one is lifted; nothing else is."""
 
-import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -10,7 +9,8 @@ from psycopg.rows import DictRow
 from pydantic_core import to_json
 
 from tests.world.fakes import OTHER, USER, Embedder, host_for, vector
-from tests.world.services.test_search import documents
+from tests.world.services.test_install import PUBLIC, spec
+from tests.world.services.test_search import SHOP, documents
 from vasishta.agent.tools.world.install import install
 from vasishta.host import Host
 from vasishta.kernel.citation.check import Document
@@ -23,16 +23,6 @@ from vasishta.world.services.search.call import SearchCall
 from vasishta.world.services.search.search import MOST, rank
 
 Connection = psycopg.AsyncConnection[DictRow]
-SHOP = {
-    "openapi": "3.1.0",
-    "info": {"version": "1"},
-    "servers": [{"url": "https://api.example.test"}],
-    "paths": {
-        "/orders": {"get": {"summary": "List the orders of a customer"}},
-        "/orders/{id}/refund": {"post": {"summary": "Refund an order to the customer"}},
-        "/warehouses": {"get": {"summary": "List warehouses and their stock"}},
-    },
-}
 ASKING = SearchCall(query="list the orders", services=["shop"], limit=3)
 
 
@@ -50,7 +40,7 @@ class Named:
 
 @pytest.fixture
 async def host(connection: Connection, encryption: Encryption, folder: Path) -> Host:
-    (folder / "shop.json").write_text(json.dumps(SHOP))
+    (folder / "shop.json").write_bytes(spec(PUBLIC, SHOP))
     host = host_for(Embedder().app, encryption, files=folder)
     specs = [Spec(name="shop", file="/files/shop.json")]
     await install(host, connection, USER, InstallCall(specs=specs, tool="rest"))

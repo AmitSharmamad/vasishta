@@ -10,6 +10,7 @@ from psycopg.rows import DictRow
 from pydantic import ValidationError
 
 from tests.world.fakes import USER, Receive, Scope, Send, body_of, host_for, reply, unheard
+from tests.world.services.test_install import PUBLIC, operation, spec
 from vasishta.agent.tools.world.install import install
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
@@ -21,14 +22,7 @@ from vasishta.world.services.uninstall import UninstallCall
 from vasishta.world.services.uninstall import review as uninstall_review
 
 Connection = psycopg.AsyncConnection[DictRow]
-SPEC = json.dumps(
-    {
-        "openapi": "3.1.0",
-        "info": {"version": "1"},
-        "servers": [{"url": "https://api.example.test"}],
-        "paths": {"/a": {"get": {"summary": "A"}}},
-    }
-).encode()
+SPEC = spec(PUBLIC, [operation("GET /a", "A")])
 
 
 async def broken(scope: Scope, receive: Receive, send: Send) -> None:
@@ -91,7 +85,7 @@ async def test_an_embedder_that_fails_fails_the_install_whole(
 async def test_an_embedder_answering_the_wrong_shape_is_unreachable(
     host: Host, connection: Connection, files: Path
 ) -> None:
-    (files / "spec.json").write_bytes(SPEC.replace(b'"summary": "A"', b'"summary": "wrong"'))
+    (files / "spec.json").write_bytes(spec(PUBLIC, [operation("GET /a", "wrong")]))
     asked = InstallCall(specs=[Spec(name="a", file="/files/spec.json")], tool="rest")
     (outcome,) = await install(host, connection, USER, asked)
     assert (outcome.installed, outcome.refusal) == (None, Refusal.UNREACHABLE)

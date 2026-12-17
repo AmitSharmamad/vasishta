@@ -19,17 +19,17 @@ from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.protocols.cli.config import CliConfig
 from vasishta.world.protocols.cli.fetch import RUNNABLE, fetched, member, pip
-from vasishta.world.protocols.cli.spec import describe
 from vasishta.world.security.encryption import Encryption
 from vasishta.world.services.document import Document
 from vasishta.world.services.install import InstallCall, Spec
+from vasishta.world.services.publish import describe
 from vasishta.world.services.service import Service
 from vasishta.world.services.uninstall import UninstallCall
 from vasishta.world.services.update import UpdateCall
 
 PROGRAM = b"#!/bin/sh\necho found\n"
 LATER = b"#!/bin/sh\necho found again\n"
-COMMANDS = [{"name": "rg", "usage": "rg PATTERN /host/notes  finds the lines that match"}]
+DOCUMENT = {"key": "rg", "searchable": "rg: finds lines", "content": "{}", "hitl": False}
 
 
 def spec(data: bytes, **binary: object) -> str:
@@ -39,11 +39,16 @@ def spec(data: bytes, **binary: object) -> str:
         "command": "rg",
         **binary,
     }
-    return json.dumps({"version": "14.1.1", "commands": COMMANDS, "binary": wanted})
+    made = {
+        "config": {"tool": "cli", "version": "14.1.1", "binary": wanted},
+        "auth": {"type": "public", "allowed_hosts": ["release.test"]},
+        "documents": [DOCUMENT],
+    }
+    return json.dumps(made)
 
 
 def config(text: str) -> CliConfig:
-    made = describe(text).config
+    made = describe("cli", text).config
     assert isinstance(made, CliConfig)
     return made
 
@@ -140,15 +145,7 @@ async def test_a_package_that_holds_a_cli_fetches_its_program(
     encryption: Encryption, folder: Path, connection: Connection
 ) -> None:
     host = host_serving(PROGRAM, encryption, folder)
-    wanted = json.loads(spec(PROGRAM))
-    service = {
-        "config": {"tool": "cli", "version": "14.1.1", "binary": wanted["binary"]},
-        "auth": {"type": "public", "allowed_hosts": ["release.test"]},
-        "documents": [
-            {"key": "rg", "searchable": "rg: finds lines", "content": "{}", "hitl": False}
-        ],
-    }
-    files = {"service/service.json": json.dumps(service).encode()}
+    files = {"service/service.json": spec(PROGRAM).encode()}
     (folder / "rg.agent").write_bytes(packed(manifest(name="ripgrep", app=None), files))
     (outcome,) = await install(host, connection, USER, InstallCall(packages=["/files/rg.agent"]))
     assert outcome.installed is not None, outcome
@@ -226,7 +223,7 @@ async def test_a_package_uv_installs_takes_the_place_of_the_old_one(
     kept = folder / "tools" / "hello" / "python" / "old.py"
     kept.parent.mkdir(parents=True)
     kept.write_text("old")
-    asked = {"version": "1", "commands": COMMANDS, "pip": [str(wheel(folder))]}
-    await fetched(host, "hello", config(json.dumps(asked)))
+    asked = CliConfig(version="1", hash="h", pip=[str(wheel(folder))])
+    await fetched(host, "hello", asked)
     assert (folder / "tools" / "hello" / "python" / "hello.py").read_text() == "print('hi')"
     assert not kept.exists()

@@ -18,7 +18,7 @@ from tests.world.fakes import (
     host_for,
     step,
 )
-from tests.world.protocols.graphql.notes import Vendor, spec
+from tests.world.protocols.graphql.notes import Vendor, service_file
 from vasishta.agent.providers.langchain.agent import Graph
 from vasishta.agent.providers.langchain.citations import Citations
 from vasishta.agent.providers.langchain.owner import config_for
@@ -48,7 +48,7 @@ def host(vendor: Vendor, encryption: Encryption, folder: Path) -> Host:
 
 async def document(host: Host, connection: Connection) -> str:
     """The notes service installed; its keep document, as the model cites it."""
-    (host.config.files / "spec.json").write_text(spec())
+    (host.config.files / "spec.json").write_text(service_file())
     batch = InstallCall(specs=[Spec(name="notes", file="/files/spec.json")], tool="graphql")
     await install(host, connection, USER, batch)
     service = await Service.get(connection, "notes")

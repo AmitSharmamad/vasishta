@@ -152,4 +152,7 @@ def load() -> Config:
     judge = given(
         {"model": "VASISHTA_JUDGE_MODEL", "url": "VASISHTA_JUDGE_URL", "key": "VASISHTA_JUDGE_KEY"}
     )
-    return Config.model_validate({**top, "embedder": embedder, "judge": judge or None})
+    sandbox = given({"name": "VASISHTA_SANDBOX"})
+    return Config.model_validate(
+        {**top, "embedder": embedder, "judge": judge or None, "sandbox": sandbox}
+    )

@@ -1,90 +1,178 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "cli spec",
-  "description": "The spec install and update read for a cli service. Write it with python under $OUT, as JSON, and give its /files path.",
+  "title": "cli service file",
+  "description": "The service file install and update read for a cli service, the same one a package holds. Write it with python under $OUT, as JSON, and give its /files path.",
   "type": "object",
-  "additionalProperties": false,
   "required": [
-    "version",
-    "commands"
-  ],
-  "oneOf": [
-    {
-      "required": [
-        "pip"
-      ]
-    },
-    {
-      "required": [
-        "binary"
-      ]
-    }
+    "config",
+    "auth",
+    "documents"
   ],
   "properties": {
-    "tool": {
-      "const": "cli"
-    },
-    "version": {
-      "type": "string"
-    },
-    "commands": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "name",
-          "usage"
-        ],
-        "properties": {
-          "name": {
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool",
+        "version"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "pip"
+          ]
+        },
+        {
+          "required": [
+            "binary"
+          ]
+        }
+      ],
+      "properties": {
+        "tool": {
+          "const": "cli"
+        },
+        "version": {
+          "type": "string"
+        },
+        "pip": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
             "type": "string",
-            "minLength": 1
-          },
-          "usage": {
-            "type": "string",
-            "minLength": 1,
-            "description": "One plain line of how to run it with bash."
+            "description": "A package name, never an option; run as 'python -m <module>'."
+          }
+        },
+        "binary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "url",
+            "sha256",
+            "command"
+          ],
+          "description": "A Linux aarch64 program, or a .tar.gz or .zip holding one; fetched once, run in the sandbox with no network.",
+          "properties": {
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "command": {
+              "type": "string",
+              "minLength": 1,
+              "description": "One plain name, as 'rg'."
+            },
+            "member": {
+              "type": "string",
+              "description": "Its path inside the archive."
+            }
           }
         }
       }
     },
-    "pip": {
+    "auth": {
+      "$ref": "#/$defs/public",
+      "description": "allowed_hosts is where the program is fetched from: the binary url's host, or pypi.org and files.pythonhosted.org for pip."
+    },
+    "documents": {
       "type": "array",
       "minItems": 1,
       "items": {
-        "type": "string",
-        "description": "A package name, never an option; run as 'python -m <module>'."
+        "$ref": "#/$defs/document"
       }
-    },
-    "binary": {
+    }
+  },
+  "$defs": {
+    "document": {
       "type": "object",
-      "additionalProperties": false,
       "required": [
-        "url",
-        "sha256",
-        "command"
+        "key",
+        "searchable",
+        "content",
+        "hitl"
       ],
-      "description": "A Linux aarch64 program, or a .tar.gz or .zip holding one; fetched once, run in the sandbox with no network.",
+      "additionalProperties": false,
       "properties": {
-        "url": {
-          "type": "string",
-          "format": "uri"
-        },
-        "sha256": {
-          "type": "string",
-          "minLength": 64,
-          "maxLength": 64
-        },
-        "command": {
+        "key": {
           "type": "string",
           "minLength": 1,
-          "description": "One plain name, as 'rg'."
+          "description": "The command's name."
         },
-        "member": {
+        "searchable": {
           "type": "string",
-          "description": "Its path inside the archive."
+          "minLength": 1,
+          "description": "What search matches: the command and its usage."
+        },
+        "content": {
+          "type": "string",
+          "description": "The command as JSON text.",
+          "contentMediaType": "application/json",
+          "contentSchema": {
+            "$ref": "#/$defs/content"
+          }
+        },
+        "hitl": {
+          "type": "boolean",
+          "description": "Whether a call asks the user first. Judge by what the call does, not by its method: true when it changes something or acts on someone, false when it only reads."
+        }
+      }
+    },
+    "content": {
+      "type": "object",
+      "required": [
+        "usage",
+        "api"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "usage": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One plain line of how to run it with bash."
+        },
+        "api": {
+          "type": "object",
+          "required": [
+            "tool",
+            "command"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tool": {
+              "const": "bash"
+            },
+            "command": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "hosts": {
+      "description": "Host names only, with no port.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "public": {
+      "type": "object",
+      "required": [
+        "type",
+        "allowed_hosts"
+      ],
+      "properties": {
+        "type": {
+          "const": "public"
+        },
+        "allowed_hosts": {
+          "$ref": "#/$defs/hosts"
         }
       }
     }

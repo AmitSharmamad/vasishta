@@ -1,7 +1,7 @@
 """Install writes the service, its auth, its documents and vectors; a dry run writes nothing."""
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import psycopg
@@ -40,37 +40,52 @@ async def one(host: Host, connection: Connection, asked: InstallCall) -> Install
 MANIFESTS = Path(__file__).parents[3] / "src" / "vasishta" / "world" / "security" / "manifests.json"
 
 
-def spec(security: Mapping[str, object] | None = None, **extra: object) -> bytes:
-    document: dict[str, object] = {
-        "openapi": "3.1.0",
-        "info": {"title": "Example", "version": "7"},
-        "servers": [{"url": "https://api.example.test/v1"}],
-        "paths": {
-            "/things": {
-                "get": {"summary": "List things"},
-                "post": {"summary": "Make a thing"},
-            },
-            "/things/{id}": {"delete": {}},
-        },
-        **extra,
-    }
-    if security is not None:
-        document["components"] = {"securitySchemes": {"main": dict(security)}}
-        document["security"] = [{"main": []}]
-    return json.dumps(document).encode()
-
-
-BEARER = {"type": "http", "scheme": "bearer"}
-OAUTH = {
-    "type": "oauth2",
-    "flows": {
-        "authorizationCode": {
-            "authorizationUrl": "https://id.example.test/authorize",
-            "tokenUrl": "https://id.example.test/token",
-            "scopes": {"read": "Read", "write": "Write"},
-        }
-    },
+HOSTS = ["api.example.test"]
+BEARER = {
+    "type": "key",
+    "allowed_hosts": HOSTS,
+    "place": "header",
+    "name": "Authorization",
+    "prefix": "Bearer",
 }
+OAUTH = {
+    "type": "oauth",
+    "allowed_hosts": HOSTS,
+    "grant": "authorization_code",
+    "authorize_url": "https://id.example.test/authorize",
+    "token_url": "https://id.example.test/token",
+    "scopes": ["read", "write"],
+}
+PUBLIC = {"type": "public", "allowed_hosts": HOSTS}
+
+
+def operation(key: str, summary: str = "") -> dict[str, object]:
+    """One document of a service file, for a call that asks the user first."""
+    method, _, path = key.partition(" ")
+    api = {"method": method, "path": path}
+    content = json.dumps({"summary": summary, "description": "", "api": api})
+    return {"key": key, "searchable": f"{key} {summary}", "content": content, "hitl": True}
+
+
+THINGS = [
+    operation("GET /things", "List things"),
+    operation("POST /things", "Make a thing"),
+    operation("DELETE /things/{id}"),
+]
+
+
+#: A document that does not say whether a call on it asks the user.
+UNSAID = {"key": "GET /things", "searchable": "List things", "content": "{}"}
+
+
+def spec(
+    auth: Mapping[str, object],
+    documents: Sequence[Mapping[str, object]] = THINGS,
+    url: str = "https://api.example.test/v1",
+) -> bytes:
+    config = {"tool": "rest", "url": url, "version": "7"}
+    made = {"config": config, "auth": dict(auth), "documents": list(documents)}
+    return json.dumps(made).encode()
 
 
 @pytest.fixture
@@ -117,7 +132,7 @@ async def test_a_flipped_flag_is_a_change_and_the_document_loses_its_vector(
     await one(host, connection, call("example", SPEC))
     service = await Service.get(connection, "example")
     before = await Document.for_service(connection, service.id)
-    assert all(d.hitl for d in before)  # cut from a spec, so every operation asks first
+    assert all(d.hitl for d in before)
     documents = [
         described.Document(
             key=d.key, searchable=d.searchable, content=d.content, hitl=d.key != "GET /things"
@@ -154,7 +169,7 @@ async def test_oauth_and_public_specs_get_their_auth(
     host: Host, connection: Connection, files: Path
 ) -> None:
     (files / "oauth.json").write_bytes(spec(OAUTH))
-    (files / "open.json").write_bytes(spec())
+    (files / "open.json").write_bytes(spec(PUBLIC))
     await one(host, connection, call("withoauth", "/files/oauth.json"))
     await one(host, connection, call("open", "/files/open.json"))
     oauth = await Auth.for_service(
@@ -183,7 +198,7 @@ async def test_installing_again_replaces_and_uninstall_cascades(
     host: Host, connection: Connection, files: Path, embedder: Embedder
 ) -> None:
     await one(host, connection, call("example", SPEC))
-    (files / "spec.json").write_bytes(spec(BEARER, paths={"/only": {"get": {"summary": "Only"}}}))
+    (files / "spec.json").write_bytes(spec(BEARER, [operation("GET /only", "Only")]))
     again = await one(host, connection, call("example", SPEC))
     assert again.documents == 1
     assert [len(seen) for seen in embedder.seen] == [3, 1]
@@ -213,27 +228,35 @@ async def test_a_changed_body_is_embedded_again(
     host: Host, connection: Connection, files: Path, embedder: Embedder
 ) -> None:
     await one(host, connection, call("example"))
-    things = {"get": {"summary": "List all things"}, "post": {"summary": "Make a thing"}}
-    (files / "spec.json").write_bytes(
-        spec(BEARER, paths={"/things": things, "/things/{id}": {"delete": {}}})
-    )
+    reworded = [operation("GET /things", "List all things"), *THINGS[1:]]
+    (files / "spec.json").write_bytes(spec(BEARER, reworded))
     await one(host, connection, call("example"))
     assert [len(seen) for seen in embedder.seen] == [3, 1]
     assert "List all things" in embedder.seen[1][0]
 
 
-async def test_a_spec_without_a_real_server_is_refused(
-    host: Host, connection: Connection, files: Path
+@pytest.mark.parametrize(
+    ("given", "said"),
+    [
+        (spec(PUBLIC, [UNSAID]), "do not say their hitl: GET /things"),
+        (b'{"openapi": "3.1.0", "paths": {}}', "documents: Field required"),
+        (b"openapi: 3.1.0", "is not JSON"),
+    ],
+)
+async def test_what_is_not_a_service_file_is_refused_with_the_reason(
+    host: Host, connection: Connection, files: Path, given: bytes, said: str
 ) -> None:
-    (files / "bad.json").write_bytes(spec(servers=[{"url": "https://{region}.example.test"}]))
+    (files / "bad.json").write_bytes(given)
     (outcome,) = await install(host, connection, USER, call("bad", "/files/bad.json"))
     assert (outcome.installed, outcome.refusal) == (None, Refusal.PAYLOAD_INVALID)
+    assert outcome.message is not None
+    assert said in outcome.message
 
 
 async def test_a_bad_spec_in_a_batch_takes_only_itself_down(
     host: Host, connection: Connection, files: Path
 ) -> None:
-    (files / "bad.json").write_bytes(spec(servers=[{"url": "https://{region}.example.test"}]))
+    (files / "bad.json").write_bytes(spec(PUBLIC, [UNSAID]))
     (files / "other.json").write_bytes(spec(BEARER))
     batch = InstallCall(
         specs=[

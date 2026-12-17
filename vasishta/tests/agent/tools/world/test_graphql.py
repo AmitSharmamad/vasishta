@@ -9,7 +9,14 @@ from pydantic import JsonValue, SecretStr
 
 from tests.conftest import Connection, someone
 from tests.world.fakes import USER, host_for
-from tests.world.protocols.graphql.notes import KEY, PUBLIC, Vendor, spec
+from tests.world.protocols.graphql.notes import (
+    KEY,
+    OPERATIONS,
+    PUBLIC,
+    Vendor,
+    operation,
+    service_file,
+)
 from vasishta.agent.tools.world.graphql import graphql
 from vasishta.agent.tools.world.grpc import grpc
 from vasishta.agent.tools.world.install import install
@@ -42,7 +49,7 @@ def host(vendor: Vendor, encryption: Encryption, folder: Path) -> Host:
 
 
 async def installed(host: Host, connection: Connection, auth: dict[str, JsonValue]) -> None:
-    (host.config.files / "spec.json").write_text(spec(auth))
+    (host.config.files / "spec.json").write_text(service_file(auth))
     (outcome,) = await install(host, connection, USER, InstallCall(specs=SPECS, tool="graphql"))
     assert outcome.installed is not None, outcome
 
@@ -186,9 +193,9 @@ async def test_a_host_the_sign_in_does_not_name_is_never_sent_the_key(
 async def test_an_update_changes_the_documents_and_keeps_the_sign_in(
     host: Host, connection: Connection, user: UUID
 ) -> None:
-    changed = spec(schema="type Query { note(name: String!): Note } type Note { name: String }")
+    changed = service_file(documents=[OPERATIONS[0], operation("query find", hitl=False)])
     (host.config.files / "spec.json").write_text(changed)
     (outcome,) = await update(host, connection, USER, UpdateCall(specs=SPECS, tool="graphql"))
     assert outcome.updated is not None
-    assert (outcome.updated.added, outcome.updated.changed, outcome.updated.dropped) == (0, 2, 9)
+    assert (outcome.updated.added, outcome.updated.changed, outcome.updated.dropped) == (1, 0, 1)
     assert (await graphql(host, connection, user, call())).status == 200
