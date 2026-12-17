@@ -72,7 +72,7 @@ import { RunReviewView } from "./review";
 import { TranscriptView } from "./transcript";
 import { isPause } from "./work";
 import { showInstall } from "@/lib/installs";
-import { isGlobal, showPause } from "@/lib/pauses";
+import { showPause } from "@/lib/pauses";
 import { chatHref } from "@/components/os/links";
 
 /** How many seconds the server holds one ask for a chat's next turn: under the 25 it allows
@@ -799,9 +799,8 @@ function ChatConsole({
     );
   };
 
-  // What this chat waits on you for, for the desktop's own dialog (lib/pauses.ts):
-  // the last entry while it is undecided and nothing runs, when a call of it reaches
-  // past the chat, answered the chat's own way. The rest is asked on its card alone.
+  // What this chat waits on you for, for the desktop to ask too (lib/pauses.ts): the last
+  // entry while it is undecided and nothing runs, answered the chat's own way.
   // This chat's own name in the store, so it only ever clears its own pause.
   const owner = useId();
   const answers = useRef(decideCalls);
@@ -810,9 +809,9 @@ function ChatConsole({
   });
   useEffect(() => {
     const tail = entries[entries.length - 1];
-    if (busy || tail?.kind !== "permission" || tail.decided !== undefined || !tail.calls.some(isGlobal)) return showPause(owner, null);
-    showPause(owner, { key: `${view}:${entries.length}`, entry: tail, decide: (d) => void answers.current(d) });
-  }, [entries, busy, view, owner]);
+    if (busy || tail?.kind !== "permission" || tail.decided !== undefined) return showPause(owner, null);
+    showPause(owner, { chat: id, key: `${view}:${entries.length}`, entry: tail, decide: (d) => void answers.current(d) });
+  }, [entries, busy, view, owner, id]);
   useEffect(() => () => showPause(owner, null), [owner]);
 
   // A new chat asked to send its draft does so once it has mounted. On the next tick, so a

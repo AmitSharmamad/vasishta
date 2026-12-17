@@ -1,4 +1,4 @@
-"""Open: what a pointer names, in its app's window on the user's desktop, behind the front one."""
+"""Open: what a pointer names, in its app's window, in the chat's own workspace of the desktop."""
 
 from pydantic import BaseModel
 
@@ -8,7 +8,7 @@ from vasishta.pointers import parts
 
 NAME = "open"
 DESCRIPTION = (
-    "Open what a pointer names in its window on the user's desktop, behind the window they use: "
+    "Open what a pointer names in its window on the user's desktop, in a workspace of your own: "
     "a file, a chat, a message or result, a memory, a document, a timer, a window, or an app. "
     "Answers the window; see it, then close it when done."
 )

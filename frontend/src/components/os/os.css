@@ -169,6 +169,12 @@ body:has([data-os-desktop]):has([data-separator="hover"][aria-orientation="horiz
   cursor: var(--cursor-row-resize), row-resize !important;
 }
 
+/* A menu or a dialog open in a workspace behind (workspace.tsx) leaves the one in view its presses:
+   an open one turns them off for the whole page. */
+body:has([data-os-behind] :is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"])[data-state="open"]) {
+  pointer-events: auto !important;
+}
+
 /* A page of the app inside a desktop window wears the window's frame
    (frame.tsx) instead of its own: the path bar is its title and the sidebar
    and toolbar its filters, so its own header keeps only its actions, and goes

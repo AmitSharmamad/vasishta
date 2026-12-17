@@ -9,6 +9,7 @@
 // the same events. Kept free of "use client" so the server page can share the
 // types.
 
+import { windows } from "@/atty/windows";
 import type { Judgment } from "@/lib/agent-stream";
 import type { PermissionCall, PermissionDecision } from "./permission";
 
@@ -651,6 +652,9 @@ function listOf(items: string[]): Part[] {
   return [id(items[0]!), { text: ", " }, id(items[1]!), { text: ` and ${items.length - 2} more` }];
 }
 
+/** A window by the name on the desktop while it is open there. */
+const windowTitle = (pointer: string) => windows().find((one) => one.id === pointer.slice(pointer.indexOf("#") + 1))?.title ?? "a window";
+
 /** What the row says: the verb, present while the call runs and past once it
  *  returns, and the rest of the sentence in the agent's voice — `Searched
  *  github for “…”`, `Called github GET /user/orgs`, `Ran tally.py`. */
@@ -728,6 +732,15 @@ export function sentenceOf(
         verb: verb("Listening to", "Listening to", "Listen to"),
         rest: [id(str(a.service)), plain(" as "), ink(str(a.label)), ...(outcome.kind ? [plain(`, ${str(outcome.kind)}`)] : [])],
       };
+    }
+    case "mouse": {
+      const [now, then, ask] = { click: ["Clicking", "Clicked", "Click"], double_click: ["Double-clicking", "Double-clicked", "Double-click"], right_click: ["Right-clicking", "Right-clicked", "Right-click"], scroll: ["Scrolling", "Scrolled", "Scroll"] }[str(a.action)] ?? ["Pointing", "Pointed", "Point"];
+      return { verb: verb(now!, then!, ask!), rest: [plain("in "), ink(windowTitle(str(a.window)))] };
+    }
+    case "keyboard": {
+      const keys = stringsOf(a.keys);
+      const what = keys.length ? [...keys, str(a.text)].filter(Boolean).join(" ") : `“${firstLine(str(a.text))}”`;
+      return { verb: keys.length ? verb("Pressing", "Pressed", "Press") : verb("Typing", "Typed", "Type"), rest: [ink(what), plain(" in "), ink(windowTitle(str(a.window)))] };
     }
     default:
       return { verb: verb("Calling", "Called", "Call"), rest: [plain(`${name} `), id(argsSummary(args))] };

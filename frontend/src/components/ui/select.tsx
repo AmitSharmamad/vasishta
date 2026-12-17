@@ -5,6 +5,7 @@ import { Icons } from "@/lib/icons";
 import { Select as SelectPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { Layer } from "@/lib/layer"
 
 function Select({
   ...props
@@ -58,7 +59,7 @@ function SelectContent({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal container={React.use(Layer)}>
       <SelectPrimitive.Content
         data-slot="select-content"
         className={cn(

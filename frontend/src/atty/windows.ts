@@ -11,11 +11,13 @@ export type Opening = { kind: string; id: string; chat: string | null; by: strin
 
 /** What the desktop lets the agent do to its windows. */
 export type Hands = {
-  /** What a pointer names, in its window behind the one in front; the window's id, or null when no app opens it. */
+  /** What a pointer names, in a window of the agent's own workspace; the window's id, or null when no app opens it. */
   open: (opening: Opening) => string | null;
   close: (id: string) => void;
   /** The window brought to the front, for a picture of it; the id of the one that was in front. */
   raise: (id: string) => string | null;
+  /** The window's workspace in view for a moment, for a picture of it; null for the user's again. */
+  glance: (id: string | null) => void;
 };
 
 let hands: Hands | null = null;

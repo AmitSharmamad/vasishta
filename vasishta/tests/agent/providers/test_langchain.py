@@ -137,7 +137,7 @@ def test_a_held_call_reaches_past_the_chat_only_when_its_tool_says_so() -> None:
     assert reaches({"name": "web", "args": {**given, "pin": True, "service": "brave"}})
     assert not reaches({"name": "web", "args": {**given, "endpoint": "/search"}})
     assert not reaches({"name": "unschedule", "args": {**given, "id": "timer#c551277490bb"}})
-    assert not reaches({"name": "mouse", "args": {**given, "action": "click", "x": 1, "y": 2}})
+    assert not reaches({"name": "mouse", "args": {**given, "window": "window#a1f3c0e2d9b4"}})
     assert not reaches({"name": "uninstall", "args": {**given, "names": []}})
 
 

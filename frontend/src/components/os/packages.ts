@@ -13,6 +13,8 @@ export const PACKAGES_CHANGED = "vasishta-apps";
 
 const EMPTY: AppRow[] = [];
 let rows: AppRow[] = EMPTY;
+/** Every app the server has, the desktop's own and its defaults too. */
+let apps: AppRow[] = EMPTY;
 let loaded = false;
 const listeners = new Set<() => void>();
 
@@ -20,6 +22,7 @@ function load() {
   fetch("/api/agent/apps")
     .then((res) => (res.ok ? res.json() : []))
     .then((all: AppRow[]) => {
+      apps = all;
       rows = all.filter((row) => row.origin === "package");
       listeners.forEach((fn) => fn());
     })
@@ -41,6 +44,11 @@ function subscribe(fn: () => void) {
 /** Every package installed, by its app row; empty until the first read lands. */
 export function usePackages(): AppRow[] {
   return useSyncExternalStore(subscribe, () => rows, () => EMPTY);
+}
+
+/** Every app by its row; empty until the first read lands. */
+export function useApps(): AppRow[] {
+  return useSyncExternalStore(subscribe, () => apps, () => EMPTY);
 }
 
 /** Say the packages changed, so every reader reads them again. */

@@ -5,7 +5,7 @@
 // connected: the last that connected. A page told another connected stops, and connects again
 // when the user comes back to it.
 import { useEffect } from "react";
-import { act, picture, screen, seen, windowOf, type Screen } from "./act";
+import { act, borrow, finish, keepFocus, picture, pictures, screen, seen, windowOf, type Screen } from "./act";
 import { told } from "./cursor";
 import type { Act } from "./land";
 import { handsOf, watch, windows, type Opening } from "./windows";
@@ -20,8 +20,8 @@ const OPENED_MS = 900;
 /** A window closes, or comes to the front for its picture, within this. */
 const MOVED_MS = 400;
 
-type Mouse = { action: "move" | "click" | "double_click" | "right_click"; x: number; y: number } | { action: "scroll"; x: number; y: number; scroll_y: number };
-type Keyboard = { text: string; keys: string[] };
+type Mouse = { window: string } & ({ action: "move" | "click" | "double_click" | "right_click"; x: number; y: number } | { action: "scroll"; x: number; y: number; scroll_y: number });
+type Keyboard = { window: string; text: string; keys: string[] };
 type Asked =
   | { id: string; tool: "mouse"; call: Mouse }
   | { id: string; tool: "keyboard"; call: Keyboard }
@@ -73,17 +73,35 @@ function middle(at: HTMLElement | null): { x: number; y: number } {
   return box ? { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) } : { x: innerWidth / 2, y: innerHeight / 2 };
 }
 
+/** The agent's pointer at a window's middle, when the user sees that window there: over one that covers it, it would say that one. */
+function point(kind: "open" | "see" | "close", id: string, at: HTMLElement | null): void {
+  const spot = middle(at);
+  if (at?.contains(document.elementFromPoint(spot.x, spot.y))) told(kind, titleOf(id), spot);
+}
+
+/** Once what changed is on the screen: the frame it is drawn in, and the one after. */
+const painted = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
 /** What the window looks like now, as the server takes it: its words and controls, and its picture when asked. */
 async function look(id: string, image: boolean): Promise<Answered> {
   const at = windowOf(id);
   if (!at) return { screen: { landed: null, ...(await screen()) } };
-  told("see", titleOf(id), middle(at));
+  point("see", id, at);
   light(at);
   mark(at, "data-agent-seeing", SWEEP_MS);
   const [words] = await Promise.all([seen(at), wait(SWEEP_MS)]);
   if (!image) return { screen: { landed: null, ...words } };
-  // A picture is of what shows: the window comes to the front for it, and the one before goes back.
+  if (!pictures()) return { screen: { landed: null, ...words }, picture: null };
+  // A picture is of what shows: the window comes to the front for it, and the one before goes back. One in a
+  // workspace behind has nothing to fly past: its workspace shows for as long as the picture takes.
   const was = handsOf()?.raise(id) ?? null;
+  if (at.closest("[data-os-behind]")) {
+    handsOf()?.glance(id);
+    await painted();
+    const taken = await picture(at);
+    handsOf()?.glance(null);
+    return { screen: { landed: null, ...words }, picture: taken };
+  }
   await wait(MOVED_MS);
   const taken = await picture(at);
   mark(at, "data-agent-picture", SHUTTER_MS);
@@ -92,26 +110,37 @@ async function look(id: string, image: boolean): Promise<Answered> {
   return { screen: { landed: null, ...words }, picture: taken };
 }
 
+/** A window the agent opened brought over its others, behind the window the user is in. */
+function show(id: string): void {
+  const was = handsOf()?.raise(id);
+  if (was && was !== id) handsOf()?.raise(was);
+}
+
 async function answer(asked: Asked, send: (body: object) => void): Promise<Answered> {
   if (asked.tool === "mouse" || asked.tool === "keyboard") {
-    const one = actOf(asked.call);
-    light("x" in one ? (document.elementFromPoint(one.x, one.y)?.closest("[data-os-window]") ?? null) : document.querySelector("[data-os-window][data-focused]"));
-    const landed = await act(one);
-    return { screen: { landed: landed && landed.name, ...(await screen()) } };
+    const at = windowOf(asked.call.window);
+    if (!at) return { screen: { landed: null, ...(await screen()) } };
+    light(at);
+    if (at.hasAttribute("data-docked")) show(asked.call.window);
+    const { landed, left } = await act(at, actOf(asked.call));
+    return { screen: { landed: landed && landed.name, ...left } };
   }
   if (asked.tool === "see") return look(asked.call.window, asked.call.image);
   if (asked.tool === "open") {
+    // A window that opens with the focus in it leaves the user's where it was.
+    borrow((one) => one.closest("[data-docked]") !== null);
     const id = handsOf()?.open(asked.call) ?? null;
     await wait(OPENED_MS);
+    finish();
     if (!id) return { screen: { landed: null, ...(await screen()), id: null } };
     const at = windowOf(id);
-    told("open", titleOf(id), middle(at));
+    point("open", id, at);
     // The server finds the window by its row, so the list goes before the answer.
     send({ kind: "windows", windows: windows() });
     return { screen: { landed: null, ...(at ? await seen(at) : await screen()) } };
   }
   const at = windowOf(asked.call.window);
-  told("close", titleOf(asked.call.window), middle(at));
+  point("close", asked.call.window, at);
   // A window the user took over may hold their work: it stays open.
   if (!at?.hasAttribute("data-window-taken")) handsOf()?.close(asked.call.window);
   await wait(MOVED_MS);
@@ -161,6 +190,7 @@ async function listen(signal: AbortSignal): Promise<void> {
 export function useActs(): void {
   useEffect(() => {
     const gone = new AbortController();
+    keepFocus(gone.signal);
     let listening = false;
     const start = () => {
       if (listening || gone.signal.aborted) return;

@@ -11,7 +11,11 @@ from vasishta.world.apps.registry import Shown
 from vasishta.world.packages.install import located
 
 #: A package's page runs in an origin of its own, scripts and nothing else, wherever it is opened.
-SANDBOX = {"content-security-policy": "sandbox allow-scripts"}
+SANDBOX = {
+    "content-security-policy": "sandbox allow-scripts",
+    #: Asked for again each time, so a package installed anew is the one its window shows.
+    "cache-control": "no-cache",
+}
 
 
 @dataclass(frozen=True)

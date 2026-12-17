@@ -19,10 +19,10 @@ Every tool the agent has and what it is told about each, in its own words, taken
 | [grpc](world/grpc.md) | Send a gRPC call to an installed service, as its contract says: a name under types stands for that type's fields, and a name ending in ? may be left out. |
 | [install](world/install.md) | Install services from specs, one tool a batch, or .agent packages. |
 | [join](process/join.md) | Wait for your chats' answers: all, or the first with first. |
-| [keyboard](screen/keyboard.md) | Type or press keys where the focus is; answers the screen. |
-| [mouse](screen/mouse.md) | Move, click, double click, right click or scroll at a point of the user's desktop. |
+| [keyboard](screen/keyboard.md) | Type or press keys in one window of the user's desktop, where the last click in it landed; answers the window. |
+| [mouse](screen/mouse.md) | Move, click, double click, right click or scroll at a point of one window of the user's desktop. |
 | [new](process/new.md) | Move the work to a new chat; this one ends and stays whole. |
-| [open](screen/open.md) | Open what a pointer names in its window on the user's desktop, behind the window they use: a file, a chat, a message or result, a memory, a document, a timer, a window, or an app. |
+| [open](screen/open.md) | Open what a pointer names in its window on the user's desktop, in a workspace of your own: a file, a chat, a message or result, a memory, a document, a timer, a window, or an app. |
 | [ps](process/ps.md) | Your chats running now, and the windows open on the user's desktop. |
 | [python](sandbox/python.md) | Run Python in the sandbox; its working folder is scratch. |
 | [read](window/read.md) | A message's or an event's text by pointer; with none, this chat's table; with chat, that chat's table. |

@@ -9,8 +9,8 @@ from vasishta.computer_use.call import KeyboardCall, MouseCall, Screen
 from vasishta.computer_use.desktop import Desktop
 from vasishta.world.core.refusals import Refusal, Refused
 
-CLICK = MouseCall(action="click", x=10, y=20)
-TYPE = KeyboardCall(text="hi")
+CLICK = MouseCall(window="window#a1f3c0e2d9b4", action="click", x=10, y=20)
+TYPE = KeyboardCall(window="window#a1f3c0e2d9b4", text="hi")
 SCREEN = Screen(landed="Save", window="Calendar", text="Team lunch", controls=[])
 
 

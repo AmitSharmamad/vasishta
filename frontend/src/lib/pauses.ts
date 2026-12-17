@@ -1,19 +1,21 @@
-// What the chat waits on you for right now that reaches past the chat: the calls
-// held for your say when one of them changes the whole machine, with the chat's
-// own way to answer them. The server says which (`reaches` on the tool's traits:
+// What each open chat waits on you for right now: the calls held for your say, with
+// the chat's own way to answer them. One that changes the whole machine is asked in
+// the desktop's dialog alone. The server says which (`reaches` on the tool's traits:
 // a service or package in or out, the web's engine); everything else (a timer, a
-// webhook, a click or keys on the screen, a sign-in) is asked on its card alone.
+// webhook, a click or keys on the screen) is asked on the chat's card, and at the
+// desktop's corner while that card is not in view.
 // And the words of the two buttons every held call is answered with. A tiny external
 // store read through useSyncExternalStore, like installs.ts. Each open chat writes
 // its own pause while it is live and clears only its own once answered, so a chat
-// behind never takes away the dialog of another; the desktop draws the newest one
-// as a dialog (components/os/pause-window.tsx), the one place it is asked; the
-// chat's card only points to the dialog.
+// behind never takes away the dialog of another; the desktop draws the newest of
+// each kind (components/os/pause-window.tsx).
 import { useSyncExternalStore } from "react";
 import type { Entry } from "./chat-stream";
 import type { PermissionDecision } from "./permission";
 
 export type Pause = {
+  /** The chat that waits; null for one not named yet. */
+  chat: string | null;
   /** Which pause this is: a new key opens afresh. */
   key: string;
   entry: Extract<Entry, { kind: "permission" }>;
@@ -62,7 +64,8 @@ export function buttonsOf(call: { tool: string; args: unknown }): Buttons {
 const listeners = new Set<() => void>();
 /** The live pause of each open chat, by the chat that holds it, oldest first. */
 const live = new Map<string, Pause>();
-let state: Pause | null = null;
+const NONE: Pause[] = [];
+let state: Pause[] = [];
 
 function changed() {
   for (const listener of listeners) listener();
@@ -74,7 +77,7 @@ export function showPause(chat: string, next: Pause | null) {
   if (held?.key === next?.key && held?.entry === next?.entry) return;
   live.delete(chat);
   if (next) live.set(chat, next);
-  state = [...live.values()].pop() ?? null;
+  state = [...live.values()];
   changed();
 }
 
@@ -85,7 +88,8 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function usePause(): Pause | null {
-  return useSyncExternalStore(subscribe, () => state, () => null);
+/** Every chat's pause, oldest first. */
+export function usePauses(): Pause[] {
+  return useSyncExternalStore(subscribe, () => state, () => NONE);
 }
 

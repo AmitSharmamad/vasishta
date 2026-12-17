@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { SEGMENTED, segment } from "@/components/app/segmented";
 import { stillness } from "@/lib/appearance";
 import { Kbd } from "@/components/ui/kbd";
+import { windowOf } from "@/atty/act";
 import { CAP } from "@/atty/cursor";
 import { PointerChip } from "./pointers";
 import { Highlighted, JsonTree, parseJson, type Json } from "./code";
@@ -454,7 +455,7 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
     case "mouse":
       return (
         <InputBand label="Mouse" meta={text(a.action).replace("_", " ")}>
-          <MouseReplay action={text(a.action)} x={Number(a.x)} y={Number(a.y)} />
+          <MouseReplay action={text(a.action)} id={text(a.window)} x={Number(a.x)} y={Number(a.y)} />
           <div className="flex flex-wrap gap-2">
             <Token>
               x {text(a.x)} · y {text(a.y)}
@@ -1011,11 +1012,12 @@ function ReplayButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-/** A mouse act replayed on a sketch of the screen: the pointer travels to its point, then clicks, double clicks, opens a menu or scrolls. */
-function MouseReplay({ action, x, y }: { action: string; x: number; y: number }) {
+/** A mouse act replayed on a sketch of its window: the pointer travels to its point, then clicks, double clicks, opens a menu or scrolls. */
+function MouseReplay({ action, id, x, y }: { action: string; id: string; x: number; y: number }) {
   const { box, frame, replay } = useReplay(3, FRAME_MS);
-  // The act landed on this same desktop, so its point is a share of this window.
-  const screen = typeof window === "undefined" ? { width: x / MIDDLE, height: y / MIDDLE } : { width: window.innerWidth, height: window.innerHeight };
+  // Its point is a share of its window while that is open; of the desktop once it is closed.
+  const open = typeof window === "undefined" ? null : windowOf(id.slice(id.indexOf("#") + 1));
+  const screen = typeof window === "undefined" ? { width: x / MIDDLE, height: y / MIDDLE } : { width: open?.offsetWidth || window.innerWidth, height: open?.offsetHeight || window.innerHeight };
   const [left, top] = [Math.min(Math.max(x / screen.width, 0), 1), Math.min(Math.max(y / screen.height, 0), 1)];
   const moved = frame >= 1;
   const pressed = frame >= 2 && action !== "move" && action !== "scroll";

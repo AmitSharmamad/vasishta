@@ -41,7 +41,6 @@ import { appOf, catchLinks, routeOf, type Route } from "./links";
 import { DesktopOpen, WindowName, WindowShows, linkTo } from "./open";
 import { lookOf } from "@/themes";
 import { SNAP_NAMES, SnapLayouts, placesOf, type Snap } from "./snap-layouts";
-import { PANE_WIDTH } from "./agent-pane";
 
 type Shown = ({ title: string } & ({ page: ReactNode } | { app: DesktopAppData })) | null | "error";
 
@@ -49,8 +48,8 @@ type Shown = ({ title: string } & ({ page: ReactNode } | { app: DesktopAppData }
 /** How close to an edge a drag ends to snap there. */
 const EDGE = 12;
 
-/** A docked window's place: the agent's pane under its head and tabs (agent-pane.tsx). */
-const DOCKED = { top: 76, right: 12, bottom: 12, width: `calc(${PANE_WIDTH} - 24px)` };
+/** A docked window's place: the whole of its workspace, 12px from its edges. */
+const DOCKED = { top: 12, right: 12, bottom: 12, left: 12 };
 
 const SNAPPED: Record<Exclude<Snap, "free">, string> = {
   // Full screen fills the desktop edge to edge (square, no edge): the whole space is the work.
@@ -93,6 +92,10 @@ export function OsWindow({
   tiles,
   tile,
   onTake,
+  onGive,
+  onStop,
+  agent = "done",
+  asked,
   focused,
   onFocus,
   onTitle,
@@ -114,7 +117,7 @@ export function OsWindow({
   place: number;
   /** What the agent names it by (atty/windows.ts). */
   windowKey: string;
-  /** In the agent's pane (agent-pane.tsx): its place is the pane's, lit in the agent's blue. */
+  /** Opened by the agent: it fills the agent's workspace, its title bar says what the agent does. */
   docked?: boolean;
   /** Docked, and the user has taken it over: the agent's hands stay out of it. */
   taken?: boolean;
@@ -124,6 +127,14 @@ export function OsWindow({
   tile?: CSSProperties;
   /** The user's own press inside a docked window. */
   onTake?: () => void;
+  /** The window given back to the agent. */
+  onGive?: () => void;
+  /** The turn of the chat that opened it, ended. */
+  onStop?: () => void;
+  /** What that chat does now: its turn runs, it waits on the user, or neither. */
+  agent?: "working" | "waiting" | "done";
+  /** Where in the window a click waits for the user's say, from its corner. */
+  asked?: { x: number; y: number };
   focused: boolean;
   onFocus: () => void;
   onTitle: (title: string) => void;
@@ -138,7 +149,7 @@ export function OsWindow({
   onHide: () => void;
   onClose: () => void;
   /** A link to a chat, or one asked for in a fresh window: the desktop's to follow. */
-  onLeave: (route: Exclude<Route, { kind: "leave" }>, fresh: boolean) => void;
+  onLeave: (route: Exclude<Route, { kind: "leave" }>, fresh: boolean, windowKey: string) => void;
 }) {
   const { Minimise } = lookOf(usePrefs().theme.look).controls ?? Icons;
   const box = useRef<HTMLElement>(null);
@@ -153,8 +164,8 @@ export function OsWindow({
     // A flight already under way, or a window held at its tile, is let go first, so the window is
     // measured where it rests and never stays at the tile.
     el?.getAnimations().forEach((animation) => animation.cancel());
-    // A page in the background does not animate (the browser pauses it): no flight there.
-    if (!el || stillness() || document.visibilityState !== "visible") return Promise.resolve();
+    // A page in the background does not animate (the browser pauses it): no flight there, nor in a workspace behind.
+    if (!el || stillness() || document.visibilityState !== "visible" || el.closest("[data-os-behind]")) return Promise.resolve();
     const tile = tileOf(tileKey, place);
     if (!tile) {
       if (back) return Promise.resolve();
@@ -251,7 +262,7 @@ export function OsWindow({
       const target = `${next.pathname}${next.search}`;
       const route = routeOf(next);
       if (route.kind === "leave") return;
-      if (route.kind === "chat") return onLeave(route, false);
+      if (route.kind === "chat") return onLeave(route, false, windowKey);
       setTrail((t) =>
         replace
           ? { ...t, hrefs: t.hrefs.map((h, i) => (i === t.at ? target : h)) }
@@ -267,12 +278,12 @@ export function OsWindow({
       prefetch: () => {},
       bfcacheId: href,
     };
-  }, [href, onLeave]);
+  }, [href, onLeave, windowKey]);
 
   useEffect(() => {
     if (!body.current) return;
-    return catchLinks(body.current, (route, fresh) => (!fresh && owns(href, route) ? router.push(route.href) : onLeave(route, fresh)));
-  }, [router, onLeave, href]);
+    return catchLinks(body.current, (route, fresh) => (!fresh && owns(href, route) ? router.push(route.href) : onLeave(route, fresh, windowKey)));
+  }, [router, onLeave, href, windowKey]);
 
   // The desktop sends a window it raises to the address a link named.
   const sent = useRef(goTo?.n ?? 0);
@@ -362,7 +373,7 @@ export function OsWindow({
     const route = routeOf(new URL(to, window.location.origin));
     if (route.kind === "leave") return void window.open(to, "_blank", "noopener");
     if (!fresh && owns(href, route)) return router.push(route.href);
-    onLeave(route, fresh);
+    onLeave(route, fresh, windowKey);
   };
 
   const places = placesOf(tiles).filter((place) => place !== snap);
@@ -399,16 +410,18 @@ export function OsWindow({
         aria-label={title || "Window"}
         hidden={hidden}
         onPointerDownCapture={(e) => {
+          // The agent's own clicks are the page's (atty/land.ts) and never trusted; a person's are. Its window stays where it stands.
+          if (!e.isTrusted) return;
           onFocus();
-          // The agent's own clicks are the page's (atty/land.ts) and never trusted; a person's are.
-          if (docked && e.isTrusted) onTake?.();
+          // Its own buttons, Stop and Give back, are no press in the window.
+          if (docked && !(e.target as Element).closest("[data-agent-buttons]")) onTake?.();
         }}
         style={docked ? { zIndex: z, ...DOCKED } : tile ? { zIndex: z, ...tile } : snap === "free" ? { zIndex: z, left: spot.x, top: spot.y, ...size } : { zIndex: z }}
         className={cn(
           "absolute flex flex-col overflow-hidden rounded-[14px] border bg-card shadow-raised",
           "transition-[opacity,scale,translate] duration-300 ease-(--motion-ease) motion-reduce:transition-none",
           focused ? "border-foreground/15" : "border-border",
-          docked ? "rounded-lg ring-2 ring-(--agent)" : tile ? "" : snap === "free" ? "h-[min(640px,85%)] w-[min(880px,75%)] min-h-48 min-w-80" : SNAPPED[snap],
+          docked ? cn("rounded-lg outline-2", taken || agent === "done" ? "outline-transparent" : agent === "waiting" ? "outline-accent" : "outline-(--agent)") : tile ? "" : snap === "free" ? "h-[min(640px,85%)] w-[min(880px,75%)] min-h-48 min-w-80" : SNAPPED[snap],
           "max-md:inset-0! max-md:h-full! max-md:w-full! max-md:rounded-none max-md:border-0",
         )}
       >
@@ -452,14 +465,21 @@ export function OsWindow({
             ))}
           </nav>
           <span className="flex items-center justify-end gap-1">
-            {/* The agent's mark: on a docked window while it is the agent's, and on any window it is lit in (atty/listen.ts). */}
-            {taken ? null : (
-              <span
-                role="img"
-                aria-label="Vasishta is using this"
-                title="Vasishta is using this"
-                className={cn("mr-1 size-6 shrink-0 place-items-center text-(--agent) [[data-agent-lit]_&]:grid", docked ? "grid" : "hidden")}
-              >
+            {/* On a window the agent opened: what its chat does, and the one button for it. */}
+            {docked && (taken || agent !== "done") ? (
+              <span data-agent-buttons className="mr-1 flex items-center gap-2 text-ui whitespace-nowrap" aria-live="polite">
+                {taken ? null : <Icons.Rings aria-hidden className={cn("size-4", agent === "waiting" ? "text-accent" : "agent-breathe text-(--agent)")} />}
+                <span className={cn("max-md:hidden", agent === "waiting" && !taken ? "text-accent" : "text-muted-foreground")}>
+                  {taken ? "You have it" : agent === "waiting" ? "Waiting for you" : "Vasishta is working"}
+                </span>
+                <Button variant={taken ? "default" : "outline"} size="xs" onClick={taken ? onGive : onStop}>
+                  {taken ? "Give back" : "Stop"}
+                </Button>
+              </span>
+            ) : null}
+            {/* The agent's mark, on a window of the user's while it is lit in it (atty/listen.ts). */}
+            {docked ? null : (
+              <span role="img" aria-label="Vasishta is using this" title="Vasishta is using this" className="mr-1 hidden size-6 shrink-0 place-items-center text-(--agent) [[data-agent-lit]_&]:grid">
                 <Icons.Rings aria-hidden className="size-4" />
               </span>
             )}
@@ -525,6 +545,8 @@ export function OsWindow({
           </WindowName.Provider>
           </DesktopOpen.Provider>
         </div>
+        {/* Where the click that waits would land. */}
+        {asked ? <span aria-hidden className="pointer-events-none absolute z-20 size-12 -translate-1/2 rounded-full ring-4 ring-accent" style={{ left: asked.x, top: asked.y }} /> : null}
         {snap === "free" && !tile ? (
           <span aria-hidden data-os-resize onPointerDown={resize} className="absolute right-0 bottom-0 z-10 size-4 touch-none max-md:hidden" />
         ) : null}

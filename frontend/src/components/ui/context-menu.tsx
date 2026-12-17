@@ -5,6 +5,7 @@ import { Icons } from "@/lib/icons";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { Layer } from "@/lib/layer"
 
 function ContextMenu({
   ...props
@@ -16,7 +17,7 @@ function ContextMenuPortal({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Portal>) {
   return (
-    <ContextMenuPrimitive.Portal data-slot="context-menu-portal" {...props} />
+    <ContextMenuPrimitive.Portal container={React.use(Layer)} data-slot="context-menu-portal" {...props} />
   )
 }
 
@@ -36,7 +37,7 @@ function ContextMenuContent({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Content>) {
   return (
-    <ContextMenuPrimitive.Portal>
+    <ContextMenuPrimitive.Portal container={React.use(Layer)}>
       <ContextMenuPrimitive.Content
         data-slot="context-menu-content"
         className={cn(

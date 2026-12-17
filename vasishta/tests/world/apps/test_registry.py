@@ -5,7 +5,15 @@ from pathlib import Path
 
 from tests.conftest import Connection, Shop
 from tests.world.fakes import Embedder, Outcomes, Transaction, host_for
-from vasishta.world.apps.registry import APPS, FILE, App, load, registered, registered_at_boot
+from vasishta.world.apps.registry import (
+    APPS,
+    FILE,
+    HANDS_OFF,
+    App,
+    load,
+    registered,
+    registered_at_boot,
+)
 from vasishta.world.security.encryption import Encryption
 
 GALLERY = next(app for app in APPS if app.name == "Gallery")
@@ -24,6 +32,12 @@ def test_the_shipped_file_loads_as_the_desktop_exported_it() -> None:
     assert "pdf" in GALLERY.default_for
     assert all(set(app.default_for) <= set(app.opens) for app in APPS)
     assert all(app.control is None for app in APPS)
+
+
+def test_every_name_on_the_hands_off_list_is_an_apps() -> None:
+    shipped = (FILE.parents[1] / "packages" / "defaults").glob("*/manifest.json")
+    names = {json.loads(one.read_text())["name"] for one in shipped}
+    assert names | {app.name for app in APPS} >= HANDS_OFF
 
 
 def test_load_reads_any_file_of_apps(folder: Path) -> None:

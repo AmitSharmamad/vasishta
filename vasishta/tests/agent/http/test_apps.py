@@ -81,6 +81,7 @@ async def test_a_package_file_comes_down_sandboxed_and_nothing_else_does(
     page = await client.get("/apps/things/index.html")
     assert (page.status_code, page.content) == (200, PAGE)
     assert page.headers["content-security-policy"] == "sandbox allow-scripts"
+    assert page.headers["cache-control"] == "no-cache"
     assert page.headers["content-type"].startswith("text/html")
     script = await client.get("/apps/things/app.js")
     assert (script.status_code, script.content) == (200, SCRIPT)

@@ -15,6 +15,8 @@ from vasishta.host import Connections, Host
 from vasishta.world.core.refusals import Refused
 
 FILE = Path(__file__).with_name("apps.json")
+#: The apps the agent does not click or type in, by name: the user's list, never an app's own word.
+HANDS_OFF = frozenset(json.loads(Path(__file__).with_name("hands_off.json").read_text()))
 #: How a default package's entry names the desktop's own window: an address, not a file.
 ROUTE = "/"
 Origin = Literal["desktop", "package", "default"]

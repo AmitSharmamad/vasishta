@@ -39,8 +39,10 @@ import { useWide } from "@/components/chat/render/stage-card";
 import { Icons, type IconType } from "@/lib/icons";
 import { showFile, usePanelWidth, useViewer } from "@/lib/viewer";
 import { useInstall } from "@/lib/installs";
+import { useRunning } from "@/lib/processes";
+import { hashOf } from "@/lib/chat-stream";
 import { usePrefs } from "@/lib/prefs";
-import { usePause } from "@/lib/pauses";
+import { isGlobal, usePauses, type Pause } from "@/lib/pauses";
 import { Cursor } from "@/atty/cursor";
 import { newId, report, serve, showsOf, type Opening, type Shown } from "@/atty/windows";
 import { docHref } from "@/lib/search-url";
@@ -64,10 +66,9 @@ import { Switcher, type Choice } from "./switcher";
 import { DesktopOpen } from "./open";
 import { Menu, type MenuItem } from "@/components/app/menu";
 import { InstallPill, InstallWindow } from "./install-window";
-import { usePackages } from "./packages";
-import { AgentPane, PANE_WIDTH } from "./agent-pane";
+import { useApps, usePackages } from "./packages";
 import { packageFor, packageHref } from "./apps/open-with";
-import { PauseWindow } from "./pause-window";
+import { PauseCorner, PauseWindow } from "./pause-window";
 import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
 import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
@@ -75,14 +76,15 @@ import { OsWindow, appKeyOf } from "./window";
 import { lookOf, type Look } from "@/themes";
 import { tileAt, chatRoom } from "./tiles";
 import { stillness } from "@/lib/appearance";
+import { BEHIND, Numbers, Space, useBehind } from "./workspace";
 import { shortcutFor, shortcutOn } from "@/lib/shortcuts";
 import { photoOf } from "@/lib/wallpapers";
 import type { Snap } from "./snap-layouts";
 
 /** One window: where it opened, where it is now, and an address the desktop last sent it to. */
-/** A window: `key` names it to the agent (atty/windows.ts); `agent` when the agent's open opened it, `by` the
- *  chat that asked, `taken` once the user has taken it over in the agent's pane (agent-pane.tsx). */
-type Win = { id: number; key: string; agent?: boolean; by?: string; taken?: boolean; shows?: string | null; start: string; at: string; goTo?: { href: string; n: number }; z: number; hidden: boolean; title: string; name?: string; snap?: Snap };
+/** A window: `space` is the number of the workspace it stands in (workspace.tsx); `key` names it to the agent (atty/windows.ts); `agent` when the agent's open opened it, `by` the
+ *  chat that asked, `taken` while the user has it, from their press in it until they give it back. */
+type Win = { id: number; space: number; key: string; agent?: boolean; by?: string; taken?: boolean; shows?: string | null; start: string; at: string; goTo?: { href: string; n: number }; z: number; hidden: boolean; title: string; name?: string; snap?: Snap };
 
 /** The address a window opens on for what the agent's open found (atty/windows.ts); null when no app opens it. */
 function hrefOf(opening: Opening, packages: AppRow[]): string | null {
@@ -106,14 +108,47 @@ function hrefOf(opening: Opening, packages: AppRow[]): string | null {
   return hrefs[opening.chat ? "chat" : opening.kind] ?? null;
 }
 
+/** The app a window is of, by the name the server has it under; the first part of its address for a page of none. */
+function appNameOf(apps: AppRow[], at: string): string {
+  const win = windowOf(at);
+  const its = (row: AppRow) => windowOf(row.origin === "default" && row.entry ? row.entry : appAddress(row.name)) === win;
+  return (apps.find((row) => row.name === win) ?? apps.find(its))?.name ?? win;
+}
+
 /** Bring one window to the front, shown. */
 function raise(all: Win[], id: number): Win[] {
   const z = Math.max(0, ...all.map((w) => w.z)) + 1;
   return all.map((w) => (w.id === id ? { ...w, z, hidden: false } : w));
 }
 
-/** Every window minimised: the chat alone. */
-const minimised = (all: Win[]) => all.map((w) => ({ ...w, hidden: true }));
+/** Every window of the first workspace minimised: the chat alone. */
+const minimised = (all: Win[]) => all.map((w) => (w.space === 1 ? { ...w, hidden: true } : w));
+
+/** The window an app's address opens in: the app's own in this workspace, the one in front of several, else the user's
+ *  in another. The user's press never takes a window the agent works in, nor a press in one of those (`from`) the user's. */
+function windowFor(all: Win[], href: string, space: number, from?: Win): Win | undefined {
+  const its = (w: Win) => Boolean(w.agent && !w.taken);
+  const theirs = from !== undefined && its(from);
+  const mine = [...all].sort((a, b) => b.z - a.z).filter((w) => windowOf(w.at) === windowOf(href) && its(w) === theirs);
+  return mine.find((w) => w.space === space) ?? (theirs ? undefined : mine[0]);
+}
+
+/** The workspace the agent's windows of a chat stand in: the one it has, else the next number with no window. */
+function spaceFor(all: Win[], by: string | undefined): number {
+  const its = all.find((w) => w.agent && w.by === by);
+  if (its) return its.space;
+  let n = 2;
+  while (all.some((w) => w.space === n)) n += 1;
+  return n;
+}
+
+/** The window a held click or typing is for, as its call names it, and the point of a click; null for every other call. */
+function heldIn({ entry }: Pause): { key: string; at?: { x: number; y: number } } | null {
+  const one = entry.calls.find((call) => call.tool === "mouse" || call.tool === "keyboard");
+  const { window: named, x, y } = (one?.args ?? {}) as { window?: string; x?: number; y?: number };
+  if (!named) return null;
+  return { key: named.slice(named.indexOf("#") + 1), at: x === undefined || y === undefined ? undefined : { x, y } };
+}
 
 /** The Chats app's address for a chat to open or bring forward, or a new one (with `draft` in its box). */
 let commands = 0;
@@ -153,6 +188,29 @@ export function Desktop({
   /** The chat on the ground: the one it talks in, null while new, and how many New chat has begun there. */
   const [talk, setTalk] = useState<{ id: string | null; n: number }>({ id: null, n: 0 });
   const [wins, setWins] = useState<Win[]>([]);
+  /** The workspace in view. One whose last window closed is gone, and the first is in view again. */
+  const [space, setSpace] = useState(1);
+  if (space !== 1 && !wins.some((w) => w.space === space)) setSpace(1);
+  /** Another in view for a moment, for the agent's picture of a window there. */
+  const [glance, setGlance] = useState<number | null>(null);
+  const spaces = [...new Set([1, ...wins.map((w) => w.space)])].sort((a, b) => a - b);
+  const behind = (n: number) => n !== (glance ?? space);
+  useBehind();
+  const waiting = useWaiting(ground);
+  // What the chat waits on you for, as a dialog until hidden; Waiting on you brings it back.
+  const pauses = usePauses();
+  const pause = pauses.findLast((one) => one.entry.calls.some(isGlobal)) ?? null;
+  const [tucked, setTucked] = useState<string | null>(null);
+  const pauseShown = pause !== null && pause.key !== tucked;
+  /** The chats that wait on the user: for a held call's say, or, on the ground, for anything its card asks. */
+  const waits = new Set(pauses.flatMap((one) => (one.chat ? [one.chat] : [])));
+  if (talk.id && waiting?.closest("[data-os-ground]")) waits.add(talk.id);
+  const waitingIn = new Set(wins.flatMap((w) => (w.agent && w.by && waits.has(w.by) ? [w.space] : [])));
+  const runs = new Set(useRunning().map((row) => hashOf(row.chat)));
+  /** Those the agent works in now: a chat that opened a window there has its turn running. */
+  const working = new Set(wins.flatMap((w) => (w.agent && w.by && runs.has(w.by) ? [w.space] : [])));
+  const winsRef = useRef(wins);
+  const spaceRef = useRef(space);
   const [over, setOver] = useState<Over>("none");
   const [locked, setLocked] = useState(false);
   /** About Vasishta, or its makers, open from the system menu. */
@@ -165,15 +223,10 @@ export function Desktop({
   const split = viewer !== null && !viewer.mini;
   /** The stage's panel, docked on the right, takes its width from the windows. */
   const beside = split ? { right: panel } : undefined;
-  const waiting = useWaiting(ground);
   // The chat's install or uninstall: its window open until hidden or, once done, closed.
   const install = useInstall();
   const [placed, setPlaced] = useState<{ key: string; at: "hidden" | "closed" } | null>(null);
   const installAt = install ? (placed?.key === install.key ? placed.at : "open") : "closed";
-  // What the chat waits on you for, as a dialog until hidden; Waiting on you brings it back.
-  const pause = usePause();
-  const [tucked, setTucked] = useState<string | null>(null);
-  const pauseShown = pause !== null && pause.key !== tucked;
   const toggle = (to: Over) => setOver((o) => (o === to ? "none" : to));
 
   useEffect(() => {
@@ -188,31 +241,37 @@ export function Desktop({
   }, []);
   // The packages installed, as apps of the grid and the spotlight (packages.ts reads them again when one changes).
   const packages = usePackages();
+  const apps = useApps();
   const packaged: App[] = packages
     .filter((row) => row.entry)
     .map((row) => ({ href: `/apps/${encodeURIComponent(row.name)}`, label: packageLabel(row.name), Icon: PACKAGES[row.name] ?? Icons.AppGrid }));
 
   /** Follow a route: a chat swaps the ground; a page opens in its app's window
-   *  (sent there when `follow`, raised as it stands when not), or in a fresh one. */
+   *  (sent there when `follow`, raised as it stands when not), or in a fresh one. It opens in the
+   *  workspace it was asked in, `from`: the one in view, or the one behind where the agent pressed. */
   const go = useCallback(
-    (asked: Exclude<Route, { kind: "leave" }>, fresh = false, follow = true) => {
-      setOver("none");
+    (asked: Exclude<Route, { kind: "leave" }>, fresh = false, follow = true, from?: Win) => {
+      const here = from?.space ?? spaceRef.current;
+      if (here === spaceRef.current) setOver("none");
+      // A draft is sent at once only from the desktop's own search: a link in a window, which the agent can press, fills the box.
       // A chat opens in the Chats app: its window is told which, with a fresh count so the same
       // chat asked twice still comes forward (apps/chats.tsx reads the command).
       const route: Extract<Route, { kind: "window" }> =
-        asked.kind === "chat" ? { kind: "window", href: chatsCommand(asked.chat, asked.draft, asked.send) } : asked;
+        asked.kind === "chat" ? { kind: "window", href: chatsCommand(asked.chat, asked.draft, asked.send && !from) } : asked;
       if (asked.kind === "chat") follow = true;
+      const there = fresh ? undefined : windowFor(winsRef.current, route.href, here, from);
+      if (there && here === spaceRef.current) setSpace(there.space);
       setWins((all) => {
         // The Library's places are one window, as a file manager's are, and so are
         // Settings' pages: each walks between them (apps.ts windowOf). With several
         // windows of one app (two Chats windows), the one in front is told.
-        const open = fresh ? undefined : [...all].sort((a, b) => b.z - a.z).find((w) => windowOf(w.at) === windowOf(route.href));
+        const open = fresh ? undefined : windowFor(all, route.href, here, from);
         if (open) {
           const sent = follow && open.at !== route.href ? { href: route.href, n: (open.goTo?.n ?? 0) + 1 } : open.goTo;
           return raise(all.map((w) => (w.id === open.id ? { ...w, goTo: sent } : w)), open.id);
         }
         const id = Math.max(0, ...all.map((w) => w.id)) + 1;
-        return raise([...all, { id, key: newId(), start: route.href, at: route.href, z: 0, hidden: false, title: "" }], id);
+        return raise([...all, { id, space: here, key: newId(), agent: from?.agent && !from.taken, by: from?.by, start: route.href, at: route.href, z: 0, hidden: false, title: "" }], id);
       });
     },
     [],
@@ -222,7 +281,8 @@ export function Desktop({
     const route = routeOf(new URL(href, window.location.origin));
     if (route.kind !== "leave") go(route, false, false);
   };
-  const onLeave = useCallback((route: Exclude<Route, { kind: "leave" }>, fresh: boolean) => go(route, fresh), [go]);
+
+  const onLeave = useCallback((route: Exclude<Route, { kind: "leave" }>, fresh: boolean, key: string) => go(route, fresh, true, winsRef.current.find((w) => w.key === key)), [go]);
 
   /** A thing a chat shows, opened in its default app's window (apps/media.ts) and listed there. */
   const openWindow = useCallback<OpenWindow>(
@@ -262,7 +322,11 @@ export function Desktop({
     });
     return () => clearTimeout(handOver);
   }, [viewer, openWindow]);
-  const home = () => setWins(minimised);
+  /** The chat on the ground of the first workspace, alone. */
+  const home = () => {
+    setSpace(1);
+    setWins(minimised);
+  };
   /** Closing windows. Chats is the main app: its last window only hides, so its tabs and the
    *  chats running in them survive and come back from the dock as they were. */
   const closing = (all: Win[], gone: (w: Win) => boolean): Win[] => {
@@ -273,16 +337,19 @@ export function Desktop({
   };
 
   const order = [...wins].sort((a, b) => b.z - a.z);
+  /** The windows of the workspace in view: the bar, the switcher and the overview are of these alone. */
+  const here = wins.filter((w) => w.space === space);
+  const orderHere = order.filter((w) => w.space === space);
   const choices: Choice[] = [
-    ...order.filter((w) => !w.hidden).map((w) => ({ key: String(w.id), title: w.title || "…", app: appKeyOf(w.at), Icon: appFor(w.at).Icon })),
-    ...order.filter((w) => w.hidden).map((w) => ({ key: String(w.id), title: w.title || "…", app: appKeyOf(w.at), Icon: appFor(w.at).Icon })),
+    ...orderHere.filter((w) => !w.hidden).map((w) => ({ key: String(w.id), title: w.title || "…", app: appKeyOf(w.at), Icon: appFor(w.at).Icon })),
+    ...orderHere.filter((w) => w.hidden).map((w) => ({ key: String(w.id), title: w.title || "…", app: appKeyOf(w.at), Icon: appFor(w.at).Icon })),
   ];
   const choicesRef = useRef(choices);
   useEffect(() => {
     choicesRef.current = choices;
   });
 
-  useEffect(() => catchLinks(window, go), [go]);
+  useEffect(() => catchLinks(window, (route, fresh) => go(route.kind === "chat" ? { ...route, send: false } : route, fresh)), [go]);
   // How the desktop starts, read once from its address, which then clears: Chats only on the
   // chat the address names (/os?chat=, /os?draft=), else no window; then over it the app the
   // address asks for (/os?open=/manual, F1 from another page).
@@ -309,14 +376,15 @@ export function Desktop({
   /** New chat, from the bar, the menu or Ctrl Shift O, where you are: a new tab in the Chats
    *  window in front, else the chat on the ground begun again and the desktop shown. */
   const newChat = useCallback(() => {
-    const top = [...wins].sort((a, b) => b.z - a.z).find((w) => !w.hidden);
+    const top = [...wins].sort((a, b) => b.z - a.z).find((w) => !w.hidden && w.space === space);
     if (top && windowOf(top.at) === windowOf("/chats")) {
       go({ kind: "chat", chat: null, hash: "" });
       return;
     }
     setTalk((t) => (t.id ? { id: null, n: t.n + 1 } : t));
+    setSpace(1);
     setWins(minimised);
-  }, [wins, go]);
+  }, [wins, space, go]);
   useEffect(() => {
     // The desktop's shortcuts, from the one list (lib/shortcuts.ts), each asked at the press
     // whether it's on: the app's own (Settings, New chat, Manual) open here, as windows or a
@@ -411,7 +479,10 @@ export function Desktop({
     [go],
   );
 
-  const frontWin = order.find((w) => !w.hidden);
+  /** A workspace's windows standing side by side, in the order they opened: all in sight but one that fills the desktop. */
+  const tiledIn = (n: number) => (tiles ? wins.filter((w) => w.space === n && !w.hidden && !w.agent && w.snap !== "max") : []);
+  const tiled = tiledIn(1);
+  const frontWin = orderHere.find((w) => !w.hidden);
   // The top bar's "where": the window in front by its app and page, or the chat on the ground.
   const where = frontWin
     ? PLACES.some((p) => appOf(p.href) === appOf(frontWin.at))
@@ -420,27 +491,35 @@ export function Desktop({
         ? { app: "Settings", place: frontWin.title && frontWin.title !== "Settings" ? frontWin.title : "" }
         : { app: appFor(frontWin.at).label, place: frontWin.title && frontWin.title !== appFor(frontWin.at).label ? frontWin.title : "" }
     : null;
-  const front = frontWin?.id;
   const focus = (id: number) => setWins((all) => raise(all, id));
-  /** The windows in the agent's pane, as they opened, and the one on top of it. */
-  const docked = wins.filter((w) => w.agent && !w.hidden);
-  const paneFront = [...docked].sort((a, b) => b.z - a.z)[0]?.key ?? null;
-  /** The windows standing side by side, in the order they opened: all in sight but one that fills the desktop. */
-  const tiled = tiles ? wins.filter((w) => !w.hidden && !w.agent && w.snap !== "max") : [];
+  const front = frontWin?.id;
+  /** The newest question asked on a chat's card that is not in view: that chat behind the windows, or in another workspace. */
+  const inView = (one: Pause) => (one.chat === talk.id ? space === 1 && (!frontWin || tiled.length > 0) : !!frontWin && appOf(frontWin.at) === "chats");
+  const corner = pauses.findLast((one) => !one.entry.calls.some(isGlobal) && !inView(one)) ?? null;
+  const held = corner && heldIn(corner);
+  const cornerIn = held ? wins.find((w) => w.key === held.key) : undefined;
+  /** Where the question would land: the window it names, else the chat that asks. */
+  const showCorner = () => {
+    if (cornerIn) {
+      setSpace(cornerIn.space);
+      focus(cornerIn.id);
+    } else if (corner?.chat && corner.chat !== talk.id) go({ kind: "chat", chat: corner.chat, hash: "" });
+    else home();
+  };
   // The windows as the agent's open, see and close reach them: the list each render, the moves while mounted.
   const shownToAgent: Shown[] = order.map((w) => ({
       id: w.key,
-      app: appFor(w.at).label,
+      app: appNameOf(apps, w.at),
       shows: w.shows === undefined ? showsOf(w.at) : w.shows,
       title: itemName(w.at) || w.name || w.title || appFor(w.at).label,
       state: w.hidden ? "minimised" : w.id === front ? "front" : "open",
       opened_by: w.agent ? "agent" : "user",
   }));
   const packagesRef = useRef(packages);
-  const winsRef = useRef(wins);
   useEffect(() => {
     packagesRef.current = packages;
     winsRef.current = wins;
+    spaceRef.current = space;
     report(shownToAgent);
   });
   useEffect(() => {
@@ -456,34 +535,47 @@ export function Desktop({
         if (route?.kind !== "window") return null;
         const key = newId();
         setWins((all) => {
-          const was = [...all].sort((a, b) => b.z - a.z).find((w) => !w.hidden);
           const id = Math.max(0, ...all.map((w) => w.id)) + 1;
-          const made = { id, key, agent: true, by: opening.by ?? undefined, start: route.href, at: route.href, z: 0, hidden: false, title: "" };
-          const opened = raise([...all, made], id);
-          // Behind the window in front: it keeps the front, so the user's work stays where it was.
-          return was ? raise(opened, was.id) : opened;
+          const by = opening.by ?? undefined;
+          const made = { id, space: spaceFor(all, by), key, agent: true, by, start: route.href, at: route.href, z: 0, hidden: false, title: "" };
+          return raise([...all, made], id);
         });
         return key;
       },
       close: (key) => setWins((all) => closing(all, (w) => w.key === key)),
       raise: (key) => {
-        const was = [...winsRef.current].sort((a, b) => b.z - a.z).find((w) => !w.hidden)?.key ?? null;
+        const was = [...winsRef.current].sort((a, b) => b.z - a.z).find((w) => !w.hidden && w.space === spaceRef.current)?.key ?? null;
         setWins((all) => {
           const one = all.find((w) => w.key === key);
           return one ? raise(all, one.id) : all;
         });
         return was;
       },
+      glance: (key) => setGlance(key === null ? null : (winsRef.current.find((w) => w.key === key)?.space ?? null)),
     });
     return () => serve(null);
   }, []);
-  const running = (href: string) => wins.some((w) => appOf(w.at) === appOf(href));
+  // The focus stays with its workspace: what had it is left there, and has it again when the user is back.
+  const kept = useRef(new Map<number, HTMLElement>());
+  const left = useRef(space);
+  useEffect(() => {
+    if (left.current === space) return;
+    const on = document.activeElement;
+    if (on instanceof HTMLElement && on.closest("[data-os-behind]")) {
+      kept.current.set(left.current, on);
+      on.blur();
+    }
+    left.current = space;
+    const back = kept.current.get(space);
+    if (back?.isConnected) back.focus({ preventScroll: true });
+  }, [space]);
+  const running = (href: string) => here.some((w) => appOf(w.at) === appOf(href));
   /** The apps open in a window that the dock has no tile for, one each, in the order they opened. */
-  const opened = [...new Map(wins.filter((w) => !inSettings(w.at) && !DOCKED.has(appOf(w.at))).map((w) => [appOf(w.at), appFor(w.at)])).values()];
+  const opened = [...new Map(here.filter((w) => !inSettings(w.at) && !DOCKED.has(appOf(w.at))).map((w) => [appOf(w.at), appFor(w.at)])).values()];
   /** What a dock tile's right click offers for its app: the Library's tile stands for all its places.
    *  A window's own button (`one`) opens, minimises and closes that window. */
   const tileMenu = (href: string, label: string, one?: Win): MenuItem[] => {
-    const mine = (w: Win) => (label === "Library" ? PLACES.some((p) => appOf(p.href) === appOf(w.at)) : appOf(w.at) === appOf(href));
+    const mine = (w: Win) => w.space === space && (label === "Library" ? PLACES.some((p) => appOf(p.href) === appOf(w.at)) : appOf(w.at) === appOf(href));
     const some = !!one || wins.some(mine);
     const several = wins.filter(mine).length > 1;
     const just = (w: Win) => (one ? w.id === one.id : mine(w));
@@ -522,8 +614,8 @@ export function Desktop({
       <Icon />
     </DockTile>
   );
-  /** The windows of apps the dock does not keep: those the bar gives a button of their own. */
-  const unkept = wins.filter((w) => !KEPT.some((app) => windowOf(app.href) === windowOf(w.at)));
+  /** The windows of apps the dock does not keep, and the agent's: those the bar gives a button of their own. */
+  const unkept = here.filter((w) => w.agent || !KEPT.some((app) => windowOf(app.href) === windowOf(w.at)));
   /** Vasishta's bar: each app the dock keeps, in its place whether open or not, its windows behind it; then every other window in the order it opened. */
   const windows = (
     <Dock>
@@ -531,7 +623,7 @@ export function Desktop({
         <DockTile
           key={app.label}
           label={app.label}
-          running={wins.some((w) => windowOf(w.at) === windowOf(app.href))}
+          running={here.some((w) => windowOf(w.at) === windowOf(app.href))}
           front={!!frontWin && windowOf(frontWin.at) === windowOf(app.href)}
           onClick={() => open(app.href)}
           menu={tileMenu(app.href, app.label)}
@@ -543,8 +635,8 @@ export function Desktop({
       {unkept.map((w) => windowTile(w, appFor(w.at), true))}
     </Dock>
   );
-  /** The apps, inside the bar: each window by name from a tablet up, a tab an app on a phone. */
-  const apps = named ? windows : (
+  /** The bar's apps: each window by name from a tablet up, a tab an app on a phone. */
+  const dock = named ? windows : (
     <Dock>
       <DockTile
         label="Chats"
@@ -577,7 +669,7 @@ export function Desktop({
       <span className="mx-1 my-auto h-10 w-px bg-border max-md:hidden" aria-hidden />
       <DockTile
         label="Settings"
-        running={wins.some((w) => inSettings(w.at))}
+        running={here.some((w) => inSettings(w.at))}
         front={!!frontWin && inSettings(frontWin.at)}
         onClick={() => open("/admin/settings")}
         menu={tileMenu("/admin/settings", "Settings")}
@@ -611,7 +703,7 @@ export function Desktop({
           variant="ghost"
           size="sm"
           onClick={() => {
-            if (pause && !pauseShown) return setTucked(null);
+            if (tucked && pauses.some((one) => one.key === tucked)) return setTucked(null);
             home();
             waiting.scrollIntoView({ behavior: "smooth", block: "center" });
           }}
@@ -648,9 +740,10 @@ export function Desktop({
           onOpen={open}
           onChat={(id) => go({ kind: "chat", chat: id, hash: "" })}
           onApps={() => toggle("apps")}
-          onCloseAll={() => setWins((all) => closing(all, () => true))}
+          onCloseAll={() => setWins((all) => closing(all, (w) => w.space === space))}
           onLock={() => setLocked(true)}
         />
+        <Numbers all={spaces} at={space} working={working} waiting={waitingIn} onGo={setSpace} />
         {named ? (
           <>
             <Tooltip>
@@ -679,7 +772,7 @@ export function Desktop({
           </>
         ) : null}
         </span>
-        {apps}
+        {dock}
         {/* Where you are: the window in front, or the chat on the ground. The chat's name is
             its switcher: it opens your chats (history-menu.tsx), New chat first. */}
         {where ? (
@@ -707,66 +800,68 @@ export function Desktop({
         only={bare}
       >
       <div ref={ground} className="relative min-h-0 flex-1">
+        {/* Between the workspace in view and those behind: a press on the bare desktop ends here. */}
+        <span aria-hidden className="absolute inset-0" />
         {/* The console sizes itself to the viewport; on the desktop it fills this ground instead.
             Isolated, so its own sticky header stacks inside the ground, under every window. */}
         <main
           data-os-ground
+          data-os-behind={behind(1) ? "" : undefined}
+          aria-hidden={behind(1)}
           // A click on the desktop itself brings it forward: every window minimises, none closes,
-          // but the agent's pane keeps its windows, and windows beside the chat stay beside it.
-          onPointerDown={() => !tiled.length && wins.some((w) => !w.hidden && !w.agent) && setWins((all) => all.map((w) => (w.agent ? w : { ...w, hidden: true })))}
-          className="absolute inset-0 isolate flex flex-col transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none in-[:has(>*>[data-agent-pane][data-resizing])]:transition-none max-md:bottom-15 max-md:right-0! [&_.h-dvh]:h-full"
-          // The stage's panel takes its width from the chat too, as it does from the windows; so does the agent's pane.
-          style={tiled.length ? { right: chatRoom(docked.length ? PANE_WIDTH : split ? `${panel}px` : "0px") } : docked.length ? { right: PANE_WIDTH } : beside}
+          // but windows beside the chat stay beside it.
+          onPointerDown={() => !tiled.length && wins.some((w) => w.space === 1 && !w.hidden) && setWins(minimised)}
+          className={cn(
+            "absolute inset-0 isolate flex flex-col transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none max-md:bottom-15 max-md:right-0! [&_.h-dvh]:h-full",
+            behind(1) && BEHIND,
+          )}
+          // The stage's panel takes its width from the chat too, as it does from the windows.
+          style={tiled.length ? { right: chatRoom(split ? `${panel}px` : "0px") } : beside}
         >
           {/* The chat on the ground, as the Chats app draws a new one: it stays mounted under the windows. */}
           <EmbeddedChat key={talk.n} chat={null} models={models} prompt={prompt} onChat={(id) => setTalk((t) => ({ ...t, id }))} />
         </main>
 
         <span data-os-aura aria-hidden className="z-[5]" />
-        <div
-          className={cn(
-            "pointer-events-none absolute inset-0 z-10 isolate transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none max-md:bottom-15 [&>*]:pointer-events-auto",
-          )}
-          style={beside}
-        >
-          <AgentPane
-            tabs={docked.map((w) => ({ key: w.key, title: itemName(w.at) || w.name || w.title || appFor(w.at).label, app: appKeyOf(w.at), taken: Boolean(w.taken) }))}
-            front={paneFront}
-            waiting={waiting !== null}
-            onRaise={(key) => setWins((all) => raise(all, all.find((w) => w.key === key)!.id))}
-            onStop={() => {
-              for (const chat of new Set(docked.flatMap((w) => (w.by ? [w.by] : []))))
-                void fetch(`/api/agent/chats/${encodeURIComponent(chat)}/stop`, { method: "POST" }).catch(() => null);
-            }}
-            onWidth={(width) => ground.current?.style.setProperty("--agent-pane", width)}
-          />
-          {wins.map((w) => (
-            <OsWindow
-              key={w.id}
-              start={w.start}
-              goTo={w.goTo}
-              z={w.z}
-              hidden={w.hidden}
-              place={w.id}
-              windowKey={w.key}
-              docked={Boolean(w.agent) && !w.hidden}
-              taken={w.taken}
-              tiles={tiles && !w.agent}
-              tile={tiled.includes(w) ? tileAt(tiled.indexOf(w), tiled.length, docked.length ? PANE_WIDTH : "0px") : undefined}
-              onTake={() => !w.taken && setWins((all) => all.map((o) => (o.id === w.id ? { ...o, taken: true } : o)))}
-              focused={w.id === front}
-              onFocus={() => front !== w.id && focus(w.id)}
-              onTitle={(title) => setWins((all) => (all.some((o) => o.id === w.id && o.title !== title) ? all.map((o) => (o.id === w.id ? { ...o, title } : o)) : all))}
-              onName={(name) => setWins((all) => (all.some((o) => o.id === w.id && o.name !== name) ? all.map((o) => (o.id === w.id ? { ...o, name } : o)) : all))}
-              onShows={(shows) => setWins((all) => (all.some((o) => o.id === w.id && o.shows !== shows) ? all.map((o) => (o.id === w.id ? { ...o, shows } : o)) : all))}
-              onPlace={(at) => setWins((all) => (all.some((o) => o.id === w.id && o.at !== at) ? all.map((o) => (o.id === w.id ? { ...o, at } : o)) : all))}
-              onSnap={(snap) => setWins((all) => (all.some((o) => o.id === w.id && (o.snap ?? "free") !== snap) ? all.map((o) => (o.id === w.id ? { ...o, snap } : o)) : all))}
-              onHide={() => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, hidden: true } : o)))}
-              onClose={() => setWins((all) => closing(all, (o) => o.id === w.id))}
-              onLeave={onLeave}
-            />
-          ))}
-        </div>
+        {spaces.map((n) => {
+          const tiledHere = tiledIn(n);
+          return (
+            <Space key={n} n={n} behind={behind(n)} style={n === 1 ? beside : undefined}>
+              {wins
+                .filter((w) => w.space === n)
+                .map((w) => (
+                  <OsWindow
+                    key={w.id}
+                    start={w.start}
+                    goTo={w.goTo}
+                    z={w.z}
+                    hidden={w.hidden}
+                    place={w.id}
+                    windowKey={w.key}
+                    docked={Boolean(w.agent) && !w.hidden}
+                    taken={w.taken}
+                    onGive={() => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, taken: false } : o)))}
+                    onStop={() => w.by && void fetch(`/api/agent/chats/${encodeURIComponent(w.by)}/stop`, { method: "POST" }).catch(() => null)}
+                    agent={w.by && waits.has(w.by) ? "waiting" : w.by && runs.has(w.by) ? "working" : "done"}
+                    asked={corner && cornerIn?.id === w.id ? heldIn(corner)?.at : undefined}
+                    tiles={tiles && !w.agent}
+                    tile={tiledHere.includes(w) ? tileAt(tiledHere.indexOf(w), tiledHere.length, "0px") : undefined}
+                    onTake={() => !w.taken && setWins((all) => all.map((o) => (o.id === w.id ? { ...o, taken: true } : o)))}
+                    focused={w.id === front}
+                    onFocus={() => front !== w.id && focus(w.id)}
+                    onTitle={(title) => setWins((all) => (all.some((o) => o.id === w.id && o.title !== title) ? all.map((o) => (o.id === w.id ? { ...o, title } : o)) : all))}
+                    onName={(name) => setWins((all) => (all.some((o) => o.id === w.id && o.name !== name) ? all.map((o) => (o.id === w.id ? { ...o, name } : o)) : all))}
+                    onShows={(shows) => setWins((all) => (all.some((o) => o.id === w.id && o.shows !== shows) ? all.map((o) => (o.id === w.id ? { ...o, shows } : o)) : all))}
+                    onPlace={(at) => setWins((all) => (all.some((o) => o.id === w.id && o.at !== at) ? all.map((o) => (o.id === w.id ? { ...o, at } : o)) : all))}
+                    onSnap={(snap) => setWins((all) => (all.some((o) => o.id === w.id && (o.snap ?? "free") !== snap) ? all.map((o) => (o.id === w.id ? { ...o, snap } : o)) : all))}
+                    onHide={() => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, hidden: true } : o)))}
+                    onClose={() => setWins((all) => closing(all, (o) => o.id === w.id))}
+                    onLeave={onLeave}
+                  />
+                ))}
+            </Space>
+          );
+        })}
 
         {install && installAt === "open" ? (
           <InstallWindow
@@ -778,6 +873,7 @@ export function Desktop({
         ) : null}
 
         {pause && pauseShown ? <PauseWindow key={pause.key} pause={pause} onHide={() => setTucked(pause.key)} /> : null}
+        {corner && corner.key !== tucked ? <PauseCorner key={corner.key} pause={corner} onShow={cornerIn?.space === space ? null : showCorner} onHide={() => setTucked(corner.key)} /> : null}
 
         <Banner onOpen={open} />
 
@@ -785,7 +881,7 @@ export function Desktop({
           <Activities
             chat={chat}
             chats={chats}
-            wins={wins}
+            wins={here}
             onRaise={(id) => {
               focus(id);
               setOver("none");

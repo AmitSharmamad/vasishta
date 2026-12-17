@@ -57,6 +57,14 @@ class Expected(BaseModel):
     after: dict[str, JsonValue] = {}
 
 
+class Either(BaseModel):
+    """Several ways to do one thing, each a whole list of changes; any one of them is right."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    either: list[list[Expected]]
+
+
 class Happening(BaseModel):
     """What an app's test controls make happen from outside, once the agent's turn is over."""
 
@@ -139,7 +147,7 @@ class Task(BaseModel):
     #: What happens from outside after the turn, in order; the chat's next turn is waited for.
     happens: list[Happening] = []
     #: Every change the apps must show after the run.
-    expect: list[Expected] = []
+    expect: list[Expected | Either] = []
     #: How many changing calls a right run needs, by tool; a tool not named needs none.
     calls: dict[str, int] | None = None
     timers: list[Fires] = []

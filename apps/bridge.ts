@@ -10,10 +10,10 @@
 // The page says `ready` once it listens, and the window answers with its `mode`,
 // light or dark, then again at each change.
 // An `act` is the agent's click, typing or keys on this page, from the desktop: the
-// page lands it on itself (atty/land.ts) and answers what it landed on.
-import { land, type Act } from "@/atty/land";
+// page lands it on itself (atty/land.ts) and answers what it landed on. It lands without the
+// page's focus, which stays with the user; the page answers `focus` when it needs that first.
+import { receive, standIn, type Sent } from "@/atty/land";
 
-type Acted = { kind: "act"; act: Act };
 type Mode = { kind: "mode"; mode: string };
 type Answer = { kind: "answer"; id: number; status: number; body: string };
 
@@ -28,6 +28,7 @@ export function openOutside(href: string): void {
 
 /** Route the page's tool calls through its window, then say the page is ready. */
 export function bridged(): void {
+  standIn();
   const own = window.fetch.bind(window);
   window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -40,13 +41,13 @@ export function bridged(): void {
   };
   window.addEventListener("message", (event: MessageEvent) => {
     if (event.source !== parent) return;
-    const data = event.data as Partial<Answer> | Acted | Mode | null;
+    const data = event.data as Partial<Answer> | Sent | Mode | null;
     if (data?.kind === "mode") {
       document.documentElement.dataset.mode = data.mode;
       return;
     }
     if (data?.kind === "act") {
-      event.ports[0]?.postMessage(land(data.act));
+      event.ports[0]?.postMessage(receive(data));
       return;
     }
     if (data?.kind !== "answer" || typeof data.id !== "number") return;

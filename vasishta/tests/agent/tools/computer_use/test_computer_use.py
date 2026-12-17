@@ -19,6 +19,7 @@ from vasishta.computer_use.call import (
 from vasishta.computer_use.desktop import Sent
 from vasishta.computer_use.window import Window
 from vasishta.host import Host
+from vasishta.world.apps.registry import HANDS_OFF
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.security.encryption import Encryption
 
@@ -44,25 +45,76 @@ async def test_each_answers_the_screen_after_its_act(
 ) -> None:
     host = host_for(Embedder().app, encryption)
     page = host.desktop.connect(USER)
-    look = MouseCall(action="move", x=0, y=0)
+    await Window.kept(connection, USER, [PLAN])
+    look = MouseCall(window=PLAN.id, action="move", x=0, y=0)
     sending = mouse.mouse(host, connection, USER, look)
     seen, _ = await asyncio.gather(sending, answered(host, page))
     assert seen == SCREEN
-    typed = keyboard.keyboard(host, connection, USER, KeyboardCall(text="Team lunch"))
+    words = KeyboardCall(window=PLAN.id, text="Team lunch")
+    typed = keyboard.keyboard(host, connection, USER, words)
     seen, _ = await asyncio.gather(typed, answered(host, page))
     assert seen == SCREEN
 
 
+async def test_an_act_in_a_window_that_is_not_open_refuses_and_reaches_no_page(
+    encryption: Encryption, connection: Connection
+) -> None:
+    host = host_for(Embedder().app, encryption)
+    page = host.desktop.connect(USER)
+    click = MouseCall(window=PLAN.id, action="click", x=0, y=0)
+    with pytest.raises(Refused):
+        await mouse.mouse(host, connection, USER, click)
+    with pytest.raises(Refused):
+        await keyboard.keyboard(host, connection, USER, KeyboardCall(window=PLAN.id, text="hi"))
+    assert page.empty()
+
+
+async def test_an_app_on_the_hands_off_list_is_looked_at_and_never_worked(
+    encryption: Encryption, connection: Connection
+) -> None:
+    host = host_for(Embedder().app, encryption)
+    page = host.desktop.connect(USER)
+    click = MouseCall(window=PLAN.id, action="click", x=0, y=0)
+    for name in HANDS_OFF:
+        await Window.kept(connection, USER, [PLAN.model_copy(update={"app": name})])
+        with pytest.raises(Refused) as told:
+            await mouse.mouse(host, connection, USER, click)
+        assert name in told.value.message
+        with pytest.raises(Refused):
+            await keyboard.keyboard(host, connection, USER, KeyboardCall(window=PLAN.id, text="y"))
+        assert page.empty()
+        scroll = MouseCall(window=PLAN.id, action="scroll", x=0, y=0, scroll_y=9)
+        sending = mouse.mouse(host, connection, USER, scroll)
+        seen, _ = await asyncio.gather(sending, answered(host, page))
+        assert seen == SCREEN
+
+
+async def test_an_act_in_a_minimised_window_refuses_and_reaches_no_page(
+    encryption: Encryption, connection: Connection
+) -> None:
+    host = host_for(Embedder().app, encryption)
+    page = host.desktop.connect(USER)
+    hidden = PLAN.model_copy(update={"state": "minimised"})
+    await Window.kept(connection, USER, [hidden])
+    click = MouseCall(window=hidden.id, action="click", x=0, y=0)
+    with pytest.raises(Refused) as told:
+        await mouse.mouse(host, connection, USER, click)
+    assert "open it by its id" in told.value.message
+    with pytest.raises(Refused):
+        await keyboard.keyboard(host, connection, USER, KeyboardCall(window=hidden.id, text="y"))
+    assert page.empty()
+
+
 def test_a_move_and_a_scroll_only_look_and_every_other_act_does_not() -> None:
     for call in (
-        MouseCall(action="move", x=0, y=0),
-        MouseCall(action="scroll", x=0, y=0, scroll_y=9),
+        MouseCall(window=PLAN.id, action="move", x=0, y=0),
+        MouseCall(window=PLAN.id, action="scroll", x=0, y=0, scroll_y=9),
     ):
         assert mouse.looks(call)
     for action in ("click", "double_click", "right_click"):
-        call = MouseCall.model_validate({"action": action, "x": 0, "y": 0})
+        call = MouseCall.model_validate({"window": PLAN.id, "action": action, "x": 0, "y": 0})
         assert not mouse.looks(call)
-    assert not keyboard.never(KeyboardCall(keys=["Enter"]))
+    assert not keyboard.never(KeyboardCall(window=PLAN.id, keys=["Enter"]))
 
 
 async def test_see_refuses_a_picture_it_cannot_have_and_close_refuses_the_users_window(

@@ -16,7 +16,8 @@ import { buttonsOf, type Pause } from "@/lib/pauses";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ToolGlyph } from "@/components/chat/tool-icons";
-import { Folded } from "@/components/chat/wait-card";
+import { AskSentence, CallMark } from "@/components/chat/message";
+import { Folded, WaitCard } from "@/components/chat/wait-card";
 import { DialogWindow } from "./dialog-window";
 import { usePackages } from "./packages";
 
@@ -164,6 +165,48 @@ function useTimers(wanted: boolean): TimerRow[] {
     };
   }, [wanted]);
   return timers;
+}
+
+/** A chat's question asked at the desktop's corner, wherever the user is, while the chat's own card is not in view:
+ *  the same words and the same two buttons. Show goes to where it would land, or to the chat. */
+export function PauseCorner({ pause, onShow, onHide }: { pause: Pause; onShow: (() => void) | null; onHide: () => void }) {
+  const { calls } = pause.entry;
+  const only = calls.length === 1 ? calls[0]! : null;
+  const buttons = only ? buttonsOf(only) : { no: "Don't do any", yes: `Do all ${calls.length}`, deletes: false };
+  const reason = only ? text(argsOf(only.args).reason) : "";
+  const all = (decision: PermissionDecision) => pause.decide(calls.map(() => decision));
+  return (
+    <div role="region" aria-label="Vasishta is waiting for you" className="rise absolute top-16 right-4 z-30 w-[min(26rem,calc(100%-2rem))] rounded-lg shadow-raised ring-2 ring-accent">
+      <WaitCard
+        live={false}
+        glyph={only ? <CallMark tool={only.tool} args={only.args} /> : <Icons.AskPermission className="size-3.5" aria-hidden />}
+        who="Vasishta"
+        sentence={only ? <AskSentence tool={only.tool} args={only.args} /> : `wants to run ${calls.length} tool calls`}
+        aside={
+          <Button variant="ghost" size="icon-xs" aria-label="Hide" onClick={onHide}>
+            <Icons.Minimise />
+          </Button>
+        }
+        actions={
+          <>
+            {onShow ? (
+              <Button size="sm" variant="outline" onClick={onShow} className="mr-auto">
+                Show
+              </Button>
+            ) : null}
+            <Button size="sm" variant="ghost" onClick={() => all("reject")}>
+              {buttons.no}
+            </Button>
+            <Button size="sm" variant={buttons.deletes ? "destructive" : "default"} onClick={() => all("approve")}>
+              {buttons.yes}
+            </Button>
+          </>
+        }
+      >
+        {reason ? <Folded text={reason} className="text-ui" /> : null}
+      </WaitCard>
+    </div>
+  );
 }
 
 export function PauseWindow({ pause, onHide }: { pause: Pause; onHide: () => void }) {

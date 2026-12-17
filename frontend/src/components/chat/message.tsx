@@ -962,7 +962,7 @@ export function PermissionCard({
 }
 
 /** What a call acts on, as the card's one mark: the service's own, else the tool's glyph. */
-function CallMark({ tool, args }: { tool: string; args: unknown }) {
+export function CallMark({ tool, args }: { tool: string; args: unknown }) {
   const a = args !== null && typeof args === "object" ? (args as Record<string, unknown>) : {};
   const specs = tool === "install" || tool === "update" ? specsOf(a.specs) : [];
   const service =
@@ -977,7 +977,7 @@ function plainSentence(tool: string, args: unknown): string {
 }
 
 /** "wants to install spotify as rest": the call's own sentence, lower case after "wants to". */
-function AskSentence({ tool, args }: { tool: string; args: unknown }) {
+export function AskSentence({ tool, args }: { tool: string; args: unknown }) {
   const sentence = sentenceOf(tool, args, "ask");
   return (
     <>

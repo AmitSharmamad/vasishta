@@ -27,9 +27,11 @@ Key = Literal[
 class MouseCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
+    window: WindowPointer
     action: Literal["move", "click", "double_click", "right_click", "scroll"]
-    x: int = Field(ge=0)
-    y: int = Field(ge=0)
+    #: Below zero in a menu that opened past the window's edge.
+    x: int = Field(description="From the window's left edge, as its controls give it.")
+    y: int = Field(description="From the window's top edge.")
     scroll_y: int | None = Field(default=None, description="Down is positive.")
 
     @model_validator(mode="after")
@@ -43,6 +45,7 @@ class MouseCall(BaseModel):
 class KeyboardCall(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
+    window: WindowPointer
     text: str = ""
     keys: list[Key] = Field(
         default=[],
@@ -113,7 +116,7 @@ class Act(BaseModel):
 
 
 class Control(BaseModel):
-    """One thing on the screen that can be clicked or typed into, and the point to click it at."""
+    """One thing in a window that can be clicked or typed into, and its point in that window."""
 
     model_config = {"frozen": True}
 
@@ -126,19 +129,21 @@ class Control(BaseModel):
 
 
 class Screen(BaseModel):
-    """The desktop after an act, as the user sees it; after a see, the one window seen."""
+    """The window an act, an open or a see named, as it is now; after a close, the one in front."""
 
     model_config = {"frozen": True}
 
     #: The name of what the act landed on; none when nothing there took it.
     landed: str | None
-    #: The window in front, or the one opened or seen; none when no window is open.
+    #: The window's name; none when none is open.
     window: str | None
     #: The words the window shows.
     text: str
     controls: list[Control]
-    #: The window's id: the one opened or seen, else the one in front; none when none is open.
+    #: The window's id; none when none is open.
     id: WindowId | None = None
+    #: The user has taken the window over: nothing lands in it until they give it back.
+    taken: bool = False
     #: Where the picture of the window is kept, after a see that asked for one.
     picture: str | None = None
 
@@ -153,6 +158,7 @@ class Shown(BaseModel):
     model_config = {"frozen": True, "extra": "forbid"}
 
     id: str = Field(min_length=12, max_length=12)
+    #: The app's own name, as the registry has it, not the window's title.
     app: str
     #: What it shows, as its pointer: a file, a chat, a timer; none for an app's own page.
     shows: str | None

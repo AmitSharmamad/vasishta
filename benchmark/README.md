@@ -46,7 +46,7 @@ One line of `tasks.jsonl`:
 | `apps` | The test apps the task runs on, by their names in `world.json`. Each held call is then answered yes. |
 | `setup` | Calls made as the run's user before the ask. What they change is not graded. |
 | `happens` | What happens from outside after the turn, in order, through an app's test controls. |
-| `expect` | Every change the apps must show after the run. |
+| `expect` | Every change the apps must show after the run, in the words of the [changes](graders/changes/README.md) grader. |
 | `calls` | How many changing calls a right run needs, by tool. |
 | `timers`, `webhook`, `sheet`, `removed`, `updated` | The golden of `schedule`, `webhook`, `python`, `uninstall` and `update`. |
 
@@ -67,6 +67,8 @@ A document is named by its service and key, never by its id: the database makes 
 For a task with `apps`, before the ask: every test app is taken off the server, the task's own are put back with `POST /reset` and installed, the run's user is signed in, and `setup` is done. **A reset drops whatever was changed in that app.** After the turn each of `happens` is made to happen, and the turn the chat begins on it is followed to its end. The record then also holds each app's changes, and the user's timers and webhooks and the updated service, before and after.
 
 The test apps are the separate repository `apps`, in a folder beside this repository. They must be running and packed.
+
+The last 26 lines of `tasks.jsonl` are tasks of `apps/jobs/life`, under their own ids, each with all thirteen apps. Their asks and expected changes are as they are there; three that a pattern told there are told in words. What the answer should say, `says` there, is not graded.
 
 ## Grading
 

@@ -14,6 +14,7 @@ import { LOOK_NAMES, lookOf } from "@/themes";
 import { pointerVariables } from "./cursors";
 import "./os.css";
 import "@/themes/index.css";
+import "@/app/phone.css";
 
 const ubuntu = Ubuntu_Sans({ subsets: ["latin"], variable: "--os-sans", display: "swap" });
 const mono = Ubuntu_Sans_Mono({ subsets: ["latin"], variable: "--os-mono", display: "swap" });

@@ -1,0 +1,152 @@
+/* ── The phone ───────────────────────────────────────────────────────────────
+   The desktop on a screen narrower than 48rem (768px), the width the code already
+   calls a phone. Every rule sits inside that one condition, so a wider screen never
+   reads any of them. Loaded last (components/os/look.ts), over os.css and the themes.
+   Only where things sit and how large they are: what they do is the components'. */
+@media (width < 48rem) {
+  /* One bar: while an app is open its own bar is the only one, unless the agent waits on you. */
+  [data-os-desktop]:has([data-os-window]:not([hidden])) [data-os-bar]:not(:has(.gate-arrive)) {
+    height: 0 !important;
+    min-height: 0;
+    padding: 0 !important;
+  }
+  [data-os-desktop]:has([data-os-window]:not([hidden])) [data-os-bar]:not(:has(.gate-arrive)) > :not([data-os-dock]),
+  [data-os-desktop]:has([data-os-window]:not([hidden])) [data-os-bar]:not(:has(.gate-arrive)) > span > * {
+    display: none !important;
+  }
+  /* The notch above, the home bar below. */
+  [data-os-titlebar] {
+    height: calc(3rem + env(safe-area-inset-top)) !important;
+    padding-top: env(safe-area-inset-top);
+  }
+  [data-os-dock] {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)) !important;
+  }
+  [data-os-titlebar] button:is([aria-label="Back"], [aria-label="Close"]) {
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+  }
+  [data-os-titlebar] button[aria-label="Forward"] {
+    display: none;
+  }
+
+  /* The chat history opens under the tab row, so the button that closes it stays in reach. */
+  aside[aria-label="Chat history"] {
+    top: 3rem !important;
+    width: min(20rem, 85vw) !important;
+  }
+
+  /* What stands side by side on a desktop stands one above the other. */
+  [data-slot="resizable-panel-group"]:has(aside) {
+    flex-direction: column !important;
+  }
+  [data-slot="resizable-panel-group"]:has(aside) > [data-slot="resizable-panel"] {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: 0;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  [data-slot="resizable-panel-group"]:has(aside) > [data-slot="resizable-handle"] {
+    width: 100% !important;
+    height: 1px;
+    pointer-events: none;
+  }
+  [data-os-window-body] div:has(> aside[aria-label="Notes"]) {
+    flex-direction: column;
+  }
+  aside[aria-label="Notes"] {
+    width: 100% !important;
+    height: 38%;
+  }
+  [data-os-window-body] div:has(> nav[aria-label="Library"]) {
+    flex-direction: column;
+  }
+  [data-os-window-body] nav[aria-label="Library"] {
+    display: flex !important;
+    width: 100% !important;
+    max-height: 40%;
+  }
+  /* A service open in Applications takes the whole width; its Close goes back to the list. */
+  [data-os-window-body] section:has(+ section[aria-label="Service"]) {
+    display: none !important;
+  }
+
+  /* An app's places: a row across the top. The Library draws its own (frame.tsx). */
+  [data-os-window-body] div:has(> nav[aria-label="Places"].max-md\:hidden) {
+    flex-direction: column;
+  }
+  [data-os-window-body] div:not(:has(nav.md\:hidden)) > nav[aria-label="Places"].max-md\:hidden {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    overflow: auto hidden !important;
+    box-shadow: inset 0 -1px 0 var(--border) !important;
+  }
+  nav[aria-label="Places"].max-md\:hidden > button {
+    flex: none;
+    height: 2.5rem;
+    padding-inline: 0.75rem;
+    border-radius: 99px;
+  }
+  /* The filter, the sort and Grid or List on one line. */
+  [data-os-window-body] .flex-wrap:has([aria-label="Filter"]) {
+    flex-wrap: nowrap;
+  }
+  [data-os-window-body] .flex-wrap:has([aria-label="Filter"]) > span.flex-1 {
+    display: none;
+  }
+  [data-os-window-body] .flex-wrap > :has(> [aria-label="Filter"]) {
+    flex: 1;
+    width: auto !important;
+    min-width: 0;
+  }
+  [data-os-window-body] [aria-label="Filter"] {
+    width: 100%;
+  }
+
+  /* Safari zooms the page into any field written smaller than 16px. */
+  [data-os-desktop] :is(input, textarea, select) {
+    font-size: 16px !important;
+  }
+
+  /* The app grid: four to a row. */
+  [data-os-system] .grid[class*="minmax(9rem"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem 0;
+  }
+  [data-os-system] .grid[class*="minmax(9rem"] button {
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+  }
+  [data-os-system] .grid[class*="minmax(9rem"] [data-app-icon] {
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 1rem;
+  }
+  [data-os-system] .grid[class*="minmax(9rem"] button > span:last-child {
+    font-size: 0.75rem;
+  }
+
+  /* The lock screen's clock on one line, and a notice (banner.tsx) inside the screen. */
+  [data-os-desktop] .text-8xl {
+    font-size: clamp(3rem, 18vw, 6rem);
+    white-space: nowrap;
+  }
+  [data-os-desktop] [role="status"].absolute.z-50 {
+    right: 0.75rem;
+    left: 0.75rem !important;
+    width: auto !important;
+    translate: none !important;
+  }
+}
+
+/* A phone on its side: the tabs at the foot would cover the message box. */
+@media (width < 48rem) and (height < 30rem) {
+  [data-os-dock] {
+    display: none !important;
+  }
+  [data-os-desktop] .max-md\:bottom-15 {
+    bottom: 0 !important;
+  }
+}

@@ -1,4 +1,4 @@
-"""Keyboard: text typed or keys pressed on the user's desktop, and the screen after it."""
+"""Keyboard: text typed or keys pressed in a window of the user's desktop, and the window after."""
 
 from uuid import UUID
 
@@ -7,10 +7,14 @@ from pydantic import BaseModel
 
 from vasishta.agent.tools.traits import Traits
 from vasishta.computer_use.call import KeyboardCall, Screen
+from vasishta.computer_use.window import Window
 from vasishta.host import Host
 
 NAME = "keyboard"
-DESCRIPTION = "Type or press keys where the focus is; answers the screen."
+DESCRIPTION = (
+    "Type or press keys in one window of the user's desktop, where the last click in it landed; "
+    "answers the window."
+)
 
 
 def never(call: BaseModel) -> bool:
@@ -23,5 +27,5 @@ TRAITS = Traits(reads=never, sends_out=True, untrusted=True)
 async def keyboard[Row](
     host: Host, connection: AsyncConnection[Row], user_id: UUID, call: KeyboardCall
 ) -> Screen:
-    del connection
+    await Window.worked(connection, user_id, call.window, looks=False)
     return await host.desktop.send(user_id, NAME, call)

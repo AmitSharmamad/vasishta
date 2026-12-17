@@ -476,7 +476,7 @@ export type AppRow = {
   version: string | null;
   /** The file a package's window loads, under /apps/<name>/; the desktop's own apps have none. */
   entry: string | null;
-  origin: "desktop" | "package";
+  origin: "desktop" | "package" | "default";
   updated_at: string;
 };
 

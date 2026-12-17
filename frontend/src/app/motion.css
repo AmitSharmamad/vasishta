@@ -645,7 +645,7 @@
   .music-bar { animation: none; }
 }
 
-/* The agent at work on a window (atty/listen.ts, components/os/agent-pane.tsx). Its mark in the
+/* The agent at work on a window (atty/listen.ts, components/os/window.tsx). Its mark in the
    pane's head breathes while it works. A window it reads is swept once by a band of its blue, top
    to bottom; a picture of it is a shutter's flash. A window of the user's that it looks at or
    works in stays where it is and is lit in its blue, its mark in the title bar (os/window.tsx),

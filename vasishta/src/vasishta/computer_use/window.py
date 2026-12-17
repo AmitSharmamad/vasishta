@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from vasishta.computer_use.call import Shown, State
 from vasishta.pointers import WindowId, shown
+from vasishta.world.apps.registry import HANDS_OFF
 from vasishta.world.core.refusals import Refusal, Refused
 
 COLUMNS = "id, app, shows, title, state, opened_by, opened_at"
@@ -66,3 +67,17 @@ class Window(BaseModel):
             message = f"no window {shown('window', window)} is open: ps lists the windows open now"
             raise Refused(Refusal.MALFORMED_CALL, message)
         return cls.model_validate(row)
+
+    @classmethod
+    async def worked[Row](
+        cls, connection: AsyncConnection[Row], user_id: UUID, window: str, *, looks: bool
+    ) -> Self:
+        """The window an act is to land in; minimised it refuses, and hands off, all but a look."""
+        found = await cls.get(connection, user_id, window)
+        if found.app in HANDS_OFF and not looks:
+            message = f"{found.app} is the user's: open and see it, never click or type in it"
+            raise Refused(Refusal.NOT_ALLOWED, message)
+        if found.state == "minimised":
+            message = "the window is minimised: open it by its id first"
+            raise Refused(Refusal.NOT_ALLOWED, message)
+        return found
