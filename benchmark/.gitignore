@@ -1,5 +1,0 @@
-# What a run leaves behind: the sandbox's files, the outputs of code, installed apps, and each run's record.
-files/
-out/
-apps/
-runs/
