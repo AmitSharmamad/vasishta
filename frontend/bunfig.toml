@@ -1,0 +1,8 @@
+# bun test: the browser page every test renders into, and where coverage looks.
+[test]
+root = "./tests"
+preload = ["./tests/setup.ts"]
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = ["tests/**"]
+coverageReporter = ["text", "lcov"]
+coverageDir = "./coverage"

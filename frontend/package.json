@@ -7,7 +7,8 @@
     "build": "bun scripts/export-apps.ts && next build",
     "start": "next start",
     "lint": "eslint",
-    "apps:export": "bun scripts/export-apps.ts"
+    "apps:export": "bun scripts/export-apps.ts",
+    "test": "bun test --coverage"
   },
   "dependencies": {
     "@codemirror/lang-markdown": "^6.5.2",
@@ -57,7 +58,11 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@happy-dom/global-registrator": "^21.0.4",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/bun": "^1.5.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^20",
     "@types/react": "^19",
