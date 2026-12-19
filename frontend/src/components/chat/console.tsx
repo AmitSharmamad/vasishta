@@ -17,7 +17,7 @@
 // only through `rename`, so the move is expected and the turn in flight keeps
 // streaming. Any other change of address (a link, Back, New) mounts a fresh
 // console for the chat the address names.
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Page, PageBody, PageHeader } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
@@ -224,7 +224,7 @@ export function fold(prev: Entry[], event: AgentEvent): Entry[] {
       ];
     case "ask": {
       const last = prev[prev.length - 1];
-      const review = reviewOf(event.description);
+      const review = reviewOf(event.name, event.description);
       const call = {
         tool: event.name,
         args: event.call,
@@ -436,6 +436,8 @@ function ChatConsole({
       entries: fn(t.entries),
     }));
   const push = (entry: Entry) => setEntries((prev) => [...prev, entry]);
+  /** The same function from one draw to the next, so a step that has not changed is not drawn again. */
+  const openFile = useCallback((file: Attachment) => showFile(view, file), [view]);
 
   /** Whether the leaf follows the newest line; the pill is its inverse. */
   const follow = (on: boolean) => {
@@ -953,7 +955,7 @@ function ChatConsole({
         showJump={!atBottom}
         onJump={jump}
         empty={null}
-        onOpenFile={(file) => showFile(view, file)}
+        onOpenFile={openFile}
         sessionId={view}
         onReview={id && !busy && !thinking && wide ? () => setPref("showThoughts", true) : undefined}
       />

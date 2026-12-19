@@ -23,6 +23,11 @@ FOR_AUTHS = f"""
     SELECT {COLUMNS} FROM world.credentials
     WHERE auth_id = ANY(%s) AND user_id IS NOT DISTINCT FROM %s
 """
+USABLE = f"""
+    SELECT {COLUMNS} FROM world.credentials
+    WHERE auth_id = %s AND (user_id = %s OR user_id IS NULL)
+    ORDER BY user_id NULLS LAST LIMIT 1
+"""
 WRITE = f"""
     INSERT INTO world.credentials (auth_id, user_id, secret, expires_at, config)
     VALUES (%s, %s, %s, %s, %s)
@@ -111,6 +116,20 @@ class Credential(BaseModel):
             " WHERE auth_id = %s AND user_id IS NOT DISTINCT FROM %s"
         )
         row = await fetch(connection, query, (auth_id, user_id))
+        if row is None:
+            raise missing
+        return cls.model_validate(row)
+
+    @classmethod
+    async def usable[Row](
+        cls,
+        connection: AsyncConnection[Row],
+        auth_id: UUID,
+        user_id: UUID | None,
+        missing: Refused,
+    ) -> Self:
+        """The user's row for this auth, else the deployment's; neither raises what is short."""
+        row = await fetch(connection, USABLE, (auth_id, user_id))
         if row is None:
             raise missing
         return cls.model_validate(row)

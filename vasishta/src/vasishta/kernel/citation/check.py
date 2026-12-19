@@ -5,7 +5,7 @@ from uuid import UUID
 
 from psycopg import AsyncConnection
 from psycopg.rows import dict_row
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from vasishta.pointers import prefixed
 from vasishta.world.core.refusals import Refusal, Refused
@@ -29,6 +29,20 @@ class Document(BaseModel):
     key: str
     content: str
     hitl: bool
+
+
+class Summary(BaseModel):
+    """What every document's content holds whatever its plug wrote: one line saying what it is."""
+
+    summary: str
+
+
+def summary(document: Document) -> str:
+    """Its content's summary; a hand-written content with none, or not JSON, gives its key."""
+    try:
+        return Summary.model_validate_json(document.content).summary
+    except ValidationError:
+        return document.key
 
 
 class Cited(BaseModel):

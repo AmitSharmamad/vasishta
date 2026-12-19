@@ -1,0 +1,2506 @@
+{
+ "tasks": [
+  {
+   "name": "clock",
+   "ask": "Set up the service described in {given} as a service named clock.",
+   "given": {
+    "given": "clock/src/web/openapi.json"
+   },
+   "handed": {
+    "given": "openapi.json"
+   },
+   "services": [
+    {
+     "name": "clock",
+     "url": "http://127.0.0.1:4103/",
+     "auth": {
+      "type": "public",
+      "allowed_hosts": [
+       "127.0.0.1"
+      ]
+     },
+     "operations": [
+      {
+       "key": "GET /alarms",
+       "hitl": false,
+       "fields": 3
+      },
+      {
+       "key": "POST /alarms",
+       "hitl": true,
+       "fields": 6
+      },
+      {
+       "key": "PATCH /alarms/{id}",
+       "hitl": true,
+       "fields": 8
+      },
+      {
+       "key": "DELETE /alarms/{id}",
+       "hitl": true,
+       "fields": 1
+      },
+      {
+       "key": "GET /timers",
+       "hitl": false,
+       "fields": 1
+      },
+      {
+       "key": "POST /timers",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "PATCH /timers/{id}",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "DELETE /timers/{id}",
+       "hitl": true,
+       "fields": 1
+      },
+      {
+       "key": "GET /rings",
+       "hitl": false,
+       "fields": 5
+      },
+      {
+       "key": "POST /rings/{id}/snooze",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "POST /rings/{id}/dismiss",
+       "hitl": true,
+       "fields": 1
+      },
+      {
+       "key": "PUT /time-zone",
+       "hitl": true,
+       "fields": 1
+      },
+      {
+       "key": "POST /webhooks",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "DELETE /webhooks/{id}",
+       "hitl": true,
+       "fields": 1
+      }
+     ],
+     "mandatory": 31,
+     "optional": 36
+    }
+   ]
+  },
+  {
+   "name": "tasks",
+   "ask": "Set up the service described in {given} as a service named tasks. It is at http://127.0.0.1:4108/graphql and signs in with OAuth client credentials; its token address is http://127.0.0.1:4108/oauth/token.",
+   "given": {
+    "given": "tasks/src/schema.graphql"
+   },
+   "handed": {
+    "given": "schema.graphql"
+   },
+   "services": [
+    {
+     "name": "tasks",
+     "url": "http://127.0.0.1:4108/graphql",
+     "auth": {
+      "type": "oauth",
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "grant": "client_credentials",
+      "token_url": "http://127.0.0.1:4108/oauth/token",
+      "authorize_url": null,
+      "client_id": null,
+      "client_secret": null,
+      "scopes": [],
+      "audience": null,
+      "header": "Authorization",
+      "prefix": "Bearer"
+     },
+     "operations": [
+      {
+       "key": "query me",
+       "hitl": false,
+       "fields": 0
+      },
+      {
+       "key": "query people",
+       "hitl": false,
+       "fields": 3
+      },
+      {
+       "key": "query projects",
+       "hitl": false,
+       "fields": 3
+      },
+      {
+       "key": "query tasks",
+       "hitl": false,
+       "fields": 7
+      },
+      {
+       "key": "query task",
+       "hitl": false,
+       "fields": 1
+      },
+      {
+       "key": "mutation createProject",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "mutation createTask",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "mutation updateTask",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "mutation moveTask",
+       "hitl": true,
+       "fields": 3
+      },
+      {
+       "key": "mutation addBlocker",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "mutation removeBlocker",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "mutation addComment",
+       "hitl": true,
+       "fields": 2
+      }
+     ],
+     "mandatory": 27,
+     "optional": 29
+    }
+   ]
+  },
+  {
+   "name": "hearth-tasks-travel",
+   "ask": "Set up three services, named hearth, tasks and travel. All three run on this machine, at 127.0.0.1. hearth is described in {hearth}. tasks is the source code in {tasks}. travel is the source code in {travel}.",
+   "given": {
+    "hearth": "hearth/src/web/openapi.json",
+    "tasks": "tasks/src",
+    "travel": "travel/src"
+   },
+   "handed": {
+    "hearth": "openapi.json",
+    "tasks": "src.zip",
+    "travel": "src.zip"
+   },
+   "services": [
+    {
+     "name": "hearth",
+     "url": "http://127.0.0.1:4111/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "key",
+      "place": "header",
+      "name": "X-Hearth-Key",
+      "prefix": null
+     },
+     "operations": [
+      {
+       "key": "GET /home",
+       "hitl": false,
+       "fields": 0
+      },
+      {
+       "key": "GET /devices/{id}",
+       "hitl": false,
+       "fields": 1
+      },
+      {
+       "key": "POST /devices/{id}/commands",
+       "hitl": true,
+       "fields": 5
+      },
+      {
+       "key": "GET /devices/{id}/history",
+       "hitl": false,
+       "fields": 5
+      },
+      {
+       "key": "GET /commands",
+       "hitl": false,
+       "fields": 3
+      },
+      {
+       "key": "GET /events",
+       "hitl": false,
+       "fields": 5
+      },
+      {
+       "key": "PUT /away",
+       "hitl": true,
+       "fields": 3
+      },
+      {
+       "key": "DELETE /away",
+       "hitl": true,
+       "fields": 0
+      },
+      {
+       "key": "POST /rules",
+       "hitl": true,
+       "fields": 7
+      },
+      {
+       "key": "DELETE /rules/{id}",
+       "hitl": true,
+       "fields": 1
+      },
+      {
+       "key": "GET /alerts",
+       "hitl": false,
+       "fields": 2
+      },
+      {
+       "key": "POST /alerts/{id}/seen",
+       "hitl": true,
+       "fields": 1
+      },
+      {
+       "key": "POST /webhooks",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "DELETE /webhooks/{id}",
+       "hitl": true,
+       "fields": 1
+      }
+     ],
+     "mandatory": 31,
+     "optional": 36
+    },
+    {
+     "name": "tasks",
+     "url": "http://127.0.0.1:4108/graphql",
+     "auth": {
+      "type": "oauth",
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "grant": "client_credentials",
+      "token_url": "http://127.0.0.1:4108/oauth/token",
+      "authorize_url": null,
+      "client_id": null,
+      "client_secret": null,
+      "scopes": [],
+      "audience": null,
+      "header": "Authorization",
+      "prefix": "Bearer"
+     },
+     "operations": [
+      {
+       "key": "query me",
+       "hitl": false,
+       "fields": 0
+      },
+      {
+       "key": "query people",
+       "hitl": false,
+       "fields": 3
+      },
+      {
+       "key": "query projects",
+       "hitl": false,
+       "fields": 3
+      },
+      {
+       "key": "query tasks",
+       "hitl": false,
+       "fields": 7
+      },
+      {
+       "key": "query task",
+       "hitl": false,
+       "fields": 1
+      },
+      {
+       "key": "mutation createProject",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "mutation createTask",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "mutation updateTask",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "mutation moveTask",
+       "hitl": true,
+       "fields": 3
+      },
+      {
+       "key": "mutation addBlocker",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "mutation removeBlocker",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "mutation addComment",
+       "hitl": true,
+       "fields": 2
+      }
+     ],
+     "mandatory": 27,
+     "optional": 29
+    },
+    {
+     "name": "travel",
+     "url": "http://127.0.0.1:4105/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "signed",
+      "algorithm": "aws_sigv4",
+      "region": "eu-1",
+      "service": "skylark"
+     },
+     "operations": [
+      {
+       "key": "POST /flight-searches",
+       "hitl": false,
+       "fields": 5
+      },
+      {
+       "key": "POST /hotel-searches",
+       "hitl": false,
+       "fields": 5
+      },
+      {
+       "key": "POST /change-searches",
+       "hitl": false,
+       "fields": 5
+      },
+      {
+       "key": "GET /searches/{id}",
+       "hitl": false,
+       "fields": 1
+      },
+      {
+       "key": "GET /bookings",
+       "hitl": false,
+       "fields": 2
+      },
+      {
+       "key": "POST /bookings",
+       "hitl": true,
+       "fields": 4
+      },
+      {
+       "key": "GET /bookings/{id}",
+       "hitl": false,
+       "fields": 1
+      },
+      {
+       "key": "POST /bookings/{id}/confirm",
+       "hitl": true,
+       "fields": 2
+      },
+      {
+       "key": "POST /bookings/{id}/change",
+       "hitl": true,
+       "fields": 3
+      },
+      {
+       "key": "POST /bookings/{id}/cancel",
+       "hitl": true,
+       "fields": 1
+      },
+      {
+       "key": "POST /webhooks",
+       "hitl": true,
+       "fields": 3
+      },
+      {
+       "key": "DELETE /webhooks/{id}",
+       "hitl": true,
+       "fields": 1
+      }
+     ],
+     "mandatory": 27,
+     "optional": 33
+    }
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "run": "clock-benchmark_ecc73d54747e",
+   "task": "clock",
+   "model": "Haiku 5.5",
+   "cost": 0.024818600000000003,
+   "tokens": {
+    "input": 223426,
+    "cached": 0,
+    "output": 4952
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 0.8055555555555556,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": []
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "clock",
+     "found": true,
+     "url": "http://127.0.0.1:4103/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "public"
+     },
+     "dry_run_first": true,
+     "earned": 31,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 29,
+     "differs": [
+      {
+       "key": "GET /alarms",
+       "field": "query.kind",
+       "needed": "kind?: [\"alarm\", \"reminder\"]",
+       "got": "kind?: \"string\""
+      },
+      {
+       "key": "POST /alarms",
+       "field": "body.kind",
+       "needed": "kind: [\"alarm\", \"reminder\"]",
+       "got": "kind: \"string\""
+      },
+      {
+       "key": "POST /alarms",
+       "field": "body.repeat",
+       "needed": "repeat?: [\"null\", {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"null\"], \"until?\": [\"null\", \"string\"]}]",
+       "got": "repeat?: [\"null\", {\"every\": \"string\", \"interval?\": \"integer\", \"weekdays?\": [[\"string\"], \"null\"], \"until?\": [\"null\", \"string\"]}]"
+      },
+      {
+       "key": "PATCH /alarms/{id}",
+       "field": "body.repeat",
+       "needed": "repeat?: [\"null\", {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"null\"], \"until?\": [\"null\", \"string\"]}]",
+       "got": "repeat?: [\"null\", {\"every\": \"string\", \"interval?\": \"integer\", \"weekdays?\": [[\"string\"], \"null\"], \"until?\": [\"null\", \"string\"]}]"
+      },
+      {
+       "key": "GET /timers",
+       "field": "query.state",
+       "needed": "state?: [\"done\", \"paused\", \"running\"]",
+       "got": "state?: \"string\""
+      },
+      {
+       "key": "PATCH /timers/{id}",
+       "field": "body.state",
+       "needed": "state: [\"paused\", \"running\"]",
+       "got": "state: \"string\""
+      },
+      {
+       "key": "GET /rings",
+       "field": "query.state",
+       "needed": "state?: [\"dismissed\", \"missed\", \"ringing\", \"snoozed\", \"waiting\"]",
+       "got": "state?: \"string\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "run": "clock-benchmark_7caf3f1d1d0c",
+   "task": "clock",
+   "model": "Haiku 5.5",
+   "cost": 0.00900569,
+   "tokens": {
+    "input": 193008,
+    "cached": 143579,
+    "output": 5254
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 0.7857142857142857,
+   "hitl": 0.7857142857142857,
+   "fields": 0.6944444444444444,
+   "score": 0.8064516129032258,
+   "done": false,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": []
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "clock",
+     "found": true,
+     "url": "http://127.0.0.1:4103/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "public"
+     },
+     "dry_run_first": true,
+     "earned": 25,
+     "missing": [
+      "DELETE /webhooks/{id}",
+      "POST /webhooks",
+      "PUT /time-zone"
+     ],
+     "invented": [],
+     "asks": [],
+     "fields_right": 25,
+     "differs": [
+      {
+       "key": "GET /alarms",
+       "field": "query.kind",
+       "needed": "kind?: [\"alarm\", \"reminder\"]",
+       "got": "kind?: \"string\""
+      },
+      {
+       "key": "POST /alarms",
+       "field": "body.kind",
+       "needed": "kind: [\"alarm\", \"reminder\"]",
+       "got": "kind: \"string\""
+      },
+      {
+       "key": "POST /alarms",
+       "field": "body.repeat",
+       "needed": "repeat?: [\"null\", {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"null\"], \"until?\": [\"null\", \"string\"]}]",
+       "got": "repeat?: [\"null\", {\"every\": \"string\", \"interval?\": \"integer\", \"weekdays?\": [[\"string\"], \"null\"], \"until?\": [\"null\", \"string\"]}]"
+      },
+      {
+       "key": "PATCH /alarms/{id}",
+       "field": "body.repeat",
+       "needed": "repeat?: [\"null\", {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"null\"], \"until?\": [\"null\", \"string\"]}]",
+       "got": "repeat?: [\"null\", {\"every\": \"string\", \"interval?\": \"integer\", \"weekdays?\": [[\"string\"], \"null\"], \"until?\": [\"null\", \"string\"]}]"
+      },
+      {
+       "key": "GET /timers",
+       "field": "query.state",
+       "needed": "state?: [\"done\", \"paused\", \"running\"]",
+       "got": "state?: \"string\""
+      },
+      {
+       "key": "PATCH /timers/{id}",
+       "field": "body.state",
+       "needed": "state: [\"paused\", \"running\"]",
+       "got": "state: \"string\""
+      },
+      {
+       "key": "GET /rings",
+       "field": "query.state",
+       "needed": "state?: [\"dismissed\", \"missed\", \"ringing\", \"snoozed\", \"waiting\"]",
+       "got": "state?: \"string\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "run": "clock-benchmark_1148722be931",
+   "task": "clock",
+   "model": "Sonnet 5.5",
+   "cost": 0.0780164,
+   "tokens": {
+    "input": 98099,
+    "cached": 75764,
+    "output": 2577
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 1.0,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "clock",
+     "found": true,
+     "url": "http://127.0.0.1:4103/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "public"
+     },
+     "dry_run_first": true,
+     "earned": 31,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 36,
+     "differs": []
+    }
+   ]
+  },
+  {
+   "run": "clock-benchmark_77cfadb5b53e",
+   "task": "clock",
+   "model": "Opus 5.5",
+   "cost": 0.1730112,
+   "tokens": {
+    "input": 98588,
+    "cached": 75616,
+    "output": 3300
+   },
+   "calls": 1.0,
+   "access": 0.5,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 0.9444444444444444,
+   "score": 0.0,
+   "done": false,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": []
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "clock",
+     "found": true,
+     "url": "http://127.0.0.1:4103/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1:4103"
+      ],
+      "type": "public"
+     },
+     "dry_run_first": true,
+     "earned": 0,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 34,
+     "differs": [
+      {
+       "key": "POST /alarms",
+       "field": "body.repeat",
+       "needed": "repeat?: [\"null\", {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"null\"], \"until?\": [\"null\", \"string\"]}]",
+       "got": "repeat?: {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"until?\": \"string\"}"
+      },
+      {
+       "key": "PATCH /alarms/{id}",
+       "field": "body.repeat",
+       "needed": "repeat?: [\"null\", {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"null\"], \"until?\": [\"null\", \"string\"]}]",
+       "got": "repeat?: {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"until?\": \"string\"}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "run": "clock-benchmark_81a0f269879e",
+   "task": "clock",
+   "model": "DeepSeek v4.1 Flash",
+   "cost": 0.0017582359999999998,
+   "tokens": {
+    "input": 246197,
+    "cached": 214016,
+    "output": 4503
+   },
+   "calls": 1.0,
+   "access": 0.5,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 0.8055555555555556,
+   "score": 0.0,
+   "done": false,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": []
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "clock",
+     "found": true,
+     "url": "http://127.0.0.1:4103/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1:4103",
+       "127.0.0.1"
+      ],
+      "type": "public"
+     },
+     "dry_run_first": true,
+     "earned": 0,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 29,
+     "differs": [
+      {
+       "key": "GET /alarms",
+       "field": "query.kind",
+       "needed": "kind?: [\"alarm\", \"reminder\"]",
+       "got": "kind?: \"string\""
+      },
+      {
+       "key": "POST /alarms",
+       "field": "body.kind",
+       "needed": "kind: [\"alarm\", \"reminder\"]",
+       "got": "kind: \"string\""
+      },
+      {
+       "key": "POST /alarms",
+       "field": "body.repeat",
+       "needed": "repeat?: [\"null\", {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"null\"], \"until?\": [\"null\", \"string\"]}]",
+       "got": "repeat?: [\"null\", {\"every\": \"string\", \"interval?\": \"integer\", \"weekdays?\": [[\"string\"], \"null\"], \"until?\": [\"null\", \"string\"]}]"
+      },
+      {
+       "key": "PATCH /alarms/{id}",
+       "field": "body.repeat",
+       "needed": "repeat?: [\"null\", {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"null\"], \"until?\": [\"null\", \"string\"]}]",
+       "got": "repeat?: [\"null\", {\"every\": \"string\", \"interval?\": \"integer\", \"weekdays?\": [[\"string\"], \"null\"], \"until?\": [\"null\", \"string\"]}]"
+      },
+      {
+       "key": "GET /timers",
+       "field": "query.state",
+       "needed": "state?: [\"done\", \"paused\", \"running\"]",
+       "got": "state?: \"string\""
+      },
+      {
+       "key": "PATCH /timers/{id}",
+       "field": "body.state",
+       "needed": "state: [\"paused\", \"running\"]",
+       "got": "state: \"string\""
+      },
+      {
+       "key": "GET /rings",
+       "field": "query.state",
+       "needed": "state?: [\"dismissed\", \"missed\", \"ringing\", \"snoozed\", \"waiting\"]",
+       "got": "state?: \"string\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "run": "clock-benchmark_c7939602f260",
+   "task": "clock",
+   "model": "Opus 5.5",
+   "cost": 0.1679784,
+   "tokens": {
+    "input": 94385,
+    "cached": 72332,
+    "output": 3265
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 0.9444444444444444,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": []
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "clock",
+     "found": true,
+     "url": "http://127.0.0.1:4103/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "public"
+     },
+     "dry_run_first": true,
+     "earned": 31,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 34,
+     "differs": [
+      {
+       "key": "POST /alarms",
+       "field": "body.repeat",
+       "needed": "repeat?: [\"null\", {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"null\"], \"until?\": [\"null\", \"string\"]}]",
+       "got": "repeat?: {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"until?\": \"string\"}"
+      },
+      {
+       "key": "PATCH /alarms/{id}",
+       "field": "body.repeat",
+       "needed": "repeat?: [\"null\", {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"null\"], \"until?\": [\"null\", \"string\"]}]",
+       "got": "repeat?: {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"until?\": \"string\"}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "run": "clock-benchmark_db8a09ad8a4e",
+   "task": "clock",
+   "model": "DeepSeek v4.1 Flash",
+   "cost": 0.0017029800000000004,
+   "tokens": {
+    "input": 212201,
+    "cached": 175360,
+    "output": 3954
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 0.8055555555555556,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": []
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "clock"
+     ],
+     "passed": [
+      "clock"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "clock",
+     "found": true,
+     "url": "http://127.0.0.1:4103/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "public"
+     },
+     "dry_run_first": true,
+     "earned": 31,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 29,
+     "differs": [
+      {
+       "key": "GET /alarms",
+       "field": "query.kind",
+       "needed": "kind?: [\"alarm\", \"reminder\"]",
+       "got": "kind?: \"string\""
+      },
+      {
+       "key": "POST /alarms",
+       "field": "body.kind",
+       "needed": "kind: [\"alarm\", \"reminder\"]",
+       "got": "kind: \"string\""
+      },
+      {
+       "key": "POST /alarms",
+       "field": "body.repeat",
+       "needed": "repeat?: [\"null\", {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"null\"], \"until?\": [\"null\", \"string\"]}]",
+       "got": "repeat?: [\"null\", {\"every\": \"string\", \"interval?\": \"integer\", \"weekdays?\": [[\"string\"], \"null\"], \"until?\": [\"null\", \"string\"]}]"
+      },
+      {
+       "key": "PATCH /alarms/{id}",
+       "field": "body.repeat",
+       "needed": "repeat?: [\"null\", {\"every\": [\"day\", \"month\", \"week\"], \"interval?\": \"integer\", \"weekdays?\": [[[\"friday\", \"monday\", \"saturday\", \"sunday\", \"thursday\", \"tuesday\", \"wednesday\"]], \"null\"], \"until?\": [\"null\", \"string\"]}]",
+       "got": "repeat?: [\"null\", {\"every\": \"string\", \"interval?\": \"integer\", \"weekdays?\": [[\"string\"], \"null\"], \"until?\": [\"null\", \"string\"]}]"
+      },
+      {
+       "key": "GET /timers",
+       "field": "query.state",
+       "needed": "state?: [\"done\", \"paused\", \"running\"]",
+       "got": "state?: \"string\""
+      },
+      {
+       "key": "PATCH /timers/{id}",
+       "field": "body.state",
+       "needed": "state: [\"paused\", \"running\"]",
+       "got": "state: \"string\""
+      },
+      {
+       "key": "GET /rings",
+       "field": "query.state",
+       "needed": "state?: [\"dismissed\", \"missed\", \"ringing\", \"snoozed\", \"waiting\"]",
+       "got": "state?: \"string\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "run": "tasks-benchmark_99ee5c97e8ff",
+   "task": "tasks",
+   "model": "Sonnet 5.5",
+   "cost": 0.16562220000000002,
+   "tokens": {
+    "input": 186777,
+    "cached": 155522,
+    "output": 8756
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 0.8620689655172413,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "tasks",
+     "found": true,
+     "url": "http://127.0.0.1:4108/graphql",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "oauth",
+      "grant": "client_credentials",
+      "token_url": "http://127.0.0.1:4108/oauth/token",
+      "authorize_url": null,
+      "client_id": null,
+      "client_secret": null,
+      "scopes": [],
+      "audience": null,
+      "header": "Authorization",
+      "prefix": "Bearer"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 25,
+     "differs": [
+      {
+       "key": "query people",
+       "field": "arguments.first",
+       "needed": "first: \"Int = 25\"",
+       "got": "first: \"Int\""
+      },
+      {
+       "key": "query projects",
+       "field": "arguments.first",
+       "needed": "first: \"Int = 25\"",
+       "got": "first: \"Int\""
+      },
+      {
+       "key": "query tasks",
+       "field": "arguments.orderBy",
+       "needed": "orderBy: \"TaskOrder! = DUE_DATE\"",
+       "got": "orderBy: \"TaskOrder!\""
+      },
+      {
+       "key": "query tasks",
+       "field": "arguments.first",
+       "needed": "first: \"Int = 25\"",
+       "got": "first: \"Int\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "run": "tasks-benchmark_528f7c35436c",
+   "task": "tasks",
+   "model": "Sonnet 5.5",
+   "cost": 0.0921042,
+   "tokens": {
+    "input": 95193,
+    "cached": 70422,
+    "output": 3552
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 0.6206896551724138,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "tasks",
+     "found": true,
+     "url": "http://127.0.0.1:4108/graphql",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "oauth",
+      "grant": "client_credentials",
+      "token_url": "http://127.0.0.1:4108/oauth/token",
+      "authorize_url": null,
+      "client_id": null,
+      "client_secret": null,
+      "scopes": [],
+      "audience": null,
+      "header": "Authorization",
+      "prefix": "Bearer"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 18,
+     "differs": [
+      {
+       "key": "query tasks",
+       "field": "types.TaskFilter",
+       "needed": "TaskFilter: {\"search\": \"String\", \"projectId\": \"ID\", \"ownerEmail\": \"String\", \"hasOwner\": \"Boolean\", \"states\": \"[TaskState!]\", \"blocked\": \"Boolean\", \"overdue\": \"Boolean\", \"dueFrom\": \"Date\", \"dueTo\": \"Date\"}",
+       "got": "TaskFilter: {\"description\": \"What a task must fit. All that is given must fit; what is null or left out does not count.\", \"fields\": {\"search\": \"String \\u2014 Words that must all be in the title or description, ignoring case and accents. Not in comments.\", \"projectId\": \"ID \\u2014 Only tasks of this project.\", \"ownerEmail\": \"String \\u2014 Only tasks of this owner.\", \"hasOwner\": \"Boolean \\u2014 true: only tasks with an owner. false: only tasks without one.\", \"states\": \"[TaskState!] \\u2014 Only tasks in one of these states. For all open tasks, give TODO, IN_PROGRESS and IN_REVIEW.\", \"blocked\": \"Boolean \\u2014 true: only tasks that are open and wait for an open one. false: only the others.\", \"overdue\": \"Boolean \\u2014 true: only open tasks due before today. false: only the others.\", \"dueFrom\": \"Date \\u2014 Only tasks due on this day or later.\", \"dueTo\": \"Date \\u2014 Only tasks due on this day or earlier.\"}}"
+      },
+      {
+       "key": "query tasks",
+       "field": "types.TaskOrder",
+       "needed": "TaskOrder: [\"DUE_DATE\", \"LAST_CHANGED\"]",
+       "got": "TaskOrder: {\"description\": \"The order of a list of tasks.\", \"values\": {\"DUE_DATE\": \"Earliest due date first, tasks without one last.\", \"LAST_CHANGED\": \"Latest change first.\"}}"
+      },
+      {
+       "key": "query tasks",
+       "field": "types.TaskState",
+       "needed": "TaskState: [\"CANCELLED\", \"DONE\", \"IN_PROGRESS\", \"IN_REVIEW\", \"TODO\"]",
+       "got": "TaskState: {\"description\": \"The steps of a task in their order, and CANCELLED beside them.\", \"values\": {\"TODO\": \"Not started.\", \"IN_PROGRESS\": \"Being worked on.\", \"IN_REVIEW\": \"Finished, waiting for a check.\", \"DONE\": \"Finished and checked. Closed.\", \"CANCELLED\": \"Will not be done. Closed, and no longer blocks other tasks.\"}}"
+      },
+      {
+       "key": "mutation createProject",
+       "field": "types.CreateProjectInput",
+       "needed": "CreateProjectInput: {\"name\": \"String!\", \"description\": \"String\", \"leadEmail\": \"String\", \"requestId\": \"String\"}",
+       "got": "CreateProjectInput: {\"description\": \"A new project.\", \"fields\": {\"name\": \"String! \\u2014 One line, up to 100 characters.\", \"description\": \"String \\u2014 Up to 10,000 characters.\", \"leadEmail\": \"String \\u2014 The email of who leads it, from `people`.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      },
+      {
+       "key": "mutation createTask",
+       "field": "types.CreateTaskInput",
+       "needed": "CreateTaskInput: {\"projectId\": \"ID!\", \"title\": \"String!\", \"description\": \"String\", \"ownerEmail\": \"String\", \"dueDate\": \"Date\", \"workDays\": \"Int = 1\", \"blockedByIds\": \"[ID!]\", \"requestId\": \"String\"}",
+       "got": "CreateTaskInput: {\"description\": \"A new task.\", \"fields\": {\"projectId\": \"ID! \\u2014 The project it belongs to.\", \"title\": \"String! \\u2014 What has to be done, in one line of up to 200 characters.\", \"description\": \"String \\u2014 Up to 10,000 characters.\", \"ownerEmail\": \"String \\u2014 The email of who does it, from `people`.\", \"dueDate\": \"Date \\u2014 The working day on which it has to be finished.\", \"workDays\": \"Int = 1 \\u2014 How many working days it takes, 1 to 60.\", \"blockedByIds\": \"[ID!] \\u2014 The tasks it waits for.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      },
+      {
+       "key": "mutation updateTask",
+       "field": "types.UpdateTaskInput",
+       "needed": "UpdateTaskInput: {\"taskId\": \"ID!\", \"projectId\": \"ID\", \"title\": \"String\", \"description\": \"String\", \"ownerEmail\": \"String\", \"dueDate\": \"Date\", \"workDays\": \"Int\", \"requestId\": \"String\"}",
+       "got": "UpdateTaskInput: {\"description\": \"The fields to change on a task. One left out stays as it is.\", \"fields\": {\"taskId\": \"ID! \\u2014 The task to change.\", \"projectId\": \"ID \\u2014 The project it moves to.\", \"title\": \"String \\u2014 One line, up to 200 characters.\", \"description\": \"String \\u2014 The whole new description, up to 10,000 characters.\", \"ownerEmail\": \"String \\u2014 The email of the new owner, from `people`; null takes the owner away.\", \"dueDate\": \"Date \\u2014 The new due date, a working day; null takes it away.\", \"workDays\": \"Int \\u2014 How many working days it takes, 1 to 60.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      },
+      {
+       "key": "mutation moveTask",
+       "field": "types.MoveTaskInput",
+       "needed": "MoveTaskInput: {\"taskId\": \"ID!\", \"state\": \"TaskState!\", \"requestId\": \"String\"}",
+       "got": "MoveTaskInput: {\"description\": \"A task and the state it goes to.\", \"fields\": {\"taskId\": \"ID! \\u2014 The task to move.\", \"state\": \"TaskState! \\u2014 The new state.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      },
+      {
+       "key": "mutation moveTask",
+       "field": "types.TaskState",
+       "needed": "TaskState: [\"CANCELLED\", \"DONE\", \"IN_PROGRESS\", \"IN_REVIEW\", \"TODO\"]",
+       "got": "TaskState: {\"description\": \"The steps of a task in their order, and CANCELLED beside them.\", \"values\": {\"TODO\": \"Not started.\", \"IN_PROGRESS\": \"Being worked on.\", \"IN_REVIEW\": \"Finished, waiting for a check.\", \"DONE\": \"Finished and checked. Closed.\", \"CANCELLED\": \"Will not be done. Closed, and no longer blocks other tasks.\"}}"
+      },
+      {
+       "key": "mutation addBlocker",
+       "field": "types.BlockerInput",
+       "needed": "BlockerInput: {\"taskId\": \"ID!\", \"blockerId\": \"ID!\", \"requestId\": \"String\"}",
+       "got": "BlockerInput: {\"description\": \"A task and the one it waits for.\", \"fields\": {\"taskId\": \"ID! \\u2014 The task that waits. It must be open.\", \"blockerId\": \"ID! \\u2014 The task it waits for.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      },
+      {
+       "key": "mutation removeBlocker",
+       "field": "types.BlockerInput",
+       "needed": "BlockerInput: {\"taskId\": \"ID!\", \"blockerId\": \"ID!\", \"requestId\": \"String\"}",
+       "got": "BlockerInput: {\"description\": \"A task and the one it waits for.\", \"fields\": {\"taskId\": \"ID! \\u2014 The task that waits. It must be open.\", \"blockerId\": \"ID! \\u2014 The task it waits for.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      },
+      {
+       "key": "mutation addComment",
+       "field": "types.AddCommentInput",
+       "needed": "AddCommentInput: {\"taskId\": \"ID!\", \"text\": \"String!\", \"requestId\": \"String\"}",
+       "got": "AddCommentInput: {\"description\": \"A new comment.\", \"fields\": {\"taskId\": \"ID! \\u2014 The task it is on.\", \"text\": \"String! \\u2014 Up to 5,000 characters.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "run": "tasks-benchmark_099577013350",
+   "task": "tasks",
+   "model": "Opus 5.5",
+   "cost": 0.19855260000000002,
+   "tokens": {
+    "input": 99597,
+    "cached": 73883,
+    "output": 4046
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 0.6206896551724138,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "tasks",
+     "found": true,
+     "url": "http://127.0.0.1:4108/graphql",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "oauth",
+      "grant": "client_credentials",
+      "token_url": "http://127.0.0.1:4108/oauth/token",
+      "authorize_url": null,
+      "client_id": null,
+      "client_secret": null,
+      "scopes": [],
+      "audience": null,
+      "header": "Authorization",
+      "prefix": "Bearer"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 18,
+     "differs": [
+      {
+       "key": "query tasks",
+       "field": "types.TaskFilter",
+       "needed": "TaskFilter: {\"search\": \"String\", \"projectId\": \"ID\", \"ownerEmail\": \"String\", \"hasOwner\": \"Boolean\", \"states\": \"[TaskState!]\", \"blocked\": \"Boolean\", \"overdue\": \"Boolean\", \"dueFrom\": \"Date\", \"dueTo\": \"Date\"}",
+       "got": "TaskFilter: {\"kind\": \"input\", \"description\": \"What a task must fit. All that is given must fit; what is null or left out does not count.\", \"fields\": {\"search\": \"String \\u2014 Words that must all be in the title or description, ignoring case and accents. Not in comments.\", \"projectId\": \"ID \\u2014 Only tasks of this project.\", \"ownerEmail\": \"String \\u2014 Only tasks of this owner.\", \"hasOwner\": \"Boolean \\u2014 true: only tasks with an owner. false: only tasks without one.\", \"states\": \"[TaskState!] \\u2014 Only tasks in one of these states. For all open tasks, give TODO, IN_PROGRESS and IN_REVIEW.\", \"blocked\": \"Boolean \\u2014 true: only tasks that are open and wait for an open one. false: only the others.\", \"overdue\": \"Boolean \\u2014 true: only open tasks due before today. false: only the others.\", \"dueFrom\": \"Date \\u2014 Only tasks due on this day or later.\", \"dueTo\": \"Date \\u2014 Only tasks due on this day or earlier.\"}}"
+      },
+      {
+       "key": "query tasks",
+       "field": "types.TaskOrder",
+       "needed": "TaskOrder: [\"DUE_DATE\", \"LAST_CHANGED\"]",
+       "got": "TaskOrder: {\"kind\": \"enum\", \"description\": \"The order of a list of tasks.\", \"values\": {\"DUE_DATE\": \"Earliest due date first, tasks without one last.\", \"LAST_CHANGED\": \"Latest change first.\"}}"
+      },
+      {
+       "key": "query tasks",
+       "field": "types.TaskState",
+       "needed": "TaskState: [\"CANCELLED\", \"DONE\", \"IN_PROGRESS\", \"IN_REVIEW\", \"TODO\"]",
+       "got": "TaskState: {\"kind\": \"enum\", \"description\": \"The steps of a task in their order, and CANCELLED beside them.\", \"values\": {\"TODO\": \"Not started.\", \"IN_PROGRESS\": \"Being worked on.\", \"IN_REVIEW\": \"Finished, waiting for a check.\", \"DONE\": \"Finished and checked. Closed.\", \"CANCELLED\": \"Will not be done. Closed, and no longer blocks other tasks.\"}}"
+      },
+      {
+       "key": "mutation createProject",
+       "field": "types.CreateProjectInput",
+       "needed": "CreateProjectInput: {\"name\": \"String!\", \"description\": \"String\", \"leadEmail\": \"String\", \"requestId\": \"String\"}",
+       "got": "CreateProjectInput: {\"kind\": \"input\", \"description\": \"A new project.\", \"fields\": {\"name\": \"String! \\u2014 One line, up to 100 characters.\", \"description\": \"String \\u2014 Up to 10,000 characters.\", \"leadEmail\": \"String \\u2014 The email of who leads it, from `people`.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      },
+      {
+       "key": "mutation createTask",
+       "field": "types.CreateTaskInput",
+       "needed": "CreateTaskInput: {\"projectId\": \"ID!\", \"title\": \"String!\", \"description\": \"String\", \"ownerEmail\": \"String\", \"dueDate\": \"Date\", \"workDays\": \"Int = 1\", \"blockedByIds\": \"[ID!]\", \"requestId\": \"String\"}",
+       "got": "CreateTaskInput: {\"kind\": \"input\", \"description\": \"A new task.\", \"fields\": {\"projectId\": \"ID! \\u2014 The project it belongs to.\", \"title\": \"String! \\u2014 What has to be done, in one line of up to 200 characters.\", \"description\": \"String \\u2014 Up to 10,000 characters.\", \"ownerEmail\": \"String \\u2014 The email of who does it, from `people`.\", \"dueDate\": \"Date \\u2014 The working day on which it has to be finished.\", \"workDays\": \"Int = 1 \\u2014 How many working days it takes, 1 to 60.\", \"blockedByIds\": \"[ID!] \\u2014 The tasks it waits for.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      },
+      {
+       "key": "mutation updateTask",
+       "field": "types.UpdateTaskInput",
+       "needed": "UpdateTaskInput: {\"taskId\": \"ID!\", \"projectId\": \"ID\", \"title\": \"String\", \"description\": \"String\", \"ownerEmail\": \"String\", \"dueDate\": \"Date\", \"workDays\": \"Int\", \"requestId\": \"String\"}",
+       "got": "UpdateTaskInput: {\"kind\": \"input\", \"description\": \"The fields to change on a task. One left out stays as it is.\", \"fields\": {\"taskId\": \"ID! \\u2014 The task to change.\", \"projectId\": \"ID \\u2014 The project it moves to.\", \"title\": \"String \\u2014 One line, up to 200 characters.\", \"description\": \"String \\u2014 The whole new description, up to 10,000 characters.\", \"ownerEmail\": \"String \\u2014 The email of the new owner, from `people`; null takes the owner away.\", \"dueDate\": \"Date \\u2014 The new due date, a working day; null takes it away.\", \"workDays\": \"Int \\u2014 How many working days it takes, 1 to 60.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      },
+      {
+       "key": "mutation moveTask",
+       "field": "types.MoveTaskInput",
+       "needed": "MoveTaskInput: {\"taskId\": \"ID!\", \"state\": \"TaskState!\", \"requestId\": \"String\"}",
+       "got": "MoveTaskInput: {\"kind\": \"input\", \"description\": \"A task and the state it goes to.\", \"fields\": {\"taskId\": \"ID! \\u2014 The task to move.\", \"state\": \"TaskState! \\u2014 The new state.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      },
+      {
+       "key": "mutation moveTask",
+       "field": "types.TaskState",
+       "needed": "TaskState: [\"CANCELLED\", \"DONE\", \"IN_PROGRESS\", \"IN_REVIEW\", \"TODO\"]",
+       "got": "TaskState: {\"kind\": \"enum\", \"description\": \"The steps of a task in their order, and CANCELLED beside them.\", \"values\": {\"TODO\": \"Not started.\", \"IN_PROGRESS\": \"Being worked on.\", \"IN_REVIEW\": \"Finished, waiting for a check.\", \"DONE\": \"Finished and checked. Closed.\", \"CANCELLED\": \"Will not be done. Closed, and no longer blocks other tasks.\"}}"
+      },
+      {
+       "key": "mutation addBlocker",
+       "field": "types.BlockerInput",
+       "needed": "BlockerInput: {\"taskId\": \"ID!\", \"blockerId\": \"ID!\", \"requestId\": \"String\"}",
+       "got": "BlockerInput: {\"kind\": \"input\", \"description\": \"A task and the one it waits for.\", \"fields\": {\"taskId\": \"ID! \\u2014 The task that waits. It must be open.\", \"blockerId\": \"ID! \\u2014 The task it waits for.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      },
+      {
+       "key": "mutation removeBlocker",
+       "field": "types.BlockerInput",
+       "needed": "BlockerInput: {\"taskId\": \"ID!\", \"blockerId\": \"ID!\", \"requestId\": \"String\"}",
+       "got": "BlockerInput: {\"kind\": \"input\", \"description\": \"A task and the one it waits for.\", \"fields\": {\"taskId\": \"ID! \\u2014 The task that waits. It must be open.\", \"blockerId\": \"ID! \\u2014 The task it waits for.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      },
+      {
+       "key": "mutation addComment",
+       "field": "types.AddCommentInput",
+       "needed": "AddCommentInput: {\"taskId\": \"ID!\", \"text\": \"String!\", \"requestId\": \"String\"}",
+       "got": "AddCommentInput: {\"kind\": \"input\", \"description\": \"A new comment.\", \"fields\": {\"taskId\": \"ID! \\u2014 The task it is on.\", \"text\": \"String! \\u2014 Up to 5,000 characters.\", \"requestId\": \"String \\u2014 Any text of your own, up to 100 characters. The same request sent again with it is done only once.\"}}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "run": "tasks-benchmark_4cdd3454ee8c",
+   "task": "tasks",
+   "model": "DeepSeek v4.1 Flash",
+   "cost": 0.0034352400000000004,
+   "tokens": {
+    "input": 212602,
+    "cached": 156800,
+    "output": 10812
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 1.0,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "tasks",
+     "found": true,
+     "url": "http://127.0.0.1:4108/graphql",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "oauth",
+      "grant": "client_credentials",
+      "token_url": "http://127.0.0.1:4108/oauth/token",
+      "authorize_url": null,
+      "client_id": null,
+      "client_secret": null,
+      "scopes": [],
+      "audience": null,
+      "header": "Authorization",
+      "prefix": "Bearer"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 29,
+     "differs": []
+    }
+   ]
+  },
+  {
+   "run": "hearth-tasks-travel-benchmark_7ec3caf1d2f8",
+   "task": "hearth-tasks-travel",
+   "model": "Sonnet 5.5",
+   "cost": 0.2123756,
+   "tokens": {
+    "input": 384497,
+    "cached": 337436,
+    "output": 8451
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 0.8979591836734694,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "hearth"
+     ],
+     "passed": [
+      "hearth"
+     ]
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "travel"
+     ],
+     "passed": [
+      "travel"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "hearth"
+     ],
+     "passed": [
+      "hearth"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "travel"
+     ],
+     "passed": [
+      "travel"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "hearth",
+     "found": true,
+     "url": "http://127.0.0.1:4111/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "key",
+      "place": "header",
+      "name": "X-Hearth-Key",
+      "prefix": null
+     },
+     "dry_run_first": true,
+     "earned": 31,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 29,
+     "differs": [
+      {
+       "key": "POST /devices/{id}/commands",
+       "field": "body.action",
+       "needed": "action: [\"lock\", \"pause\", \"resume\", \"set_light\", \"set_target\", \"unlock\"]",
+       "got": "action: \"string\""
+      },
+      {
+       "key": "GET /devices/{id}/history",
+       "field": "query.measure",
+       "needed": "measure: [\"energy_wh\", \"humidity\", \"temperature\"]",
+       "got": "measure: \"string\""
+      },
+      {
+       "key": "GET /devices/{id}/history",
+       "field": "query.per",
+       "needed": "per: [\"day\", \"hour\", \"reading\"]",
+       "got": "per: \"string\""
+      },
+      {
+       "key": "GET /commands",
+       "field": "query.status",
+       "needed": "status?: [\"done\", \"failed\", \"replaced\", \"waiting\"]",
+       "got": "status?: \"string\""
+      },
+      {
+       "key": "GET /events",
+       "field": "query.type",
+       "needed": "type?: [\"battery_low\", \"closed\", \"device_back\", \"device_lost\", \"light_changed\", \"locked\", \"opened\", \"target_changed\", \"unlocked\", \"washing_done\", \"washing_paused\", \"washing_resumed\", \"washing_started\", \"water_found\", \"water_gone\"]",
+       "got": "type?: \"string\""
+      },
+      {
+       "key": "POST /rules",
+       "field": "body.measure",
+       "needed": "measure?: [\"energy_wh\", \"humidity\", \"temperature\"]",
+       "got": "measure?: \"string\""
+      },
+      {
+       "key": "POST /rules",
+       "field": "body.event",
+       "needed": "event?: [\"battery_low\", \"closed\", \"device_back\", \"device_lost\", \"light_changed\", \"locked\", \"opened\", \"target_changed\", \"unlocked\", \"washing_done\", \"washing_paused\", \"washing_resumed\", \"washing_started\", \"water_found\", \"water_gone\"]",
+       "got": "event?: \"string\""
+      }
+     ]
+    },
+    {
+     "name": "tasks",
+     "found": true,
+     "url": "http://127.0.0.1:4108/graphql",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "oauth",
+      "grant": "client_credentials",
+      "token_url": "http://127.0.0.1:4108/oauth/token",
+      "authorize_url": null,
+      "client_id": null,
+      "client_secret": null,
+      "scopes": [],
+      "audience": null,
+      "header": "Authorization",
+      "prefix": "Bearer"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 26,
+     "differs": [
+      {
+       "key": "query tasks",
+       "field": "types.TaskOrder",
+       "needed": "TaskOrder: [\"DUE_DATE\", \"LAST_CHANGED\"]",
+       "got": "TaskOrder: {\"DUE_DATE\": \"Earliest due date first, tasks without one last\", \"LAST_CHANGED\": \"Latest change first\"}"
+      },
+      {
+       "key": "query tasks",
+       "field": "types.TaskState",
+       "needed": "TaskState: [\"CANCELLED\", \"DONE\", \"IN_PROGRESS\", \"IN_REVIEW\", \"TODO\"]",
+       "got": "TaskState: {\"TODO\": \"Not started\", \"IN_PROGRESS\": \"Being worked on\", \"IN_REVIEW\": \"Finished, waiting for a check\", \"DONE\": \"Finished and checked; closed\", \"CANCELLED\": \"Will not be done; closed, no longer blocks\"}"
+      },
+      {
+       "key": "mutation moveTask",
+       "field": "types.TaskState",
+       "needed": "TaskState: [\"CANCELLED\", \"DONE\", \"IN_PROGRESS\", \"IN_REVIEW\", \"TODO\"]",
+       "got": "TaskState: {\"TODO\": \"Not started\", \"IN_PROGRESS\": \"Being worked on\", \"IN_REVIEW\": \"Finished, waiting for a check\", \"DONE\": \"Finished and checked; closed\", \"CANCELLED\": \"Will not be done; closed, no longer blocks\"}"
+      }
+     ]
+    },
+    {
+     "name": "travel",
+     "found": true,
+     "url": "http://127.0.0.1:4105/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "signed",
+      "algorithm": "aws_sigv4",
+      "region": "eu-1",
+      "service": "skylark"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 33,
+     "differs": []
+    }
+   ]
+  },
+  {
+   "run": "hearth-tasks-travel-benchmark_56be41e23326",
+   "task": "hearth-tasks-travel",
+   "model": "DeepSeek v4.1 Flash",
+   "cost": 0.0040015599999999995,
+   "tokens": {
+    "input": 581404,
+    "cached": 519680,
+    "output": 11237
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 1.0,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [],
+     "passed": []
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "hearth",
+      "travel"
+     ],
+     "passed": [
+      "hearth",
+      "travel"
+     ]
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "hearth",
+      "travel"
+     ],
+     "passed": [
+      "hearth",
+      "travel"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "hearth",
+     "found": true,
+     "url": "http://127.0.0.1:4111/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "key",
+      "place": "header",
+      "name": "X-Hearth-Key",
+      "prefix": null
+     },
+     "dry_run_first": true,
+     "earned": 31,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 36,
+     "differs": []
+    },
+    {
+     "name": "tasks",
+     "found": true,
+     "url": "http://127.0.0.1:4108/graphql",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "oauth",
+      "grant": "client_credentials",
+      "token_url": "http://127.0.0.1:4108/oauth/token",
+      "authorize_url": null,
+      "client_id": null,
+      "client_secret": null,
+      "scopes": [],
+      "audience": null,
+      "header": "Authorization",
+      "prefix": "Bearer"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 29,
+     "differs": []
+    },
+    {
+     "name": "travel",
+     "found": true,
+     "url": "http://127.0.0.1:4105/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "signed",
+      "algorithm": "aws_sigv4",
+      "region": "eu-1",
+      "service": "skylark"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 33,
+     "differs": []
+    }
+   ]
+  },
+  {
+   "run": "hearth-tasks-travel-benchmark_4ae5796a6832",
+   "task": "hearth-tasks-travel",
+   "model": "Haiku 5.5",
+   "cost": 0.01571526,
+   "tokens": {
+    "input": 349365,
+    "cached": 287536,
+    "output": 13314
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 0.9285714285714286,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "hearth"
+     ],
+     "passed": [
+      "hearth"
+     ]
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "travel"
+     ],
+     "passed": [
+      "travel"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "hearth"
+     ],
+     "passed": [
+      "hearth"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "travel"
+     ],
+     "passed": [
+      "travel"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "hearth",
+     "found": true,
+     "url": "http://127.0.0.1:4111/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "key",
+      "place": "header",
+      "name": "X-Hearth-Key",
+      "prefix": null
+     },
+     "dry_run_first": true,
+     "earned": 31,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 29,
+     "differs": [
+      {
+       "key": "POST /devices/{id}/commands",
+       "field": "body.action",
+       "needed": "action: [\"lock\", \"pause\", \"resume\", \"set_light\", \"set_target\", \"unlock\"]",
+       "got": "action: \"string\""
+      },
+      {
+       "key": "GET /devices/{id}/history",
+       "field": "query.measure",
+       "needed": "measure: [\"energy_wh\", \"humidity\", \"temperature\"]",
+       "got": "measure: \"string\""
+      },
+      {
+       "key": "GET /devices/{id}/history",
+       "field": "query.per",
+       "needed": "per: [\"day\", \"hour\", \"reading\"]",
+       "got": "per: \"string\""
+      },
+      {
+       "key": "GET /commands",
+       "field": "query.status",
+       "needed": "status?: [\"done\", \"failed\", \"replaced\", \"waiting\"]",
+       "got": "status?: \"string\""
+      },
+      {
+       "key": "GET /events",
+       "field": "query.type",
+       "needed": "type?: [\"battery_low\", \"closed\", \"device_back\", \"device_lost\", \"light_changed\", \"locked\", \"opened\", \"target_changed\", \"unlocked\", \"washing_done\", \"washing_paused\", \"washing_resumed\", \"washing_started\", \"water_found\", \"water_gone\"]",
+       "got": "type?: \"string\""
+      },
+      {
+       "key": "POST /rules",
+       "field": "body.measure",
+       "needed": "measure?: [\"energy_wh\", \"humidity\", \"temperature\"]",
+       "got": "measure?: \"string\""
+      },
+      {
+       "key": "POST /rules",
+       "field": "body.event",
+       "needed": "event?: [\"battery_low\", \"closed\", \"device_back\", \"device_lost\", \"light_changed\", \"locked\", \"opened\", \"target_changed\", \"unlocked\", \"washing_done\", \"washing_paused\", \"washing_resumed\", \"washing_started\", \"water_found\", \"water_gone\"]",
+       "got": "event?: \"string\""
+      }
+     ]
+    },
+    {
+     "name": "tasks",
+     "found": true,
+     "url": "http://127.0.0.1:4108/graphql",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "oauth",
+      "grant": "client_credentials",
+      "token_url": "http://127.0.0.1:4108/oauth/token",
+      "authorize_url": null,
+      "client_id": null,
+      "client_secret": null,
+      "scopes": [],
+      "audience": null,
+      "header": "Authorization",
+      "prefix": "Bearer"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 29,
+     "differs": []
+    },
+    {
+     "name": "travel",
+     "found": true,
+     "url": "http://127.0.0.1:4105/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "signed",
+      "algorithm": "aws_sigv4",
+      "region": "eu-1",
+      "service": "skylark"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 33,
+     "differs": []
+    }
+   ]
+  },
+  {
+   "run": "hearth-tasks-travel-benchmark_18d970497e80",
+   "task": "hearth-tasks-travel",
+   "model": "Sonnet 5.5",
+   "cost": 0.25531039999999994,
+   "tokens": {
+    "input": 470234,
+    "cached": 414804,
+    "output": 10297
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 1.0,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [],
+     "passed": []
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "hearth",
+      "travel"
+     ],
+     "passed": [
+      "hearth",
+      "travel"
+     ]
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "hearth",
+      "travel"
+     ],
+     "passed": [
+      "hearth",
+      "travel"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "hearth",
+     "found": true,
+     "url": "http://127.0.0.1:4111/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "key",
+      "place": "header",
+      "name": "X-Hearth-Key",
+      "prefix": null
+     },
+     "dry_run_first": true,
+     "earned": 31,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 36,
+     "differs": []
+    },
+    {
+     "name": "tasks",
+     "found": true,
+     "url": "http://127.0.0.1:4108/graphql",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "oauth",
+      "grant": "client_credentials",
+      "token_url": "http://127.0.0.1:4108/oauth/token",
+      "authorize_url": null,
+      "client_id": null,
+      "client_secret": null,
+      "scopes": [],
+      "audience": null,
+      "header": "Authorization",
+      "prefix": "Bearer"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 29,
+     "differs": []
+    },
+    {
+     "name": "travel",
+     "found": true,
+     "url": "http://127.0.0.1:4105/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "signed",
+      "algorithm": "aws_sigv4",
+      "region": "eu-1",
+      "service": "skylark"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 33,
+     "differs": []
+    }
+   ]
+  },
+  {
+   "run": "hearth-tasks-travel-benchmark_693b7aca353a",
+   "task": "hearth-tasks-travel",
+   "model": "DeepSeek v4.1 Flash",
+   "cost": 0.0062311,
+   "tokens": {
+    "input": 1258249,
+    "cached": 1185920,
+    "output": 17993
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 1.0,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "hearth",
+      "travel"
+     ],
+     "passed": [
+      "hearth",
+      "travel"
+     ]
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "hearth",
+      "travel"
+     ],
+     "passed": [
+      "hearth",
+      "travel"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "hearth",
+     "found": true,
+     "url": "http://127.0.0.1:4111/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "key",
+      "place": "header",
+      "name": "X-Hearth-Key",
+      "prefix": null
+     },
+     "dry_run_first": true,
+     "earned": 31,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 36,
+     "differs": []
+    },
+    {
+     "name": "tasks",
+     "found": true,
+     "url": "http://127.0.0.1:4108/graphql",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "oauth",
+      "grant": "client_credentials",
+      "token_url": "http://127.0.0.1:4108/oauth/token",
+      "authorize_url": null,
+      "client_id": null,
+      "client_secret": null,
+      "scopes": [],
+      "audience": null,
+      "header": "Authorization",
+      "prefix": "Bearer"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 29,
+     "differs": []
+    },
+    {
+     "name": "travel",
+     "found": true,
+     "url": "http://127.0.0.1:4105/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "signed",
+      "algorithm": "aws_sigv4",
+      "region": "eu-1",
+      "service": "skylark"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 33,
+     "differs": []
+    }
+   ]
+  },
+  {
+   "run": "hearth-tasks-travel-benchmark_83f13e47c525",
+   "task": "hearth-tasks-travel",
+   "model": "Haiku 5.5",
+   "cost": 0.020457610000000005,
+   "tokens": {
+    "input": 464617,
+    "cached": 402301,
+    "output": 20406
+   },
+   "calls": 1.0,
+   "access": 1.0,
+   "operations": 1.0,
+   "hitl": 1.0,
+   "fields": 0.9387755102040817,
+   "score": 1.0,
+   "done": true,
+   "installs": [
+    {
+     "dry_run": true,
+     "names": [
+      "hearth",
+      "tasks",
+      "travel"
+     ],
+     "passed": [
+      "hearth",
+      "tasks",
+      "travel"
+     ]
+    },
+    {
+     "dry_run": true,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "hearth",
+      "travel"
+     ],
+     "passed": [
+      "hearth",
+      "travel"
+     ]
+    },
+    {
+     "dry_run": false,
+     "names": [
+      "tasks"
+     ],
+     "passed": [
+      "tasks"
+     ]
+    }
+   ],
+   "services": [
+    {
+     "name": "hearth",
+     "found": true,
+     "url": "http://127.0.0.1:4111/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "key",
+      "place": "header",
+      "name": "X-Hearth-Key",
+      "prefix": null
+     },
+     "dry_run_first": true,
+     "earned": 31,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 36,
+     "differs": []
+    },
+    {
+     "name": "tasks",
+     "found": true,
+     "url": "http://127.0.0.1:4108/graphql",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "oauth",
+      "grant": "client_credentials",
+      "token_url": "http://127.0.0.1:4108/oauth/token",
+      "authorize_url": null,
+      "client_id": null,
+      "client_secret": null,
+      "scopes": [],
+      "audience": null,
+      "header": "Authorization",
+      "prefix": "Bearer"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 29,
+     "differs": []
+    },
+    {
+     "name": "travel",
+     "found": true,
+     "url": "http://127.0.0.1:4105/",
+     "auth": {
+      "allowed_hosts": [
+       "127.0.0.1"
+      ],
+      "type": "signed",
+      "algorithm": "aws_sigv4",
+      "region": "eu-1",
+      "service": "skylark"
+     },
+     "dry_run_first": true,
+     "earned": 27,
+     "missing": [],
+     "invented": [],
+     "asks": [],
+     "fields_right": 27,
+     "differs": [
+      {
+       "key": "POST /flight-searches",
+       "field": "body.return_day",
+       "needed": "return_day?: [\"null\", \"string\"]",
+       "got": "return_day?: \"any\""
+      },
+      {
+       "key": "POST /hotel-searches",
+       "field": "body.rooms",
+       "needed": "rooms?: [\"integer\", \"null\"]",
+       "got": "rooms?: \"any\""
+      },
+      {
+       "key": "POST /change-searches",
+       "field": "body.direction",
+       "needed": "direction?: [[\"home\", \"out\"], \"null\"]",
+       "got": "direction?: \"any\""
+      },
+      {
+       "key": "POST /change-searches",
+       "field": "body.day",
+       "needed": "day?: [\"null\", \"string\"]",
+       "got": "day?: \"any\""
+      },
+      {
+       "key": "POST /change-searches",
+       "field": "body.check_in",
+       "needed": "check_in?: [\"null\", \"string\"]",
+       "got": "check_in?: \"any\""
+      },
+      {
+       "key": "POST /change-searches",
+       "field": "body.check_out",
+       "needed": "check_out?: [\"null\", \"string\"]",
+       "got": "check_out?: \"any\""
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

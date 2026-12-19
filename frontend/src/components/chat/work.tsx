@@ -208,6 +208,16 @@ function FoldedRun({ fold, rows, children }: { fold: Fold; rows: Work[]; childre
   );
 }
 
+/** The list it was given last time while it holds the same entries, so what is read from it
+ *  is read again only when an entry changes, never because the list was copied. */
+export function useSameEntries<T>(list: T[]): T[] {
+  const [kept, keep] = useState(list);
+  const same = kept.length === list.length && list.every((entry, i) => entry === kept[i]);
+  if (same) return kept;
+  keep(list);
+  return list;
+}
+
 export function WorkBlock({
   entries,
   before,
@@ -231,8 +241,10 @@ export function WorkBlock({
   const [open, setOpen] = useState<boolean | null>(null);
   const [dismissed, setDismissed] = useState(0);
   const { target, hidden } = usePointers();
-  const tools = entries.filter((e): e is Tool => e.kind === "tool");
-  const earlier = before.filter((e): e is Tool => e.kind === "tool");
+  // Thinking streams into a new list every batch while the calls stay the same: what is read
+  // off the calls is read again only when a call changes.
+  const tools = useSameEntries(entries.filter((e): e is Tool => e.kind === "tool"));
+  const earlier = useSameEntries(before.filter((e): e is Tool => e.kind === "tool"));
   const hashes = tools.map((t) => pointerOf(t.result ?? "").hash);
   const folded = hashes.filter((h) => h !== null && hidden.has(h)).length;
   const jumped = target !== null && hashes.includes(target.hash) && target.n > dismissed;
@@ -249,15 +261,21 @@ export function WorkBlock({
   const thoughts = entries.filter((e) => e.kind === "thinking" && e.text !== "").length;
   // Distinct memories: the same one shown again at the next call counts once.
   const memories = new Set(entries.flatMap((e) => (e.kind === "memories" ? e.memories.filter((m) => m.injected).map((m) => m.id) : []))).size;
-  const outcomes = tools.map((t) => {
-    if (t.result === undefined || stillRunning(t.result)) return { failed: false, text: "" };
-    const { body } = pointerOf(t.result);
-    const failed = !envelopeOf(body).ok;
-    return { failed, text: outcomeOf(t.name, body, failed) };
-  });
+  const outcomes = useMemo(
+    () =>
+      tools.map((t) => {
+        if (t.result === undefined || stillRunning(t.result)) return { failed: false, text: "" };
+        const { body } = pointerOf(t.result);
+        const failed = !envelopeOf(body).ok;
+        return { failed, text: outcomeOf(t.name, body, failed) };
+      }),
+    [tools],
+  );
   // A file is kept under its content's name, so the same one made twice is one card.
-  const above = new Set(earlier.flatMap(madeBy).map((f) => f.staged_file));
-  const files = [...new Map(tools.flatMap(madeBy).map((f) => [f.staged_file, f])).values()].filter((f) => !above.has(f.staged_file));
+  const files = useMemo(() => {
+    const above = new Set(earlier.flatMap(madeBy).map((f) => f.staged_file));
+    return [...new Map(tools.flatMap(madeBy).map((f) => [f.staged_file, f])).values()].filter((f) => !above.has(f.staged_file));
+  }, [earlier, tools]);
   const failed = outcomes.filter((o) => o.failed).length;
   const starts = entries.flatMap((e) => ("startedAt" in e && e.startedAt !== undefined ? [e.startedAt] : []));
   const ends = entries.flatMap((e) => ("endedAt" in e && e.endedAt !== undefined ? [e.endedAt] : []));
@@ -268,57 +286,73 @@ export function WorkBlock({
 
   // Each call's number within the run, by the pointer its result carries —
   // what "from ②" and the trail read.
-  const numbers = new Map<string, number>();
-  const order = new Map<object, number>();
-  const run = [...earlier, ...tools];
-  run.forEach((t, i) => {
-    order.set(t, i + 1);
-    const { hash } = pointerOf(t.result ?? "");
-    if (hash) numbers.set(hash, i + 1);
-  });
+  const { numbers, order, run } = useMemo(() => {
+    const numbers = new Map<string, number>();
+    const order = new Map<object, number>();
+    const run = [...earlier, ...tools];
+    run.forEach((t, i) => {
+      order.set(t, i + 1);
+      const { hash } = pointerOf(t.result ?? "");
+      if (hash) numbers.set(hash, i + 1);
+    });
+    return { numbers, order, run };
+  }, [earlier, tools]);
   const end = live ? (now ?? last) : last;
   const timed = tools.filter((t) => t.startedAt !== undefined && t.endedAt !== undefined);
   const bars = timed.length >= 3 && timed.some((t) => t.endedAt! - t.startedAt! > 1000);
-  const span = first !== undefined && end !== undefined && end > first ? { start: first, end } : null;
+  // Only the time bars read the span: without them, the clock's tick draws no step again.
+  const span = useMemo(
+    () => (bars && first !== undefined && end !== undefined && end > first ? { start: first, end } : null),
+    [bars, first, end],
+  );
 
   // The links a step's own call shows, so the fold says how its steps connect
   // without a click: a call made again after the same call failed retries it;
   // a /files/ path an earlier step returned is that step's staged file.
-  const links = new Map<object, StepLink[]>();
-  const keyOf = (t: Tool) => {
-    let args: unknown = t.args;
-    if (typeof args === "string") {
-      try {
-        args = JSON.parse(args);
-      } catch {
-        return `${t.name}:${args}`;
+  const links = useMemo(() => {
+    const links = new Map<object, StepLink[]>();
+    const keyOf = (t: Tool) => {
+      let args: unknown = t.args;
+      if (typeof args === "string") {
+        try {
+          args = JSON.parse(args);
+        } catch {
+          return `${t.name}:${args}`;
+        }
       }
-    }
-    const rest = args && typeof args === "object" ? { ...(args as Record<string, unknown>) } : args;
-    if (rest && typeof rest === "object") delete (rest as Record<string, unknown>).reason;
-    return `${t.name}:${JSON.stringify(rest)}`;
-  };
-  const made = new Map<string, number>();
-  run.forEach((t, i) => {
-    const own: StepLink[] = [];
-    const key = keyOf(t);
-    for (let j = i - 1; j >= 0; j--) {
-      const { result } = run[j]!;
-      if (result !== undefined && !stillRunning(result) && !envelopeOf(pointerOf(result).body).ok && keyOf(run[j]!) === key) {
-        own.push({ kind: "retry", n: j + 1, from: run[j]! });
-        break;
+      const rest = args && typeof args === "object" ? { ...(args as Record<string, unknown>) } : args;
+      if (rest && typeof rest === "object") delete (rest as Record<string, unknown>).reason;
+      return `${t.name}:${JSON.stringify(rest)}`;
+    };
+    // Each call's key and whether it failed, read once: the search back for a retry only compares.
+    const keys = run.map(keyOf);
+    const failed = run.map(({ result }) => result !== undefined && !stillRunning(result) && !envelopeOf(pointerOf(result).body).ok);
+    const made = new Map<string, number>();
+    run.forEach((t, i) => {
+      const own: StepLink[] = [];
+      for (let j = i - 1; j >= 0; j--) {
+        if (failed[j] && keys[j] === keys[i]) {
+          own.push({ kind: "retry", n: j + 1, from: run[j]! });
+          break;
+        }
       }
-    }
-    const said = typeof t.args === "string" ? t.args : JSON.stringify(t.args ?? "");
-    for (const path of new Set(said.match(/\/files\/[\w.-]+/g) ?? [])) {
-      const j = made.get(path);
-      if (j !== undefined && j !== i) own.push({ kind: "file", n: j + 1, from: run[j]! });
-    }
-    if (own.length) links.set(t, own);
-    for (const path of t.result?.match(/\/files\/[\w.-]+/g) ?? []) if (!made.has(path)) made.set(path, i);
-  });
+      const said = typeof t.args === "string" ? t.args : JSON.stringify(t.args ?? "");
+      for (const path of new Set(said.match(/\/files\/[\w.-]+/g) ?? [])) {
+        const j = made.get(path);
+        if (j !== undefined && j !== i) own.push({ kind: "file", n: j + 1, from: run[j]! });
+      }
+      if (own.length) links.set(t, own);
+      for (const path of t.result?.match(/\/files\/[\w.-]+/g) ?? []) if (!made.has(path)) made.set(path, i);
+    });
+    return links;
+  }, [run]);
   const [hovered, hover] = useState<object | null>(null);
   const [picked, pick] = useState<object | null>(null);
+  // One value while nothing in it changes, so a step that has not changed is not drawn again.
+  const timeline = useMemo(
+    () => ({ numbers, order, span, bars, links, hovered, hover, picked }),
+    [numbers, order, span, bars, links, hovered, picked],
+  );
 
   const counts = [
     tools.length ? plural(tools.length, "step", "steps") : null,
@@ -452,7 +486,7 @@ export function WorkBlock({
         // The timeline: 24px in, 8px under the folded line; the line runs
         // through the nodes' centres (11px). Rows rise a beat apart as the
         // fold opens, and as each one lands while it is open.
-        <WorkProvider value={{ numbers, order, span, bars, links, hovered, hover, picked }}>
+        <WorkProvider value={timeline}>
           <div className="unfold relative mt-2 ml-3 flex flex-col">
             <span aria-hidden className="absolute top-5 bottom-5 left-[10.5px] w-px bg-border" />
             {foldRows(rows, hidden).map((group, g) =>
@@ -541,7 +575,9 @@ function Arriving({ fly, children }: { fly: boolean; children: ReactNode }) {
  *  on a dot lights it and its ties here and the step in the list; a click
  *  opens the chat read back as its steps. */
 function MiniTree({ entries, onPick, onOpen }: { entries: Work[]; onPick: (entry: object | null) => void; onOpen?: () => void }) {
-  const tree = useMemo(() => readTree(entries), [entries]);
+  // Thinking is not in the tree, so a thought streaming in rebuilds nothing.
+  const read = useSameEntries(entries.filter((e) => e.kind !== "thinking"));
+  const tree = useMemo(() => readTree(read), [read]);
   const [at, setAt] = useState<string | null>(null);
   const steps = tree.nodes.filter((n) => n.kind === "step").slice(0, 8);
   if (steps.length < 2) return null;

@@ -13,8 +13,13 @@ from vasishta.world.apps import registry
 from vasishta.world.core.refusals import Refused
 from vasishta.world.packages.install import installed
 from vasishta.world.packages.manifest import Package, opened
+from vasishta.world.security.auth import Auth
+from vasishta.world.security.credential import Credential, Secret
+from vasishta.world.services.service import Service
 
 FOLDER = Path(__file__).with_name("defaults")
+#: The default package the web tool calls through, which takes the deployment's key.
+ENGINE = "tinyfish"
 LOG = logging.getLogger(__name__)
 
 
@@ -56,11 +61,35 @@ async def bootstrapped[Row](host: Host, connection: AsyncConnection[Row]) -> lis
     held = {one.name: one.version for one in rows if one.origin == "default"}
     written = []
     for package in shipped(FOLDER, host.config.package_bytes):
-        if held.get(package.name) != package.manifest.version:
+        if not await current(connection, package, held):
             await installed(host, connection, package, "default")
             written.append(package.name)
     await registry.retired(connection, [one.name for one in folders(FOLDER)])
     return written
+
+
+async def current[Row](
+    connection: AsyncConnection[Row], package: Package, held: dict[str, str | None]
+) -> bool:
+    """Whether a default is installed as shipped: its app at this version, or its service's hash."""
+    if package.service is None:
+        return held.get(package.name) == package.manifest.version
+    try:
+        service = await Service.get(connection, package.name)
+    except Refused:
+        return False
+    shipped_hash = package.service.described().config.model_dump()["hash"]
+    return bool(service.config.model_dump()["hash"] == shipped_hash)
+
+
+async def keyed[Row](host: Host, connection: AsyncConnection[Row]) -> None:
+    """The deployment's key sealed as the engine's credential, when the config holds one."""
+    if host.config.tinyfish_key is None:
+        return
+    service = await Service.get(connection, ENGINE)
+    auth = await Auth.for_service(connection, service.id, "api")
+    secret = Secret(value=host.config.tinyfish_key)
+    await Credential.store(connection, host.encryption, auth.id, None, secret)
 
 
 async def bootstrapped_at_boot(host: Host, connections: Connections) -> None:
@@ -71,6 +100,7 @@ async def bootstrapped_at_boot(host: Host, connections: Connections) -> None:
     try:
         async with connections() as connection:
             await bootstrapped(host, connection)
+            await keyed(host, connection)
     except Refused:
         return
     except CheckViolation:

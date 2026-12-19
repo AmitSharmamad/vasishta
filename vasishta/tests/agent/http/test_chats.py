@@ -25,18 +25,17 @@ from vasishta.agent.http.events import ShownMemories
 from vasishta.agent.http.server import application
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import pauses
-from vasishta.pointers import bare, shown
+from vasishta.pointers import bare, parts, shown
 from vasishta.world.security.encryption import Encryption
 
 
 async def saved(connection: Connection) -> AsyncPostgresSaver:
-    """The Postgres checkpointer on the test's connection, so the listing reads what it writes.
+    """The Postgres checkpointer on the test's connection, its tables made in this transaction.
 
-    Its tables are made in the agent schema inside the test's transaction. The saver's own setup
-    builds its indexes concurrently, which no transaction allows, so its migrations run here with
-    that word dropped. It shares the one connection with the world's queries, so it writes in
-    savepoints rather than pipeline mode, which needs the connection idle.
+    No transaction builds an index concurrently, so its migrations run without that word.
     """
+    # It shares the one connection with the world's queries, so it writes in savepoints rather
+    # than pipeline mode, which needs the connection idle.
     await connection.execute("SET LOCAL search_path TO agent, public")
     saver = AsyncPostgresSaver(connection)
     saver.supports_pipeline = False
@@ -82,7 +81,7 @@ async def test_chats_are_listed_newest_first_and_read_back_as_events(
         assert (await http.get("/chats?limit=0")).status_code == 422
         read = (await http.get(f"/chats/{first}")).json()
         stamps = [e["content"].split("\n", 1)[0] for e in read]
-        assert [s.strip("[]").partition("#")[0] for s in stamps] == ["user", "answer"] * 2
+        assert [parts(s.strip("[]"))[0] for s in stamps] == ["user", "answer"] * 2
         assert len({bare(s.strip("[]")) for s in stamps}) == 4
         assert [(e["kind"], e["content"].split("\n", 1)[1]) for e in read] == [
             ("message", "hi there"),

@@ -733,6 +733,29 @@ export function sentenceOf(
         rest: [id(str(a.service)), plain(" as "), ink(str(a.label)), ...(outcome.kind ? [plain(`, ${str(outcome.kind)}`)] : [])],
       };
     }
+    case "open":
+      return { verb: verb("Opening", "Opened", "Open"), rest: [id(str(a.pointer))] };
+    case "grpc":
+      return { verb: verb("Calling", "Called", "Call"), rest: [plain(`${str(a.service)} `), id(str(a.method))] };
+    case "graphql":
+      return { verb: verb("Calling", "Called", "Call"), rest: [plain(`${str(a.service)} `), id(firstLine(str(a.query)))] };
+    case "elasticsearch":
+      return { verb: verb("Calling", "Called", "Call"), rest: [plain(`${str(a.service)} `), id(`${str(a.method).toUpperCase()} ${str(a.path)}`)] };
+    case "postgres":
+    case "mysql":
+    case "sqlite":
+    case "sqlserver":
+    case "clickhouse":
+    case "snowflake":
+    case "bigquery":
+      return { verb: verb("Running", "Ran", "Run"), rest: [plain(`on ${str(a.service)} `), id(firstLine(str(a.statement)))] };
+    case "mongodb": {
+      // A command's name is its first key: {"insert": "customers", ...}.
+      const [command, target] = Object.entries(argsOf(a.command))[0] ?? ["", ""];
+      return { verb: verb("Running", "Ran", "Run"), rest: [plain(`on ${str(a.service)} `), id(`${command} ${str(target)}`.trim())] };
+    }
+    case "redis":
+      return { verb: verb("Running", "Ran", "Run"), rest: [plain(`on ${str(a.service)} `), id(stringsOf(a.command).join(" "))] };
     case "mouse": {
       const [now, then, ask] = { click: ["Clicking", "Clicked", "Click"], double_click: ["Double-clicking", "Double-clicked", "Double-click"], right_click: ["Right-clicking", "Right-clicked", "Right-click"], scroll: ["Scrolling", "Scrolled", "Scroll"] }[str(a.action)] ?? ["Pointing", "Pointed", "Point"];
       return { verb: verb(now!, then!, ask!), rest: [plain("in "), ink(windowTitle(str(a.window)))] };

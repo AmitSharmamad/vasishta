@@ -23,7 +23,10 @@ async def test_nearest_ranks_by_meaning_and_held_lists_the_users_rows(
     assert [m.id for m in found] == [second.id, first.id]
     assert found[0].similarity == pytest.approx(1.0)
     assert found[0].kind == "procedure"
-    assert found[0].similarity > found[1].similarity
+    nearer, farther = found[0].similarity, found[1].similarity
+    assert nearer is not None  # a lookup scores every memory
+    assert farther is not None
+    assert nearer > farther
     assert (found[0].shown, found[0].used) == (0, 0)
     only = await Memory.nearest(connection, USER, vector("refund"), 3, "fact")
     assert [m.id for m in only] == [first.id]

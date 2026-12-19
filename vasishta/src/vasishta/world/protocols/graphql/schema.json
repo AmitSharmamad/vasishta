@@ -71,8 +71,8 @@
       "properties": {
         "key": {
           "type": "string",
-          "pattern": "^(query|mutation|type) ",
-          "description": "The operation and its field: query people. A type a call needs in full: type Person."
+          "pattern": "^(query|mutation) ",
+          "description": "The operation and its field: query people."
         },
         "searchable": {
           "type": "string",
@@ -127,22 +127,19 @@
             "field": {
               "type": "string"
             },
-            "type": {
-              "type": "string"
-            },
             "arguments": {
               "type": "object",
               "additionalProperties": {
                 "type": "string"
               },
-              "description": "Each argument and its type as GraphQL writes it: String!."
+              "description": "Each argument and its type as GraphQL writes it, with its default value when it has one: String!, Int = 25."
             },
             "returns": {
               "type": "string"
             },
             "types": {
               "type": "object",
-              "description": "Each type the call takes or answers: its fields with their types, or the values of an enum."
+              "description": "Each type the call takes or answers: its fields with their types and default values, or the values of an enum."
             }
           }
         }

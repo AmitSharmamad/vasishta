@@ -77,9 +77,9 @@ def refusal(call: ToolCall, refused: Refused) -> ToolMessage:
 
 
 def held(call: ToolCall, cited: list[Cited]) -> dict[str, object]:
-    """LangChain's own pause shape, so the chat and the face take it as any held call."""
-    pointers = [one.pointer for one in cited if one.document is not None and one.document.hitl]
-    description = f"Rests on {', '.join(pointers)}, which asks first"
+    """LangChain's own pause shape, its description the summary of each document that asks first."""
+    asking = [one.document for one in cited if one.document is not None and one.document.hitl]
+    description = "\n".join(check.summary(document) for document in asking)
     request = {"name": call["name"], "args": call["args"], "description": description}
     return {"action_requests": [request]}
 

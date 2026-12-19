@@ -116,8 +116,8 @@ async def document(connection: Connection, service_id: UUID, key: str, *, hitl: 
     """One more operation of the shop, as the model cites it."""
     cursor = await connection.execute(
         "INSERT INTO world.documents (service_id, key, searchable, content, hitl)"
-        " VALUES (%s, %s, %s, '{}', %s) RETURNING id",
-        (service_id, key, key, hitl),
+        " VALUES (%s, %s, %s, %s, %s) RETURNING id",
+        (service_id, key, key, json.dumps({"summary": f"Calls {key}"}), hitl),
     )
     row = await cursor.fetchone()
     assert row is not None
@@ -143,7 +143,7 @@ async def test_a_call_resting_on_a_flagged_document_holds_until_the_user_decides
     (pause,) = (await graph.aget_state(CONFIG)).tasks[0].interrupts
     (request,) = pause.value["action_requests"]
     assert (request["name"], request["args"]["endpoint"]) == ("rest", "/x")
-    assert request["description"] == f"Rests on {make}, which asks first"
+    assert request["description"] == "Calls POST /x"  # the summary of the document that asks
     model.replies.append(AIMessage("not then"))
     await graph.ainvoke(decided(approve=False), CONFIG)
     assert refusal(await answered(graph), "w1") == "the user declined this call"

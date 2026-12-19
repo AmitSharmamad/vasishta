@@ -1,5 +1,6 @@
 {
   "VASISHTA_WINDOW": "false",
   "VASISHTA_MEMORY": "false",
-  "VASISHTA_MEMORY_INJECT": "false"
+  "VASISHTA_MEMORY_INJECT": "false",
+  "VASISHTA_JUDGE_KEY": ""
 }

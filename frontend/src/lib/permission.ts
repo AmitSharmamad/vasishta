@@ -22,10 +22,16 @@ export type PermissionCall = {
  *  call; only a tool's own review is worth showing. */
 const DEFAULT_DESCRIPTIONS = ["Tool call needs your approval", "Tool execution requires approval"];
 
-/** A tool's own review of its call, or nothing when the description is LangChain's stock one. */
-export function reviewOf(description: unknown): string | undefined {
+/** The database tools. The document such a call rests on describes a table, not what the call
+ *  does, so its summary is no review of the call. */
+const DATABASES = new Set(["postgres", "mysql", "sqlite", "sqlserver", "clickhouse", "snowflake", "bigquery", "mongodb", "redis", "elasticsearch"]);
+
+/** A tool's own review of its call, or nothing when the description is LangChain's stock one
+ *  or a database table's summary. */
+export function reviewOf(tool: string, description: unknown): string | undefined {
   const text = typeof description === "string" ? description.trim() : "";
-  return text && !DEFAULT_DESCRIPTIONS.some((stock) => text.startsWith(stock)) ? text : undefined;
+  if (!text || DATABASES.has(tool)) return undefined;
+  return DEFAULT_DESCRIPTIONS.some((stock) => text.startsWith(stock)) ? undefined : text;
 }
 
 /** The calls a HITL request names, in the order the decisions must come back. */
@@ -33,7 +39,7 @@ export function permissionCallsOf(data: { [key: string]: unknown }): PermissionC
   const requests = Array.isArray(data.action_requests) ? data.action_requests : [];
   return requests.map((r) => {
     const request = (r ?? {}) as { name?: unknown; args?: unknown; description?: unknown };
-    const review = reviewOf(request.description);
+    const review = reviewOf(String(request.name ?? ""), request.description);
     return { tool: String(request.name ?? "a tool"), args: request.args ?? {}, ...(review ? { review } : {}) };
   });
 }

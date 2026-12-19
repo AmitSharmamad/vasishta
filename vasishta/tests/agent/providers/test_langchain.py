@@ -8,6 +8,7 @@ import pytest
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import AIMessage
 from langchain_ollama import ChatOllama
+from langchain_openrouter import ChatOpenRouter
 
 from tests.conftest import Connection, Shop
 from tests.world.fakes import (
@@ -97,7 +98,9 @@ async def test_a_bound_signature_answers_json_and_a_refusal_as_json(
 def test_the_model_waits_the_configured_seconds_which_the_client_counts_in_milliseconds(
     host: Host,
 ) -> None:
-    assert model(host.config).request_timeout == host.config.model_timeout_s * 1000
+    routed = model(host.config)
+    assert isinstance(routed, ChatOpenRouter)
+    assert routed.request_timeout == host.config.model_timeout_s * 1000
 
 
 async def test_a_call_that_does_not_fit_its_shape_is_refused_as_malformed(

@@ -8,7 +8,7 @@
 // card, which takes the decision), the taint approval pointer, and the
 // error / auth / note rows.
 import Link from "next/link";
-import { useDeferredValue, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { memo, useDeferredValue, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import { Icons } from "@/lib/icons";
 import { serviceHref } from "@/lib/gate";
@@ -288,7 +288,7 @@ export function AssistantAnswer({
  *  brain, the thought's first line ("Thinking…" while it streams), and how
  *  long it took on the right. Open while it streams — the text arriving under
  *  it as the model writes — then folded to the row; click toggles it back. */
-export function Thinking({ entry, streaming }: { entry: Extract<Entry, { kind: "thinking" }>; streaming?: boolean }) {
+export const Thinking = memo(function Thinking({ entry, streaming }: { entry: Extract<Entry, { kind: "thinking" }>; streaming?: boolean }) {
   // Open only while live; the reader's toggle is the one way it stays open.
   const [open, setOpen] = useState(false);
   const show = open || Boolean(streaming);
@@ -348,7 +348,7 @@ export function Thinking({ entry, streaming }: { entry: Extract<Entry, { kind: "
       ) : null}
     </div>
   );
-}
+});
 
 /** The thought's first line, for its folded row — enough to say what it was about. */
 export function gist(text: string): string {
@@ -359,7 +359,7 @@ export function gist(text: string): string {
 /** The memories the kernel showed the model before this step's call. The
  *  memory glyph with the count, closed — a click opens each memory with the id
  *  the model names it by, its kind and its text. */
-export function InjectedMemories({
+export const InjectedMemories = memo(function InjectedMemories({
   entry,
   live = false,
 }: {
@@ -457,7 +457,7 @@ export function InjectedMemories({
       ) : null}
     </div>
   );
-}
+});
 
 /** Past this many characters a memory's text is cut to three lines until asked for. */
 const LONG_MEMORY = 280;

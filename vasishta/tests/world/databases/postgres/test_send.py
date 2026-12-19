@@ -12,6 +12,8 @@ from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.core.timeouts import Timeouts
 
 SHORT = Timeouts(total_s=0.2)
+#: Long enough for the first rows on a busy database, far short of the statements cut off here.
+ROOM = Timeouts(total_s=1)
 
 
 @pytest.fixture
@@ -58,7 +60,7 @@ async def test_at_the_deadline_the_statement_is_cancelled_in_the_database(made: 
 async def test_rows_that_came_before_the_answer_was_cut_off_are_kept() -> None:
     late = "SELECT i, pg_sleep(CASE i WHEN 2000 THEN 10 ELSE 0 END) FROM generate_series(1, 2000) i"
     for statement, cap in ((late, 1024 * 1024), ("SELECT generate_series(1, 1000000000)", 24)):
-        sent = await run(statement, timeouts=SHORT, cap=cap)
+        sent = await run(statement, timeouts=ROOM, cap=cap)
         assert (sent.ended, sent.rowcount, sent.error) == ("deadline", None, None)
         assert sent.columns is not None
         assert [row[0] for row in sent.rows[:2]] == [b"1", b"2"]

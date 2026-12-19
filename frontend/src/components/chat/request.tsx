@@ -415,23 +415,67 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
       );
     }
     case "postgres":
-    case "sqlite": {
+    case "mysql":
+    case "sqlite":
+    case "sqlserver":
+    case "clickhouse":
+    case "snowflake":
+    case "bigquery": {
       const statement = text(a.statement);
-      const params = Array.isArray(a.params) ? a.params : [];
+      const params = statementParams(name, a.params);
       return (
         <InputBand label="Statement" meta={<ServiceToken service={text(a.service)} />} aside={<CopyText text={statement} what="SQL" />} flush>
           <Terminal>
             <Numbered code={statement} lang="sql" />
-            {params.length ? (
-              <KeyValues
-                rows={params.map((v, i): KeyValue => [name === "sqlite" ? `?${i + 1}` : `$${i + 1}`, typeof v === "string" ? v : json(v)])}
-                className="mt-2"
-              />
-            ) : null}
+            {params.length ? <KeyValues rows={params} className="mt-2" /> : null}
           </Terminal>
         </InputBand>
       );
     }
+    case "elasticsearch": {
+      const query = pairsOf(a.query);
+      const body = a.body === undefined || a.body === null ? undefined : (a.body as Json);
+      return (
+        <InputBand
+          label="Request"
+          meta={Array.isArray(body) ? `${body.length} lines` : body !== undefined ? "a body" : undefined}
+          aside={<CopyText text={json(a.body)} what="body" />}
+        >
+          <div className="flex min-w-0 items-center gap-2 text-ui">
+            <MethodTag method={text(a.method)} />
+            <ServiceToken service={text(a.service)} />
+            <span className="min-w-0 flex-1 truncate font-mono text-foreground">{text(a.path)}</span>
+          </div>
+          {query.length ? <KeyValues rows={query} className="mt-2" /> : null}
+          {body !== undefined ? (
+            <div className="mt-3">
+              <JsonTree value={body} />
+            </div>
+          ) : null}
+        </InputBand>
+      );
+    }
+    case "redis": {
+      const command = stringsOf(a.command).join(" ");
+      return (
+        <InputBand label="Command" meta={<ServiceToken service={text(a.service)} />} aside={<CopyText text={command} what="command" />} flush>
+          <Terminal>
+            <div className="flex min-w-0 gap-2 text-ui leading-6">
+              <span aria-hidden className="text-faint select-none">
+                &gt;
+              </span>
+              <span className="min-w-0 break-all text-foreground">{command}</span>
+            </div>
+          </Terminal>
+        </InputBand>
+      );
+    }
+    case "open":
+      return (
+        <InputBand label="Open">
+          <PointerChips pointers={[text(a.pointer)]} />
+        </InputBand>
+      );
     case "mongodb": {
       const command = json(a.command);
       return (
@@ -534,6 +578,20 @@ function json(value: unknown): string {
 function paramsOf(value: unknown): Pair[] {
   if (Array.isArray(value)) return value.map((v, i) => [`$${i + 1}`, text(v)]);
   return pairsOf(value);
+}
+
+/** A statement's params as rows: bigquery's typed records by their @name with the type beside,
+ *  a list by position (`$1` in postgres, `?1` elsewhere), named values by their name. */
+function statementParams(tool: string, params: unknown): KeyValue[] {
+  const value = (v: unknown) => (typeof v === "string" ? v : json(v));
+  if (tool === "bigquery" && Array.isArray(params)) {
+    return params.map((p): KeyValue => {
+      const record = argsOf(p);
+      return [`@${text(record.name)}`, value(record.value), text(record.type)];
+    });
+  }
+  if (Array.isArray(params)) return params.map((v, i): KeyValue => [tool === "postgres" ? `$${i + 1}` : `?${i + 1}`, value(v)]);
+  return pairsOf(params);
 }
 
 function carriedCount(pointers: unknown): string {

@@ -23,7 +23,7 @@
 // stamp beside its state. Agent: the call indented as the model made it,
 // then the exact string the model received, stamp line and all. Nothing is
 // filled.
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Icons } from "@/lib/icons";
 import { State } from "@/components/app/state";
@@ -75,7 +75,7 @@ export function seconds(ms: number): string {
   return `${Math.floor(whole / 60)}m ${Math.floor(whole % 60)}s`;
 }
 
-export function Step({
+export const Step = memo(function Step({
   entry,
   busy,
   onOpenFile,
@@ -443,7 +443,7 @@ export function Step({
       ) : null}
     </div>
   );
-}
+});
 
 /** The quiet separator on a step's meta line. */
 /** A running install's or uninstall's batch: a bar of the services ended, how many of all,

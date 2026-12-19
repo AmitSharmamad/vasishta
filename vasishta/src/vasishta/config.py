@@ -73,6 +73,8 @@ class Config(BaseModel):
     marketplace: HttpUrl | Path | None = None
     marketplace_key: SecretStr | None = None
     marketplace_fresh_s: int = 3600
+    #: The key of Tinyfish, the default engine of the web tool, stored at boot for every user.
+    tinyfish_key: SecretStr | None = None
     #: Where the server listens.
     address: str = "127.0.0.1"
     port: int = 8000
@@ -116,8 +118,8 @@ def dotenv(path: Path = ENV_FILE) -> None:
 
 
 def given(names: dict[str, str]) -> dict[str, str]:
-    """The fields whose environment name is set, so a missing one is reported as missing."""
-    return {field: os.environ[name] for field, name in names.items() if name in os.environ}
+    """The fields whose environment name is set; a missing or blank one is reported as missing."""
+    return {field: os.environ[name] for field, name in names.items() if os.environ.get(name)}
 
 
 def load() -> Config:
@@ -139,6 +141,7 @@ def load() -> Config:
             "admin_username": "VASISHTA_ADMIN_USERNAME",
             "marketplace": "VASISHTA_MARKETPLACE",
             "marketplace_key": "VASISHTA_MARKETPLACE_KEY",
+            "tinyfish_key": "VASISHTA_TINYFISH_KEY",
         }
     )
     embedder = given(

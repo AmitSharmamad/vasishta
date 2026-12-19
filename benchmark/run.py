@@ -2,10 +2,12 @@
 
 import asyncio
 import base64
+import io
 import json
 import os
 import subprocess
 import sys
+import zipfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -32,8 +34,8 @@ RUNS = Path.home() / ".vasishta/benchmark/runs"
 class Task(BaseModel):
     name: str
     ask: str
-    given: str
-    golden: Service
+    given: dict[str, str]
+    golden: list[Service]
 
 
 def run(task: Task, model: str) -> Grade:
@@ -86,9 +88,11 @@ async def chat(task: Task, model: str) -> list[JsonValue]:
     client = httpx.AsyncClient(transport=httpx.ASGITransport(built), base_url="http://benchmark")
     async with served(built), client as http:
         await http.post("/login", json={"username": ADMIN, "password": ADMIN})
-        given = (APPS / task.given).read_bytes()
-        sent = await http.post("/files", params={"name": Path(task.given).name}, content=given)
-        ask = task.ask.replace("{given}", sent.json()["path"])
+        ask = task.ask
+        for word, path in task.given.items():
+            name, content = handed(APPS / path)
+            sent = await http.post("/files", params={"name": name}, content=content)
+            ask = ask.replace("{" + word + "}", sent.json()["path"])
         turn = await http.post("/chats", json={"text": ask, "model": model})
         path = f"/chats/{turn.headers['X-Chat']}"
         while "event: ask\n" in turn.text:
@@ -97,6 +101,18 @@ async def chat(task: Task, model: str) -> list[JsonValue]:
             raise SystemExit(turn.text)
         events: list[JsonValue] = (await http.get(path)).json()
         return events
+
+
+def handed(path: Path) -> tuple[str, bytes]:
+    """A file as it is, or a folder as one zip of its files; its name and its bytes."""
+    if path.is_file():
+        return path.name, path.read_bytes()
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for file in sorted(path.rglob("*")):
+            if file.is_file():
+                archive.writestr(file.relative_to(path).as_posix(), file.read_bytes())
+    return f"{path.name}.zip", buffer.getvalue()
 
 
 def keep(name: str, model: str, events: list[JsonValue], files: dict[str, bytes]) -> None:

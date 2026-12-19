@@ -147,7 +147,7 @@ async def test_no_row_is_refused_by_what_the_scheme_says_is_short(
 ) -> None:
     service = await service_id(connection)
     http = identity(500, {})
-    expected = [
+    expected: list[tuple[AuthConfig, Refusal]] = [
         (
             Key(allowed_hosts=HOSTS, place="header", name="A"),
             Refusal.CREDENTIAL_MISSING,

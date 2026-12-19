@@ -64,6 +64,21 @@ async def test_a_deployment_credential_has_no_user(
     assert found.reveal(encryption).get_secret_value() == "client-secret"
 
 
+async def test_a_user_with_no_row_uses_the_deployments_and_their_own_row_comes_first(
+    connection: psycopg.AsyncConnection[DictRow], encryption: Encryption, auth_id: UUID
+) -> None:
+    user = await someone(connection)
+    none = Refused(Refusal.CREDENTIAL_MISSING, "none")
+    with pytest.raises(Refused):
+        await Credential.usable(connection, auth_id, user, none)
+    await Credential.store(connection, encryption, auth_id, None, secret("everyones"))
+    everyones = await Credential.usable(connection, auth_id, user, none)
+    assert everyones.reveal(encryption).get_secret_value() == "everyones"
+    await Credential.store(connection, encryption, auth_id, user, secret("mine"))
+    own = await Credential.usable(connection, auth_id, user, none)
+    assert own.reveal(encryption).get_secret_value() == "mine"
+
+
 async def test_expiry(
     connection: psycopg.AsyncConnection[DictRow], encryption: Encryption, auth_id: UUID
 ) -> None:

@@ -249,7 +249,7 @@ def graph_over(
     connections: Connections,
     model: BaseChatModel,
     kept: Sequence[Middleware],
-    saver: BaseCheckpointSaver | None = None,
+    saver: BaseCheckpointSaver[str] | None = None,
 ) -> Graph:
     """The agent as the server builds it, over the test's host and connections.
 

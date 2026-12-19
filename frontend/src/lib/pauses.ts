@@ -31,6 +31,9 @@ export function isGlobal(call: { reaches?: boolean }): boolean {
  *  running it deletes something, which wears the destructive button. */
 export type Buttons = { no: string; yes: string; deletes: boolean };
 
+/** A mouse call's button, by its action; a plain click is Click. */
+const MOUSE: Record<string, string> = { double_click: "Double-click", right_click: "Right-click", scroll: "Scroll", move: "Move" };
+
 /** The buttons in the call's own words: Schedule and Unschedule for a timer, not Allow. */
 export function buttonsOf(call: { tool: string; args: unknown }): Buttons {
   const a = call.args !== null && typeof call.args === "object" ? (call.args as Record<string, unknown>) : {};
@@ -50,8 +53,15 @@ export function buttonsOf(call: { tool: string; args: unknown }): Buttons {
       return pair("Keep timer", "Unschedule", true);
     case "webhook":
       return pair("Don't listen", "Listen");
+    case "open":
+      return pair("Don't open", "Open");
+    case "rest":
+    case "grpc":
+    case "graphql":
+    case "elasticsearch":
+      return pair("Don't call", "Call");
     case "mouse":
-      return pair("Don't click", a.action === "double_click" ? "Double-click" : a.action === "right_click" ? "Right-click" : "Click");
+      return pair("Don't click", MOUSE[String(a.action)] ?? "Click");
     case "keyboard":
       // Keys held with one character (⌘A) are a press, not typing.
       return Array.isArray(a.keys) && a.keys.length ? pair("Don't press", "Press keys") : pair("Don't type", "Type");

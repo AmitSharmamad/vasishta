@@ -95,9 +95,9 @@ class Auth(BaseModel):
         user_id: UUID | None,
         now: datetime,
     ) -> SecretStr:
-        """The user's secret for this path, renewed when it expired and the scheme can."""
+        """The user's secret for this path, else the deployment's, renewed when it has expired."""
         scheme = self.calling()
-        stored = await Credential.get(connection, self.id, user_id, scheme.missing())
+        stored = await Credential.usable(connection, self.id, user_id, scheme.missing())
         if stored.expired(now):
             fresh = await scheme.renew(http, encryption, stored.refresh_token(encryption))
             if fresh is None:

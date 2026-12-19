@@ -24,6 +24,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fold, settle } from "./console";
 import { PointerTreeView } from "./pointer-tree";
 import { ToolGlyph } from "./tool-icons";
+import { useSameEntries } from "./work";
 
 const SHOW = 4;
 const FATES: Record<Fate, { label: string; dot: string; bar: string }> = {
@@ -120,7 +121,10 @@ function Frame({
   );
 }
 
-export function RunReviewView({ chat, entries, onClose }: { chat: string; entries: Entry[]; onClose?: () => void }) {
+export function RunReviewView({ chat, entries: all, onClose }: { chat: string; entries: Entry[]; onClose?: () => void }) {
+  // Words still streaming are not in the review: thinking never, an answer once it is whole.
+  // So a turn's tokens rebuild nothing here, the tree's layout included; a step does.
+  const entries = useSameEntries(all.filter((e) => e.kind !== "thinking" && !(e.kind === "answer" && e.live)));
   const run = useMemo(() => readRun(entries), [entries]);
   const [pick, setPick] = useState<{ step: number } | { service: string } | null>(null);
   const [filter, setFilter] = useState<Fate | null>(null);
