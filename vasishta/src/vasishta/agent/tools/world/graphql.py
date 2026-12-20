@@ -45,7 +45,7 @@ async def graphql[Row](
     request = build(host.http, prepared)
     attached = await credential(host, connection, auth, user_id, request)
     apply(request, prepared.query, attached.attachment)
-    sent = await send(host.http, request, service.config.timeouts, host.config.body_bytes)
+    sent = await send(host.http, request, prepared.timeouts, host.config.body_bytes)
     limit = host.config.response_chars if offload else sys.maxsize
     response = read(sent, attached.secrets, host.config, limit)
     rejected = response.status == REJECTED or (response.failed and response.coded(CODE))

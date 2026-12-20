@@ -50,10 +50,10 @@ async def mongodb[Row](
     """Checks, then the string, then the one command; unoffloaded, a long answer is whole."""
     service = await Service.get(connection, call.service)
     auth = await Auth.for_service(connection, service.id, "api")
-    scheme = check(call, service.config, auth)
+    config, scheme = check(call, service.config, auth)
     now = datetime.fromtimestamp(host.now(), UTC)
     secret = await auth.secret(connection, host.http, host.encryption, user_id, now)
     place = address(secret, scheme.allowed_hosts, call.database)
-    sent = await send(place, call, service.config.timeouts, host.config.body_bytes)
+    sent = await send(place, call, config.timeouts, host.config.body_bytes)
     limit = host.config.response_chars if offload else sys.maxsize
     return await asyncio.to_thread(read, sent, host.config, limit)

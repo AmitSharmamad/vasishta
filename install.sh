@@ -3,11 +3,11 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/AmitSharmamad/vasishta/main/install.sh | bash
 #
-# It fetches the project into ~/vasishta, asks for the admin's email and the model key, builds
+# It fetches the project into ~/vasishta, asks for the model key, builds
 # the image, and starts the database, the embedder, the sandbox, the server and the UI (the
 # root compose.yaml), showing each step as it passes. Run again, it updates and restarts.
-# VASISHTA_REPO and VASISHTA_HOME name another source and another folder; VASISHTA_ADMIN_EMAIL
-# and VASISHTA_MODEL_KEY, when set, are taken in place of the questions.
+# VASISHTA_REPO and VASISHTA_HOME name another source and another folder; VASISHTA_MODEL_KEY,
+# when set, is taken in place of the question.
 set -eu
 
 REPO="${VASISHTA_REPO:-https://github.com/AmitSharmamad/vasishta.git}"
@@ -73,12 +73,9 @@ fetched() {
   fi
 }
 
-# The answers are read from the terminal itself: the script arrives on the standard input.
+# The answer is read from the terminal itself: the script arrives on the standard input.
 asked() {
   [ -f "$DIR/vasishta/.env" ] && return
-  if [ -z "${VASISHTA_ADMIN_EMAIL:-}" ]; then
-    read -r -p "  The admin's email, who signs up first: " VASISHTA_ADMIN_EMAIL </dev/tty
-  fi
   if [ -z "${VASISHTA_MODEL_KEY:-}" ]; then
     read -r -s -p "  The OpenRouter key for the model: " VASISHTA_MODEL_KEY </dev/tty
     printf '\n'
@@ -90,7 +87,6 @@ written() {
   (
     umask 077
     {
-      printf 'VASISHTA_ADMIN_EMAIL=%s\n' "$VASISHTA_ADMIN_EMAIL"
       printf 'VASISHTA_MODEL=%s\n' "$MODEL"
       printf 'VASISHTA_MODEL_KEY=%s\n' "$VASISHTA_MODEL_KEY"
       printf 'VASISHTA_MASTER_KEY=%s\n' "$(head -c 32 /dev/urandom | base64 | tr '+/' '-_')"
@@ -117,9 +113,9 @@ embedder() {
   until_up pulled "$model"
 }
 
-# The sandbox runs as nobody, and leaves each run's outputs in out/.
+# The sandbox runs as nobody, leaves each run's outputs in out/, and reads installed tools in tools/.
 sandbox() {
-  mkdir -p vasishta/files vasishta/out
+  mkdir -p vasishta/files vasishta/out vasishta/tools
   chmod 777 vasishta/out
   docker compose up -d sandbox
 }
@@ -151,7 +147,7 @@ main() {
   step "Sandbox up" sandbox
   step "Server up" server
   step "UI up" ui
-  printf '\n  %s %d/%d\n\n  Open http://localhost:3000 and sign up as the admin.\n' \
+  printf '\n  %s %d/%d\n\n  Open http://localhost:3000 and sign in as admin, password admin.\n' \
     "$(bar)" "$DONE" "$TOTAL"
   printf '  To stop: cd %s && docker compose down\n\n' "$DIR"
 }

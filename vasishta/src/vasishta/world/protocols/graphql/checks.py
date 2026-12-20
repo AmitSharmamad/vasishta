@@ -22,4 +22,5 @@ def check(call: GraphqlCall, config: BaseModel, auth: Auth) -> Prepared:
         url=str(config.url),
         headers=kept(call.headers, auth.config.allowed_headers),
         body={"query": call.query, "variables": call.variables},
+        timeouts=config.timeouts,
     )

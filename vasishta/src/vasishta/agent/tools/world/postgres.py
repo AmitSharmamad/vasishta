@@ -52,6 +52,6 @@ async def postgres[Row](
     now = datetime.fromtimestamp(host.now(), UTC)
     secret = await auth.secret(connection, host.http, host.encryption, user_id, now)
     given = address(secret, prepared.allowed_hosts)
-    sent = await send(given, prepared, service.config.timeouts, host.config.body_bytes)
+    sent = await send(given, prepared, prepared.timeouts, host.config.body_bytes)
     limit = host.config.response_chars if offload else sys.maxsize
     return await asyncio.to_thread(read, sent, host.config, limit)

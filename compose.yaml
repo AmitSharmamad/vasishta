@@ -1,6 +1,6 @@
 # The whole of Vasishta in containers, for a machine that has only Docker; install.sh runs it.
 # The database and the sandbox are the ones vasishta/compose.yaml states, taken from there.
-# The server and the UI are one image, built here. The UI is the only port open, on 3000.
+# The server and the UI are one image, built here. The UI is the only port open, on 3000, to this machine alone.
 services:
   postgres:
     extends:
@@ -59,9 +59,10 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./vasishta/files:/vasishta/vasishta/files
       - ./vasishta/out:/vasishta/vasishta/out
+      - ./vasishta/tools:/vasishta/vasishta/tools
       - apps:/vasishta/vasishta/apps
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       postgres:
         condition: service_healthy

@@ -50,7 +50,7 @@ async def grpc[Row](
     prepared = check(call, service.config, auth, service.spec)
     attached = await credential(host, connection, auth, user_id, prepared)
     cap = host.config.body_bytes
-    sent = await send(prepared, attached.headers, service.config.timeouts, cap)
+    sent = await send(prepared, attached.headers, prepared.timeouts, cap)
     limit = host.config.response_chars if offload else sys.maxsize
     response = read(sent, prepared, attached.secrets, host.config, limit)
     if response.status == REJECTED and attached.secrets:

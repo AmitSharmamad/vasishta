@@ -5,6 +5,7 @@ from urllib.parse import quote
 from pydantic import BaseModel, Field
 
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.core.timeouts import Timeouts
 from vasishta.world.protocols.rest.call import Body, Query, RestCall
 from vasishta.world.protocols.rest.config import RestConfig
 from vasishta.world.security.api.calling import Calling, check_url
@@ -24,6 +25,7 @@ class Prepared(BaseModel):
     headers: dict[str, str] = Field(default_factory=dict)
     query: Query = Field(default_factory=dict)
     body: Body | None = None
+    timeouts: Timeouts = Timeouts()
 
 
 def path(call: RestCall) -> str:
@@ -58,4 +60,5 @@ def check(call: RestCall, config: BaseModel, auth: Auth) -> Prepared:
         headers=kept(call.headers, auth.config.allowed_headers),
         query=call.query_params,
         body=call.body,
+        timeouts=config.timeouts,
     )

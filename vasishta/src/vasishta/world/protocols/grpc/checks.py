@@ -9,6 +9,7 @@ from google.protobuf.message_factory import GetMessageClass
 from pydantic import BaseModel
 
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.core.timeouts import Timeouts
 from vasishta.world.protocols.grpc.call import GrpcCall, Message
 from vasishta.world.protocols.grpc.config import GrpcConfig
 from vasishta.world.protocols.grpc.descriptors import parse, pooled
@@ -29,6 +30,7 @@ class Prepared:
     pool: DescriptorPool
     headers: dict[str, str]
     messages: list[bytes]
+    timeouts: Timeouts
 
     @property
     def path(self) -> str:
@@ -74,4 +76,5 @@ def check(call: GrpcCall, config: BaseModel, auth: Auth, spec: str | None) -> Pr
         pool=pool,
         headers={k.lower(): v for k, v in call.headers.items() if k.lower() in allowed},
         messages=[encoded(pool, method, message) for message in messages],
+        timeouts=config.timeouts,
     )

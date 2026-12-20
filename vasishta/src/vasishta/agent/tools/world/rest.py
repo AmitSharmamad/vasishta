@@ -39,7 +39,7 @@ async def rest[Row](
     request = build(host.http, prepared)
     attached = await credential(host, connection, auth, user_id, request)
     apply(request, prepared.query, attached.attachment)
-    sent = await send(host.http, request, service.config.timeouts, host.config.body_bytes)
+    sent = await send(host.http, request, prepared.timeouts, host.config.body_bytes)
     if sent.response.status_code in REJECTED and attached.secrets:
         await sent.response.aclose()
         message = f"HTTP {sent.response.status_code}: the service rejected the credential"

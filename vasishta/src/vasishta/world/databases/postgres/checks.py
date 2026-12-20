@@ -10,6 +10,7 @@ from psycopg.pq import Conninfo
 from pydantic import BaseModel, JsonValue, SecretStr
 
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.core.timeouts import Timeouts
 from vasishta.world.databases.postgres.call import PostgresCall
 from vasishta.world.databases.postgres.config import PostgresConfig
 from vasishta.world.security.api.calling import LOOPBACK
@@ -51,6 +52,7 @@ class Prepared:
     values: list[bytes | None]
     types: list[int]
     allowed_hosts: list[str]
+    timeouts: Timeouts
 
 
 def encoded(text: str) -> bytes:
@@ -93,6 +95,7 @@ def check(call: PostgresCall, config: BaseModel, auth: Auth) -> Prepared:
         values=[None if one is None else encoded(written(one)) for one in call.params],
         types=[JSONB if isinstance(one, dict) else UNTYPED for one in call.params],
         allowed_hosts=auth.config.allowed_hosts,
+        timeouts=config.timeouts,
     )
 
 

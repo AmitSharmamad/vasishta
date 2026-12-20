@@ -33,3 +33,35 @@ The agent is given its tools on the basis of security; otherwise it is uncontrol
   <source media="(prefers-color-scheme: dark)" srcset="design/readme-call-path-dark.png">
   <img src="design/readme-call-path-light.png" alt="One call's path: the model writes a call, its citations are checked, a change waits for a yes, the protocol checks the host and shape, the credential is attached last, and the result comes back with the secret's echo hidden and a pointer stamped.">
 </picture>
+
+## Install
+
+On a machine with Docker and git:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/AmitSharmamad/vasishta/main/install.sh | bash
+```
+
+It asks for an OpenRouter key, builds the image, and starts the database, the embedder, the sandbox, the server and the UI. The first build takes some minutes and about 25 GB of Docker's disk.
+
+Then open http://localhost:3000 and sign in as `admin`, password `admin`. The page answers on this machine only, and the password cannot be changed yet.
+
+To stop: `cd ~/vasishta && docker compose down`.
+
+## From the source
+
+With Docker, uv and bun:
+
+```bash
+make setup
+```
+
+Fill `vasishta/.env`, then run `make server` and `make ui`, or `make desktop` for the desktop app.
+
+## Manual
+
+Every tool the agent has, one page each: [docs/manual](docs/manual/index.md). The same pages are in the Help app.
+
+## Licence
+
+Apache-2.0, see [LICENSE](LICENSE).

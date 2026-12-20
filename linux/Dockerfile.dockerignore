@@ -1,0 +1,9 @@
+# What the Linux image's build may read: the runtime's source, its two dependency files
+# and the window program. Nothing else on this machine goes in, so no settings file with
+# keys can.
+*
+!vasishta/pyproject.toml
+!vasishta/uv.lock
+!vasishta/src
+!linux/window.py
+**/__pycache__

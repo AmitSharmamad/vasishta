@@ -49,9 +49,9 @@ async def sqlite[Row](
     """Checks, then the path, then the one statement; unoffloaded, a long answer is whole."""
     service = await Service.get(connection, call.service)
     auth = await Auth.for_service(connection, service.id, "api")
-    check(call, service.config, auth)
+    config = check(call, service.config, auth)
     now = datetime.fromtimestamp(host.now(), UTC)
     secret = await auth.secret(connection, host.http, host.encryption, user_id, now)
-    sent = await send(call, located(secret), service.config.timeouts, host.config.body_bytes)
+    sent = await send(call, located(secret), config.timeouts, host.config.body_bytes)
     limit = host.config.response_chars if offload else sys.maxsize
     return await asyncio.to_thread(read, sent, host.config, limit)

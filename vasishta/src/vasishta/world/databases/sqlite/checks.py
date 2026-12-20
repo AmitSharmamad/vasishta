@@ -11,12 +11,13 @@ from vasishta.world.security.api.connection import Connection
 from vasishta.world.security.auth import Auth
 
 
-def check(call: SqliteCall, config: BaseModel, auth: Auth) -> None:
+def check(call: SqliteCall, config: BaseModel, auth: Auth) -> SqliteConfig:
     """The service's config and auth are handed in; the row itself is the tool's to fetch."""
     if not isinstance(config, SqliteConfig):
         raise Refused(Refusal.MALFORMED_CALL, f"{call.service} is not a SQLite database")
     if not isinstance(auth.config, Connection):
         raise Refused(Refusal.MALFORMED_CALL, f"{call.service} has no path to open")
+    return config
 
 
 def located(secret: SecretStr) -> Path:

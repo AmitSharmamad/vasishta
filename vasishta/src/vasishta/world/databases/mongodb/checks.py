@@ -33,13 +33,13 @@ class Address:
     encrypted: bool
 
 
-def check(call: MongodbCall, config: BaseModel, auth: Auth) -> Connection:
+def check(call: MongodbCall, config: BaseModel, auth: Auth) -> tuple[MongodbConfig, Connection]:
     """The service's config and auth are handed in; the row itself is the tool's to fetch."""
     if not isinstance(config, MongodbConfig):
         raise Refused(Refusal.MALFORMED_CALL, f"{call.service} is not a MongoDB database")
     if not isinstance(auth.config, Connection):
         raise Refused(Refusal.MALFORMED_CALL, f"{call.service} has no connection string")
-    return auth.config
+    return config, auth.config
 
 
 def malformed() -> Refused:
