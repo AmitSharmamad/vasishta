@@ -9,7 +9,10 @@ Software has been built bottom up for seven decades: security protocols, applica
 
 For two years the industry has built agents over all of it: a tool for every intent, a new protocol to carry the tools, and the agent on top. Everything above the line is invented. The other way gives the agent a shell with the network, where a program holds the key and can reach any host.
 
-With Vasishta the agent need not be built on top of anything. A little gap is opened, securely, and the agent goes under the software. Code and bash are its networkless tools for internal compute. Everything else goes only through secure protocols, as natural software does. The entire system is dumb executors, so whatever is left is all reasoning.
+With Vasishta the agent need not be built on top of anything. A little gap is opened, securely, and the agent goes under the software. Code and bash are its networkless tools for internal compute. Everything else goes only through secure protocols, as natural software does. The entire system is dumb executors, so whatever is left is all reasoning. The tools of an organisation stay the same while its engineers change, and what differs is their reasoning. Here the tools stay, the model is swapped, and a score moves only with its reasoning.
+
+- `aposix`, agentic POSIX, is the fixed set of calls for everything that needs authentication: one dumb executor for each application protocol, such as REST, gRPC or GraphQL, and the few calls that install, search and uninstall services on top of them. A service adds no call.
+- `atty` is the agent's screen, keyboard and mouse: it reads a window as its words and controls, and acts in it with a click or a key.
 
 The agent is given its tools on the basis of security; otherwise it is uncontrollable. The granularity of the application protocol gives a way to trace each and every action, audited with intent security.
 
@@ -28,6 +31,21 @@ The agent is given its tools on the basis of security; otherwise it is uncontrol
   <source media="(prefers-color-scheme: dark)" srcset="design/readme-layers-dark.png">
   <img src="design/readme-layers-light.png" alt="The layers: the desktop and the applications on top; under them the agent's drivers, the gate, the kernel, and the hardware, where the model is the processor, the context window is the memory and the database is the disk.">
 </picture>
+
+## What is inside
+
+| Part | What it is | Tools |
+|---|---|---|
+| [Instructions](docs/manual/instructions/index.md) | What the agent is told before any tool. | |
+| [Window](docs/manual/window/index.md) | The agent's window is its context. It is finite, and managing it is the agent's job. | `fold` `unfold` `read` |
+| [Chats](docs/manual/process/index.md) | A chat is one line of work with its own window. All chats share one record, so any chat reads another's results by pointer. | `new` `fork` `join` `stop` `tell` `ps` |
+| [Memory](docs/manual/memory/index.md) | A single memory shared by every chat. A chat ends; the memory stays. | `remember` `recall` `revise` `forget` |
+| [World](docs/manual/world/index.md) | The world is built from services. An executor is the tool of one protocol. It is dumb: it sends exactly the call the agent writes, signed by the server. | `search` `fetch` `install` `update` `uninstall` `rest` `grpc` `graphql` `web` |
+| [Events](docs/manual/events/index.md) | The world can speak first: a service tells the agent when something happens on it, or the clock fires. | `webhook` `schedule` `scheduled` `unschedule` |
+| [Sandbox](docs/manual/sandbox/index.md) | Where the agent's code runs, python or bash, with no network. | `python` `bash` |
+| [Screen](docs/manual/screen/index.md) | The desktop is the user's own screen. The agent's windows open in a workspace of its own, and it works them with a mouse and a keyboard. | `mouse` `keyboard` `open` `see` `close` |
+
+Every tool, and what the agent is told about each, is in the [manual](docs/manual/index.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="design/readme-call-path-dark.png">
