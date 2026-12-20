@@ -72,6 +72,8 @@ class Identity:
     def answer(self, form: dict[str, str]) -> tuple[int, bytes, bytes]:
         if (form.get("client_id"), form.get("client_secret")) != ("app-1", "shh"):
             return 401, b"application/json", b'{"error": "bad client"}'
+        if form.get("grant_type") == "client_credentials" and form.get("scope") == "repo read:user":
+            return 200, b"application/json", b'{"access_token": "tok3", "expires_in": 3600}'
         return self.granted(form)
 
     def granted(self, form: dict[str, str]) -> tuple[int, bytes, bytes]:
@@ -199,3 +201,24 @@ async def test_what_the_landing_and_the_begin_refuse(
         SCHEME.model_copy(update={"grant": "client_credentials", "authorize_url": None}),
     )
     assert (await client.get("/oauth/shop")).status_code == 422
+
+
+async def test_client_credentials_take_their_own_token_on_the_first_call_and_again_when_expired(
+    client: httpx.AsyncClient,
+    identity: Identity,
+    host: Host,
+    connection: Connection,
+    service_id: UUID,
+) -> None:
+    alone = SCHEME.model_copy(update={"grant": "client_credentials", "authorize_url": None})
+    await Auth.write(connection, service_id, "api", alone)
+    await client.put("/credentials/shop/app", json={"client_id": "app-1", "client_secret": "shh"})
+    assert (await client.get("/oauth/shop")).status_code == 422
+    asked = RestCall(service="shop", method="GET", endpoint="/me")
+    called = await rest(host, connection, USER, asked)
+    assert (called.status, identity.shown[-1]) == (200, "Bearer tok3")
+    await connection.execute(
+        "UPDATE world.credentials SET expires_at = now() - interval '1 minute'"
+    )
+    await rest(host, connection, USER, asked)
+    assert [t["grant_type"] for t in identity.tokens] == ["client_credentials"] * 2

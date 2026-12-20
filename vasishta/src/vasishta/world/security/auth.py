@@ -95,9 +95,18 @@ class Auth(BaseModel):
         user_id: UUID | None,
         now: datetime,
     ) -> SecretStr:
-        """The user's secret for this path, else the deployment's, renewed when it has expired."""
+        """The user's secret for this path, else the deployment's, renewed when it has expired.
+
+        With none, a scheme that signs in by itself fetches the first and it is kept for the user.
+        """
         scheme = self.calling()
-        stored = await Credential.usable(connection, self.id, user_id, scheme.missing())
+        try:
+            stored = await Credential.usable(connection, self.id, user_id, scheme.missing())
+        except Refused:
+            first = await scheme.renew(http, encryption, None)
+            if first is None:
+                raise
+            stored = await Credential.store(connection, encryption, self.id, user_id, first)
         if stored.expired(now):
             fresh = await scheme.renew(http, encryption, stored.refresh_token(encryption))
             if fresh is None:

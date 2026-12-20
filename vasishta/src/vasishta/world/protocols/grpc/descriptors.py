@@ -1,10 +1,15 @@
-"""Compiled .proto files cut into one document per method, each the contract a call needs."""
+"""A .proto text compiled and cut into one document per method, each the contract a call needs."""
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import grpc_tools
 from google.protobuf.descriptor import Descriptor, FieldDescriptor, MethodDescriptor
 from google.protobuf.descriptor_pb2 import FileDescriptorProto, FileDescriptorSet
 from google.protobuf.descriptor_pool import DescriptorPool
 from google.protobuf.message import DecodeError
-from pydantic import BaseModel, JsonValue
+from grpc_tools import protoc
+from pydantic import BaseModel, JsonValue, ValidationError
 
 from vasishta.world.core.described import Document
 from vasishta.world.core.refusals import Refusal, Refused
@@ -45,6 +50,10 @@ KNOWN: dict[str, JsonValue] = {
     "google.protobuf.FloatValue": "number",
     "google.protobuf.DoubleValue": "number",
 }
+#: protobuf's own .proto files, which a vendor's file imports, as grpc_tools ships them.
+INCLUDE = Path(grpc_tools.__path__[0]) / "_proto"
+#: The name the text is compiled under; a document's key names the method, not the file.
+FILE = "service.proto"
 #: Where a descriptor file keeps its services, and a service its methods: protobuf's field numbers.
 SERVICES = FileDescriptorProto.SERVICE_FIELD_NUMBER
 METHODS = 2
@@ -58,6 +67,30 @@ class Content(BaseModel):
     summary: str
     description: str
     api: dict[str, JsonValue]
+
+
+def compiled(proto: str) -> FileDescriptorSet:
+    """The .proto text as protoc compiles it, with imports and comments; a bad text refuses."""
+    with TemporaryDirectory() as folder:
+        source = Path(folder) / FILE
+        written = Path(folder) / "descriptors"
+        source.write_text(proto)
+        flags = ["--include_imports", "--include_source_info", f"--descriptor_set_out={written}"]
+        if protoc.main(["protoc", f"-I{folder}", f"-I{INCLUDE}", *flags, str(source)]) != 0:
+            raise Refused(Refusal.PAYLOAD_INVALID, "the .proto text does not compile")
+        return parse(written.read_bytes())
+
+
+def source(document: Document) -> str:
+    """The .proto text a method's document carries; one written without it refuses."""
+    try:
+        proto = Content.model_validate_json(document.content).api.get("proto")
+    except ValidationError as error:
+        raise Refused(Refusal.PAYLOAD_INVALID, f"{document.key} is no gRPC document") from error
+    if not isinstance(proto, str):
+        message = f"{document.key} carries no .proto text: install the service again"
+        raise Refused(Refusal.PAYLOAD_INVALID, message)
+    return proto
 
 
 def parse(raw: bytes) -> FileDescriptorSet:
@@ -139,11 +172,13 @@ def contract(method: MethodDescriptor, key: str) -> dict[str, JsonValue]:
     return api
 
 
-def document(method: MethodDescriptor, comment: str) -> Document:
+def document(method: MethodDescriptor, comment: str, proto: str) -> Document:
+    """The method's contract and the .proto text the call is compiled from when it is sent."""
     key = f"{method.containing_service.full_name}/{method.name}"
     description = " ".join(comment.split())
     summary = comment.strip().partition("\n")[0].strip() or method.name
-    content = Content(summary=summary, description=description, api=contract(method, key))
+    api = {**contract(method, key), "proto": proto}
+    content = Content(summary=summary, description=description, api=api)
     names = [field.name for field in method.input_type.fields]
     searchable = " ".join(part for part in [key, description, *names] if part)
     return Document(key=key, searchable=searchable, content=content.model_dump_json())
@@ -154,8 +189,8 @@ def comments(file: FileDescriptorProto) -> dict[tuple[int, ...], str]:
     return {tuple(one.path): one.leading_comments for one in file.source_code_info.location}
 
 
-def cut(files: FileDescriptorSet) -> list[Document]:
-    """One document per method, in the files' order; files with no method refuse."""
+def cut(files: FileDescriptorSet, proto: str) -> list[Document]:
+    """One document per method, in the files' order, each with the text; no method refuses."""
     pool = pooled(files)
     documents: list[Document] = []
     for file in files.file:
@@ -164,7 +199,7 @@ def cut(files: FileDescriptorSet) -> list[Document]:
             name = f"{file.package}.{declared.name}" if file.package else declared.name
             service = pool.FindServiceByName(name)
             documents += [
-                document(method, said.get((SERVICES, at, METHODS, place), ""))
+                document(method, said.get((SERVICES, at, METHODS, place), ""), proto)
                 for place, method in enumerate(service.methods)
             ]
     if not documents:

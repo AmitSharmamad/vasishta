@@ -13,6 +13,8 @@ set -eu
 REPO="${VASISHTA_REPO:-https://github.com/AmitSharmamad/vasishta.git}"
 DIR="${VASISHTA_HOME:-$HOME/vasishta}"
 MODEL="openrouter:deepseek/deepseek-v4.1-flash-1214"
+# The public store, whose catalog the Store window lists.
+MARKETPLACE="https://raw.githubusercontent.com/AmitSharmamad/vasishta-store/main"
 LOG="$(mktemp -t vasishta-install.XXXXXX)"
 TOTAL=9
 DONE=0
@@ -90,6 +92,7 @@ written() {
       printf 'VASISHTA_MODEL=%s\n' "$MODEL"
       printf 'VASISHTA_MODEL_KEY=%s\n' "$VASISHTA_MODEL_KEY"
       printf 'VASISHTA_MASTER_KEY=%s\n' "$(head -c 32 /dev/urandom | base64 | tr '+/' '-_')"
+      printf 'VASISHTA_MARKETPLACE=%s\n' "$MARKETPLACE"
     } >"$DIR/vasishta/.env"
   )
 }

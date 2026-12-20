@@ -2,4 +2,5 @@ files/
 out/
 .env
 /apps/
+/backends/
 /tools/

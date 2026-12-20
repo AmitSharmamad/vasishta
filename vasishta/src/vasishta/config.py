@@ -66,8 +66,9 @@ class Config(BaseModel):
     #: The files the host keeps for the agent, and where a sandbox run leaves its outputs.
     files: Path = Path("files")
     out: Path = Path("out")
-    #: Where an installed package's app files are unpacked, one folder per package, served at /apps.
+    #: Where a package's app files, served at /apps, and its backend's files are unpacked.
     apps: Path = Path("apps")
+    backends: Path = Path("backends")
     #: Where an installed CLI is fetched, one folder per CLI, seen by the sandbox as /tools.
     tools: Path = Path("tools")
     marketplace: HttpUrl | Path | None = None

@@ -8,7 +8,7 @@
     "url",
     "version",
     "auth",
-    "descriptors"
+    "proto"
   ],
   "properties": {
     "url": {
@@ -38,10 +38,9 @@
         }
       ]
     },
-    "descriptors": {
+    "proto": {
       "type": "string",
-      "contentEncoding": "base64",
-      "description": "The vendor's .proto files as one FileDescriptorSet, compiled with grpc_tools.protoc.main(['protoc', '-I<folder>', '-I' + grpc_tools.__path__[0] + '/_proto', '--include_imports', '--include_source_info', '--descriptor_set_out=<out>', '<file>.proto']). Search finds each method by its comment."
+      "description": "The vendor's .proto file, its text as it is. Search finds each method by its comment."
     }
   },
   "$defs": {

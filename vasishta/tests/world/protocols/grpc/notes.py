@@ -1,109 +1,68 @@
-"""A small gRPC vendor on a real socket: its .proto as protoc compiles it, its spec, its server."""
+"""A small gRPC vendor on a real socket: its .proto text, its spec, its server."""
 
 import asyncio
-import base64
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 
 import grpc
-from google.protobuf.descriptor_pb2 import FileDescriptorProto, FileDescriptorSet
 from google.protobuf.json_format import MessageToDict, ParseDict
 from google.protobuf.message_factory import GetMessageClass
-from google.protobuf.struct_pb2 import DESCRIPTOR as STRUCT
-from google.protobuf.timestamp_pb2 import DESCRIPTOR as TIMESTAMP
 from grpc import aio
 from pydantic import JsonValue
 
-from vasishta.world.protocols.grpc.descriptors import pooled
+from vasishta.world.protocols.grpc.descriptors import compiled, pooled
 
 Context = aio.ServicerContext[bytes, bytes]
 Told = dict[str, JsonValue]
 KEY = {"type": "key", "place": "header", "name": "Authorization", "prefix": "token"}
 PUBLIC = {"type": "public"}
-NOTE = ".notes.Note"
-ENTRY = {"options": {"mapEntry": True}}
-#: name, number, type, and what else protoc writes of the field.
-FIELDS: list[dict[str, object]] = [
-    {"name": "name", "number": 1, "type": "TYPE_STRING"},
-    {"name": "size", "number": 2, "type": "TYPE_INT64"},
-    {"name": "color", "number": 3, "type": "TYPE_ENUM", "typeName": ".notes.Color"},
-    {"name": "raw_data", "number": 4, "type": "TYPE_BYTES"},
-    {"name": "at", "number": 5, "type": "TYPE_MESSAGE", "typeName": ".google.protobuf.Timestamp"},
-    {"name": "free", "number": 6, "type": "TYPE_MESSAGE", "typeName": ".google.protobuf.Struct"},
-    {"name": "kids", "number": 7, "type": "TYPE_MESSAGE", "typeName": NOTE},
-    {"name": "parts", "number": 8, "type": "TYPE_BYTES"},
-    {"name": "named", "number": 9, "type": "TYPE_MESSAGE", "typeName": f"{NOTE}.NamedEntry"},
-]
-MANY = {"kids", "parts", "named"}
+#: The vendor's .proto file, with a comment on Echo; METHODS is where more are put.
+PROTO = """syntax = "proto3";
+package notes;
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/struct.proto";
+
+enum Color {
+  NONE = 0;
+  RED = 1;
+}
+
+message Note {
+  string name = 1;
+  int64 size = 2;
+  Color color = 3;
+  bytes raw_data = 4;
+  google.protobuf.Timestamp at = 5;
+  google.protobuf.Struct free = 6;
+  repeated Note kids = 7;
+  repeated bytes parts = 8;
+  map<string, Note> named = 9;
+}
+
+service Notes {
+  // Say it back.
+  // Word for word.
+  rpc Echo(Note) returns (Note);
+  rpc List(Note) returns (stream Note);
+  rpc Join(stream Note) returns (Note);
+  rpc Chat(stream Note) returns (stream Note);
+METHODS}
+"""
 
 
-def method(name: str, *, takes_many: bool = False, gives_many: bool = False) -> dict[str, object]:
-    both = {"inputType": NOTE, "outputType": NOTE}
-    return {"name": name, **both, "clientStreaming": takes_many, "serverStreaming": gives_many}
-
-
-METHODS = [
-    method("Echo"),
-    method("List", gives_many=True),
-    method("Join", takes_many=True),
-    method("Chat", takes_many=True, gives_many=True),
-]
-
-
-def compiled(*more: str) -> bytes:
-    """The set protoc would write, imports first, with a comment on Echo; more methods by name."""
-    optional = [
-        {"label": "LABEL_REPEATED" if one["name"] in MANY else "LABEL_OPTIONAL", **one}
-        for one in FIELDS
-    ]
-    entry = [
-        {"name": "key", "number": 1, "type": "TYPE_STRING", "label": "LABEL_OPTIONAL"},
-        {**FIELDS[6], "name": "value", "number": 2, "label": "LABEL_OPTIONAL"},
-    ]
-    notes = {
-        "name": "notes.proto",
-        "package": "notes",
-        "syntax": "proto3",
-        "dependency": [TIMESTAMP.name, STRUCT.name],
-        "enumType": [
-            {
-                "name": "Color",
-                "value": [{"name": "NONE", "number": 0}, {"name": "RED", "number": 1}],
-            }
-        ],
-        "messageType": [
-            {
-                "name": "Note",
-                "field": optional,
-                "nestedType": [{"name": "NamedEntry", "field": entry, **ENTRY}],
-            }
-        ],
-        "service": [{"name": "Notes", "method": [*METHODS, *(method(name) for name in more)]}],
-        "sourceCodeInfo": {
-            "location": [
-                {"path": [6, 0, 2, 0], "leadingComments": " Say it back.\n Word for word.\n"}
-            ]
-        },
-    }
-    files = FileDescriptorSet()
-    for known in (TIMESTAMP, STRUCT):
-        known.CopyToProto(files.file.add())
-    files.file.append(ParseDict(notes, FileDescriptorProto()))
-    return files.SerializeToString()
+def proto(*more: str) -> str:
+    """The vendor's .proto text; more methods by name, each taking a Note and answering one."""
+    added = "".join(f"  rpc {name}(Note) returns (Note);\n" for name in more)
+    return PROTO.replace("METHODS", added)
 
 
 def spec(url: str, auth: dict[str, str], *more: str) -> bytes:
-    descriptors = base64.b64encode(compiled(*more)).decode()
-    return json.dumps(
-        {"url": url, "version": "1", "auth": auth, "descriptors": descriptors}
-    ).encode()
+    return json.dumps({"url": url, "version": "1", "auth": auth, "proto": proto(*more)}).encode()
 
 
-Note = GetMessageClass(
-    pooled(FileDescriptorSet.FromString(compiled())).FindMessageTypeByName("notes.Note")
-)
+Note = GetMessageClass(pooled(compiled(proto())).FindMessageTypeByName("notes.Note"))
 
 
 def said(raw: bytes) -> Told:

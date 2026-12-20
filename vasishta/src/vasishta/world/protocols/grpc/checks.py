@@ -12,8 +12,8 @@ from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.core.timeouts import Timeouts
 from vasishta.world.protocols.grpc.call import GrpcCall, Message
 from vasishta.world.protocols.grpc.config import GrpcConfig
-from vasishta.world.protocols.grpc.descriptors import parse, pooled
-from vasishta.world.protocols.grpc.spec import carried, read
+from vasishta.world.protocols.grpc.descriptors import compiled, pooled
+from vasishta.world.protocols.grpc.spec import carried
 from vasishta.world.security.api.calling import Calling, check_url
 from vasishta.world.security.auth import Auth
 
@@ -55,15 +55,20 @@ def encoded(pool: DescriptorPool, method: MethodDescriptor, message: Message) ->
     return made.SerializeToString()
 
 
-def check(call: GrpcCall, config: BaseModel, auth: Auth, spec: str | None) -> Prepared:
-    """The service's config, auth and spec are handed in; the row itself is the tool's to fetch."""
+def configured(call: GrpcCall, config: BaseModel) -> GrpcConfig:
+    """The service's config, once it is a gRPC service's; checked before its documents are read."""
     if not isinstance(config, GrpcConfig):
         raise Refused(Refusal.MALFORMED_CALL, f"{call.service} is not called over gRPC")
+    return config
+
+
+def check(call: GrpcCall, config: GrpcConfig, auth: Auth, proto: str) -> Prepared:
+    """The config, auth and the method's .proto text are handed in; the rows are the tool's."""
     if not isinstance(auth.config, Calling):
         raise Refused(Refusal.MALFORMED_CALL, f"{call.service} has no way to be called")
     scheme = carried(auth.config)
     check_url(str(config.url), scheme.allowed_hosts)
-    pool = pooled(parse(read(spec or "").descriptors))
+    pool = pooled(compiled(proto))
     method = found(pool, call.method)
     if isinstance(call.message, list) and not method.client_streaming:
         raise Refused(Refusal.MALFORMED_CALL, f"{call.method} takes one message, not a list")

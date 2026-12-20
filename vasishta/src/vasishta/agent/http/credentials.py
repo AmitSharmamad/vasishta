@@ -138,8 +138,9 @@ class Credentials:
                 verifier=secrets.token_urlsafe(32),
                 expires_at=datetime.now(UTC) + timedelta(minutes=SIGNIN_MINUTES),
             )
+            # Refused before the row is written: a grant with no sign-in page leaves no row behind.
+            where = scheme.begin(self.host.encryption, signin.state, signin.verifier, self.landing)
             await Credential.begin_signin(connection, self.host.encryption, auth.id, me.id, signin)
-        where = scheme.begin(self.host.encryption, signin.state, signin.verifier, self.landing)
         return RedirectResponse(where, status_code=302)
 
     async def callback(self, state: str = "", code: str = "", error: str = "") -> PlainTextResponse:

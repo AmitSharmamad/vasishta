@@ -10,11 +10,14 @@ from vasishta.agent.tools.traits import Traits
 from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.protocols.grpc.call import GrpcCall
-from vasishta.world.protocols.grpc.checks import check
+from vasishta.world.protocols.grpc.checks import check, configured
 from vasishta.world.protocols.grpc.credential import credential
+from vasishta.world.protocols.grpc.descriptors import source
 from vasishta.world.protocols.grpc.result import GrpcResponse, read
 from vasishta.world.protocols.grpc.send import send
 from vasishta.world.security.auth import Auth
+from vasishta.world.services.search import search
+from vasishta.world.services.search.call import FetchCall
 from vasishta.world.services.service import Service
 
 NAME = "grpc"
@@ -47,7 +50,10 @@ async def grpc[Row](
     """Checks, then the credential, then the one send; unoffloaded, a long answer is whole."""
     service = await Service.get(connection, call.service)
     auth = await Auth.for_service(connection, service.id, "api")
-    prepared = check(call, service.config, auth, service.spec)
+    config = configured(call, service.config)
+    asked = FetchCall(service=call.service, keys=[call.method])
+    [document] = await search.read(connection, service.id, asked)
+    prepared = check(call, config, auth, source(document))
     attached = await credential(host, connection, auth, user_id, prepared)
     cap = host.config.body_bytes
     sent = await send(prepared, attached.headers, prepared.timeouts, cap)

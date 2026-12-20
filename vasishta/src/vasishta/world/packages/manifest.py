@@ -1,4 +1,4 @@
-"""A .agent file read whole: manifest.json at the root, a service file, and an app's files."""
+"""A .agent file read whole: manifest.json, a service file, an app's files, a backend's files."""
 
 import hashlib
 import io
@@ -19,6 +19,7 @@ from vasishta.world.services.service import plain
 MANIFEST = "manifest.json"
 APP = "app/"
 SERVICE = "service/"
+BACKEND = "backend/"
 DIGITS = set("0123456789.")
 
 
@@ -50,8 +51,19 @@ class AppHalf(BaseModel):
         return self
 
 
+class BackendHalf(BaseModel):
+    """The backend of a package: the commands that start and stop it, run in its backend/ folder."""
+
+    model_config = {"frozen": True, "extra": "forbid"}
+
+    #: Run as the package installs; it ends once the backend answers: `docker compose up --wait`.
+    run: str = Field(min_length=1)
+    #: Run as the package is uninstalled.
+    stop: str = Field(min_length=1)
+
+
 class Manifest(BaseModel):
-    """manifest.json: the one name for everything the package installs, and its two halves."""
+    """manifest.json: the one name for everything the package installs, and its halves."""
 
     model_config = {"frozen": True, "extra": "forbid"}
 
@@ -60,6 +72,7 @@ class Manifest(BaseModel):
     description: str = Field(min_length=1)
     service: str | None = None
     app: AppHalf | None = None
+    backend: BackendHalf | None = None
     files: dict[str, str] | None = None
 
     @field_validator("name")
@@ -127,11 +140,12 @@ class ServiceHalf:
 
 @dataclass(frozen=True)
 class Package:
-    """A package read whole: its manifest, its service half, and its app's files by path."""
+    """A package read whole: its manifest, its service half, its app's and backend's files."""
 
     manifest: Manifest
     service: ServiceHalf | None
     app: dict[str, bytes]
+    backend: dict[str, bytes]
 
     @property
     def name(self) -> str:
@@ -158,12 +172,12 @@ def parsed[Model: BaseModel](kind: type[Model], raw: bytes | None, where: str) -
 
 
 def placed(held: dict[str, bytes]) -> None:
-    """Every file is the manifest or under app/ or service/, and no path climbs out."""
+    """Every file is the manifest or under app/, service/ or backend/, and no path climbs out."""
     for name in held:
         parts = name.split("/")
-        stray = name != MANIFEST and not name.startswith((APP, SERVICE))
+        stray = name != MANIFEST and not name.startswith((APP, SERVICE, BACKEND))
         if stray or ".." in parts or "" in parts:
-            message = f"{name} is outside {MANIFEST}, {APP} and {SERVICE}"
+            message = f"{name} is outside {MANIFEST}, {APP}, {SERVICE} and {BACKEND}"
             raise Refused(Refusal.PAYLOAD_INVALID, message)
 
 
@@ -193,6 +207,12 @@ def app_of(manifest: Manifest, held: dict[str, bytes]) -> dict[str, bytes]:
     return {path: data for path, data in held.items() if path.startswith(APP)}
 
 
+def backend_of(manifest: Manifest, held: dict[str, bytes]) -> dict[str, bytes]:
+    if manifest.backend is None:
+        return {}
+    return {path: data for path, data in held.items() if path.startswith(BACKEND)}
+
+
 def opened(data: bytes, limit: int) -> Package:
     """The zip read whole, every file checked against the manifest; over the limit refuses."""
     try:
@@ -206,4 +226,6 @@ def opened(data: bytes, limit: int) -> Package:
     placed(held)
     manifest = parsed(Manifest, held.get(MANIFEST), MANIFEST)
     checked(manifest, held)
-    return Package(manifest, service_of(manifest, held), app_of(manifest, held))
+    return Package(
+        manifest, service_of(manifest, held), app_of(manifest, held), backend_of(manifest, held)
+    )

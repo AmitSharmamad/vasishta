@@ -1,7 +1,9 @@
 """The gRPC pipeline against a local vendor: what goes out, what comes back, what refuses."""
 
 import base64
+import io
 import json
+import zipfile
 from collections.abc import AsyncIterator
 from pathlib import Path
 from uuid import UUID
@@ -13,7 +15,7 @@ from pydantic import HttpUrl, SecretStr
 
 from tests.conftest import someone
 from tests.world.fakes import USER, Embedder, host_for
-from tests.world.protocols.grpc.notes import KEY, PUBLIC, Vendor, serving, spec
+from tests.world.protocols.grpc.notes import KEY, PUBLIC, Vendor, proto, serving, spec
 from vasishta.agent.tools.world.grpc import grpc
 from vasishta.agent.tools.world.install import install
 from vasishta.agent.tools.world.update import update
@@ -263,3 +265,34 @@ async def test_a_method_an_update_added_can_be_called_and_the_sign_in_stays(
     assert outcome.updated.added == 1
     response = await grpc(host, connection, user, later)
     assert response.body == {"name": "x"}
+
+
+def package(url: str) -> bytes:
+    """A .agent file of one gRPC service, its one document carrying the vendor's .proto text."""
+    api = {"tool": "grpc", "method": "notes.Notes/Echo", "message": {"name?": "string"}}
+    content = {"summary": "Echo", "description": "Say it back.", "api": {**api, "proto": proto()}}
+    echo = {
+        "key": api["method"],
+        "searchable": "Echo",
+        "content": json.dumps(content),
+        "hitl": False,
+    }
+    auth = {**PUBLIC, "allowed_hosts": ["127.0.0.1"]}
+    service = {"config": {"tool": "grpc", "url": url, "version": "1"}, "auth": auth}
+    manifest = {"name": "notes", "version": "1.0.0", "description": "Notes over gRPC."}
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("manifest.json", json.dumps({**manifest, "service": "service/s.json"}))
+        archive.writestr("service/s.json", json.dumps({**service, "documents": [echo]}))
+    return buffer.getvalue()
+
+
+async def test_a_service_from_a_package_is_called_with_the_proto_text_its_document_carries(
+    host: Host, connection: Connection, url: str
+) -> None:
+    (host.config.files / "notes.agent").write_bytes(package(url))
+    asked = InstallCall(packages=["/files/notes.agent"])
+    (outcome,) = await install(host, connection, USER, asked)
+    assert outcome.installed is not None, outcome
+    response = await grpc(host, connection, USER, call(message={"name": "hi"}))
+    assert response.body == {"name": "hi"}

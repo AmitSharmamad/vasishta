@@ -33,7 +33,7 @@ class Installed(BaseModel):
 
 
 def describe(tool: str, text: str) -> Described:
-    """The service file as written; gRPC alone has a spec of its own, which its calls read."""
+    """The service file as written; gRPC alone has a spec of its own, its .proto as text."""
     if tool not in PLUGS:
         raise Refused(Refusal.MALFORMED_CALL, f"{tool} is not installed from a spec")
     if tool == "grpc":

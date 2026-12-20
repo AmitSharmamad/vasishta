@@ -27,6 +27,7 @@ dependencies = [
     "mssql-python>=1.19.0",
     "redis>=8.2.0",
     "pymysql>=1.2.4",
+    "grpcio-tools>=1.86",
 ]
 
 [project.scripts]
@@ -104,6 +105,10 @@ plugins = ["pydantic.mypy"]
 [[tool.mypy.overrides]]
 module = "apscheduler.*"
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "grpc_tools.*"
+ignore_missing_imports = true  # the .proto compiler ships no types
 
 [[tool.mypy.overrides]]
 module = "vasishta.world.timer.scheduler"

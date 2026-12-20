@@ -8,7 +8,7 @@ import pytest
 
 from tests.conftest import Connection
 from tests.world.fakes import USER, Embedder, host_for
-from tests.world.packages.zips import APP, FILES, PAGE, manifest, packed
+from tests.world.packages.zips import APP, BACKEND, COMPOSE, FILES, PAGE, manifest, packed
 from vasishta.agent.tools.world.install import install
 from vasishta.agent.tools.world.uninstall import uninstall
 from vasishta.host import Host
@@ -37,7 +37,9 @@ def embedder() -> Embedder:
 
 @pytest.fixture
 def host(embedder: Embedder, encryption: Encryption, files: Path) -> Host:
-    return host_for(embedder.app, encryption, files=files, apps=files / "apps")
+    return host_for(
+        embedder.app, encryption, files=files, apps=files / "apps", backends=files / "backends"
+    )
 
 
 def call(*paths: str, dry_run: bool = False) -> InstallCall:
@@ -200,6 +202,41 @@ async def test_a_service_uninstalled_on_its_own_leaves_the_app_unlinked(
     assert [
         (row.name, row.service_id) for row in await listed(connection) if row.origin == "package"
     ] == [("things", None)]
+
+
+async def test_a_backend_is_unpacked_and_started_as_its_package_installs(
+    host: Host, connection: Connection, files: Path
+) -> None:
+    backed = {**FILES, "backend/compose.yaml": COMPOSE}
+    (files / "things.agent").write_bytes(packed(manifest(backend=BACKEND), backed))
+    (outcome,) = await install(host, connection, USER, call())
+    assert outcome.installed is not None, outcome
+    folder = files / "backends" / "things" / "backend"
+    assert (folder / "compose.yaml").read_bytes() == COMPOSE
+    assert (folder / "started").is_file()
+
+
+async def test_a_backend_that_does_not_start_refuses_and_nothing_is_written(
+    host: Host, connection: Connection, files: Path
+) -> None:
+    failing = {"run": "false", "stop": "true"}
+    (files / "things.agent").write_bytes(packed(manifest(backend=failing)))
+    (outcome,) = await install(host, connection, USER, call())
+    assert (outcome.refusal, outcome.message) == (Refusal.UNREACHABLE, "`false` failed: ")
+    with pytest.raises(Refused):
+        await Service.get(connection, "things")
+    assert await package_rows(connection) == []
+
+
+async def test_uninstalling_stops_the_backend_where_it_ran_and_removes_its_folder(
+    host: Host, connection: Connection, files: Path
+) -> None:
+    (files / "things.agent").write_bytes(packed(manifest(backend=BACKEND)))
+    await install(host, connection, USER, call())
+    (gone,) = await uninstall(host, connection, USER, UninstallCall(names=["things"]))
+    assert gone.removed, gone
+    assert (files / "backends" / "stopped").is_file()
+    assert not (files / "backends" / "things").exists()
 
 
 async def test_a_bad_package_takes_only_itself_down_and_is_named_by_its_file(

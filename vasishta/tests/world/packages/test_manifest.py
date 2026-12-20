@@ -7,6 +7,8 @@ import pytest
 
 from tests.world.packages.zips import (
     APP,
+    BACKEND,
+    COMPOSE,
     FILES,
     PAGE,
     SCRIPT,
@@ -94,6 +96,19 @@ def test_a_manifest_keeps_its_rules() -> None:
     assert "under app/" in refused(packed(manifest(app=under))).message
     wider = {**APP, "default_for": ["pdf"]}
     assert "default_for names only" in refused(packed(manifest(app=wider))).message
+
+
+def test_a_package_with_a_backend_opens_with_its_commands_and_its_files() -> None:
+    files = {**FILES, "backend/compose.yaml": COMPOSE}
+    package = opened(packed(manifest(backend=BACKEND), files), LIMIT)
+    assert package.manifest.backend is not None
+    assert package.manifest.backend.run == "touch started"
+    assert package.manifest.backend.stop == "cp started ../../stopped"
+    assert package.backend == {"backend/compose.yaml": COMPOSE}
+
+
+def test_a_backend_names_both_its_commands() -> None:
+    assert "backend.stop" in refused(packed(manifest(backend={"run": "touch started"}))).message
 
 
 def test_a_file_outside_the_two_folders_or_climbing_out_refuses() -> None:

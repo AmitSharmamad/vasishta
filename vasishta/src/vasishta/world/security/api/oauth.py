@@ -88,6 +88,13 @@ class OAuth(Calling):
             return Refused(Refusal.AUTH_MISSING, "this service has no app registered")
         return Refused(Refusal.SIGN_IN_REQUIRED, "the user has not signed in")
 
+    def asked(self) -> dict[str, str]:
+        """The client_credentials form: the grant, and the scopes when the service names any."""
+        form = {"grant_type": "client_credentials"}
+        if self.scopes:
+            form["scope"] = " ".join(self.scopes)
+        return form
+
     async def token(
         self,
         http: httpx.AsyncClient,
@@ -131,7 +138,12 @@ class OAuth(Calling):
     async def renew(
         self, http: httpx.AsyncClient, encryption: Encryption, refresh: SecretStr | None
     ) -> Secret | None:
-        """A fresh token from the refresh token; none without one, expired on a refused grant."""
+        """A fresh token: the app's own by client_credentials, else from the refresh token.
+
+        None without a refresh token; a refused grant expires the credential.
+        """
+        if self.grant == "client_credentials":
+            return await self.token(http, encryption, self.asked(), Refusal.CREDENTIAL_REJECTED)
         if refresh is None:
             return None
         form = {"grant_type": "refresh_token", "refresh_token": refresh.get_secret_value()}

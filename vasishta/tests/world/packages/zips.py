@@ -43,6 +43,9 @@ MANIFEST = {
     "service": "service/service.json",
     "app": APP,
 }
+#: Commands any machine has: the first leaves a mark where it ran, the second copies it out.
+BACKEND = {"run": "touch started", "stop": "cp started ../../stopped"}
+COMPOSE = b"services: {}"
 FILES = {
     "service/service.json": json.dumps(SERVICE).encode(),
     "app/index.html": PAGE,

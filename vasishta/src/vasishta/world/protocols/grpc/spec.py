@@ -1,14 +1,14 @@
-"""How a gRPC service describes itself: its address, its sign-in and its compiled .proto files."""
+"""How a gRPC service describes itself: its address, its sign-in and its .proto file as text."""
 
 import hashlib
 from urllib.parse import urlsplit
 
-from pydantic import Base64Bytes, BaseModel, HttpUrl, ValidationError, model_validator
+from pydantic import BaseModel, HttpUrl, ValidationError, model_validator
 
 from vasishta.world.core.described import Described
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.protocols.grpc.config import GrpcConfig
-from vasishta.world.protocols.grpc.descriptors import cut, parse
+from vasishta.world.protocols.grpc.descriptors import compiled, cut
 from vasishta.world.security.api.calling import Calling
 from vasishta.world.security.api.connection import Connection
 from vasishta.world.security.api.key import Key
@@ -22,7 +22,8 @@ class GrpcSpec(BaseModel):
     url: HttpUrl
     version: str
     auth: AuthConfig
-    descriptors: Base64Bytes
+    #: The vendor's .proto file as text, compiled on the server.
+    proto: str
 
     @model_validator(mode="before")
     @classmethod
@@ -63,5 +64,5 @@ def describe(text: str) -> Described:
     return Described(
         config=GrpcConfig(url=spec.url, version=spec.version, hash=digest),
         auth=carried(spec.auth),
-        documents=cut(parse(spec.descriptors)),
+        documents=cut(compiled(spec.proto), spec.proto),
     )

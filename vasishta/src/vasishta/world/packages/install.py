@@ -1,4 +1,4 @@
-"""A package into the world: its service published, its app unpacked and registered; and out.
+"""A package into the world: its backend started, its service published, its app kept; and out.
 
 Installed again, its config and sign-in stay; a default package alone opens a desktop address.
 """
@@ -14,6 +14,7 @@ from vasishta.host import Host
 from vasishta.world.apps import registry
 from vasishta.world.apps.registry import ROUTE, App, Origin
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.packages.backend import started, stopped
 from vasishta.world.packages.manifest import APP, Manifest, Package, ServiceHalf
 from vasishta.world.services.publish import Installed, indexed, published
 from vasishta.world.services.service import Service, plain
@@ -88,9 +89,11 @@ async def allowed[Row](connection: AsyncConnection[Row], package: Package) -> No
 async def installed[Row](
     host: Host, connection: AsyncConnection[Row], package: Package, origin: Origin = "package"
 ) -> Installed:
-    """Both halves under one name: the service written, the app registered and kept."""
+    """Every half under one name: the backend started, the service written, the app kept."""
     if origin != "default":
         await allowed(connection, package)
+    if package.manifest.backend is not None:
+        await started(host.config, package)
     half = package.manifest.app
     service_id = None
     if package.service is not None:
@@ -122,7 +125,7 @@ async def serviced[Row](
 
 
 async def removed[Row](config: Config, connection: AsyncConnection[Row], name: str) -> None:
-    """The service row, the app row and the unpacked files; a name with neither refuses.
+    """The service row, the app row, the backend and the unpacked files; a name with none refuses.
 
     A default package is never removed.
     """
@@ -134,5 +137,6 @@ async def removed[Row](config: Config, connection: AsyncConnection[Row], name: s
     except Refused:
         if not had_app:
             raise
+    await stopped(config, name)
     shutil.rmtree(config.apps / name, ignore_errors=True)
     shutil.rmtree(config.tools / name, ignore_errors=True)

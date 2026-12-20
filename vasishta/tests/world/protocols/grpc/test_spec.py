@@ -1,13 +1,12 @@
 """A gRPC spec read: one document per method with its whole contract, and what is refused."""
 
-import base64
 import json
 from uuid import uuid4
 
 import pytest
 from pydantic import HttpUrl, JsonValue
 
-from tests.world.protocols.grpc.notes import KEY, PUBLIC, compiled, spec
+from tests.world.protocols.grpc.notes import KEY, PUBLIC, proto, spec
 from vasishta.config import load
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.protocols.grpc.call import GrpcCall
@@ -52,7 +51,8 @@ def test_each_method_is_a_document_and_a_type_that_holds_itself_is_spelled_once(
     echo, listed, join, _ = [json.loads(one.content) for one in described.documents]
     assert (echo["summary"], echo["description"]) == ("Say it back.", "Say it back. Word for word.")
     types = {"notes.Note": SHAPE}
-    assert echo["api"] == {"tool": "grpc", "method": keys[0], "message": SHAPE, "types": types}
+    api = {"tool": "grpc", "method": keys[0], "message": SHAPE, "types": types, "proto": proto()}
+    assert echo["api"] == api
     assert (listed["summary"], listed["api"]["replies"]) == ("List", "many")
     assert join["api"]["message"] == [SHAPE]
     searchable = described.documents[0].searchable
@@ -79,19 +79,8 @@ def test_a_scheme_metadata_cannot_carry_is_refused() -> None:
 def test_a_spec_that_is_not_one_is_refused_by_what_is_wrong() -> None:
     assert "JSON" in refused("syntax = 'proto3';").message
     assert "url" in refused(changed(url="notes")).message
-    assert "protoc" in refused(changed(descriptors=base64.b64encode(b"\xff\xff").decode())).message
-    assert "nothing to call" in refused(changed(descriptors="")).message
-    alone = compiled()[compiled().index(b"notes.proto") - 2 :]
-    lone = b"\x0a" + varint(len(alone)) + alone
-    assert "do not load" in refused(changed(descriptors=base64.b64encode(lone).decode())).message
-
-
-def varint(number: int) -> bytes:
-    out = bytearray()
-    while number > 127:
-        out.append(number & 127 | 128)
-        number >>= 7
-    return bytes([*out, number])
+    assert "does not compile" in refused(changed(proto="message {")).message
+    assert "nothing to call" in refused(changed(proto='syntax = "proto3";')).message
 
 
 def test_metadata_is_kept_as_text_repeats_joined_and_no_secret_echoed() -> None:
@@ -112,9 +101,9 @@ def test_a_reply_that_is_not_the_methods_type_is_refused() -> None:
         config=Key(allowed_hosts=["notes.example.test"], place="header", name="authorization"),
     )
     asked = GrpcCall(service="notes", method="notes.Notes/Echo", message={"name": "a"})
-    prepared = check(asked, config, proven, spec(URL, KEY).decode())
+    prepared = check(asked, config, proven, proto())
     with pytest.raises(Refused, match=r"notes\.Note we can read"):
         read(Sent([b"\xff\xff"], "closed", 1), prepared, [], load(), 1000)
     unproven = Auth(id=uuid4(), kind="api", config=Token(header="X"))
     with pytest.raises(Refused, match="no way to be called"):
-        check(asked, config, unproven, None)
+        check(asked, config, unproven, proto())

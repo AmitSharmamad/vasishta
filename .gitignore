@@ -221,3 +221,6 @@ __marimo__/
 
 # Claude Code: local settings and worktrees
 .claude/
+
+# The architecture book: kept out of git
+book/
