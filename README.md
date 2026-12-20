@@ -22,6 +22,40 @@ The agent is given its tools on the basis of security; otherwise it is uncontrol
 - No harness. The agent's tools are fixed. A driver for a new protocol comes rarely, a service comes often, and neither changes the tools.
 - Full security control, in two places: the agent is credential blind, and intent security comes from citation.
 
+
+https://github.com/user-attachments/assets/846873c7-9e6a-47e3-9391-ba0476d12911
+
+
+https://github.com/user-attachments/assets/848e96c5-a45e-43eb-a656-b4923fbb544c
+
+
+
+https://github.com/user-attachments/assets/6aab4e42-c65f-470f-a608-43230d94923f
+
+
+
+https://github.com/user-attachments/assets/0d49cfae-c348-462f-8e9b-c42c715f14b8
+
+
+
+https://github.com/user-attachments/assets/e96bf70d-ef4d-4a3f-8bdc-0c27b6714785
+
+
+
+https://github.com/user-attachments/assets/30fbaae5-7bc9-46ee-aa5b-68118cb4d09c
+
+
+
+https://github.com/user-attachments/assets/6b4b111e-ee07-4190-80f6-09a1941c2d52
+
+
+
+https://github.com/user-attachments/assets/4656c9e4-de62-4a1b-8df2-6f050bb4c868
+
+
+
+
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="design/readme-around-dark.png">
   <img src="design/readme-around-light.png" alt="Around the software: an agent with a shell and code that hold the network. It reads something from outside, the key is in the program's reach, the program can send it to any host, and there is no single step to ask on. Vasishta cuts each link: results are stamped and a change must cite the user's words, the layer attaches the key, code has no network, and one step is one request that asks first.">
