@@ -1,5 +1,7 @@
 # Agent under the software, not over it
 
+Vasishta is a research preview. It is not production ready.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="design/readme-over-under-dark.png">
   <img src="design/readme-over-under-light.png" alt="Over the software: on top of every intent a tool, on top of the tools a new protocol, MCP, and on top of that the agent; everything above the line is invented. Under the software: Vasishta puts the agent under the software, built bottom up from security protocols, application protocols, services and intents, with one tool per protocol, credential blind, every call citing its document and the user's words, and a sandbox with no network.">
@@ -26,23 +28,7 @@ The agent is given its tools on the basis of security; otherwise it is uncontrol
 https://github.com/user-attachments/assets/846873c7-9e6a-47e3-9391-ba0476d12911
 
 
-https://github.com/user-attachments/assets/848e96c5-a45e-43eb-a656-b4923fbb544c
-
-
-
-https://github.com/user-attachments/assets/6aab4e42-c65f-470f-a608-43230d94923f
-
-
-
-https://github.com/user-attachments/assets/0d49cfae-c348-462f-8e9b-c42c715f14b8
-
-
-
-https://github.com/user-attachments/assets/e96bf70d-ef4d-4a3f-8bdc-0c27b6714785
-
-
-
-https://github.com/user-attachments/assets/30fbaae5-7bc9-46ee-aa5b-68118cb4d09c
+https://github.com/user-attachments/assets/4656c9e4-de62-4a1b-8df2-6f050bb4c868
 
 
 
@@ -50,7 +36,23 @@ https://github.com/user-attachments/assets/6b4b111e-ee07-4190-80f6-09a1941c2d52
 
 
 
-https://github.com/user-attachments/assets/4656c9e4-de62-4a1b-8df2-6f050bb4c868
+https://github.com/user-attachments/assets/30fbaae5-7bc9-46ee-aa5b-68118cb4d09c
+
+
+
+https://github.com/user-attachments/assets/e96bf70d-ef4d-4a3f-8bdc-0c27b6714785
+
+
+
+https://github.com/user-attachments/assets/0d49cfae-c348-462f-8e9b-c42c715f14b8
+
+
+
+https://github.com/user-attachments/assets/6aab4e42-c65f-470f-a608-43230d94923f
+
+
+
+https://github.com/user-attachments/assets/848e96c5-a45e-43eb-a656-b4923fbb544c
 
 
 
