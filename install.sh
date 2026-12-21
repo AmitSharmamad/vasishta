@@ -3,7 +3,7 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/AmitSharmamad/vasishta/main/install.sh | bash
 #
-# It fetches the project into ~/vasishta, asks for the model key, builds
+# It fetches the project into ~/.vasishta, asks for the model key, builds
 # the image, and starts the database, the embedder, the sandbox, the server and the UI (the
 # root compose.yaml), showing each step as it passes. Run again, it updates and restarts.
 # VASISHTA_REPO and VASISHTA_HOME name another source and another folder; VASISHTA_MODEL_KEY,
@@ -11,7 +11,7 @@
 set -eu
 
 REPO="${VASISHTA_REPO:-https://github.com/AmitSharmamad/vasishta.git}"
-DIR="${VASISHTA_HOME:-$HOME/vasishta}"
+DIR="${VASISHTA_HOME:-$HOME/.vasishta}"
 MODEL="openrouter:deepseek/deepseek-v4.1-flash-1214"
 # The public store, whose catalog the Store window lists.
 MARKETPLACE="https://raw.githubusercontent.com/AmitSharmamad/vasishta-store/main"

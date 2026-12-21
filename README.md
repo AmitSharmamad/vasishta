@@ -100,7 +100,9 @@ It asks for an OpenRouter key, builds the image, and starts the database, the em
 
 Then open http://localhost:3000 and sign in as `admin`, password `admin`. The page answers on this machine only, and the password cannot be changed yet.
 
-To stop: `cd ~/vasishta && docker compose down`.
+To stop: `cd ~/.vasishta && docker compose down`.
+
+To remove it, with every chat, service and file in it: `bash ~/.vasishta/uninstall.sh`.
 
 ## From the source
 
