@@ -19,6 +19,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { keepPackage } from "@/app/os/actions";
 import type { AppRow } from "@/lib/agent";
 import { sizeOf } from "@/lib/files";
@@ -37,14 +38,15 @@ import { appKeyOf } from "../window";
 import { REGISTRY } from "./registry";
 import { SIGNS_IN, called, run, typesOf } from "./installer";
 
-type Category = "apps" | "integrations" | "games";
+type Category = "apps" | "integrations" | "games" | "test";
 type Show = "discover" | Category | "installed" | "updates";
-const SHOWS: Show[] = ["discover", "apps", "integrations", "games", "installed", "updates"];
+const SHOWS: Show[] = ["discover", "apps", "integrations", "games", "installed", "updates", "test"];
 
 const CATEGORY: Record<Category, { title: string; line: string }> = {
   integrations: { title: "Integrations", line: "Services the agent can call, and their apps." },
   apps: { title: "Apps", line: "Built into your desktop, ready to open." },
   games: { title: "Games", line: "For a break between runs." },
+  test: { title: "Test", line: "Made-up services with their own data, to try the agent on." },
 };
 
 /** An app built into the desktop, as the Store lists it. */
@@ -107,7 +109,7 @@ export function StoreApp({ catalog }: { catalog: Listed[] }) {
   const [problem, setProblem] = useState<{ name: string; message: string } | null>(null);
 
   const listings: Listing[] = [
-    ...catalog.map((pkg) => ({ key: pkg.name, name: titled(pkg.name), line: lineOf(pkg), category: "integrations" as const, pkg, app: null })),
+    ...catalog.map((pkg) => ({ key: pkg.name, name: titled(pkg.name), line: lineOf(pkg), category: pkg.test ? ("test" as const) : ("integrations" as const), pkg, app: null })),
     ...BUILT_IN.map((app) => ({ key: app.href.slice(1), name: app.name, line: app.line, category: app.category, pkg: null, app })),
   ];
 
@@ -134,6 +136,8 @@ export function StoreApp({ catalog }: { catalog: Listed[] }) {
     setBusy(null);
     if (!done?.installed) {
       const message = "message" in keptIt ? keptIt.message : (done?.message ?? done?.refusal ?? "cannot reach the agent. Is it running?");
+      // Its own page shows the problem; a card on a shelf or a grid has no room for it.
+      if (open !== pkg.name) toast.error(`Couldn't install ${titled(pkg.name)}: ${message}`);
       return setProblem({ name: pkg.name, message });
     }
     setStood((was) => ({ ...was, [pkg.name]: "installed" }));

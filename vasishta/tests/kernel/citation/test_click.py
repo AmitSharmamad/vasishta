@@ -133,7 +133,7 @@ def test_every_world_tool_carries_citations_and_no_kernel_tool_does() -> None:
     }
 
 
-async def test_a_call_cites_a_document_of_its_service_by_id_or_is_refused(
+async def test_a_call_cites_a_document_by_id_or_is_refused(
     host: Host, connection: Connection, document_id: UUID
 ) -> None:
     model = Scripted(replies=[])
@@ -141,19 +141,13 @@ async def test_a_call_cites_a_document_of_its_service_by_id_or_is_refused(
     on = {"service": "vendor", "method": "GET", "endpoint": "/orders"}
     blind = step("c1", "rest", reason="list", **on)
     answers = await turn(graph, model, "list", blind, AIMessage("no"))
-    assert "cite the document you read this vendor operation in" in answers["c1"]
+    assert "cite the document you read this call in" in answers["c1"]
     unknown = step("c2", "rest", reason="list", citations=["document#" + "0" * SHORT], **on)
     answers = await turn(graph, model, "again", unknown, AIMessage("no"))
     assert "names nothing: not in view, not a memory, not a document" in answers["c2"]
     good = step("c3", "rest", reason="list", citations=[f"document#{short(document_id)}"], **on)
     answers = await turn(graph, model, "once more", good, AIMessage("done"))
     assert '"status":200' in answers["c3"]
-    elsewhere = {**on, "service": "other"}
-    wrong = step(
-        "c4", "rest", reason="list", citations=[f"document#{short(document_id)}"], **elsewhere
-    )
-    answers = await turn(graph, model, "elsewhere", wrong, AIMessage("no"))
-    assert "cite the document you read this other operation in" in answers["c4"]
 
 
 async def test_the_tool_alone_runs_the_call_and_says_how_it_went(

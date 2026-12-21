@@ -240,14 +240,36 @@ function codeOf(key: string): string {
   return key >= "0" && key <= "9" ? `Digit${key}` : `Key${key.toUpperCase()}`;
 }
 
+/** The old number of each key that is no letter or digit, which some pages still read (xterm.js among them). */
+const NUMBERS: Record<string, number> = {
+  Backspace: 8, Tab: 9, Enter: 13, Shift: 16, Control: 17, Alt: 18, Escape: 27, " ": 32,
+  PageUp: 33, PageDown: 34, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40,
+  Delete: 46, Meta: 91,
+};
+
+/** The key's old number: a letter or digit is its capital's, a key in neither list is 0. */
+function numberOf(key: string): number {
+  if (key in NUMBERS) return NUMBERS[key];
+  return key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0;
+}
+
+/** A key event as a real keyboard sends it: its place, and its old number, which the constructor cannot set. */
+function keyEvent(type: "keydown" | "keyup", init: KeyboardEventInit, key: string): KeyboardEvent {
+  const made = new KeyboardEvent(type, init);
+  const number = numberOf(key);
+  Object.defineProperty(made, "keyCode", { value: number });
+  Object.defineProperty(made, "which", { value: number });
+  return made;
+}
+
 function press(keys: string[]): Landed {
   const key = keys.at(-1) ?? "";
   const held = { ctrlKey: keys.includes("Control"), metaKey: keys.includes("Meta"), shiftKey: keys.includes("Shift"), altKey: keys.includes("Alt") };
   const event = { key, code: codeOf(key), bubbles: true, cancelable: true, composed: true, view: window, ...held };
   const at = focus.on();
-  if (at.dispatchEvent(new KeyboardEvent("keydown", event))) after(at, key, held);
+  if (at.dispatchEvent(keyEvent("keydown", event, key))) after(at, key, held);
   const now = focus.on();
-  now.dispatchEvent(new KeyboardEvent("keyup", event));
+  now.dispatchEvent(keyEvent("keyup", event, key));
   return landed(now);
 }
 

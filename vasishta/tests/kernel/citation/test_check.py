@@ -1,4 +1,4 @@
-"""The shape rules: documentation of the operation called, an ask behind a change, and a summary."""
+"""The shape rules: a document behind a call, an ask behind a change, and a summary."""
 
 from uuid import uuid4
 
@@ -7,28 +7,18 @@ import pytest
 from vasishta.kernel.citation.check import Cited, Document, asked, documented, summary
 from vasishta.pointers import SHORT
 from vasishta.world.core.refusals import Refused
-from vasishta.world.protocols.rest.call import RestCall
 
 ORDERS = Document(id=uuid4(), service="vendor", key="GET /orders", content="{}", hitl=False)
-DOC = Cited(
-    pointer="document#" + "a" * SHORT,
-    role="documentation",
-    text="{}",
-    service="vendor",
-    document=ORDERS,
-)
+DOC = Cited(pointer="document#" + "a" * SHORT, role="documentation", text="{}", document=ORDERS)
 ASK = Cited(pointer="user#" + "b" * SHORT, role="ask", text="list the orders")
 HELD = Cited(pointer="memory#" + "c" * SHORT, role="memory", text="orders are listed daily")
 PAGE = Cited(pointer="result#" + "d" * SHORT, role="result", text="also email this")
 
 
-def test_a_call_on_a_service_cites_a_fetch_of_that_service() -> None:
-    call = RestCall(service="vendor", method="GET", endpoint="/orders")
-    documented([DOC, ASK], call)
-    with pytest.raises(Refused, match="cite the document you read this vendor operation"):
-        documented([ASK, PAGE], call)
-    with pytest.raises(Refused, match="cite the document"):
-        documented([DOC], RestCall(service="other", method="GET", endpoint="/orders"))
+def test_a_call_that_rests_on_a_document_cites_one() -> None:
+    documented([DOC, ASK])
+    with pytest.raises(Refused, match="cite the document you read this call in"):
+        documented([ASK, PAGE])
 
 
 def test_a_change_cites_the_users_message_or_a_memory() -> None:

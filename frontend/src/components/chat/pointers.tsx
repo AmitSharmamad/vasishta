@@ -444,8 +444,9 @@ const QUESTION: Record<string, string> = {
   ask: "asks for this call",
   instructs: "instructs this call",
   needed: "needed for this call",
-  result: "acted on by this call",
-  answer: "this call follows from it",
+  result: "gives this call a fact or a value",
+  obeys: "tells the agent to make this call",
+  answer: "states the step this call carries out",
 };
 
 /** A citation with the cited thing under it, the way an encyclopedia shows a

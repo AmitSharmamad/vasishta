@@ -188,7 +188,7 @@ test("a citation of a row here opens a card with what it names and the judge's a
   fireEvent.focus(screen.getByText("chip"));
   await waitFor(() => expect(screen.getByText("Documentation · fetch — read the docs")).toBeTruthy());
   expect(screen.getByText("the docs say yes")).toBeTruthy();
-  expect(screen.getByText("acted on by this call")).toBeTruthy();
+  expect(screen.getByText("gives this call a fact or a value")).toBeTruthy();
   expect(screen.getByText("holds 0.80")).toBeTruthy();
   expect(screen.getByText("fails")).toBeTruthy();
 });

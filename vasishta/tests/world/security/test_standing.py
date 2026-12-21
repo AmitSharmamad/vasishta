@@ -62,12 +62,20 @@ async def test_the_scheme_and_the_app_decide_where_a_service_stands(
     await Auth.write(connection, signin.id, "api", OAUTH)
     app = await installed(connection, "app")
     await Auth.write(connection, app.id, "api", OAUTH.with_app(encryption, "id", SecretStr("s")))
+    alone = OAUTH.model_copy(update={"grant": "client_credentials"})
+    unregistered = await installed(connection, "unregistered")
+    await Auth.write(connection, unregistered.id, "api", alone)
+    registered = await installed(connection, "registered")
+    app_of_its_own = alone.with_app(encryption, "i", SecretStr("s"))
+    await Auth.write(connection, registered.id, "api", app_of_its_own)
     standing = await by_name(connection, uuid4())
     assert {name: (s.auth, s.registered, s.credential) for name, s in standing.items()} == {
         "bare": (None, False, "missing"),
         "public": ("public", True, "missing"),
         "signin": ("oauth", False, "missing"),
         "app": ("oauth", True, "missing"),
+        "unregistered": ("oauth", False, "missing"),
+        "registered": ("oauth", True, "held"),
     }
 
 

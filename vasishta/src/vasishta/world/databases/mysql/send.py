@@ -210,22 +210,29 @@ def rest(cursor: SSCursor, sent: Sent, cap: int, stop: Event) -> Sent:
 
 
 def run(wire: Wire, call: MysqlCall, cap: int, stop: Event) -> Sent:
-    """In the worker: the statement from its start to its last row; the connection closed after."""
+    """In the worker: the statement from its start to its last row; the connection closed after.
+
+    What is left of an answer cut short is read off first, so nothing of the call outlives it.
+    """
     with closing(wire):
         cursor = wire.cursor()
         try:
-            statement = cursor.mogrify(call.statement, call.params or None)
-        except (pymysql.ProgrammingError, ValueError) as error:
-            message = f"the values do not fit the statement: {error.args[-1]}"
-            raise Refused(Refusal.MALFORMED_CALL, message) from error
-        try:
-            cursor.execute(statement)
-        except UnicodeEncodeError as error:
-            message = f"the statement or a value is not text MySQL can take: {error.reason}"
-            raise Refused(Refusal.MALFORMED_CALL, message) from error
-        except pymysql.Error as error:
-            return failed(error, None, [], stop)
-        return rest(cursor, taken(cursor, cap, stop), cap, stop)
+            try:
+                statement = cursor.mogrify(call.statement, call.params or None)
+            except (pymysql.ProgrammingError, ValueError) as error:
+                message = f"the values do not fit the statement: {error.args[-1]}"
+                raise Refused(Refusal.MALFORMED_CALL, message) from error
+            try:
+                cursor.execute(statement)
+            except UnicodeEncodeError as error:
+                message = f"the statement or a value is not text MySQL can take: {error.reason}"
+                raise Refused(Refusal.MALFORMED_CALL, message) from error
+            except pymysql.Error as error:
+                return failed(error, None, [], stop)
+            return rest(cursor, taken(cursor, cap, stop), cap, stop)
+        finally:
+            with suppress(pymysql.Error):
+                cursor.close()
 
 
 async def send(address: Address, call: MysqlCall, timeouts: Timeouts, cap: int) -> Sent:

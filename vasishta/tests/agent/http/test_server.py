@@ -83,6 +83,7 @@ async def test_the_settings_tell_the_config_with_every_secret_masked(
 ) -> None:
     answer = await client.get("/settings")
     shown = answer.json()
+    assert host.config.model_key is not None
     key = host.config.model_key.get_secret_value()
     assert shown["model"] == host.config.model
     assert "openrouter:deepseek/deepseek-v4.1-flash-1017" in shown["models"]

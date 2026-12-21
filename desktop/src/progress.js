@@ -38,7 +38,8 @@ export function failure(err) {
 export function progress(send, meta = {}) {
   let steps = [];
   let failed = null;
-  const emit = () => send({ ...meta, steps: steps.map((s) => ({ ...s })), failure: failed });
+  let form = null;
+  const emit = () => send({ ...meta, steps: steps.map((s) => ({ ...s })), failure: failed, form });
   const find = (id) => {
     let s = steps.find((x) => x.id === id);
     if (!s) steps.push((s = { id, label: id, state: "wait" }));
@@ -55,6 +56,11 @@ export function progress(send, meta = {}) {
     /** Rename a step once its details are known (the port it took). */
     label(id, label) {
       find(id).label = label;
+      emit();
+    },
+    /** Show the form with these choices, or none to take it away. */
+    ask(choices) {
+      form = choices;
       emit();
     },
     /** Mark a step running and leave it so (the last one: the window moves on). */

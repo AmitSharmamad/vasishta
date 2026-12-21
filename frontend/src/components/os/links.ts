@@ -5,6 +5,8 @@
 // links as they are; the desktop and each window catch the click before Next
 // acts on it.
 
+import { serviceHref } from "@/lib/gate";
+
 /** What a click on an address does on the desktop. */
 export type Route =
   | { kind: "chat"; chat: string | null; hash: string; draft?: string; send?: boolean }
@@ -26,6 +28,8 @@ export function routeOf(url: URL): Route {
   if (path.startsWith("/chat/") && !path.endsWith("/review")) {
     return { kind: "chat", chat: decodeURIComponent(path.slice("/chat/".length)), hash: url.hash };
   }
+  // A service's old page, where a package's Sign in still sends it: its panel in Applications.
+  if (path.startsWith("/services/")) return { kind: "window", href: serviceHref(decodeURIComponent(path.slice("/services/".length))) };
   return { kind: "window", href: `${path}${url.search}` };
 }
 

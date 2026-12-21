@@ -23,6 +23,7 @@ The agent is given its tools on the basis of security; otherwise it is uncontrol
 - No more skills.
 - No harness. The agent's tools are fixed. A driver for a new protocol comes rarely, a service comes often, and neither changes the tools.
 - Full security control, in two places: the agent is credential blind, and intent security comes from citation.
+- One brain with pointers: a single memory shared by every chat, and any chat reads another's results by pointer.
 
 
 https://github.com/user-attachments/assets/846873c7-9e6a-47e3-9391-ba0476d12911

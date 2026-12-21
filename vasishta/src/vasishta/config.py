@@ -51,12 +51,14 @@ class Config(BaseModel):
     embedder: Embedder
     #: None means cited calls are logged unjudged.
     judge: Judge | None = None
-    #: The model, as OpenRouter names it, and the key for it.
+    #: The model a chat runs on unless its turn names one, as `<provider>:<model>`.
     model: str
-    model_key: SecretStr
-    #: The key for the `anthropic:` models, called direct rather than through OpenRouter; None
-    #: leaves them listed, and a turn on one fails until it is set.
+    #: The keys of OpenRouter's models, then of those called direct; None leaves a provider's
+    #: models listed, and a turn on one fails until its key is set.
+    model_key: SecretStr | None = None
     anthropic_key: SecretStr | None = None
+    openai_key: SecretStr | None = None
+    gemini_key: SecretStr | None = None
     #: How long one request to the model may take before the turn fails; a stream that keeps
     #: sending tokens is alive, a quiet one is not.
     model_timeout_s: int = 300
@@ -134,6 +136,8 @@ def load() -> Config:
             "model": "VASISHTA_MODEL",
             "model_key": "VASISHTA_MODEL_KEY",
             "anthropic_key": "VASISHTA_ANTHROPIC_KEY",
+            "openai_key": "VASISHTA_OPENAI_KEY",
+            "gemini_key": "VASISHTA_GEMINI_KEY",
             "model_timeout_s": "VASISHTA_MODEL_TIMEOUT_S",
             "window": "VASISHTA_WINDOW",
             "process": "VASISHTA_PROCESS",

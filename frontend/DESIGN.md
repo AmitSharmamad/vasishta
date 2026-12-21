@@ -282,7 +282,7 @@ Reuse before inventing.
 
 **Record page** (a Store listing, an open file): full-bleed (`bare` frame), a 48px bar with a ghost back button naming where it goes ("Store", "Library"), then the content in a centred `max-w-3xl` column.
 
-**Store:** Discover leads with one featured card, then one scrolling shelf per category with "See all". A category page is a grid of app cards. Every card offers exactly one step.
+**Store:** Discover leads with one featured card, then one scrolling shelf per category with "See all". A category page is a grid of app cards. Every card offers exactly one step. Test, the last place (2026-12-20), lists the test apps: made-up services that bring their own backend, read from their own public catalog (`TEST` in `lib/store.ts`) and downloaded one at a time as each is installed; they stay off Discover and out of Integrations.
 
 **Search results** (the Search app): sticky bar with the pill search field and the tabs under it; a small result count; one column of results 32px apart (site line, mono path, title link); a numbered pager.
 

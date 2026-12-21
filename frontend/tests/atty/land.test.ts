@@ -218,6 +218,24 @@ test("a key the page keeps for itself does nothing more, and its code is its pla
   expect(codes).toEqual(["KeyQ", "Digit7", "Space", "Escape"]);
 });
 
+test("a key carries its old number too, which a terminal reads to run what was typed", () => {
+  page('<textarea id="terminal"></textarea>');
+  const terminal = byId<HTMLTextAreaElement>("terminal");
+  const numbers: number[] = [];
+  terminal.addEventListener("keydown", (event) => {
+    numbers.push(event.keyCode, event.which);
+    event.preventDefault();
+  });
+  pointingAt(terminal);
+  apart({ kind: "click", x: 1, y: 1 });
+  apart({ kind: "key", keys: ["Enter"] });
+  apart({ kind: "key", keys: ["a"] });
+  apart({ kind: "key", keys: ["Escape"] });
+  apart({ kind: "key", keys: ["F13"] });
+  expect(numbers).toEqual([13, 13, 65, 65, 27, 27, 0, 0]);
+  expect(terminal.value).toBe("");
+});
+
 test("a password says it is secret", () => {
   page('<input id="secret" type="password" aria-label="Password">');
   pointingAt(byId("secret"));

@@ -3,6 +3,7 @@ import "@/components/os/apps";
 import { expect, test } from "bun:test";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { StoreApp } from "@/components/os/apps/store";
+import { Toaster } from "@/components/ui/sonner";
 import { packagesChanged } from "@/components/os/packages";
 import type { AppRow } from "@/lib/agent";
 import type { Listed } from "@/lib/store";
@@ -161,6 +162,22 @@ test("a package the sandbox cannot keep shows why", async () => {
   render(<StoreApp catalog={[listed()]} />);
   fireEvent.click(screen.getByRole("button", { name: "Get" }));
   expect((await screen.findByRole("alert")).textContent).toBe("not in the marketplace");
+});
+
+test("a card whose install is refused says so in a toast, as the card has no room for it", async () => {
+  await installedAre([]);
+  answer("POST /marketplace/acme/file", json({ path: "/sandbox/acme.agent" }));
+  answer("POST /api/agent/tools/install", json([{ name: "acme", installed: null, refusal: "unreachable", message: "the embedder did not answer" }]));
+  routerState.search = "";
+  render(
+    <>
+      <StoreApp catalog={[listed()]} />
+      <Toaster />
+    </>,
+  );
+  fireEvent.click(screen.getAllByRole("button", { name: "Get Acme" })[0]);
+  expect(await screen.findByText("Couldn't install Acme: the embedder did not answer")).toBeTruthy();
+  expect(screen.getAllByRole("button", { name: "Get Acme" }).length).toBeGreaterThan(0);
 });
 
 test("an installed package's page uninstalls it, and a refusal shows its message", async () => {

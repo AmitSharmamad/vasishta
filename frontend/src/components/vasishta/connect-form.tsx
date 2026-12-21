@@ -376,7 +376,8 @@ export function ConnectForm({
         const value = spec.secret.second ? `${secret}:${second}` : secret;
         await put(base, { value, expires_at: expiry ? new Date(expiry).toISOString() : null });
       }
-      const what = kind === "oauth" ? "app saved, now sign in" : spec.secret && secret ? "credential saved" : "credential type saved";
+      const signsIn = kind === "oauth" && Boolean((values.authorize_url ?? "").trim());
+      const what = kind === "oauth" ? (signsIn ? "app saved, now sign in" : "app saved") : spec.secret && secret ? "credential saved" : "credential type saved";
       toast.success(`${name}: ${what}`, { description: spec.title });
       setSecret(""); // secrets are re-entered next time
       setSecond("");

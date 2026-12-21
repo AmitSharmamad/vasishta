@@ -28,6 +28,8 @@ dependencies = [
     "redis>=8.2.0",
     "pymysql>=1.2.4",
     "grpcio-tools>=1.86",
+    "langchain-openai>=1.8.11",
+    "langchain-google-genai>=4.6.0",
 ]
 
 [project.scripts]

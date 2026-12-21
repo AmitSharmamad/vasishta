@@ -88,6 +88,10 @@ class OAuth(Calling):
             return Refused(Refusal.AUTH_MISSING, "this service has no app registered")
         return Refused(Refusal.SIGN_IN_REQUIRED, "the user has not signed in")
 
+    def alone(self) -> bool:
+        """Whether it signs in by itself: client_credentials takes a token as the app, no user."""
+        return self.grant == "client_credentials"
+
     def asked(self) -> dict[str, str]:
         """The client_credentials form: the grant, and the scopes when the service names any."""
         form = {"grant_type": "client_credentials"}
@@ -142,7 +146,7 @@ class OAuth(Calling):
 
         None without a refresh token; a refused grant expires the credential.
         """
-        if self.grant == "client_credentials":
+        if self.alone():
             return await self.token(http, encryption, self.asked(), Refusal.CREDENTIAL_REJECTED)
         if refresh is None:
             return None

@@ -196,6 +196,7 @@ export const FRAMES: Record<string, Frame> = {
       { href: "/store?show=games", label: "Games", Icon: Icons.Game },
       { href: "/store?show=installed", label: "Installed", Icon: Icons.Check },
       { href: "/store?show=updates", label: "Updates", Icon: Icons.Update },
+      { href: "/store?show=test", label: "Test", Icon: Icons.Sandbox },
     ],
     filter: "q",
     bare: "open",

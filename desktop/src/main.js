@@ -10,14 +10,14 @@
 // opens in the system browser; a popup the page opens on its own origin (the
 // OAuth grant) becomes a child window that may roam the provider's pages and
 // land back home with the session's cookies.
-import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { userInfo } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { BrowserWindow, Menu, app, clipboard, ipcMain, nativeImage, screen, session, shell } from "electron";
 import { failure, progress } from "./progress.js";
+import { choices, objection } from "./providers.js";
 import { LOCAL, startWeb, stopHeldDev, stopWeb, webSteps } from "./server.js";
+import { keepModel, modelChosen } from "./settings.js";
 
 const HERE = import.meta.dirname;
 const MAC = process.platform === "darwin";
@@ -66,6 +66,10 @@ app.userAgentFallback = app.userAgentFallback.replace(/ (Electron|Vasishta|vasis
 let win = null;
 let web = null;
 let origin = null;
+// Whether the boot is over: until then the window shows the splash and nothing else.
+let opened = false;
+// Ends the wait for the user's model; set while the splash asks for one.
+let accept = null;
 let lightsKey = null;
 // The boot as the splash last heard it, and which try it belongs to: a retry's
 // steps must never be overwritten by the one before it, still winding down.
@@ -118,23 +122,15 @@ function ask(path, body) {
   return session.defaultSession.fetch(`${origin}/api/agent${path}`, { credentials: "include", ...(body ? post : {}) });
 }
 
-/** Sign the app's user in, made on the first launch with a password only this
- *  file knows. An account made elsewhere gets the web face's own sign-in. */
+/** Sign the app's one user in: the admin, whom the server makes at its first boot with the
+ *  password admin. An older installation made its own password and kept it in account.json.
+ *  A login the server refuses is left to the web face's own sign-in. */
 async function signIn() {
-  const saved = readAccount();
   const setup = await ask("/setup");
   if (!setup.ok) throw new Error(`Vasishta could not read its user.\n\n${await setup.text()}`);
-  const { required, admin } = await setup.json();
-  if (required) {
-    const account = { username: admin, password: saved?.password ?? randomBytes(32).toString("base64url") };
-    // Kept before the user is made: a crash between the two must not lose the password.
-    writeFileSync(accountFile(), JSON.stringify(account), { mode: 0o600 });
-    const made = await ask("/setup", { ...account, name: userInfo().username });
-    if (!made.ok) throw new Error(`Vasishta could not make its user.\n\n${await made.text()}`);
-  } else if (saved) {
-    const back = await ask("/login", saved);
-    if (back.status >= 500) throw new Error(`Vasishta could not sign in.\n\n${await back.text()}`);
-  }
+  const { admin } = await setup.json();
+  const back = await ask("/login", readAccount() ?? { username: admin, password: "admin" });
+  if (back.status >= 500) throw new Error(`Vasishta could not sign in.\n\n${await back.text()}`);
 }
 
 // --- where the window may go --------------------------------------------------
@@ -152,7 +148,7 @@ function outside(url) {
 }
 
 function go(path) {
-  if (win && origin) void win.webContents.loadURL(origin + path);
+  if (win && opened) void win.webContents.loadURL(origin + path);
 }
 
 const SPLASH = join(HERE, "chrome", "splash.html");
@@ -178,22 +174,43 @@ function diagnostics() {
   return lines.join("\n");
 }
 
+/** Ask for the model and its key on the splash until a provider accepts them, then start
+ *  the agent server again, since it reads its settings only as it starts. */
+async function chooseModel(steps) {
+  await steps.run("model", () => {
+    const accepted = new Promise((resolve) => (accept = resolve));
+    steps.ask(choices());
+    return accepted;
+  });
+  steps.ask(null);
+  await steps.run("restart", web.restartAgent);
+}
+
 /** Start the web face (and, packaged, everything behind it), showing each step on the splash. */
 async function launch() {
   const run = ++attempt;
   web = null;
   origin = null;
+  opened = false;
   splash();
   const mode = process.env.VASISHTA_DESKTOP_URL ? "attached" : LOCAL ? "packaged" : "from the repo";
   const steps = progress((state) => run === attempt && tell(state), { version: app.getVersion(), mode });
-  steps.plan([...webSteps(), ...(LOCAL ? [{ id: "signin", label: "Signing in" }] : []), { id: "open", label: "Opening Vasishta" }]);
+  const asks = LOCAL && !modelChosen();
+  steps.plan([
+    ...webSteps(),
+    ...(LOCAL ? [{ id: "signin", label: "Signing in" }] : []),
+    ...(asks ? [{ id: "model", label: "Choosing the model" }, { id: "restart", label: "Restarting the agent server with the key" }] : []),
+    { id: "open", label: "Opening Vasishta" },
+  ]);
   try {
     const started = await startWeb(steps);
     if (run !== attempt) return;
     web = started;
     origin = new URL(web.url).origin;
     if (LOCAL) await steps.run("signin", signIn);
+    if (asks) await chooseModel(steps);
     steps.begin("open");
+    opened = true;
     go(readState().path ?? "/");
   } catch (err) {
     if (run === attempt) steps.fail(failure(err));
@@ -220,6 +237,17 @@ ipcMain.handle(
       void launch();
     } else if (id === "log" && f?.log) await shell.openPath(f.log);
     else if (id === "copy") clipboard.writeText(diagnostics());
+    else if (id === "quit") app.quit();
+    return {};
+  }),
+);
+ipcMain.handle(
+  "boot:model",
+  answer(async (chosen) => {
+    const error = await objection(chosen);
+    if (error) return { error };
+    keepModel(chosen);
+    accept();
     return {};
   }),
 );
@@ -328,7 +356,7 @@ function createWindow() {
     lightsKey = null;
   });
 
-  if (origin) go(saved.path ?? "/");
+  if (opened) go(saved.path ?? "/");
   else splash();
 }
 
@@ -363,7 +391,7 @@ function menu() {
       submenu: [
         page("New Chat", "CmdOrCtrl+N", "/chat/new"),
         { type: "separator" },
-        // A browser is not signed in, and nobody knows the app's own password.
+        // A browser is not signed in; the app is.
         ...(LOCAL
           ? []
           : [

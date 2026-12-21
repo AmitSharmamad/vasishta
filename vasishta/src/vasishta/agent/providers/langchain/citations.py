@@ -162,15 +162,7 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
                 found.append(Cited(pointer=pointer, role="memory", text=body))
             elif doc is not None:
                 text = doc.content[:CUT]
-                found.append(
-                    Cited(
-                        pointer=pointer,
-                        role="documentation",
-                        text=text,
-                        service=doc.service,
-                        document=doc,
-                    )
-                )
+                found.append(Cited(pointer=pointer, role="documentation", text=text, document=doc))
             else:
                 message = f"{pointer} names nothing: not in view, not a memory, not a document"
                 raise Refused(Refusal.MALFORMED_CALL, message)
@@ -182,7 +174,7 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
         if traits is None:
             return [], None
         if traits.cites:
-            check.documented(cited, asked.call)
+            check.documented(cited)
         changes = not traits.reads(asked.call)
         if changes:
             check.asked(cited)

@@ -11,13 +11,16 @@
 // Run from the repo, only the frontend runs here; the agent server is found where the CLI
 // put it (VASISHTA_API_URL, else the port in vasishta.conf, else :8765).
 import { execFile, spawn } from "node:child_process";
+import { once } from "node:events";
 import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { parseEnv, promisify } from "node:util";
+import { promisify } from "node:util";
 import { app } from "electron";
 import { BootError } from "./progress.js";
+import { STARTING_MODEL } from "./providers.js";
+import { makeSettings, settings } from "./settings.js";
 
 const BOOT_MS = 180_000; // a cold `next dev` compiles its first page slowly
 const TAIL = 40;
@@ -146,7 +149,7 @@ async function boot(url, proc, ready = answers) {
   const deadline = Date.now() + BOOT_MS;
   while (Date.now() < deadline) {
     if (exited) break;
-    if (await ready(url)) return { url, stop: proc.stop };
+    if (await ready(url)) return { url, stop: proc.stop, child: proc.child };
     await new Promise((r) => setTimeout(r, 400));
   }
   proc.stop();
@@ -211,7 +214,8 @@ async function startPostgres() {
   return postgres;
 }
 
-/** The bundled agent server, its settings and its files in the app's own data folder. */
+/** The bundled agent server, its settings and its files in the app's own data folder.
+ *  `restart` starts it again on the settings as they then stand. */
 async function startAgent(progress) {
   const url = `http://127.0.0.1:${AGENT_PORT}`;
   if (await answers(url)) {
@@ -220,36 +224,40 @@ async function startAgent(progress) {
       note: `${url} already answers`,
     });
   }
-  const home = app.getPath("userData");
-  const settings = join(home, ".env");
-  if (!existsSync(settings)) {
-    throw new BootError("Vasishta has no settings", {
-      explain: `There is no settings file at ${settings}. vasishta/.env.example lists what goes in it.`,
-      note: "no settings file",
-    });
-  }
-  // A blank line is a setting left unset, as config.py reads it.
-  const given = Object.entries(parseEnv(readFileSync(settings, "utf8"))).filter(([, value]) => value);
-  const named = given.some(([name]) => name === "VASISHTA_DSN") || process.env.VASISHTA_DSN;
+  makeSettings(url);
   // A database the settings name is used as it is, and the app's own stays closed.
   let own = {};
-  if (named) progress.skip("database", "the settings name one");
+  if (settings().VASISHTA_DSN) progress.skip("database", "the settings name one");
   else own = { VASISHTA_DSN: (await progress.run("database", startPostgres)).url };
-  return progress.run("agent", () => runAgent(url, home, given, own));
+  const agent = await progress.run("agent", () => runAgent(url, own));
+  const restart = async () => {
+    await ended(agent.child);
+    await runAgent(url, own);
+  };
+  return { url, restart };
 }
 
-async function runAgent(url, home, given, own) {
+/** Stop one server and wait until all of its processes are gone; the others keep running. */
+async function ended(child) {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  // "close", not "exit": the watchdog goes first, and the server under it a moment later.
+  const closed = once(child, "close");
+  process.kill(-child.pid, "SIGTERM");
+  await closed;
+}
+
+async function runAgent(url, own) {
   const python = join(process.resourcesPath, "server", "bin", "python3");
   const args = ["-m", "uvicorn", "vasishta.agent.http.server:app", "--factory", "--host", "127.0.0.1", "--port", String(AGENT_PORT)];
   // Its wait for open connections is capped, so an app reopened at once never has two servers' timers running.
   args.push("--timeout-graceful-shutdown", "1");
   const proc = run("agent", python, args, {
-    cwd: home,
+    cwd: app.getPath("userData"),
     env: {
       // The app's own user, unless the settings name one; made at the first boot, password admin.
       VASISHTA_ADMIN_USERNAME: "admin",
-      ...Object.fromEntries(given),
-      ...process.env,
+      VASISHTA_MODEL: STARTING_MODEL,
+      ...settings(),
       ...own,
       // An app opened from the Finder has only the system's folders; docker is in neither.
       PATH: `${process.env.PATH}:/usr/local/bin:/opt/homebrew/bin`,
@@ -325,7 +333,7 @@ export async function startWeb(progress) {
 
   if (LOCAL) {
     const agent = await startAgent(progress);
-    return progress.run("web", async () => {
+    const web = await progress.run("web", async () => {
       const dir = join(process.resourcesPath, "web");
       const port = await freePort();
       progress.label("web", `Starting the web face on :${port}`);
@@ -335,6 +343,7 @@ export async function startWeb(progress) {
       });
       return boot(`http://127.0.0.1:${port}`, proc);
     });
+    return { ...web, restartAgent: agent.restart };
   }
 
   // From the repo. localhost, never 127.0.0.1: `next dev` refuses its chunks

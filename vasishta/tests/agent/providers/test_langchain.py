@@ -7,8 +7,11 @@ from uuid import UUID
 import pytest
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import AIMessage
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_ollama import ChatOllama
+from langchain_openai import ChatOpenAI
 from langchain_openrouter import ChatOpenRouter
+from pydantic import SecretStr
 
 from tests.conftest import Connection, Shop
 from tests.world.fakes import (
@@ -23,7 +26,7 @@ from tests.world.fakes import (
 )
 from vasishta.agent.http.server import application
 from vasishta.agent.providers.langchain.agent import Middleware, prompt
-from vasishta.agent.providers.langchain.model import model
+from vasishta.agent.providers.langchain.model import PROVIDERS, model
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import Tool, pauses, reaches
 from vasishta.agent.tools.computer_use import close, opens, see
@@ -242,3 +245,22 @@ def test_a_model_is_made_by_the_provider_its_name_begins_with(host: Host) -> Non
     direct = model(host.config, "anthropic:claude-opus-5-5")
     assert isinstance(direct, ChatAnthropic)
     assert direct.model == "claude-opus-5-5"
+
+
+def test_openai_and_gemini_models_are_called_direct_on_their_own_keys(host: Host) -> None:
+    keyed = host.config.model_copy(
+        update={"openai_key": SecretStr("openai-test"), "gemini_key": SecretStr("gemini-test")}
+    )
+    direct = model(keyed, "openai:gpt-6-luna")
+    assert isinstance(direct, ChatOpenAI)
+    assert direct.model_name == "gpt-6-luna"
+    google = model(keyed, "gemini:gemini-pro")
+    assert isinstance(google, ChatGoogleGenerativeAI)
+    assert google.model == "gemini-pro"
+
+
+def test_every_provider_makes_its_model_before_its_key_is_set(host: Host) -> None:
+    keys = {"model_key": None, "anthropic_key": None, "openai_key": None, "gemini_key": None}
+    keyless = host.config.model_copy(update=keys)
+    for provider in PROVIDERS:
+        assert model(keyless, f"{provider}:any") is not None

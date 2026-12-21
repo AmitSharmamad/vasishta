@@ -196,10 +196,17 @@ class Standing(BaseModel):
         for service_id, auth in auths.items():
             scheme = auth.calling()
             stored = held.get(auth.id)
+            registered = not isinstance(scheme, OAuth) or scheme.client_id is not None
+            credential: Literal["missing", "held", "expired"] = "missing"
+            if stored is not None:
+                credential = stored.standing(now)
+            # A scheme that signs in by itself takes its token on the call: once registered, held.
+            if isinstance(scheme, OAuth) and scheme.alone() and registered:
+                credential = "held"
             standing[service_id] = cls(
                 auth=auth.type,
-                registered=not isinstance(scheme, OAuth) or scheme.client_id is not None,
-                credential="missing" if stored is None else stored.standing(now),
+                registered=registered,
+                credential=credential,
                 expires_at=None if stored is None else stored.expires_at,
             )
         return standing

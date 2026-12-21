@@ -26,6 +26,11 @@ test("every other page, a run review too, opens in a window with its query", () 
   expect(routeOf(at("/chat/abc/review"))).toEqual({ kind: "window", href: "/chat/abc/review" });
 });
 
+test("a service's old page opens its panel in Applications, where a package's sign in still sends it", () => {
+  expect(routeOf(at("/services/bank"))).toEqual({ kind: "window", href: "/applications?open=bank" });
+  expect(routeOf(at("/services"))).toEqual({ kind: "window", href: "/services" });
+});
+
 test("the desktop's address for a chat, a draft, or nothing", () => {
   expect(chatHref("a b", "#x")).toBe("/os?chat=a%20b#x");
   expect(chatHref(null, "", "say hi")).toBe("/os?draft=say%20hi");

@@ -88,7 +88,7 @@ async def test_a_call_on_a_service_cites_the_fetch_it_read_the_operation_in(
     blind = step("r1", "rest", reason="ask the shop", citations=[asked], **look)
     model.replies.extend([blind, AIMessage("no")])
     _, answers = await turn(graph, "go")
-    assert refusal(answers, "r1").startswith("cite the document you read this shop operation")
+    assert refusal(answers, "r1").startswith("cite the document you read this call in")
 
 
 async def test_a_memory_cited_stands_for_the_user_and_the_judgment_rides_the_result(

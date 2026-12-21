@@ -6,6 +6,7 @@
     <title>Vasishta</title>
     <style>
       :root {
+        color-scheme: dark;
         --canvas: #0b0e13;
         --card: #151a22;
         --well: #11151c;
@@ -232,6 +233,89 @@
       .oops {
         color: var(--madder) !important;
       }
+      .choose {
+        margin-top: 14px;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        border-radius: 10px;
+        background: var(--well);
+        box-shadow: inset 0 0 0 1px rgb(79 163 245 / 0.22);
+        -webkit-app-region: no-drag;
+      }
+      .choose h1 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .choose .oops {
+        margin: 0;
+        user-select: text;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        color: var(--text);
+        font-size: 12px;
+      }
+      .field div {
+        display: flex;
+        justify-content: space-between;
+      }
+      .field a {
+        color: var(--accent);
+      }
+      .field input,
+      .field select {
+        height: 34px;
+        box-sizing: border-box;
+        padding: 0 10px;
+        border-radius: 7px;
+        border: 1px solid #3a414c;
+        background: var(--canvas);
+        color: var(--ink);
+        font: 12px var(--mono);
+      }
+      .field select {
+        appearance: none;
+      }
+      .field input::placeholder {
+        color: var(--dim);
+      }
+      .field :focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .pick {
+        position: relative;
+      }
+      .pick select {
+        width: 100%;
+      }
+      .pick::after {
+        content: "";
+        position: absolute;
+        right: 14px;
+        top: 12px;
+        width: 6px;
+        height: 6px;
+        border: solid var(--dim);
+        border-width: 0 1.5px 1.5px 0;
+        transform: rotate(45deg);
+        pointer-events: none;
+      }
+      .choose .actions {
+        margin-top: 0;
+        align-items: center;
+      }
+      .stays {
+        margin-left: auto;
+        font-size: 11px;
+      }
       footer {
         position: fixed;
         left: 0;
@@ -295,6 +379,28 @@
         </div>
         <div class="track"><div class="bar" id="bar"></div></div>
         <ol class="steps" id="steps" aria-label="Startup steps" hidden></ol>
+
+        <form class="choose" id="choose" hidden>
+          <h1>Choose who runs the agent’s model</h1>
+          <div class="field">
+            <label for="provider">Provider</label>
+            <div class="pick"><select id="provider"></select></div>
+          </div>
+          <div class="field">
+            <label for="model">Model</label>
+            <input id="model" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false" />
+          </div>
+          <div class="field" id="keyed">
+            <div><label for="key" id="keylabel"></label><a id="keypage">Get a key</a></div>
+            <input id="key" type="password" autocomplete="off" />
+          </div>
+          <p class="oops" id="refusal" role="alert" hidden></p>
+          <div class="actions">
+            <button type="submit" class="primary" id="check">Check and continue</button>
+            <button type="button" class="quiet" id="quit">Quit</button>
+            <span class="stays" id="stays">The key stays on this machine.</span>
+          </div>
+        </form>
 
         <section class="problem" id="problem" hidden>
           <h1 id="headline"></h1>

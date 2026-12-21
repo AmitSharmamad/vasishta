@@ -64,7 +64,9 @@ export default config;
 const sh = (cmd, args) =>
   execFileSync(cmd, args, { cwd: SRC, stdio: "inherit", env: { ...process.env, VASISHTA_AGENT_URL: AGENT_URL, NEXT_PUBLIC_VASISHTA_DESKTOP: "1" } });
 sh("bun", ["install", "--frozen-lockfile"]);
-sh("bun", ["run", "build"]);
+// Not the frontend's own build script: that first writes apps.json into ../vasishta, which is not
+// staged, and the server's copy of it is already there.
+sh("bun", ["run", "next", "build"]);
 
 const standalone = join(SRC, ".next", "standalone");
 if (!existsSync(join(standalone, "server.js"))) throw new Error(`no standalone server in ${standalone}`);

@@ -106,8 +106,17 @@ test("reads that fail only empty their part", async () => {
 
 test("an OAuth app on the row offers the browser sign-in", async () => {
   answer("GET /services/github", json(service({ auth: "oauth", registered: true })));
+  answer("GET /services/github/auth/api", json({ id: "a1", service_id: "s1", kind: "api", config: { type: "oauth", grant: "authorization_code", authorize_url: "https://github.com/login/oauth/authorize", allowed_hosts: [] } }));
   await show("github");
   expect(screen.getByRole("button", { name: "Sign in" })).toBeDefined();
+});
+
+test("an OAuth app with no sign-in page takes its own token, so no sign-in is offered", async () => {
+  answer("GET /services/github", json(service({ auth: "oauth", registered: true, credential: "held" })));
+  answer("GET /services/github/auth/api", json({ id: "a1", service_id: "s1", kind: "api", config: { type: "oauth", grant: "client_credentials", authorize_url: null, allowed_hosts: [] } }));
+  await show("github");
+  expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Sign in again" })).toBeNull();
 });
 
 test("without a frame of its own the panel opens as a sheet, and closing it goes back to the list", async () => {

@@ -140,7 +140,6 @@ export async function ServicePanel({
 
   const gate = gateOfStanding(service);
   const face = gateFace(gate);
-  const canAuthenticate = service.auth === "oauth" && service.registered;
 
   // The auth row carries the scheme's own facts (its allowed hosts); the
   // webhooks are the signed-in user's, filtered to this service. A failed read only
@@ -150,6 +149,8 @@ export async function ServicePanel({
     listWebhooks().catch((): WebhookRow[] => []),
     listServices("", 0, 200).catch(() => null),
   ]);
+  // A sign-in goes through the vendor's page; a grant with none (client_credentials) takes its token on the call.
+  const canAuthenticate = service.auth === "oauth" && service.registered && typeof auth?.config.authorize_url === "string";
   const webhooks = hooks.filter((h) => h.service_id === service.id);
   // The services this one may be proven as: a registered app, or a credential on the row.
   const others = (all?.services ?? [])

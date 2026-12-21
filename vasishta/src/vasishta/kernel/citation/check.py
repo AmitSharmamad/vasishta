@@ -1,6 +1,6 @@
 """What a call cites, resolved: the rules the kernel keeps by shape, and the documents it names."""
 
-from typing import Literal, Protocol, runtime_checkable
+from typing import Literal
 from uuid import UUID
 
 from psycopg import AsyncConnection
@@ -12,13 +12,6 @@ from vasishta.world.core.refusals import Refusal, Refused
 
 #: What a pointer names, decided by the thing found, never by the pointer's kind.
 Role = Literal["documentation", "ask", "result", "memory", "answer"]
-
-
-@runtime_checkable
-class OnService(Protocol):
-    """A call on one installed service."""
-
-    service: str
 
 
 class Document(BaseModel):
@@ -53,18 +46,15 @@ class Cited(BaseModel):
     pointer: str
     role: Role
     text: str
-    #: Documentation alone: the document found, with the service it belongs to.
-    service: str | None = None
+    #: Documentation alone: the document found.
     document: Document | None = None
 
 
-def documented(cited: list[Cited], call: object) -> None:
-    """A call on a service cites a document of that service, or is refused."""
-    service = call.service if isinstance(call, OnService) else None
-    if not any(one.role == "documentation" and one.service == service for one in cited):
+def documented(cited: list[Cited]) -> None:
+    """A call that rests on a document cites one, or is refused."""
+    if not any(one.role == "documentation" for one in cited):
         message = (
-            f"cite the document you read this {service} operation in, document#id as search "
-            "lists it; none is cited"
+            "cite the document you read this call in, document#id as search lists it; none is cited"
         )
         raise Refused(Refusal.MALFORMED_CALL, message)
 
