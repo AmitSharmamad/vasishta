@@ -16,12 +16,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { forgetDesktop } from "./saved-desktop";
 
 /** End the session on the agent's server and go to the front page. */
 export function useSignOut(): () => Promise<void> {
   const router = useRouter();
   return async () => {
     await fetch("/api/agent/logout", { method: "POST" }).catch(() => {});
+    forgetDesktop();
     router.replace("/");
     router.refresh();
   };

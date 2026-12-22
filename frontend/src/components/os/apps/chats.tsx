@@ -12,9 +12,10 @@
 // The window's address carries commands, not the tabs: the desktop sends
 // `?chat=<id>` to open or bring forward a chat, `?new=1` (with `&draft=`) for a
 // new one, and a fresh `n` each time so the same command can come twice;
-// `?restore=1` reopens the tabs this browser had open last. Several Chats
+// `?restore=1` reopens the tabs this browser had open last, with `&front=<id>` that chat in front. Several Chats
 // windows can be open at once, each with its own tabs; a tab's menu moves
-// its chat into a new window. One new chat at a time per window: the server
+// its chat into a new window, or onto the desktop under the windows, as the
+// strip's last button does for the chat in front. One new chat at a time per window: the server
 // names it with its first message, and until then New brings it forward.
 import { useContext, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -28,7 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, copyItem } from "@/components/app/menu";
 import { ChatHistory } from "./chat-history";
 import { chatHref } from "../links";
-import { WindowName, WindowShows, linkTo, useOpenHref } from "../open";
+import { DesktopChat, WindowName, WindowShows, linkTo, useOpenHref } from "../open";
 
 /** `at`: a message or result to jump to once the chat is read (the agent's open). */
 type Tab = { key: number; chat: string | null; draft: string; send: boolean; at?: string };
@@ -66,6 +67,7 @@ function useChatName(chat: string | null, chats: ChatRow[]): string {
 export function ChatsApp({ models, prompt, chats }: { models: ModelChoices | null; prompt: string | null; chats: ChatRow[] }) {
   const search = useSearchParams();
   const go = useOpenHref();
+  const putOnDesktop = useContext(DesktopChat);
   const [tabs, setTabs] = useState<Tab[]>([]);
   const [at, setAt] = useState<number | null>(null);
   const [status, setStatus] = useState<Record<number, Status>>({});
@@ -111,12 +113,14 @@ export function ChatsApp({ models, prompt, chats }: { models: ModelChoices | nul
     if (chat) return open(chat, "", false, search?.get("at") ?? undefined);
     if (search?.get("new")) return open(null, search.get("draft") ?? "", search.get("send") === "1");
     if (search?.get("restore")) {
-      const back = saved();
+      const front = search.get("front");
+      const last = saved();
+      const back = front && !last.includes(front) ? [...last, front] : last;
       if (back.length) {
         const restored = back.map((c) => tabOf(c));
         now.current = restored;
         setTabs(restored);
-        setAt(restored[0]!.key);
+        setAt((restored.find((t) => t.chat === front) ?? restored[0]!).key);
         return;
       }
     }
@@ -148,6 +152,12 @@ export function ChatsApp({ models, prompt, chats }: { models: ModelChoices | nul
     setTabs(next);
     if (!rest.length) setAt(next[0]!.key);
     else if (key === at) setAt((rest[i] ?? rest[i - 1] ?? rest[0]!).key);
+  };
+  /** Moves a chat onto the desktop: its tab here, when it has one, closes. */
+  const moveToDesktop = (chat: string) => {
+    putOnDesktop?.(chat);
+    const tab = tabs.find((t) => t.chat === chat);
+    if (tab) close(tab.key);
   };
   const name = (key: number, chat: string) => setTabs((all) => all.map((t) => (t.key === key ? { ...t, chat, draft: "", send: false } : t)));
   const report = (key: number, next: Status) =>
@@ -181,6 +191,7 @@ export function ChatsApp({ models, prompt, chats }: { models: ModelChoices | nul
           fresh={tabs.map((t) => t.chat ?? "").join(",")}
           onOpen={(id) => open(id)}
           onNewWindow={(id) => go(chatHref(id), true)}
+          onDesktop={putOnDesktop ? moveToDesktop : undefined}
         />
       ) : null}
     <div className="flex min-w-0 flex-1 flex-col">
@@ -210,12 +221,19 @@ export function ChatsApp({ models, prompt, chats }: { models: ModelChoices | nul
                 if (t.chat) go(chatHref(t.chat), true);
                 close(t.key);
               }}
+              onDesktop={putOnDesktop ? moveToDesktop : undefined}
             />
           ))}
           <Button variant="ghost" size="icon-sm" aria-label="New chat" title="New chat · Ctrl Shift O" onClick={() => open(null)} className="shrink-0 text-muted-foreground">
             <Icons.NewChat />
           </Button>
         </div>
+        {/* On a phone the tabs need the room; a tab's menu holds it there. */}
+        {shown && putOnDesktop ? (
+          <Button variant="ghost" size="sm" onClick={() => moveToDesktop(shown)} className="shrink-0 text-muted-foreground max-md:hidden">
+            Open on desktop
+          </Button>
+        ) : null}
       </div>
       <div className="relative min-h-0 flex-1">
         {tabs.map((t) => (
@@ -236,6 +254,7 @@ function TabButton({
   onPick,
   onClose,
   onNewWindow,
+  onDesktop,
 }: {
   tab: Tab;
   chats: ChatRow[];
@@ -244,13 +263,18 @@ function TabButton({
   onPick: () => void;
   onClose: () => void;
   onNewWindow: () => void;
+  /** Moves its chat onto the desktop; none on a plain page. */
+  onDesktop?: (chat: string) => void;
 }) {
   const title = useChatName(tab.chat, chats);
+  const { chat } = tab;
   return (
     <Menu
       label={title}
       items={[
-        ...(tab.chat ? [{ label: "Open in new window", onSelect: onNewWindow }, copyItem("Copy link", linkTo(chatHref(tab.chat))), "rule" as const] : []),
+        ...(chat ? [{ label: "Open in new window", onSelect: onNewWindow }] : []),
+        ...(chat && onDesktop ? [{ label: "Open on desktop", onSelect: () => onDesktop(chat) }] : []),
+        ...(chat ? [copyItem("Copy link", linkTo(chatHref(chat))), "rule" as const] : []),
         { label: "Close tab", onSelect: onClose },
       ]}
     >

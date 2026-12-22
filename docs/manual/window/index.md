@@ -18,4 +18,4 @@ An answer too long or binary for the window never enters it: it is kept as a fil
 |---|---|
 | [fold](fold.md) | Fold the results from first to last into one block; answers its fold#. |
 | [unfold](unfold.md) | Bring a block's results back whole. |
-| [read](read.md) | A message's or an event's text by pointer; with none, this chat's table; with chat, that chat's table. |
+| [read](read.md) | A message's or an event's text by pointer; with none, this chat's table; with chat, that chat's text or table. |

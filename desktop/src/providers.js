@@ -29,7 +29,7 @@ const PROVIDERS = {
   anthropic: {
     name: "Anthropic",
     setting: "VASISHTA_ANTHROPIC_KEY",
-    example: "claude-sonnet-5-5",
+    example: "claude-sonnet-5-6",
     keyStart: "sk-ant-",
     keyPage: "https://console.anthropic.com/settings/keys",
     headers: (key) => ({ "x-api-key": key, "anthropic-version": "2023-06-01" }),

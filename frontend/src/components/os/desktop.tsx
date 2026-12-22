@@ -63,7 +63,7 @@ import { LockScreen } from "./lock";
 import { useDesktopLook } from "./look";
 import { Spotlight } from "./spotlight";
 import { Switcher, type Choice } from "./switcher";
-import { DesktopOpen } from "./open";
+import { DesktopChat, DesktopOpen } from "./open";
 import { Menu, type MenuItem } from "@/components/app/menu";
 import { InstallPill, InstallWindow } from "./install-window";
 import { useApps, usePackages } from "./packages";
@@ -72,7 +72,8 @@ import { PauseCorner, PauseWindow } from "./pause-window";
 import { UserMenu } from "./user-menu";
 import { SystemMenu } from "./system-menu";
 import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
-import { OsWindow, appKeyOf } from "./window";
+import { saveDesktop, savedDesktop } from "./saved-desktop";
+import { OsWindow, appKeyOf, type Size, type Spot } from "./window";
 import { lookOf, type Look } from "@/themes";
 import { tileAt, chatRoom } from "./tiles";
 import { stillness } from "@/lib/appearance";
@@ -83,8 +84,8 @@ import type { Snap } from "./snap-layouts";
 
 /** One window: where it opened, where it is now, and an address the desktop last sent it to. */
 /** A window: `space` is the number of the workspace it stands in (workspace.tsx); `key` names it to the agent (atty/windows.ts); `agent` when the agent's open opened it, `by` the
- *  chat that asked, `taken` while the user has it, from their press in it until they give it back. */
-type Win = { id: number; space: number; key: string; agent?: boolean; by?: string; taken?: boolean; shows?: string | null; start: string; at: string; goTo?: { href: string; n: number }; z: number; hidden: boolean; title: string; name?: string; snap?: Snap };
+ *  chat that asked, `taken` while the user has it, from their press in it until they give it back; `spot` and `size` once the user has dragged it. */
+export type Win = { id: number; space: number; key: string; agent?: boolean; by?: string; taken?: boolean; shows?: string | null; start: string; at: string; goTo?: { href: string; n: number }; z: number; hidden: boolean; title: string; name?: string; snap?: Snap; spot?: Spot; size?: Size };
 
 /** The address a window opens on for what the agent's open found (atty/windows.ts); null when no app opens it. */
 function hrefOf(opening: Opening, packages: AppRow[]): string | null {
@@ -185,8 +186,8 @@ export function Desktop({
   const tiles = useWide("(min-width: 80rem)") && Boolean(look.tiles);
   /** All that holds a chat: the ground and the windows over it. */
   const ground = useRef<HTMLDivElement>(null);
-  /** The chat on the ground: the one it talks in, null while new, and how many New chat has begun there. */
-  const [talk, setTalk] = useState<{ id: string | null; n: number }>({ id: null, n: 0 });
+  /** The chat on the ground: the one it talks in, null while new, the one it opened with, null for a new one, and how many it has held. */
+  const [talk, setTalk] = useState<{ id: string | null; first: string | null; n: number }>({ id: null, first: null, n: 0 });
   const [wins, setWins] = useState<Win[]>([]);
   /** The workspace in view. One whose last window closed is gone, and the first is in view again. */
   const [space, setSpace] = useState(1);
@@ -327,6 +328,11 @@ export function Desktop({
     setSpace(1);
     setWins(minimised);
   };
+  /** Puts a chat on the ground, in place of the one there, and shows it. */
+  const openOnDesktop = (chat: string) => {
+    setTalk((t) => (t.id === chat ? t : { id: chat, first: chat, n: t.n + 1 }));
+    home();
+  };
   /** Closing windows. Chats is the main app: its last window only hides, so its tabs and the
    *  chats running in them survive and come back from the dock as they were. */
   const closing = (all: Win[], gone: (w: Win) => boolean): Win[] => {
@@ -350,6 +356,26 @@ export function Desktop({
   });
 
   useEffect(() => catchLinks(window, (route, fresh) => go(route.kind === "chat" ? { ...route, send: false } : route, fresh)), [go]);
+  // A reload brings back the desktop this tab had. Read after the first draw, which is the server's
+  // and knows no window, and before the address below, whose window opens over them.
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current) return;
+    const timer = setTimeout(() => {
+      restored.current = true;
+      const was = savedDesktop();
+      if (!was) return;
+      winsRef.current = was.wins;
+      spaceRef.current = was.space;
+      setWins(was.wins);
+      setSpace(was.space);
+      setTalk((t) => (was.chat ? { id: was.chat, first: was.chat, n: t.n + 1 } : t));
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (restored.current) saveDesktop({ wins, space, chat: talk.id });
+  }, [wins, space, talk.id]);
   // How the desktop starts, read once from its address, which then clears: Chats only on the
   // chat the address names (/os?chat=, /os?draft=), else no window; then over it the app the
   // address asks for (/os?open=/manual, F1 from another page).
@@ -381,7 +407,7 @@ export function Desktop({
       go({ kind: "chat", chat: null, hash: "" });
       return;
     }
-    setTalk((t) => (t.id ? { id: null, n: t.n + 1 } : t));
+    setTalk((t) => (t.id ? { id: null, first: null, n: t.n + 1 } : t));
     setSpace(1);
     setWins(minimised);
   }, [wins, space, go]);
@@ -495,7 +521,7 @@ export function Desktop({
   const focus = (id: number) => setWins((all) => raise(all, id));
   const front = frontWin?.id;
   /** The newest question asked on a chat's card that is not in view: that chat behind the windows, or in another workspace. */
-  const inView = (one: Pause) => (one.chat === talk.id ? space === 1 && (!frontWin || tiled.length > 0) : !!frontWin && appOf(frontWin.at) === "chats");
+  const inView = (one: Pause) => (one.shownIn === talk.id ? space === 1 && (!frontWin || tiled.length > 0) : !!frontWin && appOf(frontWin.at) === "chats");
   const corner = pauses.findLast((one) => !one.entry.calls.some(isGlobal) && !inView(one)) ?? null;
   const held = corner && heldIn(corner);
   const cornerIn = held ? wins.find((w) => w.key === held.key) : undefined;
@@ -504,7 +530,7 @@ export function Desktop({
     if (cornerIn) {
       setSpace(cornerIn.space);
       focus(cornerIn.id);
-    } else if (corner?.chat && corner.chat !== talk.id) go({ kind: "chat", chat: corner.chat, hash: "" });
+    } else if (corner?.shownIn && corner.shownIn !== talk.id) go({ kind: "chat", chat: corner.shownIn, hash: "" });
     else home();
   };
   // The windows as the agent's open, see and close reach them: the list each render, the moves while mounted.
@@ -728,6 +754,7 @@ export function Desktop({
 
   return (
     <DesktopOpen.Provider value={openHref}>
+    <DesktopChat.Provider value={openOnDesktop}>
     <RenderWindow.Provider value={openWindow}>
     <div
       data-os-desktop
@@ -825,8 +852,8 @@ export function Desktop({
           // The stage's panel takes its width from the chat too, as it does from the windows.
           style={tiled.length ? { right: chatRoom(split ? `${panel}px` : "0px") } : beside}
         >
-          {/* The chat on the ground, as the Chats app draws a new one: it stays mounted under the windows. */}
-          <EmbeddedChat key={talk.n} chat={null} models={models} prompt={prompt} onChat={(id) => setTalk((t) => ({ ...t, id }))} />
+          {/* The chat on the ground, as the Chats app draws one: it stays mounted under the windows. */}
+          <EmbeddedChat key={talk.n} chat={talk.first} models={models} prompt={prompt} onChat={(id) => setTalk((t) => ({ ...t, id }))} />
         </main>
 
         <span data-os-aura aria-hidden className="z-[5]" />
@@ -840,6 +867,7 @@ export function Desktop({
                   <OsWindow
                     key={w.id}
                     start={w.start}
+                    kept={w}
                     goTo={w.goTo}
                     z={w.z}
                     hidden={w.hidden}
@@ -861,6 +889,8 @@ export function Desktop({
                     onShows={(shows) => setWins((all) => (all.some((o) => o.id === w.id && o.shows !== shows) ? all.map((o) => (o.id === w.id ? { ...o, shows } : o)) : all))}
                     onPlace={(at) => setWins((all) => (all.some((o) => o.id === w.id && o.at !== at) ? all.map((o) => (o.id === w.id ? { ...o, at } : o)) : all))}
                     onSnap={(snap) => setWins((all) => (all.some((o) => o.id === w.id && (o.snap ?? "free") !== snap) ? all.map((o) => (o.id === w.id ? { ...o, snap } : o)) : all))}
+                    onSpot={(spot) => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, spot } : o)))}
+                    onSize={(size) => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, size } : o)))}
                     onHide={() => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, hidden: true } : o)))}
                     onClose={() => setWins((all) => closing(all, (o) => o.id === w.id))}
                     onLeave={onLeave}
@@ -924,6 +954,7 @@ export function Desktop({
       {locked ? <LockScreen who={who?.name ?? null} username={who?.username ?? null} onUnlock={() => setLocked(false)} /> : null}
     </div>
     </RenderWindow.Provider>
+    </DesktopChat.Provider>
     </DesktopOpen.Provider>
   );
 }

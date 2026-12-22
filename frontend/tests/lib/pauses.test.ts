@@ -33,7 +33,7 @@ test("the buttons say the action in the call's own words", () => {
 });
 
 function pause(chat: string, key: string): Pause {
-  return { chat, key, entry: { kind: "permission", calls: [] }, decide: () => {} };
+  return { chat, shownIn: chat, key, entry: { kind: "permission", calls: [] }, decide: () => {} };
 }
 
 test("each chat holds its own pause and clears only its own", () => {

@@ -10,14 +10,16 @@
 // The transcript lives in memory for the page's life (lib/transcript.ts),
 // never in the browser's storage: the agent's checkpoint is the record.
 // The parts beside it: transcript.tsx (the scrolling list), message.tsx (one
-// entry of each kind), composer.tsx (the box), review.tsx (the Tool of Thoughts beside it).
+// entry of each kind), composer.tsx (the box), beside.tsx (the one pane beside it: the Tool of Thoughts in
+// review.tsx, or a forked chat in forks.tsx).
 //
 // The address bar decides which chat is shown. The console moves it in place
 // twice — a new chat takes its id, the work goes on in another chat — and
 // only through `rename`, so the move is expected and the turn in flight keeps
 // streaming. Any other change of address (a link, Back, New) mounts a fresh
 // console for the chat the address names.
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Page, PageBody, PageHeader } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
@@ -64,7 +66,8 @@ import { cn } from "@/lib/utils";
 import { Icons } from "@/lib/icons";
 import { CountBadge } from "@/components/app/count-badge";
 import { Composer } from "./composer";
-import { ForkPanes, StatusLine, forkRuns, forksOf } from "./forks";
+import { Beside } from "./beside";
+import { Brief, ForkDot, ForksContext, briefOf, forkRuns, paneOf, useForks, useOpened } from "./forks";
 import { PointerProvider } from "./pointers";
 import { HINTS, NewChatStart, StagePreview, type Idea } from "./new-chat";
 import { useWide } from "./render/stage-card";
@@ -350,6 +353,9 @@ export function Console(props: ConsoleProps) {
   );
 }
 
+/** What the pane beside the talk holds when it is not a forked chat, which it knows by its id. */
+const THOUGHTS = "thoughts";
+
 /** A chat in a tab of the Chats app (components/os/apps/chats.tsx): the same console, sized
  *  to its tab, with no stage preview beside a new chat, and its name told to the tab instead
  *  of the address bar, which the tabs share. */
@@ -358,9 +364,9 @@ export function EmbeddedChat({ onChat, ...props }: ConsoleProps & { onChat: (id:
 }
 
 /** A forked chat in a pane of the chat that forked it (forks.tsx): read and followed as any
- *  chat is, with no header, no input bar and no panes of its own. */
-export function PaneChat({ chat }: { chat: string }) {
-  return <ChatConsole chat={chat} models={null} prompt={null} embedded pane rename={() => {}} />;
+ *  chat is, with no header, no input bar and no pane of its own: a fork in it opens in this one. `over` is the chat that holds the pane. */
+export function PaneChat({ chat, over }: { chat: string; over: string | null }) {
+  return <ChatConsole chat={chat} models={null} prompt={null} embedded pane over={over} rename={() => {}} />;
 }
 
 function ChatConsole({
@@ -372,6 +378,7 @@ function ChatConsole({
   rename,
   embedded = false,
   pane = false,
+  over = null,
   send: sendFirst = false,
 }: ConsoleProps & {
   /** A new chat that sends its draft as soon as it opens (the desktop's Ask box). */
@@ -382,6 +389,8 @@ function ChatConsole({
   embedded?: boolean;
   /** In a pane of the chat that forked it. */
   pane?: boolean;
+  /** The chat that holds that pane. */
+  over?: string | null;
 }) {
   const prefs = usePrefs();
   const [id, setId] = useState<string | null>(chat);
@@ -473,7 +482,8 @@ function ChatConsole({
       turns?.[turns.length - 1]?.scrollIntoView({ block: "start" });
       return;
     }
-    if (stick.current) endRef.current?.scrollIntoView({ block: "nearest" });
+    // The talk's own box is scrolled, never what stands around it.
+    if (stick.current) scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [entries, busy]);
 
   useEffect(
@@ -816,8 +826,8 @@ function ChatConsole({
   useEffect(() => {
     const tail = entries[entries.length - 1];
     if (busy || tail?.kind !== "permission" || tail.decided !== undefined) return showPause(owner, null);
-    showPause(owner, { chat: id, key: `${view}:${entries.length}`, entry: tail, decide: (d) => void answers.current(d) });
-  }, [entries, busy, view, owner, id]);
+    showPause(owner, { chat: id, shownIn: pane ? over : id, key: `${view}:${entries.length}`, entry: tail, decide: (d) => void answers.current(d) });
+  }, [entries, busy, view, owner, id, pane, over]);
   useEffect(() => () => showPause(owner, null), [owner]);
 
   // A new chat asked to send its draft does so once it has mounted. On the next tick, so a
@@ -916,12 +926,14 @@ function ChatConsole({
   const viewer = useViewer();
   const staging = viewer?.session === view && !viewer.mini;
   const tail = entries[entries.length - 1];
-  // The Tool of Thoughts sits beside a chat that has run a step, while the preference holds it open,
-  // at lg and up only, the stage's width aside: below that the talk keeps the whole width.
+  // One pane at most opens beside the talk, and only when asked for: the Tool of Thoughts of a chat
+  // that has run a step, or a chat this one forked. Panes need lg and up, the stage's width aside:
+  // below that a forked chat covers the talk once asked for, and the Tool of Thoughts is not offered.
   const ran = entries.some((e) => e.kind === "tool");
   const panel = usePanelWidth();
   const wide = useWide(`(min-width: ${staging ? 1024 + panel : 1024}px)`);
-  const thinking = !!id && ran && prefs.showThoughts && wide && !pane;
+  /** Whether the pane is drawn over the whole talk. */
+  const [whole, setWhole] = useState(false);
   const asking =
     !busy && tail?.kind === "permission" && tail.decided === undefined;
   // A card waits on you (a sign-in, a folder, calls to allow): the composer's edge holds saffron.
@@ -931,14 +943,31 @@ function ChatConsole({
   // A turn another view of this chat follows: drawn live from the store that view fills.
   const elsewhere = !busy && running.some((row) => hashOf(row.chat) === id);
   // A forked chat is run by the chat that forked it, through tell and stop: it takes no input.
-  const driven = pane || parent !== null;
-  const forks = id && !pane ? forksOf(id, entries, running) : [];
-  const [zoom, setZoom] = useState<string | null>(null);
-  const zoomed = forks.find((fork) => fork.chat === zoom) ?? null;
-  // The panes stand beside the talk where there is room; elsewhere a chat is zoomed from the status line.
-  const side = wide && forks.some((fork) => fork.open);
+  const driven = parent !== null;
+  const { made, waiting: held } = useForks(view, entries, running, busy || elsewhere);
+  const [opened, setOpened] = useOpened(held);
+  const thinking = opened === THOUGHTS && !!id && ran && wide;
+  const forkOpen = opened === THOUGHTS ? null : opened;
+  const beside = thinking || forkOpen !== null;
+  const covers = whole || !wide;
+  /** Closes the pane that holds this, or opens it in place of what is there. */
+  const toggle = (what: string) => {
+    setWhole(false);
+    setOpened(opened === what ? null : what);
+  };
+  // The forks that wait on you come into view once found, for a reader at the talk's end.
+  const waits = held.length > 0;
+  useEffect(() => {
+    if (waits && stick.current) scrollRef.current?.querySelector(".gate-arrive")?.scrollIntoView({ block: "nearest" });
+  }, [waits]);
+  // The list in a forked chat opens its own forked chat in the same pane, the one of the chat over it.
+  const above = useContext(ForksContext);
+  const forks = pane ? { ...above, made } : { made, open: forkOpen, onToggle: toggle };
+  // In its pane a forked chat's task is one line over the talk, not its first bubble.
+  const brief = pane ? briefOf(entries) : null;
+  const said = useMemo(() => (brief === null ? entries : entries.slice(1)), [brief, entries]);
 
-  // The talk: the transcript over the composer, alone or beside the Tool of Thoughts.
+  // The talk: the transcript over the composer, alone or with the pane beside it.
   const talk = (
     <PageBody
       enter={false}
@@ -946,8 +975,9 @@ function ChatConsole({
     >
       {/* The living run: a faint white glow rising behind the talk while the agent works. */}
       <span className="run-glow -z-10" data-on={busy ? "" : undefined} data-turn={busy ? "running" : undefined} aria-hidden />
+      {brief === null ? null : <Brief text={brief} />}
       <TranscriptView
-        entries={entries}
+        entries={said}
         busy={busy || elsewhere}
         onSignIn={decideSignIn}
         onAnswer={() => {}}
@@ -961,9 +991,9 @@ function ChatConsole({
         empty={null}
         onOpenFile={openFile}
         sessionId={view}
-        onReview={id && !busy && !thinking && wide ? () => setPref("showThoughts", true) : undefined}
+        onReview={id && !busy && !pane && !thinking && wide ? () => setOpened(THOUGHTS) : undefined}
       />
-      {driven ? (
+      {pane ? null : driven ? (
         <p className="shrink-0 px-4 py-3 text-center text-xs text-muted-foreground">
           Run by the chat that forked it{parent ? <span className="font-mono"> {parent}</span> : null}: no input here
         </p>
@@ -972,7 +1002,7 @@ function ChatConsole({
       ) : (
         <div className="rise shrink-0">
           {queued.length ? (
-            <ul className="flex flex-col items-end gap-2 px-4 pb-3" aria-label="Messages waiting for the agent">
+            <ul className="mx-auto flex w-full max-w-3xl flex-col items-end gap-2 px-4 pb-3" aria-label="Messages waiting for the agent">
               {queued.map((text, i) => (
                 <li key={i} className="flex max-w-[85%] flex-col items-end gap-1 md:max-w-[75%]">
                   <span className="rounded-xl bg-secondary px-4 py-2 text-prose break-words whitespace-pre-wrap text-muted-foreground">
@@ -1006,6 +1036,81 @@ function ChatConsole({
     </PageBody>
   );
 
+  const header = pane ? null : (
+    <PageHeader
+      compact
+      title={name || "New chat"}
+      actions={
+        <>
+          {!embedded && !entries.length && !preview ? (
+            <Button variant="ghost" size="sm" onClick={() => setPreview(true)} className="tap rise hidden text-muted-foreground lg:inline-flex">
+              <Icons.Stage aria-hidden />
+              Stage
+            </Button>
+          ) : null}
+          {/* The Tool of Thoughts: this chat read back as the work it was, once it has run a step. */}
+          {id && ran && wide ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => toggle(THOUGHTS)}
+              aria-pressed={thinking}
+              title={thinking ? "Hide the Tool of Thoughts" : "Show the Tool of Thoughts"}
+              // A toggle: pressed while the pane is open (filled, in ink), so it reads as on and a
+              // second click closes it. The name stays the same; aria-pressed says which.
+              className={cn("tap rise", thinking ? "bg-wash text-foreground hover:bg-wash" : "text-muted-foreground")}
+            >
+              <Icons.Journey aria-hidden />
+              Tool of Thoughts
+            </Button>
+          ) : null}
+          {shelf.length && !staging ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => openShelved(shelf[shelf.length - 1])}
+              className="tap rise text-muted-foreground"
+            >
+              <Icons.Stage aria-hidden />
+              Stage
+              <CountBadge value={shelf.length} />
+            </Button>
+          ) : null}
+        </>
+      }
+    />
+  );
+
+  const widen = wide ? () => setWhole(!whole) : undefined;
+  const thoughts = thinking ? (
+    <Beside label="Tool of Thoughts" title="Tool of Thoughts" covers={covers} onWiden={widen} onClose={() => toggle(THOUGHTS)}>
+      {/* Drawn from the chat's own entries, so it grows with the turn as each event lands;
+          keyed by the chat, so what was picked in one never points into another. */}
+      <RunReviewView key={id} chat={id} entries={entries} pane whole={covers} />
+    </Beside>
+  ) : null;
+  const forkPane = (fork: string) => {
+    const { name, state } = paneOf(fork, made, running);
+    return (
+      <Beside
+        label={name}
+        title={
+          <>
+            <Link href={`/chat/${encodeURIComponent(fork)}`} title="Open in a tab" className="truncate hover:underline">
+              {name}
+            </Link>
+            {state ? <ForkDot state={state} /> : null}
+          </>
+        }
+        covers={covers}
+        onWiden={widen}
+        onClose={() => toggle(fork)}
+      >
+        <PaneChat key={fork} chat={fork} over={id} />
+      </Beside>
+    );
+  };
+
   return (
     <PointerProvider entries={entries} at={at}>
       {/* The leaf fills the viewport and clips — never hides — its overflow: an
@@ -1017,109 +1122,67 @@ function ChatConsole({
         // In a Chats window the tab names the chat, so the header is only its actions: a 48px bar
         // (8px around a 32px button) with the talk straight under it, no window-body gap.
         // The bar keeps the talk's 768px column (its own 32px sides added), so its actions stand over the
-        // answer's right edge; with the Tool of Thoughts open it spans both, its toggle over the pane.
+        // answer's right edge.
         className={cn(
-          embedded ? "h-full [&>header>div]:py-2 [&>header+*]:pt-0!" : "h-dvh",
-          !thinking && "sm:[&>header>div]:max-w-[calc(var(--container-3xl)+4rem)]",
+          embedded ? "h-full [&_[data-slot=page-header]>div]:py-2 [&>*]:pt-0!" : "h-dvh",
+          "sm:[&_[data-slot=page-header]>div]:max-w-[calc(var(--container-3xl)+4rem)]",
           "flex-none overflow-clip [--header-pad:12px]",
         )}
       >
-        {pane ? null : <PageHeader
-          compact
-          title={name || "New chat"}
-          actions={
-            <>
-              {!embedded && !entries.length && !preview ? (
-                <Button variant="ghost" size="sm" onClick={() => setPreview(true)} className="tap rise hidden text-muted-foreground lg:inline-flex">
-                  <Icons.Stage aria-hidden />
-                  Stage
-                </Button>
-              ) : null}
-              {/* The Tool of Thoughts: this chat read back as the work it was, once it has run a step. */}
-              {id && ran && wide ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setPref("showThoughts", !thinking)}
-                  aria-pressed={thinking}
-                  title={thinking ? "Hide the Tool of Thoughts" : "Show the Tool of Thoughts"}
-                  // A toggle: pressed while the pane is open (filled, in ink), so it reads as on and a
-                  // second click closes it. The name stays the same; aria-pressed says which.
-                  className={cn("tap rise", thinking ? "bg-wash text-foreground hover:bg-wash" : "text-muted-foreground")}
-                >
-                  <Icons.Journey aria-hidden />
-                  Tool of Thoughts
-                </Button>
-              ) : null}
-              {shelf.length && !staging ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => openShelved(shelf[shelf.length - 1])}
-                  className="tap rise text-muted-foreground"
-                >
-                  <Icons.Stage aria-hidden />
-                  Stage
-                  <CountBadge value={shelf.length} />
-                </Button>
-              ) : null}
-            </>
-          }
-        />}
         {entries.length === 0 && !pane && (!id || transcript.loaded) ? (
-          <div className="flex min-h-0 flex-1">
-            <NewChatStart
-              prompt={prompt}
-              composer={
-                <Composer
-                  hints={HINTS}
-                  intro
-                  draft={draft}
-                  onDraftChange={setDraft}
-                  busy={busy}
-                  onSubmit={submit}
-                  onStop={stop}
-                  models={models}
-                  model={prefs.model}
-                  onModelChange={(spec) => setPref("model", spec)}
-                  used={transcript.window}
-                  usage={transcript.usage}
-                  attachments={attachments}
-                  uploading={uploading}
-                  uploadError={uploadError}
-                  onPickFiles={pickFiles}
-                  onRemoveAttachment={removeAttachment}
-                />
-              }
-            />
-            {preview ? <StagePreview onPick={pick} onClose={() => setPreview(false)} /> : null}
-          </div>
-        ) : (
-          <div className="flex min-h-0 flex-1">
-            {/* The Tool of Thoughts sits beside the talk, the edge between them dragged to share the width.
-                The talk keeps its place in the group when the pane comes or goes, so the box keeps its focus. */}
-            <div className={cn("flex min-h-0 min-w-0 flex-1", zoomed && "hidden")}>
-            <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
-              <ResizablePanel id="talk" minSize={thinking ? 420 : 0} className="flex min-h-0 flex-col">
-                {talk}
-              </ResizablePanel>
-              {thinking ? (
-                <>
-                  <ResizableHandle />
-                  <ResizablePanel id="thoughts" defaultSize="40" minSize={360} className="flex min-h-0 flex-col">
-                    {/* Drawn from the chat's own entries, so it grows with the turn as each event lands;
-                        keyed by the chat, so what was picked in one never points into another. */}
-                    <RunReviewView key={id} chat={id} entries={entries} onClose={() => setPref("showThoughts", false)} />
-                  </ResizablePanel>
-                </>
-              ) : null}
-            </ResizablePanelGroup>
+          <>
+            {header}
+            <div className="flex min-h-0 flex-1">
+              <NewChatStart
+                prompt={prompt}
+                composer={
+                  <Composer
+                    hints={HINTS}
+                    intro
+                    draft={draft}
+                    onDraftChange={setDraft}
+                    busy={busy}
+                    onSubmit={submit}
+                    onStop={stop}
+                    models={models}
+                    model={prefs.model}
+                    onModelChange={(spec) => setPref("model", spec)}
+                    used={transcript.window}
+                    usage={transcript.usage}
+                    attachments={attachments}
+                    uploading={uploading}
+                    uploadError={uploadError}
+                    onPickFiles={pickFiles}
+                    onRemoveAttachment={removeAttachment}
+                  />
+                }
+              />
+              {preview ? <StagePreview onPick={pick} onClose={() => setPreview(false)} /> : null}
             </div>
-            {/* The chats under this one: beside the talk where there is room, or one zoomed in its place. */}
-            <ForkPanes forks={forks} zoom={zoomed ? zoomed.chat : null} side={side} pane={(chat) => <PaneChat chat={chat} />} onZoom={setZoom} />
+          </>
+        ) : (
+          <div className="relative flex min-h-0 flex-1">
+            {/* The talk and the one pane beside it, the edge between them dragged to share the width.
+                The talk keeps its place in the group when the pane comes or goes, so the box keeps its focus. */}
+            <ForksContext.Provider value={forks}>
+              <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
+                <ResizablePanel id="talk" minSize={beside && wide ? 420 : 0} className="flex min-h-0 flex-col" style={{ overflow: "hidden" }} inert={beside && covers}>
+                  {header}
+                  {talk}
+                </ResizablePanel>
+                {beside ? (
+                  <>
+                    <ResizableHandle />
+                    <ResizablePanel id="beside" defaultSize="45" minSize={wide ? 360 : 0} className="flex min-h-0 flex-col">
+                      {thoughts}
+                      {forkOpen === null ? null : forkPane(forkOpen)}
+                    </ResizablePanel>
+                  </>
+                ) : null}
+              </ResizablePanelGroup>
+            </ForksContext.Provider>
           </div>
         )}
-        {id && forks.length ? <StatusLine chat={id} forks={forks} zoom={zoomed ? zoomed.chat : null} onZoom={setZoom} /> : null}
       </Page>
     </PointerProvider>
   );

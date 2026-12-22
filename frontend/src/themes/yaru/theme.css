@@ -36,7 +36,6 @@
   --ground-dim: #bdbdbd;
   --ground-faint: #a7a7a7;
   --composer: #3a3a3a;
-  --composer-photo: rgb(58 58 58 / 0.9);
   --window-edge: #151515;
   --window-radius: 0.75rem;
   --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.45);
@@ -90,7 +89,6 @@
   --ground-dim: #5a5658;
   --ground-faint: #5e5b5d;
   --composer: #ffffff;
-  --composer-photo: rgb(255 255 255 / 0.9);
   --window-edge: #cbbfc5;
   --shadow-raised: 0 0 0 1px rgb(43 43 43 / 0.14), 0 16px 40px rgb(43 43 43 / 0.18);
   --tile-ground: #ffffff;

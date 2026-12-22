@@ -34,6 +34,7 @@ import { openNewChat } from "@/lib/new-chat";
 import type { ChatList, ChatRow } from "@/lib/agent";
 import { Working } from "@/components/motion";
 import { NotificationsBell } from "./notifications-drawer";
+import { forgetDesktop } from "@/components/os/saved-desktop";
 import { Spotlight } from "@/components/os/spotlight";
 import { Kbd } from "@/components/ui/kbd";
 import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
@@ -495,6 +496,7 @@ function Profile({ open }: { open: boolean }) {
   }, []);
   const signOut = async () => {
     await fetch("/api/agent/logout", { method: "POST" }).catch(() => {});
+    forgetDesktop();
     router.replace("/");
     router.refresh();
   };

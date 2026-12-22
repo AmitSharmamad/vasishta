@@ -35,7 +35,7 @@ class ReadCall(BaseModel):
 
     pointer: Readable | None = Field(
         default=None,
-        description="Here or in a chat this one came from.",
+        description="Here, in the chat named, or in one that chat came from.",
     )
     chat: Chat | None = None
 

@@ -237,29 +237,6 @@ export function lineOf(tree: PointerTree, id: string): Set<string> {
   return on;
 }
 
-/** A turn and everything tied to it: what its nodes rest on, back through
- *  earlier turns, and what rests on them in later ones. */
-export function turnLine(tree: PointerTree, turn: number): Set<string> {
-  const mine = new Set(tree.nodes.filter((n) => n.turn === turn).map((n) => n.id));
-  const on = new Set(mine);
-  const up = [...mine];
-  while (up.length) {
-    for (const t of tree.drawn.get(up.pop()!) ?? [])
-      if (!on.has(t.to)) {
-        on.add(t.to);
-        up.push(t.to);
-      }
-  }
-  // Down: nodes come in the order they ran, so one pass reaches every descendant.
-  const down = new Set(mine);
-  for (const n of tree.nodes)
-    if (!down.has(n.id) && (tree.drawn.get(n.id) ?? []).some((t) => down.has(t.to))) {
-      down.add(n.id);
-      on.add(n.id);
-    }
-  return on;
-}
-
 /** The line from what started the turn down to a node, along each node's strongest tie. */
 export function pathBack(tree: PointerTree, id: string): string[] {
   const out = [id];

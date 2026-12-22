@@ -10,15 +10,17 @@ from uuid import uuid4
 import httpx
 from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.agents.middleware.types import InputAgentState, ModelRequest, ModelResponse
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 
 from tests.agent.http.test_chats import saved
 from tests.conftest import Connection, Shop
 from tests.world.fakes import Outcomes, Scripted, Transaction, graph_over, host_for, signed_in, step
+from vasishta.agent.http.process import fork
 from vasishta.agent.http.server import application
 from vasishta.agent.http.turns import Payload, Turns
 from vasishta.agent.http.users import Me
 from vasishta.agent.providers.langchain.interrupts import Interrupts
+from vasishta.agent.providers.langchain.owner import config_for
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import pauses
 from vasishta.world.security.encryption import Encryption
@@ -271,3 +273,19 @@ async def test_ps_sends_the_list_again_as_a_turn_begins_and_again_as_it_ends(
     assert [first, begun, ended] == ["data: []\n\n"] * 3
     assert turns.running == {}
     assert turns.readers == []
+
+
+async def test_ps_lists_a_forked_chat_before_its_first_save(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection
+) -> None:
+    host = host_for(shop.app, encryption, Outcomes(), files=folder)
+    connections = Transaction(connection).connections
+    graph = graph_over(host, connections, Scripted(replies=[]), [], await saved(connection))
+    turns, gate = Turns(graph), asyncio.Event()
+    asked = InputAgentState(messages=[HumanMessage("how many boxes")])
+    await graph.aupdate_state(config_for("mine", ME.id), asked)
+    turns.begin("mine", partial(held, gate), asked, 0)
+    fork(turns, "mine", lambda _, payload: held(gate, payload), "forked", HumanMessage("count"))
+    rows = {row.chat: row for row in await turns.listed(ME)}
+    gate.set()
+    assert (rows["chat#forked"].parent, rows["chat#forked"].asked) == ("chat#mine", "count")

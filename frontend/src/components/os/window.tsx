@@ -44,6 +44,9 @@ import { SNAP_NAMES, SnapLayouts, placesOf, type Snap } from "./snap-layouts";
 
 type Shown = ({ title: string } & ({ page: ReactNode } | { app: DesktopAppData })) | null | "error";
 
+/** Where a free window's corner stands on the desktop, and how large its user made it. */
+export type Spot = { x: number; y: number };
+export type Size = { width: number; height: number };
 
 /** How close to an edge a drag ends to snap there. */
 const EDGE = 12;
@@ -82,6 +85,7 @@ function owns(here: string, route: Route): route is Extract<Route, { kind: "wind
 
 export function OsWindow({
   start,
+  kept = {},
   goTo,
   z,
   hidden,
@@ -103,12 +107,16 @@ export function OsWindow({
   onShows,
   onPlace,
   onSnap,
+  onSpot,
+  onSize,
   onHide,
   onClose,
   onLeave,
 }: {
   /** The address it opens on. */
   start: string;
+  /** Where it stood before a reload, read once as it opens; a new window has none. */
+  kept?: { spot?: Spot; size?: Size; snap?: Snap };
   /** An address the desktop sends it to, in place; `n` counts the sends. */
   goTo?: { href: string; n: number };
   z: number;
@@ -146,6 +154,10 @@ export function OsWindow({
   onPlace: (href: string) => void;
   /** Where it sits, each time that changes, so the chat can give way to a window beside it. */
   onSnap: (snap: Snap) => void;
+  /** Where a drag left it. */
+  onSpot: (spot: Spot) => void;
+  /** The size its corner was dragged to. */
+  onSize: (size: Size) => void;
   onHide: () => void;
   onClose: () => void;
   /** A link to a chat, or one asked for in a fresh window: the desktop's to follow. */
@@ -223,12 +235,12 @@ export function OsWindow({
   const [trail, setTrail] = useState({ at: 0, hrefs: [start], reads: 0 });
   const [shown, setShown] = useState<Shown | undefined>(undefined);
   const [loading, startLoading] = useTransition();
-  const [spot, setSpot] = useState({ x: 96 + (place % 5) * 32, y: 24 + (place % 5) * 28 });
+  const [spot, setSpot] = useState<Spot>(kept.spot ?? { x: 96 + (place % 5) * 32, y: 24 + (place % 5) * 28 });
   // Chats, the main app, opens filling the desktop; every other app opens as a window.
-  const [snap, setSnap] = useState<Snap>(appOf(start) === "chats" ? "max" : "free");
+  const [snap, setSnap] = useState<Snap>(kept.snap ?? (appOf(start) === "chats" ? "max" : "free"));
   const [aim, setAim] = useState<Snap>("free");
   /** Its free size once its corner has been dragged; until then its classes size it. */
-  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  const [size, setSize] = useState<Size | null>(kept.size ?? null);
   const href = trail.hrefs[trail.at]!;
   const title = shown && shown !== "error" ? shown.title : "";
   const app = appFor(href);
@@ -336,6 +348,7 @@ export function OsWindow({
       snap === "free"
         ? { x: event.clientX - spot.x, y: event.clientY - spot.y }
         : { x: Math.min(event.clientX, width / 2), y: event.clientY - (box.current?.offsetTop ?? 0) };
+    const spotAt = (e: globalThis.PointerEvent): Spot => ({ x: Math.max(0, e.clientX - from.x), y: Math.max(0, e.clientY - from.y) });
     let moved = false;
     bar.setPointerCapture(event.pointerId);
     const move = (e: globalThis.PointerEvent) => {
@@ -343,13 +356,15 @@ export function OsWindow({
         moved = true;
         setSnap("free");
       }
-      setSpot({ x: Math.max(0, e.clientX - from.x), y: Math.max(0, e.clientY - from.y) });
+      setSpot(spotAt(e));
       setAim(snapAt(e.clientX, e.clientY));
     };
     const up = (e: globalThis.PointerEvent) => {
       bar.removeEventListener("pointermove", move);
       setAim("free");
-      if (moved) setSnap(snapAt(e.clientX, e.clientY));
+      if (!moved) return;
+      setSnap(snapAt(e.clientX, e.clientY));
+      onSpot(spotAt(e));
     };
     bar.addEventListener("pointermove", move);
     bar.addEventListener("pointerup", up, { once: true });
@@ -362,9 +377,14 @@ export function OsWindow({
     const corner = event.currentTarget;
     const from = { x: event.clientX - box.current.offsetWidth, y: event.clientY - box.current.offsetHeight };
     corner.setPointerCapture(event.pointerId);
-    const move = (e: globalThis.PointerEvent) => setSize({ width: e.clientX - from.x, height: e.clientY - from.y });
+    const sizeAt = (e: globalThis.PointerEvent): Size => ({ width: e.clientX - from.x, height: e.clientY - from.y });
+    const move = (e: globalThis.PointerEvent) => setSize(sizeAt(e));
+    const up = (e: globalThis.PointerEvent) => {
+      corner.removeEventListener("pointermove", move);
+      onSize(sizeAt(e));
+    };
     corner.addEventListener("pointermove", move);
-    corner.addEventListener("pointerup", () => corner.removeEventListener("pointermove", move), { once: true });
+    corner.addEventListener("pointerup", up, { once: true });
   };
 
   // Where a page in this window opens an address from code: here when it is this window's own,

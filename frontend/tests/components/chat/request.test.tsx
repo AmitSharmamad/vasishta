@@ -411,7 +411,7 @@ test("typed text replays letter by letter once it comes into view", async () => 
 });
 
 test("forks, new chats, joins, stops, tells and ps each say what they do", () => {
-  const fork = card("fork", { task: "Check logs", wait: false, pointers: ["result#0123456789ab"] });
+  const fork = card("fork", { task: "Check logs", pointers: ["result#0123456789ab"] });
   expect(band("Task")).toBeTruthy();
   expect(screen.getByText("runs on its own")).toBeTruthy();
   expect(screen.getByText("Check logs")).toBeTruthy();

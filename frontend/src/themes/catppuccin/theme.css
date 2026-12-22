@@ -35,7 +35,6 @@
   --ground-dim: #b0b7d3;
   --ground-faint: #9aa0ba;
   --composer: #313244;
-  --composer-photo: rgb(49 50 68 / 0.9);
   --window-edge: #45475a;
   --window-radius: 1rem;
   --shadow-raised: 0 0 0 1px #45475a;
@@ -88,7 +87,6 @@
   --ground-dim: #5c5f77;
   --ground-faint: #5e6172;
   --composer: #f5f6f9;
-  --composer-photo: rgb(245 246 249 / 0.9);
   --window-edge: #bcc0cc;
   --shadow-raised: 0 0 0 1px #bcc0cc;
   --app-indigo: #5a6af0;

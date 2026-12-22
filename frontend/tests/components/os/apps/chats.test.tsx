@@ -4,7 +4,7 @@ import { expect, test } from "bun:test";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { ChatsApp } from "@/components/os/apps/chats";
-import { DesktopOpen, WindowName, WindowShows } from "@/components/os/open";
+import { DesktopChat, DesktopOpen, WindowName, WindowShows } from "@/components/os/open";
 import type { ChatRow } from "@/lib/agent";
 import { routerState } from "../../../next";
 
@@ -46,6 +46,14 @@ test("restore reopens the tabs this browser had open, the first in front", () =>
   render(chatsApp());
   expect(tabNames()).toEqual(["Weather", "Taxes"]);
   expect(tabs()[0]?.getAttribute("aria-current")).toBe("page");
+});
+
+test("restore with a front chat puts it in front, opening it when no tab had it", () => {
+  localStorage.setItem("vasishta:chat-tabs", JSON.stringify(["c1", "c2"]));
+  routerState.search = "restore=1&front=c3";
+  render(chatsApp());
+  expect(tabs()).toHaveLength(3);
+  expect(tabs()[2]?.getAttribute("aria-current")).toBe("page");
 });
 
 test("restore with nothing kept, or kept unreadably, opens a new chat", () => {
@@ -139,4 +147,36 @@ test("a tab's menu moves its chat into a new window", async () => {
   fireEvent.click(screen.getByRole("menuitem", { name: "Open in new window" }));
   expect(opened).toEqual([["/os?chat=c1", true]]);
   expect(tabNames()).toEqual(["New chat"]);
+});
+
+test("Open on desktop moves the chat in front out of its tab, and a new chat has nothing to move", () => {
+  const moved: string[] = [];
+  routerState.search = "chat=c1";
+  render(<DesktopChat.Provider value={(chat) => moved.push(chat)}>{chatsApp()}</DesktopChat.Provider>);
+  fireEvent.click(screen.getByRole("button", { name: "Open on desktop" }));
+  expect(moved).toEqual(["c1"]);
+  expect(tabNames()).toEqual(["New chat"]);
+  expect(screen.queryByRole("button", { name: "Open on desktop" })).toBeNull();
+});
+
+test("a history row's menu puts its chat on the desktop and leaves the tabs of others open", async () => {
+  const moved: string[] = [];
+  routerState.search = "chat=c1";
+  render(<DesktopChat.Provider value={(chat) => moved.push(chat)}>{chatsApp()}</DesktopChat.Provider>);
+  fireEvent.contextMenu(within(screen.getByRole("navigation", { name: "Chats" })).getByRole("button", { name: "Taxes" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Open on desktop" }));
+  expect(moved).toEqual(["c2"]);
+  expect(tabNames()).toEqual(["Weather"]);
+});
+
+test("a tab's menu puts its chat on the desktop; off the desktop nothing offers it", async () => {
+  const moved: string[] = [];
+  routerState.search = "chat=c1";
+  const { unmount } = render(<DesktopChat.Provider value={(chat) => moved.push(chat)}>{chatsApp()}</DesktopChat.Provider>);
+  fireEvent.contextMenu(tabs()[0]!);
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Open on desktop" }));
+  expect(moved).toEqual(["c1"]);
+  unmount();
+  render(chatsApp());
+  expect(screen.queryByRole("button", { name: "Open on desktop" })).toBeNull();
 });

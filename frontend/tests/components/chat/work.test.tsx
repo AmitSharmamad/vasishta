@@ -53,7 +53,7 @@ test("the same list is kept while it holds the same entries", () => {
   expect(result.current).toEqual([a, b]);
 });
 
-test("a finished fold counts its steps, thoughts, memories and failures, and opens on a click", () => {
+test("a finished fold counts its steps and failures, and opens on a click", () => {
   block([
     { kind: "thinking", text: "Look it up", startedAt: 1000, endedAt: 2000 },
     { kind: "memories", memories: [{ id: "m1", kind: "fact", body: "likes rain", answer: "steers", injected: true }] },
@@ -61,21 +61,19 @@ test("a finished fold counts its steps, thoughts, memories and failures, and ope
     search("snow", '{"refusal":"timeout"}', { startedAt: 3000, endedAt: 4000 }),
   ]);
   const head = screen.getByRole("button", { expanded: false, name: /Worked for 3.0s/ });
-  expect(head.textContent).toContain("2 steps · 1 thought · 1 memory");
-  expect(head.textContent).toContain("1 failed");
+  expect(head.textContent).toBe("Worked for 3.0s2 steps1 failed");
   fireEvent.click(head);
   expect(screen.getByText("Look it up")).toBeTruthy();
   expect(screen.getByText("Step 1")).toBeTruthy();
   expect(screen.getByText("Step 2")).toBeTruthy();
 });
 
-test("an open finished fold offers the Tool of Thoughts", () => {
+test("a finished fold's menu opens the Tool of Thoughts", async () => {
   const opened: string[] = [];
   block([search("rain", "{}"), search("snow", "{}")], false, () => opened.push("thoughts"));
-  fireEvent.click(screen.getByRole("button", { name: /Worked/ }));
-  fireEvent.click(screen.getByRole("button", { name: "Tool of Thoughts" }));
-  fireEvent.click(screen.getByRole("button", { name: "Open the Tool of Thoughts" }));
-  expect(opened).toEqual(["thoughts", "thoughts"]);
+  fireEvent.contextMenu(screen.getByRole("button", { name: /Worked/ }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Open Tool of Thoughts" }));
+  expect(opened).toEqual(["thoughts"]);
 });
 
 test("a live fold says the call in flight and stays open", () => {
@@ -145,10 +143,23 @@ test("steps the model folded away collapse to the fold's reason and open on a cl
       <WorkBlock entries={entries} before={[]} live={false} busy={false} onOpenFile={() => {}} />
     </PointerProvider>,
   );
-  expect(screen.getByRole("button", { name: /Worked/ }).textContent).toContain("2 folded");
   fireEvent.click(screen.getByRole("button", { name: /Worked/ }));
   expect(screen.getByText("2 steps folded away")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Show the folded steps" }));
   expect(screen.getByRole("button", { name: "Hide the folded steps" })).toBeTruthy();
   expect(screen.getByText(/rain/)).toBeTruthy();
+});
+
+test("work that only forked has no Worked line over its forks", () => {
+  block([{ kind: "tool", name: "fork", args: { reason: "Count the rain" }, result: '{"refusal":"not_allowed"}' }]);
+  expect(screen.queryByText("Worked")).toBeNull();
+});
+
+test("a fork call is no step: the line counts the others, and the timeline leaves it out", () => {
+  const fork: Tool = { kind: "tool", name: "fork", args: { reason: "Count the rain" }, result: '{"refusal":"not_allowed"}' };
+  block([search("rain", "{}"), fork]);
+  const head = screen.getByRole("button", { name: /Worked/ });
+  expect(head.textContent).toBe("Worked1 step");
+  fireEvent.click(head);
+  expect(screen.queryByText("Count the rain")).toBeNull();
 });

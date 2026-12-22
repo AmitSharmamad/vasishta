@@ -524,7 +524,7 @@ export function RequestCard({ name, args, curl }: { name: string; args: unknown;
         <>
           <InputBand
             label={name === "new" ? "Brief" : "Task"}
-            meta={name === "fork" && a.wait === false ? "runs on its own" : undefined}
+            meta={name === "fork" && a.wait !== true ? "runs on its own" : undefined}
             aside={<CopyText text={words} what={name === "new" ? "brief" : "task"} />}
           >
             <p className="text-read leading-6 break-words whitespace-pre-wrap text-foreground">{words}</p>

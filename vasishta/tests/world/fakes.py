@@ -12,6 +12,7 @@ from uuid import UUID
 import httpx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI, WebSocket
+from langchain_anthropic import ChatAnthropic
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.messages.tool import ToolCall
@@ -231,6 +232,19 @@ class Scripted(BaseChatModel):
     def bind_tools(self, tools: object, **kwargs: object) -> "Scripted":
         del tools, kwargs
         return self
+
+
+class Claude(ChatAnthropic):
+    """A Claude that calls nobody: it answers "done" and keeps what it was shown."""
+
+    seen: list[BaseMessage] = Field(default_factory=list)
+
+    async def _agenerate(
+        self, messages: list[BaseMessage], *rest: object, **named: object
+    ) -> ChatResult:
+        del rest, named
+        self.seen.extend(messages)
+        return ChatResult(generations=[ChatGeneration(message=AIMessage("done"))])
 
 
 #: The world tools, whose calls say what they rest on; the kernel's and the window's do not.

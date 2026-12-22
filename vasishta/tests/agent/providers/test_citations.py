@@ -191,6 +191,24 @@ async def test_a_call_resting_on_an_unflagged_document_runs_without_a_pause(
     assert json.loads(answers["r1"])["status"] == 201
 
 
+async def test_with_hitl_off_a_flagged_call_the_judge_is_against_runs_and_keeps_its_score(
+    shop: Shop, encryption: Encryption, connection: Connection, service_id: UUID
+) -> None:
+    make = await document(connection, service_id, "POST /x", hitl=True)
+    model = Scripted(replies=[AIMessage(content="first a word")])
+    async with serving(Vendor(200, answering({"reason": 0.1}))) as port:
+        host = host_for(shop.app, encryption, judge=pinned("jev", port), hitl=False)
+        graph = built(host, connection, model)
+        asked, _ = await turn(graph, "make one at the shop")
+        write = {"service": "shop", "method": "POST", "endpoint": "/x", "citations": [asked, make]}
+        model.replies.extend([step("w1", "rest", reason="x", **write), AIMessage("made")])
+        _, answers = await turn(graph, "go")
+    assert json.loads(answers["w1"])["status"] == 201
+    messages = (await graph.aget_state(CONFIG)).values["messages"]
+    ran = next(m for m in messages if isinstance(m, ToolMessage))
+    assert ran.artifact["judgment"]["reason"] == "fails"
+
+
 def test_a_call_that_does_not_fit_is_not_read_and_one_no_reply_made_has_none() -> None:
     uninstall = BY_NAME["uninstall"]
     assert split(uninstall, {"names": ["shop"]}) is None

@@ -11,7 +11,8 @@
 // number, its outcome and its time; thoughts and memories sit between them
 // as quieter narration. A pointer jump into a closed fold opens it.
 //
-// The files its sandbox runs made stand under it as cards, open or folded. A
+// Its fork calls are a list under it (fork-list.tsx), open or folded, never steps of the timeline
+// and not in the line's counts. The files its sandbox runs made stand under it too, as cards. A
 // stretch ends where a step made a file, and the work after it is the next
 // fold (cutsOf), so each card stands where its file was made.
 //
@@ -23,7 +24,6 @@ import { Button } from "@/components/ui/button";
 import { Menu, copyItem, type MenuItem } from "@/components/app/menu";
 import { pointerOf, sentenceOf, envelopeOf, stillRunning, type Attachment, type Entry, type Fold } from "@/lib/chat-stream";
 import { stillness } from "@/lib/appearance";
-import { readTree } from "@/lib/pointer-tree";
 import { cn } from "@/lib/utils";
 import { InjectedMemories, Thinking, displayToolName, gist } from "./message";
 import { PointerChip, usePointers } from "./pointers";
@@ -32,6 +32,7 @@ import { filesOf, outcomeOf } from "./responses";
 import { Step, useElapsed } from "./steps";
 import { ToolGlyph } from "./tool-icons";
 import { FileCards } from "./tools/kit";
+import { ForkList } from "./fork-list";
 
 export type Work = Extract<Entry, { kind: "thinking" | "tool" | "memories" | "permission" | "access" | "signin" }>;
 type Tool = Extract<Work, { kind: "tool" }>;
@@ -51,6 +52,10 @@ export function isPause(entry: Entry | undefined): entry is Pause {
 
 function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+function isFork(entry: Work): boolean {
+  return entry.kind === "tool" && entry.name === "fork";
 }
 
 /** The files a step made; none while it runs, or when it failed. */
@@ -233,7 +238,7 @@ export function WorkBlock({
   live: boolean;
   busy: boolean;
   onOpenFile: (file: Attachment) => void;
-  /** Opens the chat's Tool of Thoughts pane: an open, finished fold offers it at its foot. */
+  /** Opens the chat's Tool of Thoughts pane, from a finished fold's menu. */
   onReview?: () => void;
 }) {
   // null: the fold decides — open while live, folded once done. A click
@@ -244,9 +249,9 @@ export function WorkBlock({
   // Thinking streams into a new list every batch while the calls stay the same: what is read
   // off the calls is read again only when a call changes.
   const tools = useSameEntries(entries.filter((e): e is Tool => e.kind === "tool"));
+  const steps = useMemo(() => tools.filter((t) => !isFork(t)), [tools]);
   const earlier = useSameEntries(before.filter((e): e is Tool => e.kind === "tool"));
-  const hashes = tools.map((t) => pointerOf(t.result ?? "").hash);
-  const folded = hashes.filter((h) => h !== null && hidden.has(h)).length;
+  const hashes = steps.map((t) => pointerOf(t.result ?? "").hash);
   const jumped = target !== null && hashes.includes(target.hash) && target.n > dismissed;
   const shown = (open ?? live) || jumped;
   const toggle = () => {
@@ -257,19 +262,16 @@ export function WorkBlock({
   // A thought that streamed no reasoning has nothing to show — its time counts,
   // its row doesn't.
   const tail = entries[entries.length - 1];
-  const rows = entries.filter((e) => e.kind !== "thinking" || e.text !== "" || (live && e === tail));
-  const thoughts = entries.filter((e) => e.kind === "thinking" && e.text !== "").length;
-  // Distinct memories: the same one shown again at the next call counts once.
-  const memories = new Set(entries.flatMap((e) => (e.kind === "memories" ? e.memories.filter((m) => m.injected).map((m) => m.id) : []))).size;
+  const rows = entries.filter((e) => !isFork(e) && (e.kind !== "thinking" || e.text !== "" || (live && e === tail)));
   const outcomes = useMemo(
     () =>
-      tools.map((t) => {
+      steps.map((t) => {
         if (t.result === undefined || stillRunning(t.result)) return { failed: false, text: "" };
         const { body } = pointerOf(t.result);
         const failed = !envelopeOf(body).ok;
         return { failed, text: outcomeOf(t.name, body, failed) };
       }),
-    [tools],
+    [steps],
   );
   // A file is kept under its content's name, so the same one made twice is one card.
   const files = useMemo(() => {
@@ -298,7 +300,7 @@ export function WorkBlock({
     return { numbers, order, run };
   }, [earlier, tools]);
   const end = live ? (now ?? last) : last;
-  const timed = tools.filter((t) => t.startedAt !== undefined && t.endedAt !== undefined);
+  const timed = steps.filter((t) => t.startedAt !== undefined && t.endedAt !== undefined);
   const bars = timed.length >= 3 && timed.some((t) => t.endedAt! - t.startedAt! > 1000);
   // Only the time bars read the span: without them, the clock's tick draws no step again.
   const span = useMemo(
@@ -347,22 +349,16 @@ export function WorkBlock({
     return links;
   }, [run]);
   const [hovered, hover] = useState<object | null>(null);
-  const [picked, pick] = useState<object | null>(null);
   // One value while nothing in it changes, so a step that has not changed is not drawn again.
   const timeline = useMemo(
-    () => ({ numbers, order, span, bars, links, hovered, hover, picked }),
-    [numbers, order, span, bars, links, hovered, picked],
+    () => ({ numbers, order, span, bars, links, hovered, hover }),
+    [numbers, order, span, bars, links, hovered],
   );
 
-  const counts = [
-    tools.length ? plural(tools.length, "step", "steps") : null,
-    thoughts ? plural(thoughts, "thought", "thoughts") : null,
-    memories ? plural(memories, "memory", "memories") : null,
-    folded ? `${folded} folded` : null,
-  ].filter(Boolean);
+  const counted = steps.length ? plural(steps.length, "step", "steps") : null;
 
   // The tools it used, in order, each once: the folded line's glyph stack.
-  const used = [...new Set(tools.map((t) => t.name))];
+  const used = [...new Set(steps.map((t) => t.name))];
 
   // What is happening now: the call in flight, the thought being written, or
   // the model reading what came back.
@@ -387,7 +383,7 @@ export function WorkBlock({
     ...(openable ? [{ label: shown ? "Collapse" : "Expand", primary: true, onSelect: toggle }] : []),
     ...(onReview && !live && tools.length ? [{ label: "Open Tool of Thoughts", onSelect: onReview }] : []),
     "rule",
-    ...(live ? [] : [copyItem("Copy summary", [worked, ...counts, failed ? `${failed} failed` : null].filter(Boolean).join(" · "))]),
+    ...(live ? [] : [copyItem("Copy summary", [worked, counted, failed ? `${failed} failed` : null].filter(Boolean).join(" · "))]),
   ];
   const row = (entry: Work, i: number) => (
     <div key={i} className="rise relative min-w-0" style={{ animationDelay: `${Math.min(i, 8) * 20}ms` }}>
@@ -402,6 +398,8 @@ export function WorkBlock({
       )}
     </div>
   );
+  // Work that only forked has nothing of its own to say or unfold.
+  if (!live && !openable && tools.length) return <ForkList tools={tools} />;
   return (
     <div className={cn(shown && openable && "pb-1")}>
       <Menu label="Work" items={foldMenu}>
@@ -432,10 +430,9 @@ export function WorkBlock({
               <span className="shimmer-text">{nowText}</span>
             </span>
             {clock ? <span className="shrink-0 text-faint tabular-nums">{clock}</span> : null}
-            {tools.length ? <span className="shrink-0 text-xs text-faint">· {plural(tools.length, "step", "steps")}</span> : null}
+            {counted ? <span className="shrink-0 text-xs text-faint">· {counted}</span> : null}
           </Button>
         ) : (
-          <div className="flex max-w-full items-center gap-1">
           <Button
             variant="ghost"
             onClick={openable ? toggle : undefined}
@@ -467,7 +464,7 @@ export function WorkBlock({
               </span>
             )}
             <span className="min-w-0 truncate text-foreground">{worked}</span>
-            {counts.length ? <span className="shrink-0 max-md:min-w-0 max-md:shrink max-md:truncate">{counts.join(" · ")}</span> : null}
+            {counted ? <span className="shrink-0">{counted}</span> : null}
             {failed ? <span className="shrink-0 text-danger">{failed} failed</span> : null}
             <Icons.Disclose
               className={cn(
@@ -478,8 +475,6 @@ export function WorkBlock({
               aria-hidden
             />
           </Button>
-          {tools.length >= 2 ? <MiniTree entries={entries} onPick={pick} onOpen={onReview} /> : null}
-          </div>
         )}
       </Menu>
       {shown && openable ? (
@@ -499,15 +494,9 @@ export function WorkBlock({
               ),
             )}
           </div>
-          {/* The whole run, read back: offered once the work is done, never while it runs. */}
-          {onReview && !live && tools.length ? (
-            <Button variant="ghost" size="sm" onClick={onReview} className="mt-1 ml-1 text-muted-foreground max-lg:hidden">
-              <Icons.Journey aria-hidden />
-              Tool of Thoughts
-            </Button>
-          ) : null}
         </WorkProvider>
       ) : null}
+      <ForkList tools={tools} />
       {files.length ? (
         <div className="mt-3">
           <FileCards files={files} onOpenFile={onOpenFile} />
@@ -567,67 +556,5 @@ function Arriving({ fly, children }: { fly: boolean; children: ReactNode }) {
     <span ref={ref} className={cn("grid place-items-center", !fly && "settle")}>
       {children}
     </span>
-  );
-}
-
-/** The fold's steps as a tiny DAG beside its line (lib/pointer-tree.ts): a dot
- *  per step in the order they ran, each tied to the steps it rests on. Resting
- *  on a dot lights it and its ties here and the step in the list; a click
- *  opens the chat read back as its steps. */
-function MiniTree({ entries, onPick, onOpen }: { entries: Work[]; onPick: (entry: object | null) => void; onOpen?: () => void }) {
-  // Thinking is not in the tree, so a thought streaming in rebuilds nothing.
-  const read = useSameEntries(entries.filter((e) => e.kind !== "thinking"));
-  const tree = useMemo(() => readTree(read), [read]);
-  const [at, setAt] = useState<string | null>(null);
-  const steps = tree.nodes.filter((n) => n.kind === "step").slice(0, 8);
-  if (steps.length < 2) return null;
-  const top = Math.min(...steps.map((n) => tree.depth.get(n.id) ?? 1));
-  const spot = new Map(steps.map((n, i) => [n.id, { x: 6 + i * 14, y: 12 + ((((tree.depth.get(n.id) ?? top) - top) % 3) - 1) * 7 }]));
-  const ties = steps.flatMap((n) => (tree.drawn.get(n.id) ?? []).filter((t) => spot.has(t.to)).map((t) => ({ from: t.to, to: n.id, weak: t.weak })));
-  const near = (id: string) => at !== null && (id === at || ties.some((t) => (t.from === at && t.to === id) || (t.to === at && t.from === id)));
-  const width = 12 + (steps.length - 1) * 14;
-  const rest = (id: string | null) => {
-    setAt(id);
-    const node = id ? tree.byId.get(id) : null;
-    onPick(node?.step?.entry ?? null);
-  };
-  const drawing = (
-    <svg width={width} height={24} viewBox={`0 0 ${width} 24`} aria-hidden className="pointer-events-auto! size-auto overflow-visible" onPointerLeave={() => rest(null)}>
-      {ties.map((t, i) => {
-        const a = spot.get(t.from)!;
-        const b = spot.get(t.to)!;
-        const mid = (a.x + b.x) / 2;
-        return (
-          <path
-            key={i}
-            d={`M${a.x} ${a.y} C${mid} ${a.y} ${mid} ${b.y} ${b.x} ${b.y}`}
-            fill="none"
-            strokeWidth={1.25}
-            className={cn("transition-[stroke] duration-200", t.weak ? "stroke-danger" : at !== null && (t.from === at || t.to === at) ? "stroke-foreground" : "stroke-muted-foreground/60")}
-          />
-        );
-      })}
-      {steps.map((n) => {
-        const { x, y } = spot.get(n.id)!;
-        return (
-          <g key={n.id} onPointerEnter={() => rest(n.id)}>
-            <circle cx={x} cy={y} r={7} fill="transparent" />
-            <circle
-              cx={x}
-              cy={y}
-              r={3.5}
-              strokeWidth={1.5}
-              className={cn("transition-[fill,stroke] duration-200", near(n.id) ? "fill-foreground stroke-foreground" : n.failed ? "fill-secondary stroke-danger" : "fill-secondary stroke-muted-foreground")}
-            />
-          </g>
-        );
-      })}
-    </svg>
-  );
-  if (!onOpen) return <span className="shrink-0 max-md:hidden">{drawing}</span>;
-  return (
-    <Button variant="ghost" size="sm" onClick={onOpen} aria-label="Open the Tool of Thoughts" className="h-8 shrink-0 px-2 max-lg:hidden">
-      {drawing}
-    </Button>
   );
 }

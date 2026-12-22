@@ -9,6 +9,9 @@ import { useRouter } from "next/navigation";
 
 export const DesktopOpen = createContext<((href: string, fresh: boolean) => void) | null>(null);
 
+/** Puts a chat on the desktop itself, under the windows; null on a plain page, which has no desktop. */
+export const DesktopChat = createContext<((chat: string) => void) | null>(null);
+
 /** Where a window's page says what is open in it (the chat in front), for the window's button in the bar. */
 export const WindowName = createContext<((name: string) => void) | null>(null);
 

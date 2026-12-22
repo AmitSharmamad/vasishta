@@ -44,6 +44,8 @@ class Judge(BaseModel):
 
 
 class Config(BaseModel):
+    """All of it. With `hitl` off, no call waits for a yes and the judge only scores it."""
+
     model_config = {"frozen": True}
 
     dsn: SecretStr
@@ -94,6 +96,7 @@ class Config(BaseModel):
     inject: bool = True
     #: Whether the agent has a memory: the tools that work on it and their part of what it is told.
     memory: bool = True
+    hitl: bool = True
     #: How long a sign-in lasts before the user signs in again.
     token_days: int = 30
     #: The admin's sign-in, made at boot on a fresh installation; the only user who adds others.
@@ -144,6 +147,7 @@ def load() -> Config:
             "process": "VASISHTA_PROCESS",
             "inject": "VASISHTA_MEMORY_INJECT",
             "memory": "VASISHTA_MEMORY",
+            "hitl": "VASISHTA_HITL",
             "admin_username": "VASISHTA_ADMIN_USERNAME",
             "marketplace": "VASISHTA_MARKETPLACE",
             "marketplace_key": "VASISHTA_MARKETPLACE_KEY",

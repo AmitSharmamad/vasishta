@@ -14,7 +14,7 @@ Every tool the agent has and what it is told about each, in its own words, taken
 | [fetch](world/fetch.md) | Read operations in full by the keys search gave, each under the document# you cite. |
 | [fold](window/fold.md) | Fold the results from first to last into one block; answers its fold#. |
 | [forget](memory/forget.md) | Delete a memory. |
-| [fork](process/fork.md) | Run part of the task in a chat beside this one, in a window of its own; answers with its answer. |
+| [fork](process/fork.md) | Run part of the task in a chat beside this one, in a window of its own; its answer comes to this chat on its own when it ends. |
 | [graphql](world/graphql.md) | Send a GraphQL query or mutation to an installed service, as its contract says: a name under types stands for that type's fields, and a type not spelled there is read with fetch, key 'type Name'. |
 | [grpc](world/grpc.md) | Send a gRPC call to an installed service, as its contract says: a name under types stands for that type's fields, and a name ending in ? may be left out. |
 | [install](world/install.md) | Install services from specs, one tool a batch, or .agent packages. |
@@ -25,7 +25,7 @@ Every tool the agent has and what it is told about each, in its own words, taken
 | [open](screen/open.md) | Open what a pointer names in its window on the user's desktop, in a workspace of your own: a file, a chat, a message or result, a memory, a document, a timer, a window, or an app. |
 | [ps](process/ps.md) | Your chats running now, and the windows open on the user's desktop. |
 | [python](sandbox/python.md) | Run Python in the sandbox; its working folder is scratch. |
-| [read](window/read.md) | A message's or an event's text by pointer; with none, this chat's table; with chat, that chat's table. |
+| [read](window/read.md) | A message's or an event's text by pointer; with none, this chat's table; with chat, that chat's text or table. |
 | [recall](memory/recall.md) | The memories nearest your words, best first. |
 | [remember](memory/remember.md) | Keep one memory; answers its id. |
 | [rest](world/rest.md) | Send a REST call to an installed service, as its contract says. |

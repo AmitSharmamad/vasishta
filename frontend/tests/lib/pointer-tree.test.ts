@@ -1,7 +1,7 @@
 // A chat read back as the DAG its pointers make: each step under what it rests on, tags for documents and memories.
 import { expect, test } from "bun:test";
 import type { Entry } from "@/lib/chat-stream";
-import { lineOf, pathBack, readTree, turnLine } from "@/lib/pointer-tree";
+import { lineOf, pathBack, readTree } from "@/lib/pointer-tree";
 
 const USER = "111111111111";
 const SEARCH = "aaaaaaaaaaaa";
@@ -103,13 +103,6 @@ test("a step resting only on an earlier turn still starts from its own turn", ()
 test("a node's line is what it rests on and what rests on it directly", () => {
   const tree = readTree(entries);
   expect([...lineOf(tree, FETCH)].sort()).toEqual([USER, "222222222222", SEARCH, FETCH, REST].sort());
-});
-
-test("a turn's line reaches back through earlier turns and on through later ones", () => {
-  const tree = readTree(entries);
-  expect([...turnLine(tree, 1)].sort()).toEqual([USER, SEARCH, FETCH, "222222222222", REST, READ, "answer-9"].sort());
-  expect(turnLine(tree, 2).has(SEARCH)).toBe(true);
-  expect(turnLine(tree, 2).has("222222222222")).toBe(false);
 });
 
 test("the path back follows each node's strongest tie to where it started", () => {

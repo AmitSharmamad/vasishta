@@ -1,7 +1,7 @@
 // Service and provider marks: the brand's own glyph (Simple Icons, one colour,
 // drawn in currentColor so it reads in the same ink as a Lucide glyph) keyed
 // by catalog slug, and a letter tile for any brand Simple Icons does not carry
-// (Slack, OpenAI and Twilio among them). The third tier of the register
+// (OpenAI and Twilio among them). The third tier of the register
 // (lib/icons.tsx); the only other file allowed to import an icon set.
 import {
   Si1password,
@@ -92,10 +92,22 @@ import {
   SiZendesk,
   SiZoom,
 } from "@icons-pack/react-simple-icons";
+import type { ComponentProps, ComponentType } from "react";
 import type { IconType } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
-type Brand = typeof SiStripe;
+type BrandProps = ComponentProps<typeof SiStripe>;
+type Brand = ComponentType<BrandProps>;
+
+/** Slack's mark, as Simple Icons drew it until version 13: later versions no longer carry it. */
+function Slack({ title = "Slack", size = 24, ...others }: BrandProps) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} fill="currentColor" viewBox="0 0 24 24" {...others}>
+      <title>{title}</title>
+      <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" />
+    </svg>
+  );
+}
 
 /** Catalog slug (or model provider) → its mark. Google and Uber products share their parent's. */
 const MARKS: Record<string, Brand> = {
@@ -196,6 +208,7 @@ const MARKS: Record<string, Brand> = {
   "quickbooks": SiQuickbooks,
   "qwen": SiQwen,
   "sentry": SiSentry,
+  "slack": Slack,
   "snowflake": SiSnowflake,
   "snyk": SiSnyk,
   "spotify": SiSpotify,

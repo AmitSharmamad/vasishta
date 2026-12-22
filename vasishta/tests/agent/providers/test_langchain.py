@@ -6,16 +6,18 @@ from uuid import UUID
 
 import pytest
 from langchain_anthropic import ChatAnthropic
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_ollama import ChatOllama
 from langchain_openai import ChatOpenAI
 from langchain_openrouter import ChatOpenRouter
+from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import SecretStr
 
 from tests.conftest import Connection, Shop
 from tests.world.fakes import (
     USER,
+    Claude,
     Outcomes,
     Scripted,
     Transaction,
@@ -25,7 +27,7 @@ from tests.world.fakes import (
     signed_in,
 )
 from vasishta.agent.http.server import application
-from vasishta.agent.providers.langchain.agent import Middleware, prompt
+from vasishta.agent.providers.langchain.agent import Middleware, agent, graphs, prompt
 from vasishta.agent.providers.langchain.model import PROVIDERS, model
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import Tool, pauses, reaches
@@ -137,6 +139,13 @@ def test_the_pause_is_on_every_signature_that_confirms() -> None:
     }
 
 
+def test_the_agent_pauses_only_while_hitl_is_on(shop: Shop, encryption: Encryption) -> None:
+    for hitl in (True, False):
+        host = host_for(shop.app, encryption, Outcomes(), hitl=hitl)
+        graph, _ = graphs(host, InMemorySaver())
+        assert any("HumanInTheLoop" in name for name in graph.nodes) is hitl
+
+
 def test_a_held_call_reaches_past_the_chat_only_when_its_tool_says_so() -> None:
     given: dict[str, object] = {"reason": "the user asked", "citations": []}
     assert reaches({"name": "uninstall", "args": {**given, "names": ["github"]}})
@@ -242,9 +251,32 @@ def test_a_model_is_made_by_the_provider_its_name_begins_with(host: Host) -> Non
     local = model(host.config, "ollama:lfm3")
     assert isinstance(local, ChatOllama)
     assert local.model == "lfm3"
-    direct = model(host.config, "anthropic:claude-opus-5-5")
+    direct = model(host.config, "anthropic:claude-haiku-5-5")
     assert isinstance(direct, ChatAnthropic)
-    assert direct.model == "claude-opus-5-5"
+    assert direct.model == "claude-haiku-5-5"
+
+
+def test_opus_and_sonnet_5_6_think_at_medium_effort_and_drop_outdated_thinking(host: Host) -> None:
+    for name in ("claude-opus-5-6", "claude-sonnet-5-6"):
+        made = model(host.config, f"anthropic:{name}")
+        assert isinstance(made, ChatAnthropic)
+        assert made.max_tokens == 128_000
+        assert made.effort == "medium"
+        assert made.thinking is not None
+        assert made.thinking["block_binding"] == {"prefix_mismatch_behavior": "drop_block"}
+
+
+async def test_claude_is_told_to_cache_the_instructions_and_other_models_get_them_plain() -> None:
+    claude = Claude(model="claude-opus-5-6", api_key=SecretStr("test-only"))
+    other = Scripted(replies=[AIMessage("done")])
+    for one in (claude, other):
+        graph = agent(one, [], [], InMemorySaver(), "Be brief.")
+        await graph.ainvoke(
+            {"messages": [HumanMessage("hi")]}, {"configurable": {"thread_id": "one"}}
+        )
+    mark = {"type": "ephemeral"}
+    assert claude.seen[0].content == [{"type": "text", "text": "Be brief.", "cache_control": mark}]
+    assert other.seen[0][0].content == "Be brief."
 
 
 def test_openai_and_gemini_models_are_called_direct_on_their_own_keys(host: Host) -> None:

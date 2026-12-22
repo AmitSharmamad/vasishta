@@ -1,10 +1,9 @@
 // The pointer tree draws a chat's turns and steps as nodes, filters them, and opens a picked node on its own stage.
-import { afterAll, afterEach, beforeAll, expect, spyOn, test } from "bun:test";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { PointerTreeView } from "@/components/chat/pointer-tree";
 import type { Entry } from "@/lib/chat-stream";
 import { Layer } from "@/lib/layer";
-import { setPref } from "@/lib/prefs";
 
 const ENTRIES: Entry[] = [
   { kind: "user", text: "find the weather", pointer: "user#111111111111" },
@@ -44,12 +43,8 @@ afterAll(() => {
   globalThis.ResizeObserver = realObserver;
 });
 
-afterEach(() => {
-  setPref("thoughtsDirection", "down");
-});
-
 async function drawn(full = false, onFull: (full: boolean) => void = () => {}) {
-  const view = render(<PointerTreeView entries={ENTRIES} chat="chat-1" full={full} onFull={onFull} />);
+  const view = render(<PointerTreeView entries={ENTRIES} full={full} onFull={onFull} />);
   await waitFor(() => expect(document.querySelector('[data-id="aaaaaaaaaaaa"]')).toBeTruthy());
   return view;
 }
@@ -66,8 +61,6 @@ test("every message, step and answer is a node named for what it is", async () =
   expect(node("step-2").getAttribute("aria-label")).toBe("Step 2: timeout, failed");
   expect(node("222222222222").getAttribute("aria-label")).toBe("Answer: It rains today.");
   expect(screen.getByText("an event, not your words")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Turn 1" })).toBeTruthy();
-  expect(screen.getByLabelText("How to read the ties").textContent).toContain("the judge said no");
 });
 
 test("a picked step opens on its own stage, and the stage walks and closes", async () => {
@@ -76,11 +69,10 @@ test("a picked step opens on its own stage, and the stage walks and closes", asy
   const stage = await screen.findByRole("complementary", { name: "Step on its own" });
   expect(stage.textContent).toContain("Step 2");
   expect(stage.textContent).toContain("What it rests on");
-  expect(screen.getByRole("link", { name: "Open the chat" }).getAttribute("href")).toBe("/chat/chat-1");
   fireEvent.click(screen.getByRole("button", { name: "Previous item" }));
   expect(screen.getByRole("complementary", { name: "Step on its own" }).textContent).toContain("Step 1");
   expect(screen.getByRole("complementary").textContent).toContain("Depended on by 1");
-  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  fireEvent.click(screen.getByRole("button", { name: "Tree" }));
   expect(screen.queryByRole("complementary")).toBeNull();
 });
 
@@ -95,11 +87,11 @@ test("a judged step on its stage shows its rings, and its card on a press", asyn
   expect(screen.getAllByRole("group", { name: "Judge" }).length).toBe(1);
 });
 
-test("a ring's card on the stage opens over the page, not in the window behind it", async () => {
+test("full screen, a ring's card on the stage opens over the page, not in the window behind it", async () => {
   const behind = document.createElement("div");
   render(
     <Layer.Provider value={behind}>
-      <PointerTreeView entries={ENTRIES} chat="chat-1" full={false} onFull={() => {}} />
+      <PointerTreeView entries={ENTRIES} full onFull={() => {}} />
     </Layer.Provider>,
   );
   await waitFor(() => expect(document.querySelector('[data-id="aaaaaaaaaaaa"]')).toBeTruthy());
@@ -109,18 +101,14 @@ test("a ring's card on the stage opens over the page, not in the window behind i
   expect(behind.childElementCount).toBe(0);
 });
 
-test("a picked message offers its pointer to copy, and Esc closes the stage", async () => {
-  const clipboard = spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+test("the arrows walk from a picked message, and Esc closes the stage", async () => {
   await drawn();
   fireEvent.click(node("111111111111"));
   await screen.findByRole("complementary", { name: "Your message on its own" });
-  fireEvent.click(screen.getByRole("button", { name: "Copy pointer" }));
-  expect(clipboard).toHaveBeenCalledWith("user#111111111111");
   fireEvent.keyDown(document.body, { key: "ArrowDown" });
   expect(screen.getByRole("complementary", { name: "Step on its own" })).toBeTruthy();
   fireEvent.keyDown(window, { key: "Escape" });
   expect(screen.queryByRole("complementary")).toBeNull();
-  clipboard.mockRestore();
 });
 
 test("the answer on its stage reads as prose", async () => {
@@ -130,19 +118,14 @@ test("the answer on its stage reads as prose", async () => {
   expect(stage.textContent).toContain("It rains today.");
 });
 
-test("the failed filter and a turn's chip each press on and off", async () => {
+test("the failed filter presses on and off, and a fault the chat has none of has no filter", async () => {
   await drawn();
-  const failed = screen.getByRole("button", { name: /Failed/ });
+  const failed = screen.getByRole("button", { name: "1 failed" });
   fireEvent.click(failed);
   expect(failed.getAttribute("aria-pressed")).toBe("true");
-  const weak = screen.getByRole("button", { name: /Weak citations/ });
-  fireEvent.click(weak);
-  expect(weak.getAttribute("aria-pressed")).toBe("true");
-  const turn = screen.getByRole("button", { name: "Turn 2" });
-  fireEvent.click(turn);
-  expect(turn.getAttribute("aria-pressed")).toBe("true");
-  fireEvent.click(turn);
-  expect(turn.getAttribute("aria-pressed")).toBe("false");
+  fireEvent.click(failed);
+  expect(failed.getAttribute("aria-pressed")).toBe("false");
+  expect(screen.queryByRole("button", { name: /weak/ })).toBeNull();
 });
 
 test("a turn's header folds the turn to its message", async () => {
@@ -153,20 +136,6 @@ test("a turn's header folds the turn to its message", async () => {
   fireEvent.click(header);
   await waitFor(() => expect(screen.getByText("3 items folded")).toBeTruthy());
   expect(header.textContent).toContain("folded");
-});
-
-test("the direction switch draws the tree left to right", async () => {
-  await drawn();
-  const switcher = screen.getByRole("button", { name: "Left to right" });
-  await act(async () => {
-    fireEvent.click(switcher);
-  });
-  expect(screen.getByRole("button", { name: "Left to right" }).getAttribute("aria-pressed")).toBe("true");
-  await waitFor(() => expect(document.querySelector('[data-id="aaaaaaaaaaaa"]')).toBeTruthy());
-  fireEvent.click(node("aaaaaaaaaaaa"));
-  await screen.findByRole("complementary", { name: "Step on its own" });
-  fireEvent.keyDown(document.body, { key: "ArrowRight" });
-  expect(screen.getByRole("complementary").textContent).toContain("Step 2");
 });
 
 test("full screen gives itself back on its button or on Esc", async () => {

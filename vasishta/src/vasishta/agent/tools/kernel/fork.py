@@ -4,8 +4,9 @@ from vasishta.kernel.process.call import ForkCall
 
 NAME = "fork"
 DESCRIPTION = (
-    "Run part of the task in a chat beside this one, in a window of its own; answers with its "
-    "answer. For work of several calls whose steps this chat will not need again."
+    "Run part of the task in a chat beside this one, in a window of its own; its answer "
+    "comes to this chat on its own when it ends. For work of several calls whose steps this "
+    "chat will not need again."
 )
 
 __all__ = ["DESCRIPTION", "NAME", "ForkCall"]

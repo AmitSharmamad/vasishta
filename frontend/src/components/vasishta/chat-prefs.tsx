@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { setPref, usePrefs, type Prefs } from "@/lib/prefs";
 
-type Part = "thinking" | "tools" | "thoughts";
+type Part = "thinking" | "tools";
 
 function Row({
   id,
@@ -107,26 +107,6 @@ function Preview({ prefs, lit }: { prefs: Prefs; lit: Part | null }) {
           </Slot>
           <p className="text-foreground">Done. Ana Ruiz gets $42.00 back in 5 to 10 days.</p>
         </div>
-        {prefs.showThoughts || lit === "thoughts" ? (
-          <div
-            key="thoughts"
-            className={cn(
-              "rise hidden w-24 shrink-0 flex-col gap-2 rounded-md border-l border-border p-2 transition-[background-color,box-shadow] duration-200 sm:flex",
-              lit === "thoughts" && (prefs.showThoughts ? "bg-wash ring-1 ring-foreground/25" : "border border-dashed border-line/60"),
-            )}
-          >
-            <span className="text-xs text-muted-foreground">{prefs.showThoughts ? "Tool of Thoughts" : "Hidden"}</span>
-            {prefs.showThoughts ? (
-              <>
-                <span className="h-1.5 w-full rounded-full bg-wash">
-                  <span className="block h-full w-1/3 rounded-full bg-muted-foreground" />
-                </span>
-                <span className="h-1.5 w-16 rounded-full bg-wash" />
-                <span className="h-1.5 w-12 rounded-full bg-wash" />
-              </>
-            ) : null}
-          </div>
-        ) : null}
       </div>
     </div>
   );
@@ -164,14 +144,6 @@ export function ChatPrefs() {
           checked={prefs.view === "agent"}
           onChange={(on) => setPref("view", on ? "agent" : "human")}
           onPoint={point("tools")}
-        />
-        <Row
-          id="pref-thoughts"
-          label="Tool of Thoughts"
-          description="Keep the steps the agent took open beside chats that ran a tool."
-          checked={prefs.showThoughts}
-          onChange={(on) => setPref("showThoughts", on)}
-          onPoint={point("thoughts")}
         />
         <Row
           id="pref-desktop"

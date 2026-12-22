@@ -84,7 +84,7 @@ body:has([data-os-desktop][data-look]) .text-primary {
   pointer-events: none;
   transition: opacity 400ms var(--motion-ease);
 }
-[data-os-desktop][data-look] [data-os-ground]:not(:has(ul[aria-label="Ideas"]))::before {
+[data-os-desktop][data-look]:not([data-os-photo]) [data-os-ground]:not(:has(ul[aria-label="Ideas"]))::before {
   opacity: 0.84;
 }
 /* What waits on you is the bar's yellow; no lit edge across the desktop. */
@@ -95,22 +95,24 @@ body:has([data-os-desktop][data-look]) .text-primary {
   border-color: transparent;
   background-color: var(--composer);
 }
-/* Over a photograph (Settings › Appearance › Background): a light dim under a new chat's words,
-   the full one once it talks, and the box is window paper with the picture blurred behind it. */
-[data-os-desktop][data-look][data-os-photo] [data-os-ground]::before {
-  background-color: var(--ground-photo, var(--ground));
-  opacity: 0.7;
+/* Over a photograph (Settings › Appearance › Background) nothing covers the picture. The words stand
+   on it as a desktop icon's name does: in the full ink, each letter edged in the ground's colour. */
+[data-os-desktop][data-look][data-os-photo] [data-os-ground] {
+  --muted-foreground: var(--foreground);
+  --color-dim: var(--foreground);
+  text-shadow:
+    1px 1px var(--ground), -1px 1px var(--ground), 1px -1px var(--ground), -1px -1px var(--ground),
+    0 0 2px var(--ground), 0 0 4px var(--ground), 0 0 4px var(--ground);
 }
-:root[data-mode="light"] [data-os-desktop][data-look][data-os-photo] [data-os-ground]::before {
-  opacity: 0.75;
+/* A browser gives a button no edge of its own; one with no fill stands on the picture too. */
+[data-os-desktop][data-look][data-os-photo] [data-os-ground] button[data-variant="ghost"] {
+  text-shadow: inherit;
 }
-:is(:root, :root[data-mode="light"]) [data-os-desktop][data-look][data-os-photo] [data-os-ground]:not(:has(ul[aria-label="Ideas"]))::before {
-  opacity: 0.84;
+[data-os-desktop][data-look][data-os-photo] [data-os-ground] svg:not([data-slot="composer"] svg) {
+  filter: drop-shadow(0 0 1px var(--ground)) drop-shadow(0 0 1px var(--ground));
 }
-[data-os-desktop][data-look][data-os-photo] [data-os-ground] [data-slot="composer"] {
-  background-color: var(--composer-photo);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+[data-os-desktop][data-look][data-os-photo] [data-os-ground] .run-glow {
+  display: none;
 }
 
 /* The one bar, from a tablet up: flush along the top, the apps in it (desktop.tsx), unless the theme

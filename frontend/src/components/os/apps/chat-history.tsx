@@ -4,7 +4,7 @@
 // latest activity first, in the rail's date groups (primary-nav.tsx byDay), with
 // a filter on top and "Show more" at the foot. A click opens the chat in a tab
 // (or brings its tab forward); the one in front is lit. A right click offers it
-// in a new window or its link. The list is read when the panel opens and again
+// in a new window, on the desktop, or its link. The list is read when the panel opens and again
 // whenever a tab names a new chat, so what you just started shows at the top.
 import { useEffect, useState } from "react";
 import type { ChatList, ChatRow } from "@/lib/agent";
@@ -24,6 +24,7 @@ export function ChatHistory({
   fresh,
   onOpen,
   onNewWindow,
+  onDesktop,
 }: {
   /** The chats the window opened with, shown until the list is read. */
   first: ChatRow[];
@@ -33,6 +34,8 @@ export function ChatHistory({
   fresh: string;
   onOpen: (id: string) => void;
   onNewWindow: (id: string) => void;
+  /** Puts a chat on the desktop; none on a plain page. */
+  onDesktop?: (id: string) => void;
 }) {
   const [rows, setRows] = useState(first);
   const [total, setTotal] = useState(first.length);
@@ -93,6 +96,7 @@ export function ChatHistory({
                     items={[
                       { label: "Open", primary: true, onSelect: () => onOpen(row.id) },
                       { label: "Open in new window", onSelect: () => onNewWindow(row.id) },
+                      ...(onDesktop ? [{ label: "Open on desktop", onSelect: () => onDesktop(row.id) }] : []),
                       "rule",
                       copyItem("Copy link", linkTo(chatHref(row.id))),
                     ]}

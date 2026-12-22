@@ -35,7 +35,12 @@ class ForkCall(BaseModel):
         default_factory=list,
         description="The results of this chat it needs; it reads them by pointer.",
     )
-    wait: bool = True
+    wait: bool = Field(
+        default=False,
+        description=(
+            "True only when your next step needs its answer: this chat stands still for it."
+        ),
+    )
 
 
 class JoinCall(BaseModel):

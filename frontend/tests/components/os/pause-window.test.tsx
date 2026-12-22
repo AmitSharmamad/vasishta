@@ -8,7 +8,7 @@ import { packagesChanged } from "@/components/os/packages";
 import { answer, json } from "../../fetch";
 
 function pauseOf(calls: PermissionCall[], decided: PermissionDecision[][] = []): Pause {
-  return { chat: "abc", key: "k1", entry: { kind: "permission", calls }, decide: (decisions) => decided.push(decisions) };
+  return { chat: "abc", shownIn: "abc", key: "k1", entry: { kind: "permission", calls }, decide: (decisions) => decided.push(decisions) };
 }
 
 function dialog(calls: PermissionCall[]) {

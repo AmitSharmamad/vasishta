@@ -131,10 +131,9 @@ export const Step = memo(function Step({
   const own = work?.links.get(entry) ?? [];
   const hovered = work?.hovered ?? null;
   const related =
-    (work?.picked != null && work.picked === entry) ||
-    (hovered !== null &&
+    hovered !== null &&
     hovered !== entry &&
-    (own.some((l) => l.from === hovered) || (work?.links.get(hovered) ?? []).some((l) => l.from === entry)));
+    (own.some((l) => l.from === hovered) || (work?.links.get(hovered) ?? []).some((l) => l.from === entry));
   const number = work?.order.get(entry) ?? (hash !== null ? (work?.numbers.get(hash) ?? null) : null);
   const cited = [...new Set([...refs, ...targets])];
   const judged = citedIn(entry);

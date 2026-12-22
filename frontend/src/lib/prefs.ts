@@ -62,11 +62,6 @@ export type Prefs = {
    *  the thread reads as the conversation's answers alone, with a static
    *  "Thinking ..." while a turn runs. */
   showThinking: boolean;
-  /** Whether the Tool of Thoughts (the chat read back as its steps) sits open
-   *  beside a chat that has run a step. */
-  showThoughts: boolean;
-  /** Which way the Tool of Thoughts draws its tree: top to bottom, or left to right. */
-  thoughtsDirection: "down" | "right";
   /** Whether chats open on the desktop (/os): the chat as the ground, the
    *  rest of the app as windows over it (components/os). For now always on:
    *  the desktop is the only page (proxy.ts), whatever was stored. */
@@ -82,8 +77,6 @@ export const PREF_DEFAULTS: Prefs = {
   view: "human",
   showTools: true,
   showThinking: true,
-  showThoughts: true,
-  thoughtsDirection: "down",
   desktop: true,
   shortcuts: { on: true, off: [] },
   theme: { look: "vasishta", mode: "dark", motion: "system", wallpaper: "lake", pointer: "24", sounds: true, keys: "synthesised", volume: 0.3 },

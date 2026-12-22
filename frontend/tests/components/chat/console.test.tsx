@@ -353,11 +353,93 @@ test("the work moving to another chat opens it there with what it carried", asyn
 test("a forked chat in a pane takes no input", async () => {
   nothingRunning();
   const chat = chatNamed("chat-pane-1");
-  answer(`GET /api/agent/chats/${chat}`, json([{ kind: "message", content: "Sub task" }, { kind: "answer", content: "Sub done." }]));
-  mount(<PaneChat chat={chat} />);
+  answer(`GET /api/agent/chats/${chat}`, json([{ kind: "message", content: "Forked from chat#a at answer#b.\n\nSub task" }, { kind: "answer", content: "Sub done." }]));
+  mount(<PaneChat chat={chat} over={null} />);
   await screen.findByText("Sub done.");
-  expect(screen.getByText(/Run by the chat that forked it/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Sub task", expanded: false })).toBeTruthy();
   expect(screen.queryByRole("textbox", { name: "Message" })).toBeNull();
+});
+
+test("nothing opens beside a chat until asked: a press on a fork opens its chat, one pane at a time, and closes it", async () => {
+  nothingRunning();
+  const chat = chatNamed("chat-over-1");
+  const forked = chatNamed("chat-under-1");
+  answer(
+    `GET /api/agent/chats/${chat}`,
+    json([
+      { kind: "message", content: "Count the rain" },
+      { kind: "tool_call", id: "c1", name: "fork", call: { reason: "Count it apart", task: "count" } },
+      { kind: "tool_result", id: "c1", name: "fork", result: JSON.stringify({ chat: `chat#${forked}`, state: "answered", answer: "Three." }) },
+      { kind: "answer", content: "It rained three times." },
+    ]),
+  );
+  answer(`GET /api/agent/chats/${forked}`, json([{ kind: "message", content: "Forked from chat#a at answer#b.\n\ncount" }, { kind: "answer", content: "Three." }]));
+  mount(<EmbeddedChat chat={chat} models={MODELS} prompt={null} onChat={() => {}} />);
+  await screen.findByText("It rained three times.");
+  const pane = (name: string) => screen.queryByRole("region", { name });
+  expect(pane("Count it apart")).toBeNull();
+  expect(pane("Tool of Thoughts")).toBeNull();
+
+  const row = screen.getByRole("button", { name: /Count it apart/ });
+  fireEvent.click(row);
+  await screen.findByText("Three.");
+  expect(pane("Count it apart")).toBeTruthy();
+  fireEvent.click(row);
+  expect(pane("Count it apart")).toBeNull();
+
+  fireEvent.click(row);
+  fireEvent.click(screen.getByRole("button", { name: "Tool of Thoughts" }));
+  expect(pane("Count it apart")).toBeNull();
+  expect(pane("Tool of Thoughts")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Close Tool of Thoughts" }));
+  expect(pane("Tool of Thoughts")).toBeNull();
+});
+
+test("no fork that waits on you opens by itself; once you answer the open one, the next takes its place", async () => {
+  let runningNow: (chats: string[]) => void = () => {};
+  answer("GET /api/agent/ps", () => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        runningNow = (chats) => {
+          const rows = chats.map((chat) => ({ chat: `chat#${chat}`, here: false, parent: null, children: [], asked: "", calls: [], model: null }));
+          controller.enqueue(new TextEncoder().encode(`event: ps\ndata: ${JSON.stringify(rows)}\n\n`));
+        };
+      },
+    });
+    return new Response(body, { headers: { "content-type": "text/event-stream" } });
+  });
+  const chat = chatNamed("chat-over-2");
+  const [sheets, bank, notes] = ["chat-sheets", "chat-bank", "chat-notes"].map(chatNamed);
+  const forked = (id: string, reason: string): AgentEvent[] => [
+    { kind: "tool_call", id, name: "fork", call: { reason, task: reason } },
+    { kind: "tool_result", id, name: "fork", result: JSON.stringify({ chat: `chat#${id}`, state: "running" }) },
+  ];
+  answer(
+    `GET /api/agent/chats/${chat}`,
+    json([{ kind: "message", content: "Check them" }, ...forked(sheets, "Check sheets"), ...forked(bank, "Check bank"), ...forked(notes, "Check notes"), { kind: "answer", content: "All started." }]),
+  );
+  const held = [{ kind: "message", content: "Check it" }, { kind: "ask", name: "rest", call: {}, description: "Read the rows" }];
+  answer(`GET /api/agent/chats/${sheets}`, json(held));
+  answer(`GET /api/agent/chats/${bank}`, json(held));
+  answer(`GET /api/agent/chats/${notes}`, json([{ kind: "message", content: "Check it" }]));
+  const resumed = liveTurn(sheets);
+  answer(`POST /api/agent/chats/${sheets}`, () => resumed.response);
+  mount(<EmbeddedChat chat={chat} models={MODELS} prompt={null} onChat={() => {}} />);
+
+  const pane = (name: string) => screen.queryByRole("region", { name });
+  const row = await screen.findByRole("button", { name: /Check sheets.*Waiting on the user/, pressed: false });
+  expect(screen.getByText("2 wait for you")).toBeTruthy();
+  expect(pane("Check sheets")).toBeNull();
+
+  fireEvent.click(row);
+  fireEvent.click(await within(pane("Check sheets")!).findByRole("button", { name: "Call" }));
+  await waitFor(() => expect(asked.some((one) => one.method === "POST" && one.url.endsWith(sheets))).toBe(true));
+  act(() => runningNow([sheets]));
+  await waitFor(() => expect(pane("Check bank")).toBeTruthy());
+  expect(pane("Check sheets")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Close Check bank" }));
+  expect(pane("Check bank")).toBeNull();
 });
 
 test("the page console reads the chat its address names", async () => {

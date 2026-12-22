@@ -10,6 +10,7 @@ import { showElement } from "@/lib/viewer";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Desktop } from "@/components/os/desktop";
 import { answer, asked, json } from "../../fetch";
+import { routerState } from "../../next";
 
 /** The agent's socket, which the test page cannot open: it stays connecting until it is closed. */
 class QuietSocket {
@@ -32,6 +33,7 @@ beforeEach(() => {
 afterEach(() => {
   for (const chat of ["abc", "zzz", "qqq"]) showPause(chat, null);
   globalThis.WebSocket = realSocket;
+  sessionStorage.clear();
   delete document.documentElement.dataset.motion;
   window.history.replaceState(null, "", "/");
 });
@@ -469,7 +471,7 @@ test("a memory a chat shows opens in its app's window, not on the stage", async 
 });
 
 function pauseOf(chat: string, calls: PermissionCall[], answers: string[][]): Pause {
-  return { chat, key: `${chat}-1`, entry: { kind: "permission", calls }, decide: (decisions) => answers.push(decisions) };
+  return { chat, shownIn: chat, key: `${chat}-1`, entry: { kind: "permission", calls }, decide: (decisions) => answers.push(decisions) };
 }
 
 test("a held call that reaches past the chat opens as a dialog, and Hide tucks it away", async () => {
@@ -490,6 +492,12 @@ test("another chat's question waits in the corner, and Show opens that chat", as
   const corner = await screen.findByRole("region", { name: "Vasishta is waiting for you" });
   fireEvent.click(within(corner).getByRole("button", { name: "Show" }));
   await waitFor(() => expect(openWindows()[0]?.getAttribute("data-window-app")).toBe("chats"));
+});
+
+test("a question of a forked chat shown beside the desktop's chat is asked there, not in the corner too", () => {
+  renderDesktop();
+  act(() => showPause("zzz", { ...pauseOf("zzz", [{ tool: "rest", args: {} }], []), shownIn: null }));
+  expect(screen.queryByRole("region", { name: "Vasishta is waiting for you" })).toBeNull();
 });
 
 test("a click held for the user's say names its window, and Show brings that window forward", async () => {
@@ -521,4 +529,41 @@ test("the chat's install opens its window; hidden, it leaves a pill in the bar t
   expect(await screen.findByRole("heading", { name: "Installed 0 of 1 services" })).toBeTruthy();
   fireEvent.click(screen.getAllByRole("button", { name: "Close" }).at(-1)!);
   expect(screen.queryByRole("heading", { name: "Installed 0 of 1 services" })).toBeNull();
+});
+
+test("Open on desktop shows the chat on the desktop itself, and New chat there begins another", async () => {
+  answer("GET http://127.0.0.1:8000/settings", json({ model: "m", models: [], window_tokens: 1000 }));
+  answer("GET http://127.0.0.1:8000/instructions", () => new Response(""));
+  answer("GET http://127.0.0.1:8000/chats", json({ count: 0, total: 0, offset: 0, chats: [] }));
+  answer("GET /api/agent/chats/abc", json([{ kind: "message", content: "Which tea?" }, { kind: "answer", content: "Assam." }]));
+  routerState.search = "chat=abc";
+  window.history.replaceState(null, "", "/os?chat=abc");
+  renderDesktop();
+  const ground = () => document.querySelector<HTMLElement>("[data-os-ground]")!;
+  fireEvent.click(await screen.findByRole("button", { name: "Open on desktop" }));
+  await within(ground()).findByText("Assam.");
+  await waitFor(() => expect(openWindows()[0]!.hidden).toBe(true));
+  press({ key: "o", shiftKey: true, ctrlKey: true });
+  await waitFor(() => expect(within(ground()).queryByText("Assam.")).toBeNull());
+});
+
+test("a reload brings back the windows, minimised or not, and what opens next still opens", async () => {
+  const before = renderDesktop();
+  follow("/nowhere");
+  follow("/elsewhere");
+  await waitFor(() => expect(openWindows()).toHaveLength(2));
+  fireEvent.click(within(openWindows()[0]!).getByRole("button", { name: "Minimise" }));
+  await waitFor(() => expect(openWindows()[0]!.hidden).toBe(true));
+  before.unmount();
+  renderDesktop();
+  await waitFor(() => expect(openWindows().map((one) => [one.dataset.windowApp, one.hidden])).toEqual([["nowhere", true], ["elsewhere", false]]));
+  follow("/apps/zebra");
+  await waitFor(() => expect(openWindows()).toHaveLength(3));
+});
+
+test("a reload brings back the chat on the ground", async () => {
+  answer("GET /api/agent/chats/abc", json([{ kind: "message", content: "Which tea?" }, { kind: "answer", content: "Assam." }]));
+  sessionStorage.setItem("vasishta:desktop", JSON.stringify({ wins: [], space: 1, chat: "abc" }));
+  renderDesktop();
+  await within(document.querySelector<HTMLElement>("[data-os-ground]")!).findByText("Assam.");
 });

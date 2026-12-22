@@ -37,9 +37,8 @@ const CAME_FROM: Record<LinkKind, string> = { retry: "tries again after", file: 
 const LED_TO: Record<LinkKind, string> = { retry: "was retried by", file: "was installed by", fold: "was set aside by", cites: "was used by" };
 const TONE_TEXT = { ok: "", warn: "text-warning", bad: "text-danger" } as const;
 
-/** The page, or the chat's Tool of Thoughts pane when it is given a close: reads
- *  the chat the console reads, then draws the review. */
-export function RunReview({ chat, onClose }: { chat: string; onClose?: () => void }) {
+/** The page: reads the chat the console reads, then draws the review. */
+export function RunReview({ chat }: { chat: string }) {
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -53,7 +52,7 @@ export function RunReview({ chat, onClose }: { chat: string; onClose?: () => voi
   }, [chat]);
   if (error)
     return (
-      <Frame chat={chat} onClose={onClose} title="Tool of Thoughts">
+      <Frame chat={chat} title="Tool of Thoughts">
         <PageBody>
           <ErrorState title="Couldn't read this chat." message={error} />
         </PageBody>
@@ -61,67 +60,51 @@ export function RunReview({ chat, onClose }: { chat: string; onClose?: () => voi
     );
   if (!entries)
     return (
-      <Frame chat={chat} onClose={onClose} title="Tool of Thoughts">
+      <Frame chat={chat} title="Tool of Thoughts">
         <PageBody enter={false}>
           <SkeletonBody shape="detail" />
         </PageBody>
       </Frame>
     );
-  return <RunReviewView chat={chat} entries={entries} onClose={onClose} />;
+  return <RunReviewView chat={chat} entries={entries} />;
 }
 
-/** The review's frame: its own page with a way back to the chat, or a pane
- *  beside the chat (a div, the chat being the page) with a close. */
+/** The review's own page, with a way back to the chat. */
 function Frame({
   chat,
-  onClose,
   title,
   meta,
   extra,
   children,
 }: {
   chat: string;
-  onClose?: () => void;
   title: React.ReactNode;
   meta?: string;
-  /** A control of the review's own, beside the close. */
+  /** A control of the review's own. */
   extra?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const header = (
-    <PageHeader
-      compact={!!onClose}
-      back={onClose ? undefined : { href: `/chat/${encodeURIComponent(chat)}`, label: "Chat" }}
-      title={title}
-      meta={meta}
-      actions={
-        extra || onClose ? (
-          <span className="flex items-center gap-1">
-            {extra}
-            {onClose ? (
-              <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close Tool of Thoughts" className="text-muted-foreground">
-                <Icons.Close aria-hidden />
-              </Button>
-            ) : null}
-          </span>
-        ) : null
-      }
-    />
-  );
-  return onClose ? (
-    <div className="flex h-full min-h-0 flex-col overflow-y-auto">
-      {header}
-      {children}
-    </div>
-  ) : (
+  return (
     <Page>
-      {header}
+      <PageHeader back={{ href: `/chat/${encodeURIComponent(chat)}`, label: "Chat" }} title={title} meta={meta} actions={extra} />
       {children}
     </Page>
   );
 }
 
-export function RunReviewView({ chat, entries: all, onClose }: { chat: string; entries: Entry[]; onClose?: () => void }) {
+/** The review itself: on its own page, or in the pane beside its chat, whose bar names it. */
+export function RunReviewView({
+  chat,
+  entries: all,
+  pane = false,
+  whole = false,
+}: {
+  chat: string;
+  entries: Entry[];
+  pane?: boolean;
+  /** The pane on the chat's whole width. */
+  whole?: boolean;
+}) {
   // Words still streaming are not in the review: thinking never, an answer once it is whole.
   // So a turn's tokens rebuild nothing here, the tree's layout included; a step does.
   const entries = useSameEntries(all.filter((e) => e.kind !== "thinking" && !(e.kind === "answer" && e.live)));
@@ -160,10 +143,87 @@ export function RunReviewView({ chat, entries: all, onClose }: { chat: string; e
   const installed = run.services.filter((s) => s.fate !== "refused").length;
   const by = (f: Fate) => run.services.filter((s) => s.fate === f);
 
+  const review = !run.steps.length ? (
+    <EmptyState title="Nothing ran in this chat yet" description="A run review shows the steps the agent took. Ask for something that needs a tool." />
+  ) : (
+    <>
+      {run.services.length ? (
+        <section aria-label="Outcome" className="rounded-lg bg-card p-5 shadow-card">
+          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="type-h2 text-foreground">{installed} installed</span>
+            <span className="text-ui text-muted-foreground">of {run.services.length} services tried</span>
+          </p>
+          <div className="mt-4 mb-3 flex h-1.5 gap-1 overflow-hidden rounded-full" role="img" aria-label={`${by("first").length} on the first try, ${by("retry").length} after retries, ${by("refused").length} not installable`}>
+            {(["first", "retry", "refused"] as Fate[]).map((f) => (
+              <span key={f} className={cn("bar-grow h-full", FATES[f].bar)} style={{ flex: by(f).length }} />
+            ))}
+          </div>
+          <div role="group" aria-label="Services by outcome" className="flex flex-wrap gap-1">
+            {(["first", "retry", "refused"] as Fate[]).map((f) => (
+              <Button
+                key={f}
+                size="sm"
+                variant={filter === f ? "secondary" : "ghost"}
+                aria-pressed={filter === f}
+                onClick={() => {
+                  setFilter(filter === f ? null : f);
+                  setView("services");
+                }}
+              >
+                <span className={cn("size-2 rounded-full", FATES[f].dot)} aria-hidden />
+                {FATES[f].label}
+                <CountBadge value={by(f).length} active={filter === f} />
+              </Button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* The tree takes the whole width and opens its own stage, and in the pane the
+          height left too. The story and the services keep the detail beside them once
+          the review itself is wide enough (a container query); narrower, what is picked
+          takes their place until it is cleared. */}
+      <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-8", view === "tree" ? "flex-1" : "items-start", run.services.length && "mt-8", view !== "tree" && "@3xl:grid-cols-[minmax(0,1fr)_340px]")}>
+        <Tabs value={view} onValueChange={(v) => { setView(v); setPick(null); }} className={cn("min-w-0", pick && "@max-3xl:hidden")}>
+          {/* Beside a chat the map runs up behind the tabs, so its counts stand on their row. */}
+          <div className="flex flex-wrap items-center gap-3">
+            <TabsList className="relative z-10">
+              <TabsTrigger value="tree">Tree</TabsTrigger>
+              <TabsTrigger value="story">Story</TabsTrigger>
+              {run.services.length ? <TabsTrigger value="services">Services</TabsTrigger> : null}
+            </TabsList>
+            {/* A tip, so only where it fits on the tabs' line; narrow, or beside a chat, the tabs stand alone. */}
+            {pane ? null : (
+              <span className="ml-auto hidden text-xs text-muted-foreground @2xl:inline">
+                {view === "tree" ? "Pick anything to see it on its own. Esc closes." : "Pick a step to see what led to it. Esc clears."}
+              </span>
+            )}
+          </div>
+          <TabsContent value="story" className="pt-3">
+            <Story run={run} picked={picked} near={near} open={open} onOpen={(c) => setOpened(new Set(open).add(c))} onPick={(n) => setPick({ step: n })} />
+          </TabsContent>
+          <TabsContent value="tree" className={cn("flex min-h-[480px] flex-col", pane ? "-mx-4 -mt-14 -mb-4" : "h-[72vh] flex-none")}>
+            <PointerTreeView entries={entries} whole={whole} full={full} onFull={setFull} />
+          </TabsContent>
+          {run.services.length ? (
+            <TabsContent value="services" className="pt-1">
+              <Services run={run} filter={filter} onAll={() => setFilter(null)} picked={pick && "service" in pick ? pick.service : null} onPick={(s) => setPick({ service: s })} />
+            </TabsContent>
+          ) : null}
+        </Tabs>
+        {view !== "tree" ? (
+          <aside aria-label="Details" aria-live="polite" className={cn("rounded-lg border border-border bg-card p-4 shadow-card @3xl:sticky @3xl:top-24 @3xl:max-h-[calc(100dvh-8rem)] @3xl:overflow-y-auto", !pick && "@max-3xl:hidden")}>
+            <Detail run={run} pick={pick} onGo={go} onClear={() => setPick(null)} />
+          </aside>
+        ) : null}
+      </div>
+    </>
+  );
+
+  if (pane) return <div className="@container flex min-h-0 flex-1 flex-col overflow-y-auto p-4">{review}</div>;
   return (
     <Frame
       chat={chat}
-      onClose={onClose}
       // The ask names the run: up to two lines, so the point isn't cut mid-word.
       title={<span className="line-clamp-2 whitespace-normal">{firstAsk}</span>}
       extra={
@@ -175,81 +235,7 @@ export function RunReviewView({ chat, entries: all, onClose }: { chat: string; e
       }
       meta={`Tool of Thoughts · ${run.turns} turn${run.turns === 1 ? "" : "s"} · ${run.steps.length} step${run.steps.length === 1 ? "" : "s"}${failed ? ` · ${failed} failed` : ""}`}
     >
-      {/* In the pane the body starts close under its title (24px), as a panel does. */}
-      <PageBody className={cn("@container", onClose && "pt-6")}>
-        {!run.steps.length ? (
-          <EmptyState title="Nothing ran in this chat yet" description="A run review shows the steps the agent took. Ask for something that needs a tool." />
-        ) : (
-          <>
-            {run.services.length ? (
-              <section aria-label="Outcome" className="rounded-lg bg-card p-5 shadow-card">
-                <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="type-h2 text-foreground">{installed} installed</span>
-                  <span className="text-ui text-muted-foreground">of {run.services.length} services tried</span>
-                </p>
-                <div className="mt-4 mb-3 flex h-1.5 gap-1 overflow-hidden rounded-full" role="img" aria-label={`${by("first").length} on the first try, ${by("retry").length} after retries, ${by("refused").length} not installable`}>
-                  {(["first", "retry", "refused"] as Fate[]).map((f) => (
-                    <span key={f} className={cn("bar-grow h-full", FATES[f].bar)} style={{ flex: by(f).length }} />
-                  ))}
-                </div>
-                <div role="group" aria-label="Services by outcome" className="flex flex-wrap gap-1">
-                  {(["first", "retry", "refused"] as Fate[]).map((f) => (
-                    <Button
-                      key={f}
-                      size="sm"
-                      variant={filter === f ? "secondary" : "ghost"}
-                      aria-pressed={filter === f}
-                      onClick={() => {
-                        setFilter(filter === f ? null : f);
-                        setView("services");
-                      }}
-                    >
-                      <span className={cn("size-2 rounded-full", FATES[f].dot)} aria-hidden />
-                      {FATES[f].label}
-                      <CountBadge value={by(f).length} active={filter === f} />
-                    </Button>
-                  ))}
-                </div>
-              </section>
-            ) : null}
-
-            {/* The tree takes the whole width and opens its own stage; the story and
-                the services keep the detail beside them once the review itself is
-                wide enough (a container query, so a narrow pane stacks it). */}
-            <div className={cn("grid grid-cols-[minmax(0,1fr)] items-start gap-8", run.services.length && "mt-8", view !== "tree" && "@3xl:grid-cols-[minmax(0,1fr)_340px]")}>
-              <Tabs value={view} onValueChange={(v) => { setView(v); setPick(null); }} className="min-w-0">
-                <div className="flex flex-wrap items-center gap-3">
-                  <TabsList>
-                    <TabsTrigger value="tree">Tree</TabsTrigger>
-                    <TabsTrigger value="story">Story</TabsTrigger>
-                    {run.services.length ? <TabsTrigger value="services">Services</TabsTrigger> : null}
-                  </TabsList>
-                  {/* A tip, so only where it fits on the tabs' line; narrow, the tabs stand alone. */}
-                  <span className="ml-auto hidden text-xs text-muted-foreground @2xl:inline">
-                    {view === "tree" ? "Pick anything to see it on its own. Esc closes." : "Pick a step to see what led to it. Esc clears."}
-                  </span>
-                </div>
-                <TabsContent value="story" className="pt-3">
-                  <Story run={run} picked={picked} near={near} open={open} onOpen={(c) => setOpened(new Set(open).add(c))} onPick={(n) => setPick({ step: n })} />
-                </TabsContent>
-                <TabsContent value="tree" className="pt-4">
-                  <PointerTreeView entries={entries} chat={chat} full={full} onFull={setFull} />
-                </TabsContent>
-                {run.services.length ? (
-                  <TabsContent value="services" className="pt-1">
-                    <Services run={run} filter={filter} onAll={() => setFilter(null)} picked={pick && "service" in pick ? pick.service : null} onPick={(s) => setPick({ service: s })} />
-                  </TabsContent>
-                ) : null}
-              </Tabs>
-              {view !== "tree" ? (
-                <aside aria-label="Details" aria-live="polite" className="rounded-lg border border-border bg-card p-4 shadow-card @3xl:sticky @3xl:top-24 @3xl:max-h-[calc(100dvh-8rem)] @3xl:overflow-y-auto">
-                  <Detail run={run} pick={pick} onGo={go} onClear={() => setPick(null)} />
-                </aside>
-              ) : null}
-            </div>
-          </>
-        )}
-      </PageBody>
+      <PageBody className="@container">{review}</PageBody>
     </Frame>
   );
 }

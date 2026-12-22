@@ -18,7 +18,7 @@ A chat opened by new does not open another.
 | Tool | What it does |
 |---|---|
 | [new](new.md) | Move the work to a new chat; this one ends and stays whole. |
-| [fork](fork.md) | Run part of the task in a chat beside this one, in a window of its own; answers with its answer. |
+| [fork](fork.md) | Run part of the task in a chat beside this one, in a window of its own; its answer comes to this chat on its own when it ends. |
 | [join](join.md) | Wait for your chats' answers: all, or the first with first. |
 | [stop](stop.md) | Stop chats you forked, and the chats they forked. |
 | [tell](tell.md) | Send words to another of your chats; it reads them before its next step, and one at rest wakes. |

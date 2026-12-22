@@ -1,80 +1,78 @@
-// The chats a chat forked: found from its own calls and the running list, drawn as panes, and named on the status line.
+// The chats a chat forked: read off its own calls and the running list, and their task as one line.
 import { expect, test } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { ForkPanes, StatusLine, forkRuns, forksOf, type Fork } from "@/components/chat/forks";
+import { Brief, briefOf, forkRuns, forksOf } from "@/components/chat/forks";
 import type { Entry } from "@/lib/chat-stream";
 import type { ProcessRow } from "@/lib/agent-stream";
 
-function call(name: string, body: unknown): Entry {
-  return { kind: "tool", name, args: {}, result: JSON.stringify(body) };
+type Tool = Extract<Entry, { kind: "tool" }>;
+
+function call(name: string, body?: unknown, args: object = {}): Tool {
+  return { kind: "tool", name, args, result: body === undefined ? undefined : JSON.stringify(body) };
 }
 
-function row(chat: string, parent: string | null): ProcessRow {
-  return { chat, here: false, parent, children: [], asked: "", calls: [], model: null };
+function row(chat: string, parent: string | null, asked = ""): ProcessRow {
+  return { chat, here: false, parent, children: [], asked, calls: [], model: null };
 }
-
-const FORKS: Fork[] = [
-  { chat: "aaaaaaaa1111", depth: 1, state: "running", open: true },
-  { chat: "bbbbbbbb2222", depth: 2, state: "done", open: false },
-];
 
 test("a fork's answer says whether its chat still runs", () => {
   expect(forkRuns(JSON.stringify({ state: "running" }))).toBe(true);
   expect(forkRuns(JSON.stringify({ state: "waiting on the user" }))).toBe(true);
-  expect(forkRuns(JSON.stringify({ state: "done" }))).toBe(false);
+  expect(forkRuns(JSON.stringify({ state: "answered" }))).toBe(false);
   expect(forkRuns("not json")).toBe(false);
 });
 
-test("forks come from the chat's own fork, join and stop calls, then from what runs under it", () => {
-  const entries: Entry[] = [
-    call("fork", { chat: "chat#one", state: "running" }),
-    call("fork", { chat: "chat#two", state: "running" }),
-    call("join", [{ chat: "chat#one", state: "done" }]),
-    call("stop", { chats: ["chat#two"] }),
-    { kind: "tool", name: "fork", args: {} },
-  ];
-  const forks = forksOf("me", entries, [row("three", "me"), row("four", "three"), row("other", null)]);
-  expect(forks).toEqual([
-    { chat: "one", depth: 1, state: "done", open: false },
-    { chat: "two", depth: 1, state: "stopped", open: false },
-    { chat: "three", depth: 1, state: "running", open: true },
-    { chat: "four", depth: 2, state: "running", open: true },
-  ]);
+test("a fork's chat stands where its last join or stop left it", () => {
+  const joined = call("fork", { chat: "chat#one", state: "running" });
+  const stopped = call("fork", { chat: "chat#two", state: "running" });
+  const entries = [joined, stopped, call("join", [{ chat: "chat#one", state: "answered" }]), call("stop", { chats: ["chat#two"] })];
+  const made = forksOf("me", entries, [], false);
+  expect(made.get(joined)).toEqual({ chat: "one", state: "answered" });
+  expect(made.get(stopped)).toEqual({ chat: "two", state: "stopped" });
 });
 
-test("beside the talk only open forks have panes, each with its bar and zoom", () => {
-  const zoomed: (string | null)[] = [];
-  render(<ForkPanes forks={FORKS} zoom={null} side pane={(chat) => <p>pane {chat}</p>} onZoom={(chat) => zoomed.push(chat)} />);
-  expect(screen.getByRole("region", { name: "Forked chat aaaaaaaa1111" })).toBeTruthy();
-  expect(screen.queryByRole("region", { name: "Forked chat bbbbbbbb2222" })).toBeNull();
-  expect(screen.getByRole("link", { name: "chat#aaaaaaaa" }).getAttribute("href")).toBe("/chat/aaaaaaaa1111");
-  fireEvent.click(screen.getByRole("button", { name: "Zoom to the whole width" }));
-  expect(zoomed).toEqual(["aaaaaaaa1111"]);
+test("a chat that runs again reads as running", () => {
+  const fork = call("fork", { chat: "chat#one", state: "answered" });
+  expect(forksOf("me", [fork], [row("one", "me")], false).get(fork)).toEqual({ chat: "one", state: "running" });
 });
 
-test("a zoomed fork shows alone and zooms back", () => {
-  const zoomed: (string | null)[] = [];
-  render(<ForkPanes forks={FORKS} zoom="bbbbbbbb2222" side={false} pane={(chat) => <p>pane {chat}</p>} onZoom={(chat) => zoomed.push(chat)} />);
-  expect(screen.getByText("pane bbbbbbbb2222")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Back to this chat" }));
-  expect(zoomed).toEqual([null]);
+test("a fork still waited on is the running chat that was asked its task", () => {
+  const rain = call("fork", undefined, { task: "count the rain" });
+  const snow = call("fork", undefined, { task: "count the snow" });
+  const running = [row("chat#s", "chat#me", "Forked from chat#me.\n\ncount the snow"), row("chat#r", "chat#me", "Forked from chat#me.\n\ncount the rain"), row("chat#x", null, "count the rain")];
+  const made = forksOf("me", [rain, snow], running, true);
+  expect(made.get(rain)).toEqual({ chat: "r", state: "running" });
+  expect(made.get(snow)).toEqual({ chat: "s", state: "running" });
 });
 
-test("no pane to show draws nothing", () => {
-  const { container } = render(<ForkPanes forks={FORKS.slice(1)} zoom={null} side pane={() => null} onZoom={() => {}} />);
-  expect(container.innerHTML).toBe("");
+test("two forks waited on for the same task are two chats", () => {
+  const first = call("fork", undefined, { task: "look" });
+  const second = call("fork", undefined, { task: "look" });
+  const made = forksOf("me", [first, second], [row("one", "me", "look"), row("two", "me", "look")], true);
+  expect([made.get(first)?.chat, made.get(second)?.chat]).toEqual(["one", "two"]);
 });
 
-test("the status line names this chat and every fork, marks the one in view, and zooms on a click", () => {
-  const zoomed: (string | null)[] = [];
-  render(<StatusLine chat="mychat123456" forks={FORKS} zoom="aaaaaaaa1111" onZoom={(chat) => zoomed.push(chat)} />);
-  const line = screen.getByRole("navigation", { name: "Chats under this one" });
-  expect(line.textContent).toContain("#mychat12");
-  expect(line.textContent).toContain("└");
-  const first = screen.getByRole("button", { name: /chat#aaaaaaaa/ });
-  expect(first.getAttribute("aria-current")).toBe("true");
-  fireEvent.click(first);
-  fireEvent.click(screen.getByRole("button", { name: /chat#bbbbbbbb/ }));
-  fireEvent.click(screen.getByRole("button", { name: /This chat/ }));
-  expect(zoomed).toEqual([null, "bbbbbbbb2222", null]);
+test("a refused fork made no chat, and keeps the words that say why", () => {
+  const refused = call("fork", { refusal: "not_allowed", message: "do the work here" });
+  expect(forksOf("me", [refused], [], false).get(refused)).toEqual({ chat: null, state: "refused", why: "do the work here" });
+});
+
+test("a fork whose chat is not listed yet is running while the turn is, and stopped once it is over", () => {
+  const fork = call("fork", undefined, { task: "look" });
+  expect(forksOf("me", [fork], [], true).get(fork)).toEqual({ chat: null, state: "running" });
+  expect(forksOf("me", [fork], [], false).get(fork)).toEqual({ chat: null, state: "stopped" });
+});
+
+test("a forked chat's task is its first message without the line naming its parent", () => {
+  expect(briefOf([{ kind: "user", text: "Forked from chat#a at answer#b.\n\ncount the rain\n\nin two lines" }])).toBe("count the rain\n\nin two lines");
+  expect(briefOf([{ kind: "user", text: "count the rain" }])).toBeNull();
+  expect(briefOf([])).toBeNull();
+});
+
+test("the task opens and closes on a press", () => {
+  render(<Brief text="count the rain" />);
+  const brief = screen.getByRole("button", { name: "count the rain" });
+  expect(brief.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(brief);
+  expect(brief.getAttribute("aria-expanded")).toBe("true");
 });

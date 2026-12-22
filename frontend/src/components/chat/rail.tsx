@@ -39,8 +39,6 @@ export type WorkClock = {
   /** The step the pointer rests on: the steps it came from and led to light up. */
   hovered: object | null;
   hover: (entry: object | null) => void;
-  /** The step the fold's mini tree points at: it lights itself in the list. */
-  picked?: object | null;
 };
 
 export type StepLink = { kind: "retry" | "file"; n: number; from: object };

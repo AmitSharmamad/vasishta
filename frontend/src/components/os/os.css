@@ -321,16 +321,11 @@ body:has([data-os-behind] :is([role="dialog"], [role="alertdialog"], [role="menu
   display: none;
 }
 
-/* A photograph (lib/wallpapers.ts): the picture itself, filling the desktop,
-   under a faint veil in dark so the bars and the chat's words sit calm on it. */
-:is([data-os-desktop], [data-os-swatch])[data-os-photo][data-look] {
-  background-image: linear-gradient(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.18)), var(--os-photo);
+/* A photograph (lib/wallpapers.ts): the picture itself, filling the desktop. */
+:is(:root, :root[data-mode="light"]) :is([data-os-desktop], [data-os-swatch])[data-os-photo][data-look] {
+  background-image: var(--os-photo);
   background-size: cover;
   background-position: center;
-}
-
-:root[data-mode="light"] :is([data-os-desktop], [data-os-swatch])[data-os-photo][data-look] {
-  background-image: var(--os-photo);
 }
 
 @media (prefers-reduced-motion: reduce) {

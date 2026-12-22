@@ -36,11 +36,9 @@
   --bar: #0b0e13;
   --bar-ink: #e9edf4;
   --ground: #0f131a;
-  --ground-photo: #0b0e13;
   --ground-dim: #b8c1cf;
   --ground-faint: #9aa4b5;
   --composer: #1c222c;
-  --composer-photo: rgb(28 34 44 / 0.9);
   --window-edge: rgb(0 0 0 / 0.5);
   --window-radius: 0.5rem;
   /* Each app's colour, then its main action, measured at 6.5:1 on dark paper and, below, 5:1 on
@@ -94,11 +92,9 @@
   --inset: #f0f3f7;
   --shadow-raised: 0 0 0 1px rgb(19 25 35 / 0.14), 0 16px 40px rgb(19 25 35 / 0.18);
   --ground: #f3f5f9;
-  --ground-photo: #f3f5f9;
   --ground-dim: #485364;
   --ground-faint: #566173;
   --composer: #ffffff;
-  --composer-photo: rgb(255 255 255 / 0.88);
   --window-edge: rgb(19 25 35 / 0.16);
   --action-indigo: #5862d9;
   --action-blue: #1372c0;

@@ -165,7 +165,7 @@ class ForkTool:
         here = chat_of()
         try:
             turn = arrivals()
-            tree.fork(turn.children, turn.running, here)
+            tree.fork(turn.children, here)
             rows = carried(given.messages, call.pointers)
         except Refused as error:
             return refused(given.tool_call_id, fork.NAME, error)

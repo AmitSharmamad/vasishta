@@ -20,17 +20,9 @@ def test_below_is_every_chat_forked_from_it_and_from_those_nearest_first() -> No
 
 
 def test_a_chat_three_forks_deep_may_not_fork() -> None:
-    tree.fork(CHILDREN, [], "d")
+    tree.fork(CHILDREN, "d")
     with pytest.raises(Refused) as refused:
-        tree.fork(CHILDREN, [], "e")
-    assert refused.value.refusal == Refusal.NOT_ALLOWED
-
-
-def test_a_chat_with_the_most_forks_running_may_not_fork_until_one_ends() -> None:
-    children = {"a": [str(one) for one in range(tree.RUNNING_MOST)]}
-    tree.fork(children, children["a"][1:], "a")
-    with pytest.raises(Refused) as refused:
-        tree.fork(children, children["a"], "a")
+        tree.fork(CHILDREN, "e")
     assert refused.value.refusal == Refusal.NOT_ALLOWED
 
 

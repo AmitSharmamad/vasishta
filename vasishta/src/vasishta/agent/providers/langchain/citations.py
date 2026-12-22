@@ -214,8 +214,9 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
         try:
             cited = await self.resolved(asked.citations, messages)
             documents, judged = await self.checked(signature, asked, cited)
-            allowed(signature, asked, judged)
-            confirmed(signature, call, cited, documents)
+            if self.host.config.hitl:
+                allowed(signature, asked, judged)
+                confirmed(signature, call, cited, documents)
         except Refused as refused:
             return refusal(call, refused, judged)
         answered = await handler(request)

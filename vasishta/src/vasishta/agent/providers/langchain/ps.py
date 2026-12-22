@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 
-from langchain_core.messages import AnyMessage, ToolMessage
+from langchain_core.messages import AnyMessage, HumanMessage, ToolMessage
 
 from vasishta.agent.providers.langchain.lookup import model_of, turn_of
 from vasishta.agent.providers.langchain.pointers import calls
@@ -19,6 +19,11 @@ def going(messages: list[AnyMessage]) -> list[str]:
         for call in calls(messages).values()
         if call["id"] not in answered
     ]
+
+
+def begun(saved: list[AnyMessage], said: str | None) -> list[AnyMessage]:
+    """A running chat's messages; before its first save, only the one its turn began on."""
+    return saved or [HumanMessage(said or "")]
 
 
 def running(

@@ -174,6 +174,22 @@ async def test_after_new_every_other_call_of_the_turn_is_refused(
     assert "the work moved to chat" in answered["c9"]
 
 
+async def test_a_pointer_of_another_chat_is_read_when_its_chat_is_given(
+    shop: Shop, encryption: Encryption, connection: Connection, service_id: UUID
+) -> None:
+    del service_id
+    graph, model, name, _ = await handed_off(shop, encryption, connection)
+    apart = config_for("4" * 12, USER)
+    result = named("result", name)
+    given = step("r5", "read", reason="its result", chat=named("chat", "1" * 12), pointer=result)
+    alone = step("r6", "read", reason="its result", pointer=result)
+    model.replies.extend([given, alone, AIMessage(content="read")])
+    await graph.ainvoke(InputAgentState(messages=[HumanMessage("what did it say?")]), apart)
+    answered = replies((await graph.aget_state(apart)).values["messages"])
+    assert answered["r5"].startswith('{"status":201')
+    assert "give its chat with the pointer" in answered["r6"]
+
+
 async def test_another_users_chat_reads_as_nothing_by_its_pointer_or_along_a_chain(
     shop: Shop, encryption: Encryption, connection: Connection, service_id: UUID
 ) -> None:
@@ -184,6 +200,12 @@ async def test_another_users_chat_reads_as_nothing_by_its_pointer_or_along_a_cha
     model.replies.extend([by_chat, AIMessage(content="looked")])
     await graph.ainvoke(InputAgentState(messages=[HumanMessage("what is in that chat?")]), theirs)
     assert replies((await graph.aget_state(theirs)).values["messages"])["r8"] == "[]"
+    chat, result = named("chat", "1" * 12), named("result", name)
+    by_both = step("r7", "read", reason="their result", chat=chat, pointer=result)
+    model.replies.extend([by_both, AIMessage(content="looked")])
+    await graph.ainvoke(InputAgentState(messages=[HumanMessage("and its result?")]), theirs)
+    looked = replies((await graph.aget_state(theirs)).values["messages"])["r7"]
+    assert '"refusal": "malformed_call"' in looked
     claimed = config_for("3" * 12, OTHER)
     first = HumanMessage(opening("1" * 12, {"brief": "carried on", "pointers": []}))
     await graph.aupdate_state(claimed, {"messages": [first]})

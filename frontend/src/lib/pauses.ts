@@ -16,6 +16,8 @@ import type { PermissionDecision } from "./permission";
 export type Pause = {
   /** The chat that waits; null for one not named yet. */
   chat: string | null;
+  /** The chat its card is drawn in: its own, or the one that shows it in a pane. */
+  shownIn: string | null;
   /** Which pause this is: a new key opens afresh. */
   key: string;
   entry: Extract<Entry, { kind: "permission" }>;

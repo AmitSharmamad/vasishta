@@ -23,7 +23,7 @@ from vasishta.agent.providers.langchain.interrupts import TAKEN
 from vasishta.agent.providers.langchain.owner import CHAT, Arrived, config_for, owns
 from vasishta.agent.providers.langchain.pointers import words
 from vasishta.kernel.process.call import Process
-from vasishta.kernel.process.tree import below
+from vasishta.kernel.process.tree import above, below
 from vasishta.world.core.refusals import Refusal, Refused
 
 #: What a turn takes in: the user's message or their decision, or nothing when a result wakes it.
@@ -268,12 +268,12 @@ class Turns:
         self.readers.clear()
 
     async def listed(self, me: Me) -> list[Process]:
-        """The user's chats running now, as the ps tool lists them."""
+        """The user's chats running now, as the ps tool lists them; a fork is its parent's."""
         read: dict[str, list[AnyMessage]] = {}
-        for chat_id in list(self.running):
+        for chat_id, turn in list(self.running.items()):
             held = await self.graph.aget_state(config_for(chat_id, me.id))
-            if owns(me.id, held.metadata):
-                read[chat_id] = held.values.get("messages", [])
+            if owns(me.id, held.metadata) or set(above(self.children, chat_id)) & set(read):
+                read[chat_id] = ps.begun(held.values.get("messages", []), turn.said)
         return list(ps.running(read, self.children, None))
 
     async def lists(self, me: Me) -> AsyncGenerator[str]:

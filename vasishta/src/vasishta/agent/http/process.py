@@ -2,18 +2,23 @@
 
 import asyncio
 from collections.abc import AsyncIterator, Callable
+from dataclasses import dataclass
 from functools import partial
 from uuid import UUID
 
 from langchain.agents.middleware.types import InputAgentState
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.runnables import RunnableConfig
+from langgraph.callbacks import GraphCallbackHandler, GraphInterruptEvent
 from langgraph.types import StateSnapshot
 
 from vasishta.agent.http.turns import WAIT_MOST, Payload, Turns
+from vasishta.agent.providers.langchain import pointers
 from vasishta.agent.providers.langchain.owner import CHAT, Arrivals, carrying, config_for
 from vasishta.agent.providers.langchain.pointers import unstamped, words
+from vasishta.kernel.process import tree
 from vasishta.kernel.process.call import State
+from vasishta.pointers import shown
 
 #: How a turn of any of the user's chats is begun on one model: the chat, then what it takes in.
 Opens = Callable[[str, Payload], AsyncIterator[str]]
@@ -46,7 +51,25 @@ def lend(turns: Turns, chat_id: str, user_id: UUID, opens: Opens) -> RunnableCon
         turns.children,
         turns.running.keys(),
     )
-    return carrying(config_for(chat_id, user_id), lent)
+    config = carrying(config_for(chat_id, user_id), lent)
+    config["callbacks"] = [Paused(turns, chat_id, opens)]
+    return config
+
+
+@dataclass(frozen=True, eq=False)
+class Paused(GraphCallbackHandler):
+    """Tells the chat that forked this one when it pauses for the user."""
+
+    turns: Turns
+    chat_id: str
+    opens: Opens
+
+    async def on_interrupt(self, event: GraphInterruptEvent) -> None:
+        del event
+        parents = tree.above(self.turns.children, self.chat_id)
+        if parents:
+            said = f"{shown('chat', self.chat_id)}, forked from this chat, is waiting on the user."
+            await tell(self.turns, self.opens, parents[0], pointers.heard(said))
 
 
 def fork(turns: Turns, parent: str, opens: Opens, chat_id: str, first: HumanMessage) -> None:

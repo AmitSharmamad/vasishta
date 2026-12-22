@@ -120,13 +120,16 @@ test("a chat with no steps says nothing ran yet", () => {
   expect(screen.getByText("Nothing ran in this chat yet")).toBeTruthy();
 });
 
-test("as a pane the review closes on its own button and opens the tree full screen", () => {
-  const closed: string[] = [];
-  render(<RunReviewView chat="chat-1" entries={INSTALLS} onClose={() => closed.push("closed")} />);
+test("in the pane the review has no title of its own", () => {
+  render(<RunReviewView chat="chat-1" entries={INSTALLS} pane />);
+  expect(screen.getByRole("tab", { name: "Tree", selected: true })).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "install spotify, slack and notion" })).toBeNull();
+});
+
+test("on its page the tree opens full screen", () => {
+  render(<RunReviewView chat="chat-1" entries={INSTALLS} />);
   fireEvent.click(screen.getByRole("button", { name: "Show the tree full screen" }));
   expect(screen.getByRole("button", { name: "Exit full screen" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Close Tool of Thoughts" }));
-  expect(closed).toEqual(["closed"]);
 });
 
 test("the review reads the chat from the agent", async () => {

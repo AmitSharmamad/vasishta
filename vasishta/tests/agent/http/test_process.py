@@ -129,7 +129,7 @@ def said(read: list[dict[str, str]]) -> list[str]:
 async def test_a_fork_waited_on_answers_with_the_forked_chats_answer(
     shop: Shop, encryption: Encryption, folder: Path, connection: Connection
 ) -> None:
-    split = step("f1", "fork", reason="count apart", task="count the boxes")
+    split = step("f1", "fork", reason="count apart", task="count the boxes", wait=True)
     model = Scripted(replies=[split, AIMessage(content="three"), AIMessage(content="it is three")])
     async with await client(shop, encryption, folder, connection, (model, free())) as http:
         chat = (await http.post("/chats", json={"text": "how many boxes"})).headers["x-chat"]
@@ -145,7 +145,7 @@ async def test_a_fork_waited_on_answers_with_the_forked_chats_answer(
 async def test_a_forked_chats_words_stay_off_the_stream_of_the_chat_that_forked_it(
     shop: Shop, encryption: Encryption, folder: Path, connection: Connection
 ) -> None:
-    split = step("f1", "fork", reason="count apart", task="count the boxes")
+    split = step("f1", "fork", reason="count apart", task="count the boxes", wait=True)
     model = Scripted(replies=[split, AIMessage(content="three"), AIMessage(content="it is three")])
     async with await client(shop, encryption, folder, connection, (model, free())) as http:
         streamed = (await http.post("/chats", json={"text": "how many boxes"})).text
@@ -163,8 +163,8 @@ async def test_two_forks_in_one_step_run_at_once_and_each_answers(
     shop: Shop, encryption: Encryption, folder: Path, connection: Connection
 ) -> None:
     calls = [
-        ToolCall(id=f"f{one}", name="fork", args={"reason": "apart", "task": f"part {one}"})
-        for one in (1, 2)
+        ToolCall(id=one, name="fork", args={"reason": "apart", "task": f"part {one}", "wait": True})
+        for one in ("1", "2")
     ]
     done = AIMessage(content="done")
     both = AIMessage(content="", tool_calls=calls)
@@ -183,7 +183,7 @@ async def test_a_fork_not_waited_on_answers_running_then_its_answer_and_join(
 ) -> None:
     mine, forks = Gate(), Gate()
     mine.free.set()
-    split = step("f1", "fork", reason="count apart", task="count the boxes", wait=False)
+    split = step("f1", "fork", reason="count apart", task="count the boxes")
     model = Scripted(replies=[split, AIMessage(content="on it")])
     async with await client(
         shop, encryption, folder, connection, (model, Held(mine, forks))
@@ -203,6 +203,26 @@ async def test_a_fork_not_waited_on_answers_running_then_its_answer_and_join(
         (joined,) = results((await http.get(f"/chats/{chat}")).json(), "join")
         expected = Joined(chat=f"chat#{child}", state="answered", answer="three")
         assert TypeAdapter(list[Joined]).validate_json(joined) == [expected]
+
+
+async def test_a_fork_that_pauses_for_the_user_frees_its_parent_and_answers_once_they_act(
+    shop: Shop, encryption: Encryption, folder: Path, connection: Connection
+) -> None:
+    split = step("f1", "fork", reason="tidy apart", task="remove the shop", wait=True)
+    removal = step("u1", "uninstall", reason="tidy", names=["shop"])
+    model = Scripted(replies=[split, removal, AIMessage(content="you are needed")])
+    async with await client(shop, encryption, folder, connection, (model, free())) as http:
+        chat = (await http.post("/chats", json={"text": "remove the shop"})).headers["x-chat"]
+        read = (await http.get(f"/chats/{chat}")).json()
+        (forked,) = answers(read)
+        assert f"{forked.chat}, forked from this chat, is waiting on the user." in said(read)[-2]
+        assert said(read)[-1].endswith("you are needed")
+        model.replies.extend([AIMessage(content="left as it was"), AIMessage(content="noted")])
+        child = bare(forked.chat)
+        await http.post(f"/chats/{child}", json={"approve": False})
+        await settled(http, [chat, child])
+        late = answers((await http.get(f"/chats/{chat}")).json())[-1]
+        assert (late.state, late.answer) == ("answered", "left as it was")
 
 
 async def test_ps_shows_a_forked_chat_running_and_stop_cuts_it(

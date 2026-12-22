@@ -1,7 +1,7 @@
 "use client";
 
 // The scrolling body of the console: the entries, centred in a reading column,
-// and the "Jump to latest" pill that appears once the reader has scrolled up
+// and the "Jump to latest" arrow that appears once the reader has scrolled up
 // (the console owns the follow rule and the refs; this only renders them).
 import { useLayoutEffect, useRef, type RefObject, type UIEventHandler } from "react";
 import { Icons } from "@/lib/icons";
@@ -211,12 +211,14 @@ export function TranscriptView({
       </div>
       {showJump && visible.length > 0 ? (
         <Button
-          variant="outline"
-          size="sm"
+          variant="secondary"
+          size="icon"
           onClick={onJump}
+          aria-label="Jump to latest"
+          title="Jump to latest"
           className="rise absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full shadow-raised"
         >
-          <Icons.ArrowDown /> Jump to latest
+          <Icons.ArrowDown />
         </Button>
       ) : null}
     </div>

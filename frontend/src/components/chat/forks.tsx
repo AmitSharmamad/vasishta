@@ -1,26 +1,35 @@
 "use client";
 
-// The chats this one forked, beside it as tmux keeps panes. Each forked chat is drawn as a
-// chat with no input bar, since the chat that forked it runs it, through tell and stop. The
-// status line at the foot names this chat and every chat under it with its state; a click
-// there zooms one to the whole width, and This chat comes back. Which chats: the ones this
-// chat's own fork, join and stop calls name, and the ones running now under it, as GET /ps
-// sends them (lib/processes.ts). A pane closes once a join or a stop has taken its chat.
-import Link from "next/link";
-import type { ReactNode } from "react";
+// The chats this one forked, and where each stands. The fork calls show as one list under the
+// work they stand in (fork-list.tsx), and never as steps there; a forked chat opens in the pane
+// beside the talk (beside.tsx), one at a time and never by itself. Once you have answered the one
+// open there, the next that waits on you takes its place. A forked chat has no input bar, since the chat that forked it runs it, through
+// tell and stop; its task is one line that opens on a press.
+import { createContext, useEffect, useMemo, useState } from "react";
 import { Icons } from "@/lib/icons";
-import { hashOf, pointerOf, type Entry } from "@/lib/chat-stream";
-import type { ProcessRow } from "@/lib/agent-stream";
-import { stateWord } from "@/lib/status";
+import { hashOf, pointerOf, type Entry, type SignInRefusal } from "@/lib/chat-stream";
+import { readChat, type AgentEvent, type ProcessRow } from "@/lib/agent-stream";
+import { stateWord, toneOf } from "@/lib/status";
 import { cn } from "@/lib/utils";
-import { State } from "@/components/app/state";
+import { StatusDot } from "@/components/app/status-dot";
 import { Button } from "@/components/ui/button";
 
-/** A chat under this one: how deep, where it stands, and whether its pane is still open. */
-export type Fork = { chat: string; depth: number; state: string; open: boolean };
+/** What a fork call came to: the chat it made and where that stands; no chat while the running
+ *  list has yet to name it, or when the call made none, and then `why` says so. `needs` is what one that waits on you needs. */
+export type Fork = { chat: string | null; state: string; why?: string; needs?: string };
 
-/** How many characters of a chat's id the panes and the status line show. */
-const SHORT = 8;
+/** What each fork call came to, the chat open beside the talk, and what a press on one does. */
+export type Forks = { made: Map<Entry, Fork>; open: string | null; onToggle: (chat: string) => void };
+
+export const ForksContext = createContext<Forks>({ made: new Map(), open: null, onToggle: () => {} });
+
+type Tool = Extract<Entry, { kind: "tool" }>;
+
+/** How a forked chat's first message begins, as the server writes it. */
+const FORKED = "Forked from ";
+
+/** Where a forked chat stands while it is held for you, as the server says it. */
+export const WAITING = "waiting on the user";
 
 function bodyOf(result: string): unknown {
   try {
@@ -30,132 +39,180 @@ function bodyOf(result: string): unknown {
   }
 }
 
-function recordOf(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+function recordOf(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
 /** Whether a fork's result says its chat still runs: a fork not waited on answers so at once. */
 export function forkRuns(result: string): boolean {
-  const state = recordOf(bodyOf(result))?.state;
-  return state === "running" || state === "waiting on the user";
+  const { state } = recordOf(bodyOf(result));
+  return state === "running" || state === WAITING;
 }
 
-/** The chats this one forked by its own calls, each as the last of its calls left it. */
-function called(entries: Entry[]): Map<string, Fork> {
-  const known = new Map<string, Fork>();
-  const put = (chat: unknown, state: string, open: boolean) => {
-    if (typeof chat !== "string") return;
-    const id = hashOf(chat);
-    known.set(id, { chat: id, depth: 1, state, open });
-  };
-  for (const entry of entries) {
-    if (entry.kind !== "tool" || entry.result === undefined) continue;
-    const body = bodyOf(entry.result);
-    const record = recordOf(body);
-    if (entry.name === "fork" && record) put(record.chat, String(record.state ?? ""), true);
-    if (entry.name === "join" && Array.isArray(body)) for (const row of body) put(recordOf(row)?.chat, String(recordOf(row)?.state ?? ""), false);
-    if (entry.name === "stop" && Array.isArray(record?.chats)) for (const chat of record.chats as unknown[]) put(chat, "stopped", false);
+/** Where the chat's join and stop calls last left each chat they name. */
+function settledStates(tools: Tool[]): Map<string, string> {
+  const states = new Map<string, string>();
+  for (const { name, result } of tools) {
+    if (result === undefined) continue;
+    const body = bodyOf(result);
+    if (name === "join" && Array.isArray(body)) for (const row of body.map(recordOf)) states.set(hashOf(String(row.chat)), String(row.state));
+    const { chats } = recordOf(body);
+    if (name === "stop" && Array.isArray(chats)) for (const chat of chats) states.set(hashOf(String(chat)), "stopped");
   }
-  return known;
+  return states;
 }
 
-/** Every chat under this one: the ones its calls name, then the ones running now under it, deepest last. */
-export function forksOf(chat: string, entries: Entry[], running: ProcessRow[]): Fork[] {
-  const known = called(entries);
-  const under = new Map<string, ProcessRow[]>();
-  for (const row of running) if (row.parent) under.set(hashOf(row.parent), [...(under.get(hashOf(row.parent)) ?? []), row]);
-  const walk = (parent: string, depth: number) => {
-    for (const row of under.get(parent) ?? []) {
-      const id = hashOf(row.chat);
-      known.set(id, { chat: id, depth, state: "running", open: known.get(id)?.open ?? true });
-      walk(id, depth + 1);
+/** A fork call that made no chat, in the words its result gives. */
+function madeNone(result: string): Fork {
+  const { refusal, message } = recordOf(bodyOf(result));
+  return { chat: null, state: refusal ? "refused" : "failed", why: message ? String(message) : pointerOf(result).body };
+}
+
+/** What each fork call came to. Its chat is named by its result, or, while the call waits for
+ *  it, by the running chat under this one that was asked its task. A call still without a
+ *  result once the turn is over (`busy` is false) was stopped with it. */
+export function forksOf(chat: string, entries: Entry[], running: ProcessRow[], busy: boolean): Map<Entry, Fork> {
+  const tools = entries.filter((entry): entry is Tool => entry.kind === "tool");
+  const states = settledStates(tools);
+  const runs = new Set(running.map((row) => hashOf(row.chat)));
+  const children = running.filter((row) => row.parent !== null && hashOf(row.parent) === chat);
+  const made = new Map<Entry, Fork>();
+  for (const tool of tools.filter(({ name }) => name === "fork")) {
+    if (tool.result === undefined) {
+      const task = String(recordOf(tool.args).task);
+      const taken = new Set([...made.values()].map((fork) => fork.chat));
+      const child = children.find((row) => row.asked.includes(task) && !taken.has(hashOf(row.chat)));
+      made.set(tool, { chat: child ? hashOf(child.chat) : null, state: child || busy ? "running" : "stopped" });
+      continue;
     }
-  };
-  walk(chat, 1);
-  return [...known.values()];
+    const answer = recordOf(bodyOf(tool.result));
+    if (typeof answer.chat !== "string") {
+      made.set(tool, madeNone(tool.result));
+      continue;
+    }
+    const id = hashOf(answer.chat);
+    made.set(tool, { chat: id, state: runs.has(id) ? "running" : (states.get(id) ?? String(answer.state)) });
+  }
+  return made;
 }
 
-/** The panes: beside the talk, every open fork stacked; zoomed, the one chat alone. Each chat
- *  is drawn once and kept, so zooming moves the view it has, still following its turn. */
-export function ForkPanes({
-  forks,
-  zoom,
-  side,
-  pane,
-  onZoom,
-}: {
-  forks: Fork[];
-  zoom: string | null;
-  side: boolean;
-  pane: (chat: string) => ReactNode;
-  onZoom: (chat: string | null) => void;
-}) {
-  const shown = forks.filter((fork) => (side && fork.open) || fork.chat === zoom);
-  if (!shown.length) return null;
+/** What a sign-in asks of you, by what stopped the call. */
+const SIGN_IN: Record<SignInRefusal, string> = {
+  auth_missing: "Needs setting up",
+  credential_missing: "Needs a credential",
+  sign_in_required: "Needs a sign-in",
+  credential_expired: "Needs a new sign-in",
+  credential_rejected: "Needs a new credential",
+};
+
+/** What a chat held for you needs, off the last thing it says: a sign-in, or its reason for the
+ *  call it asks to make. Null for a chat that is not held. */
+function needOf(last: AgentEvent | undefined): string | null {
+  if (last?.kind === "signin") return SIGN_IN[last.refusal];
+  if (last?.kind === "ask") return typeof last.call.reason === "string" ? last.call.reason : "Asks to make a call";
+  return null;
+}
+
+type Held = { chat: string; needs: string };
+
+async function heldOf(chat: string): Promise<Held[]> {
+  const events = await readChat(chat).catch(() => []);
+  const needs = needOf(events.at(-1));
+  return needs === null ? [] : [{ chat, needs }];
+}
+
+/** Those of these chats that are held for you, each read once whenever the list changes. */
+function useHeld(chats: string[]): Held[] {
+  const list = chats.join(" ");
+  const [held, setHeld] = useState<Held[]>([]);
+  useEffect(() => {
+    if (!list) return;
+    let left = false;
+    void Promise.all(list.split(" ").map(heldOf)).then((all) => {
+      if (!left) setHeld(all.flat());
+    });
+    return () => {
+      left = true;
+    };
+  }, [list]);
+  return held.filter(({ chat }) => chats.includes(chat));
+}
+
+/** What each fork call came to, and the forked chats held for you. A held chat leaves the
+ *  running list with no answer yet, so only a chat in that place is read to tell. */
+export function useForks(chat: string, entries: Entry[], running: ProcessRow[], busy: boolean): { made: Map<Entry, Fork>; waiting: string[] } {
+  const found = useMemo(() => forksOf(chat, entries, running, busy), [chat, entries, running, busy]);
+  const runs = new Set(running.map((row) => hashOf(row.chat)));
+  const quiet = [...found.values()].flatMap((fork) => {
+    const unanswered = fork.state === "running" || fork.state === WAITING;
+    return fork.chat !== null && unanswered && !runs.has(fork.chat) ? [fork.chat] : [];
+  });
+  const held = useHeld(quiet);
+  const made = new Map<Entry, Fork>();
+  for (const [tool, fork] of found) {
+    const own = held.find(({ chat }) => chat === fork.chat);
+    made.set(tool, own ? { ...fork, state: WAITING, needs: own.needs } : fork);
+  }
+  return { made, waiting: held.map(({ chat }) => chat) };
+}
+
+/** What is open beside the talk. Once the chat open there no longer waits on you, the next one
+ *  that does takes its place; after the last, nothing is open. */
+export function useOpened(waiting: string[]): [string | null, (what: string | null) => void] {
+  const [opened, setOpened] = useState<string | null>(null);
+  /** The chat open there while it waits on you. */
+  const [asking, setAsking] = useState<string | null>(null);
+  const now = opened !== null && waiting.includes(opened) ? opened : null;
+  if (now !== asking) {
+    setAsking(now);
+    if (now === null && asking === opened) setOpened(waiting[0] ?? null);
+  }
+  return [opened, setOpened];
+}
+
+/** Why a chat was forked, in the call's own words. */
+export function reasonOf(tool: Tool): string {
+  const { reason } = recordOf(tool.args);
+  return typeof reason === "string" && reason ? reason : "Forked chat";
+}
+
+/** The name and the state of a forked chat's pane. One forked by another fork is not among this
+ *  chat's calls, so it goes by the plain name, and shows a state only while it runs. */
+export function paneOf(chat: string, made: Map<Entry, Fork>, running: ProcessRow[]): { name: string; state?: string } {
+  const own = [...made].find(([, fork]) => fork.chat === chat);
+  if (own?.[0].kind === "tool") return { name: reasonOf(own[0]), state: own[1].state };
+  return { name: "Forked chat", state: running.some((row) => hashOf(row.chat) === chat) ? "running" : undefined };
+}
+
+/** Where a forked chat stands, as a dot, saffron while it waits on you; its word on hover and for a screen reader. */
+export function ForkDot({ state }: { state: string }) {
   return (
-    <div className={cn("flex min-h-0 min-w-0 flex-col", zoom ? "flex-1" : "w-[45%] shrink-0 border-l border-border")}>
-      {shown.map((fork) => (
-        <section
-          key={fork.chat}
-          aria-label={`Forked chat ${fork.chat}`}
-          className={cn("flex min-h-0 flex-1 flex-col border-t border-border first:border-t-0", zoom && zoom !== fork.chat && "hidden")}
-        >
-          <PaneBar fork={fork} n={forks.indexOf(fork) + 1} zoomed={zoom === fork.chat} onZoom={() => onZoom(zoom === fork.chat ? null : fork.chat)} />
-          <div className="flex min-h-0 flex-1 flex-col">{pane(fork.chat)}</div>
-        </section>
-      ))}
-    </div>
+    <span title={stateWord(state)} className="inline-flex">
+      <StatusDot tone={toneOf(state)} className={cn(state === WAITING && "bg-accent")} />
+      <span className="sr-only">{stateWord(state)}</span>
+    </span>
   );
 }
 
-/** A pane's bar: its number on the status line, its chat, where it stands, zoom and open in a tab. */
-export function PaneBar({ fork, n, onZoom, zoomed = false }: { fork: Fork; n: number; onZoom: () => void; zoomed?: boolean }) {
-  return (
-    <div className="flex h-8 shrink-0 items-center gap-2 border-b border-border bg-inset/60 px-3 text-xs text-muted-foreground">
-      <span className="tabular-nums text-faint">{n}</span>
-      <Link href={`/chat/${encodeURIComponent(fork.chat)}`} title="Open in a tab" className="font-mono text-foreground hover:underline">
-        chat#{fork.chat.slice(0, SHORT)}
-      </Link>
-      <State state={fork.state} label={stateWord(fork.state)} className="text-xs" />
-      <span className="flex-1" />
-      <Button variant="ghost" size="icon-xs" onClick={onZoom} aria-label={zoomed ? "Back to this chat" : "Zoom to the whole width"} className="text-muted-foreground">
-        {zoomed ? <Icons.Shrink aria-hidden /> : <Icons.Enlarge aria-hidden />}
-      </Button>
-    </div>
-  );
+/** What a forked chat was asked, without the line naming its parent; null for any other chat. */
+export function briefOf(entries: Entry[]): string | null {
+  const first = entries[0];
+  if (first?.kind !== "user" || !first.text.startsWith(FORKED)) return null;
+  return first.text.slice(first.text.indexOf("\n\n") + 2);
 }
 
-/** The status line: this chat, then every chat under it with its state; the one in view marked. */
-export function StatusLine({ chat, forks, zoom, onZoom }: { chat: string; forks: Fork[]; zoom: string | null; onZoom: (chat: string | null) => void }) {
-  return (
-    <nav aria-label="Chats under this one" className="flex h-8 shrink-0 items-center gap-1 overflow-x-auto border-t border-border bg-inset px-2 text-xs">
-      <Item current={zoom === null} onClick={() => onZoom(null)}>
-        <span className="tabular-nums text-faint">0</span>
-        <span>This chat</span>
-        <span className="font-mono text-faint">#{chat.slice(0, SHORT)}</span>
-      </Item>
-      {forks.map((fork, i) => (
-        <Item key={fork.chat} current={zoom === fork.chat} onClick={() => onZoom(zoom === fork.chat ? null : fork.chat)}>
-          <span className="tabular-nums text-faint">{i + 1}</span>
-          {fork.depth > 1 ? <span className="text-faint">{"└".padStart(fork.depth - 1, " ")}</span> : null}
-          <span className="font-mono">chat#{fork.chat.slice(0, SHORT)}</span>
-          <State state={fork.state} label={stateWord(fork.state)} className={cn("text-xs", fork.open ? "" : "text-muted-foreground")} />
-        </Item>
-      ))}
-    </nav>
-  );
-}
-
-function Item({ current, onClick, children }: { current: boolean; onClick: () => void; children: ReactNode }) {
+/** A forked chat's task over its talk: one line, the whole of it on a press. */
+export function Brief({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
   return (
     <Button
-      variant="ghost"
-      size="xs"
-      onClick={onClick}
-      aria-current={current ? "true" : undefined}
-      className={cn("h-6 shrink-0 gap-2 px-2 font-normal", current ? "bg-background text-foreground shadow-card" : "text-muted-foreground")}
+      variant="secondary"
+      aria-expanded={open}
+      onClick={() => setOpen(!open)}
+      className="mt-4 h-auto max-h-[40%] w-full shrink-0 items-start justify-start gap-3 px-4 py-3 text-left text-ui font-normal text-muted-foreground"
     >
-      {children}
+      <span className={cn("min-w-0 flex-1", open ? "max-h-full overflow-y-auto break-words whitespace-pre-line" : "truncate")}>{text}</span>
+      <Icons.Disclose className={cn("mt-1 size-3.5 text-faint transition-transform motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
     </Button>
   );
 }

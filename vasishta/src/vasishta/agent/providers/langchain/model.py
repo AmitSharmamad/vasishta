@@ -17,10 +17,24 @@ MODELS = (
     "openrouter:inception/mercury-2.5",
     "ollama:lfm3:1.7b-mlx-bf16",
     "anthropic:claude-haiku-5-5",
-    "anthropic:claude-sonnet-5-5",
-    "anthropic:claude-opus-5-5",
+    "anthropic:claude-sonnet-5-6",
+    "anthropic:claude-opus-5-6",
     "anthropic:claude-fable-5-1",
 )
+
+#: The Claude models that are sent THINKING.
+CLAUDE_5_6 = ("claude-sonnet-5-6", "claude-opus-5-6")
+
+#: Medium effort. The window's fill line and a fold change what the model saw before it thought, and
+#: these models refuse such a chat unless told to drop that thinking; the beta allows the setting.
+THINKING: dict[str, object] = {
+    "effort": "medium",
+    "thinking": {
+        "type": "adaptive",
+        "block_binding": {"prefix_mismatch_behavior": "drop_block"},
+    },
+    "betas": ["thinking-binding-controls-2026-08-01"],
+}
 
 #: Sent where a key is not set: a client refuses to be built on an empty one, and the server must
 #: start without it. The provider refuses the turn.
@@ -54,6 +68,8 @@ def model(config: Config, spec: str | None = None) -> BaseChatModel:
         # The resident Ollama daemon at $OLLAMA_HOST, localhost:11434 when unset; no key.
         "ollama": {"temperature": 0},
     }
+    if name in CLAUDE_5_6:
+        given["anthropic"].update(THINKING)
     # The two settings named as None tell the type checker that a plain model comes back.
     return init_chat_model(
         name,

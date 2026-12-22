@@ -123,15 +123,18 @@ class ReadTool:
         given = Injected.model_validate(fields)
         call = read.ReadCall.model_validate(own(fields))
         user = user_of()
+        messages = await saved(self.saver, call.chat, user) if call.chat else given.messages
         if call.pointer is None:
-            messages = await saved(self.saver, call.chat, user) if call.chat else given.messages
             return answer(given.tool_call_id, read.NAME, table(messages, folds(messages)))
-        for messages in await chain(self.saver, given.messages, user):
-            found = dict(results(messages))
+        for one in await chain(self.saver, messages, user):
+            found = dict(results(one))
             if call.pointer in found:
                 text = unstamp(words(found[call.pointer].content))[1]
                 return answer(given.tool_call_id, read.NAME, text)
-        message = f"no message or result #{call.pointer} in this chat or the ones it continued from"
+        message = (
+            f"no message or result #{call.pointer} in the chat or the ones it continued from; "
+            "to read another chat's, give its chat with the pointer"
+        )
         return refused(given.tool_call_id, read.NAME, Refused(Refusal.MALFORMED_CALL, message))
 
 
