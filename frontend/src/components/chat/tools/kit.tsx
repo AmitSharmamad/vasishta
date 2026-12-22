@@ -14,6 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { sizeOf, type Attachment } from "@/lib/chat-stream";
 import { viewOf } from "@/lib/files";
 import { cn } from "@/lib/utils";
+import { FilePicture } from "@/components/os/apps/file-picture";
 import { DEFAULT_APPS, appHref, type AppView } from "@/components/os/apps/media";
 import { FileMenu, packageFor, packageHref } from "@/components/os/apps/open-with";
 import { AppIcon } from "@/components/os/apps/sandbox";
@@ -374,8 +375,8 @@ export function FileTiles({ files, onOpenFile }: { files: Attachment[]; onOpenFi
   );
 }
 
-/** The files a stretch of work made, in the talk itself: each the icon the Library
- *  gives it and its name. A click opens it in its app's window, an installed package's
+/** The files a stretch of work made, in the talk itself: each a small picture of
+ *  what is in it, as in the Library, and its name. A click opens it in its app's window, an installed package's
  *  first when it is the default for the type; a file no app opens goes to the chat's own viewer. */
 export function FileCards({ files, onOpenFile }: { files: Attachment[]; onOpenFile: (file: Attachment) => void }) {
   const go = useOpenHref();
@@ -406,12 +407,8 @@ export function FileCards({ files, onOpenFile }: { files: Attachment[]; onOpenFi
                   <span data-app-icon data-app={own.name} className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground" aria-hidden>
                     <OwnIcon name={own.name} />
                   </span>
-                ) : view ? (
-                  <AppIcon view={view} className="size-10" />
                 ) : (
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground" aria-hidden>
-                    <Glyph className="size-5" />
-                  </span>
+                  <FilePicture file={f} view={view} icon={view ? <AppIcon view={view} className="size-8" /> : <Glyph className="size-5" />} className="w-14 text-muted-foreground" />
                 )}
                 <span className="truncate">{f.name}</span>
               </Button>

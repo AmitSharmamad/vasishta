@@ -11,6 +11,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import type { NotificationRow } from "@/lib/agent";
 import { Icons } from "@/lib/icons";
+import { cn } from "@/lib/utils";
 import { EmptyState, ErrorState } from "@/components/app/empty-state";
 import { PageSection } from "@/components/app/page";
 import { RowList } from "@/components/app/row-list";
@@ -22,6 +23,20 @@ export const seconds = (iso: string): number => Math.floor(Date.parse(iso) / 100
 
 /** The chat a notification's event went to; null when its outcome was no chat's. */
 export const chatOf = (n: NotificationRow): string | null => (n.chat ? `/chat/${n.chat}` : null);
+
+/** Where a notification came from, as an app's icon: the clock's timer, the chat it ended in, or a webhook. */
+export function SourceIcon({ note, className }: { note: NotificationRow; className?: string }) {
+  const { app, Icon } = note.timer_id
+    ? { app: "clock", Icon: Icons.Timer }
+    : note.chat
+      ? { app: "chats", Icon: Icons.Chat }
+      : { app: "webhooks", Icon: Icons.Webhook };
+  return (
+    <span data-app-icon data-app={app} aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-md bg-secondary text-muted-foreground [&_svg]:size-4", className)}>
+      <Icon />
+    </span>
+  );
+}
 
 export async function markRead(id: string): Promise<void> {
   const res = await fetch(`/api/agent/notifications/${encodeURIComponent(id)}/read`, { method: "POST" });
@@ -57,7 +72,8 @@ function UnreadRow({
 }) {
   return (
     <li className="px-4 py-3 transition-colors hover:bg-wash">
-      <div className="flex items-start gap-4 max-md:flex-col">
+      <div className="flex items-start gap-4 max-md:flex-wrap">
+        <SourceIcon note={n} />
         <div className="min-w-0 flex-1">
           <Message n={n} className="text-sm text-foreground" />
           {error ? <p className="mt-1 text-ui break-words text-danger">{error}</p> : null}
@@ -86,13 +102,8 @@ function UnreadRow({
 function HistoryRow({ n }: { n: NotificationRow }) {
   return (
     <li className="flex items-center gap-4 px-4 py-2 transition-colors hover:bg-wash max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1">
-      <Message
-        n={n}
-        className="min-w-0 flex-1 truncate text-sm text-foreground max-md:basis-full max-md:line-clamp-2 max-md:whitespace-normal"
-      />
-      <span className="flex items-center gap-1 text-ui text-success" title="Read">
-        <Icons.Check className="size-4" aria-hidden /> Read
-      </span>
+      <SourceIcon note={n} />
+      <Message n={n} className="min-w-0 flex-1 truncate text-sm text-foreground max-md:line-clamp-2 max-md:whitespace-normal" />
       <LocalTime
         seconds={seconds(n.received_at)}
         relative
@@ -173,8 +184,8 @@ export function NotificationsConsole({
           title="Unread"
           actions={
             unread.length > 0 ? (
-              <Button type="button" size="sm" variant="outline" onClick={readAll} disabled={busyId != null}>
-                <Icons.Check aria-hidden /> Mark all read
+              <Button type="button" size="icon-sm" variant="ghost" onClick={readAll} disabled={busyId != null} aria-label="Mark all read" title="Mark all read" className="tap">
+                <Icons.ReadAll aria-hidden />
               </Button>
             ) : undefined
           }

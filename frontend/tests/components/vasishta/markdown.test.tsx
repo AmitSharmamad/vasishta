@@ -51,9 +51,13 @@ test("a link to a kept file goes to the agent's file route inside a chat", () =>
 });
 
 test("outside a chat a file path stays as written", () => {
-  render(<Prose source="[x](/files/a.txt) and [docs](https://example.com/docs)" />);
+  render(<Prose source="[x](/files/a.txt)" />);
   expect(screen.getByRole("link", { name: "x" }).getAttribute("href")).toBe("/files/a.txt");
-  expect(screen.getByRole("link", { name: "docs" }).getAttribute("target")).toBeNull();
+});
+
+test("a link to another site opens in a new tab, so the desktop stays", () => {
+  render(<Prose source="[docs](https://example.com/docs)" />);
+  expect(screen.getByRole("link", { name: "docs" }).getAttribute("target")).toBe("_blank");
 });
 
 test("a pointer in the text becomes a chip, but not inside code", () => {

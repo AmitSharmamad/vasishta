@@ -204,3 +204,12 @@ test("an update's page says which version is installed", async () => {
   render(<StoreApp catalog={[listed()]} />);
   await screen.findByText("You have version 1.0.0.");
 });
+
+test("an install whose answer cannot be read ends with a reason, not on Installing", async () => {
+  await installedAre([]);
+  answer("POST /marketplace/acme/file", new Response("not json"));
+  routerState.search = "open=acme";
+  render(<StoreApp catalog={[listed()]} />);
+  fireEvent.click(screen.getByRole("button", { name: "Get" }));
+  expect((await screen.findByRole("alert")).textContent).toBe("cannot reach the agent. Is it running?");
+});

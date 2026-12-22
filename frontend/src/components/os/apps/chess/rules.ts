@@ -179,10 +179,12 @@ export function play(position: Position, move: Move): Position {
   };
 }
 
-/** What makes a position the same for the repetition rule: the pieces, the side to move and the rights. */
+/** What makes a position the same for the repetition rule: the pieces, the side to move and the rights,
+ *  taking en passant only where a pawn can. */
 export function keyOf(position: Position) {
   const pieces = position.board.map((piece) => (piece ? (piece.side === "w" ? piece.kind.toUpperCase() : piece.kind) : ".")).join("");
-  return `${pieces} ${position.turn} ${position.castling} ${position.passant ?? "-"}`;
+  const takes = position.passant !== null && legal(position).some((move) => move.passant);
+  return `${pieces} ${position.turn} ${position.castling} ${takes ? position.passant : "-"}`;
 }
 
 function bare(board: (Piece | null)[]) {

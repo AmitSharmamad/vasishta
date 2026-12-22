@@ -42,6 +42,15 @@ function load(): Save {
   return fresh();
 }
 
+/** Keeps the season for the next visit. */
+function keep(save: Save) {
+  try {
+    localStorage.setItem(SAVED, JSON.stringify(save));
+  } catch {
+    // With no room to save, the race goes on.
+  }
+}
+
 export function ThrottleApp() {
   const box = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLCanvasElement>(null);
@@ -106,7 +115,7 @@ export function ThrottleApp() {
       world.sounds.length = 0;
       if (world.phase !== phase) {
         phase = world.phase;
-        if (phase === "select" || phase === "result") localStorage.setItem(SAVED, JSON.stringify(world.save));
+        if (phase === "select" || phase === "result") keep(world.save);
       }
       const p = world.player;
       const riding = world.phase === "grid" || world.phase === "race" || world.phase === "finish";

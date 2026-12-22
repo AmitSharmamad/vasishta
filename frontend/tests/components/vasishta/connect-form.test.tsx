@@ -8,7 +8,6 @@ import { answer, asked, json } from "../../fetch";
 type Shown = {
   scheme?: Scheme | null;
   credential?: "missing" | "held" | "expired";
-  registered?: boolean;
   others?: string[];
   onSaved?: () => void;
   expiresAt?: string | null;
@@ -19,7 +18,6 @@ function show(given: Shown = {}) {
     <ConnectForm
       name="github"
       scheme={given.scheme ?? null}
-      registered={given.registered ?? false}
       credential={given.credential ?? "missing"}
       others={given.others}
       onSaved={given.onSaved}
@@ -261,8 +259,40 @@ test("a service not yet connected can share another's credential", async () => {
 
 test("embedded, the form has no frame and no buttons of its own", () => {
   render(
-    <ConnectForm name="github" scheme={null} registered={false} credential="missing" embedded formId="sign-in" />,
+    <ConnectForm name="github" scheme={null} credential="missing" embedded formId="sign-in" />,
   );
   expect(screen.queryByRole("button", { name: "Connect" })).toBeNull();
   expect(document.getElementById("sign-in")?.tagName).toBe("FORM");
+});
+
+test("a save hands back what the stored scheme holds and the form does not show", async () => {
+  answer("PUT /api/agent/services/github/auth", json({}));
+  const scheme = { type: "key", place: "query", name: "key", prefix: null, allowed_hosts: ["api.example.com"] };
+  show({ scheme, credential: "held" });
+  type(/Header or parameter name/, "token");
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(sentTo("/api/agent/services/github/auth")).toEqual({ ...scheme, name: "token" }));
+});
+
+test("another type takes nothing from the stored scheme", async () => {
+  answer("PUT /api/agent/services/github/auth", json({}));
+  show({ scheme: { type: "basic", allowed_hosts: ["api.example.com"] } });
+  pick("Credential type", "None");
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(sentTo("/api/agent/services/github/auth")).toEqual({ type: "public", allowed_hosts: [] }));
+});
+
+test("a connected OAuth service asks for its app again, as a save replaces it", () => {
+  show({ scheme: { type: "oauth", token_url: "https://vendor.example/token" }, credential: "held" });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(screen.getAllByText("Required").length).toBe(2);
+  expect(asked).toEqual([]);
+});
+
+test("a new expiry needs the secret again", () => {
+  show({ scheme: { type: "key", place: "header", name: "X-Key" }, credential: "held" });
+  type("Expires", "2999-01-01T10:00");
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(screen.getByText("Enter it again to change the expiry")).toBeDefined();
+  expect(asked).toEqual([]);
 });

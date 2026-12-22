@@ -53,3 +53,9 @@ test("a file that does not load says to download it", async () => {
   render(<ChartView url={ADDRESS} title="sales.json" />);
   await screen.findByText("Could not load this chart. Download it instead.");
 });
+
+test("a chart chart.js cannot draw says so, and the window stays", async () => {
+  answer(ADDRESS, json({ type: "line", data: { datasets: [{ data: [{ x: "2026-01-01", y: 1 }] }] }, options: { scales: { x: { type: "time" } } } }));
+  render(<ChartView url={ADDRESS} title="sales.json" />);
+  await screen.findByText("chart.js could not draw this chart.");
+});

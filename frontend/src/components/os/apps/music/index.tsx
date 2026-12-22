@@ -57,6 +57,8 @@ export function MusicApp({ raw, props, files }: { raw: string | null; props: Rec
   const current: Track | null =
     at >= 0 ? all[at]! : props ? { path, label: String(props.name ?? path.split("/").pop() ?? ""), meta: "", href: "", session: null } : null;
   const [playing, setPlaying] = useState(false);
+  const [volume, setVolume] = useState(1);
+  const [muted, setMuted] = useState(false);
   const [adding, setAdding] = useState(0);
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -89,7 +91,7 @@ export function MusicApp({ raw, props, files }: { raw: string | null; props: Rec
         event.preventDefault();
         setOver(true);
       }}
-      onDragLeave={(event) => event.currentTarget === event.target && setOver(false)}
+      onDragLeave={(event) => !event.currentTarget.contains(event.relatedTarget as Node | null) && setOver(false)}
       onDrop={(event: DragEvent) => {
         event.preventDefault();
         setOver(false);
@@ -143,6 +145,10 @@ export function MusicApp({ raw, props, files }: { raw: string | null; props: Rec
             previous={at > 0 ? all[at - 1]! : null}
             next={at >= 0 && at < all.length - 1 ? all[at + 1]! : null}
             onPlaying={setPlaying}
+            volume={volume}
+            onVolume={setVolume}
+            muted={muted}
+            onMuted={setMuted}
             openChat={(session) => router.push(chatHref(session))}
             go={(href) => router.push(href)}
           />
@@ -211,6 +217,10 @@ function Player({
   previous,
   next,
   onPlaying,
+  volume,
+  onVolume,
+  muted,
+  onMuted,
   openChat,
   go,
 }: {
@@ -219,6 +229,11 @@ function Player({
   previous: Track | null;
   next: Track | null;
   onPlaying: (on: boolean) => void;
+  /** Kept by the app, so the next track plays as loud as this one. */
+  volume: number;
+  onVolume: (volume: number) => void;
+  muted: boolean;
+  onMuted: (muted: boolean) => void;
   openChat: (session: string) => void;
   go: (href: string) => void;
 }) {
@@ -227,10 +242,14 @@ function Player({
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [length, setLength] = useState(0);
-  const [volume, setVolume] = useState(1);
-  const [muted, setMuted] = useState(false);
   const url = fileUrl({ staged_file: track.path, name: "", content_type: "", bytes: 0 });
   const graph = useRef<{ ctx: AudioContext; analyser: AnalyserNode } | null>(null);
+
+  useEffect(() => {
+    if (!audio.current) return;
+    audio.current.volume = volume;
+    audio.current.muted = muted;
+  }, [volume, muted]);
 
   // The visualiser: the analyser's levels drawn as bars while the track plays.
   useEffect(() => {
@@ -358,11 +377,7 @@ function Player({
           variant="ghost"
           size="icon"
           aria-label={muted ? "Unmute" : "Mute"}
-          onClick={() => {
-            if (!audio.current) return;
-            audio.current.muted = !muted;
-            setMuted(!muted);
-          }}
+          onClick={() => onMuted(!muted)}
           className="size-8 rounded-full text-muted-foreground"
         >
           {muted || volume === 0 ? <Icons.Muted /> : <Icons.Volume />}
@@ -374,11 +389,8 @@ function Player({
           step={0.01}
           value={[muted ? 0 : volume]}
           onValueChange={([v]) => {
-            if (!audio.current) return;
-            audio.current.volume = v!;
-            audio.current.muted = false;
-            setVolume(v!);
-            setMuted(false);
+            onVolume(v!);
+            onMuted(false);
           }}
           className="h-4 flex-1 cursor-pointer"
         />

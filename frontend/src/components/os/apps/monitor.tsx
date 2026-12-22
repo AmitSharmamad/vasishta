@@ -14,6 +14,7 @@ import type { TimerRow, WebhookRow } from "@/lib/agent";
 import { followChat, listProcesses, stopChat, type ProcessRow } from "@/lib/agent-stream";
 import { addUsage, fmtTokens, hashOf, NO_USAGE, usageLine, type Usage } from "@/lib/chat-stream";
 import { cronToEnglish } from "@/lib/cron";
+import { AGAIN } from "@/lib/processes";
 import { EmptyState, ErrorState } from "@/components/app/empty-state";
 import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
@@ -37,9 +38,17 @@ function useProcesses(): [ProcessRow[] | null, Dispatch<SetStateAction<ProcessRo
         setFailed(false);
       }
     };
-    read().catch(() => {
-      if (!control.signal.aborted) setFailed(true);
-    });
+    const keepReading = async () => {
+      while (!control.signal.aborted) {
+        await read().catch(() => {
+          if (control.signal.aborted) return;
+          setProcesses(null);
+          setFailed(true);
+        });
+        await new Promise((done) => setTimeout(done, AGAIN));
+      }
+    };
+    void keepReading();
     return () => control.abort();
   }, []);
   return [processes, setProcesses, failed];
@@ -180,7 +189,7 @@ export function MonitorApp({ running }: { running: Running }) {
                   <TableRow key={t.id}>
                     <TableCell>{t.label}</TableCell>
                     <TableCell className="text-muted-foreground">Timer</TableCell>
-                    <TableCell className="text-muted-foreground">{cronToEnglish(t.config.cron)}</TableCell>
+                    <TableCell className="text-muted-foreground">{cronToEnglish(t.config.cron)} (UTC)</TableCell>
                     <TableCell>{t.config.outcome.kind}</TableCell>
                   </TableRow>
                 ))}

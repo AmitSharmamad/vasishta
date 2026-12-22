@@ -762,7 +762,9 @@ function Day({
             <p className="text-ui text-muted-foreground">
               {chats.length
                 ? `${plural(chats.length, "chat", "chats")}, ${chats[0]!.time} to ${chats.at(-1)!.time}${wrote.length ? ` · ${plural(wrote.length, "memory", "memories")} written` : ""}`
-                : "Nothing happened on this day"}
+                : wrote.length
+                  ? `${plural(wrote.length, "memory", "memories")} written`
+                  : "Nothing happened on this day"}
             </p>
           </div>
           <div className="flex items-center gap-1">

@@ -12,6 +12,7 @@ import {
   AppWindow,
   Archive,
   ArrowDown,
+  ArrowDownUp,
   ArrowDownToLine,
   ArrowLeft,
   ArrowLeftRight,
@@ -27,6 +28,7 @@ import {
   BrainCircuit,
   CalendarClock,
   Check,
+  CheckCheck,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -72,6 +74,8 @@ import {
   Inbox,
   Info,
   KeyRound,
+  LayoutGrid,
+  LayoutList,
   Library,
   ListChecks,
   ListTodo,
@@ -347,6 +351,10 @@ export const Icons = {
   Edit: Pencil,
   Delete: Trash2,
   More: Ellipsis,
+  Sort: ArrowDownUp, // the order a list is in
+  ViewGrid: LayoutGrid, // a list shown as tiles
+  ViewList: LayoutList, // a list shown as rows
+  ReadAll: CheckCheck, // every notification marked as read
   Appearance: Palette, // Settings › Appearance: mode, look, background, motion
   AppGrid: Grip, // every app, as a phone or GNOME lays them out: the dock's Apps tile
   NewChat: ChatNew, // a chat with a plus: the user's new chat and the agent's new tool alike

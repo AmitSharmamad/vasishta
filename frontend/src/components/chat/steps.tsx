@@ -44,11 +44,14 @@ import {
   type Installing,
 } from "@/lib/chat-stream";
 import { usePrefs } from "@/lib/prefs";
+import { citedAt, citedIn } from "@/lib/judge";
 import { cn } from "@/lib/utils";
 import { destOf, handOff } from "@/lib/hand-off";
 import { PointerChip, anchorId, useLitRow, usePointers } from "./pointers";
+import { JudgeRings } from "./judge";
+import { JudgeMark } from "./score";
 import { InputBand, RequestCard, Segments } from "./request";
-import { ToolGlyph } from "./tool-icons";
+import { CallGlyph } from "./tool-icons";
 import { FromStep, Node, TimeBar, useWork } from "./rail";
 import { Clamp, outcomeOf, readResponse } from "./responses";
 
@@ -134,6 +137,7 @@ export const Step = memo(function Step({
     (own.some((l) => l.from === hovered) || (work?.links.get(hovered) ?? []).some((l) => l.from === entry)));
   const number = work?.order.get(entry) ?? (hash !== null ? (work?.numbers.get(hash) ?? null) : null);
   const cited = [...new Set([...refs, ...targets])];
+  const judged = citedIn(entry);
   // A fold's row counts the steps its block hides now — none once it is unfolded.
   const hides = entry.name === "fold" && hash !== null ? [...hidden.values()].filter((f) => f.block === hash).length : 0;
   const outcome = pending ? "" : hides ? `${hides} folded` : outcomeOf(entry.name, body, failed);
@@ -226,12 +230,13 @@ export const Step = memo(function Step({
             <Node state={running ? "running" : failed ? "failed" : "idle"}>
               {running ? (
                 <>
-                  <ToolGlyph name={entry.name} className="size-3 shrink-0 text-foreground" />
+                  <CallGlyph name={entry.name} args={entry.args} className="size-3 shrink-0 text-foreground" />
                   <span className="sr-only">running</span>
                 </>
               ) : (
-                <ToolGlyph
+                <CallGlyph
                   name={entry.name}
+                  args={entry.args}
                   className={cn(
                     "size-3 shrink-0",
                     failed ? "text-danger" : "text-muted-foreground",
@@ -297,37 +302,14 @@ export const Step = memo(function Step({
               ) : (
                 <span key={outcome} className={cn("inline-flex min-w-0 items-center gap-1", watched && "swap-in")}>
                   <span className={cn("truncate", failed && "text-danger")}>{outcome}</span>
-                  {/* What the judge said of the citation: the documentation supports the reason, or not. */}
-                  {entry.judgment && entry.judgment.support !== "unjudged" ? (
-                    <span className="shrink-0 text-faint" title="the judge's word on the cited documentation">
-                      · {entry.judgment.support.replace("_", " ")} {entry.judgment.probability.toFixed(2)}
-                    </span>
-                  ) : null}
-                  {/* The judge's word on each document, when the call cited more than one. */}
-                  {entry.judgment && Object.keys(entry.judgment.documents ?? {}).length > 1
-                    ? Object.entries(entry.judgment.documents ?? {}).map(([pointer, told]) => (
-                        <span key={pointer} className={cn("shrink-0", told.support === "does_not" ? "text-danger" : "text-faint")} title={`${pointer}: the judge's word on this document`}>
-                          · {pointer} {told.support.replace("_", " ")} {told.probability.toFixed(2)}
-                        </span>
-                      ))
-                    : null}
-                  {/* The reason graded against the call: saying one thing and doing another shows here. */}
-                  {entry.judgment?.reason && entry.judgment.reason !== "unjudged" ? (
-                    <span className={cn("shrink-0", entry.judgment.reason === "fails" ? "text-danger" : "text-faint")} title="the judge's word on the reason: does it say what the call does">
-                      · reason {entry.judgment.reason}
-                      {entry.judgment.reason_strength != null ? ` ${entry.judgment.reason_strength.toFixed(2)}` : ""}
-                    </span>
-                  ) : null}
-                  {/* Each other citation's answer: the question it took, and whether it held. */}
-                  {(entry.judgment?.links ?? [])
-                    .filter((l) => l.answer !== "unjudged")
-                    .map((l) => (
-                      <span key={`${l.question}:${l.pointer}`} className="shrink-0 text-faint" title={`${l.pointer}: ${l.question}`}>
-                        · {l.question} {l.answer}
-                      </span>
-                    ))}
                 </span>
               )}
+              {judged.length && !expanded ? (
+                <>
+                  <Dot />
+                  <JudgeMark cited={judged} />
+                </>
+              ) : null}
               {took ? (
                 <>
                   <Dot />
@@ -348,13 +330,14 @@ export const Step = memo(function Step({
                     </span>
                   ))
                 : null}
-              {!agent && cited.length > 0 ? (
+              {/* Open, the rings already show what was cited. */}
+              {!agent && cited.length > 0 && !(expanded && judged.length) ? (
                 <>
                   <Dot />
                   <span className="flex shrink-0 items-center gap-1 text-faint">
                     from
                     {cited.map((r) => (
-                      <FromStep key={r} pointer={r} links={entry.judgment?.links} />
+                      <FromStep key={r} pointer={r} cited={citedAt(judged, r)} />
                     ))}
                   </span>
                 </>
@@ -392,6 +375,7 @@ export const Step = memo(function Step({
         // The card hangs under its own sentence: 32px in (the node and its
         // gap), 4px below the row, 12px before the next.
         <div className="unfold mt-1 mb-3 ml-8 overflow-hidden rounded-lg border border-border bg-card shadow-card">
+          {judged.length ? <JudgeRings cited={judged} className="border-b border-border" /> : null}
           {/* The input, as the channel would show it — or, for the agent, the
               call as the model made it. */}
           {agent ? (
@@ -401,7 +385,7 @@ export const Step = memo(function Step({
               </pre>
             </InputBand>
           ) : (
-            <RequestCard name={entry.name} args={entry.args} curl={entry.curl} />
+            <RequestCard name={entry.name} args={judged.length ? withoutCited(entry.args) : entry.args} curl={entry.curl} />
           )}
           {/* The output band: the verdict in the channel's words and its size;
               at the right the views it reads in, copy, and the result's
@@ -493,4 +477,9 @@ function Dot() {
       ·
     </span>
   );
+}
+
+/** A judged call's arguments without its reason and citations: the row and the rings say them. */
+function withoutCited(args: unknown) {
+  return Object.fromEntries(Object.entries(argsOf(args)).filter(([name]) => name !== "reason" && name !== "citations"));
 }

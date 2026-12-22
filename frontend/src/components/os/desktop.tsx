@@ -386,6 +386,7 @@ export function Desktop({
     setWins(minimised);
   }, [wins, space, go]);
   useEffect(() => {
+    if (locked) return;
     // The desktop's shortcuts, from the one list (lib/shortcuts.ts), each asked at the press
     // whether it's on: the app's own (Settings, New chat, Manual) open here, as windows or a
     // fresh chat; the apps follow the dock's order (Alt 1…3, Alt 0 all of them).
@@ -453,7 +454,7 @@ export function Desktop({
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
     };
-  }, [go, newChat, router]);
+  }, [go, locked, newChat, router]);
 
   /** A right click on the ground itself, never on what the chat holds. */
   const bare = (target: Element) => !target.closest("a, button, pre, code, [data-os-window], [data-os-dock]");
@@ -704,7 +705,13 @@ export function Desktop({
           size="sm"
           onClick={() => {
             if (tucked && pauses.some((one) => one.key === tucked)) return setTucked(null);
-            home();
+            // A question in a chat's own window is there, not on the desktop.
+            const key = waiting.closest("[data-window-key]")?.getAttribute("data-window-key");
+            const holding = wins.find((w) => w.key === key);
+            if (holding) {
+              setSpace(holding.space);
+              focus(holding.id);
+            } else home();
             waiting.scrollIntoView({ behavior: "smooth", block: "center" });
           }}
           className="gate-arrive ml-1 h-7 shrink-0 rounded-full border border-accent/50 bg-accent/10 px-3 text-foreground hover:bg-accent/15"
@@ -1201,7 +1208,7 @@ function AppGrid({ more, onOpen, onFresh, onClose }: { more: App[]; onOpen: (hre
                 { label: "New window", onSelect: () => onFresh(href) },
                 // An installed package leaves from the installer's window, which shows what goes with it.
                 ...(appOf(href).startsWith("apps/")
-                  ? ["rule" as const, { label: "Uninstall…", danger: true, onSelect: () => onOpen(`/installer?remove=${encodeURIComponent(label)}`) }]
+                  ? ["rule" as const, { label: "Uninstall…", danger: true, onSelect: () => onOpen(`/installer?remove=${href.slice("/apps/".length)}`) }]
                   : []),
               ]}
             >

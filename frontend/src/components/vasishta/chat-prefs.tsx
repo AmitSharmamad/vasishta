@@ -27,6 +27,7 @@ function Row({
 }: {
   id: string;
   label: string;
+  /** What the switch does, told on hover and to a screen reader; on the page on a touch screen, and when it can't be moved. */
   description: string;
   checked: boolean;
   onChange: (on: boolean) => void;
@@ -36,6 +37,7 @@ function Row({
 }) {
   return (
     <div
+      title={description}
       className="flex items-center justify-between gap-4 py-3"
       onMouseEnter={() => onPoint(true)}
       onMouseLeave={() => onPoint(false)}
@@ -44,7 +46,7 @@ function Row({
     >
       <div className="min-w-0">
         <Label htmlFor={id}>{label}</Label>
-        <p id={`${id}-hint`} className="mt-1 text-ui text-muted-foreground">
+        <p id={`${id}-hint`} className={disabled ? "mt-1 text-ui text-muted-foreground" : "sr-only text-ui text-muted-foreground [@media(hover:none)]:not-sr-only [@media(hover:none)]:mt-1"}>
           {description}
         </p>
       </div>

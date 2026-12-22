@@ -107,6 +107,8 @@ export function SudokuApp() {
   };
 
   const onKey = (event: React.KeyboardEvent) => {
+    // A key in the New puzzle menu, which React bubbles here though it is drawn elsewhere.
+    if (!event.currentTarget.contains(event.target as Node)) return;
     if (event.altKey || event.metaKey || event.ctrlKey) return;
     const move: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
     if (move[event.key]) {
@@ -124,140 +126,142 @@ export function SudokuApp() {
   const focusDigit = picked !== null ? grid[picked] : 0;
 
   return (
-    <div
-      ref={box}
-      tabIndex={0}
-      onKeyDown={onKey}
-      className="@container flex h-full w-full flex-col gap-4 overflow-hidden bg-canvas p-4 outline-none @2xl:flex-row"
-      aria-label="Sudoku"
-      role="application"
-    >
-      <div className="relative min-h-0 min-w-0 flex-1" style={{ containerType: "size" }}>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div
-            role="grid"
-            aria-label="Sudoku grid"
-            className="relative grid grid-cols-3 grid-rows-3 gap-1 overflow-hidden rounded-md border-2 border-dim bg-dim"
-            style={{ width: "min(100cqw, 100cqh)", aspectRatio: "1" }}
-          >
-            {DIGITS.map((b) => (
-              <div key={b} className="grid grid-cols-3 grid-rows-3 gap-px bg-line/40">
-                {DIGITS.map((i) => {
-                  const cell = (Math.floor((b - 1) / 3) * 3 + Math.floor((i - 1) / 3)) * 9 + ((b - 1) % 3) * 3 + ((i - 1) % 3);
-                  const digit = grid[cell];
-                  const given = Boolean(game?.givens[cell]);
-                  const near = picked !== null && (rowOf(cell) === rowOf(picked) || colOf(cell) === colOf(picked) || boxOf(cell) === boxOf(picked));
-                  const same = focusDigit > 0 && digit === focusDigit;
-                  return (
-                    <div
-                      key={cell}
-                      role="gridcell"
-                      aria-label={`Row ${rowOf(cell) + 1}, column ${colOf(cell) + 1}, ${digit || "empty"}${given ? ", given" : ""}`}
-                      aria-selected={picked === cell}
-                      onClick={() => {
-                        setPicked(cell);
-                        box.current?.focus({ preventScroll: true });
-                      }}
-                      className={cn(
-                        "relative flex cursor-pointer items-center justify-center bg-card select-none",
-                        near && "bg-wash",
-                        same && "bg-info/20",
-                        picked === cell && "bg-info/35",
-                      )}
-                      style={{ containerType: "inline-size" }}
-                    >
-                      {digit ? (
-                        <span
-                          className={cn("leading-none tabular-nums", given ? "font-semibold text-ink" : "text-info", clashing.has(cell) && "text-danger")}
-                          style={{ fontSize: "62cqw" }}
-                        >
-                          {digit}
-                        </span>
-                      ) : (
-                        marks.notes[cell] > 0 && (
-                          <span className="grid h-full w-full grid-cols-3 grid-rows-3 p-[6%] text-dim" style={{ fontSize: "24cqw" }}>
-                            {DIGITS.map((d) => (
-                              <span key={d} className={cn("flex items-center justify-center leading-none", focusDigit === d && "font-semibold text-info")}>
-                                {marks.notes[cell] & (1 << d) ? d : ""}
-                              </span>
-                            ))}
+    <div className="@container h-full w-full">
+      <div
+        ref={box}
+        tabIndex={0}
+        onKeyDown={onKey}
+        className="flex h-full w-full flex-col gap-4 overflow-hidden bg-canvas p-4 outline-none @2xl:flex-row"
+        aria-label="Sudoku"
+        role="application"
+      >
+        <div className="relative min-h-0 min-w-0 flex-1" style={{ containerType: "size" }}>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div
+              role="grid"
+              aria-label="Sudoku grid"
+              className="relative grid grid-cols-3 grid-rows-3 gap-1 overflow-hidden rounded-md border-2 border-dim bg-dim"
+              style={{ width: "min(100cqw, 100cqh)", aspectRatio: "1" }}
+            >
+              {DIGITS.map((b) => (
+                <div key={b} className="grid grid-cols-3 grid-rows-3 gap-px bg-line/40">
+                  {DIGITS.map((i) => {
+                    const cell = (Math.floor((b - 1) / 3) * 3 + Math.floor((i - 1) / 3)) * 9 + ((b - 1) % 3) * 3 + ((i - 1) % 3);
+                    const digit = grid[cell];
+                    const given = Boolean(game?.givens[cell]);
+                    const near = picked !== null && (rowOf(cell) === rowOf(picked) || colOf(cell) === colOf(picked) || boxOf(cell) === boxOf(picked));
+                    const same = focusDigit > 0 && digit === focusDigit;
+                    return (
+                      <div
+                        key={cell}
+                        role="gridcell"
+                        aria-label={`Row ${rowOf(cell) + 1}, column ${colOf(cell) + 1}, ${digit || "empty"}${given ? ", given" : ""}`}
+                        aria-selected={picked === cell}
+                        onClick={() => {
+                          setPicked(cell);
+                          box.current?.focus({ preventScroll: true });
+                        }}
+                        className={cn(
+                          "relative flex cursor-pointer items-center justify-center bg-card select-none",
+                          near && "bg-wash",
+                          same && "bg-info/20",
+                          picked === cell && "bg-info/35",
+                        )}
+                        style={{ containerType: "inline-size" }}
+                      >
+                        {digit ? (
+                          <span
+                            className={cn("leading-none tabular-nums", given ? "font-semibold text-ink" : "text-info", clashing.has(cell) && "text-danger")}
+                            style={{ fontSize: "62cqw" }}
+                          >
+                            {digit}
                           </span>
-                        )
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-            {solved && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-canvas/80 rise">
-                <p className="text-xl font-semibold text-success">Solved in {clock(seconds)}</p>
-                <Button size="sm" onClick={() => game && begin(game.level)}>
-                  New puzzle
-                </Button>
-              </div>
-            )}
+                        ) : (
+                          marks.notes[cell] > 0 && (
+                            <span className="grid h-full w-full grid-cols-3 grid-rows-3 p-[6%] text-dim" style={{ fontSize: "24cqw" }}>
+                              {DIGITS.map((d) => (
+                                <span key={d} className={cn("flex items-center justify-center leading-none", focusDigit === d && "font-semibold text-info")}>
+                                  {marks.notes[cell] & (1 << d) ? d : ""}
+                                </span>
+                              ))}
+                            </span>
+                          )
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+              {solved && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-canvas/80 rise">
+                  <p className="text-xl font-semibold text-success">Solved in {clock(seconds)}</p>
+                  <Button size="sm" onClick={() => game && begin(game.level)}>
+                    New puzzle
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
+
+        <aside className="flex shrink-0 flex-col gap-4 @2xl:w-64 @2xl:justify-center">
+          <div className="flex items-center justify-between">
+            <span className="text-ui text-dim">{game ? LEVELS[game.level] : "Making a puzzle…"}</span>
+            <span className="text-read font-medium text-ink tabular-nums" aria-label="Time">
+              {clock(seconds)}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-9 gap-2 @2xl:grid-cols-3">
+            {DIGITS.map((digit) => {
+              const done = placed(digit) >= 9;
+              return (
+                <Button
+                  key={digit}
+                  variant="secondary"
+                  className="h-11 flex-col gap-0 px-0 @2xl:h-14"
+                  disabled={done || solved}
+                  aria-label={noting ? `Note ${digit}` : `Write ${digit}`}
+                  onClick={() => write(digit)}
+                >
+                  <span className="text-lg leading-none font-semibold">{digit}</span>
+                  <span className="text-xs leading-none text-dim tabular-nums">{9 - placed(digit)}</span>
+                </Button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-4 gap-2 @2xl:grid-cols-2">
+            <Button variant={noting ? "default" : "outline"} size="sm" aria-pressed={noting} onClick={() => setNoting((n) => !n)}>
+              Notes {noting ? "on" : "off"}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => write(0)} disabled={picked === null || Boolean(game?.givens[picked])}>
+              Erase
+            </Button>
+            <Button variant="outline" size="sm" onClick={undo} disabled={!past.length}>
+              Undo
+            </Button>
+            <Button variant="outline" size="sm" onClick={hint} disabled={!game || solved}>
+              Hint
+            </Button>
+          </div>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="sm">New puzzle</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuRadioGroup value={game?.level ?? "easy"} onValueChange={(value) => begin(value as Level)}>
+                {(Object.keys(LEVELS) as Level[]).map((level) => (
+                  <DropdownMenuRadioItem key={level} value={level}>
+                    {LEVELS[level]}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </aside>
       </div>
-
-      <aside className="flex shrink-0 flex-col gap-4 @2xl:w-64 @2xl:justify-center">
-        <div className="flex items-center justify-between">
-          <span className="text-ui text-dim">{game ? LEVELS[game.level] : "Making a puzzle…"}</span>
-          <span className="text-read font-medium text-ink tabular-nums" aria-label="Time">
-            {clock(seconds)}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-9 gap-2 @2xl:grid-cols-3">
-          {DIGITS.map((digit) => {
-            const done = placed(digit) >= 9;
-            return (
-              <Button
-                key={digit}
-                variant="secondary"
-                className="h-11 flex-col gap-0 px-0 @2xl:h-14"
-                disabled={done || solved}
-                aria-label={noting ? `Note ${digit}` : `Write ${digit}`}
-                onClick={() => write(digit)}
-              >
-                <span className="text-lg leading-none font-semibold">{digit}</span>
-                <span className="text-xs leading-none text-dim tabular-nums">{9 - placed(digit)}</span>
-              </Button>
-            );
-          })}
-        </div>
-
-        <div className="grid grid-cols-4 gap-2 @2xl:grid-cols-2">
-          <Button variant={noting ? "default" : "outline"} size="sm" aria-pressed={noting} onClick={() => setNoting((n) => !n)}>
-            Notes {noting ? "on" : "off"}
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => write(0)} disabled={picked === null || Boolean(game?.givens[picked])}>
-            Erase
-          </Button>
-          <Button variant="outline" size="sm" onClick={undo} disabled={!past.length}>
-            Undo
-          </Button>
-          <Button variant="outline" size="sm" onClick={hint} disabled={!game || solved}>
-            Hint
-          </Button>
-        </div>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="sm">New puzzle</Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuRadioGroup value={game?.level ?? "easy"} onValueChange={(value) => begin(value as Level)}>
-              {(Object.keys(LEVELS) as Level[]).map((level) => (
-                <DropdownMenuRadioItem key={level} value={level}>
-                  {LEVELS[level]}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </aside>
     </div>
   );
 }

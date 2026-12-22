@@ -283,6 +283,13 @@ test("the lock key locks the desktop", () => {
   expect(screen.getByRole("dialog", { name: "Locked" })).toBeTruthy();
 });
 
+test("while locked no shortcut reaches the desktop behind", () => {
+  renderDesktop();
+  press({ key: "l", metaKey: true });
+  press({ key: "k", ctrlKey: true });
+  expect(screen.queryByRole("combobox")).toBeNull();
+});
+
 test("the system menu locks, closes every window and opens About", async () => {
   renderDesktop();
   follow("/nowhere");

@@ -55,8 +55,16 @@ test("a read notification opens Notifications without marking it again", async (
   const opened = openClock();
   fireEvent.click(await screen.findByRole("button", { name: /message 1/ }));
   expect(asked.some((call) => call.method === "POST")).toBe(false);
-  fireEvent.click(screen.getByRole("button", { name: "All notifications" }));
-  expect(opened).toEqual(["/admin/notifications", "/admin/notifications"]);
+  expect(opened).toEqual(["/admin/notifications"]);
+});
+
+test("opening a page from the menu closes it", async () => {
+  answer("GET /notifications/all", json([]));
+  answer("GET /timers", json([]));
+  const opened = openClock();
+  fireEvent.click(await screen.findByRole("button", { name: "All notifications" }));
+  expect(opened).toEqual(["/admin/notifications"]);
+  await waitFor(() => expect(screen.queryByRole("button", { name: "All notifications" })).toBeNull());
 });
 
 test("a timer opens its own page", async () => {
@@ -71,4 +79,13 @@ test("with the server away the day is empty: all caught up, no timers", async ()
   openClock();
   await waitFor(() => expect(screen.getByText("You’re all caught up")).toBeTruthy());
   expect(screen.getByText("None set")).toBeTruthy();
+});
+
+test("each notification wears the icon of where it came from: the clock, a chat or a webhook", async () => {
+  answer("GET /notifications/all", json([note("1", 0, { timer_id: "t1", chat: "c1" }), note("2", 5, { chat: "c1" }), note("3", 9)]));
+  answer("GET /timers", json([]));
+  openClock();
+  await screen.findByText("message 3");
+  const icons = [...document.querySelectorAll("[data-app-icon]")].map((icon) => icon.getAttribute("data-app"));
+  expect(icons).toEqual(["clock", "chats", "webhooks"]);
 });

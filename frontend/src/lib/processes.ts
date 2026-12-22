@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 import { listProcesses, type ProcessRow } from "./agent-stream";
 
 /** How long to wait before reading again when the stream broke, in ms: a server restarting. */
-const AGAIN = 2000;
+export const AGAIN = 2000;
 const NONE: ProcessRow[] = [];
 
 const store: { rows: ProcessRow[]; control: AbortController | null } = { rows: NONE, control: null };

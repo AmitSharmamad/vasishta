@@ -1,11 +1,13 @@
 """One pinned decision over a situation and candidate memories: how much each should steer."""
 
+from collections.abc import Mapping
 from typing import Literal
 
-from pydantic import BaseModel
-from typesafe_sdk import AsyncTypeSafeClient, JSONValue, Noul, NoulAnswer, Question, TypeSafeError
+from langchain_core.decisions import Noul, NoulAnswer, Question
+from pydantic import BaseModel, JsonValue
 
 from vasishta.config import Judge
+from vasishta.kernel.judge import judge
 from vasishta.kernel.memory.memory import Memory
 from vasishta.pointers import short
 
@@ -39,12 +41,12 @@ class Judgment(BaseModel):
 UNJUDGED = Judgment(strength=None)
 
 
-def candidate(memory: Memory) -> dict[str, JSONValue | None]:
+def candidate(memory: Memory) -> dict[str, JsonValue]:
     """A candidate as the judge sees it: its id, its kind and its body."""
     return {"id": short(memory.id), "kind": memory.kind, "body": memory.body}
 
 
-def read(answers: dict[str, object], candidates: list[Memory]) -> dict[str, Judgment]:
+def read(answers: Mapping[str, object], candidates: list[Memory]) -> dict[str, Judgment]:
     """One judgment per candidate by its id; a missing or odd answer leaves that one unjudged."""
     out: dict[str, Judgment] = {}
     for memory in candidates:
@@ -56,13 +58,12 @@ def read(answers: dict[str, object], candidates: list[Memory]) -> dict[str, Judg
 
 
 async def judged(
-    judge: Judge | None, situation: Situation, candidates: list[Memory]
+    pinned: Judge | None, situation: Situation, candidates: list[Memory]
 ) -> dict[str, Judgment]:
     """One call, one question per candidate; no judge, no key or no answer leaves all unjudged."""
-    unjudged = {short(m.id): UNJUDGED for m in candidates}
-    if not candidates or judge is None or judge.key is None:
-        return unjudged
-    state: dict[str, JSONValue] = {
+    if not candidates:
+        return {}
+    state: dict[str, JsonValue] = {
         "task": situation.task,
         "observed": [{"text": text, "reason": reason} for text, reason in situation.observed],
         "present": [{"id": name, "body": body} for name, body in situation.present],
@@ -71,15 +72,4 @@ async def judged(
     questions: dict[str, Question] = {
         short(m.id): Noul(instructions=NEEDED.format(id=short(m.id))) for m in candidates
     }
-    client = AsyncTypeSafeClient(
-        api_key=judge.key.get_secret_value(),
-        model=judge.model,
-        base_url=str(judge.url),
-        timeout=judge.timeout_s,
-    )
-    try:
-        async with client:
-            answered = await client.system_one(state, questions)
-    except TypeSafeError:
-        answered = None
-    return unjudged if answered is None else read(dict(answered.answers), candidates)
+    return read(await judge.judged(pinned, state, questions), candidates)

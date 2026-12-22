@@ -196,7 +196,6 @@ export function SignInCard({
         <ConnectForm
           name={entry.service}
           scheme={scheme}
-          registered={standing.registered}
           credential={standing.credential}
           expiresAt={standing.expires_at}
           others={others}

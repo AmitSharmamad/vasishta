@@ -700,3 +700,8 @@
     display: none;
   }
 }
+/* Settings › Motion › Reduce, as the system's reduced motion above: with no animation to end it, the band or the shutter would stay. */
+:root[data-motion="reduce"] [data-os-window][data-agent-seeing]::before,
+:root[data-motion="reduce"] [data-os-window][data-agent-picture]::before {
+  display: none;
+}

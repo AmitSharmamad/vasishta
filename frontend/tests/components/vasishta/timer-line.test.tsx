@@ -15,8 +15,8 @@ test("each kind of fire says what it does", () => {
   expect(firesDoes("webhook")).toBe("starts a webhook");
 });
 
-test("a schedule with a plain reading is said in words", () => {
-  expect(firesWhen(timer("0 9 * * *", "notify"))).toBe(`${cronToEnglish("0 9 * * *")} · notifies you`);
+test("a schedule with a plain reading is said in words, in UTC", () => {
+  expect(firesWhen(timer("0 9 * * *", "notify"))).toBe(`${cronToEnglish("0 9 * * *")} (UTC) · notifies you`);
 });
 
 test("a schedule nobody reads is given as written, in UTC", () => {

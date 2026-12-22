@@ -429,7 +429,7 @@ export function OsWindow({
         <div
           data-os-titlebar
           onPointerDown={docked || tiles ? undefined : drag}
-          onDoubleClick={() => setSnap(snap === "max" ? "free" : "max")}
+          onDoubleClick={(event) => !(event.target as Element).closest("button, a") && setSnap(snap === "max" ? "free" : "max")}
           className={cn(
             "grid h-10 shrink-0 cursor-grab grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 shadow-bar select-none active:cursor-grabbing",
             focused ? "bg-popover" : "bg-card",
@@ -469,12 +469,18 @@ export function OsWindow({
             {docked && (taken || agent !== "done") ? (
               <span data-agent-buttons className="mr-1 flex items-center gap-2 text-ui whitespace-nowrap" aria-live="polite">
                 {taken ? null : <Icons.Rings aria-hidden className={cn("size-4", agent === "waiting" ? "text-accent" : "agent-breathe text-(--agent)")} />}
-                <span className={cn("max-md:hidden", agent === "waiting" && !taken ? "text-accent" : "text-muted-foreground")}>
+                <span className={cn("max-md:hidden", agent === "waiting" && !taken ? "text-accent" : "text-muted-foreground", agent === "working" && !taken && "sr-only")}>
                   {taken ? "You have it" : agent === "waiting" ? "Waiting for you" : "Vasishta is working"}
                 </span>
-                <Button variant={taken ? "default" : "outline"} size="xs" onClick={taken ? onGive : onStop}>
-                  {taken ? "Give back" : "Stop"}
-                </Button>
+                {taken ? (
+                  <Button size="xs" onClick={onGive}>
+                    Give back
+                  </Button>
+                ) : (
+                  <Button variant="outline" size="icon-xs" aria-label="Stop" title="Stop" onClick={onStop} className="tap">
+                    <Icons.Stop />
+                  </Button>
+                )}
               </span>
             ) : null}
             {/* The agent's mark, on a window of the user's while it is lit in it (atty/listen.ts). */}

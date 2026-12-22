@@ -6,26 +6,17 @@ Each cited document takes two questions of its own; every other citation one by 
 from collections.abc import Mapping
 from typing import Literal
 
-from pydantic import BaseModel
-from typesafe_sdk import (
-    AsyncTypeSafeClient,
-    Choice,
-    ChoiceAnswer,
-    JSONValue,
-    Noul,
-    NoulAnswer,
-    Question,
-    SystemOneResponse,
-    TypeSafeError,
-)
+from langchain_core.decisions import Choice, ChoiceAnswer, Noul, NoulAnswer, Question
+from pydantic import BaseModel, JsonValue
 
 from vasishta.config import Judge
 from vasishta.kernel.citation.check import Cited, Document
+from vasishta.kernel.judge import judge
 from vasishta.pointers import shown
 
 Support = Literal["supports", "partly", "does_not", "cannot_tell", "unjudged"]
 #: Described options, and a way out: the model answers with confidence even when the text is silent.
-SUPPORT = {
+SUPPORT: dict[str, JsonValue] = {
     "supports": "the document describes how to do what the reason says",
     "partly": "it describes part of it, or another way of doing it",
     "does_not": "it describes something else",
@@ -183,9 +174,8 @@ def weakest(words: Mapping[str, Told]) -> Told:
     return least.model_copy(update={"arguments_follow": lowest})
 
 
-def read(answered: SystemOneResponse, cited: list[Cited]) -> Judgment:
+def read(answers: Mapping[str, object], cited: list[Cited]) -> Judgment:
     """The answers as one judgment; an answer of another shape leaves that question unjudged."""
-    answers = dict(answered.answers)
     links = [linked(one, answers) for one in unjudged(cited).links]
     judgment = UNJUDGED.model_copy(update={"links": links})
     said = answers.get("reason")
@@ -199,17 +189,22 @@ def read(answered: SystemOneResponse, cited: list[Cited]) -> Judgment:
 
 
 def denied(judgment: Judgment) -> str | None:
-    """Why a world change may not run: its reason does not say what it does, or every ask failed."""
+    """Why a world change may not run.
+
+    Its reason does not say what it does, no cited document describes it, or every ask failed.
+    """
     if judgment.reason == "fails":
         return "your reason does not say what this call does"
+    words = judgment.documents.values()
+    if words and all(one.support == "does_not" for one in words):
+        return "no document you cited describes this call: cite the one that does"
     asking = [one for one in judgment.links if one.question in ASKING]
-    if not asking or any(one.answer != "fails" for one in asking):
-        return None
-    return f"{asking[0].pointer} does not ask for this call: ask the user"
+    unasked = bool(asking) and all(one.answer == "fails" for one in asking)
+    return f"{asking[0].pointer} does not ask for this call: ask the user" if unasked else None
 
 
 async def judged(
-    judge: Judge | None,
+    pinned: Judge | None,
     reason: str,
     call: BaseModel,
     documents: list[Document],
@@ -217,10 +212,9 @@ async def judged(
 ) -> Judgment:
     """One call to the judge for all that is cited; no judge, key or answer leaves it unjudged."""
     asked = {**documented(cited), **questions(cited)}
-    if not asked or judge is None or judge.key is None:
+    if not asked:
         return unjudged(cited)
-    asked = {**asked, **REASON}
-    state: dict[str, JSONValue] = {
+    state: dict[str, JsonValue] = {
         "reason": reason,
         "call": call.model_dump(mode="json"),
         "documents": [
@@ -228,15 +222,4 @@ async def judged(
         ],
         "cited": [{"pointer": c.pointer, "names": c.role, "text": c.text} for c in cited],
     }
-    client = AsyncTypeSafeClient(
-        api_key=judge.key.get_secret_value(),
-        model=judge.model,
-        base_url=str(judge.url),
-        timeout=judge.timeout_s,
-    )
-    try:
-        async with client:
-            answered = await client.system_one(state, asked)
-    except TypeSafeError:
-        return unjudged(cited)
-    return read(answered, cited)
+    return read(await judge.judged(pinned, state, {**asked, **REASON}), cited)

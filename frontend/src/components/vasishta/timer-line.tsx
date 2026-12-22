@@ -11,5 +11,5 @@ export function firesDoes(kind: string): string {
 export function firesWhen(timer: TimerRow): string {
   const cron = timer.config.cron;
   const when = cronToEnglish(cron);
-  return `${when === cron ? `at ${cron} (UTC)` : when} · ${firesDoes(timer.config.outcome.kind)}`;
+  return `${when === cron ? `at ${cron}` : when} (UTC) · ${firesDoes(timer.config.outcome.kind)}`;
 }

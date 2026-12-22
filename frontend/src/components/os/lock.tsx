@@ -14,6 +14,7 @@ import { usePrefs } from "@/lib/prefs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SourceIcon } from "@/components/vasishta/notifications-console";
 import { SignInFields } from "@/components/vasishta/sign-in";
 import { useDesktopLook } from "./look";
 
@@ -27,7 +28,12 @@ export function LockScreen({ who, username, onUnlock }: { who: string | null; us
   const [, startReading] = useTransition();
 
   useEffect(() => {
-    startReading(async () => setNotes((await today()).notes.filter((n) => !n.read_at).slice(0, 3)));
+    // What was typed in stays behind the lock, so no key lands in it.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    startReading(async () => {
+      const day = await today().catch(() => null);
+      if (day) setNotes(day.notes.filter((n) => !n.read_at).slice(0, 3));
+    });
     const wake = (event: KeyboardEvent) => {
       if (event.key !== "Escape") setAsking(true);
     };
@@ -43,18 +49,18 @@ export function LockScreen({ who, username, onUnlock }: { who: string | null; us
         <>
           <Time />
           {notes.length ? (
-            <ul className="mt-12 flex w-96 flex-col gap-2">
+            <ul className="mt-12 flex w-96 max-w-[calc(100%-2rem)] flex-col gap-2">
               {notes.map((note) => (
                 <li key={note.id} className="flex items-center gap-2 rounded-xl bg-card p-3 text-ui shadow-card">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-md bg-secondary text-muted-foreground">
-                    <Icons.Notifications />
-                  </span>
+                  <SourceIcon note={note} />
                   <span className="line-clamp-2">{note.message}</span>
                 </li>
               ))}
             </ul>
           ) : null}
-          <p className="absolute bottom-11 text-ui text-faint">Click or press any key to unlock</p>
+          <span role="img" aria-label="Click or press any key to unlock" title="Click or press any key to unlock" className="absolute bottom-11 text-faint">
+            <Icons.Locked />
+          </span>
         </>
       )}
     </div>
@@ -93,7 +99,7 @@ function Unlock({ who, username, onUnlock }: { who: string | null; username: str
             Unlock
           </Button>
         </div>
-        {error ? <p className="text-ui text-danger">{error}</p> : null}
+        {error ? <p role="alert" className="text-ui text-danger">{error}</p> : null}
       </form>
     </Door>
   );

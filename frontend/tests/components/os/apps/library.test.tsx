@@ -28,7 +28,7 @@ test("Gallery shows its images and PDFs as tiles, with what chats opened first",
   render(<MediaLibrary app="/gallery" files={FILES} played={PLAYED} />);
   const recent = screen.getByRole("region", { name: "Opened from chats" });
   expect(within(recent).getByText("A dog")).toBeTruthy();
-  expect(within(sandbox()).getByText("PNG · 2.0 KB")).toBeTruthy();
+  expect(within(sandbox()).getByTitle("PNG · 2.0 KB")).toBeTruthy();
   expect(within(sandbox()).getByText("report.pdf")).toBeTruthy();
   expect(within(sandbox()).queryByText("clip.mp4")).toBeNull();
   expect(within(sandbox()).queryByText("notes.txt")).toBeNull();

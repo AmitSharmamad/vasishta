@@ -121,10 +121,9 @@ export function NotepadApp({ files }: { files: FileRow[] }) {
           <>
             <div className="flex h-12 shrink-0 items-center gap-2 px-4 shadow-[inset_0_-1px_0_0_var(--border)]">
               <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">Written by the agent. Read only.</p>
-              <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
-                <a href={urlOf(note)} download={fileOf(note)}>
+              <Button variant="ghost" size="icon-sm" asChild className="tap text-muted-foreground">
+                <a href={urlOf(note)} download={fileOf(note)} aria-label="Download" title="Download">
                   <Icons.Download />
-                  Download
                 </a>
               </Button>
             </div>

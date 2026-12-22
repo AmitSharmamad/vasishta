@@ -224,3 +224,6 @@ __marimo__/
 
 # The architecture book: kept out of git
 book/
+
+# The articles, threads, slides and scripts: kept out of git
+content/

@@ -59,7 +59,7 @@ test("the filter writes the app's query once the typing settles", async () => {
 test("the sort names its order and writes another to the address", () => {
   at("/memories", "sort=az");
   render(<WindowFrame frame={FRAMES.memories!}>list</WindowFrame>);
-  const sort = screen.getByRole("button", { name: "A to Z" });
+  const sort = screen.getByRole("button", { name: "Sort: A to Z" });
   fireEvent.pointerDown(sort, { button: 0, ctrlKey: false, pointerType: "mouse" });
   fireEvent.click(screen.getByRole("menuitemradio", { name: "Most used" }));
   expect(router.pushed).toEqual(["/memories"]);
@@ -119,4 +119,20 @@ test("a thing shown full-bleed drops the side and the toolbar", () => {
   render(<WindowFrame frame={FRAMES.gallery!}>one picture</WindowFrame>);
   expect(screen.queryByRole("navigation")).toBeNull();
   expect(screen.getByText("one picture")).toBeTruthy();
+});
+
+test("a space after the words asks for nothing again", async () => {
+  at("/memories", "q=tea");
+  render(<WindowFrame frame={FRAMES.memories!}>list</WindowFrame>);
+  fireEvent.change(screen.getByRole("textbox", { name: "Filter" }), { target: { value: "tea " } });
+  await new Promise((done) => setTimeout(done, 400));
+  expect(router.pushed).toEqual([]);
+});
+
+test("a filter cleared in the address clears the box", () => {
+  at("/memories", "q=tea");
+  const shown = render(<WindowFrame frame={FRAMES.memories!}>list</WindowFrame>);
+  at("/memories");
+  shown.rerender(<WindowFrame frame={FRAMES.memories!}>another list</WindowFrame>);
+  expect((screen.getByRole("textbox", { name: "Filter" }) as HTMLInputElement).value).toBe("");
 });

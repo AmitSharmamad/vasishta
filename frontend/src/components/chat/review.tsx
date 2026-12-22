@@ -134,7 +134,7 @@ export function RunReviewView({ chat, entries: all, onClose }: { chat: string; e
   const [opened, setOpened] = useState<Set<number>>(new Set());
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPick(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && setPick(null);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);

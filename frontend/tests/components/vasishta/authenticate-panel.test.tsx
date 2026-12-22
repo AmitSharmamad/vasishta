@@ -78,3 +78,11 @@ test("after minutes of silence the panel stops asking and says to try again", as
   await until(() => screen.getByRole("status").textContent === "Still not signed in. Try again.");
   expect(screen.getByRole("button", { name: "Sign in" }).hasAttribute("disabled")).toBe(false);
 });
+
+test("signing in again on a connected service opens the page and claims nothing", () => {
+  render(<AuthenticatePanel slug="github" initialGate="ready" />);
+  fireEvent.click(screen.getByRole("button"));
+  expect(opened).toEqual(["/api/agent/oauth/github"]);
+  expect(screen.getByRole("status").textContent).toBe("Finish signing in in the new tab.");
+  expect(asked).toEqual([]);
+});

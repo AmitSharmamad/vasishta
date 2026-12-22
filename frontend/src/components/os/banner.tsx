@@ -12,7 +12,7 @@ import { unread } from "@/app/os/actions";
 import type { NotificationRow } from "@/lib/agent";
 import { Icons } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
-import { chatOf } from "@/components/vasishta/notifications-console";
+import { SourceIcon, chatOf } from "@/components/vasishta/notifications-console";
 
 /** How often the desktop asks for new notifications. */
 const POLL_MS = 20_000;
@@ -56,9 +56,7 @@ export function Banner({ onOpen }: { onOpen: (href: string) => void }) {
       role="status"
       className="absolute top-3 left-1/2 z-50 flex w-[26rem] -translate-x-1/2 gap-3 rounded-xl border border-border bg-popover p-3 shadow-raised transition-[opacity,translate] duration-200 starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none"
     >
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground">
-        {note.timer_id ? <Icons.Timer /> : <Icons.Notifications />}
-      </span>
+      <SourceIcon note={note} className="size-8" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         {note.timer_id ? <p className="type-h4">Clock</p> : null}
         <p className="line-clamp-3 text-ui">{note.message}</p>
@@ -113,15 +111,14 @@ export function useWorking(root: RefObject<HTMLElement | null>): boolean {
   return on;
 }
 
-/** The top bar's quiet word while the agent works on the chat: a white dot
- *  that breathes. White is the agent's ink; saffron stays for what waits on you. */
+/** The top bar's quiet sign while the agent works on the chat: its rings, breathing.
+ *  Saffron stays for what waits on you. */
 export function WorkingPill({ ground, onShow }: { ground: RefObject<HTMLElement | null>; onShow: () => void }) {
   const working = useWorking(ground);
   if (!working) return null;
   return (
-    <Button variant="ghost" size="sm" onClick={onShow} className="rise ml-1 h-7 shrink-0 gap-2 rounded-full border border-border px-3 text-foreground">
-      <span className="run-breathe size-1.5 rounded-full bg-foreground" aria-hidden />
-      Working
+    <Button variant="ghost" size="icon-sm" onClick={onShow} aria-label="Working" title="Working" className="tap rise ml-1 shrink-0 rounded-full border border-border">
+      <Icons.Rings aria-hidden className="agent-breathe text-(--agent)" />
     </Button>
   );
 }

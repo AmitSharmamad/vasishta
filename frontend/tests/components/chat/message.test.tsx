@@ -161,12 +161,13 @@ test("weighed memories count what went in and what was held back, and open to ea
   expect(row.textContent).toContain("in context");
   expect(row.textContent).toContain("1 memory held back");
   fireEvent.click(row);
+  expect(screen.getByText("91%")).toBeTruthy();
+  const [, shown, back] = screen.getAllByRole("button");
+  fireEvent.click(shown!);
   expect(screen.getByText("#aaa111")).toBeTruthy();
-  expect(screen.getByText("rings a bell")).toBeTruthy();
   expect(screen.getByText("0.88 near · shown 3 · named 1 · last used today · named on this reply")).toBeTruthy();
-  expect(screen.getByText("Held back")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Show all" }));
-  expect(screen.getByRole("button", { name: "Show less" })).toBeTruthy();
+  fireEvent.click(back!);
+  expect(screen.getByText("#bbb222")).toBeTruthy();
 });
 
 test("a step with no memory shown says so", () => {

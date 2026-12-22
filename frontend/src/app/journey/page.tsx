@@ -42,7 +42,7 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
     <Page width="wide">
       <PageHeader title="Timeline" description={TAGLINE} />
       <PageBody width="wide" className="lg:pb-6">
-        <JourneyTimeline story={story} initialDay={isDay(day) ? day : undefined} />
+        <JourneyTimeline key={day} story={story} initialDay={isDay(day) ? day : undefined} />
       </PageBody>
     </Page>
   );

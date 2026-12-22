@@ -21,10 +21,10 @@ export function ShortcutPrefs() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4" title="Esc always closes what’s open">
         <div className="min-w-0">
           <Label htmlFor="shortcuts-on">Keyboard shortcuts</Label>
-          <p id="shortcuts-on-hint" className="mt-1 text-ui text-muted-foreground">
+          <p id="shortcuts-on-hint" className="sr-only text-ui text-muted-foreground [@media(hover:none)]:not-sr-only [@media(hover:none)]:mt-1">
             Open apps and pages from the keyboard. Esc always closes what’s open.
           </p>
         </div>
@@ -57,7 +57,7 @@ export function ShortcutPrefs() {
                     ))}
                   </span>
                   {s.fixed ? (
-                    <span className="w-8 text-right text-xs text-muted-foreground">Always</span>
+                    <span className="min-w-8 text-right text-xs text-muted-foreground">Always</span>
                   ) : (
                     <Switch
                       id={id}

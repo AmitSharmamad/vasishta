@@ -22,6 +22,7 @@ import { FRAMES, appFor } from "../apps";
 import { useOpenHref } from "../open";
 import { SidePane } from "../side-pane";
 import { appKeyOf } from "../window";
+import { FilePicture } from "./file-picture";
 import { DEFAULT_APPS, appHref, type AppView } from "./media";
 import { useOpenWith } from "./open-with";
 
@@ -58,6 +59,30 @@ export function AppIcon({ view, className }: { view: AppView; className?: string
       className={cn("grid size-13 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground [&_svg]:size-6", className)}
     >
       <Icon />
+    </span>
+  );
+}
+
+/** The app a file opens in, as a small tile in the corner of its picture. */
+function AppBadge({ view }: { view: AppView }) {
+  const href = DEFAULT_APPS[view];
+  const { Icon } = appFor(href);
+  return (
+    <span data-app-icon data-app={appKeyOf(href)} className="absolute right-1 bottom-1 grid size-5 place-items-center bg-secondary text-muted-foreground [&_svg]:size-3">
+      <Icon />
+    </span>
+  );
+}
+
+/** The page of a file no app opens, with its extension on it. */
+function ExtensionIcon({ ext }: { ext: string }) {
+  return (
+    <span
+      data-file-ext
+      className="relative grid h-13 w-10.5 shrink-0 place-items-end justify-center rounded-sm bg-foreground/85 pb-2 font-mono text-xs font-bold text-background"
+      aria-hidden
+    >
+      {ext}
     </span>
   );
 }
@@ -174,17 +199,7 @@ export function SandboxBrowser({ files, apps = [] }: { files: FileRow[]; apps?: 
                     f.path === chosen && "bg-primary/15 ring-1 ring-primary/40 hover:bg-primary/15",
                   )}
                 >
-                  {f.view ? (
-                    <AppIcon view={f.view} />
-                  ) : (
-                    <span
-                      data-file-ext
-                      className="relative grid h-13 w-10.5 shrink-0 place-items-end justify-center rounded-sm bg-foreground/85 pb-2 font-mono text-xs font-bold text-background"
-                      aria-hidden
-                    >
-                      {f.ext}
-                    </span>
-                  )}
+                  <FilePicture file={attachment(f)} view={f.view} icon={f.view ? <AppIcon view={f.view} /> : <ExtensionIcon ext={f.ext} />} badge={f.view ? <AppBadge view={f.view} /> : null} />
                   <span className="line-clamp-2 w-full text-center text-xs leading-snug break-all">{f.label}</span>
                 </Button>
               </Menu>

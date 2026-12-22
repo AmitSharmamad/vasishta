@@ -34,7 +34,8 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import type { MemoryRow, Rendered } from "@/lib/agent";
-import type { Link as Judged } from "@/lib/agent-stream";
+import type { Cited } from "@/lib/judge";
+import { Questions, Ring, labelOf } from "./score";
 import {
   hashOfId,
   foldsOf,
@@ -398,7 +399,7 @@ async function fromAgent<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-function useStoreNamed(
+export function useStoreNamed(
   pointer: string,
   known: Named | undefined,
 ): Named | undefined {
@@ -439,77 +440,51 @@ function useStoreNamed(
   return known ?? found;
 }
 
-/** The question a link answered, as the card says it. */
-const QUESTION: Record<string, string> = {
-  ask: "asks for this call",
-  instructs: "instructs this call",
-  needed: "needed for this call",
-  result: "gives this call a fact or a value",
-  obeys: "tells the agent to make this call",
-  answer: "states the step this call carries out",
-};
-
 /** A citation with the cited thing under it, the way an encyclopedia shows a
  *  reference inline: rest on the chip and a card opens with the kind of thing,
  *  its words cut short, and the judge's answer per question; the click still
  *  jumps. A pointer that names nothing here shows the chip alone. */
 export function Citation({
   pointer,
-  links = [],
+  cited,
   children,
 }: {
   pointer: string;
-  links?: Judged[];
+  cited?: Cited;
   children: ReactNode;
 }) {
   const { named } = usePointers();
   const hash = hashOf(pointer);
   const thing = useStoreNamed(pointer, named.get(hash));
-  const asked = links.filter((l) => hashOf(l.pointer) === hash);
-  if (!thing && asked.length === 0) return <>{children}</>;
+  if (!thing && !cited) return <>{children}</>;
   return (
     <HoverCard openDelay={250} closeDelay={100}>
       <HoverCardTrigger asChild>{children}</HoverCardTrigger>
-      <HoverCardContent className="w-80 max-w-[calc(100vw-2rem)] space-y-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="label-sm">{thing?.label ?? "Cited"}</span>
-          <span className="font-mono text-xs text-muted-foreground">
-            {pointer}
-          </span>
-        </div>
-        {thing ? (
-          <p className="line-clamp-6 text-sm leading-5 break-words whitespace-pre-wrap text-foreground">
-            {thing.text.trim() || "(empty)"}
-          </p>
-        ) : null}
-        {asked.length > 0 ? (
-          <ul className="space-y-1 border-t border-border pt-2 text-xs">
-            {asked.map((l) => (
-              <li
-                key={l.question}
-                className="flex items-baseline justify-between gap-2"
-              >
-                <span className="text-muted-foreground">
-                  {QUESTION[l.question] ?? l.question}
-                </span>
-                <span
-                  className={cn(
-                    "tabular-nums",
-                    l.answer === "holds"
-                      ? "text-foreground"
-                      : l.answer === "fails"
-                        ? "text-danger"
-                        : "text-faint",
-                  )}
-                >
-                  {l.answer}
-                  {l.strength !== null ? ` ${l.strength.toFixed(2)}` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+      <HoverCardContent className="w-96 max-w-[calc(100vw-2rem)]">
+        <CitationCard pointer={pointer} thing={thing} cited={cited} />
       </HoverCardContent>
     </HoverCard>
+  );
+}
+
+/** What a cited thing is, the start of its words, and what the judge was asked about it. */
+export function CitationCard({ pointer, thing, cited }: { pointer: string; thing?: Named; cited?: Cited }) {
+  const label = thing?.label ?? (cited ? labelOf(cited.kind) : pointer);
+  const words = thing?.text.trim() ?? "";
+  // Raw JSON says nothing at two lines; the label already names it.
+  const readable = words !== "" && !words.startsWith("{") && !words.startsWith("[");
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+      <div className="flex items-center gap-3">
+        <Ring kind={pointer.split("#")[0]!} asked={cited?.grade ?? null} className="size-9" />
+        <span className="min-w-0 flex-1 truncate text-ui font-medium text-foreground">{label}</span>
+      </div>
+      {readable ? <p className="line-clamp-2 text-ui break-words text-muted-foreground">{words}</p> : null}
+      {cited ? (
+        <div className="border-t border-border pt-3">
+          <Questions cited={cited} />
+        </div>
+      ) : null}
+    </div>
   );
 }

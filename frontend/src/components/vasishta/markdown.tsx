@@ -89,7 +89,7 @@ function Link({ href, children }: { href?: string; children: React.ReactNode }) 
   return (
     <a
       href={href}
-      {...(href?.startsWith("/api/agent/files/") && { target: "_blank", rel: "noreferrer" })}
+      {...((href?.startsWith("/api/agent/files/") || /^https?:/.test(href ?? "")) && { target: "_blank", rel: "noreferrer" })}
       className="text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground"
     >
       {children}

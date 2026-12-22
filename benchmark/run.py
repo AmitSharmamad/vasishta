@@ -129,7 +129,7 @@ async def placed(task: Task) -> None:
 
 
 async def chat(task: Task, model: str) -> list[JsonValue]:
-    """The task asked over the server's routes, each of the agent's asks answered yes; the trace."""
+    """The task asked over the server's routes, asks answered yes, sign-ins no; the trace."""
     await placed(task)
     built = app()
     client = httpx.AsyncClient(transport=httpx.ASGITransport(built), base_url="http://benchmark")
@@ -142,8 +142,9 @@ async def chat(task: Task, model: str) -> list[JsonValue]:
             ask = ask.replace("{" + word + "}", sent.json()["path"])
         turn = await http.post("/chats", json={"text": ask, "model": model})
         path = f"/chats/{turn.headers['X-Chat']}"
-        while "event: ask\n" in turn.text:
-            turn = await http.post(path, json={"approve": True, "model": model})
+        while "event: ask\n" in turn.text or "event: signin\n" in turn.text:
+            approve = "event: ask\n" in turn.text
+            turn = await http.post(path, json={"approve": approve, "model": model})
         if "event: error\n" in turn.text:
             raise SystemExit(turn.text)
         events: list[JsonValue] = (await http.get(path)).json()

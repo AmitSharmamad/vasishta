@@ -210,3 +210,10 @@ test("a capture by a piece is written with an x", () => {
   const position = setup({ e1: "K", e8: "k", d1: "Q", d7: "p" });
   expect(notation(position, move(position, "d1", "d7"))).toBe("Qxd7+");
 });
+
+test("a double step no pawn can take leaves the same position as any other way there", () => {
+  const pieces = { e1: "K", e8: "k", e4: "P" };
+  expect(keyOf(setup(pieces, "b", "", square("e3")))).toBe(keyOf(setup(pieces, "b")));
+  const taken = { ...pieces, d4: "p" };
+  expect(keyOf(setup(taken, "b", "", square("e3")))).not.toBe(keyOf(setup(taken, "b")));
+});

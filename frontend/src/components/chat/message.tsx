@@ -40,8 +40,10 @@ import { buttonsOf, isGlobal } from "@/lib/pauses";
 import type { PermissionDecision } from "@/lib/permission";
 import { ContinuedLine, OpeningCard } from "./continued";
 import { Step, seconds } from "./steps";
+import { Ring, Score } from "./score";
 import { SignInCard } from "./signin-card";
 import { Caret } from "./caret";
+import type { Asked } from "@/lib/judge";
 import { cn } from "@/lib/utils";
 import { Mark } from "@/lib/marks";
 import { Folded, Settled, WaitCard } from "./wait-card";
@@ -435,23 +437,11 @@ export const InjectedMemories = memo(function InjectedMemories({
             }
             aside={<span>{plural(entry.memories.length, "memory", "memories")}</span>}
           >
-            {went.length ? (
-              <ol className="divide-y divide-border-muted border-t border-border">
-                {went.map((m) => (
-                  <ShownMemory key={m.id} memory={m} />
-                ))}
-              </ol>
-            ) : null}
-            {held.length ? (
-              <>
-                <p className="label-sm border-t border-border px-3 pt-3 pb-1 text-faint">Held back</p>
-                <ol className="divide-y divide-border-muted">
-                  {held.map((m) => (
-                    <ShownMemory key={m.id} memory={m} />
-                  ))}
-                </ol>
-              </>
-            ) : null}
+            <ol className="divide-y divide-border-muted border-t border-border">
+              {[...went, ...held].map((m) => (
+                <ShownMemory key={m.id} memory={m} />
+              ))}
+            </ol>
           </Frame>
         </div>
       ) : null}
@@ -459,21 +449,17 @@ export const InjectedMemories = memo(function InjectedMemories({
   );
 });
 
-/** Past this many characters a memory's text is cut to three lines until asked for. */
-const LONG_MEMORY = 280;
+/** The judge's answer on one weighed memory; none when no judge was asked. */
+function weighedOf(memory: InjectedMemory): Asked | null {
+  if (memory.answer === "unjudged") return null;
+  return { pointer: `memory#${memory.id}`, question: "steers", answer: memory.answer === "steers" ? "holds" : "fails", strength: memory.strength ?? null };
+}
 
-/** What the gate did with the judge's number, in the user's words. */
-const ANSWERS: Record<string, string> = {
-  steers: "rings a bell",
-  held: "held back",
-  unjudged: "no judge",
-};
-
-/** One weighed memory as a note: its id and kind, the judge's answer, its standing, then its
- *  text, a long one cut short. One held back reads faint. */
+/** One weighed memory on a line: the judge's number round it, its words, the percent. A click
+ *  gives all its words and its standing. One held back is quiet: leaving it out is no fault. */
 function ShownMemory({ memory }: { memory: InjectedMemory }) {
   const [whole, setWhole] = useState(false);
-  const long = memory.body.length > LONG_MEMORY;
+  const weighed = weighedOf(memory);
   const standing = [
     typeof memory.nearness === "number" ? `${memory.nearness.toFixed(2)} near` : null,
     typeof memory.shown === "number" ? `shown ${memory.shown}` : null,
@@ -487,29 +473,25 @@ function ShownMemory({ memory }: { memory: InjectedMemory }) {
     // it or forgetting it is the Memories page's: that page knows a memory by
     // its whole id, the window only by this short one.
     <Menu label="Memory" items={[copyItem("Copy text", memory.body), copyItem("Copy id", memory.id)]}>
-      <li className={cn("grid gap-2 px-3 py-3", !memory.injected && "opacity-70")}>
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="font-mono text-xs text-foreground">#{memory.id}</span>
-          <Kind type={memory.kind} />
-          <span className={cn("text-xs", memory.answer === "steers" ? "text-foreground" : "text-faint")}>
-            {ANSWERS[memory.answer] ?? memory.answer}
-            {typeof memory.strength === "number" ? <span className="text-faint tabular-nums"> · {memory.strength.toFixed(2)}</span> : null}
+      <li>
+        <Button
+          variant="ghost"
+          onClick={() => setWhole((w) => !w)}
+          aria-expanded={whole}
+          className="h-auto w-full justify-start gap-3 rounded-none px-3 py-3 text-left font-normal"
+        >
+          <Ring kind="memory" asked={weighed} quiet className="size-8" />
+          <span className={cn("min-w-0 flex-1 text-ui", whole ? "leading-6 break-words whitespace-pre-wrap" : "truncate", memory.injected ? "text-foreground" : "text-faint")}>
+            {memory.body}
           </span>
-        </header>
-        {standing.length ? <p className="text-xs text-faint tabular-nums">{standing.join(" · ")}</p> : null}
-        <p className={cn("text-ui leading-6 break-words whitespace-pre-wrap text-foreground", long && !whole && "line-clamp-3")}>
-          {memory.body}
-        </p>
-        {long ? (
-          <Button
-            variant="link"
-            size="xs"
-            onClick={() => setWhole((w) => !w)}
-            aria-expanded={whole}
-            className="h-auto justify-self-start p-0 text-xs text-muted-foreground"
-          >
-            {whole ? "Show less" : "Show all"}
-          </Button>
+          {weighed ? <Score asked={weighed} quiet /> : <span className="shrink-0 text-xs text-faint">no judge</span>}
+        </Button>
+        {whole ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 pb-3 pl-14 text-xs text-faint tabular-nums">
+            <span className="font-mono">#{memory.id}</span>
+            <Kind type={memory.kind} />
+            {standing.length ? <span>{standing.join(" · ")}</span> : null}
+          </div>
         ) : null}
       </li>
     </Menu>

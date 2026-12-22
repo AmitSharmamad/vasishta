@@ -95,7 +95,7 @@ class Shown:
             embedder_url=str(c.embedder.url),
             embedder_key=tail(c.embedder.key),
             judge_model=c.judge.model if c.judge else None,
-            judge_url=str(c.judge.url) if c.judge else None,
+            judge_url=str(c.judge.url) if c.judge and c.judge.url else None,
             judge_key=tail(c.judge.key) if c.judge else None,
             public_url=str(c.public_url),
             address=c.address,

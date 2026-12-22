@@ -9,29 +9,41 @@ import { today } from "@/app/os/actions";
 import type { NotificationRow, TimerRow } from "@/lib/agent";
 import { cronToEnglish } from "@/lib/cron";
 import { Icons } from "@/lib/icons";
+import { usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { chatOf } from "@/components/vasishta/notifications-console";
+import { SourceIcon, chatOf } from "@/components/vasishta/notifications-console";
 
 type Day = { notes: NotificationRow[]; timers: TimerRow[] };
 
 const WEEK = ["M", "T", "W", "T", "F", "S", "S"];
 
 export function ClockMenu({ unread, onOpen }: { unread: number; onOpen: (href: string) => void }) {
+  const { theme } = usePrefs();
   const [day, setDay] = useState<Day | null>(null);
   const [reading, startReading] = useTransition();
-  const read = (open: boolean) => {
-    if (open) startReading(async () => setDay(await today()));
+  const [open, setOpen] = useState(false);
+  const show = (next: boolean) => {
+    setOpen(next);
+    if (next) startReading(async () => {
+      const now = await today().catch(() => null);
+      if (now) setDay(now);
+    });
+  };
+  /** Opens a page, and closes the menu: on a phone it covers the screen. */
+  const visit = (href: string) => {
+    setOpen(false);
+    onOpen(href);
   };
   const openNote = (note: NotificationRow) => {
     if (!note.read_at) fetch(`/api/agent/notifications/${encodeURIComponent(note.id)}/read`, { method: "POST" }).catch(() => {});
-    onOpen(chatOf(note) ?? "/admin/notifications");
+    visit(chatOf(note) ?? "/admin/notifications");
   };
 
   return (
-    <Popover onOpenChange={read}>
+    <Popover open={open} onOpenChange={show}>
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
@@ -48,30 +60,31 @@ export function ClockMenu({ unread, onOpen }: { unread: number; onOpen: (href: s
           </span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="grid w-[37.5rem] grid-cols-[1fr_15.5rem] gap-4 rounded-xl p-3 shadow-raised max-md:w-[calc(100vw-1rem)] max-md:grid-cols-1">
+      <PopoverContent align="end" sideOffset={8} className="grid max-h-(--radix-popover-content-available-height) w-[37.5rem] overflow-y-auto grid-cols-[1fr_15.5rem] gap-4 rounded-xl p-3 shadow-raised max-md:w-[calc(100vw-1rem)] max-md:grid-cols-1">
         <section className="flex min-w-0 flex-col gap-2">
           <h2 className="label-sm flex items-center justify-between px-1">
             Notifications
             {reading ? <Working /> : null}
           </h2>
           {day && !day.notes.length ? <p className="px-1 py-6 text-center text-ui text-muted-foreground">You’re all caught up</p> : null}
-          {day?.notes.map((note) => (
-            <Button
-              key={note.id}
-              variant="ghost"
-              onClick={() => openNote(note)}
-              className="h-auto items-start justify-start gap-2 rounded-lg bg-card p-2 text-left whitespace-normal shadow-card hover:bg-secondary"
-            >
-              <span className="grid size-7 shrink-0 place-items-center rounded-md bg-secondary text-muted-foreground">
-                <Icons.Notifications />
-              </span>
-              <span className="flex min-w-0 flex-col gap-1">
-                <span className={cn("line-clamp-2 text-ui", note.read_at ? "text-muted-foreground" : "text-foreground")}>{note.message}</span>
-                <span className="text-xs text-faint tabular-nums">{ago(note.received_at)}</span>
-              </span>
-            </Button>
-          ))}
-          <Button variant="ghost" size="sm" onClick={() => onOpen("/admin/notifications")} className="self-start text-muted-foreground">
+          {/* The menu is drawn over the page, outside the desktop: the look is named here again for the app icons. */}
+          <div data-os-desktop data-look={theme.look} className="contents">
+            {day?.notes.map((note) => (
+              <Button
+                key={note.id}
+                variant="ghost"
+                onClick={() => openNote(note)}
+                className="h-auto items-start justify-start gap-2 rounded-lg bg-card p-2 text-left whitespace-normal shadow-card hover:bg-secondary"
+              >
+                <SourceIcon note={note} />
+                <span className="flex min-w-0 flex-col gap-1">
+                  <span className={cn("line-clamp-2 text-ui", note.read_at ? "text-muted-foreground" : "text-foreground")}>{note.message}</span>
+                  <span className="text-xs text-faint tabular-nums">{ago(note.received_at)}</span>
+                </span>
+              </Button>
+            ))}
+          </div>
+          <Button variant="ghost" size="sm" onClick={() => visit("/admin/notifications")} className="self-start text-muted-foreground">
             All notifications
           </Button>
         </section>
@@ -84,11 +97,11 @@ export function ClockMenu({ unread, onOpen }: { unread: number; onOpen: (href: s
               <Button
                 key={timer.id}
                 variant="ghost"
-                onClick={() => onOpen(`/clock/${timer.id}`)}
+                onClick={() => visit(`/clock/${timer.id}`)}
                 className="h-auto flex-col items-start gap-0 px-2 py-1 text-left whitespace-normal"
               >
                 <span className="text-ui text-foreground">{timer.label}</span>
-                <span className="text-xs text-faint">{cronToEnglish(timer.config.cron)}</span>
+                <span className="text-xs text-faint">{cronToEnglish(timer.config.cron)} (UTC)</span>
               </Button>
             ))}
           </div>

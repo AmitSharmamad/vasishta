@@ -46,7 +46,11 @@ function CreateAdmin({ unreachable, admin, onDone }: { unreachable: string | nul
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ username: admin, name, password }),
-    });
+    }).catch(() => null);
+    if (!res) {
+      setError("cannot reach the agent — is it running?");
+      return setBusy(false);
+    }
     if (res.ok) return onDone();
     const body = await res.json().catch(() => ({}));
     setError(typeof body?.message === "string" ? body.message : typeof body?.detail === "string" ? body.detail : `setup failed (HTTP ${res.status})`);

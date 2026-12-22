@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Citation, PointerChip, usePointers } from "./pointers";
 import { hashOf } from "@/lib/chat-stream";
-import type { Link } from "@/lib/agent-stream";
+import type { Cited } from "@/lib/judge";
 
 export type WorkClock = {
   /** A result's hash → the number of the step that made it. */
@@ -165,10 +165,10 @@ export function TimeBar({
  *  opens the cited thing inline, with the judge's answers for it. */
 export function FromStep({
   pointer,
-  links,
+  cited,
 }: {
   pointer: string;
-  links?: Link[];
+  cited?: Cited;
 }) {
   const work = useWork();
   const { jump } = usePointers();
@@ -176,12 +176,12 @@ export function FromStep({
   const n = work?.numbers.get(hash);
   if (n === undefined)
     return (
-      <Citation pointer={pointer} links={links}>
+      <Citation pointer={pointer} cited={cited}>
         <PointerChip pointer={pointer} />
       </Citation>
     );
   return (
-    <Citation pointer={pointer} links={links}>
+    <Citation pointer={pointer} cited={cited}>
       <Button
         variant="ghost"
         size="xs"

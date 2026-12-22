@@ -35,8 +35,9 @@ class Judge(BaseModel):
 
     model_config = {"frozen": True}
 
+    #: As `<provider>:<model>`: jev, openai or gemini, then the model's exact id.
     model: str
-    url: HttpUrl
+    url: HttpUrl | None = None
     #: None short-circuits the judge: cited calls are logged unjudged until the key is set.
     key: SecretStr | None = None
     timeout_s: float = 10.0

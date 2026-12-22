@@ -48,7 +48,11 @@ export function SignInFields({ next, unreachable }: { next: string; unreachable:
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ username, password }),
-    });
+    }).catch(() => null);
+    if (!res) {
+      setError("cannot reach the agent — is it running?");
+      return setBusy(false);
+    }
     if (res.ok) {
       router.replace(next);
       router.refresh();

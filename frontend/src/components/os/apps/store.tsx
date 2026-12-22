@@ -131,7 +131,7 @@ export function StoreApp({ catalog }: { catalog: Listed[] }) {
     if (busy) return;
     setBusy(pkg.name);
     setProblem(null);
-    const keptIt = await keepPackage(pkg.name);
+    const keptIt = await keepPackage(pkg.name).catch(() => ({ message: "cannot reach the agent. Is it running?" }));
     const done = "path" in keptIt ? await run(keptIt.path, false).catch(() => null) : null;
     setBusy(null);
     if (!done?.installed) {

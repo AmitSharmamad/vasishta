@@ -139,7 +139,7 @@ export function Timers({ rows, rawPage, pageHref }: { rows: TimerRow[]; rawPage?
               icon={<Icons.Timer />}
               title={timer.label}
               muted={timer.state !== "live"}
-              meta={when === cron ? `At ${cron} (UTC)` : when.charAt(0).toUpperCase() + when.slice(1)}
+              meta={`${when === cron ? `At ${cron}` : when.charAt(0).toUpperCase() + when.slice(1)} (UTC)`}
               cells={[
                 { node: <Does kind={timer.config.outcome.kind} />, className: DOES },
                 { node: <StateIcon state={timer.state} />, className: STATE },

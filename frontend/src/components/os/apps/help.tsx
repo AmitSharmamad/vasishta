@@ -154,7 +154,8 @@ export function HelpApp({ help }: { help: Help | null }) {
       {home ? null : (
         <Bar book={book} query={query} onQuery={setQuery} onHome={() => go({})} />
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      {/* Keyed by the page, so each opens at its top. */}
+      <div key={pageSlug || (search?.get("topic") ?? "")} className="min-h-0 flex-1 overflow-y-auto">
         {/* The Index keeps its own search in place, the results under it; elsewhere they take the page. */}
         {!home && query.trim() ? (
           <Results help={help} book={book} query={query} open={open} />

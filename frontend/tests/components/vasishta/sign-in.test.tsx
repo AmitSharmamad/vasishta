@@ -51,3 +51,12 @@ test("an agent out of reach is said before anything is sent, under the brand", (
   expect(screen.getByText("Vasishta")).toBeDefined();
   expect(screen.getByText("operator agent over a finite action space")).toBeDefined();
 });
+
+test("a server that does not answer is said, and Sign in can be pressed again", async () => {
+  answer("POST /api/agent/login", () => Promise.reject(new TypeError("no server")));
+  render(<SignInForm next="/" unreachable={null} />);
+  fill("amy", "test-password");
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  expect((await screen.findByRole("alert")).textContent).toBe("cannot reach the agent — is it running?");
+  expect(screen.getByRole("button", { name: "Sign in" }).hasAttribute("disabled")).toBe(false);
+});

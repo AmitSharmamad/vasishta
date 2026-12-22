@@ -121,6 +121,7 @@ export function appFor(href: string): App {
   const known = [...APPS, ...TILE_APPS, ...LINKS, ...PLACES].find((a) => appOf(a.href) === app);
   if (known) return known;
   if (app === "chat") return { href: "/chats", label: "Chats", Icon: Icons.Chat };
+  if (app === "about") return { href: "/about", label: "About", Icon: Icons.Rings };
   // An installed package's app: one window per package, named as its manifest names it.
   if (app.startsWith("apps/")) {
     const name = decodeURIComponent(app.slice("apps/".length));

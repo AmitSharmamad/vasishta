@@ -76,6 +76,10 @@
   [data-os-window-body] div:has(> nav[aria-label="Places"].max-md\:hidden) {
     flex-direction: column;
   }
+  /* What stands under the places keeps to the screen's height, so it scrolls. */
+  [data-os-window-body] nav[aria-label="Places"].max-md\:hidden + div {
+    min-height: 0;
+  }
   [data-os-window-body] div:not(:has(nav.md\:hidden)) > nav[aria-label="Places"].max-md\:hidden {
     display: flex !important;
     flex-direction: row !important;

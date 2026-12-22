@@ -1,5 +1,5 @@
 // What About Vasishta says, read on the server: this app's version, the
-// agent's own (the repository's pyproject), its model (GET /settings, when the
+// agent's own (its pyproject), its model (GET /settings, when the
 // server answers) and the interface it runs on. Shared by the /about page and
 // the route the About modal reads (app/api/about). Nothing here throws: a fact
 // that can't be read is null.
@@ -15,7 +15,7 @@ const short = (v: string) => v.replace(/^[\^~]/, "").split(".").slice(0, 2).join
 
 async function agentVersion(): Promise<string | null> {
   try {
-    const toml = await readFile(path.join(process.cwd(), "..", "pyproject.toml"), "utf8");
+    const toml = await readFile(path.join(process.cwd(), "..", "vasishta", "pyproject.toml"), "utf8");
     return /^version\s*=\s*"([^"]+)"/m.exec(toml)?.[1] ?? null;
   } catch {
     return null;

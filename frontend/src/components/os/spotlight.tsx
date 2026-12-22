@@ -47,8 +47,8 @@ export function Spotlight({
     const timer = setTimeout(
       () =>
         startAsking(async () => {
-          const found = await find(q);
-          if (stale) return;
+          const found = await find(q).catch(() => null);
+          if (stale || !found) return;
           setHits(found.hits);
           setServices(found.services);
         }),

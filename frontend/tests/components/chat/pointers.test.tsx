@@ -12,7 +12,7 @@ import {
   usePointers,
 } from "@/components/chat/pointers";
 import type { Entry } from "@/lib/chat-stream";
-import type { Link } from "@/lib/agent-stream";
+import type { Cited } from "@/lib/judge";
 import { answer, asked, json } from "../../fetch";
 
 const FOUND = "aaaaaaaaaaaa";
@@ -175,12 +175,10 @@ test("a citation of nothing known shows the chip alone", () => {
 });
 
 test("a citation of a row here opens a card with what it names and the judge's answers", async () => {
-  const links: Link[] = [
-    { pointer: `result#${FOUND}`, question: "result", answer: "holds", strength: 0.8 },
-    { pointer: `result#${FOUND}`, question: "needed", answer: "fails", strength: null },
-  ];
+  const said = { pointer: `result#${FOUND}`, question: "result", answer: "holds", strength: 0.8 };
+  const cited: Cited = { pointer: said.pointer, kind: "result", asked: [said], grade: said };
   inChat(
-    <Citation pointer={`result#${FOUND}`} links={links}>
+    <Citation pointer={said.pointer} cited={cited}>
       <button type="button">chip</button>
     </Citation>,
   );
@@ -188,9 +186,8 @@ test("a citation of a row here opens a card with what it names and the judge's a
   fireEvent.focus(screen.getByText("chip"));
   await waitFor(() => expect(screen.getByText("Documentation · fetch — read the docs")).toBeTruthy());
   expect(screen.getByText("the docs say yes")).toBeTruthy();
-  expect(screen.getByText("gives this call a fact or a value")).toBeTruthy();
-  expect(screen.getByText("holds 0.80")).toBeTruthy();
-  expect(screen.getByText("fails")).toBeTruthy();
+  expect(screen.getByText("The result gives a fact or a value this call uses.")).toBeTruthy();
+  expect(screen.getByText("80%")).toBeTruthy();
 });
 
 test("a memory the chat never showed is read from the store for its card", async () => {

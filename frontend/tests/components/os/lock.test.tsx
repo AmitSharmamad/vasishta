@@ -14,7 +14,7 @@ test("locked, it shows the unread notifications and how to unlock", async () => 
   answer("GET /timers", json([]));
   render(<LockScreen who="amara" username="amara" onUnlock={() => {}} />);
   expect(screen.getByRole("dialog", { name: "Locked" })).toBeTruthy();
-  expect(screen.getByText("Click or press any key to unlock")).toBeTruthy();
+  expect(screen.getByRole("img", { name: "Click or press any key to unlock" })).toBeTruthy();
   await waitFor(() => expect(screen.getByText("message 1")).toBeTruthy());
   expect(screen.queryByText("message 2")).toBeNull();
 });

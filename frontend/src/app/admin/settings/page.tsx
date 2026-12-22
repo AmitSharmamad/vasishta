@@ -43,10 +43,10 @@ function Leaf({ children }: { children: React.ReactNode }) {
 function ChatGroup() {
   return (
     <SettingsGroup title="This browser" note="Changes apply at once in every open chat.">
-      <SettingsSection level={3} id="chat" title="Chat view" description="Choose what you see in your chats. The preview shows the result.">
+      <SettingsSection level={3} id="chat" title="Chat view">
         <ChatPrefs />
       </SettingsSection>
-      <SettingsSection level={3} id="shortcuts" title="Keyboard shortcuts" description="Turn them all on or off, or one at a time. Ctrl / shows them anywhere.">
+      <SettingsSection level={3} id="shortcuts" title="Keyboard shortcuts">
         <ShortcutPrefs />
       </SettingsSection>
     </SettingsGroup>

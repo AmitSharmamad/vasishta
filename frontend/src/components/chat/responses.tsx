@@ -212,6 +212,12 @@ export function outcomeOf(name: string, body: string, failed: boolean): string {
     }
     case "postgres":
     case "sqlite":
+    case "mysql":
+    case "sqlserver":
+    case "clickhouse":
+    case "snowflake":
+    case "bigquery":
+    case "redis":
     case "mongodb": {
       const error = asRecord(rec?.error);
       if (error) return typeof error.code === "string" || typeof error.code === "number" ? String(error.code) : "failed";
@@ -405,7 +411,14 @@ function success(ctx: Ctx): Reading {
       return graphql(ctx);
     case "postgres":
     case "sqlite":
+    case "mysql":
+    case "sqlserver":
+    case "clickhouse":
+    case "snowflake":
+    case "bigquery":
       return statement(ctx);
+    case "redis":
+      return redis(ctx);
     case "mongodb":
       return mongodb(ctx);
     case "Render":
@@ -830,13 +843,19 @@ function databaseError(error: { [key: string]: Json }): Reading {
   };
 }
 
-/** A Postgres or SQLite answer: its error, the file a large answer was kept in, else its rows. */
+/** A SQL database's answer: its error, the file a large answer was kept in, else its rows. */
 function statement(ctx: Ctx): Reading {
   const rec = asRecord(parseJson(ctx.body));
   const error = asRecord(rec?.error);
   if (error) return databaseError(error);
   if (rec && keptOf(rec.file)) return { status: ok("kept in a file"), views: bodyViews(ctx, undefined, rec.file, undefined, false) };
   return postgres(ctx);
+}
+
+/** A Redis answer: its error, else the reply as it came. */
+function redis(ctx: Ctx): Reading {
+  const error = asRecord(asRecord(parseJson(ctx.body))?.error);
+  return error ? databaseError(error) : generic(ctx);
 }
 
 /** A MongoDB answer: its error, else the documents a read found or the reply a command gave. */
@@ -1320,7 +1339,7 @@ function ServiceOutcomes({ outcomes, word }: { outcomes: Outcome[]; word: string
                 ) : (
                   <span className="inline-flex items-center gap-1 text-ui text-success">
                     <Icons.Check className="size-3.5" aria-hidden />
-                    {word === "installed" ? "Installed" : "Checks out"}
+                    {word === "installed" ? "Installed" : word === "updated" ? "Updated" : "Checks out"}
                   </span>
                 )}
               </div>

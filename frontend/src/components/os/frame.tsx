@@ -11,6 +11,7 @@
 // frame is its content alone.
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { Icons } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { SEGMENTED, segment } from "@/components/app/segmented";
@@ -29,6 +30,12 @@ import { linkTo, useOpenHref } from "./open";
 
 /** Settle this long after the last keystroke before the filter moves the address. */
 const QUIET_MS = 250;
+
+/** The two views a list has, each by its glyph. */
+const VIEWS = [
+  { value: "grid", label: "Grid", Icon: Icons.ViewGrid },
+  { value: "list", label: "List", Icon: Icons.ViewList },
+] as const;
 
 export function WindowFrame({ frame: home, children }: { frame: Frame | null; children: ReactNode }) {
   const router = useRouter();
@@ -149,8 +156,8 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
             {sort && frame.sorts ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="text-muted-foreground">
-                    {sort.label}
+                  <Button variant="ghost" size="icon-sm" aria-label={`Sort: ${sort.label}`} title={`Sort: ${sort.label}`} className="tap text-muted-foreground">
+                    <Icons.Sort />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -166,16 +173,18 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
             ) : null}
             {view ? (
               <div role="group" aria-label="View" className={SEGMENTED}>
-                {(["grid", "list"] as const).map((v) => (
+                {VIEWS.map(({ value, label, Icon }) => (
                   <Button
-                    key={v}
+                    key={value}
                     variant="ghost"
                     size="xs"
-                    aria-pressed={v === view}
-                    onClick={() => router.replace(withParam("view", v === frame.view ? "" : v))}
-                    className={segment(v === view)}
+                    aria-label={label}
+                    title={label}
+                    aria-pressed={value === view}
+                    onClick={() => router.replace(withParam("view", value === frame.view ? "" : value))}
+                    className={segment(value === view)}
                   >
-                    {v === "grid" ? "Grid" : "List"}
+                    <Icon />
                   </Button>
                 ))}
               </div>
@@ -190,15 +199,25 @@ export function WindowFrame({ frame: home, children }: { frame: Frame | null; ch
   );
 }
 
+/** The filter at rest: its glyph alone, until it is clicked or holds a word. */
+const AT_REST =
+  "not-focus:placeholder-shown:w-8 not-focus:placeholder-shown:cursor-pointer not-focus:placeholder-shown:border-transparent not-focus:placeholder-shown:bg-transparent not-focus:placeholder-shown:shadow-none not-focus:placeholder:text-transparent";
+
 /** The toolbar's filter: typed freely, written to the address once the typing settles. */
 function Filter({ value, onSettle }: { value: string; onSettle: (q: string) => void }) {
   const [text, setText] = useState(value);
+  const [settled, setSettled] = useState(value);
+  // The address changed from outside the box, as a link or a place that clears the filter does.
+  if (value !== settled) {
+    setSettled(value);
+    if (value !== text.trim()) setText(value);
+  }
   useEffect(() => {
-    if (text === value) return;
+    if (text.trim() === value) return;
     const timer = setTimeout(() => onSettle(text.trim()), QUIET_MS);
     return () => clearTimeout(timer);
   }, [text, value, onSettle]);
   return (
-    <SearchField aria-label="Filter" placeholder="Filter" value={text} onChange={(e) => setText(e.target.value)} className="w-60" />
+    <SearchField aria-label="Filter" title="Filter" placeholder="Filter" value={text} onChange={(e) => setText(e.target.value)} className={cn("w-60 transition-[width] motion-reduce:transition-none", AT_REST)} />
   );
 }

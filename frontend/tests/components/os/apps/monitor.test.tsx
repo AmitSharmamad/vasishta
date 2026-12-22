@@ -106,3 +106,10 @@ test("with no live listener the tab says so", async () => {
   fireEvent.click(tab);
   await screen.findByText("No listener is live");
 });
+
+test("a server that comes back is read again by itself", async () => {
+  render(<MonitorApp running={NOTHING} />);
+  await screen.findByText("Cannot read what runs");
+  answer("GET /api/agent/ps", () => events([[]]));
+  await screen.findByText("No chat is running", undefined, { timeout: 4000 });
+});

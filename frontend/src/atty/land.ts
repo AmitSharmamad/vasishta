@@ -250,7 +250,7 @@ const NUMBERS: Record<string, number> = {
 /** The key's old number: a letter or digit is its capital's, a key in neither list is 0. */
 function numberOf(key: string): number {
   if (key in NUMBERS) return NUMBERS[key];
-  return key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0;
+  return /^[a-z0-9]$/i.test(key) ? key.toUpperCase().charCodeAt(0) : 0;
 }
 
 /** A key event as a real keyboard sends it: its place, and its old number, which the constructor cannot set. */

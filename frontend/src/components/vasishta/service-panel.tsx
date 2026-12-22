@@ -23,6 +23,7 @@ import { EmptyState, ErrorState } from "@/components/app/empty-state";
 import { Facts } from "@/components/app/facts";
 import type { MetaItem } from "@/components/app/meta-list";
 import { State } from "@/components/app/state";
+import { LocalTime } from "@/components/vasishta/local-time";
 import { GateBadge } from "@/components/vasishta/gate-badge";
 import { ServiceSheet } from "@/components/vasishta/service-sheet";
 import { ConnectForm } from "@/components/vasishta/connect-form";
@@ -164,7 +165,7 @@ export async function ServicePanel({
     ["Kind", service.config.tool || "—"],
     ["Auth", service.auth ?? "—"],
     ["Version", version || "—"],
-    ["Installed", new Date(service.installed_at).toLocaleString()],
+    ["Installed", <LocalTime key="installed" seconds={Date.parse(service.installed_at) / 1000} />],
     ["Allowed hosts", hosts.length ? hosts.join(", ") : "—", { mono: hosts.length > 0 }],
   ];
 
@@ -183,12 +184,11 @@ export async function ServicePanel({
       <ConnectForm
         name={service.name}
         scheme={auth?.config ?? null}
-        registered={service.registered}
         credential={service.credential}
         expiresAt={service.expires_at}
         others={others}
       />
-      {canAuthenticate ? <AuthenticatePanel slug={service.name} initialGate={gate} /> : null}
+      {canAuthenticate ? <AuthenticatePanel key={gate} slug={service.name} initialGate={gate} /> : null}
     </>
   );
 

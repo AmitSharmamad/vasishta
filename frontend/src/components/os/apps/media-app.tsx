@@ -108,10 +108,9 @@ function ViewerBar({ app, props, played, back = "Library" }: { app: AppHref; pro
           Open chat
         </Button>
       ) : null}
-      <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
-        <a href={fileUrl({ staged_file: path, name, content_type: "", bytes: 0 })} download={name}>
+      <Button variant="ghost" size="icon-sm" asChild className="tap text-muted-foreground">
+        <a href={fileUrl({ staged_file: path, name, content_type: "", bytes: 0 })} download={name} aria-label="Download" title="Download">
           <Icons.Download />
-          Download
         </a>
       </Button>
     </div>

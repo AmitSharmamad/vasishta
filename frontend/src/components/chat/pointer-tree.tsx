@@ -44,9 +44,12 @@ import "@xyflow/react/dist/style.css";
 import { toast } from "sonner";
 import { Icons } from "@/lib/icons";
 import type { Entry } from "@/lib/chat-stream";
-import { lineOf, pathBack, readTree, turnLine, type PointerTree, type Tag, type Tie, type TreeNode } from "@/lib/pointer-tree";
+import { lineOf, pathBack, readTree, turnLine, type PointerTree, type Tag, type TreeNode } from "@/lib/pointer-tree";
 import { setPref, usePrefs, type Prefs } from "@/lib/prefs";
+import { citedAt, citedIn, type Cited } from "@/lib/judge";
+import { Layer } from "@/lib/layer";
 import { cn } from "@/lib/utils";
+import { JudgeRings } from "./judge";
 import { Button } from "@/components/ui/button";
 import { CountBadge } from "@/components/app/count-badge";
 import { Prose } from "@/components/vasishta/markdown";
@@ -370,7 +373,6 @@ function Canvas({
   );
 }
 
-const strength = (t: Tie) => (t.strength === null ? "" : t.strength.toFixed(2).replace(/^0/, ""));
 const isEvent = (n: TreeNode) => n.kind === "user" && n.entry?.kind === "user" && !!n.entry.source;
 const name = (n: TreeNode) => (isEvent(n) ? "Event" : n.kind === "user" ? "You" : n.kind === "step" ? `Step ${n.step!.n}` : "Answer");
 const KIND_LABEL: Record<TreeNode["kind"], string> = { user: "Your message", answer: "Answer", step: "Step" };
@@ -439,6 +441,7 @@ export function PointerTreeView({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       if (!picked && full && e.key === "Escape") return onFull(false);
       if (!picked) return;
       if (e.key === "Escape") {
@@ -643,7 +646,10 @@ export function PointerTreeView({
             </Button>
           </div>
           <div key={node.id} className="stage-swap min-h-0 flex-1 overflow-y-auto">
-            <Isolated tree={tree} node={node} onGo={pick} />
+            {/* The stage lies over the page, so what opens from it does too, not over the window behind. */}
+            <Layer.Provider value={null}>
+              <Isolated tree={tree} node={node} onGo={pick} />
+            </Layer.Provider>
           </div>
           <div className="flex shrink-0 gap-2 border-t border-border-muted px-5 py-3">
             {node.pointer ? (
@@ -651,8 +657,10 @@ export function PointerTreeView({
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  void navigator.clipboard?.writeText(node.pointer!);
-                  toast("Pointer copied");
+                  navigator.clipboard
+                    .writeText(node.pointer!)
+                    .then(() => toast("Pointer copied"))
+                    .catch(() => toast.error("Couldn't copy — the clipboard was refused"));
                 }}
               >
                 Copy pointer
@@ -687,6 +695,10 @@ function NodeGlyph({ node }: { node: TreeNode }) {
 
 /** The picked item on its own: as the chat draws it, then its ties. */
 function Isolated({ tree, node, onGo }: { tree: PointerTree; node: TreeNode; onGo: (id: string) => void }) {
+  const judged = node.step ? citedIn(node.step.entry) : [];
+  // What the rings show is not listed again.
+  const ties = node.ties.filter((t) => !citedAt(judged, tree.byId.get(t.to)!.pointer ?? ""));
+  const tags = judged.length ? [] : node.tags;
   const back = pathBack(tree, node.id);
   const citedBy = tree.nodes.filter((n) => (tree.drawn.get(n.id) ?? []).some((t) => t.to === node.id));
   const Hop = ({ id }: { id: string }) =>
@@ -704,7 +716,7 @@ function Isolated({ tree, node, onGo }: { tree: PointerTree; node: TreeNode; onG
       </div>
       <section aria-label="As the chat draws it" className="px-5 py-4">
         {node.kind === "step" && node.step ? (
-          <Step entry={node.step.entry} busy={false} defaultOpen />
+          <PickedStep entry={node.step.entry} judged={judged} />
         ) : node.kind === "user" ? (
           <UserMessage text={node.title} onOpenFile={() => {}} />
         ) : node.kind === "answer" ? (
@@ -728,11 +740,11 @@ function Isolated({ tree, node, onGo }: { tree: PointerTree; node: TreeNode; onG
           </div>
         </section>
       ) : null}
-      {node.ties.length ? (
+      {ties.length ? (
         <section className="border-t border-border-muted px-5 py-4">
-          <h3 className="label-sm mb-2">What it rests on, and the judge’s word</h3>
+          <h3 className="label-sm mb-2">What it rests on</h3>
           <ul className="grid gap-1">
-            {node.ties.map((t, i) => {
+            {ties.map((t, i) => {
               const m = tree.byId.get(t.to)!;
               return (
                 <li key={i}>
@@ -741,10 +753,8 @@ function Isolated({ tree, node, onGo }: { tree: PointerTree; node: TreeNode; onG
                       <span className="mr-2 font-mono text-xs text-faint">{name(m)}</span>
                       {m.title.split(/\r?\n/)[0]}
                     </span>
-                    <span className={cn("shrink-0 rounded-full bg-wash px-2 text-xs", t.weak ? "text-danger" : t.word === "retry" ? "text-warning" : t.strength !== null ? "text-success" : "text-muted-foreground")}>
+                    <span className={cn("shrink-0 rounded-full bg-wash px-2 text-xs", t.word === "retry" ? "text-warning" : "text-muted-foreground")}>
                       {t.word}
-                      {t.weak ? <Icons.Close aria-label="weak" className="ml-1 inline size-3 align-[-0.125em]" /> : null}
-                      {strength(t) ? <span className="font-mono"> {strength(t)}</span> : null}
                     </span>
                   </Button>
                 </li>
@@ -753,11 +763,11 @@ function Isolated({ tree, node, onGo }: { tree: PointerTree; node: TreeNode; onG
           </ul>
         </section>
       ) : null}
-      {node.tags.length ? (
+      {tags.length ? (
         <section className="border-t border-border-muted px-5 py-4">
           <h3 className="label-sm mb-2">What rides with it</h3>
           <ul className="grid gap-1">
-            {node.tags.map((t, i) => (
+            {tags.map((t, i) => (
               <li key={i} className={cn("text-ui", t.kind === "document" ? "text-info" : t.kind === "memory" ? "text-paused" : "text-danger")}>
                 {t.text}
                 {t.pointer ? <span className="ml-2 font-mono text-xs text-faint">{t.pointer}</span> : null}
@@ -776,6 +786,20 @@ function Isolated({ tree, node, onGo }: { tree: PointerTree; node: TreeNode; onG
           </div>
         </section>
       ) : null}
+    </>
+  );
+}
+
+/** A step in the pane. A judged one shows its rings first, and its card on a press. */
+function PickedStep({ entry, judged }: { entry: Extract<Entry, { kind: "tool" }>; judged: Cited[] }) {
+  const [open, setOpen] = useState(judged.length === 0);
+  if (open) return <Step entry={entry} busy={false} defaultOpen />;
+  return (
+    <>
+      <JudgeRings cited={judged} className="-mx-2" />
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="mt-2">
+        Call and result
+      </Button>
     </>
   );
 }

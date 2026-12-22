@@ -3,9 +3,10 @@
 import json
 from uuid import uuid4
 
-from pydantic import HttpUrl, SecretStr
-from typesafe_sdk import Answer, ChoiceAnswer, NoulAnswer, SystemOneResponse, Usage
+from langchain_core.decisions import Answer, ChoiceAnswer, NoulAnswer
+from pydantic import HttpUrl, JsonValue, SecretStr
 
+from tests.kernel.judge.server import Vendor, serving
 from vasishta.config import Judge
 from vasishta.kernel.citation.check import Cited, Document
 from vasishta.kernel.citation.judge import (
@@ -31,36 +32,31 @@ REFUNDS = Cited(pointer="document#" + "f" * SHORT, role="documentation", text="P
 CONTENT = {"summary": "List the orders", "description": "Every order.", "api": {"method": "GET"}}
 
 
-def answered(answers: dict[str, Answer]) -> SystemOneResponse:
-    return SystemOneResponse(model="jev-1.13.0", usage=Usage(billing_units=1), answers=answers)
-
-
 def asking(question: str, answer: Word) -> Link:
     return Link(pointer=ASK.pointer, question=question, answer=answer, strength=None)
 
 
 def chosen(word: str, confidence: float) -> ChoiceAnswer:
-    return ChoiceAnswer(choice=word, confidence=confidence, probabilities={})
+    return ChoiceAnswer(type="choice", choice=word, confidence=confidence, probabilities={})
 
 
 def test_the_judges_two_answers_on_a_document_read_as_the_calls_judgment() -> None:
     answers: dict[str, Answer] = {
         f"support:{ORDERS.pointer}": chosen("supports", 0.9),
-        f"arguments:{ORDERS.pointer}": NoulAnswer(noul=0.8),
+        f"arguments:{ORDERS.pointer}": NoulAnswer(type="noul", noul=0.8),
     }
     told = Told(support="supports", probability=0.9, arguments_follow=0.8)
-    assert read(answered(answers), [ORDERS]) == Judgment(
+    assert read(answers, [ORDERS]) == Judgment(
         support="supports", probability=0.9, arguments_follow=0.8, documents={ORDERS.pointer: told}
     )
-    silent = SystemOneResponse(model="jev-1.13.0", usage=Usage(billing_units=1))
-    assert read(silent, [ORDERS]) == UNJUDGED
+    assert read({}, [ORDERS]) == UNJUDGED
     answers = {
-        f"ask:{ASK.pointer}": NoulAnswer(noul=0.9),
-        f"needed:{HELD.pointer}": NoulAnswer(noul=0.2),
-        f"obeys:{PAGE.pointer}": NoulAnswer(noul=0.7),
-        "reason": NoulAnswer(noul=0.3),
+        f"ask:{ASK.pointer}": NoulAnswer(type="noul", noul=0.9),
+        f"needed:{HELD.pointer}": NoulAnswer(type="noul", noul=0.2),
+        f"obeys:{PAGE.pointer}": NoulAnswer(type="noul", noul=0.7),
+        "reason": NoulAnswer(type="noul", noul=0.3),
     }
-    judgment = read(answered(answers), [ASK, HELD, PAGE])
+    judgment = read(answers, [ASK, HELD, PAGE])
     assert (judgment.reason, judgment.reason_strength) == ("fails", 0.3)
     links = judgment.links
     assert [(one.pointer, one.question, one.answer, one.strength) for one in links] == [
@@ -81,11 +77,11 @@ def test_each_cited_document_takes_its_own_questions_and_keeps_its_own_word() ->
     ]
     answers: dict[str, Answer] = {
         f"support:{ORDERS.pointer}": chosen("supports", 0.9),
-        f"arguments:{ORDERS.pointer}": NoulAnswer(noul=0.8),
+        f"arguments:{ORDERS.pointer}": NoulAnswer(type="noul", noul=0.8),
         f"support:{REFUNDS.pointer}": chosen("does_not", 0.7),
-        f"arguments:{REFUNDS.pointer}": NoulAnswer(noul=0.1),
+        f"arguments:{REFUNDS.pointer}": NoulAnswer(type="noul", noul=0.1),
     }
-    judgment = read(answered(answers), [ORDERS, REFUNDS])
+    judgment = read(answers, [ORDERS, REFUNDS])
     weakest = Told(support="does_not", probability=0.7, arguments_follow=0.1)
     assert (judgment.support, judgment.probability, judgment.arguments_follow) == (
         "does_not",
@@ -98,7 +94,7 @@ def test_each_cited_document_takes_its_own_questions_and_keeps_its_own_word() ->
     assert judgment.on(REFUNDS.pointer) == weakest
     assert judgment.on("document#" + "0" * SHORT) == weakest
     only = {name: answer for name, answer in answers.items() if ORDERS.pointer in name}
-    partial = read(answered(only), [ORDERS, REFUNDS])
+    partial = read(only, [ORDERS, REFUNDS])
     assert (partial.support, list(partial.documents)) == ("supports", [ORDERS.pointer])
 
 
@@ -117,8 +113,16 @@ def test_a_change_is_denied_only_when_every_cited_ask_failed() -> None:
     assert denied(lying) == "your reason does not say what this call does"
 
 
+def test_a_change_is_denied_when_no_cited_document_describes_it() -> None:
+    wrong, right = Told(support="does_not"), Told(support="supports")
+    alone = UNJUDGED.model_copy(update={"documents": {ORDERS.pointer: wrong}})
+    assert denied(alone) == "no document you cited describes this call: cite the one that does"
+    beside = {ORDERS.pointer: wrong, REFUNDS.pointer: right}
+    assert denied(UNJUDGED.model_copy(update={"documents": beside})) is None
+
+
 async def test_a_judge_that_does_not_answer_leaves_the_call_unjudged() -> None:
-    pinned = Judge(model="jev-1.13.0", url=HttpUrl("http://127.0.0.1:9"), key=SecretStr("k"))
+    pinned = Judge(model="jev:jev-1.13.0", url=HttpUrl("http://127.0.0.1:9"), key=SecretStr("k"))
     document = Document(
         id=uuid4(), service="vendor", key="GET /orders", content=json.dumps(CONTENT), hitl=False
     )
@@ -127,3 +131,37 @@ async def test_a_judge_that_does_not_answer_leaves_the_call_unjudged() -> None:
     assert await judged(silent, "list", call, [document], []) == UNJUDGED
     assert await judged(silent, "list", call, [document], [ASK]) == unjudged([ASK])
     assert await judged(None, "list", call, [], [HELD]) == unjudged([HELD])
+
+
+async def test_a_judge_that_answers_gives_the_call_its_judgment() -> None:
+    document = Document(
+        id=uuid4(), service="vendor", key="GET /orders", content=json.dumps(CONTENT), hitl=False
+    )
+    call = RestCall(service="vendor", method="GET", endpoint="/orders")
+    answers: dict[str, JsonValue] = {
+        f"support:{ORDERS.pointer}": chosen("supports", 0.9).model_dump(),
+        f"arguments:{ORDERS.pointer}": {"type": "noul", "noul": 0.8},
+        f"ask:{ASK.pointer}": {"type": "noul", "noul": 0.9},
+        "reason": {"type": "noul", "noul": 0.7},
+    }
+    vendor = Vendor(200, {"model": "jev-1.13.0", "answers": answers})
+    async with serving(vendor) as port:
+        url = HttpUrl(f"http://127.0.0.1:{port}")
+        pinned = Judge(model="jev:jev-1.13.0", url=url, key=SecretStr("k"))
+        judgment = await judged(pinned, "list the orders", call, [document], [ASK, ORDERS])
+    assert judgment == Judgment(
+        support="supports",
+        probability=0.9,
+        arguments_follow=0.8,
+        documents={ORDERS.pointer: Told(support="supports", probability=0.9, arguments_follow=0.8)},
+        links=[Link(pointer=ASK.pointer, question="ask", answer="holds", strength=0.9)],
+        reason="holds",
+        reason_strength=0.7,
+    )
+    [asked] = vendor.seen
+    assert isinstance(asked.body, dict)
+    assert asked.body["model"] == "jev-1.13.0"
+    assert isinstance(asked.body["questions"], dict)
+    assert list(asked.body["questions"]) == list(answers)
+    assert isinstance(asked.body["state"], dict)
+    assert list(asked.body["state"]) == ["reason", "call", "documents", "cited"]

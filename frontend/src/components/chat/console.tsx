@@ -48,7 +48,7 @@ import {
 import { nameStartedChat, useFreshChats } from "@/lib/new-chat";
 import { reviewOf, type PermissionDecision } from "@/lib/permission";
 import { setPref, usePrefs } from "@/lib/prefs";
-import { useRunning } from "@/lib/processes";
+import { AGAIN, useRunning } from "@/lib/processes";
 import {
   claim,
   forgetTranscript,
@@ -692,8 +692,11 @@ function ChatConsole({
     let followed = false;
     void (async () => {
       while (!controller.signal.aborted) {
+        const asked = Date.now();
         const live = await followChat(id, controller.signal, FOLLOW_WAIT).catch(() => undefined);
         if (live === undefined) return;
+        // The server holds the call while no turn begins, so a quick no is a server that failed: not asked again at once.
+        if (!live && Date.now() - asked < AGAIN) await new Promise((done) => setTimeout(done, AGAIN));
         if (live) {
           if (!claim(id)) return;
           followed = true;
@@ -753,6 +756,7 @@ function ChatConsole({
     };
     void tellChat(chat, outgoing).catch((error) => {
       wait(queuedRef.current.filter((text) => text !== message));
+      setDraft((typed) => typed || message);
       push({ kind: "error", text: String((error as Error).message ?? error) });
     });
   };
@@ -886,7 +890,7 @@ function ChatConsole({
 
   const stop = () => {
     const chat = runningRef.current;
-    if (chat) void stopChat(chat);
+    if (chat) void stopChat(chat).catch(() => push({ kind: "error", text: "cannot reach the agent — is it running?" }));
   };
 
   /** An idea picked on the new chat: a ready one sends; one that needs a
@@ -1062,7 +1066,7 @@ function ChatConsole({
             </>
           }
         />}
-        {entries.length === 0 && !pane ? (
+        {entries.length === 0 && !pane && (!id || transcript.loaded) ? (
           <div className="flex min-h-0 flex-1">
             <NewChatStart
               prompt={prompt}

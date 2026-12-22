@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.types import Command
 
 from tests.conftest import Connection, Shop
+from tests.kernel.judge.server import Vendor, answering, pinned, serving
 from tests.world.fakes import USER, Outcomes, Scripted, Transaction, graph_over, host_for, step
 from vasishta.agent.providers.langchain.agent import Graph
 from vasishta.agent.providers.langchain.citations import BY_NAME, Citations, reply_of, split
@@ -110,6 +111,29 @@ async def test_a_memory_cited_stands_for_the_user_and_the_judgment_rides_the_res
     assert (held["outcome"], held["status"]) == ("answered", None)
     links = [(one["question"], one["answer"]) for one in held["judgment"]["links"]]
     assert links == [("instructs", "unjudged"), ("needed", "unjudged")]
+
+
+async def test_a_call_the_judge_refuses_keeps_the_judgment_on_its_refusal(
+    shop: Shop, encryption: Encryption, connection: Connection
+) -> None:
+    kept = await Memory.write(connection, USER, "fact", "the shop sells hats", [1.0] * 8)
+    pointer = shown("memory", kept.id)
+    numbers = {"reason": 0.9, f"instructs:{pointer}": 0.1, f"needed:{pointer}": 0.8}
+    call = step("c1", "uninstall", citations=[pointer], **RETIRE)
+    model = Scripted(replies=[call, AIMessage(content="no")])
+    async with serving(Vendor(200, answering(numbers))) as port:
+        host = host_for(shop.app, encryption, judge=pinned("jev", port))
+        graph = built(host, connection, model)
+        await graph.ainvoke(InputAgentState(messages=[HumanMessage("hello")]), CONFIG)
+    assert refusal(await answered(graph), "c1") == (
+        f"{pointer} does not ask for this call: ask the user"
+    )
+    messages = (await graph.aget_state(CONFIG)).values["messages"]
+    refused = next(m for m in messages if isinstance(m, ToolMessage) and m.tool_call_id == "c1")
+    judgment = refused.artifact["judgment"]
+    assert judgment["reason_strength"] == 0.9
+    links = [(one["question"], one["answer"], one["strength"]) for one in judgment["links"]]
+    assert links == [("instructs", "fails", 0.1), ("needed", "holds", 0.8)]
 
 
 async def document(connection: Connection, service_id: UUID, key: str, *, hitl: bool) -> str:

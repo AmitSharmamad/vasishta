@@ -93,8 +93,9 @@ export function CodeView({ text, filename, contentType }: { text: string; filena
   }, [name]);
 
   const extensions = useMemo(
-    () => [chrome, EditorView.lineWrapping, ...(language ? [language] : [])],
-    [language],
+    // The text takes the focus, though it cannot be edited: its search and arrow keys work only there.
+    () => [chrome, EditorView.lineWrapping, EditorView.contentAttributes.of({ tabindex: "0", "aria-label": name }), ...(language ? [language] : [])],
+    [language, name],
   );
 
   return (

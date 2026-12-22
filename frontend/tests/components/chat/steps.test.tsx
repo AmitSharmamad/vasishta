@@ -131,34 +131,31 @@ test("a running install shows how many services are done and which runs now", ()
   expect(screen.getByText("1 refused")).toBeTruthy();
 });
 
-test("the judge's word on the citation, each document, the reason and each link shows beside the outcome", () => {
-  render(
-    <Step
-      entry={searchCall("{}", {
-        judgment: {
-          support: "does_not",
-          probability: 0.2,
-          arguments_follow: 1,
-          documents: {
-            "document#aaaaaaaaaaaa": { support: "supports", probability: 0.9, arguments_follow: 1 },
-            "document#bbbbbbbbbbbb": { support: "does_not", probability: 0.1, arguments_follow: 0 },
-          },
-          reason: "fails",
-          reason_strength: 0.3,
-          links: [
-            { pointer: "user#cccccccccccc", question: "ask", answer: "holds", strength: 0.8 },
-            { pointer: "user#dddddddddddd", question: "needed", answer: "unjudged", strength: null },
-          ],
-        },
-      })}
-      busy={false}
-    />,
-  );
-  expect(screen.getByText("· does not 0.20")).toBeTruthy();
-  expect(screen.getByText("· document#bbbbbbbbbbbb does not 0.10")).toBeTruthy();
-  expect(screen.getByText("· reason fails 0.30")).toBeTruthy();
-  expect(screen.getByText("· ask holds")).toBeTruthy();
-  expect(screen.queryByText("· needed unjudged")).toBeNull();
+const JUDGED: Partial<Tool> = {
+  args: { reason: "find the weather", citations: ["user#cccccccccccc"], query: "weather" },
+  judgment: {
+    support: "unjudged",
+    probability: 0,
+    arguments_follow: 0,
+    reason: "fails",
+    reason_strength: 0.3,
+    links: [{ pointer: "user#cccccccccccc", question: "ask", answer: "holds", strength: 0.8 }],
+  },
+};
+
+test("a closed step names what the judge failed, and where it came from", () => {
+  render(<Step entry={searchCall("{}", JUDGED)} busy={false} />);
+  expect(screen.getByLabelText("Failed").parentElement!.textContent).toBe("Reason");
+  expect(screen.getByText("from")).toBeTruthy();
+  expect(screen.queryByRole("group", { name: "Judge" })).toBeNull();
+});
+
+test("an open step shows a ring per cited thing in place of the mark and the pointers", () => {
+  render(<Step entry={searchCall("{}", JUDGED)} busy={false} defaultOpen />);
+  const rings = screen.getByRole("group", { name: "Judge" });
+  expect(rings.textContent).toBe("30%Reason80%Your words");
+  expect(screen.queryByText("from")).toBeNull();
+  expect(document.body.textContent).not.toContain("citations");
 });
 
 test("the agent view shows the call as the model made it and the result word for word", () => {

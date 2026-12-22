@@ -16,7 +16,6 @@ import { toast } from "sonner";
 import type { FileRow } from "@/lib/agent";
 import { fileUrl, kindOf, sizeOf, type FileKind } from "@/lib/files";
 import { Icons, type IconType } from "@/lib/icons";
-import { cn } from "@/lib/utils";
 import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -112,7 +111,7 @@ export function MediaLibrary({ app, files, played }: { app: AppHref; files: File
         event.preventDefault();
         setOver(true);
       }}
-      onDragLeave={(event) => event.currentTarget === event.target && setOver(false)}
+      onDragLeave={(event) => !event.currentTarget.contains(event.relatedTarget as Node | null) && setOver(false)}
       onDrop={onDrop}
     >
       <Input
@@ -158,9 +157,16 @@ export function MediaLibrary({ app, files, played }: { app: AppHref; files: File
           <h2 id={`${app}-all`} className="type-h2 flex-1">
             In your sandbox <span className="font-normal text-muted-foreground">{items.length ? items.length : ""}</span>
           </h2>
-          <Button onClick={() => input.current?.click()} disabled={!!adding}>
-            {adding ? <Working className="size-3.5" /> : null}
-            {adding ? `Adding ${adding}…` : "Add files"}
+          <Button
+            size={adding ? "default" : "icon"}
+            onClick={() => input.current?.click()}
+            disabled={!!adding}
+            aria-label={adding ? undefined : "Add files"}
+            title={adding ? undefined : "Add files"}
+            className="tap"
+          >
+            {adding ? <Working className="size-3.5" /> : <Icons.Add />}
+            {adding ? `Adding ${adding}…` : null}
           </Button>
         </div>
         {items.length ? (
@@ -204,6 +210,7 @@ function Tile({ item, grid }: { item: Item; grid: boolean }) {
       <Button
         variant="ghost"
         onClick={() => router.push(item.href)}
+        title={item.meta}
         className="group/tile h-auto w-full flex-col items-stretch gap-2 p-0 text-left font-normal hover:bg-transparent"
       >
         <span className="relative grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-lg bg-inset shadow-card ring-1 ring-border transition-[box-shadow] group-hover/tile:ring-input">
@@ -224,10 +231,8 @@ function Tile({ item, grid }: { item: Item; grid: boolean }) {
             </span>
           )}
         </span>
-        <span className="flex min-w-0 flex-col px-1">
-          <span className="truncate text-ui">{item.label}</span>
-          <span className={cn("truncate text-xs text-muted-foreground")}>{item.meta}</span>
-        </span>
+        <span className="truncate px-1 text-ui">{item.label}</span>
+        <span className="hidden truncate px-1 text-xs text-muted-foreground [@media(hover:none)]:block">{item.meta}</span>
       </Button>
     </li>
   );

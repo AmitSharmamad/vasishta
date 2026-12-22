@@ -94,7 +94,8 @@ export function FileViewer({
     // other file; the mini player ignores it while the chat has focus.
     if ((!file && !element) || mini) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      // Escape in the message box stops the turn, and only that.
+      if (e.key !== "Escape" || e.defaultPrevented) return;
       if (media && onMini) {
         setFull(false);
         onMini(true);

@@ -79,14 +79,16 @@ export function AuthenticatePanel({
     };
   }, [polling, slug, router, onSignedIn]);
 
+  const ready = gate === "ready";
+
   const open = () => {
+    window.open(`/api/agent/oauth/${encodeURIComponent(slug)}`, "_blank", "noopener");
+    // Signed in already, the gate says ready whether or not this sign-in finishes, so there is nothing to wait for.
+    if (ready) return setNote("Finish signing in in the new tab.");
     startedAt.current = performance.now();
     setNote("Approve the sign-in in the new tab…");
     setPolling(true);
-    window.open(`/api/agent/oauth/${encodeURIComponent(slug)}`, "_blank", "noopener");
   };
-
-  const ready = gate === "ready";
 
   const body = (
     <div className="grid max-w-xl gap-3">

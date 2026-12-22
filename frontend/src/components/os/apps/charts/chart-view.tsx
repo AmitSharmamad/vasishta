@@ -58,8 +58,14 @@ export function ChartView({ url, title }: { url: string; title: string }) {
     if (!config || !box.current || !canvas.current) return;
     // Labels and axes in the window's own dim ink, so the chart reads in every look.
     Chart.defaults.color = getComputedStyle(box.current).color;
-    const chart = new Chart(canvas.current, { ...config, options: { ...config.options, responsive: true, maintainAspectRatio: false } });
-    return () => chart.destroy();
+    const drawn = canvas.current;
+    try {
+      new Chart(drawn, { ...config, options: { ...config.options, responsive: true, maintainAspectRatio: false } });
+    } catch {
+      // chart.js throws on options it cannot draw, such as a time axis with no date library.
+      queueMicrotask(() => setFailed("chart.js could not draw this chart."));
+    }
+    return () => Chart.getChart(drawn)?.destroy();
   }, [config]);
   if (failed) return <Failed label={failed} />;
   if (!config) return <Loading label="Loading chart…" />;

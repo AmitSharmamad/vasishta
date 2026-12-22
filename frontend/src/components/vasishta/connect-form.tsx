@@ -183,6 +183,18 @@ function toScheme(kind: string, values: Record<string, string>): Record<string, 
   }
 }
 
+/** The parts of a stored scheme this form has no field for, by credential type. */
+const UNSHOWN: Record<string, string[]> = {
+  api_key: ["allowed_hosts", "allowed_headers", "place"],
+  oauth: ["allowed_hosts", "allowed_headers", "audience", "header", "prefix"],
+};
+
+/** Those parts as they are stored, for a save to hand back: the server replaces the whole scheme. */
+function unshown(kind: string, scheme: Scheme): Record<string, unknown> {
+  const names = UNSHOWN[kind] ?? ["allowed_hosts", "allowed_headers"];
+  return Object.fromEntries(names.filter((name) => name in scheme).map((name) => [name, scheme[name]]));
+}
+
 /** https required, or http on loopback — the server's own rule. */
 function urlError(value: string): string | null {
   let url: URL;
@@ -273,7 +285,6 @@ function put(path: string, body: unknown): Promise<Record<string, unknown>> {
 export function ConnectForm({
   name,
   scheme,
-  registered,
   credential,
   expiresAt = null,
   embedded = false,
@@ -285,8 +296,6 @@ export function ConnectForm({
   name: string;
   /** The service's api scheme as stored, or null when it has none yet. */
   scheme: Scheme | null;
-  /** For an oauth scheme: whether the vendor's app is on the row yet. */
-  registered: boolean;
   credential: "missing" | "held" | "expired";
   /** When the stored credential expires, as an ISO instant. */
   expiresAt?: string | null;
@@ -315,7 +324,8 @@ export function ConnectForm({
   const [second, setSecond] = useState("");
   const [clientId, setClientId] = useState("");
   const [clientSecret, setClientSecret] = useState("");
-  const [expiry, setExpiry] = useState(expiresAt ? toLocalInput(expiresAt) : "");
+  const storedExpiry = expiresAt ? toLocalInput(expiresAt) : "";
+  const [expiry, setExpiry] = useState(storedExpiry);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<"save" | "delete" | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -345,9 +355,10 @@ export function ConnectForm({
         if (!secret) found.secret = "Required";
         if (spec.secret.second && !second) found.second = "Required";
         if (spec.secret.second && secret.includes(":")) found.secret = "Can’t contain a colon";
-      }
+      } else if (expiry !== storedExpiry) found.secret = "Enter it again to change the expiry";
     }
-    if (kind === "oauth" && !(sameKind && registered) && (!clientId.trim() || !clientSecret)) {
+    // Asked for on every save: the server replaces the whole scheme, the app with it.
+    if (kind === "oauth") {
       if (!clientId.trim()) found.client_id = "Required";
       if (!clientSecret) found.client_secret = "Required";
     }
@@ -368,7 +379,7 @@ export function ConnectForm({
     onBusy?.(true);
     const base = `/api/agent/credentials/${encodeURIComponent(name)}`;
     try {
-      await put(`/api/agent/services/${encodeURIComponent(name)}/auth`, toScheme(kind, values));
+      await put(`/api/agent/services/${encodeURIComponent(name)}/auth`, { ...toScheme(kind, values), ...(sameKind && scheme ? unshown(kind, scheme) : {}) });
       if (kind === "oauth" && clientId.trim() && clientSecret) {
         await put(`${base}/app`, { client_id: clientId.trim(), client_secret: clientSecret });
       } else if (spec.secret && secret) {
@@ -435,7 +446,6 @@ export function ConnectForm({
 
   const kindTriggerId = `${baseId}-kind`;
   const sameAsId = `${baseId}-same-as`;
-  const appKnown = kind === "oauth" && sameKind && registered;
 
   const form = (
         <form
@@ -589,7 +599,7 @@ export function ConnectForm({
               <div className="grid gap-2">
                 <Label htmlFor={`${baseId}-client-id`}>
                   Client ID
-                  {appKnown ? null : <Required />}
+                  <Required />
                 </Label>
                 <Input
                   id={`${baseId}-client-id`}
@@ -601,7 +611,6 @@ export function ConnectForm({
                   autoComplete="off"
                   spellCheck={false}
                   aria-invalid={errors.client_id ? true : undefined}
-                  placeholder={appKnown ? "re-enter to change" : undefined}
                   className="font-mono text-xs"
                 />
                 <Helper error={errors.client_id} />
@@ -609,7 +618,7 @@ export function ConnectForm({
               <div className="grid gap-2">
                 <Label htmlFor={`${baseId}-client-secret`}>
                   Client secret
-                  {appKnown ? null : <Required />}
+                  <Required />
                 </Label>
                 <SecretInput
                   id={`${baseId}-client-secret`}
@@ -618,7 +627,6 @@ export function ConnectForm({
                     setClientSecret(v);
                     clear("client_secret");
                   }}
-                  placeholder={appKnown ? "re-enter to change" : undefined}
                   invalid={Boolean(errors.client_secret)}
                 />
                 <Helper error={errors.client_secret} help="Stored encrypted; never shown again." />
@@ -639,7 +647,7 @@ export function ConnectForm({
                   clear("__expiry");
                 }}
                 aria-invalid={errors.__expiry ? true : undefined}
-                className="font-mono text-xs [color-scheme:dark]"
+                className="font-mono text-xs"
               />
               <Helper error={errors.__expiry} help="When the credential stops working. Leave blank if it never expires." />
             </div>

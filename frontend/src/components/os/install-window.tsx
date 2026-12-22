@@ -20,7 +20,9 @@ import { Icons } from "@/lib/icons";
 import { serviceHref } from "@/lib/gate";
 import { Mark } from "@/lib/marks";
 import { cn } from "@/lib/utils";
+import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
+import { PACKAGES } from "./apps";
 import { DialogWindow } from "./dialog-window";
 import { useOpenHref } from "./open";
 import { packagesChanged, usePackages } from "./packages";
@@ -140,35 +142,38 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
             const app = removing ? before.get(s.name) : live.get(s.name);
             const installed = s.state === "installed" || s.state === "removed";
             const bad = s.state === "refused";
+            const outcome = installed ? (removing ? removedOf(app) : broughtOf(s, app)) : undefined;
             return (
-              <li key={s.name} className="flex min-h-14 min-w-0 items-center gap-3 rounded-md bg-wash px-3 py-2 text-ui">
-                <span
-                  className={cn(
-                    "grid size-8 shrink-0 place-items-center rounded-md [&_svg]:size-4",
-                    installed ? "bg-success/15 text-success" : bad ? "bg-danger/15 text-danger" : "bg-secondary text-muted-foreground",
-                  )}
-                >
-                  {installed ? <Icons.Check /> : bad ? <Icons.Close /> : removing ? <Icons.Uninstall /> : <Icons.Install />}
-                </span>
+              <li key={s.name} title={outcome} className="flex min-h-14 max-md:flex-wrap min-w-0 items-center gap-3 rounded-md bg-wash px-3 py-2 text-ui">
+                <Logo name={s.name} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex items-baseline gap-2">
                     <span className="truncate font-medium">{s.name}</span>
                     {app?.version ? <span className="font-mono text-xs text-faint">{app.version}</span> : null}
                   </span>
-                  <span className={cn("text-xs", bad ? "font-mono break-words text-danger" : "text-muted-foreground")}>
-                    {bad ? (s.message ?? s.refusal) : installed ? (removing ? removedOf(app) : broughtOf(s, app)) : `${words.ing}…`}
-                  </span>
+                  {bad ? <span className="font-mono text-xs break-words text-danger">{s.message ?? s.refusal}</span> : null}
+                  {outcome ? <span className="hidden text-xs text-muted-foreground [@media(hover:none)]:block">{outcome}</span> : null}
                 </span>
-                {installed && !removing && app?.entry ? (
-                  <Button variant="outline" size="sm" onClick={() => go(`/apps/${encodeURIComponent(s.name)}`)}>
-                    Open
-                  </Button>
-                ) : null}
-                {installed && !removing && (s.documents ?? 0) > 0 ? (
-                  <Button variant="outline" size="sm" onClick={() => go(serviceHref(s.name))}>
-                    Connect
-                  </Button>
-                ) : null}
+                {installed ? (
+                  <Icons.Check role="img" aria-label={words.Ed} className="size-4 shrink-0 text-success" />
+                ) : bad ? (
+                  <Icons.Error role="img" aria-label="Refused" className="size-4 shrink-0 text-danger" />
+                ) : (
+                  <Working label={words.ing} />
+                )}
+                {/* On a phone the buttons take their own line, so the name keeps its room. */}
+                <span className="contents max-md:not-empty:flex max-md:not-empty:basis-full max-md:not-empty:justify-end max-md:not-empty:gap-2">
+                  {installed && !removing && app?.entry ? (
+                    <Button variant="outline" size="sm" onClick={() => go(`/apps/${encodeURIComponent(s.name)}`)}>
+                      Open
+                    </Button>
+                  ) : null}
+                  {installed && !removing && (s.documents ?? 0) > 0 ? (
+                    <Button variant="outline" size="sm" onClick={() => go(serviceHref(s.name))}>
+                      Connect
+                    </Button>
+                  ) : null}
+                </span>
               </li>
             );
           })}
@@ -219,6 +224,16 @@ export function InstallWindow({ install, onHide, onClose }: { install: Install; 
         </div>
       ) : null}
     </DialogWindow>
+  );
+}
+
+/** What a row installs, by its own glyph (apps.ts PACKAGES) or its brand's mark. */
+function Logo({ name }: { name: string }) {
+  const Own = PACKAGES[name];
+  return (
+    <span data-app-icon data-app={name} aria-hidden className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary text-muted-foreground [&_svg]:size-4">
+      {Own ? <Own /> : <Mark slug={name} />}
+    </span>
   );
 }
 

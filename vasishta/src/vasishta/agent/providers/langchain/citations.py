@@ -72,8 +72,23 @@ def reply_of(messages: list[AnyMessage], call_id: str) -> str:
     return ""
 
 
-def refusal(call: ToolCall, refused: Refused) -> ToolMessage:
-    return ToolMessage(envelope(refused), tool_call_id=str(call["id"]), name=str(call["name"]))
+def refusal(call: ToolCall, refused: Refused, judged: judge.Judgment | None) -> ToolMessage:
+    """The refusal as the call's answer, with the judge's word on it when it was judged."""
+    return ToolMessage(
+        envelope(refused),
+        tool_call_id=str(call["id"]),
+        name=str(call["name"]),
+        artifact=None if judged is None else {"judgment": judged.model_dump()},
+    )
+
+
+def allowed(signature: Signature, asked: Asked, judged: judge.Judgment | None) -> None:
+    """A world change the judge is against is refused."""
+    traits = signature.traits
+    changes = traits is not None and not traits.reads(asked.call)
+    why = judge.denied(judged) if changes and judged is not None else None
+    if why is not None:
+        raise Refused(Refusal.MALFORMED_CALL, why)
 
 
 def held(call: ToolCall, cited: list[Cited]) -> dict[str, object]:
@@ -169,23 +184,19 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
         return found
 
     async def checked(self, one: Signature, asked: Asked, cited: list[Cited]) -> Checked:
-        """The shape rules, then the judge; a world change whose asks all fail is refused."""
+        """The shape rules, then the judge."""
         traits = one.traits
         if traits is None:
             return [], None
         if traits.cites:
             check.documented(cited)
-        changes = not traits.reads(asked.call)
-        if changes:
+        if not traits.reads(asked.call):
             check.asked(cited)
         if not cited:
             return [], None
         documents = [one.document for one in cited if one.document is not None]
         pinned = self.host.config.judge
         judged = await judge.judged(pinned, asked.reason, asked.call, documents, cited)
-        why = judge.denied(judged) if changes else None
-        if why is not None:
-            raise Refused(Refusal.MALFORMED_CALL, why)
         return documents, judged
 
     async def awrap_tool_call(
@@ -199,12 +210,14 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
         if signature is None or asked is None:
             return await handler(request)  # a window tool, or a malformed call the tool answers
         messages = request.state["messages"]
+        judged: judge.Judgment | None = None
         try:
             cited = await self.resolved(asked.citations, messages)
             documents, judged = await self.checked(signature, asked, cited)
+            allowed(signature, asked, judged)
             confirmed(signature, call, cited, documents)
         except Refused as refused:
-            return refusal(call, refused)
+            return refusal(call, refused, judged)
         answered = await handler(request)
         if isinstance(answered, ToolMessage):
             went = answered.artifact if isinstance(answered.artifact, dict) else {}

@@ -153,7 +153,7 @@ export function Composer({
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
-  const canSend = Boolean(draft.trim() || attachments.length) && !uploading;
+  const canSend = Boolean(draft.trim()) && !uploading;
   // Drop lands on the whole input card. Drag state is a counter: entering a
   // child fires dragenter/leave pairs, and only the matching leave clears it.
   const dragCount = useRef(0);

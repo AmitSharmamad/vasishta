@@ -3,11 +3,23 @@ import { afterAll, afterEach, beforeAll, expect, spyOn, test } from "bun:test";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { PointerTreeView } from "@/components/chat/pointer-tree";
 import type { Entry } from "@/lib/chat-stream";
+import { Layer } from "@/lib/layer";
 import { setPref } from "@/lib/prefs";
 
 const ENTRIES: Entry[] = [
   { kind: "user", text: "find the weather", pointer: "user#111111111111" },
-  { kind: "tool", name: "search", args: { query: "weather", citations: ["user#111111111111"] }, result: "[result#aaaaaaaaaaaa]\n{}" },
+  {
+    kind: "tool",
+    name: "search",
+    args: { query: "weather", citations: ["user#111111111111"] },
+    result: "[result#aaaaaaaaaaaa]\n{}",
+    judgment: {
+      support: "unjudged",
+      probability: 0,
+      arguments_follow: 0,
+      links: [{ pointer: "user#111111111111", question: "ask", answer: "holds", strength: 0.9 }],
+    },
+  },
   {
     kind: "tool",
     name: "rest",
@@ -70,6 +82,31 @@ test("a picked step opens on its own stage, and the stage walks and closes", asy
   expect(screen.getByRole("complementary").textContent).toContain("Depended on by 1");
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
   expect(screen.queryByRole("complementary")).toBeNull();
+});
+
+test("a judged step on its stage shows its rings, and its card on a press", async () => {
+  await drawn();
+  fireEvent.click(node("aaaaaaaaaaaa"));
+  const stage = await screen.findByRole("complementary", { name: "Step on its own" });
+  expect(screen.getByRole("group", { name: "Judge" }).textContent).toBe("90%Your words");
+  expect(stage.textContent).not.toContain("What it rests on");
+  fireEvent.click(screen.getByRole("button", { name: "Call and result" }));
+  expect(screen.getByRole("button", { name: "Hide the card" })).toBeTruthy();
+  expect(screen.getAllByRole("group", { name: "Judge" }).length).toBe(1);
+});
+
+test("a ring's card on the stage opens over the page, not in the window behind it", async () => {
+  const behind = document.createElement("div");
+  render(
+    <Layer.Provider value={behind}>
+      <PointerTreeView entries={ENTRIES} chat="chat-1" full={false} onFull={() => {}} />
+    </Layer.Provider>,
+  );
+  await waitFor(() => expect(document.querySelector('[data-id="aaaaaaaaaaaa"]')).toBeTruthy());
+  fireEvent.click(node("aaaaaaaaaaaa"));
+  fireEvent.click(await screen.findByRole("button", { name: /90% ?Your words/ }));
+  await waitFor(() => expect(document.body.querySelector('[data-slot="hover-card-content"]')).toBeTruthy());
+  expect(behind.childElementCount).toBe(0);
 });
 
 test("a picked message offers its pointer to copy, and Esc closes the stage", async () => {

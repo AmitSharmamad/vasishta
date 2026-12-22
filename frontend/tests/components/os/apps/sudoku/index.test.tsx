@@ -156,3 +156,12 @@ test("the new puzzle menu makes a puzzle of the level picked", async () => {
   expect(screen.getByText("Medium")).toBeTruthy();
   expect(screen.getAllByRole("gridcell", { name: /, given$/ })).toHaveLength(32);
 });
+
+test("a key pressed in the new puzzle menu leaves the board as it is", async () => {
+  await opened();
+  fireEvent.click(firstEmpty());
+  const empties = screen.getAllByRole("gridcell", { name: /, empty$/ }).length;
+  fireEvent.pointerDown(screen.getByRole("button", { name: "New puzzle" }), { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.keyDown(screen.getByRole("menuitemradio", { name: "Medium" }), { key: "5" });
+  expect(screen.getAllByRole("gridcell", { name: /, empty$/, hidden: true })).toHaveLength(empties);
+});

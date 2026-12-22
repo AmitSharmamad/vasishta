@@ -232,7 +232,7 @@ export function ThemePrefs() {
 
   return (
     <>
-      <SettingsSection level={3} id="theme" title="Theme" description="How the desktop looks: its colours, its bar and its windows.">
+      <SettingsSection level={3} id="theme" title="Theme">
         <Option id="theme-look" label="Theme" quiet>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {LOOK_NAMES.map((look) => (
@@ -246,7 +246,7 @@ export function ThemePrefs() {
         </Option>
       </SettingsSection>
 
-      <SettingsSection level={3} id="mode" title="Mode" description="Light or dark, everywhere in the app.">
+      <SettingsSection level={3} id="mode" title="Mode">
         <div className={STACK}>
           <Option id="theme-mode" label="Mode" quiet>
             <Words
@@ -262,7 +262,7 @@ export function ThemePrefs() {
         </div>
       </SettingsSection>
 
-      <SettingsSection level={3} id="background" title="Background" description="What sits behind the chat and your windows.">
+      <SettingsSection level={3} id="background" title="Background">
         <div className={STACK}>
           <div ref={previewRef}>
             <Scene theme={theme} className="aspect-[16/7] rounded-lg border border-border" />
@@ -293,7 +293,7 @@ export function ThemePrefs() {
         </div>
       </SettingsSection>
 
-      <SettingsSection level={3} id="pointer" title="Pointer" description="How large the pointer is drawn.">
+      <SettingsSection level={3} id="pointer" title="Pointer">
         <div className={STACK}>
           <Option id="theme-pointer" label="Pointer size" quiet>
             <Words
@@ -325,12 +325,12 @@ export function ThemePrefs() {
             />
           </Option>
           <div className="grid gap-3">
-            <Label id="theme-volume" className="text-ui font-medium text-foreground">
+            <Label className="text-ui font-medium text-foreground">
               Volume
             </Label>
             <div className="flex items-center gap-3">
               <Slider
-                aria-labelledby="theme-volume"
+                aria-label="Volume"
                 min={0}
                 max={1}
                 step={0.05}
@@ -354,7 +354,7 @@ export function ThemePrefs() {
         />
       </SettingsSection>
 
-      <SettingsSection level={3} id="reset" title="Reset" description="Back to every default on this page.">
+      <SettingsSection level={3} id="reset" title="Reset">
         <Button
           variant="outline"
           className="self-start"
@@ -388,13 +388,13 @@ function SwitchRow({
   onChange: (on: boolean) => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-6">
+    <div title={description} className="flex items-start justify-between gap-6">
       <div className="min-w-0">
         <Label htmlFor={id} className="text-ui font-medium text-foreground">
           {label}
         </Label>
         {description ? (
-          <p id={`${id}-about`} className="mt-1 text-ui text-muted-foreground">
+          <p id={`${id}-about`} className="sr-only text-ui text-muted-foreground [@media(hover:none)]:not-sr-only [@media(hover:none)]:mt-1">
             {description}
           </p>
         ) : null}

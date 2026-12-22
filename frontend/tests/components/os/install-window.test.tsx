@@ -94,11 +94,11 @@ test("installed packages list what each brought, with Open and Connect", async (
     </DesktopOpen.Provider>,
   );
   expect(screen.getByRole("heading", { name: "Installed 4 of 4 packages" })).toBeTruthy();
-  expect(screen.getByText("An app that opens mp3")).toBeTruthy();
+  expect(screen.getByTitle("An app that opens mp3")).toBeTruthy();
   expect(screen.getByText("1.2")).toBeTruthy();
-  expect(screen.getByText("A service with 3 documents, and an app")).toBeTruthy();
-  expect(screen.getByText("A service with 2 documents")).toBeTruthy();
-  expect(screen.getByText("An app")).toBeTruthy();
+  expect(screen.getByTitle("A service with 3 documents, and an app")).toBeTruthy();
+  expect(screen.getByTitle("A service with 2 documents")).toBeTruthy();
+  expect(screen.getByTitle("An app")).toBeTruthy();
   fireEvent.click(screen.getAllByRole("button", { name: "Open" })[0]!);
   fireEvent.click(screen.getAllByRole("button", { name: "Connect" })[1]!);
   expect(opened).toEqual(["/apps/raga", "/applications?open=weather"]);
@@ -108,7 +108,8 @@ test("installed packages list what each brought, with Open and Connect", async (
 test("a package still installing, or refused, says so on its row", () => {
   const install = installOf([step("raga", "started", 0, 2), step("bank", "refused", 1, 2, { message: "broken manifest" })], { packages: true });
   render(<InstallWindow install={install} onHide={() => {}} onClose={() => {}} />);
-  expect(screen.getByText("Installing…")).toBeTruthy();
+  expect(screen.getByRole("img", { name: "Installing" })).toBeTruthy();
+  expect(screen.getByRole("img", { name: "Refused" })).toBeTruthy();
   expect(screen.getByText("broken manifest")).toBeTruthy();
 });
 
@@ -117,8 +118,8 @@ test("an uninstall of a package says its app left Apps, and a service what went 
   const install = installOf([step("raga", "removed", 0, 2), step("github", "removed", 1, 2)], { tool: "uninstall", done: true });
   render(<InstallWindow install={install} onHide={() => {}} onClose={() => {}} />);
   expect(screen.getByRole("heading", { name: "Uninstalled 2 of 2 packages" })).toBeTruthy();
-  expect(screen.getByText("Its app left Apps, with everything Vasishta kept for it")).toBeTruthy();
-  expect(screen.getByText("Removed, with its documents, credential and webhooks")).toBeTruthy();
+  expect(screen.getByTitle("Its app left Apps, with everything Vasishta kept for it")).toBeTruthy();
+  expect(screen.getByTitle("Removed, with its documents, credential and webhooks")).toBeTruthy();
   await packagesAre([]);
 });
 
