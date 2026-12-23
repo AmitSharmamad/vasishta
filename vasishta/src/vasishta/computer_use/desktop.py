@@ -8,6 +8,7 @@ from uuid import UUID
 from vasishta.computer_use.call import (
     Act,
     CloseCall,
+    GatherCall,
     KeyboardCall,
     MouseCall,
     Opening,
@@ -38,7 +39,7 @@ class Desktop:
         self,
         user_id: UUID,
         tool: str,
-        call: MouseCall | KeyboardCall | Opening | SeeCall | CloseCall,
+        call: MouseCall | KeyboardCall | Opening | SeeCall | CloseCall | GatherCall,
     ) -> Screen:
         """The screen after the act; with no desktop open, or none that answers, it refuses."""
         async with self.turns.setdefault(user_id, asyncio.Lock()):

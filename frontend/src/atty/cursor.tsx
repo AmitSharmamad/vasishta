@@ -57,6 +57,11 @@ export function show(act: Act, landed: Landed | null) {
   still = setTimeout(() => set(NONE), STILL_MS);
 }
 
+/** Take the pointer away, until the agent's next act: what it pointed at is drawn elsewhere now. */
+export function leave() {
+  if (acts.length) set(NONE);
+}
+
 /** Show what open, see or close did to a window, the pointer at its middle. */
 export function told(kind: OnWindow, words: string, at: { x: number; y: number }) {
   const was = acts.at(-1);

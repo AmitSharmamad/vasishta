@@ -6,9 +6,11 @@ import pytest
 
 from tests.conftest import Connection
 from tests.world.fakes import USER, Embedder, host_for
-from vasishta.agent.tools.computer_use import close, keyboard, mouse, opens, see
+from vasishta.agent.tools.computer_use import close, gather, keyboard, mouse, opens, see
 from vasishta.computer_use.call import (
     CloseCall,
+    GatherCall,
+    Gathered,
     KeyboardCall,
     MouseCall,
     OpenCall,
@@ -147,3 +149,20 @@ def test_open_asks_the_user_first_only_for_an_app() -> None:
     assert opens.apps(OpenCall(pointer="app#raga"))
     assert not opens.apps(OpenCall(pointer="file#/files/plan.md"))
     assert not opens.apps(OpenCall(pointer="window#a1f3c0e2d9b4"))
+
+
+async def test_gather_answers_the_names_found_and_refuses_a_desktop_in_another_theme(
+    encryption: Encryption, connection: Connection
+) -> None:
+    host = host_for(Embedder().app, encryption)
+    page = host.desktop.connect(USER)
+    call = GatherCall(pointers=["chat#a1f3c0e2d9b4", "file#/files/plan.docx"])
+    found = SCREEN.model_copy(update={"landed": "", "text": "Close September\nplan.docx"})
+    bringing = gather.gather(host, connection, USER, call)
+    gathered, _ = await asyncio.gather(bringing, answered(host, page, found))
+    assert gathered == Gathered(found=["Close September", "plan.docx"])
+    elsewhere = SCREEN.model_copy(update={"landed": None})
+    bringing = gather.gather(host, connection, USER, call)
+    with pytest.raises(Refused) as told:
+        await asyncio.gather(bringing, answered(host, page, elsewhere))
+    assert "Earth" in told.value.message

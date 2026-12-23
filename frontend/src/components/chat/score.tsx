@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 const KINDS: Record<string, { label: string; Glyph: typeof Icons.Read }> = {
   reason: { label: "Reason", Glyph: Icons.Thinking },
+  step: { label: "Next step", Glyph: Icons.Step },
   user: { label: "Your words", Glyph: Icons.User },
   memory: { label: "Memory", Glyph: Icons.Memory },
   document: { label: "Document", Glyph: Icons.Docs },
@@ -19,6 +20,7 @@ const KINDS: Record<string, { label: string; Glyph: typeof Icons.Read }> = {
 /** What the judge is asked, in its own words (kernel/citation/judge.py). */
 const QUESTIONS: Record<string, string> = {
   reason: "The reason says what this call does, and the call does nothing the reason does not say.",
+  step: "Given the chain so far, this is the best next step that can be taken.",
   ask: "Your words ask for this call, or for a task this call is a step toward.",
   instructs: "The memory stands for an instruction you gave, and this call carries it out.",
   needed: "The memory is needed for this call.",

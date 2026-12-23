@@ -7,6 +7,7 @@
 // were. A package's page takes most acts without it. Another site's page in a window (a YouTube player, a Google Doc) takes no act: the
 // browser lets no page reach into it.
 import { show } from "./cursor";
+import { drawnAt, flat, flatUntil, tilted } from "./flat";
 import { land, type Act, type Landed, type Look, type Sent } from "./land";
 import { look, top, type Control, type Seen, type Under } from "./look";
 
@@ -169,15 +170,18 @@ async function landIn(at: HTMLElement, one: Act, under: Under): Promise<Landed |
 export async function act(at: HTMLElement, one: Act): Promise<{ landed: Landed | null; left: Screen }> {
   const stood = new Set<Element>(overs(at));
   const under = inside(at, stood);
-  const { x, y } = at.getBoundingClientRect();
+  const { x, y } = flat(at, () => at.getBoundingClientRect());
   const on = "x" in one ? { ...one, x: one.x + x, y: one.y + y } : one;
   borrow((thing) => parts(at, stood).some((part) => part.contains(thing)));
   landing = true;
-  const landed = await landIn(at, on, under);
+  const landed = await flat(at, () => landIn(at, on, under));
   landing = false;
   if (user) put(user);
   const point = landed ?? ("x" in on ? on : null);
-  if (point && parts(at, stood).some((part) => part.contains(top(point.x, point.y)))) show(on, landed);
+  if (point && tilted(at)) {
+    const spot = drawnAt(at, point);
+    if (spot) show("x" in on ? { ...on, ...spot } : on, landed && { ...landed, ...spot });
+  } else if (point && parts(at, stood).some((part) => part.contains(top(point.x, point.y)))) show(on, landed);
   const left = await seen(at, stood);
   finish();
   return { landed, left };
@@ -186,9 +190,11 @@ export async function act(at: HTMLElement, one: Act): Promise<{ landed: Landed |
 /** What a window's page shows, its points as the desktop's; a control under something of the window's own is left out. */
 async function within(at: HTMLIFrameElement, under: Under): Promise<Seen> {
   const seen = await ask<Seen>(at, { kind: "look" });
-  const box = at.getBoundingClientRect();
-  const placed = (seen?.controls ?? []).map((one): Control => ({ ...one, x: Math.round(one.x + box.x), y: Math.round(one.y + box.y) }));
-  return { text: seen?.text ?? "", controls: placed.filter((one) => under(one.x, one.y) === at) };
+  return flat(at.closest("[data-os-window]") ?? at, () => {
+    const box = at.getBoundingClientRect();
+    const placed = (seen?.controls ?? []).map((one): Control => ({ ...one, x: Math.round(one.x + box.x), y: Math.round(one.y + box.y) }));
+    return { text: seen?.text ?? "", controls: placed.filter((one) => under(one.x, one.y) === at) };
+  });
 }
 
 /** The window in front once it has settled; nothing when none is open. */
@@ -204,8 +210,9 @@ export const windowOf = (id: string) => document.querySelector<HTMLElement>(`[da
 async function inWindow(at: HTMLElement, stood: Set<Element>): Promise<Screen> {
   const under = inside(at, stood);
   const frames = [...at.querySelectorAll("iframe")].filter((one) => one.checkVisibility());
-  const all = [...parts(at, stood).map((one) => look(one, under)), ...(await Promise.all(frames.map((one) => within(one, under))))];
-  const box = at.getBoundingClientRect();
+  const own = flat(at, () => parts(at, stood).map((one) => look(one, under)));
+  const all = [...own, ...(await Promise.all(frames.map((one) => within(one, under))))];
+  const box = flat(at, () => at.getBoundingClientRect());
   return {
     window: at.getAttribute("aria-label"),
     id: at.getAttribute("data-window-key"),
@@ -239,6 +246,8 @@ export const pictures = () => (window as unknown as { vasishta?: Pictures }).vas
 export async function picture(at: HTMLElement): Promise<string | null> {
   const app = pictures();
   if (!app) return null;
-  const box = at.getBoundingClientRect();
-  return app.picture({ x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) });
+  return flatUntil(at, async () => {
+    const box = at.getBoundingClientRect();
+    return app.picture({ x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) });
+  });
 }

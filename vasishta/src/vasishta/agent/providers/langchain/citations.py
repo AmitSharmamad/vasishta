@@ -8,6 +8,7 @@ from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.agents.middleware.types import ToolCallRequest
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 from langchain_core.messages.tool import ToolCall
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.types import Command, interrupt
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow
@@ -22,6 +23,7 @@ from vasishta.agent.providers.langchain.pointers import (
     words,
 )
 from vasishta.agent.providers.langchain.tools import ANSWERED
+from vasishta.agent.providers.langchain.window import so_far
 from vasishta.agent.tools.signature import SIGNATURES, Asked, Signature
 from vasishta.agent.tools.world.search import NAME as SEARCH
 from vasishta.host import Connections, Host
@@ -156,10 +158,13 @@ def in_window(pointers: list[str], messages: list[AnyMessage]) -> tuple[list[Cit
 class Citations(AgentMiddleware[AgentState[None], None, None]):
     """Before a world call: what it cites, resolved and judged; after: the logs, and the card."""
 
-    def __init__(self, host: Host, connections: Connections) -> None:
+    def __init__(
+        self, host: Host, connections: Connections, saver: BaseCheckpointSaver[str]
+    ) -> None:
         super().__init__()
         self.host = host
         self.connections = connections
+        self.saver = saver
 
     async def resolved(self, pointers: list[str], messages: list[AnyMessage]) -> list[Cited]:
         """Each pointer as what it names: a message in view, a memory, a document; else refused."""
@@ -183,7 +188,9 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
                 raise Refused(Refusal.MALFORMED_CALL, message)
         return found
 
-    async def checked(self, one: Signature, asked: Asked, cited: list[Cited]) -> Checked:
+    async def checked(
+        self, one: Signature, asked: Asked, cited: list[Cited], messages: list[AnyMessage]
+    ) -> Checked:
         """The shape rules, then the judge."""
         traits = one.traits
         if traits is None:
@@ -192,12 +199,15 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
             check.documented(cited)
         if not traits.reads(asked.call):
             check.asked(cited)
-        if not cited:
-            return [], None
+        step = judge.Step(
+            tool=one.name,
+            does=one.description,
+            reason=asked.reason,
+            call=asked.call.model_dump(mode="json"),
+            chain=await so_far(self.saver, messages, user_of()),
+        )
         documents = [one.document for one in cited if one.document is not None]
-        pinned = self.host.config.judge
-        judged = await judge.judged(pinned, asked.reason, asked.call, documents, cited)
-        return documents, judged
+        return documents, await judge.judged(self.host.config.judge, step, documents, cited)
 
     async def awrap_tool_call(
         self,
@@ -213,7 +223,7 @@ class Citations(AgentMiddleware[AgentState[None], None, None]):
         judged: judge.Judgment | None = None
         try:
             cited = await self.resolved(asked.citations, messages)
-            documents, judged = await self.checked(signature, asked, cited)
+            documents, judged = await self.checked(signature, asked, cited, messages)
             if self.host.config.hitl:
                 allowed(signature, asked, judged)
                 confirmed(signature, call, cited, documents)

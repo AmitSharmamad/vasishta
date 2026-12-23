@@ -113,7 +113,7 @@ def graphs(host: Host, checkpointer: BaseCheckpointSaver[str]) -> tuple[Graph, d
     kept: list[Middleware] = [
         Lookup(host, connections),
         SignIn(),
-        Citations(host, connections),
+        Citations(host, connections, checkpointer),
         Interrupts(),
         Load(),
         Pictures(config),

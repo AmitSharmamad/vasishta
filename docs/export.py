@@ -39,7 +39,7 @@ PARTS = {
     "world": ("search", "fetch", "install", "update", "uninstall", "rest", "grpc", "graphql", "web"),
     "events": ("webhook", "schedule", "scheduled", "unschedule"),
     "sandbox": ("python", "bash"),
-    "screen": ("mouse", "keyboard", "open", "see", "close"),
+    "screen": ("mouse", "keyboard", "open", "see", "close", "gather"),
 }
 #: The kernel tools the model is given beside SIGNATURES, bound in providers/langchain.
 KERNEL = (

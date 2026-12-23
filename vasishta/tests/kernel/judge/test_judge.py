@@ -11,8 +11,8 @@ from vasishta.kernel.judge.judge import PROVIDERS, judged, model
 #: The two providers LangChain marks as in beta say so each time their model is built.
 pytestmark = pytest.mark.filterwarnings("ignore::langchain_core._api.LangChainBetaWarning")
 
-ASK = "ask:user#bbbbbbbbbbbb"
-SUPPORT = "support:document#eeeeeeeeeeee"
+ASK = "ask-user-bbbbbbbbbbbb"
+SUPPORT = "support-document-eeeeeeeeeeee"
 STATE: dict[str, JsonValue] = {"reason": "list the orders", "call": {"endpoint": "/orders"}}
 QUESTIONS: dict[str, Question] = {
     ASK: Noul(instructions="The user's words ask for this call."),

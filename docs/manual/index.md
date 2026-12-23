@@ -15,6 +15,7 @@ Every tool the agent has and what it is told about each, in its own words, taken
 | [fold](window/fold.md) | Fold the results from first to last into one block; answers its fold#. |
 | [forget](memory/forget.md) | Delete a memory. |
 | [fork](process/fork.md) | Run part of the task in a chat beside this one, in a window of its own; its answer comes to this chat on its own when it ends. |
+| [gather](screen/gather.md) | Offer the user the chats and open windows that belong together, side by side, on a desktop that wears the Earth theme. |
 | [graphql](world/graphql.md) | Send a GraphQL query or mutation to an installed service, as its contract says: a name under types stands for that type's fields, and a type not spelled there is read with fetch, key 'type Name'. |
 | [grpc](world/grpc.md) | Send a gRPC call to an installed service, as its contract says: a name under types stands for that type's fields, and a name ending in ? may be left out. |
 | [install](world/install.md) | Install services from specs, one tool a batch, or .agent packages. |

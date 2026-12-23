@@ -1,8 +1,9 @@
-"""One pinned decision over a call and what it cites, in one call; the questions never change.
+"""One pinned judge over a step, asked from two views; the questions never change.
 
-Each cited document takes two questions of its own; every other citation one by what it names.
+By itself: its reason, and each thing it cites. After the chain so far: is it the best next step.
 """
 
+import asyncio
 from collections.abc import Mapping
 from typing import Literal
 
@@ -12,7 +13,7 @@ from pydantic import BaseModel, JsonValue
 from vasishta.config import Judge
 from vasishta.kernel.citation.check import Cited, Document
 from vasishta.kernel.judge import judge
-from vasishta.pointers import shown
+from vasishta.pointers import SEP, shown
 
 Support = Literal["supports", "partly", "does_not", "cannot_tell", "unjudged"]
 #: Described options, and a way out: the model answers with confidence even when the text is silent.
@@ -32,6 +33,12 @@ REASON: dict[str, Question] = {
     "reason": Noul(
         instructions="The reason says what this call does, and the call does nothing the reason "
         "does not say."
+    )
+}
+#: The one question asked with the chain in view; every other sees the step by itself.
+STEP: dict[str, Question] = {
+    "step": Noul(
+        instructions="Given the chain so far, this is the best next step that can be taken."
     )
 }
 #: The question per citation, by the name its answer is read under.
@@ -59,6 +66,20 @@ HOLDS = 0.5
 Word = Literal["holds", "fails", "unjudged"]
 #: The links that say the user asked for the call.
 ASKING = ("ask", "instructs")
+
+
+class Step(BaseModel):
+    """What the judge reads of a step besides what it cites, and the chain it comes after."""
+
+    model_config = {"frozen": True}
+
+    tool: str
+    #: What the tool does, in the words the model is given.
+    does: str
+    reason: str
+    call: dict[str, JsonValue]
+    #: All that happened so far, the oldest first: who said what, each step and what came back.
+    chain: list[JsonValue]
 
 
 class Link(BaseModel):
@@ -94,6 +115,9 @@ class Judgment(BaseModel):
     #: Whether the reason says what the call does, and the judge's number for it.
     reason: Word = "unjudged"
     reason_strength: float | None = None
+    #: Whether it is the best next step after the chain so far, and the judge's number for it.
+    step: Word = "unjudged"
+    step_strength: float | None = None
 
     def on(self, pointer: str) -> Told:
         """The word on one document; one not asked about takes the call's word as a whole."""
@@ -113,21 +137,26 @@ def pointers(cited: list[Cited]) -> list[str]:
     return [one.pointer for one in cited if one.role == "documentation"]
 
 
+def label(question: str, pointer: str) -> str:
+    """The name a question is asked under: letters, digits and `-`, which every provider takes."""
+    return f"{question}-{pointer.replace(SEP, '-')}"
+
+
 def documented(cited: list[Cited]) -> dict[str, Question]:
-    """Two questions per cited document, under `support:pointer` and `arguments:pointer`."""
+    """Two questions per cited document: `support` and `arguments`."""
     asked: dict[str, Question] = {}
     for pointer in pointers(cited):
-        asked[f"support:{pointer}"] = Choice(
+        asked[label("support", pointer)] = Choice(
             instructions=ASKED.format(pointer=pointer), criteria=SUPPORT
         )
-        asked[f"arguments:{pointer}"] = Noul(instructions=ARGUMENTS.format(pointer=pointer))
+        asked[label("arguments", pointer)] = Noul(instructions=ARGUMENTS.format(pointer=pointer))
     return asked
 
 
 def questions(cited: list[Cited]) -> dict[str, Question]:
-    """One Noul per question each citation takes, under `question:pointer`."""
+    """One Noul per question each citation takes."""
     return {
-        f"{name}:{one.pointer}": Noul(instructions=LINKED[name].format(pointer=one.pointer))
+        label(name, one.pointer): Noul(instructions=LINKED[name].format(pointer=one.pointer))
         for one in cited
         for name in BY_ROLE[one.role]
     }
@@ -145,7 +174,7 @@ def unjudged(cited: list[Cited]) -> Judgment:
 
 def linked(link: Link, answers: Mapping[str, object]) -> Link:
     """One link with its answer read; no number for it leaves it as it was, unjudged."""
-    answer = answers.get(f"{link.question}:{link.pointer}")
+    answer = answers.get(label(link.question, link.pointer))
     if not isinstance(answer, NoulAnswer):
         return link
     word: Word = "holds" if answer.noul >= HOLDS else "fails"
@@ -154,7 +183,8 @@ def linked(link: Link, answers: Mapping[str, object]) -> Link:
 
 def told(answers: Mapping[str, object], pointer: str) -> Told | None:
     """One document's two answers as its word; an answer of another shape leaves it unasked."""
-    support, arguments = answers.get(f"support:{pointer}"), answers.get(f"arguments:{pointer}")
+    support = answers.get(label("support", pointer))
+    arguments = answers.get(label("arguments", pointer))
     if not isinstance(support, ChoiceAnswer) or not isinstance(arguments, NoulAnswer):
         return None
     if support.choice not in SUPPORT:
@@ -178,10 +208,11 @@ def read(answers: Mapping[str, object], cited: list[Cited]) -> Judgment:
     """The answers as one judgment; an answer of another shape leaves that question unjudged."""
     links = [linked(one, answers) for one in unjudged(cited).links]
     judgment = UNJUDGED.model_copy(update={"links": links})
-    said = answers.get("reason")
-    if isinstance(said, NoulAnswer):
-        word: Word = "holds" if said.noul >= HOLDS else "fails"
-        judgment = judgment.model_copy(update={"reason": word, "reason_strength": said.noul})
+    for name in ("reason", "step"):
+        said = answers.get(name)
+        if isinstance(said, NoulAnswer):
+            word: Word = "holds" if said.noul >= HOLDS else "fails"
+            judgment = judgment.model_copy(update={name: word, f"{name}_strength": said.noul})
     words = {p: w for p in pointers(cited) if (w := told(answers, p)) is not None}
     if not words:
         return judgment
@@ -203,23 +234,39 @@ def denied(judgment: Judgment) -> str | None:
     return f"{asking[0].pointer} does not ask for this call: ask the user" if unasked else None
 
 
-async def judged(
-    pinned: Judge | None,
-    reason: str,
-    call: BaseModel,
-    documents: list[Document],
-    cited: list[Cited],
-) -> Judgment:
-    """One call to the judge for all that is cited; no judge, key or answer leaves it unjudged."""
-    asked = {**documented(cited), **questions(cited)}
-    if not asked:
-        return unjudged(cited)
-    state: dict[str, JsonValue] = {
-        "reason": reason,
-        "call": call.model_dump(mode="json"),
+def alone(step: Step, documents: list[Document], cited: list[Cited]) -> dict[str, JsonValue]:
+    """The step by itself: its reason, its call, and the text of all it cites."""
+    return {
+        "reason": step.reason,
+        "call": step.call,
         "documents": [
             {"pointer": shown("document", one.id), "text": one.content} for one in documents
         ],
         "cited": [{"pointer": c.pointer, "names": c.role, "text": c.text} for c in cited],
     }
-    return read(await judge.judged(pinned, state, {**asked, **REASON}), cited)
+
+
+def chained(step: Step, cited: list[Cited]) -> dict[str, JsonValue]:
+    """The step after the chain: all that happened so far, then the step to be taken."""
+    return {
+        "chain_so_far": step.chain,
+        "next_step": {
+            "tool": step.tool,
+            "does": step.does,
+            "reason": step.reason,
+            "call": step.call,
+            "cites": [{"pointer": c.pointer, "text": c.text} for c in cited],
+        },
+    }
+
+
+async def judged(
+    pinned: Judge | None, step: Step, documents: list[Document], cited: list[Cited]
+) -> Judgment:
+    """Both views asked at once, read as one; no judge, key or answer leaves it unjudged."""
+    asked = {**documented(cited), **questions(cited), **REASON}
+    by_itself, after = await asyncio.gather(
+        judge.judged(pinned, alone(step, documents, cited), asked),
+        judge.judged(pinned, chained(step, cited), STEP),
+    )
+    return read({**by_itself, **after}, cited)

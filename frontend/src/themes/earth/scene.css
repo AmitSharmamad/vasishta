@@ -1,0 +1,121 @@
+/* Earth's scene on the desktop (scene.tsx). While you are at the desktop none of these reach a window:
+   they hold only under data-os-apart, which flight.ts puts on the desk while you are stepped back. */
+/* A thing's own: its order says nothing of what is inside it, which so is not styled again. */
+@property --earth-order {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: -199;
+}
+[data-earth-sky] {
+  z-index: -200;
+  opacity: 0;
+  transition: opacity 600ms var(--motion-ease);
+}
+/* Over a photograph the user picked, the sky waits until they step back. */
+[data-earth-sky][data-drawn]:not([data-covered]),
+[data-os-apart] [data-earth-sky][data-drawn] {
+  opacity: 1;
+}
+:is([data-earth-part], [data-earth-parcel]) {
+  visibility: hidden;
+}
+[data-os-apart] [data-earth-part] {
+  z-index: var(--earth-order);
+}
+[data-os-apart] [data-earth-parcel] {
+  visibility: visible;
+  z-index: 0;
+  color: var(--bar-ink);
+  background: var(--secondary);
+  box-shadow: 0 0 0 1px var(--agent), 0 0 14px var(--agent);
+}
+/* Every thing in one order, the nearest in front, whichever workspace it is of. */
+[data-os-apart] [data-os-workspace] {
+  z-index: auto;
+  isolation: auto;
+  opacity: 1;
+}
+[data-os-apart] :is([data-os-window], [data-os-ground]) {
+  z-index: var(--earth-order) !important;
+  transition: none !important;
+}
+/* The windows keep their layers for as long as you are away: made again, a large screen would wait for
+   them. What holds words is drawn again once it rests, so it is sharp at any size. */
+[data-os-apart] :is([data-os-window], [data-os-ground], [data-earth-plate], [data-earth-cover]),
+[data-os-apart="moving"] [data-earth-part] {
+  will-change: transform, opacity;
+}
+/* A menu a window left open is drawn flat over the page: it waits with the desktop. */
+[data-os-apart] [data-os-workspace] > :last-child {
+  opacity: 0;
+}
+/* The stage beside the chat stands down with the desktop. */
+[data-os-apart] [data-stage] {
+  opacity: 0;
+  pointer-events: none;
+}
+/* A window the agent acts in lies as it does on the desktop for the act (atty/flat.ts). */
+[data-os-apart] [data-os-window][data-os-flat] {
+  z-index: 2147483647 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+
+/* A workspace from outside: dark glass, its edge lit from above by the agent's light. */
+[data-earth-plate] {
+  border-radius: 0.375rem;
+  background: rgb(13 17 24 / 0.86);
+  box-shadow: inset 0 0.5px 0 rgb(214 219 228 / 0.42), inset 0 0 0 0.5px rgb(160 170 188 / 0.16);
+}
+[data-earth-cover] {
+  border-radius: 0.375rem;
+}
+[data-earth-cover][data-doing="working"] {
+  box-shadow: inset 0 0 0 1px var(--agent);
+}
+[data-earth-cover][data-doing="waiting"] {
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+[data-earth-cover]:is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 1.5px var(--bar-ink);
+}
+[data-earth-card] {
+  box-shadow: inset 0 1px 0 rgb(214 219 228 / 0.22), 0 18px 40px rgb(0 0 0 / 0.4);
+}
+[data-earth-card][data-doing="working"] {
+  border-color: var(--agent);
+}
+[data-earth-card][data-doing="waiting"] {
+  border-color: var(--color-accent);
+}
+button[data-earth-card]:is(:hover, :focus-visible) {
+  border-color: var(--foreground);
+}
+/* A service: a tile of dark glass, lit from the middle where the agent is. */
+[data-earth-tile] {
+  color: #e9edf4;
+  background: linear-gradient(#2c3543, #171d27);
+  box-shadow: inset 0 1px 0 rgb(214 219 228 / 0.4), inset 0 0 0 1px rgb(160 170 188 / 0.16), 0 12px 28px rgb(0 0 0 / 0.5);
+  transition: box-shadow var(--motion-2) var(--motion-ease);
+}
+:is([data-earth-choice]:hover, [data-earth-choice]:focus-visible) > [data-earth-tile] {
+  box-shadow: inset 0 1px 0 rgb(214 219 228 / 0.4), 0 0 0 2px var(--bar-ink), 0 12px 28px rgb(0 0 0 / 0.5);
+}
+[data-earth-foot] {
+  z-index: 1;
+  background: rgb(17 21 29 / 0.92);
+  box-shadow: inset 0 1px 0 rgb(205 218 246 / 0.14), 0 0 0 1px rgb(160 178 215 / 0.14), 0 18px 50px rgb(0 0 0 / 0.55);
+  visibility: hidden;
+  transition: opacity 400ms var(--motion-ease);
+}
+[data-os-apart] [data-earth-foot] {
+  visibility: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is([data-earth-sky], [data-earth-foot], [data-earth-tile]) {
+    transition: none;
+  }
+}
+[data-motion="reduce"] :is([data-earth-sky], [data-earth-foot], [data-earth-tile]) {
+  transition: none;
+}

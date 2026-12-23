@@ -53,6 +53,7 @@ def test_a_call_without_a_reason_a_source_list_or_with_a_stray_field_is_refused(
         ("scheduled", {}, True),
         ("see", {"window": "a1f3c0e2d9b4"}, True),
         ("close", {"window": "a1f3c0e2d9b4"}, True),
+        ("gather", {"pointers": ["chat#a1f3c0e2d9b4"]}, True),
         ("install", {"packages": ["/files/a.agent"], "dry_run": True}, True),
         ("install", {"packages": ["/files/a.agent"]}, False),
         ("update", {**SPECS, "dry_run": True}, True),

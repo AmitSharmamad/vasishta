@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
+from langgraph.checkpoint.memory import InMemorySaver
 
 from tests.conftest import Connection
 from tests.world.fakes import (
@@ -58,7 +59,7 @@ def crossed(call_id: str, tool: str, went: dict[str, object]) -> Crossing:
 async def test_a_call_that_did_not_run_leaves_no_click_and_one_that_answered_does(
     host: Host, connection: Connection
 ) -> None:
-    citations = Citations(host, Transaction(connection).connections)
+    citations = Citations(host, Transaction(connection).connections, InMemorySaver())
     refused = crossed("c9", "rest", {"outcome": "credential_missing", "status": None})
     await citations.logged(refused, [], [ORDERS], UNJUDGED)
     assert await Click.of(connection, "k1") == []
@@ -76,7 +77,7 @@ async def test_a_call_that_did_not_run_leaves_no_click_and_one_that_answered_doe
 async def test_each_cited_document_gets_the_judges_word_on_it(
     host: Host, connection: Connection
 ) -> None:
-    citations = Citations(host, Transaction(connection).connections)
+    citations = Citations(host, Transaction(connection).connections, InMemorySaver())
     words = {
         shown("document", ORDERS.id): {
             "support": "supports",
@@ -201,7 +202,7 @@ async def test_the_last_call_decides_so_a_document_that_stopped_working_comes_ba
 async def test_a_search_leaves_what_it_asked_for_and_a_listing_leaves_nothing(
     host: Host, connection: Connection
 ) -> None:
-    citations = Citations(host, Transaction(connection).connections)
+    citations = Citations(host, Transaction(connection).connections, InMemorySaver())
     went = {"outcome": "answered", "query": ASKING, "side": "dense", "shown": PAGE}
     asked = crossed("s1", "search", {**went, "vector": vector(ASKING)})
     await citations.logged(asked, [], [], None)

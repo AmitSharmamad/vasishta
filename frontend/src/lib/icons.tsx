@@ -67,6 +67,7 @@ import {
   FileVideo,
   FolderOpen,
   GitBranch,
+  Earth,
   Globe,
   HardDrive,
   Hash,
@@ -96,6 +97,7 @@ import {
   Package,
   PanelLeft,
   PanelRightOpen,
+  Monitor,
   MonitorPlay,
   ChartColumn,
   Map as MapGlyph,
@@ -241,6 +243,8 @@ export const Icons = {
   Notepad: NotebookPen, // the desktop's Notepad: the notes the agent wrote, read-only
   Chats: History,
   Journey: Route, // the timeline of chats and what links them
+  Desktop: Monitor, // the desktop itself, beside the views Earth steps back to
+  Universe: Earth, // all the agent works with, seen from outside the desktop
   Procedure: ListChecks, // a memory of kind procedure
   Web: Globe,
   BaseUrl: Globe, // where a service is called

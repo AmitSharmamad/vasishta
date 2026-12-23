@@ -5,17 +5,22 @@ from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
 
-from langchain_core.messages import AnyMessage, ToolMessage
+from langchain_core.messages import AIMessage, AnyMessage, ToolMessage
+from langchain_core.messages.tool import ToolCall
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import InjectedToolCallId, StructuredTool
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.prebuilt import InjectedState
 from langgraph.types import Command
-from pydantic import BaseModel, create_model
+from pydantic import BaseModel, JsonValue, create_model
 
 from vasishta.agent.providers.langchain.owner import owns, user_of
 from vasishta.agent.providers.langchain.pointers import (
+    EVENT,
+    about,
+    calls,
     folds,
+    kind_of,
     results,
     stamp,
     table,
@@ -24,6 +29,7 @@ from vasishta.agent.providers.langchain.pointers import (
 )
 from vasishta.agent.tools.kernel import fold, read, unfold
 from vasishta.agent.tools.signature import Reason, malformed
+from vasishta.kernel.injection.judge import CUT
 from vasishta.pointers import bare, shown
 from vasishta.world.core.refusals import Refusal, Refused
 
@@ -31,6 +37,8 @@ from vasishta.world.core.refusals import Refusal, Refused
 OPENING = "Continued from "
 #: How a forked chat's first line begins; its parent follows, then where it forked, a full stop.
 FORKED = "Forked from "
+#: What the judge reads someone's words under, by the kind their pointer names.
+SAID = {"user": "user_said", "answer": "agent_answered"}
 
 
 class Injected(BaseModel):
@@ -68,6 +76,29 @@ async def chain(
     while (above := parent(chats[-1])) is not None:
         chats.append(await saved(saver, above, user_id))
     return chats
+
+
+def happened(message: AnyMessage, by_id: dict[str, ToolCall]) -> dict[str, JsonValue]:
+    """One message as the judge reads it: who said what, or a step's reason and what came back."""
+    kind, text = kind_of(message), unstamp(words(message.content))[1]
+    if kind in SAID:
+        return {SAID[kind]: text}
+    if kind == EVENT:
+        return {"event": text[:CUT]}
+    return {"step": about(message, by_id)[1], "came_back": text[:CUT]}
+
+
+async def so_far(
+    saver: BaseCheckpointSaver[str], messages: list[AnyMessage], user_id: UUID
+) -> list[JsonValue]:
+    """All that happened up to now, the oldest chat first, without the words before a call."""
+    rows: list[JsonValue] = []
+    for chat in reversed(await chain(saver, messages, user_id)):
+        by_id = calls(chat)
+        for _, message in results(chat):
+            if not (isinstance(message, AIMessage) and message.tool_calls):
+                rows.append(happened(message, by_id))
+    return rows
 
 
 def own(fields: dict[str, object]) -> dict[str, object]:

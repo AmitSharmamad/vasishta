@@ -96,14 +96,15 @@ async def served(
     host = host_for(shop.app, encryption, Outcomes(), files=folder, judge=None, **overrides)
     connections = Transaction(connection).connections
     model = Scripted(replies=[])
+    saver = await saved(connection)
     kept = [
         pauses(),
         Lookup(host, connections),
         Pointers(host.config.window_tokens),
-        Citations(host, connections),
+        Citations(host, connections, saver),
         *also,
     ]
-    graph = graph_over(host, connections, model, [*kept, Interrupts()], await saved(connection))
+    graph = graph_over(host, connections, model, [*kept, Interrupts()], saver)
     built = FastAPI(exception_handlers={Refused: refused})
     host.later(fitted(built, host, connections, graph).listen())
     http = await signed_in(built)

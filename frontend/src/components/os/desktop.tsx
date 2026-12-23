@@ -75,6 +75,7 @@ import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
 import { saveDesktop, savedDesktop } from "./saved-desktop";
 import { OsWindow, appKeyOf, type Size, type Spot } from "./window";
 import { lookOf, type Look } from "@/themes";
+import type { Doing, SceneChat } from "@/themes/scene";
 import { tileAt, chatRoom } from "./tiles";
 import { stillness } from "@/lib/appearance";
 import { BEHIND, Numbers, Space, useBehind } from "./workspace";
@@ -184,6 +185,13 @@ export function Desktop({
   const look = lookOf(theme.look);
   /** Windows side by side beside the chat, where the theme has them so and the screen has the room. */
   const tiles = useWide("(min-width: 80rem)") && Boolean(look.tiles);
+  /** The theme's own scene behind the desktop, where it has one (themes/scene.ts), its room in the bar, and how often the user went somewhere: it comes home for that. */
+  const Scene = named ? look.Scene : undefined;
+  /** The scene is the desktop's own picture, unless the user picked a photograph. */
+  const ownGround = Scene !== undefined && theme.wallpaper === "rings";
+  const [sceneBar, setSceneBar] = useState<HTMLElement | null>(null);
+  const [arrivals, setArrivals] = useState(0);
+  const arrive = useCallback(() => setArrivals((n) => n + 1), []);
   /** All that holds a chat: the ground and the windows over it. */
   const ground = useRef<HTMLDivElement>(null);
   /** The chat on the ground: the one it talks in, null while new, the one it opened with, null for a new one, and how many it has held. */
@@ -207,7 +215,8 @@ export function Desktop({
   const waits = new Set(pauses.flatMap((one) => (one.chat ? [one.chat] : [])));
   if (talk.id && waiting?.closest("[data-os-ground]")) waits.add(talk.id);
   const waitingIn = new Set(wins.flatMap((w) => (w.agent && w.by && waits.has(w.by) ? [w.space] : [])));
-  const runs = new Set(useRunning().map((row) => hashOf(row.chat)));
+  const processes = useRunning();
+  const runs = new Set(processes.map((row) => hashOf(row.chat)));
   /** Those the agent works in now: a chat that opened a window there has its turn running. */
   const working = new Set(wins.flatMap((w) => (w.agent && w.by && runs.has(w.by) ? [w.space] : [])));
   const winsRef = useRef(wins);
@@ -254,6 +263,7 @@ export function Desktop({
     (asked: Exclude<Route, { kind: "leave" }>, fresh = false, follow = true, from?: Win) => {
       const here = from?.space ?? spaceRef.current;
       if (here === spaceRef.current) setOver("none");
+      if (!from) arrive();
       // A draft is sent at once only from the desktop's own search: a link in a window, which the agent can press, fills the box.
       // A chat opens in the Chats app: its window is told which, with a fresh count so the same
       // chat asked twice still comes forward (apps/chats.tsx reads the command).
@@ -275,7 +285,7 @@ export function Desktop({
         return raise([...all, { id, space: here, key: newId(), agent: from?.agent && !from.taken, by: from?.by, start: route.href, at: route.href, z: 0, hidden: false, title: "" }], id);
       });
     },
-    [],
+    [arrive],
   );
   /** An app from the dock, the grid or a menu: its window as it stands, or a new one at `href`. */
   const open = (href: string) => {
@@ -325,6 +335,7 @@ export function Desktop({
   }, [viewer, openWindow]);
   /** The chat on the ground of the first workspace, alone. */
   const home = () => {
+    arrive();
     setSpace(1);
     setWins(minimised);
   };
@@ -407,10 +418,11 @@ export function Desktop({
       go({ kind: "chat", chat: null, hash: "" });
       return;
     }
+    arrive();
     setTalk((t) => (t.id ? { id: null, first: null, n: t.n + 1 } : t));
     setSpace(1);
     setWins(minimised);
-  }, [wins, space, go]);
+  }, [wins, space, go, arrive]);
   useEffect(() => {
     if (locked) return;
     // The desktop's shortcuts, from the one list (lib/shortcuts.ts), each asked at the press
@@ -462,6 +474,7 @@ export function Desktop({
         const pick = choicesRef.current[switchAt.current];
         switchAt.current = null;
         setSwitching(null);
+        arrive();
         if (pick) setWins((all) => raise(all, Number(pick.key)));
       }
     };
@@ -480,7 +493,7 @@ export function Desktop({
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
     };
-  }, [go, locked, newChat, router]);
+  }, [go, locked, newChat, router, arrive]);
 
   /** A right click on the ground itself, never on what the chat holds. */
   const bare = (target: Element) => !target.closest("a, button, pre, code, [data-os-window], [data-os-dock]");
@@ -518,7 +531,10 @@ export function Desktop({
         ? { app: "Settings", place: frontWin.title && frontWin.title !== "Settings" ? frontWin.title : "" }
         : { app: appFor(frontWin.at).label, place: frontWin.title && frontWin.title !== appFor(frontWin.at).label ? frontWin.title : "" }
     : null;
-  const focus = (id: number) => setWins((all) => raise(all, id));
+  const focus = (id: number) => {
+    arrive();
+    setWins((all) => raise(all, id));
+  };
   const front = frontWin?.id;
   /** The newest question asked on a chat's card that is not in view: that chat behind the windows, or in another workspace. */
   const inView = (one: Pause) => (one.shownIn === talk.id ? space === 1 && (!frontWin || tiled.length > 0) : !!frontWin && appOf(frontWin.at) === "chats");
@@ -596,6 +612,10 @@ export function Desktop({
     const back = kept.current.get(space);
     if (back?.isConnected) back.focus({ preventScroll: true });
   }, [space]);
+  /** What the agent does in a chat, and each chat at work, for the theme's scene. */
+  const doing = (chat: string): Doing => (waits.has(chat) ? "waiting" : runs.has(chat) ? "working" : null);
+  const shownChats = new Set([talk.id, ...wins.map((w) => w.shows?.startsWith("chat#") ? w.shows.slice("chat#".length) : w.by)]);
+  const atWork = processes.map((row): SceneChat => ({ hash: hashOf(row.chat), asked: row.asked, doing: doing(hashOf(row.chat)), windowed: shownChats.has(hashOf(row.chat)) }));
   const running = (href: string) => here.some((w) => appOf(w.at) === appOf(href));
   /** The apps open in a window that the dock has no tile for, one each, in the order they opened. */
   const opened = [...new Map(here.filter((w) => !inSettings(w.at) && !DOCKED.has(appOf(w.at))).map((w) => [appOf(w.at), appFor(w.at)])).values()];
@@ -760,7 +780,7 @@ export function Desktop({
       data-os-desktop
       data-look={theme.look}
       data-bar={look.bar}
-      {...photoOf(theme.wallpaper, "full")}
+      {...(ownGround ? { "data-os-photo": "" } : photoOf(theme.wallpaper, "full"))}
       data-waiting={waiting ? "" : undefined}
       className="fixed inset-0 z-40 flex flex-col bg-background text-foreground"
     >
@@ -777,7 +797,10 @@ export function Desktop({
           onCloseAll={() => setWins((all) => closing(all, (w) => w.space === space))}
           onLock={() => setLocked(true)}
         />
-        <Numbers all={spaces} at={space} working={working} waiting={waitingIn} onGo={setSpace} />
+        <Numbers all={spaces} at={space} working={working} waiting={waitingIn} onGo={(n) => {
+          arrive();
+          setSpace(n);
+        }} />
         {named ? (
           <>
             <Tooltip>
@@ -822,6 +845,7 @@ export function Desktop({
           </>
         )}
         <span data-bar-end className="contents">
+        {Scene ? <span ref={setSceneBar} className="contents" /> : null}
         {state}
         <ClockMenu unread={unread} onOpen={open} />
         <UserMenu who={who?.name ?? null} onLock={() => setLocked(true)} onSettings={() => open("/admin/settings")} />
@@ -840,6 +864,7 @@ export function Desktop({
             Isolated, so its own sticky header stacks inside the ground, under every window. */}
         <main
           data-os-ground
+          data-os-system={ownGround ? "" : undefined}
           data-os-behind={behind(1) ? "" : undefined}
           aria-hidden={behind(1)}
           // A click on the desktop itself brings it forward: every window minimises, none closes,
@@ -883,7 +908,7 @@ export function Desktop({
                     tile={tiledHere.includes(w) ? tileAt(tiledHere.indexOf(w), tiledHere.length, "0px") : undefined}
                     onTake={() => !w.taken && setWins((all) => all.map((o) => (o.id === w.id ? { ...o, taken: true } : o)))}
                     focused={w.id === front}
-                    onFocus={() => front !== w.id && focus(w.id)}
+                    onFocus={() => front !== w.id && setWins((all) => raise(all, w.id))}
                     onTitle={(title) => setWins((all) => (all.some((o) => o.id === w.id && o.title !== title) ? all.map((o) => (o.id === w.id ? { ...o, title } : o)) : all))}
                     onName={(name) => setWins((all) => (all.some((o) => o.id === w.id && o.name !== name) ? all.map((o) => (o.id === w.id ? { ...o, name } : o)) : all))}
                     onShows={(shows) => setWins((all) => (all.some((o) => o.id === w.id && o.shows !== shows) ? all.map((o) => (o.id === w.id ? { ...o, shows } : o)) : all))}
@@ -899,6 +924,28 @@ export function Desktop({
             </Space>
           );
         })}
+
+        {Scene ? (
+          <Scene
+            desk={ground}
+            bar={sceneBar}
+            covered={!ownGround}
+            arrivals={arrivals}
+            windows={wins.map((w) => ({ key: w.key, name: itemName(w.at) || w.name || w.title || appFor(w.at).label, app: w.at, space: w.space, hidden: w.hidden, shows: w.shows === undefined ? showsOf(w.at) : w.shows }))}
+            spaces={spaces.map((n) => ({ n, doing: waitingIn.has(n) || (n === 1 && talk.id && waits.has(talk.id)) ? "waiting" : working.has(n) || (n === 1 && talk.id && runs.has(talk.id)) ? "working" : null }))}
+            space={space}
+            running={atWork}
+            chats={chats}
+            onSpace={setSpace}
+            onWindow={(key) => {
+              const one = wins.find((w) => w.key === key);
+              if (!one) return;
+              setSpace(one.space);
+              focus(one.id);
+            }}
+            onOpen={(href) => openHref(href, false)}
+          />
+        ) : null}
 
         {install && installAt === "open" ? (
           <InstallWindow

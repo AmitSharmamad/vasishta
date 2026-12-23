@@ -31,7 +31,7 @@ from vasishta.agent.providers.langchain.agent import Middleware, agent, graphs, 
 from vasishta.agent.providers.langchain.model import PROVIDERS, model
 from vasishta.agent.providers.langchain.pointers import Pointers
 from vasishta.agent.providers.langchain.tools import Tool, pauses, reaches
-from vasishta.agent.tools.computer_use import close, opens, see
+from vasishta.agent.tools.computer_use import close, gather, opens, see
 from vasishta.agent.tools.kernel import fork, join, new, ps, stop, tell
 from vasishta.agent.tools.signature import SIGNATURES
 from vasishta.host import Host
@@ -88,7 +88,7 @@ async def test_a_bound_signature_answers_json_and_a_refusal_as_json(
         "bash",
         "mouse",
         "keyboard",
-        *(one.NAME for one in (see, close)),
+        *(one.NAME for one in (see, close, gather)),
         "remember",
         "recall",
         "revise",

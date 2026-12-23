@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pydantic import BaseModel, Field, ValidationError, create_model
 from pydantic.v1 import ValidationError as ValidationErrorV1
 
-from vasishta.agent.tools.computer_use import close, keyboard, mouse, see
+from vasishta.agent.tools.computer_use import close, gather, keyboard, mouse, see
 from vasishta.agent.tools.kernel import forget, recall, remember, revise
 from vasishta.agent.tools.traits import Traits
 from vasishta.agent.tools.world import (
@@ -27,7 +27,7 @@ from vasishta.agent.tools.world import (
     web,
     webhook,
 )
-from vasishta.computer_use.call import CloseCall, KeyboardCall, MouseCall, SeeCall
+from vasishta.computer_use.call import CloseCall, GatherCall, KeyboardCall, MouseCall, SeeCall
 from vasishta.kernel.citation.call import Cites
 from vasishta.kernel.memory.call import ForgetCall, RecallCall, RememberCall, ReviseCall
 from vasishta.world.core.refusals import Refusal
@@ -150,6 +150,7 @@ SIGNATURES = (
     ),
     signature(see.NAME, see.DESCRIPTION, SeeCall, see.see, see.TRAITS),
     signature(close.NAME, close.DESCRIPTION, CloseCall, close.close, close.TRAITS),
+    signature(gather.NAME, gather.DESCRIPTION, GatherCall, gather.gather, gather.TRAITS),
     signature(remember.NAME, remember.DESCRIPTION, RememberCall, remember.remember, None),
     signature(recall.NAME, recall.DESCRIPTION, RecallCall, recall.recall, None),
     signature(revise.NAME, revise.DESCRIPTION, ReviseCall, revise.revise, None),

@@ -23,10 +23,11 @@ test("a call with no judgment, or nothing answered, cites nothing", () => {
   expect(cited({ links: [{ pointer: USER, question: "ask", answer: "unjudged", strength: null }] })).toEqual([]);
 });
 
-test("the reason comes first, then each thing cited", () => {
-  const things = cited({ reason: "holds", reason_strength: 0.9, links: [link(USER, "ask", 0.8)] });
+test("the reason comes first, then the step, then each thing cited", () => {
+  const things = cited({ reason: "holds", reason_strength: 0.9, step: "fails", step_strength: 0.2, links: [link(USER, "ask", 0.8)] });
   expect(grades(things)).toEqual([
     ["reason", "reason", true],
+    ["step", "step", false],
     ["user", "ask", true],
   ]);
 });

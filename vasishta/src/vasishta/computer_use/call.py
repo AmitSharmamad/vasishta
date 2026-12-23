@@ -104,6 +104,28 @@ class CloseCall(BaseModel):
     window: WindowPointer
 
 
+#: The most things one gather brings together: as many as stand side by side in one view.
+TOGETHER = 7
+
+
+class GatherCall(BaseModel):
+    model_config = {"frozen": True, "extra": "forbid"}
+
+    pointers: list[Openable] = Field(
+        min_length=1,
+        max_length=TOGETHER,
+        description="What belongs together: chat#, window#, or the file# an open window shows.",
+    )
+
+
+class Gathered(BaseModel):
+    """What a gather answers: the names of the chats and windows it brought together."""
+
+    model_config = {"frozen": True}
+
+    found: list[str]
+
+
 class Act(BaseModel):
     """One call on its way to the user's desktop, under the id its screen comes back by."""
 
@@ -112,7 +134,7 @@ class Act(BaseModel):
     id: str
     #: The tool it comes from, so the page knows a see from a close.
     tool: str
-    call: MouseCall | KeyboardCall | Opening | SeeCall | CloseCall
+    call: MouseCall | KeyboardCall | Opening | SeeCall | CloseCall | GatherCall
 
 
 class Control(BaseModel):

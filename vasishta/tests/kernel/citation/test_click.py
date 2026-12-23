@@ -8,6 +8,7 @@ from uuid import UUID
 import pytest
 from langchain.agents.middleware.types import InputAgentState
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langgraph.checkpoint.memory import InMemorySaver
 from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
@@ -98,7 +99,11 @@ def bound(host: Host, connection: Connection, name: str) -> Tool:
 def crossing(host: Host, connection: Connection, model: Scripted) -> Graph:
     """A graph whose world calls cross the citations middleware, on a scripted model."""
     connections = Transaction(connection).connections
-    kept = [pauses(), Pointers(host.config.window_tokens), Citations(host, connections)]
+    kept = [
+        pauses(),
+        Pointers(host.config.window_tokens),
+        Citations(host, connections, InMemorySaver()),
+    ]
     return graph_over(host, connections, model, kept)
 
 
@@ -213,7 +218,7 @@ async def test_a_search_leaves_what_it_showed_and_the_click_points_back_at_it(
     assert (seen.user_id, seen.call_id, seen.query, seen.side) == (USER, "s1", "vendor", "listing")
     assert (seen.service, seen.key, seen.position, seen.score) == ("vendor", "GET /orders", 1, 0.0)
     held = (await answered(graph, "s1")).artifact
-    assert held == {"outcome": "answered", "status": None, "judgment": None}
+    assert held == {"outcome": "answered", "status": None, "judgment": UNJUDGED.model_dump()}
     await listed(graph, model, document_id)
     await settled(host)
     (row,) = await Click.of(connection, "k1")

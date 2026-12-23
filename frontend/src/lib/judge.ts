@@ -21,7 +21,7 @@ export function passed({ question, answer }: Asked): boolean {
   return answer !== "fails" && answer !== "does not";
 }
 
-/** Everything a call cited that the judge answered on, its reason first. */
+/** Everything a call cited that the judge answered on, its reason first, then the step itself. */
 export function citedIn(entry: ToolEntry): Cited[] {
   if (!entry.judgment) return [];
   const asked = askedIn(entry.judgment);
@@ -42,11 +42,12 @@ export function citedAt(cited: Cited[], pointer: string): Cited | undefined {
 /** Every answered question in one list. */
 function askedIn(judgment: Judgment): Asked[] {
   const reason = { pointer: "reason", question: "reason", answer: judgment.reason ?? "unjudged", strength: judgment.reason_strength ?? null };
+  const step = { pointer: "step", question: "step", answer: judgment.step ?? "unjudged", strength: judgment.step_strength ?? null };
   const documents = Object.entries(judgment.documents ?? {}).flatMap(([pointer, told]) => [
     { pointer, question: "support", answer: told.support.replace("_", " "), strength: told.probability },
     { pointer, question: "arguments", answer: told.arguments_follow >= HOLDS ? "holds" : "fails", strength: told.arguments_follow },
   ]);
-  return [reason, ...(judgment.links ?? []), ...documents].filter((a) => a.answer !== "unjudged");
+  return [reason, step, ...(judgment.links ?? []), ...documents].filter((a) => a.answer !== "unjudged");
 }
 
 /** A memory is graded by whether the call needed it, or, when the call was refused because

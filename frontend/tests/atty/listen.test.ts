@@ -1,4 +1,5 @@
 // The desktop's socket to the agent's server: acts come down one at a time, the screen and the window list go up.
+import { serveGather } from "@/atty/gather";
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import { renderHook } from "@testing-library/react";
 import { useActs } from "@/atty/listen";
@@ -246,5 +247,18 @@ test("a page let go for another stays off until the user comes back to it", asyn
   away.mockReturnValue(true);
   window.dispatchEvent(new Event("focus"));
   expect(FakeSocket.made).toHaveLength(2);
+  hook.unmount();
+});
+
+test("a gather answers the names the scene found, and nothing landed where no scene is", async () => {
+  serveGather(() => ["Close September", "Notes"]);
+  const { hook, socket } = connected();
+  socket.ask({ id: "1", tool: "gather", call: { pointers: ["chat#c1", "window#aaaaaaaaaaaa"] } });
+  await screensSent(socket, 1);
+  serveGather(null);
+  socket.ask({ id: "2", tool: "gather", call: { pointers: ["chat#c1"] } });
+  await screensSent(socket, 2);
+  const answers = socket.screens().map((one) => one.screen as Sent);
+  expect(answers.map(({ landed, text }) => [landed, text])).toEqual([["", "Close September\nNotes"], [null, ""]]);
   hook.unmount();
 });

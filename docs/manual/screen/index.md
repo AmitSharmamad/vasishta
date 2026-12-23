@@ -1,6 +1,6 @@
 ---
 title: "Screen"
-description: "Tools: mouse, keyboard, open, see, close."
+description: "Tools: mouse, keyboard, open, see, close, gather."
 ---
 
 ## What the agent is told
@@ -24,3 +24,4 @@ A button that answers a question put to the user, such as Allow, is theirs: neve
 | [open](open.md) | Open what a pointer names in its window on the user's desktop, in a workspace of your own: a file, a chat, a message or result, a memory, a document, a timer, a window, or an app. |
 | [see](see.md) | See one window of the user's desktop by its id from ps or open: its words and controls, and a picture of it with image true. |
 | [close](close.md) | Close a window you opened on the user's desktop; answers the screen after it. |
+| [gather](gather.md) | Offer the user the chats and open windows that belong together, side by side, on a desktop that wears the Earth theme. |

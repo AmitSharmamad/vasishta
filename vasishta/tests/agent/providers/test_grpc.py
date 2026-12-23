@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from langchain.agents.middleware.types import InputAgentState
 from langchain_core.messages import AIMessage, ToolMessage
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from tests.conftest import Connection
@@ -73,7 +74,7 @@ async def test_a_call_waits_for_the_user_then_runs_and_only_a_success_is_a_click
 ) -> None:
     echo = await document(host, connection, url)
     connections = Transaction(connection).connections
-    kept = [Pointers(host.config.window_tokens), Citations(host, connections)]
+    kept = [Pointers(host.config.window_tokens), Citations(host, connections, InMemorySaver())]
     model = Scripted(replies=[])
     graph = graph_over(host, connections, model, kept)
     for call_id, name, outcome in (("c1", "hello", "answered"), ("c2", "nowhere", "NOT_FOUND")):

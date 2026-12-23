@@ -1,0 +1,152 @@
+/* Earth: the desktop hangs in orbit (scene.tsx): the Earth lies under it, with the real day and night
+   of this hour, and stepping back shows the agent, what it works with and your workspaces. The
+   surfaces, inks and app colours are the default look's: the system is ink, apps are paper, saffron is
+   only what waits on you, every word in JetBrains Mono. Space is dark in both modes. */
+
+/* Paper: the windows, dialogs and the chat. */
+:is(body:has([data-os-desktop][data-look="earth"]), [data-os-scene][data-look="earth"]) {
+  --radius: 0.375rem;
+  --color-faint: #8994a6;
+  --color-accent: #f6b94a; /* saffron: what waits on you */
+  --color-accent-foreground: #0b0e13;
+  --color-success: #6fd19a;
+  --color-warning: #f7a26a;
+  --color-danger: #ff8f8f;
+  --color-paused: #c7a5ff;
+  --color-info: #6cc3f0;
+  --action: #4fa3f5;
+  --background: #151a22;
+  --foreground: #e9edf4;
+  --card: #1c222c;
+  --popover: #1c222c;
+  --primary-foreground: #0b0e13;
+  --secondary: #232a35;
+  --muted-foreground: #aab4c4;
+  --border: #262d38;
+  --input: #666e7b;
+  --field: #1c222c;
+  --wash: rgb(255 255 255 / 0.07);
+  --inset: #11151c;
+  --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.45);
+  --font-stack: var(--os-arch), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bar: #0b0e13;
+  --bar-ink: #e9edf4;
+  --ground: #0f131a;
+  --ground-dim: #b8c1cf;
+  --ground-faint: #9aa4b5;
+  --composer: #1c222c;
+  --window-edge: rgb(0 0 0 / 0.5);
+  --window-radius: 0.5rem;
+  /* Each app's colour, then its main action, measured at 6.5:1 on dark paper and, below, 5:1 on
+     white. The grey system tools act in the system blue, so their switches and buttons read as on. */
+  --app-wash: 6%;
+  --app-indigo: #5c67de;
+  --app-blue: #2f86d6;
+  --app-teal: #10958d;
+  --app-green: #2e9d5c;
+  --app-yellow: #f2b53f;
+  --app-orange: #e8743a;
+  --app-red: #df4f55;
+  --app-pink: #d6457e;
+  --app-purple: #ad52c6;
+  --app-violet: #7d5ce8;
+  --app-grey: #5d6778;
+  --action-indigo: #8696ff;
+  --action-blue: #4fa3f5;
+  --action-teal: #3bafa6;
+  --action-green: #47b26f;
+  --action-yellow: #f2b53f;
+  --action-orange: #f37d44;
+  --action-red: #fe7173;
+  --action-pink: #fe6ca1;
+  --action-purple: #d67af0;
+  --action-violet: #a18eff;
+  --action-grey: #4fa3f5;
+  color-scheme: dark;
+}
+:root[data-mode="light"] :is(body:has([data-os-desktop][data-look="earth"]), [data-os-scene][data-look="earth"]) {
+  --color-faint: #566173;
+  --color-accent: #9a5d00;
+  --color-accent-foreground: #ffffff;
+  --color-success: #137a45;
+  --color-warning: #a14b0c;
+  --color-danger: #b4323a;
+  --color-paused: #6e45b8;
+  --color-info: #0c6a96;
+  --action: #1372c0;
+  --background: #ffffff;
+  --foreground: #131923;
+  --card: #f0f3f7;
+  --popover: #ffffff;
+  --primary-foreground: #ffffff;
+  --secondary: #e8ecf2;
+  --muted-foreground: #485364;
+  --border: #dde2ea;
+  --input: #858a91;
+  --field: #ffffff;
+  --wash: rgb(19 25 35 / 0.06);
+  --inset: #f0f3f7;
+  --shadow-raised: 0 0 0 1px rgb(19 25 35 / 0.14), 0 16px 40px rgb(19 25 35 / 0.18);
+  --ground: #f3f5f9;
+  --ground-dim: #485364;
+  --ground-faint: #566173;
+  --composer: #ffffff;
+  --window-edge: rgb(19 25 35 / 0.16);
+  --action-indigo: #5862d9;
+  --action-blue: #1372c0;
+  --action-teal: #007d76;
+  --action-green: #058044;
+  --action-yellow: #926701;
+  --action-orange: #bb4d02;
+  --action-red: #c93a43;
+  --action-pink: #c73672;
+  --action-purple: #a247ba;
+  --action-violet: #7755e0;
+  --action-grey: #1372c0;
+  color-scheme: light;
+}
+/* Ink: what belongs to the system, the same in light and dark; the chat too, while it stands in space. */
+[data-os-desktop][data-look="earth"] :is([data-os-bar], [data-os-dock], [data-os-system], [data-os-glass-menu]),
+body:has([data-os-desktop][data-look="earth"]) :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"], [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="select-content"], [data-slot="tooltip-content"]) {
+  --color-faint: #8994a6;
+  --color-accent: #f6b94a;
+  --color-accent-foreground: #0b0e13;
+  --color-success: #6fd19a;
+  --color-warning: #f7a26a;
+  --color-danger: #ff8f8f;
+  --color-paused: #c7a5ff;
+  --color-info: #6cc3f0;
+  --background: #151a22;
+  --foreground: #e9edf4;
+  --card: #1c222c;
+  --popover: #151a22;
+  --primary-foreground: #0b0e13;
+  --secondary: #262d38;
+  --muted-foreground: #aab4c4;
+  --border: #262d38;
+  --input: #666e7b;
+  --field: #1c222c;
+  --wash: rgb(255 255 255 / 0.08);
+  --inset: #11151c;
+  --action: #4fa3f5; /* system blue: the main action and focus on ink */
+  --shadow-raised: 0 0 0 1px rgb(0 0 0 / 0.5), 0 16px 40px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+/* The ground: the Earth from orbit. This picture of it shows until the sky is drawn, on a phone, and on
+   the theme's swatch. */
+:is([data-os-desktop], [data-os-swatch])[data-look="earth"] {
+  --os-photo: url("./earth.jpg");
+  background: #05070b var(--os-photo) center / cover;
+}
+[data-os-desktop][data-look="earth"] [data-os-ground][data-os-system] {
+  --ground: #0f131a;
+  --ground-dim: #b8c1cf;
+  --ground-faint: #9aa4b5;
+  --background: var(--ground);
+  --composer: #1c222c;
+}
+/* Words that stand in space by themselves, second to a name. */
+[data-os-desktop][data-look="earth"] {
+  --earth-quiet: #aab4c4;
+}

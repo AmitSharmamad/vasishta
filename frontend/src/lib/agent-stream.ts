@@ -18,6 +18,9 @@ export type Judgment = {
   /** Whether the reason says what the call does, and the judge's number for it. */
   reason?: "holds" | "fails" | "unjudged";
   reason_strength?: number | null;
+  /** Whether it is the best next step after the chain so far, and the judge's number for it. */
+  step?: "holds" | "fails" | "unjudged";
+  step_strength?: number | null;
 };
 
 /** The judge's word on one cited document: whether it supports the reason, and how surely. */

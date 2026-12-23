@@ -29,4 +29,4 @@ Open what a pointer names in its window on the user's desktop, in a workspace of
 
 ## See also
 
-[mouse](mouse.md), [keyboard](keyboard.md), [see](see.md), [close](close.md) · [Screen](index.md)
+[mouse](mouse.md), [keyboard](keyboard.md), [see](see.md), [close](close.md), [gather](gather.md) · [Screen](index.md)

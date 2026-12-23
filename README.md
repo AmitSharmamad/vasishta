@@ -80,7 +80,7 @@ https://github.com/user-attachments/assets/848e96c5-a45e-43eb-a656-b4923fbb544c
 | [World](docs/manual/world/index.md) | The world is built from services. An executor is the tool of one protocol. It is dumb: it sends exactly the call the agent writes, signed by the server. | `search` `fetch` `install` `update` `uninstall` `rest` `grpc` `graphql` `web` |
 | [Events](docs/manual/events/index.md) | The world can speak first: a service tells the agent when something happens on it, or the clock fires. | `webhook` `schedule` `scheduled` `unschedule` |
 | [Sandbox](docs/manual/sandbox/index.md) | Where the agent's code runs, python or bash, with no network. | `python` `bash` |
-| [Screen](docs/manual/screen/index.md) | The desktop is the user's own screen. The agent's windows open in a workspace of its own, and it works them with a mouse and a keyboard. | `mouse` `keyboard` `open` `see` `close` |
+| [Screen](docs/manual/screen/index.md) | The desktop is the user's own screen. The agent's windows open in a workspace of its own, and it works them with a mouse and a keyboard. | `mouse` `keyboard` `open` `see` `close` `gather` |
 
 Every tool, and what the agent is told about each, is in the [manual](docs/manual/index.md).
 

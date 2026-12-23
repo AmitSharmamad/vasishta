@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { act, borrow, finish, keepFocus, picture, pictures, screen, seen, windowOf, type Screen } from "./act";
 import { told } from "./cursor";
 import type { Act } from "./land";
+import { gathered } from "./gather";
 import { handsOf, watch, windows, type Opening } from "./windows";
 
 const SOCKET = "/api/agent/desktop";
@@ -27,7 +28,8 @@ type Asked =
   | { id: string; tool: "keyboard"; call: Keyboard }
   | { id: string; tool: "open"; call: Opening }
   | { id: string; tool: "see"; call: { window: string; image: boolean } }
-  | { id: string; tool: "close"; call: { window: string } };
+  | { id: string; tool: "close"; call: { window: string } }
+  | { id: string; tool: "gather"; call: { pointers: string[] } };
 /** What the page answers an act with: the screen, and a picture when one was asked. */
 type Answered = { screen: Screen & { landed: string | null }; picture?: string | null };
 
@@ -138,6 +140,10 @@ async function answer(asked: Asked, send: (body: object) => void): Promise<Answe
     // The server finds the window by its row, so the list goes before the answer.
     send({ kind: "windows", windows: windows() });
     return { screen: { landed: null, ...(at ? await seen(at) : await screen()) } };
+  }
+  if (asked.tool === "gather") {
+    const names = gathered(asked.call.pointers);
+    return { screen: { landed: names && "", window: null, id: null, taken: false, text: names?.join("\n") ?? "", controls: [] } };
   }
   const at = windowOf(asked.call.window);
   point("close", asked.call.window, at);

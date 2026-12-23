@@ -29,4 +29,4 @@ Close a window you opened on the user's desktop; answers the screen after it.
 
 ## See also
 
-[mouse](mouse.md), [keyboard](keyboard.md), [open](open.md), [see](see.md) · [Screen](index.md)
+[mouse](mouse.md), [keyboard](keyboard.md), [open](open.md), [see](see.md), [gather](gather.md) · [Screen](index.md)

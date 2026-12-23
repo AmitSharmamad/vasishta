@@ -30,4 +30,4 @@ See one window of the user's desktop by its id from ps or open: its words and co
 
 ## See also
 
-[mouse](mouse.md), [keyboard](keyboard.md), [open](open.md), [close](close.md) · [Screen](index.md)
+[mouse](mouse.md), [keyboard](keyboard.md), [open](open.md), [close](close.md), [gather](gather.md) · [Screen](index.md)

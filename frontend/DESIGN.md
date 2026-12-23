@@ -68,7 +68,7 @@ Each law, what it means here, and how to apply it.
 
 ## 3. Brand
 
-> **The house style is Vasishta**, the default (Halo, Slate, Parchment, Retro, Notebook, Zen, Arch and the Jarvis palette were removed on 2026-12-10, and a browser that saved one wears Vasishta). Since 2026-12-15 six Linux themes stand beside it, picked in Settings › Appearance. The rules of each are in section 11.
+> **The house style is Vasishta**, the default (Halo, Slate, Parchment, Retro, Notebook, Zen, Arch and the Jarvis palette were removed on 2026-12-10, and a browser that saved one wears Vasishta). Since 2026-12-15 six Linux themes stand beside it, and since 2026-12-23 Earth, picked in Settings › Appearance. The rules of each are in section 11.
 
 Vasishta is a calm workspace where an agent works beside you.
 
@@ -356,11 +356,20 @@ The product is a desktop (`/os`). **Chats is the main app**, first in the dock. 
   | Nord | In the bar on top | The glyph alone | Tile | JetBrains Mono |
   | Catppuccin | In the middle one of three islands | Rounds | Tile | Figtree |
   | Gruvbox | At the foot | Outlined | Float | IBM Plex Sans |
+  | Earth | In the bar on top | As Vasishta's | Float, and hang in orbit when you step back | JetBrains Mono |
 
   - **Only Vasishta gives each app its own action colour**; the others have one action for every app, and the app's colour stays on its icon.
   - **Yellow still means only what waits on you** in every theme (`--waiting`), and code is in JetBrains Mono.
   - **Tiled windows** (`components/os/tiles.ts`), from 1280px: the chat stays on the desktop and keeps the left 40%; up to three windows stand one under another beside it, more in two columns. They are not dragged or sized by hand; Maximise fills the desktop. Narrower, they float.
   - **Adding a theme:** copy a folder, then its line in `index.css` and in `index.ts`. Removing one is the reverse; a browser that saved it wears Vasishta. Measure every pair at AA in both modes.
+- **Earth** (2026-12-23, all of it in `src/themes/earth/`): the desktop hangs in orbit. A theme can have a scene of its own (`Scene` in its `theme.ts`, given what `src/themes/scene.ts` says); under every other theme none of it is loaded or on the page.
+  - **Three views on one line:** Desktop, Universe, Timeline. The universe has the agent as the light in the middle, the services it works with over it and the workspaces before it; a service opens to the chats that used it. The timeline has the chats by day. The bar has the three as icons, on its right, and the foot only the field that finds. `Alt -` and `Alt =`, a pinch or the wheel, one gesture a view; arrows go from thing to thing, Enter goes in, Esc comes back, typing finds. There is no free flight.
+  - **Only what moves is drawn.** A call goes out as its service's icon on a thread, and comes back or stops there refused (`calls.ts`, read from the chat's own stream). Nothing shown is made up: a thing the server does not know has no place in it.
+  - **At the desktop nothing is on a window:** no transform, no opacity, no order. Stepped back, the windows are the desktop's own, drawn where they are on the page (`flight.ts`), never moved in it: an embedded app would load again.
+  - **The colours are space's own:** black, white sunlight, the Earth. No neon, no tinted clouds. Blue is the agent at work, saffron what waits on you, red a refusal. The Earth has this hour's real day and night over the user's time zone, in every view and drawn again each minute; the agent's light falls on nothing of it. At night its real cities shine where they are (`sky/cities.ts`).
+  - **The view is the user's alone.** The agent's `gather` says what belongs together; the bar offers it, and the view moves only when it is taken.
+  - **The agent's points are the flat window's.** A look or an act lays the window flat for that moment (`src/atty/flat.ts`); anything new that measures a window for the agent goes through it.
+  - **Movement** is springs that never swing, about a second and a half out and a second home. Reduced motion goes straight there. On a phone the theme is its picture alone.
 - **Settings › Appearance** holds Theme, Mode, Background (the rings, or one of the 13 photographs in `lib/wallpapers.ts`, Still lake by default, the one the chat reads best over), Pointer, Sound, Motion and Reset. **Sound** (2026-12-13, `lib/sounds.ts`), on by default: the user's own typing in a text field plays a mechanical keyboard's blue switch, the same for every key: its click and the cap meeting the plate going down, a softer click coming up; each mouse button press and release a click. Made live with Web Audio by default; Key sound can instead play a real blue switch keyboard's recording, each key its own press and release (`public/sounds`, Mechvibes' CherryMX Blue PBT, MIT, its licence beside it); Volume is 30% by default; a script's events, the agent's acts among them, play nothing; touch plays nothing. Check every screen in dark and light, on the rings and on a bright photograph.
 - **Vasishta** (added 2026-12-06, the default look since that day: `PREF_DEFAULTS` in `lib/prefs.ts`; a browser that saved a look keeps it) is the desktop's own look. Its rules:
   - **The system is ink, the apps are paper.** The bar, menus, popovers, the spotlight, the app grid and the switcher are dark ink in both modes; windows are white paper in light and near black in dark.

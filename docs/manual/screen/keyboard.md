@@ -31,4 +31,4 @@ Type or press keys in one window of the user's desktop, where the last click in 
 
 ## See also
 
-[mouse](mouse.md), [open](open.md), [see](see.md), [close](close.md) · [Screen](index.md)
+[mouse](mouse.md), [open](open.md), [see](see.md), [close](close.md), [gather](gather.md) · [Screen](index.md)

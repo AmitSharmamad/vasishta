@@ -33,4 +33,4 @@ Move, click, double click, right click or scroll at a point of one window of the
 
 ## See also
 
-[keyboard](keyboard.md), [open](open.md), [see](see.md), [close](close.md) · [Screen](index.md)
+[keyboard](keyboard.md), [open](open.md), [see](see.md), [close](close.md), [gather](gather.md) · [Screen](index.md)
