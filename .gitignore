@@ -227,3 +227,6 @@ book/
 
 # The articles, threads, slides and scripts: kept out of git
 content/
+
+# macOS folder settings
+.DS_Store
