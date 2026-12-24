@@ -68,7 +68,7 @@ Each law, what it means here, and how to apply it.
 
 ## 3. Brand
 
-> **The house style is Vasishta**, the default (Halo, Slate, Parchment, Retro, Notebook, Zen, Arch and the Jarvis palette were removed on 2026-12-10, and a browser that saved one wears Vasishta). Since 2026-12-15 six Linux themes stand beside it, and since 2026-12-23 Earth, picked in Settings › Appearance. The rules of each are in section 11.
+> **The house style is Vasishta**, the default (Halo, Slate, Parchment, Retro, Notebook, Zen, Arch and the Jarvis palette were removed on 2026-12-10, and a browser that saved one wears Vasishta). Since 2026-12-23 Earth stands beside it, picked in Settings › Appearance. The rules of each are in section 11.
 
 Vasishta is a calm workspace where an agent works beside you.
 
@@ -216,7 +216,7 @@ Never a card inside a card. Never a gradient, glow or coloured border on a card.
 - Service brands use `<Mark slug>` from `src/lib/marks.tsx`, or `brandIcon(slug)` where an app needs its brand as a glyph. No brand is redrawn.
 - An installed package's glyph is named in `PACKAGES` (`components/os/apps.ts`), by its manifest's name.
 - No emoji as icons. No decorative icons or dots before titles. No icon on the primary button.
-- App icons are flat: the app's glyph in paper on the app's colour (section 11). Never a gradient, bevel, inner highlight or 3D look, which reads old-school. Another theme draws every tile its own one way (section 11, Themes); the glyph is always the register's.
+- App icons are flat: the app's glyph in paper on the app's colour (section 11). Never a gradient, bevel, inner highlight or 3D look, which reads old-school.
 - A toolbar's controls are icons: Filter (it opens to a field when used), Sort, Grid, List, Add, Download, Mark all read and Stop. Each keeps its word as its `aria-label` and `title`. A line told only on hover shows on the page where there is no hover (`[@media(hover:none)]`).
 - A file shows what is in it (`FilePicture`, `components/os/apps/file-picture.tsx`): a photo, a video's frame, a first page or a text's first lines, with its app's small tile in the corner. One that cannot be drawn shows its page icon.
 - What a thing belongs to is its icon: a chat step wears the logo of the service it calls, a notification the icon of the app it came from (`SourceIcon`), an install row its package's logo.
@@ -345,25 +345,22 @@ The product is a desktop (`/os`). **Chats is the main app**, first in the dock. 
 - **A link never sends a message as you** (2026-12-16): it fills the box; only the desktop's own search sends.
 - **Naming:** an app is named for what it holds (Notepad, Memories, Timeline). Keep names short and distinct from system features like the global search (Ctrl K).
 - **Glass** only for what floats over content: top bar, dock, menus, spotlight. Never on cards.
-- **Themes** (2026-12-15, `src/themes/`). One is worn at a time, named on the desktop as `data-look` (`theme.look` in `lib/prefs.ts`); Vasishta is the default. Picking one in Settings › Appearance also puts its own rings behind the desktop. Each is a folder: `theme.css` (its colours in dark and light, and what it alone draws), its two rings, and `theme.ts` (its name, where the apps stand, its face, whether its windows tile). What they share is `base.css`, which holds no colours and reads the values a theme sets. Every rule in a folder is under that theme's own `data-look`, so no theme reaches another.
+- **Themes** (`src/themes/`): Vasishta and Earth; the six Linux themes of 2026-12-15 were removed on 2026-12-24, with the tiled windows and the other places for the apps that only they had. One is worn at a time, named on the desktop as `data-look` (`theme.look` in `lib/prefs.ts`); Vasishta is the default. Picking one in Settings › Appearance also puts its own rings behind the desktop. Each is a folder: `theme.css` (its colours in dark and light, and what it alone draws), its two rings, and `theme.ts` (its name, and its scene if it has one). What they share is `base.css`, which holds no colours and reads the values a theme sets. Every rule in a folder is under that theme's own `data-look`, so no theme reaches another.
 
   | Theme | The apps stand | App icons | Windows | Face |
   |---|---|---|---|---|
   | Vasishta | In the bar on top | Flat, paper on the app's colour | Float | JetBrains Mono |
-  | Adwaita | In a dash at the foot, the clock in the middle of the bar | Solid with a darker foot | Float | Inter |
-  | Yaru | Down the left edge, the clock in the middle of the bar | Coloured glyph on one shared tile | Float | Ubuntu Sans |
-  | Breeze | In the one bar, at the foot | Two flat halves | Float, arrows for minimise and maximise | Noto Sans |
-  | Nord | In the bar on top | The glyph alone | Tile | JetBrains Mono |
-  | Catppuccin | In the middle one of three islands | Rounds | Tile | Figtree |
-  | Gruvbox | At the foot | Outlined | Float | IBM Plex Sans |
-  | Earth | In the bar on top | As Vasishta's | Float, and hang in orbit when you step back | JetBrains Mono |
+  | Earth | In the bar on top | As Vasishta's | Float, and hang on the house's wall or in orbit when you step back | JetBrains Mono |
 
-  - **Only Vasishta gives each app its own action colour**; the others have one action for every app, and the app's colour stays on its icon.
-  - **Yellow still means only what waits on you** in every theme (`--waiting`), and code is in JetBrains Mono.
-  - **Tiled windows** (`components/os/tiles.ts`), from 1280px: the chat stays on the desktop and keeps the left 40%; up to three windows stand one under another beside it, more in two columns. They are not dragged or sized by hand; Maximise fills the desktop. Narrower, they float.
+  - **Yellow means only what waits on you** in both themes, and code is in JetBrains Mono.
   - **Adding a theme:** copy a folder, then its line in `index.css` and in `index.ts`. Removing one is the reverse; a browser that saved it wears Vasishta. Measure every pair at AA in both modes.
 - **Earth** (2026-12-23, all of it in `src/themes/earth/`): the desktop hangs in orbit. A theme can have a scene of its own (`Scene` in its `theme.ts`, given what `src/themes/scene.ts` says); under every other theme none of it is loaded or on the page.
-  - **Three views on one line:** Desktop, Universe, Timeline. The universe has the agent as the light in the middle, the services it works with over it and the workspaces before it; a service opens to the chats that used it. The timeline has the chats by day. The bar has the three as icons, on its right, and the foot only the field that finds. `Alt -` and `Alt =`, a pinch or the wheel, one gesture a view; arrows go from thing to thing, Enter goes in, Esc comes back, typing finds. There is no free flight.
+  - **Four views on one line:** Desktop, House, Universe, Timeline. The universe has the agent as the light in the middle, the services it works with over it and the workspaces before it; a service opens to the chats that used it. The timeline has the chats by day. The bar has the four as icons, on its right, and the foot only the field that finds. `Alt -` and `Alt =`, a pinch or the wheel, one gesture a view; arrows go from thing to thing, Enter goes in, Esc comes home to the desktop (from a service to the universe), typing finds. There is no free flight.
+  - **The house** (2026-12-24, `src/themes/earth/house/`): one step out you stand up from your desktop, and it is a screen on the study's wall. Up to three desktops hang there, each the desktop itself, live (`wall.ts`): the one in view, yours, then those that need you. From the seat before a screen it lies exactly as it does on the page, so standing up and sitting down have no cut. A drag looks round, a press on the floor or the arrow keys walk (`feet.ts`), Tab goes from thing to thing.
+  - **In the house everything is the user's own.** The shelf has the desktop's apps, and in its lowest row the services used most; the frames have the newest memories; a letter lies on the table, saffron while something waits for you. A place with nothing in it is a plain box or a bare frame. A press goes in.
+  - **Vasishta is a small light there, never a figure.** It goes where its call is at work, and the thing there moves by itself: the card cabinet (search, fetch), the telephone (a service, whose box comes forward), the globe (web), the frames (memory), the clock (timers), the bell (webhook), the workbench (python, bash), the keys before its screen (open, see, mouse, keyboard), the shelf (install); `tools.ts` is the one list. Blue at work, saffron waiting for you, red refused, with the reason and the call beside it. While its chat thinks, it is at its place by the desk with what you asked. One light a chat, three at most. Nothing moves without a call but the clock.
+  - **The house's light is real.** It was worked out ray by ray and is saved for every surface (`surface.ts`): the sky, what the sun throws back from the east, the south and the west, and the lamps, each apart, so any hour is some of each (`hour.ts`). The sun is the user's own, by the clock and the time zone, and shines live. No glow, no neon. Whoever changes a wall or a sofa has to work the light out again.
+  - **It is loaded when it is first stepped into,** about 15 MB, and until then you stay where you are. While you sit at the desktop none of it is drawn.
   - **Only what moves is drawn.** A call goes out as its service's icon on a thread, and comes back or stops there refused (`calls.ts`, read from the chat's own stream). Nothing shown is made up: a thing the server does not know has no place in it.
   - **At the desktop nothing is on a window:** no transform, no opacity, no order. Stepped back, the windows are the desktop's own, drawn where they are on the page (`flight.ts`), never moved in it: an embedded app would load again.
   - **The colours are space's own:** black, white sunlight, the Earth. No neon, no tinted clouds. Blue is the agent at work, saffron what waits on you, red a refusal. The Earth has this hour's real day and night over the user's time zone, in every view and drawn again each minute; the agent's light falls on nothing of it. At night its real cities shine where they are (`sky/cities.ts`).

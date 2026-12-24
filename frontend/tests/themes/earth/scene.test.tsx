@@ -74,12 +74,12 @@ test("Escape comes home from the universe, with nothing left on the desktop", as
   }
 });
 
-test("the bar has the three views, the desktop first, and marks the one you are in", async () => {
+test("the bar has the four views, the desktop first, and marks the one you are in", async () => {
   renderIn("earth");
   const views = within(await screen.findByRole("navigation", { name: "Views" }));
   const names = () => views.getAllByRole("button").map((one) => one.getAttribute("aria-label"));
   const current = () => views.getAllByRole("button").find((one) => one.getAttribute("aria-current"))?.getAttribute("aria-label");
-  expect(names()).toEqual(["Desktop", "Universe", "Timeline"]);
+  expect(names()).toEqual(["Desktop", "House", "Universe", "Timeline"]);
   expect(current()).toBe("Desktop");
   fireEvent.click(views.getByRole("button", { name: "Timeline" }));
   expect(current()).toBe("Timeline");
@@ -114,4 +114,15 @@ test("what the agent gathers is offered, and the view moves only when it is take
   expect(steppedBack()).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "1 thing brought together" }));
   await waitFor(() => expect(steppedBack()).toBe(true));
+});
+
+test("where the house cannot be drawn, its button says so and you stay at the desktop", async () => {
+  renderIn("earth");
+  const views = within(await screen.findByRole("navigation", { name: "Views" }));
+  fireEvent.click(views.getByRole("button", { name: "House" }));
+  const opening = () => views.getByRole("button", { name: "House" }).querySelector(".working") !== null;
+  expect(opening()).toBe(true);
+  await waitFor(() => expect(opening()).toBe(false));
+  expect(steppedBack()).toBe(false);
+  expect(views.getByRole("button", { name: "Desktop" }).getAttribute("aria-current")).toBe("page");
 });

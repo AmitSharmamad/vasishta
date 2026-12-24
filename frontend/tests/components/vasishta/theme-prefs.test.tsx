@@ -24,10 +24,10 @@ test("the theme now worn is the one checked", () => {
 
 test("picking a theme wears it with its own rings behind", () => {
   render(<ThemePrefs />);
-  fireEvent.click(within(group("Theme")).getByRole("radio", { name: "Nord" }));
-  expect(readPrefs().theme.look).toBe("nord");
+  fireEvent.click(within(group("Theme")).getByRole("radio", { name: "Earth" }));
+  expect(readPrefs().theme.look).toBe("earth");
   expect(readPrefs().theme.wallpaper).toBe("rings");
-  expect(within(group("Theme")).getByRole("radio", { name: "Nord" }).getAttribute("aria-checked")).toBe("true");
+  expect(within(group("Theme")).getByRole("radio", { name: "Earth" }).getAttribute("aria-checked")).toBe("true");
 });
 
 test("the mode, the pointer and the key sound are each picked by a word", () => {

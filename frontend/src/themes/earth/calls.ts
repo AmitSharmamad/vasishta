@@ -2,13 +2,14 @@
 // may be over in an instant, so each is given the time an eye needs to follow it.
 import type { AgentEvent } from "@/lib/agent-stream";
 import { argsOf, envelopeOf, pointerOf } from "@/lib/chat-stream";
+import { stationFor } from "./house/tools";
 
 export type Call = {
   id: string;
   /** The chat that makes it, by its hash. */
   chat: string;
-  /** Where it goes: a service by name, or one of the agent's own places. */
-  station: string;
+  /** Where it goes in the universe: a service by name, or one of the agent's own places; null for a tool that only the house has a place for. */
+  station: string | null;
   tool: string;
   args: Record<string, unknown>;
   /** What the agent says the call is for. */
@@ -38,7 +39,7 @@ export function heard(calls: Call[], chat: string, event: AgentEvent, now: numbe
   if (event.kind === "tool_call") {
     const args = argsOf(event.call);
     const station = stationOf(event.name, args);
-    if (!station) return calls;
+    if (!station && !stationFor(event.name, args)) return calls;
     const reason = typeof args.reason === "string" ? args.reason : "";
     return [...calls, { id: event.id, chat, station, tool: event.name, args, reason, began: now, ended: null, refused: false }];
   }

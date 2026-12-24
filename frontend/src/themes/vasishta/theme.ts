@@ -1,3 +1,3 @@
 import type { Look } from "..";
 
-export const vasishta: Look = { label: "Vasishta", bar: "top" };
+export const vasishta: Look = { label: "Vasishta" };

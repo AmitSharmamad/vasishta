@@ -2,10 +2,4 @@
    data-look. Removing a theme is removing its folder, its line here and its line in index.ts. */
 @import "./base.css";
 @import "./vasishta/theme.css";
-@import "./adwaita/theme.css";
-@import "./yaru/theme.css";
-@import "./breeze/theme.css";
-@import "./nord/theme.css";
-@import "./catppuccin/theme.css";
-@import "./gruvbox/theme.css";
 @import "./earth/theme.css";

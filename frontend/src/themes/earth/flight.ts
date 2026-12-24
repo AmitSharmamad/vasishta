@@ -2,16 +2,21 @@
 // it looks from where you are. The windows are the desktop's own, never copies, drawn where they are
 // on the page, so an app inside one goes on as it was. At rest on the desktop nothing is left on them.
 import { leave } from "@/atty/cursor";
+import { layOut } from "./house/page";
+import type { House } from "./house/house";
+import { roomAt, SCREENS } from "./house/plan";
+import { laidOn, metresAPixel } from "./house/wall";
 import type { Pose } from "./pose";
 import { AGENT, away, type Places, type Size } from "./places";
 import { resting, settled, sprung, type Spring } from "./spring";
 import type { Sky } from "./sky/sky";
-import { FLAT, focalOf, seenAt, transformOf, type Place, type Point, type Turn } from "./view";
+import { columnsOf, FLAT, focalOf, matrixOf, numbersOf as numbersAt, seenAt, type Columns, type Place, type Point, type Turn } from "./view";
 import { drawnOf, type Seen, type Wire } from "./wires";
 
-/** What the flight is told: where everything is to stand, how you hang over the Earth, how much of the
- *  agent's light there is, how bright it all is, and what joins what. */
-export type Told = { out: boolean; places: Places; pose: Pose; agentShown: number; shown: number; wires: Wire[] };
+/** What the flight is told: whether you are at the desktop, in the house or out in the sky; where
+ *  everything is to stand, how you hang over the Earth, how much of the agent's light there is, how bright
+ *  it all is, and what joins what; and which desktop each screen in the house shows, and which you use. */
+export type Told = { at: "desktop" | "house" | "sky"; screens: number[]; space: number; out: boolean; places: Places; pose: Pose; agentShown: number; shown: number; wires: Wire[] };
 
 /** An element drawn as part of a thing: its middle on the page, from the desk's, and on the thing; how
  *  many times larger it is drawn; and whether it is the desktop's own. */
@@ -46,6 +51,8 @@ export type Flight = {
   /** Draw once more as it stands: the sun has moved on. */
   redraw: () => void;
   give: (sky: Sky | null) => void;
+  /** The house, once it is loaded, and the canvas it is drawn on. */
+  giveHouse: (house: House | null, canvas: HTMLElement | null) => void;
   end: () => void;
 };
 
@@ -89,6 +96,13 @@ export function flightOn(desk: HTMLElement, first: Told): Flight {
   let turn = { yaw: resting(0), tilt: resting(0) };
   let facing: Turn = { yaw: 0, tilt: 0 };
   let [frame, before, waiting] = [0, 0, 0];
+  let house: House | null = null;
+  let houseCanvas: HTMLElement | null = null;
+  /** Whether you are in the house or on your way into it or out of it, how far the desktops lie on its wall, and how well you see them there. */
+  let inHouse = false;
+  let housed = resting(0);
+  let sight = resting(1);
+  let calm = false;
   const start = numbersOf(first);
   const posing = Object.fromEntries(Object.entries(start).map(([name, at]) => [name, resting(at)])) as unknown as Posing;
   let screen: Size = { width: desk.clientWidth, height: desk.clientHeight };
@@ -120,16 +134,29 @@ export function flightOn(desk: HTMLElement, first: Told): Flight {
     for (const { parts } of was.values()) for (const part of parts) if (!kept.has(part.at)) clear(part);
   };
 
-  const drawThing = (one: Flying, order: number, focal: number) => {
+  /** A desktop as it lies on its screen in the house; null when it hangs on none, or is behind you. */
+  const onWall = (key: string): Columns | null => {
+    const n = told.screens.indexOf(Number(key.slice("desk-".length)));
+    const panel = SCREENS[n];
+    return house && panel ? laidOn(panel, metresAPixel(panel, screen), house.camera, screen) : null;
+  };
+
+  const drawThing = (key: string, one: Flying, order: number, focal: number) => {
     const place = placeOf(one);
+    const hangs = inHouse && key.startsWith("desk-");
+    const wall = hangs ? onWall(key) : null;
+    if (hangs) place.shown *= 1 - housed.at + (wall ? housed.at * sight.at : 0);
     const seen = place.shown > FAINT;
+    const free = columnsOf(place, facing, focal);
     one.parts.forEach(({ at, box, on, grown, own }, n) => {
       // The desktop's own windows are never hidden, only clear: hidden, a large screen draws them anew when they come back.
       if (own) at.style.pointerEvents = seen ? "" : "none";
       else at.style.visibility = seen ? "visible" : "hidden";
       at.style.opacity = String(Math.min(1, place.shown));
       at.style.setProperty("--earth-order", String(order + n));
-      if (seen) at.style.transform = transformOf(place, facing, focal, box, on, grown);
+      if (!seen) return;
+      const numbers = numbersAt(free, box, on, grown);
+      at.style.transform = matrixOf(wall ? numbersAt(wall, box, on, grown).map((value, k) => value * housed.at + numbers[k]! * (1 - housed.at)) : numbers);
     });
   };
 
@@ -172,14 +199,15 @@ export function flightOn(desk: HTMLElement, first: Told): Flight {
   const draw = (now: number) => {
     const focal = focalOf(screen.height);
     if (desk.dataset.osApart !== undefined) {
-      const far = [...flying.values()].sort((a, b) => b.springs.depth.at - a.springs.depth.at);
-      let order = -far.reduce((sum, { parts }) => sum + parts.length, 0);
-      for (const one of far) {
-        drawThing(one, order, focal);
+      const far = [...flying].sort(([, a], [, b]) => b.springs.depth.at - a.springs.depth.at);
+      let order = -far.reduce((sum, [, { parts }]) => sum + parts.length, 0);
+      for (const [key, one] of far) {
+        drawThing(key, one, order, focal);
         order += one.parts.length;
       }
     }
-    drawSky(focal, now);
+    // In the house the sky is behind its walls.
+    if (!inHouse || housed.at < 1) drawSky(focal, now);
   };
 
   const pose = (seconds: number): boolean => {
@@ -207,15 +235,59 @@ export function flightOn(desk: HTMLElement, first: Told): Flight {
     for (const { parts } of flying.values()) parts.forEach(clear);
     flying = new Map();
     delete desk.dataset.osApart;
+    leaveHouse();
+  };
+
+  const showHouse = (shown: boolean) => {
+    houseCanvas?.toggleAttribute("data-shown", shown);
+    desk.toggleAttribute("data-in-house", shown);
+  };
+  const leaveHouse = () => {
+    inHouse = false;
+    housed = resting(0);
+    showHouse(false);
+  };
+  /** On its way to a view, what the house does: you stand up from your screen, sit down at one, or it is left for the sky. */
+  const toHouse = (from: Told["at"]) => {
+    if (!house) return;
+    const seat = Math.max(0, told.screens.indexOf(told.space));
+    if (told.at === "house" && !inHouse) {
+      inHouse = true;
+      if (from === "desktop") {
+        housed = resting(1);
+        house.you.sit(seat, screen);
+      }
+      house.size(screen);
+      house.clock();
+    }
+    if (told.at === "house") house.you.standUp();
+    if (told.at === "desktop" && inHouse) house.you.goToScreen(seat, screen);
+    if (told.at !== "house") house.you.release();
+    showHouse(inHouse && told.at !== "sky");
+  };
+  /** One frame of the house; whether you are on your way in it. */
+  const stepHouse = (seconds: number): { walking: boolean; busy: boolean } => {
+    if (!house || !inHouse) return { walking: false, busy: false };
+    const goal = told.at === "sky" ? 0 : 1;
+    housed = calm ? resting(goal) : sprung(housed, goal, OUTWARD, seconds);
+    if (settled(housed, goal, 0.0008)) housed = resting(goal);
+    const seen = roomAt(house.you.at.x) === "study" ? 1 : 0;
+    sight = calm ? resting(seen) : sprung(sight, seen, HOMEWARD, seconds);
+    if (settled(sight, seen, 0.004)) sight = resting(seen);
+    const { walking, busy } = house.step(seconds, calm);
+    layOut(desk, house, screen, told.at === "house");
+    if (housed.at === 0 && goal === 0) leaveHouse();
+    return { walking: walking || housed.at !== goal || sight.at !== seen, busy };
   };
 
   const step = (now: number) => {
     const seconds = waiting > 0 ? 0 : Math.min(LONGEST, Math.max(0, (now - before) / 1000));
     waiting -= 1;
     before = now;
-    const turning = look(told.out ? looking : { yaw: 0, tilt: 0 }, seconds);
+    const turning = look(told.out && !inHouse ? looking : { yaw: 0, tilt: 0 }, seconds);
+    const { walking, busy } = stepHouse(seconds);
     const posingStill = pose(seconds);
-    let moving = false;
+    let moving = walking;
     for (const one of flying.values()) moving = approach(one, told.out ? OUTWARD : HOMEWARD, seconds) || moving;
     if (!moving && !turning && !told.out && desk.dataset.osApart !== undefined) home();
     draw(now);
@@ -223,7 +295,9 @@ export function flightOn(desk: HTMLElement, first: Told): Flight {
     const state = moving || turning ? "moving" : "still";
     // Written only when it changes: the browser looks at every style again for it.
     if (desk.dataset.osApart !== undefined && desk.dataset.osApart !== state) desk.dataset.osApart = state;
-    frame = moving || turning || posingStill || passing || waiting > 0 ? requestAnimationFrame(step) : 0;
+    // Vasishta's light breathes for as long as you are in the house.
+    const alive = inHouse && (busy || !calm);
+    frame = moving || turning || posingStill || passing || alive || waiting > 0 ? requestAnimationFrame(step) : 0;
   };
 
   const wake = () => {
@@ -251,12 +325,14 @@ export function flightOn(desk: HTMLElement, first: Told): Flight {
     tell: (next, atOnce) => {
       const from = told;
       told = next;
+      calm = atOnce;
       // What the agent last pointed at is drawn elsewhere now.
       if (next.out !== from.out) leave();
       if (next.out && desk.dataset.osApart === undefined) {
         for (const [key] of from.places) flying.set(key, { springs: springsAt(FLAT), to: FLAT, parts: [] });
         depart();
       }
+      if (next.at !== from.at || next.space !== from.space) toHouse(from.at);
       if (desk.dataset.osApart !== undefined) gather();
       if (atOnce) arrive();
       wake();
@@ -268,6 +344,7 @@ export function flightOn(desk: HTMLElement, first: Told): Flight {
     size: () => {
       screen = { width: desk.clientWidth, height: desk.clientHeight };
       sky?.size(screen.width, screen.height);
+      house?.size(screen);
       if (desk.dataset.osApart !== undefined) gather();
       wake();
     },
@@ -276,6 +353,10 @@ export function flightOn(desk: HTMLElement, first: Told): Flight {
       sky = made;
       sky?.size(screen.width, screen.height);
       wake();
+    },
+    giveHouse: (made, canvas) => {
+      [house, houseCanvas] = [made, canvas];
+      house?.size(screen);
     },
     end: () => {
       cancelAnimationFrame(frame);

@@ -120,16 +120,14 @@ const STACK = "flex flex-col gap-8";
 /** A small desktop drawn in the choice: the bar, the greeting, the composer and a window, in
  *  real words, over the background (appearance-scene.css). Its sizes are in container units. */
 function Scene({ theme, className }: { theme: Theme; className?: string }) {
-  const look = lookOf(theme.look);
   return (
     <div
       aria-hidden
       data-os-swatch
       data-os-scene
       data-look={theme.look}
-      data-bar={look.bar}
       {...photoOf(theme.wallpaper, "small")}
-      className={cn("relative w-full overflow-hidden [container-type:inline-size]", ARCH_VARIABLE, look.font, className)}
+      className={cn("relative w-full overflow-hidden [container-type:inline-size]", ARCH_VARIABLE, className)}
     >
       <div
         data-part="bar"

@@ -8,6 +8,7 @@ import { AGENT, CARD, cardKey, deskKey, stationKey, usedKey, type Size } from ".
 import { stationsOf, useStory } from "./story";
 import type { Found } from "./together";
 import { useCalls } from "./use-calls";
+import { screensOf } from "./house/plan";
 import { toldOf, type View } from "./views";
 import { homeNow } from "./where";
 import type { Wire } from "./wires";
@@ -29,10 +30,12 @@ export function useKnown(view: View, { running, chats: first }: Given) {
   const [service, setService] = useState<string | null>(null);
   if (view.at === "service" && view.name !== service) setService(view.name);
   const days = useMemo(() => daysOf(story.chats, now), [story.chats, now]);
-  const calling = useMemo(() => [...new Set(calls.map(({ station }) => station))], [calls]);
+  const calling = useMemo(() => [...new Set(calls.flatMap(({ station }) => station ?? []))], [calls]);
   const stations = useMemo(() => stationsOf(calling, story), [calling, story]);
+  const shelf = useMemo(() => stationsOf([], story), [story]);
+  const memories = useMemo(() => story.memories.map(({ body }) => body), [story.memories]);
   const users = useMemo(() => (service ? usersOf(service, story.chats, story.journey.cited) : []), [service, story]);
-  return { ...story, calls, now, service, days, stations, users };
+  return { ...story, memories, shelf, calls, now, service, days, stations, users };
 }
 export type Known = ReturnType<typeof useKnown>;
 
@@ -42,7 +45,7 @@ export const waitsIn = (running: SceneProps["running"]) => (call: Call) => call.
 /** The threads: each call on its way, two chats of different days that rest on each other, and a chat and what it used. */
 function wiresOf({ calls, days, journey, users }: Known, waits: (call: Call) => boolean): Wire[] {
   const still = { call: null, waiting: false };
-  const asked = calls.map((call): Wire => ({ key: call.id, from: AGENT, to: stationKey(call.station), kind: "call", call, waiting: waits(call), colour: "" }));
+  const asked = calls.flatMap((call): Wire[] => (call.station ? [{ key: call.id, from: AGENT, to: stationKey(call.station), kind: "call", call, waiting: waits(call), colour: "" }] : []));
   const joined = joinsOf(days, journey).map(({ from, to }, n): Wire => ({ key: `${from} ${to}`, from: cardKey(from), to: cardKey(to), kind: "join", colour: JOINED[n % JOINED.length]!, ...still }));
   const beside = users.slice(0, USERS).map(({ chat }): Wire => ({ key: `used ${chat.id}`, from: cardKey(chat.id), to: usedKey(chat.id), kind: "beside", colour: JOINED[0]!, ...still }));
   return [...asked, ...joined, ...beside];
@@ -56,6 +59,7 @@ export function useTold(view: View, size: Size, known: Known, front: Found[] | n
     return toldOf(view, {
       size,
       space,
+      screens: screensOf(spaces, space),
       stations: known.stations,
       desks: [...spaces.map(({ n }) => ({ key: deskKey(n), size })), ...alone.map(({ hash }) => ({ key: cardKey(hash), size: CARD }))],
       days: known.days.map(({ name, chats }) => ({ name, cards: chats.map(({ id }) => id) })),

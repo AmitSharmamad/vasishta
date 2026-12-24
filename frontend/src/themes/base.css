@@ -27,7 +27,7 @@ body:has([data-os-desktop][data-look]) :is([data-slot="dropdown-menu-content"], 
   --muted: var(--card);
   --destructive: var(--color-danger);
   --destructive-fill: #c93a43;
-  --ring: var(--mark, var(--action));
+  --ring: var(--action);
   --wash-foreground: var(--foreground);
   --border-muted: var(--border);
   --shadow-card: none;
@@ -55,7 +55,7 @@ body:has([data-os-desktop][data-look]) :focus-visible {
 }
 /* Words in the action's colour take the shade of it that reads as text. */
 body:has([data-os-desktop][data-look]) .text-primary {
-  color: var(--mark, var(--primary));
+  color: var(--primary);
 }
 
 @media (width < 80rem) and (orientation: landscape) {
@@ -115,8 +115,7 @@ body:has([data-os-desktop][data-look]) .text-primary {
   display: none;
 }
 
-/* The one bar, from a tablet up: flush along the top, the apps in it (desktop.tsx), unless the theme
-   places them elsewhere (data-bar, below). On a phone the apps are the tabs at the foot. */
+/* The one bar, from a tablet up: flush along the top, the apps in it (desktop.tsx). On a phone the apps are the tabs at the foot. */
 [data-os-desktop][data-look] [data-os-bar] {
   background-color: var(--bar);
 }
@@ -211,116 +210,23 @@ body:has([data-os-desktop][data-look]) .text-primary {
   }
 }
 
-/* Where the theme keeps the apps, from a tablet up (data-bar, from its theme.ts): in the bar along
-   the top, in the same bar along the foot, floating at the foot, or down the left edge. Out of the
-   bar, the dock is placed on the desktop itself and the desktop keeps room for it. */
-@media (width >= 48rem) {
-  [data-os-desktop][data-bar="foot"] [data-os-bar] {
-    order: 1;
-  }
-  body:has([data-os-desktop][data-bar="foot"]) [data-stage][data-stage] {
-    top: 0.5rem !important;
-    bottom: 3.75rem;
-  }
-  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-os-bar] {
-    position: static;
-  }
-  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-bar-end] {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    margin-left: auto;
-  }
-  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-bar-start] > :last-child {
-    display: none;
-  }
-  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-os-dock] {
-    position: absolute;
-    border: 1px solid var(--window-edge);
-  }
-  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-os-dock] [data-dock-button][data-dock-button] {
-    flex: none;
-    width: 3.25rem;
-    height: 3.25rem;
-    background-color: transparent;
-  }
-  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-os-dock] [data-dock-button][aria-current] {
-    border-radius: calc(var(--radius) + 0.25rem);
-    background-color: var(--wash);
-  }
-  [data-os-desktop]:is([data-bar="dash"], [data-bar="left"]) [data-os-dock] [data-dock-button] [data-dock-tile][data-dock-tile] {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-  [data-os-desktop][data-bar="dash"] {
-    padding-bottom: 5rem;
-  }
-  [data-os-desktop][data-bar="dash"] [data-os-dock] {
-    bottom: 0.5rem;
-    left: 50%;
-    translate: -50% 0;
-    width: max-content;
-    max-width: calc(100% - 1rem);
-    height: 4rem;
-    padding: 0 0.5rem;
-    border-radius: calc(var(--radius) * 2);
-  }
-  body:has([data-os-desktop][data-bar="dash"]) [data-stage][data-stage] {
-    bottom: 5rem;
-  }
-  [data-os-desktop][data-bar="left"] {
-    padding-left: 4rem;
-  }
-  [data-os-desktop][data-bar="left"] [data-os-bar] {
-    margin-left: -4rem;
-  }
-  [data-os-desktop][data-bar="left"] [data-os-dock] {
-    top: 2.75rem;
-    bottom: 0;
-    left: 0;
-    flex-direction: column;
-    width: 4rem;
-    height: auto;
-    padding: 0.5rem 0;
-    overflow: hidden auto;
-    border-width: 0 1px 0 0;
-  }
-  /* The line between the kept apps and the open windows lies across the column. */
-  [data-os-desktop][data-bar="left"] [data-os-dock] > span {
-    width: 1.5rem;
-    height: 1px;
-    margin: 0.25rem 0;
-  }
-  [data-os-desktop][data-bar="left"] [data-os-dock] [data-dock-button] [data-dock-mark][data-dock-mark] {
-    bottom: auto;
-    left: 0;
-    width: 0.1875rem;
-    height: 0.5rem;
-    translate: none;
-    background-color: var(--mark, var(--foreground));
-  }
-  [data-os-desktop][data-bar="left"] [data-os-dock] [data-dock-button][aria-current] [data-dock-mark][data-dock-mark] {
-    height: 1.5rem;
-  }
-}
-
 /* What waits on you: the one filled yellow on the screen. */
 [data-os-desktop][data-look] [data-os-bar] .gate-arrive {
   height: 2.125rem;
   border-color: transparent;
   border-radius: var(--radius);
-  background-color: var(--waiting, var(--color-accent));
-  color: var(--waiting-ink, var(--color-accent-foreground));
+  background-color: var(--color-accent);
+  color: var(--color-accent-foreground);
   font-weight: 600;
 }
 [data-os-desktop][data-look] [data-os-bar] .gate-arrive svg {
-  color: var(--waiting-ink, var(--color-accent-foreground));
+  color: var(--color-accent-foreground);
 }
 
 /* Windows: paper, the theme's corners, the one in front lifted furthest; the others dim their title bar. */
 [data-os-desktop][data-look] [data-os-window] {
   --primary: var(--app-action);
-  --ring: var(--mark, var(--app-action));
+  --ring: var(--app-action);
   background-color: var(--background);
 }
 [data-os-desktop][data-look] [data-os-window]:not(.rounded-none) {
@@ -332,7 +238,7 @@ body:has([data-os-desktop][data-look]) .text-primary {
   box-shadow: 0 22px 60px rgb(0 0 0 / 0.4);
 }
 [data-os-desktop][data-look] [data-os-titlebar] {
-  background-color: var(--titlebar, var(--background));
+  background-color: var(--background);
 }
 [data-os-desktop][data-look] [data-os-window]:not([data-focused]) [data-os-titlebar] {
   background-color: var(--inset);
@@ -358,10 +264,10 @@ body:has([data-os-desktop][data-look]) .text-primary {
   font-weight: 600;
 }
 [data-os-desktop][data-look] [data-os-window] [data-places="sidebar"] button svg {
-  color: var(--mark, var(--primary));
+  color: var(--primary);
 }
 [data-os-desktop][data-look] [data-chat-tab="on"] {
-  box-shadow: inset 0 -2px var(--mark, var(--primary));
+  box-shadow: inset 0 -2px var(--primary);
 }
 [data-os-desktop][data-look] [data-slot="button"][data-variant="default"] {
   border-color: transparent;
@@ -386,15 +292,15 @@ body:has([data-os-desktop][data-look]) .text-primary {
 /* Each app's icon, wherever it shows: its own glyph from the register (apps.ts), in paper on
    the app's colour (--tile, set with --app above), flat. An app with no colour of its own (an
    installed package not named above) is slate. Notepad, Clock, Tools, Chess and Notes are
-   yellow, so their glyph is ink. A theme that draws its icons another way says so in its folder. */
+   yellow, so their glyph is ink. */
 [data-os-desktop][data-look] :is([data-dock-tile], [data-app-icon], [data-app-art]) {
   border-radius: 24%;
   background-color: var(--tile, var(--app-grey));
-  color: var(--on-tile, #ffffff);
+  color: #ffffff;
   box-shadow: none;
 }
 [data-os-desktop][data-look] :is([data-dock-tile], [data-app-icon], [data-app-art]):is([data-app="notepad"], [data-app="clock"], [data-app="tools"], [data-app="chess"], [data-app="notes"]) {
-  color: var(--on-yellow, var(--on-tile, #131923));
+  color: #131923;
 }
 [data-os-desktop][data-look] [data-dock-tile][data-app="apps"] {
   background-color: var(--secondary);
@@ -409,7 +315,7 @@ body:has([data-os-desktop][data-look]) .text-primary {
 [data-os-desktop][data-look] [data-app-icon][data-file] {
   border-radius: 0;
   background: url("../components/os/icons/page.svg") center / 100% 100% no-repeat;
-  color: color-mix(in srgb, var(--tile, var(--app-grey)), #000000 var(--file-shade, 0%));
+  color: var(--tile, var(--app-grey));
 }
 [data-os-desktop][data-look] [data-app-icon][data-file] > svg {
   margin-top: 22%;

@@ -50,16 +50,30 @@ export function seenAt(place: Place, turn: Turn, focal: number): Point & { scale
   return { x: (focal * middle.x) / middle.z, y: (focal * middle.y) / middle.z, scale: (place.scale * place.depth * focal) / middle.z };
 }
 
-/** The CSS transform that draws a box as part of a thing standing at a place. `box` is the box's own
- *  middle on the page, `on` the same point on the thing, both from their middles; `grown` is how many
- *  times larger the box is drawn than it lies on the page. */
-export function transformOf(place: Place, turn: Turn, focal: number, box: Point, on: Point, grown = 1): string {
+/** A flat thing as it is seen: where one of its pixels to the right goes, one down, and its middle; z is
+ *  how far away, and each is divided by it to stand on the screen. */
+export type Columns = { right: Vector; down: Vector; middle: Vector };
+
+export function columnsOf(place: Place, turn: Turn, focal: number): Columns {
   const { middle, right, down } = standing(place, turn, focal);
+  const seen = ({ x, y, z }: Vector): Vector => ({ x: focal * x, y: focal * y, z });
+  return { right: seen(right), down: seen(down), middle: seen(middle) };
+}
+
+/** The numbers that draw a box as part of a flat thing: right along the box, down along it, and its middle.
+ *  `box` is the box's own middle on the page, `on` the same point on the thing, both from their middles;
+ *  `grown` is how many times larger the box is drawn than it lies on the page. */
+export function numbersOf({ right, down, middle }: Columns, box: Point, on: Point, grown = 1): number[] {
   const at = { x: middle.x + on.x * right.x + on.y * down.x, y: middle.y + on.x * right.y + on.y * down.y, z: middle.z + on.x * right.z + on.y * down.z };
-  // Each column is where one step goes: right along the box, down along it, and its middle.
-  const column = ({ x, y, z }: Vector, times: number) => [focal * x - box.x * z, focal * y - box.y * z, z].map((value) => Number(((value * times) / at.z).toFixed(8)));
-  const [ax, ay, aw] = column(right, grown);
-  const [bx, by, bw] = column(down, grown);
-  const [cx, cy] = column(at, 1);
+  const column = ({ x, y, z }: Vector, times: number) => [x - box.x * z, y - box.y * z, z].map((value) => (value * times) / at.z);
+  return [...column(right, grown), ...column(down, grown), ...column(at, 1)];
+}
+
+/** The CSS transform of those numbers. */
+export function matrixOf(numbers: number[]): string {
+  const [ax, ay, aw, bx, by, bw, cx, cy] = numbers.map((value) => Number(value.toFixed(8)));
   return `matrix3d(${ax}, ${ay}, 0, ${aw}, ${bx}, ${by}, 0, ${bw}, 0, 0, 1, 0, ${cx}, ${cy}, 0, 1)`;
 }
+
+/** The CSS transform that draws a box as part of a thing standing at a place. */
+export const transformOf = (place: Place, turn: Turn, focal: number, box: Point, on: Point, grown = 1) => matrixOf(numbersOf(columnsOf(place, turn, focal), box, on, grown));

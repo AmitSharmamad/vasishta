@@ -74,9 +74,8 @@ import { SystemMenu } from "./system-menu";
 import { AboutDialog, MakersDialog } from "@/components/vasishta/about";
 import { saveDesktop, savedDesktop } from "./saved-desktop";
 import { OsWindow, appKeyOf, type Size, type Spot } from "./window";
-import { lookOf, type Look } from "@/themes";
+import { lookOf } from "@/themes";
 import type { Doing, SceneChat } from "@/themes/scene";
-import { tileAt, chatRoom } from "./tiles";
 import { stillness } from "@/lib/appearance";
 import { BEHIND, Numbers, Space, useBehind } from "./workspace";
 import { shortcutFor, shortcutOn } from "@/lib/shortcuts";
@@ -182,11 +181,8 @@ export function Desktop({
   const { theme } = usePrefs();
   /** The bar from a tablet up: a button a window, by name, as a Linux panel's; on a phone, a tab an app. */
   const named = useWide();
-  const look = lookOf(theme.look);
-  /** Windows side by side beside the chat, where the theme has them so and the screen has the room. */
-  const tiles = useWide("(min-width: 80rem)") && Boolean(look.tiles);
   /** The theme's own scene behind the desktop, where it has one (themes/scene.ts), its room in the bar, and how often the user went somewhere: it comes home for that. */
-  const Scene = named ? look.Scene : undefined;
+  const Scene = named ? lookOf(theme.look).Scene : undefined;
   /** The scene is the desktop's own picture, unless the user picked a photograph. */
   const ownGround = Scene !== undefined && theme.wallpaper === "rings";
   const [sceneBar, setSceneBar] = useState<HTMLElement | null>(null);
@@ -519,9 +515,6 @@ export function Desktop({
     [go],
   );
 
-  /** A workspace's windows standing side by side, in the order they opened: all in sight but one that fills the desktop. */
-  const tiledIn = (n: number) => (tiles ? wins.filter((w) => w.space === n && !w.hidden && !w.agent && w.snap !== "max") : []);
-  const tiled = tiledIn(1);
   const frontWin = orderHere.find((w) => !w.hidden);
   // The top bar's "where": the window in front by its app and page, or the chat on the ground.
   const where = frontWin
@@ -537,7 +530,7 @@ export function Desktop({
   };
   const front = frontWin?.id;
   /** The newest question asked on a chat's card that is not in view: that chat behind the windows, or in another workspace. */
-  const inView = (one: Pause) => (one.shownIn === talk.id ? space === 1 && (!frontWin || tiled.length > 0) : !!frontWin && appOf(frontWin.at) === "chats");
+  const inView = (one: Pause) => (one.shownIn === talk.id ? space === 1 && !frontWin : !!frontWin && appOf(frontWin.at) === "chats");
   const corner = pauses.findLast((one) => !one.entry.calls.some(isGlobal) && !inView(one)) ?? null;
   const held = corner && heldIn(corner);
   const cornerIn = held ? wins.find((w) => w.key === held.key) : undefined;
@@ -779,13 +772,11 @@ export function Desktop({
     <div
       data-os-desktop
       data-look={theme.look}
-      data-bar={look.bar}
       {...(ownGround ? { "data-os-photo": "" } : photoOf(theme.wallpaper, "full"))}
       data-waiting={waiting ? "" : undefined}
       className="fixed inset-0 z-40 flex flex-col bg-background text-foreground"
     >
       <header data-os-bar className="relative z-[1] flex h-10 shrink-0 items-center gap-1 bg-inset px-2 shadow-bar">
-        <span data-bar-start className="contents">
         {/* The mark is the system menu, as the Apple menu is: About first, the overview inside. */}
         <SystemMenu
           who={who?.name ?? null}
@@ -828,7 +819,6 @@ export function Desktop({
             <span className="mx-1 h-6 w-px shrink-0 bg-border" aria-hidden />
           </>
         ) : null}
-        </span>
         {dock}
         {/* Where you are: the window in front, or the chat on the ground. The chat's name is
             its switcher: it opens your chats (history-menu.tsx), New chat first. */}
@@ -844,12 +834,10 @@ export function Desktop({
             {search}
           </>
         )}
-        <span data-bar-end className="contents">
         {Scene ? <span ref={setSceneBar} className="contents" /> : null}
         {state}
         <ClockMenu unread={unread} onOpen={open} />
         <UserMenu who={who?.name ?? null} onLock={() => setLocked(true)} onSettings={() => open("/admin/settings")} />
-        </span>
       </header>
 
       <Menu
@@ -867,63 +855,57 @@ export function Desktop({
           data-os-system={ownGround ? "" : undefined}
           data-os-behind={behind(1) ? "" : undefined}
           aria-hidden={behind(1)}
-          // A click on the desktop itself brings it forward: every window minimises, none closes,
-          // but windows beside the chat stay beside it.
-          onPointerDown={() => !tiled.length && wins.some((w) => w.space === 1 && !w.hidden) && setWins(minimised)}
+          // A click on the desktop itself brings it forward: every window minimises, none closes.
+          onPointerDown={() => wins.some((w) => w.space === 1 && !w.hidden) && setWins(minimised)}
           className={cn(
             "absolute inset-0 isolate flex flex-col transition-[right] duration-300 ease-(--motion-ease) motion-reduce:transition-none max-md:bottom-15 max-md:right-0! [&_.h-dvh]:h-full",
             behind(1) && BEHIND,
           )}
           // The stage's panel takes its width from the chat too, as it does from the windows.
-          style={tiled.length ? { right: chatRoom(split ? `${panel}px` : "0px") } : beside}
+          style={beside}
         >
           {/* The chat on the ground, as the Chats app draws one: it stays mounted under the windows. */}
           <EmbeddedChat key={talk.n} chat={talk.first} models={models} prompt={prompt} onChat={(id) => setTalk((t) => ({ ...t, id }))} />
         </main>
 
         <span data-os-aura aria-hidden className="z-[5]" />
-        {spaces.map((n) => {
-          const tiledHere = tiledIn(n);
-          return (
-            <Space key={n} n={n} behind={behind(n)} style={n === 1 ? beside : undefined}>
-              {wins
-                .filter((w) => w.space === n)
-                .map((w) => (
-                  <OsWindow
-                    key={w.id}
-                    start={w.start}
-                    kept={w}
-                    goTo={w.goTo}
-                    z={w.z}
-                    hidden={w.hidden}
-                    place={w.id}
-                    windowKey={w.key}
-                    docked={Boolean(w.agent) && !w.hidden}
-                    taken={w.taken}
-                    onGive={() => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, taken: false } : o)))}
-                    onStop={() => w.by && void fetch(`/api/agent/chats/${encodeURIComponent(w.by)}/stop`, { method: "POST" }).catch(() => null)}
-                    agent={w.by && waits.has(w.by) ? "waiting" : w.by && runs.has(w.by) ? "working" : "done"}
-                    asked={corner && cornerIn?.id === w.id ? heldIn(corner)?.at : undefined}
-                    tiles={tiles && !w.agent}
-                    tile={tiledHere.includes(w) ? tileAt(tiledHere.indexOf(w), tiledHere.length, "0px") : undefined}
-                    onTake={() => !w.taken && setWins((all) => all.map((o) => (o.id === w.id ? { ...o, taken: true } : o)))}
-                    focused={w.id === front}
-                    onFocus={() => front !== w.id && setWins((all) => raise(all, w.id))}
-                    onTitle={(title) => setWins((all) => (all.some((o) => o.id === w.id && o.title !== title) ? all.map((o) => (o.id === w.id ? { ...o, title } : o)) : all))}
-                    onName={(name) => setWins((all) => (all.some((o) => o.id === w.id && o.name !== name) ? all.map((o) => (o.id === w.id ? { ...o, name } : o)) : all))}
-                    onShows={(shows) => setWins((all) => (all.some((o) => o.id === w.id && o.shows !== shows) ? all.map((o) => (o.id === w.id ? { ...o, shows } : o)) : all))}
-                    onPlace={(at) => setWins((all) => (all.some((o) => o.id === w.id && o.at !== at) ? all.map((o) => (o.id === w.id ? { ...o, at } : o)) : all))}
-                    onSnap={(snap) => setWins((all) => (all.some((o) => o.id === w.id && (o.snap ?? "free") !== snap) ? all.map((o) => (o.id === w.id ? { ...o, snap } : o)) : all))}
-                    onSpot={(spot) => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, spot } : o)))}
-                    onSize={(size) => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, size } : o)))}
-                    onHide={() => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, hidden: true } : o)))}
-                    onClose={() => setWins((all) => closing(all, (o) => o.id === w.id))}
-                    onLeave={onLeave}
-                  />
-                ))}
-            </Space>
-          );
-        })}
+        {spaces.map((n) => (
+          <Space key={n} n={n} behind={behind(n)} style={n === 1 ? beside : undefined}>
+            {wins
+              .filter((w) => w.space === n)
+              .map((w) => (
+                <OsWindow
+                  key={w.id}
+                  start={w.start}
+                  kept={w}
+                  goTo={w.goTo}
+                  z={w.z}
+                  hidden={w.hidden}
+                  place={w.id}
+                  windowKey={w.key}
+                  docked={Boolean(w.agent) && !w.hidden}
+                  taken={w.taken}
+                  onGive={() => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, taken: false } : o)))}
+                  onStop={() => w.by && void fetch(`/api/agent/chats/${encodeURIComponent(w.by)}/stop`, { method: "POST" }).catch(() => null)}
+                  agent={w.by && waits.has(w.by) ? "waiting" : w.by && runs.has(w.by) ? "working" : "done"}
+                  asked={corner && cornerIn?.id === w.id ? heldIn(corner)?.at : undefined}
+                  onTake={() => !w.taken && setWins((all) => all.map((o) => (o.id === w.id ? { ...o, taken: true } : o)))}
+                  focused={w.id === front}
+                  onFocus={() => front !== w.id && setWins((all) => raise(all, w.id))}
+                  onTitle={(title) => setWins((all) => (all.some((o) => o.id === w.id && o.title !== title) ? all.map((o) => (o.id === w.id ? { ...o, title } : o)) : all))}
+                  onName={(name) => setWins((all) => (all.some((o) => o.id === w.id && o.name !== name) ? all.map((o) => (o.id === w.id ? { ...o, name } : o)) : all))}
+                  onShows={(shows) => setWins((all) => (all.some((o) => o.id === w.id && o.shows !== shows) ? all.map((o) => (o.id === w.id ? { ...o, shows } : o)) : all))}
+                  onPlace={(at) => setWins((all) => (all.some((o) => o.id === w.id && o.at !== at) ? all.map((o) => (o.id === w.id ? { ...o, at } : o)) : all))}
+                  onSnap={(snap) => setWins((all) => (all.some((o) => o.id === w.id && (o.snap ?? "free") !== snap) ? all.map((o) => (o.id === w.id ? { ...o, snap } : o)) : all))}
+                  onSpot={(spot) => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, spot } : o)))}
+                  onSize={(size) => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, size } : o)))}
+                  onHide={() => setWins((all) => all.map((o) => (o.id === w.id ? { ...o, hidden: true } : o)))}
+                  onClose={() => setWins((all) => closing(all, (o) => o.id === w.id))}
+                  onLeave={onLeave}
+                />
+              ))}
+          </Space>
+        ))}
 
         {Scene ? (
           <Scene
@@ -1056,9 +1038,6 @@ function Dock({ children }: { children: ReactNode }) {
   );
 }
 
-/** The side of a tile its name shows on: away from the edge the theme keeps the apps at. */
-const TIP: Record<Look["bar"], "top" | "bottom" | "right"> = { top: "bottom", foot: "top", dash: "top", left: "right" };
-
 /** One app in the dock: its glyph on a tile, a dot beside it while its window is
  *  open and a longer bar while it is the one in front, its name on hover or focus. */
 function DockTile({
@@ -1083,7 +1062,6 @@ function DockTile({
   children: ReactNode;
 }) {
   const tile = useRef<HTMLSpanElement>(null);
-  const { bar } = lookOf(usePrefs().theme.look);
   const said = shown && shown.name !== label ? `${shown.name} · ${label}` : label;
   // In a bar with more apps than fit, the tile of the app that comes to the front scrolls into view.
   useEffect(() => {
@@ -1131,7 +1109,7 @@ function DockTile({
         </Button>
       </TooltipTrigger>
       </Menu>
-      <TooltipContent side={TIP[bar]}>{said}</TooltipContent>
+      <TooltipContent side="bottom">{said}</TooltipContent>
     </Tooltip>
   );
 }

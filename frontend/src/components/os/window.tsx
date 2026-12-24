@@ -17,7 +17,7 @@
 // out to the desktop; a Ctrl or middle click opens a fresh window. On a phone
 // a window fills the screen. Inside, every page wears the app's frame
 // (frame.tsx): its places, its toolbar, its content.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type PointerEvent, type ReactNode } from "react";
 import { stillness } from "@/lib/appearance";
 import { AppRouterContext, type AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {
@@ -27,7 +27,6 @@ import {
 } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { show } from "@/app/os/actions";
 import { Icons } from "@/lib/icons";
-import { usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 import { Working } from "@/components/motion";
 import { Button } from "@/components/ui/button";
@@ -39,8 +38,7 @@ import { appFor, frameFor, inSettings, windowOf } from "./apps";
 import { WindowFrame } from "./frame";
 import { appOf, catchLinks, routeOf, type Route } from "./links";
 import { DesktopOpen, WindowName, WindowShows, linkTo } from "./open";
-import { lookOf } from "@/themes";
-import { SNAP_NAMES, SnapLayouts, placesOf, type Snap } from "./snap-layouts";
+import { SNAP_NAMES, SnapLayouts, SNAPS, type Snap } from "./snap-layouts";
 
 type Shown = ({ title: string } & ({ page: ReactNode } | { app: DesktopAppData })) | null | "error";
 
@@ -93,8 +91,6 @@ export function OsWindow({
   windowKey,
   docked = false,
   taken = false,
-  tiles,
-  tile,
   onTake,
   onGive,
   onStop,
@@ -129,10 +125,6 @@ export function OsWindow({
   docked?: boolean;
   /** Docked, and the user has taken it over: the agent's hands stay out of it. */
   taken?: boolean;
-  /** Windows stand side by side beside the chat (tiles.ts), so this one is not dragged or sized by hand. */
-  tiles: boolean;
-  /** Its place among them; none while it fills the desktop. */
-  tile?: CSSProperties;
   /** The user's own press inside a docked window. */
   onTake?: () => void;
   /** The window given back to the agent. */
@@ -163,7 +155,6 @@ export function OsWindow({
   /** A link to a chat, or one asked for in a fresh window: the desktop's to follow. */
   onLeave: (route: Exclude<Route, { kind: "leave" }>, fresh: boolean, windowKey: string) => void;
 }) {
-  const { Minimise } = lookOf(usePrefs().theme.look).controls ?? Icons;
   const box = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
   // A window grows out of its app's dock tile and goes back into it (causality: it comes from
@@ -396,7 +387,7 @@ export function OsWindow({
     onLeave(route, fresh, windowKey);
   };
 
-  const places = placesOf(tiles).filter((place) => place !== snap);
+  const places = SNAPS.filter((place) => place !== snap);
   const barMenu: MenuItem[] = [
     { label: "Reload", primary: true, onSelect: router.refresh },
     ...(trail.at > 0 ? [{ label: "Back", onSelect: router.back }] : []),
@@ -436,19 +427,19 @@ export function OsWindow({
           // Its own buttons, Stop and Give back, are no press in the window.
           if (docked && !(e.target as Element).closest("[data-agent-buttons]")) onTake?.();
         }}
-        style={docked ? { zIndex: z, ...DOCKED } : tile ? { zIndex: z, ...tile } : snap === "free" ? { zIndex: z, left: spot.x, top: spot.y, ...size } : { zIndex: z }}
+        style={docked ? { zIndex: z, ...DOCKED } : snap === "free" ? { zIndex: z, left: spot.x, top: spot.y, ...size } : { zIndex: z }}
         className={cn(
           "absolute flex flex-col overflow-hidden rounded-[14px] border bg-card shadow-raised",
           "transition-[opacity,scale,translate] duration-300 ease-(--motion-ease) motion-reduce:transition-none",
           focused ? "border-foreground/15" : "border-border",
-          docked ? cn("rounded-lg outline-2", taken || agent === "done" ? "outline-transparent" : agent === "waiting" ? "outline-accent" : "outline-(--agent)") : tile ? "" : snap === "free" ? "h-[min(640px,85%)] w-[min(880px,75%)] min-h-48 min-w-80" : SNAPPED[snap],
+          docked ? cn("rounded-lg outline-2", taken || agent === "done" ? "outline-transparent" : agent === "waiting" ? "outline-accent" : "outline-(--agent)") : snap === "free" ? "h-[min(640px,85%)] w-[min(880px,75%)] min-h-48 min-w-80" : SNAPPED[snap],
           "max-md:inset-0! max-md:h-full! max-md:w-full! max-md:rounded-none max-md:border-0",
         )}
       >
         <Menu items={barMenu} label="Window">
         <div
           data-os-titlebar
-          onPointerDown={docked || tiles ? undefined : drag}
+          onPointerDown={docked ? undefined : drag}
           onDoubleClick={(event) => !(event.target as Element).closest("button, a") && setSnap(snap === "max" ? "free" : "max")}
           className={cn(
             "grid h-10 shrink-0 cursor-grab grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 shadow-bar select-none active:cursor-grabbing",
@@ -510,9 +501,9 @@ export function OsWindow({
               </span>
             )}
             <Button variant="ghost" size="icon-sm" aria-label="Minimise" onClick={hide} className="text-muted-foreground max-md:hidden">
-              <Minimise />
+              <Icons.Minimise />
             </Button>
-            {docked ? null : <SnapLayouts snap={snap} tiles={tiles} onSnap={setSnap} />}
+            {docked ? null : <SnapLayouts snap={snap} onSnap={setSnap} />}
             <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={close} className="text-muted-foreground hover:bg-danger/15 hover:text-foreground">
               <Icons.Close />
             </Button>
@@ -573,7 +564,7 @@ export function OsWindow({
         </div>
         {/* Where the click that waits would land. */}
         {asked ? <span aria-hidden className="pointer-events-none absolute z-20 size-12 -translate-1/2 rounded-full ring-4 ring-accent" style={{ left: asked.x, top: asked.y }} /> : null}
-        {snap === "free" && !tile ? (
+        {snap === "free" ? (
           <span aria-hidden data-os-resize onPointerDown={resize} className="absolute right-0 bottom-0 z-10 size-4 touch-none max-md:hidden" />
         ) : null}
       </section>

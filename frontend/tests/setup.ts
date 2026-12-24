@@ -14,11 +14,7 @@ function font() {
 }
 
 mock.module("next/font/google", () => ({
-  Figtree: font,
-  IBM_Plex_Sans: font,
-  Inter: font,
   JetBrains_Mono: font,
-  Noto_Sans: font,
   Ubuntu_Sans: font,
   Ubuntu_Sans_Mono: font,
 }));

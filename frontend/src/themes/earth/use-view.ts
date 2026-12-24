@@ -34,7 +34,9 @@ const CLEAR = 0.3;
 export function focusNext(desk: HTMLElement | null, by: 1 | -1) {
   const choices = [...(desk?.querySelectorAll<HTMLElement>("[data-earth-choice]") ?? [])];
   const across = (one: HTMLElement) => one.getBoundingClientRect().x;
-  const all = choices.filter(({ style }) => style.visibility !== "hidden" && Number(style.opacity) > CLEAR).sort((a, b) => across(a) - across(b));
+  const onPage = (one: HTMLElement) => one.getBoundingClientRect().right >= 0 && across(one) <= innerWidth;
+  // What has no opacity of its own is wholly clear, as the things in the house are.
+  const all = choices.filter((one) => one.style.visibility !== "hidden" && Number(one.style.opacity || 1) > CLEAR && onPage(one)).sort((a, b) => across(a) - across(b));
   const now = all.indexOf(document.activeElement as HTMLElement);
   const first = by === 1 ? 0 : all.length - 1;
   all[now === -1 ? first : (now + by + all.length) % all.length]?.focus({ preventScroll: true });

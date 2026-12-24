@@ -22,6 +22,63 @@
 [data-os-apart] [data-earth-part] {
   z-index: var(--earth-order);
 }
+/* The house, on a canvas of its own over the sky (house/house.ts). */
+[data-earth-house] {
+  z-index: -199;
+  opacity: 0;
+  transition: opacity 420ms var(--motion-ease);
+}
+[data-earth-house][data-shown] {
+  opacity: 1;
+}
+:is([data-house-panel], [data-house-words]) {
+  visibility: hidden;
+  z-index: 0;
+}
+[data-in-house] [data-house-words] {
+  visibility: visible;
+  z-index: 1;
+}
+[data-finding] :is([data-house-panel], [data-house-words]) {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-house-panel]:is(:hover, :focus-visible) {
+  box-shadow: 0 0 0 3px var(--bar-ink);
+}
+/* The names under the boxes and the words beside a light stand on the bar's own ink. */
+:is([data-house-name], [data-house-said]) {
+  color: var(--bar-ink);
+  background: rgb(17 21 29 / 0.86);
+}
+[data-house-words] {
+  transition: opacity 260ms var(--motion-ease);
+}
+[data-house-call] {
+  color: #8fb9e6;
+}
+[data-state="waits"] [data-house-said] {
+  box-shadow: 0 0 0 1.5px #f6b94a;
+}
+[data-state="refused"] [data-house-said] {
+  box-shadow: 0 0 0 1.5px #e5646a;
+}
+[data-state="refused"] [data-house-call] {
+  color: #ff9ea2;
+}
+/* On its screen in the house a desktop has its own picture behind it, the Earth or the user's photograph. */
+[data-in-house] [data-earth-plate] {
+  border-radius: 0;
+  box-shadow: none;
+  background: #05070b var(--os-photo) center / cover;
+}
+[data-in-house] [data-earth-cover] {
+  border-radius: 0;
+}
+/* In the house a call is Vasishta's light itself, not a sign on a thread. */
+[data-in-house] [data-earth-parcel] {
+  display: none;
+}
 [data-os-apart] [data-earth-parcel] {
   visibility: visible;
   z-index: 0;
@@ -48,6 +105,11 @@
 /* A menu a window left open is drawn flat over the page: it waits with the desktop. */
 [data-os-apart] [data-os-workspace] > :last-child {
   opacity: 0;
+}
+/* What the chat flies over the page (chat/work.tsx, chat/render/stage-card.tsx) belongs to the desktop, so it
+   is not seen from away. Hidden, not taken out: its flight still has to land. */
+body:has([data-os-apart]) > [aria-hidden="true"][style*="z-index: 60"] {
+  visibility: hidden;
 }
 /* The stage beside the chat stands down with the desktop. */
 [data-os-apart] [data-stage] {
@@ -112,10 +174,10 @@ button[data-earth-card]:is(:hover, :focus-visible) {
   visibility: visible;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is([data-earth-sky], [data-earth-foot], [data-earth-tile]) {
+  :is([data-earth-sky], [data-earth-house], [data-house-words], [data-earth-foot], [data-earth-tile]) {
     transition: none;
   }
 }
-[data-motion="reduce"] :is([data-earth-sky], [data-earth-foot], [data-earth-tile]) {
+[data-motion="reduce"] :is([data-earth-sky], [data-earth-house], [data-house-words], [data-earth-foot], [data-earth-tile]) {
   transition: none;
 }

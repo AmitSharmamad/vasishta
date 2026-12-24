@@ -40,7 +40,7 @@ export function Work({ known, running, onService }: { known: Known; running: Sce
         const call = calls.findLast((one) => one.station === name && !isOver(one, performance.now())) ?? null;
         return <Station key={name} name={name} call={call} waiting={call !== null && waits(call)} note={users(name) ? counted(users(name), "chat", "chats") : "Not used yet"} onEnter={() => onService(name)} />;
       })}
-      {calls.map((call) => (
+      {calls.filter(({ station }) => station !== null).map((call) => (
         <Parcel key={call.id} of={call.id} call={call} />
       ))}
     </>

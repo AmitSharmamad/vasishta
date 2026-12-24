@@ -89,6 +89,8 @@ export type Keys = {
   onNext: (by: 1 | -1) => void;
   onBack: () => void;
   onType: () => void;
+  /** In the house the arrows walk (house/use-walk.ts) instead of going from thing to thing. */
+  walks: boolean;
 };
 
 /** The keys while you are stepped back, heard before any window; on the desktop only the two that step. */
@@ -96,14 +98,11 @@ export function useKeys(out: boolean, keys: Keys): void {
   const latest = useLatest(keys);
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
-      const { onStep, onNext, onBack, onType } = latest.current;
+      const { onStep, onNext, onBack, onType, walks } = latest.current;
       const way = wayOf(event);
       if (!way && (!out || !yours(event))) return;
       const acts: Record<string, (() => void) | undefined> = {
-        ArrowRight: () => onNext(1),
-        ArrowDown: () => onNext(1),
-        ArrowLeft: () => onNext(-1),
-        ArrowUp: () => onNext(-1),
+        ...(walks ? {} : { ArrowRight: () => onNext(1), ArrowDown: () => onNext(1), ArrowLeft: () => onNext(-1), ArrowUp: () => onNext(-1) }),
         Tab: () => onNext(event.shiftKey ? -1 : 1),
         Escape: onBack,
       };

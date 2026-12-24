@@ -2,11 +2,11 @@
 import { expect, test } from "bun:test";
 import { wayOf } from "@/themes/earth/hands";
 import { stationsOf } from "@/themes/earth/story";
-import { DESKTOP, TIMELINE, UNIVERSE, stepFrom } from "@/themes/earth/views";
+import { DESKTOP, HOUSE, TIMELINE, UNIVERSE, stepFrom } from "@/themes/earth/views";
 
-test("out goes from the desktop to the universe to the timeline and stops there; in comes back", () => {
-  expect([stepFrom(DESKTOP, "out"), stepFrom(UNIVERSE, "out"), stepFrom(TIMELINE, "out")]).toEqual([UNIVERSE, TIMELINE, TIMELINE]);
-  expect([stepFrom(TIMELINE, "in"), stepFrom(UNIVERSE, "in"), stepFrom(DESKTOP, "in")]).toEqual([UNIVERSE, DESKTOP, DESKTOP]);
+test("out goes from the desktop to the house, the universe and the timeline and stops there; in comes back", () => {
+  expect([DESKTOP, HOUSE, UNIVERSE, TIMELINE].map((view) => stepFrom(view, "out"))).toEqual([HOUSE, UNIVERSE, TIMELINE, TIMELINE]);
+  expect([TIMELINE, UNIVERSE, HOUSE, DESKTOP].map((view) => stepFrom(view, "in"))).toEqual([UNIVERSE, HOUSE, DESKTOP, DESKTOP]);
   expect(stepFrom({ at: "service", name: "slack" }, "in")).toEqual(UNIVERSE);
 });
 

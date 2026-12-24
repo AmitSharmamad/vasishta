@@ -27,7 +27,6 @@ function windowAt(start: string, props: Props = {}) {
     hidden: false,
     place: 1,
     windowKey: "w1",
-    tiles: false,
     focused: true,
     onFocus: () => seen.said.push("focus"),
     onTitle: (title) => seen.titles.push(title),
@@ -243,11 +242,9 @@ test("a window the user has taken says so, and Give back returns it", () => {
   expect(said).toEqual(["give"]);
 });
 
-test("a window among tiles takes its place and has no corner; a click it waits on is ringed", () => {
-  windowAt("/apps/zebra", { tiles: true, tile: { left: "10px", top: "20px" }, asked: { x: 30, y: 40 } });
+test("a click the window waits on is ringed", () => {
+  windowAt("/apps/zebra", { asked: { x: 30, y: 40 } });
   const box = screen.getByRole("region", { name: "Window" });
-  expect(box.style.left).toBe("10px");
-  expect(document.querySelector("[data-os-resize]")).toBeNull();
   const ring = box.querySelector<HTMLElement>(".ring-accent")!;
   expect(ring.style.left).toBe("30px");
 });

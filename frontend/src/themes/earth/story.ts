@@ -1,9 +1,9 @@
 // What the scene shows beyond the desktop itself: the services you have, and what your chats did
 // with them. Read again each time you step back.
 import { useEffect, useState } from "react";
-import type { ChatList, ChatRow, Journey } from "@/lib/agent";
+import type { ChatList, ChatRow, Journey, JourneyMemory } from "@/lib/agent";
 
-export type Story = { chats: ChatRow[]; services: string[]; journey: Pick<Journey, "links" | "seen" | "cited"> };
+export type Story = { chats: ChatRow[]; services: string[]; memories: JourneyMemory[]; journey: Pick<Journey, "links" | "seen" | "cited"> };
 
 /** The most chats the server gives at once. */
 const MOST = 100;
@@ -13,15 +13,18 @@ async function read<Answer>(path: string, signal: AbortSignal): Promise<Answer |
   return res?.ok ? ((await res.json()) as Answer) : null;
 }
 
+/** The memories, the newest first. */
+const newest = (memories: JourneyMemory[]) => [...memories].sort((a, b) => b.created_at.localeCompare(a.created_at));
+
 export function useStory(first: ChatRow[], out: boolean): Story {
-  const [story, setStory] = useState<Story>({ chats: first, services: [], journey: { links: [], seen: [], cited: [] } });
+  const [story, setStory] = useState<Story>({ chats: first, services: [], memories: [], journey: { links: [], seen: [], cited: [] } });
   useEffect(() => {
     if (!out) return;
     const gone = new AbortController();
     const change = (part: Partial<Story>) => !gone.signal.aborted && setStory((was) => ({ ...was, ...part }));
     void read<ChatList>(`chats?limit=${MOST}`, gone.signal).then((list) => list && change({ chats: list.chats }));
     void read<{ name: string }[]>("services", gone.signal).then((all) => all && change({ services: all.map(({ name }) => name) }));
-    void read<Journey>("journey", gone.signal).then((journey) => journey && change({ journey }));
+    void read<Journey>("journey", gone.signal).then((journey) => journey && change({ journey, memories: newest(journey.memories) }));
     return () => gone.abort();
   }, [out]);
   return story;
