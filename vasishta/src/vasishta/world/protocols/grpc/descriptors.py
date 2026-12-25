@@ -9,10 +9,12 @@ from google.protobuf.descriptor_pb2 import FileDescriptorProto, FileDescriptorSe
 from google.protobuf.descriptor_pool import DescriptorPool
 from google.protobuf.message import DecodeError
 from grpc_tools import protoc
-from pydantic import BaseModel, JsonValue, ValidationError
+from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
 from vasishta.world.core.described import Document
 from vasishta.world.core.refusals import Refusal, Refused
+from vasishta.world.protocols.grpc.part import part
+from vasishta.world.protocols.grpc.pieces import METHODS, SERVICES, taken
 
 WORDS = {
     FieldDescriptor.TYPE_INT32: "integer",
@@ -52,11 +54,11 @@ KNOWN: dict[str, JsonValue] = {
 }
 #: protobuf's own .proto files, which a vendor's file imports, as grpc_tools ships them.
 INCLUDE = Path(grpc_tools.__path__[0]) / "_proto"
-#: The name the text is compiled under; a document's key names the method, not the file.
+#: The vendor's .proto as it is: the text of one file, or of each by the path it is imported by.
+Proto = str | dict[str, str]
+PROTO = TypeAdapter[Proto](Proto)
+#: The path one text is compiled under; a document's key names the method, not the file.
 FILE = "service.proto"
-#: Where a descriptor file keeps its services, and a service its methods: protobuf's field numbers.
-SERVICES = FileDescriptorProto.SERVICE_FIELD_NUMBER
-METHODS = 2
 
 
 class Content(BaseModel):
@@ -69,28 +71,38 @@ class Content(BaseModel):
     api: dict[str, JsonValue]
 
 
-def compiled(proto: str) -> FileDescriptorSet:
-    """The .proto text as protoc compiles it, with imports and comments; a bad text refuses."""
-    with TemporaryDirectory() as folder:
-        source = Path(folder) / FILE
-        written = Path(folder) / "descriptors"
-        source.write_text(proto)
+def compiled(proto: Proto) -> FileDescriptorSet:
+    """The .proto as protoc compiles it, with imports and comments; a bad text refuses."""
+    texts = {FILE: proto} if isinstance(proto, str) else proto
+    with TemporaryDirectory() as made:
+        folder = Path(made).resolve()
+        written = folder / "descriptors"
+        files = [put(folder, path, text) for path, text in texts.items()]
         flags = ["--include_imports", "--include_source_info", f"--descriptor_set_out={written}"]
-        if protoc.main(["protoc", f"-I{folder}", f"-I{INCLUDE}", *flags, str(source)]) != 0:
+        if protoc.main(["protoc", f"-I{folder}", f"-I{INCLUDE}", *flags, *files]) != 0:
             raise Refused(Refusal.PAYLOAD_INVALID, "the .proto text does not compile")
         return parse(written.read_bytes())
 
 
-def source(document: Document) -> str:
-    """The .proto text a method's document carries; one written without it refuses."""
+def put(folder: Path, path: str, text: str) -> str:
+    """The text written where an import of this path finds it; a path out of the folder refuses."""
     try:
-        proto = Content.model_validate_json(document.content).api.get("proto")
+        file = (folder / path).resolve()
+        file.relative_to(folder)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text)
+    except (OSError, ValueError) as error:
+        raise Refused(Refusal.PAYLOAD_INVALID, f"{path!r} is no path of a .proto file") from error
+    return str(file)
+
+
+def source(document: Document) -> Proto:
+    """The .proto a method's document carries; one written without it refuses."""
+    try:
+        return PROTO.validate_python(Content.model_validate_json(document.content).api.get("proto"))
     except ValidationError as error:
-        raise Refused(Refusal.PAYLOAD_INVALID, f"{document.key} is no gRPC document") from error
-    if not isinstance(proto, str):
         message = f"{document.key} carries no .proto text: install the service again"
-        raise Refused(Refusal.PAYLOAD_INVALID, message)
-    return proto
+        raise Refused(Refusal.PAYLOAD_INVALID, message) from error
 
 
 def parse(raw: bytes) -> FileDescriptorSet:
@@ -137,6 +149,11 @@ def shape(field: FieldDescriptor) -> JsonValue:
     return [kind(field)] if field.is_repeated else kind(field)
 
 
+def whole(message: Descriptor) -> JsonValue:
+    """A message as a call writes it: its fields, or the JSON one of protobuf's own types is."""
+    return KNOWN[message.full_name] if message.full_name in KNOWN else fields(message)
+
+
 def fields(message: Descriptor) -> dict[str, JsonValue]:
     return {f.name if f.is_required else f"{f.name}?": shape(f) for f in message.fields}
 
@@ -158,7 +175,7 @@ def types(message: Descriptor) -> dict[str, JsonValue]:
 
 def contract(method: MethodDescriptor, key: str) -> dict[str, JsonValue]:
     """The tool, the method and the message's shape; a list where the method takes many."""
-    message: JsonValue = fields(method.input_type)
+    message = whole(method.input_type)
     api: dict[str, JsonValue] = {
         "tool": "grpc",
         "method": key,
@@ -172,9 +189,8 @@ def contract(method: MethodDescriptor, key: str) -> dict[str, JsonValue]:
     return api
 
 
-def document(method: MethodDescriptor, comment: str, proto: str) -> Document:
-    """The method's contract and the .proto text the call is compiled from when it is sent."""
-    key = f"{method.containing_service.full_name}/{method.name}"
+def document(method: MethodDescriptor, key: str, comment: str, proto: Proto) -> Document:
+    """The method's contract and the .proto the call is compiled from when it is sent."""
     description = " ".join(comment.split())
     summary = comment.strip().partition("\n")[0].strip() or method.name
     api = {**contract(method, key), "proto": proto}
@@ -189,19 +205,26 @@ def comments(file: FileDescriptorProto) -> dict[tuple[int, ...], str]:
     return {tuple(one.path): one.leading_comments for one in file.source_code_info.location}
 
 
-def cut(files: FileDescriptorSet, proto: str) -> list[Document]:
-    """One document per method, in the files' order, each with the text; no method refuses."""
+def cut(files: FileDescriptorSet, proto: Proto) -> list[Document]:
+    """One document per method, in the files' order, each with its part of the .proto."""
     pool = pooled(files)
+    texts = {FILE: proto} if isinstance(proto, str) else proto
+    pieces = {
+        file.name: taken(file, texts[file.name]) if file.name in texts else []
+        for file in files.file
+    }
     documents: list[Document] = []
     for file in files.file:
         said = comments(file)
         for at, declared in enumerate(file.service):
             name = f"{file.package}.{declared.name}" if file.package else declared.name
-            service = pool.FindServiceByName(name)
-            documents += [
-                document(method, said.get((SERVICES, at, METHODS, place), ""), proto)
-                for place, method in enumerate(service.methods)
-            ]
+            for place, method in enumerate(pool.FindServiceByName(name).methods):
+                key = f"{name}/{method.name}"
+                own = part(pieces, method, key)
+                comment = said.get((SERVICES, at, METHODS, place), "")
+                documents.append(
+                    document(method, key, comment, own[FILE] if isinstance(proto, str) else own)
+                )
     if not documents:
         raise Refused(Refusal.PAYLOAD_INVALID, "the descriptors have no service; nothing to call")
     return documents

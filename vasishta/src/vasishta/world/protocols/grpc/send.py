@@ -1,98 +1,83 @@
-"""The wire: one connection, the messages sent once, the replies read until they end."""
+"""The wire: Google's own client makes the call, and what it was given comes back as it came."""
 
 import asyncio
 import time
-from dataclasses import dataclass, field
-from typing import Literal
+from contextlib import suppress
+from dataclasses import dataclass
 from urllib.parse import urlsplit
 
 import grpc
-from grpc import aio
 
-from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.core.timeouts import Timeouts
-from vasishta.world.protocols.grpc.checks import Prepared
-
-Ended = Literal["closed", "deadline", "cap", "dropped"]
-Streamed = aio.StreamStreamCall[bytes, bytes]
+from vasishta.world.protocols.grpc.checks import Metadata, Prepared
 
 PORTS = {"https": 443, "http": 80}
-#: The statuses that say the replies were cut, not that the service ended them.
-CUT: dict[grpc.StatusCode, Ended] = {
-    grpc.StatusCode.DEADLINE_EXCEEDED: "deadline",
-    grpc.StatusCode.UNAVAILABLE: "dropped",
-}
 
 
 @dataclass(frozen=True)
 class Sent:
+    """What came back, by the parts the specification names; every call ends with a status."""
+
+    headers: Metadata
     replies: list[bytes]
-    ended: Ended
+    trailers: Metadata
+    status: grpc.StatusCode
+    reason: str
     elapsed_ms: int
-    #: None when the call was cut before the service gave one.
-    status: grpc.StatusCode | None = None
-    reason: str = ""
-    headers: list[tuple[str, str | bytes]] = field(default_factory=list)
 
 
-def opened(url: str, cap: int) -> aio.Channel:
+def opened(url: str, cap: int) -> grpc.Channel:
     """A connection to the url's host by name and port, encrypted unless the url is http."""
     parts = urlsplit(url)
     host = parts.hostname or ""
     named = f"[{host}]" if ":" in host else host
     target = f"dns:///{named}:{parts.port or PORTS[parts.scheme]}"
-    options = (("grpc.max_receive_message_length", cap), ("grpc.enable_retries", 0))
+    options = (("grpc.max_receive_message_length", cap),)
     if parts.scheme == "http":
-        return aio.insecure_channel(target, options=options)
-    return aio.secure_channel(target, grpc.ssl_channel_credentials(), options=options)
+        return grpc.insecure_channel(target, options=options)
+    return grpc.secure_channel(target, grpc.ssl_channel_credentials(), options=options)
 
 
-async def collect(call: Streamed, read_s: float, cap: int) -> tuple[list[bytes], Ended]:
-    """The replies as they arrive, until the service ends them, a wait runs out, or the cap."""
+def called(
+    wire: grpc.Channel, prepared: Prepared, metadata: Metadata, limit_s: float, cap: int
+) -> Sent:
+    """Every kind of method is the same on the wire: messages out, then replies in.
+
+    How the call ended is its status; at the cap it is cancelled, as a client may.
+    """
+    started = time.perf_counter()
+    start: grpc.StreamStreamMultiCallable[bytes, bytes] = wire.stream_stream(prepared.path)
+    call = start(iter(prepared.messages), timeout=limit_s, metadata=tuple(metadata))
     replies: list[bytes] = []
-    got = 0
-    ended: Ended = "cap"
-    while got < cap:
-        try:
-            reply = await asyncio.wait_for(call.read(), read_s)
-        except TimeoutError:
-            ended = "deadline"
-            break
-        except aio.AioRpcError as error:
-            ended = CUT.get(error.code(), "closed")
-            break
-        if not isinstance(reply, bytes):
-            ended = "closed"
-            break
-        replies.append(reply)
-        got += len(reply)
-    return replies, ended
+    left = cap
+    with suppress(grpc.RpcError):
+        for reply in call:
+            replies.append(reply)
+            left -= len(reply)
+            if left <= 0:
+                call.cancel()
+                break
+    return Sent(
+        headers=[*call.initial_metadata()],
+        replies=replies,
+        trailers=[*call.trailing_metadata()],
+        status=call.code(),
+        reason=call.details() or "",
+        elapsed_ms=round((time.perf_counter() - started) * 1000),
+    )
 
 
 async def send(prepared: Prepared, headers: dict[str, str], timeouts: Timeouts, cap: int) -> Sent:
-    """Every kind of method is the same on the wire: messages out, then replies in.
+    """The call, with the credential's headers in place of its own of those names.
 
-    The credential's headers are merged last, so the call's own never stand beside them.
+    Closing the wire ends it, so that a caller who stops waiting stops the service too.
     """
-    started = time.perf_counter()
-    metadata = tuple({**prepared.headers, **headers}.items())
-    async with opened(prepared.url, cap) as wire:
-        try:
-            await asyncio.wait_for(wire.channel_ready(), timeouts.connect_s)
-        except TimeoutError as error:
-            message = f"no connection within {timeouts.connect_s:g} s"
-            raise Refused(Refusal.UNREACHABLE, message) from error
-        start: aio.StreamStreamMultiCallable[bytes, bytes] = wire.stream_stream(prepared.path)
-        call = start(iter(prepared.messages), timeout=timeouts.total_s, metadata=metadata)
-        replies, ended = await collect(call, timeouts.read_s, cap)
-        elapsed_ms = round((time.perf_counter() - started) * 1000)
-        if ended in {"cap", "deadline"}:
-            call.cancel()
-            if not replies:
-                raise Refused(Refusal.UNREACHABLE, "no answer within the call's deadline")
-            return Sent(replies, ended, elapsed_ms)
-        reason = await call.details() or ""
-        if ended == "dropped" and not replies:
-            raise Refused(Refusal.UNREACHABLE, reason)
-        given = [*await call.initial_metadata(), *await call.trailing_metadata()]
-        return Sent(replies, ended, elapsed_ms, await call.code(), reason, given)
+    own = [(name, value) for name, value in prepared.headers if name not in headers]
+    metadata = [*own, *headers.items()]
+    wire = opened(prepared.url, cap)
+    try:
+        # In a thread, since Google's asyncio client loses the status of a service that ends a call
+        # before it has read it all: grpc/grpc issue 36066.
+        return await asyncio.to_thread(called, wire, prepared, metadata, timeouts.total_s, cap)
+    finally:
+        wire.close()

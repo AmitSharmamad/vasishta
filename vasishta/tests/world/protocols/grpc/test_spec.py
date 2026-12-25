@@ -1,19 +1,18 @@
 """A gRPC spec read: one document per method with its whole contract, and what is refused."""
 
 import json
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
 from pydantic import HttpUrl, JsonValue
 
 from tests.world.protocols.grpc.notes import KEY, PUBLIC, proto, spec
-from vasishta.config import load
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.protocols.grpc.call import GrpcCall
 from vasishta.world.protocols.grpc.checks import check
 from vasishta.world.protocols.grpc.config import GrpcConfig
-from vasishta.world.protocols.grpc.result import kept, read
-from vasishta.world.protocols.grpc.send import Sent
+from vasishta.world.protocols.grpc.result import kept
 from vasishta.world.protocols.grpc.spec import describe
 from vasishta.world.security.api.key import Key
 from vasishta.world.security.auth import Auth
@@ -49,14 +48,36 @@ def test_each_method_is_a_document_and_a_type_that_holds_itself_is_spelled_once(
     keys = ["notes.Notes/Echo", "notes.Notes/List", "notes.Notes/Join", "notes.Notes/Chat"]
     assert [one.key for one in described.documents] == keys
     echo, listed, join, _ = [json.loads(one.content) for one in described.documents]
+    assert "rpc Echo" in echo["api"].pop("proto")
     assert (echo["summary"], echo["description"]) == ("Say it back.", "Say it back. Word for word.")
     types = {"notes.Note": SHAPE}
-    api = {"tool": "grpc", "method": keys[0], "message": SHAPE, "types": types, "proto": proto()}
+    api = {"tool": "grpc", "method": keys[0], "message": SHAPE, "types": types}
     assert echo["api"] == api
     assert (listed["summary"], listed["api"]["replies"]) == ("List", "many")
     assert join["api"]["message"] == [SHAPE]
     searchable = described.documents[0].searchable
     assert searchable.startswith("notes.Notes/Echo Say it back. Word for word. name size")
+
+
+def test_a_vendor_may_give_several_files_each_by_the_path_it_is_imported_by() -> None:
+    types = 'syntax = "proto3"; package kinds.v1; message Color { string name = 1; }'
+    service = """syntax = "proto3";
+    package paint;
+    import "kinds/v1/color.proto";
+    service Paint { rpc Mix(stream kinds.v1.Color) returns (kinds.v1.Color); }
+    """
+    files = {"paint.proto": service, "kinds/v1/color.proto": types}
+    (mix,) = describe(changed(proto=files)).documents
+    api = json.loads(mix.content)["api"]
+    assert (mix.key, api["message"]) == ("paint.Paint/Mix", [{"name?": "string"}])
+    assert "does not compile" in refused(changed(proto={"paint.proto": service})).message
+
+
+def test_a_path_that_leads_out_of_its_folder_is_refused(folder: Path) -> None:
+    outside = folder / "outside.proto"
+    for path in (str(outside), "../../outside.proto", "", "a\0b"):
+        assert "no path of a .proto file" in refused(changed(proto={path: proto()})).message
+    assert not outside.exists()
 
 
 def test_the_config_is_the_url_and_calls_are_bound_to_its_host_whatever_the_file_says() -> None:
@@ -83,27 +104,20 @@ def test_a_spec_that_is_not_one_is_refused_by_what_is_wrong() -> None:
     assert "nothing to call" in refused(changed(proto='syntax = "proto3";')).message
 
 
-def test_metadata_is_kept_as_text_repeats_joined_and_no_secret_echoed() -> None:
+def test_metadata_is_kept_bytes_as_base64_repeats_joined_and_no_secret_echoed() -> None:
     given: list[tuple[str, str | bytes]] = [
         ("a", "1"),
         ("a", "2"),
         ("trace-bin", b"x"),
         ("echo", "token shh"),
+        ("echo-bin", b"token shh"),
     ]
-    assert kept(given, ["shh"]) == {"a": "1, 2"}
+    assert kept(given, ["shh"]) == {"a": "1, 2", "trace-bin": "eA=="}
 
 
-def test_a_reply_that_is_not_the_methods_type_is_refused() -> None:
+def test_a_service_with_no_way_to_be_called_is_refused() -> None:
     config = GrpcConfig(url=HttpUrl(URL), version="1", hash="h")
-    proven = Auth(
-        id=uuid4(),
-        kind="api",
-        config=Key(allowed_hosts=["notes.example.test"], place="header", name="authorization"),
-    )
     asked = GrpcCall(service="notes", method="notes.Notes/Echo", message={"name": "a"})
-    prepared = check(asked, config, proven, proto())
-    with pytest.raises(Refused, match=r"notes\.Note we can read"):
-        read(Sent([b"\xff\xff"], "closed", 1), prepared, [], load(), 1000)
     unproven = Auth(id=uuid4(), kind="api", config=Token(header="X"))
     with pytest.raises(Refused, match="no way to be called"):
         check(asked, config, unproven, proto())

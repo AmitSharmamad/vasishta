@@ -116,7 +116,7 @@ async def test_errors_under_200_are_a_failure_and_beside_data_are_not(
     vendor.answer = (200, JSON, json.dumps(partial).encode())
     some = await graphql(host, connection, user, call())
     assert (some.failed, some.data, some.errors) == (False, partial["data"], partial["errors"])
-    assert some.body == {"extensions": {"cost": 3}}
+    assert some.extensions == {"cost": 3}
 
 
 async def test_an_answer_that_is_not_graphqls_comes_back_as_it_came(
@@ -130,10 +130,10 @@ async def test_an_answer_that_is_not_graphqls_comes_back_as_it_came(
         vendor.answer = (status, kind, raw)
         came = await graphql(host, connection, user, call())
         assert (came.status, came.data, came.errors, came.body) == (status, None, [], body)
-        assert came.failed is (status != 200)
+        assert came.failed
 
 
-async def test_a_long_answer_is_a_file_with_the_first_errors_beside_it(
+async def test_a_long_answer_is_a_file_with_every_error_beside_it(
     host: Host, connection: Connection, user: UUID, vendor: Vendor
 ) -> None:
     data = {"rows": ["x" * 100] * 500}
@@ -141,7 +141,7 @@ async def test_a_long_answer_is_a_file_with_the_first_errors_beside_it(
     long = {"data": data, "errors": errors}
     vendor.answer = (200, JSON, json.dumps(long).encode())
     came = await graphql(host, connection, user, call())
-    assert (came.data, came.errors) == (None, errors[:10])
+    assert (came.data, came.errors) == (None, errors)
     assert came.file is not None
     assert json.loads((host.config.files / Path(came.file.path).name).read_text()) == long
     whole = await graphql(host, connection, user, call(), offload=False)

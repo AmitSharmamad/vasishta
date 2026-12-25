@@ -3,11 +3,22 @@
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
+from uuid import UUID
 
+import httpx
 from graphql import build_schema, graphql_sync
-from pydantic import JsonValue
+from pydantic import HttpUrl, JsonValue
 
 from tests.world.fakes import Embedder, Receive, Scope, Send, body_of, reply
+from vasishta.config import load
+from vasishta.world.protocols.graphql.call import GraphqlCall
+from vasishta.world.protocols.graphql.checks import check
+from vasishta.world.protocols.graphql.config import GraphqlConfig
+from vasishta.world.protocols.graphql.result import GraphqlResponse, read
+from vasishta.world.protocols.graphql.send import build, send
+from vasishta.world.security.api.public import Public
+from vasishta.world.security.auth import Auth
 
 SCHEMA = '''
 """When it was, as ISO 8601."""
@@ -92,16 +103,21 @@ class Vendor:
     """Runs what it is posted against the schema; an answer set by the test goes out instead."""
 
     seen: list[tuple[dict[str, str], dict[str, JsonValue]]] = field(default_factory=list)
+    methods: list[str] = field(default_factory=list)
+    #: The body of the last call, byte for byte.
+    raw: bytes = b""
     answer: Answer | None = None
 
     async def app(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["path"] == "/v1/embeddings":
             await Embedder().app(scope, receive, send)
             return
-        assert (scope["method"], scope["path"]) == ("POST", "/graphql")
+        self.methods.append(str(scope["method"]))
+        assert scope["path"] == "/graphql"
         raw = scope["headers"]
         assert isinstance(raw, list)
-        body = json.loads(await body_of(receive))
+        self.raw = await body_of(receive)
+        body = json.loads(self.raw)
         self.seen.append(({k.decode(): v.decode() for k, v in raw}, body))
         await reply(send, *(self.answer or self.run(body)))
 
@@ -111,3 +127,15 @@ class Vendor:
         query = str(body["query"])
         result = graphql_sync(build_schema(SCHEMA), query, ROOT, variable_values=variables)
         return 200, b"application/json", json.dumps(result.formatted).encode()
+
+
+async def asked(vendor: Vendor, folder: Path, query: str, **parts: object) -> GraphqlResponse:
+    """One call through the tool's own steps, to a service that takes no sign-in."""
+    call = GraphqlCall.model_validate({"service": "notes", "query": query, **parts})
+    service = GraphqlConfig(url=HttpUrl(URL), version="1", hash="h")
+    auth = Auth(id=UUID(int=0), kind="api", config=Public(allowed_hosts=["notes.example.test"]))
+    config = load().model_copy(update={"files": folder})
+    http = httpx.AsyncClient(transport=httpx.ASGITransport(app=vendor.app))
+    prepared = check(call, service, auth)
+    sent = await send(http, build(http, prepared), prepared.timeouts, config.body_bytes)
+    return read(sent, [], config, config.response_chars)

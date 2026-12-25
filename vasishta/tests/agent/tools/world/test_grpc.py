@@ -104,7 +104,7 @@ async def test_a_nested_message_goes_out_as_its_type_and_comes_back_the_same(
     host: Host, connection: Connection, user: UUID, vendor: Vendor
 ) -> None:
     response = await grpc(host, connection, user, call(message=NESTED))
-    assert (response.status, response.ended, response.body) == ("OK", "closed", NESTED)
+    assert (response.status, response.body) == ("OK", NESTED)
     ((name, sent, told),) = vendor.seen
     assert (name, told) == ("Echo", [NESTED])
     assert sent["authorization"] == "token ghp_abc"
@@ -129,7 +129,7 @@ async def test_a_call_that_does_not_fit_is_named_and_never_sent(
         (call(message={"title": "x"}), "title"),
         (call(message={"kids": [{"size": "many"}]}), "size"),
         (call("Nothing"), "notes.Notes/Nothing"),
-        (call(message=[{"name": "a"}]), "one message"),
+        (call(message=[{"name": "a"}]), "an object of notes.Note"),
     ]
     for asked, said in wrong:
         refused = await failed(host, connection, user, asked)
@@ -165,23 +165,24 @@ async def test_each_scheme_goes_as_metadata_and_a_public_service_sends_none(
     assert not {"authorization", "x-key"} & set(vendor.seen[-1][1])
 
 
-async def test_only_allowed_headers_go_and_never_one_beside_the_credential(
-    host: Host, connection: Connection, vendor: Vendor, url: str
+async def test_every_header_goes_as_written_and_never_one_beside_the_credential(
+    host: Host, connection: Connection, user: UUID, vendor: Vendor
 ) -> None:
-    await installed(host, connection, url, KEY)
-    scheme = Key(
-        allowed_hosts=["127.0.0.1"],
-        allowed_headers=["X-Team", "X-Trace-Bin", "Authorization"],
-        place="header",
-        name="Authorization",
-        prefix="token",
-    )
-    user = await holding(host, connection, "ghp_abc", scheme)
-    headers = {"X-Team": "red", "X-Other": "no", "X-Trace-Bin": "no", "Authorization": "mine"}
+    headers = {"X-Team": "red, blue", "X-Trace-Bin": "AAEC", "Authorization": "mine"}
     await grpc(host, connection, user, call(headers=headers))
-    sent = vendor.seen[0][1]
-    assert (sent["x-team"], sent["authorization"]) == ("red", "token ghp_abc")
-    assert not {"x-other", "x-trace-bin"} & set(sent)
+    arrived = [vendor.seen[0][1][name.lower()] for name in headers]
+    assert arrived == ["red, blue", str(b"\x00\x01\x02"), "token ghp_abc"]
+
+
+async def test_a_header_grpc_does_not_take_is_never_sent(
+    host: Host, connection: Connection, user: UUID, vendor: Vendor
+) -> None:
+    refused = await failed(host, connection, user, call(headers={"trace-bin": "not base64!"}))
+    assert refused.message == "trace-bin holds bytes; give base64"
+    for headers in ({"x team": "red"}, {"x-team": "red\nblue"}, {":authority": "elsewhere"}):
+        answered = await grpc(host, connection, user, call(headers=headers))
+        assert (answered.status, answered.reason) == ("INTERNAL", "Invalid metadata")
+    assert vendor.seen == []
 
 
 async def test_the_secret_never_comes_back(host: Host, connection: Connection, user: UUID) -> None:

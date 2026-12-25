@@ -39,8 +39,19 @@
       ]
     },
     "proto": {
-      "type": "string",
-      "description": "The vendor's .proto file, its text as it is. Search finds each method by its comment."
+      "description": "The vendor's .proto files, their text as it is: one as a string, or several by the path each is imported by, such as 'google/api/http.proto', with every file they import. Only google/protobuf/ is there already. Search finds each method by its comment.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      ]
     }
   },
   "$defs": {

@@ -138,9 +138,6 @@ ignore_imports = [
     "vasishta.world.protocols.webhook.register -> vasishta.world.protocols.rest.call",
     "vasishta.world.protocols.webhook.register -> vasishta.world.protocols.rest.result",
     "vasishta.world.protocols.grpc.result -> vasishta.world.protocols.rest.result",
-    "vasishta.world.protocols.graphql.checks -> vasishta.world.protocols.rest.checks",
-    "vasishta.world.protocols.graphql.result -> vasishta.world.protocols.rest.result",
-    "vasishta.world.protocols.graphql.result -> vasishta.world.protocols.rest.send",
     "vasishta.world.services.registry -> vasishta.world.protocols.rest.config",
     "vasishta.world.services.registry -> vasishta.world.databases.postgres.config",
 ]

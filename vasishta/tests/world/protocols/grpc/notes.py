@@ -18,6 +18,8 @@ Context = aio.ServicerContext[bytes, bytes]
 Told = dict[str, JsonValue]
 KEY = {"type": "key", "place": "header", "name": "Authorization", "prefix": "token"}
 PUBLIC = {"type": "public"}
+#: What an error carries beside its status: a hint, and the details a -bin name holds.
+HINTS = (("retry-after", "7"), ("grpc-status-details-bin", b"\x08\x05"))
 #: The vendor's .proto file, with a comment on Echo; METHODS is where more are put.
 PROTO = """syntax = "proto3";
 package notes;
@@ -65,6 +67,10 @@ def spec(url: str, auth: dict[str, str], *more: str) -> bytes:
 Note = GetMessageClass(pooled(compiled(proto())).FindMessageTypeByName("notes.Note"))
 
 
+#: What comes back for a note of this name where one note should: none, two, or no note at all.
+ODD = {"none": [], "two": [b"", b""], "unreadable": [b"\xff\xff"]}
+
+
 def said(raw: bytes) -> Told:
     told: Told = MessageToDict(Note.FromString(raw), preserving_proto_field_name=True)
     return told
@@ -81,6 +87,9 @@ class Vendor:
     seen: list[tuple[str, dict[str, str], list[Told]]] = field(default_factory=list)
     #: How long a slow answer takes, and the wait between the replies of a stream that drips.
     slow_s: float = 1.0
+    #: Set once a slow answer is being made, and once its caller left before it was ready.
+    busy: asyncio.Event = field(default_factory=asyncio.Event)
+    left: asyncio.Event = field(default_factory=asyncio.Event)
 
     async def met(self, asked: str, sent: dict[str, str], context: Context) -> None:
         """What a name stands for before any reply: a refusal, or a wait."""
@@ -90,8 +99,19 @@ class Vendor:
             await context.abort(grpc.StatusCode.NOT_FOUND, f"no note for {sent['authorization']}")
         if asked == "nowhere":
             await context.abort(grpc.StatusCode.NOT_FOUND, "no such note")
+        if asked in grpc.StatusCode.__members__:
+            await context.abort(grpc.StatusCode[asked], "said by the service", HINTS)
         if asked == "slow":
+            await self.wait()
+
+    async def wait(self) -> None:
+        """A slow answer being made, until it is ready or its caller leaves."""
+        self.busy.set()
+        try:
             await asyncio.sleep(self.slow_s)
+        except asyncio.CancelledError:
+            self.left.set()
+            raise
 
     async def answer(
         self, name: str, messages: list[bytes], context: Context
@@ -101,7 +121,7 @@ class Vendor:
         self.seen.append((name, sent, told))
         asked = str(told[0].get("name", "")) if told else ""
         await self.met(asked, sent, context)
-        for raw in messages:
+        for raw in ODD.get(asked, messages):
             yield note(name=f"you sent {sent['authorization']}") if asked == "secret" else raw
             if asked == "drip":
                 await asyncio.sleep(self.slow_s)
@@ -121,10 +141,10 @@ class Vendor:
         names = [str(said(raw)["name"]) async for raw in self.answer("Join", messages, context)]
         return note(name=" ".join(names))
 
-    async def echo(self, raw: bytes, context: Context) -> bytes:
+    async def echo(self, raw: bytes, context: Context) -> AsyncIterator[bytes]:
+        """Echo: its one note back, or for a note of an odd name what no vendor should send."""
         async for reply in self.answer("Echo", [raw], context):
-            return reply
-        return b""
+            yield reply
 
     async def listed(self, raw: bytes, context: Context) -> AsyncIterator[bytes]:
         async for reply in self.answer("List", [raw], context):
@@ -134,8 +154,8 @@ class Vendor:
         return grpc.method_handlers_generic_handler(
             "notes.Notes",
             {
-                "Echo": grpc.unary_unary_rpc_method_handler(self.echo),
-                "Later": grpc.unary_unary_rpc_method_handler(self.echo),
+                "Echo": grpc.unary_stream_rpc_method_handler(self.echo),
+                "Later": grpc.unary_stream_rpc_method_handler(self.echo),
                 "List": grpc.unary_stream_rpc_method_handler(self.listed),
                 "Join": grpc.stream_unary_rpc_method_handler(self.joined),
                 "Chat": grpc.stream_stream_rpc_method_handler(self.every),

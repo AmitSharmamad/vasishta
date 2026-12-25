@@ -10,9 +10,9 @@ from vasishta.host import Host
 from vasishta.world.core.refusals import Refusal, Refused
 from vasishta.world.protocols.graphql.call import GraphqlCall, reads
 from vasishta.world.protocols.graphql.checks import check
+from vasishta.world.protocols.graphql.credential import credential
 from vasishta.world.protocols.graphql.result import GraphqlResponse, read
-from vasishta.world.protocols.rest.credential import credential
-from vasishta.world.protocols.rest.send import apply, build, send
+from vasishta.world.protocols.graphql.send import apply, build, send
 from vasishta.world.security.auth import Auth
 from vasishta.world.services.service import Service
 
@@ -44,7 +44,7 @@ async def graphql[Row](
     prepared = check(call, service.config, auth)
     request = build(host.http, prepared)
     attached = await credential(host, connection, auth, user_id, request)
-    apply(request, prepared.query, attached.attachment)
+    apply(request, attached.attachment)
     sent = await send(host.http, request, prepared.timeouts, host.config.body_bytes)
     limit = host.config.response_chars if offload else sys.maxsize
     response = read(sent, attached.secrets, host.config, limit)
