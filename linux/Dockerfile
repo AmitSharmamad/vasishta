@@ -162,12 +162,13 @@ RUN dpkg-deb --build --root-owner-group /deb /vasishta.deb
 # The image: the desktop, then the two .debs installed in it.
 FROM debian:trixie-slim
 
-# The desktop and two of its programs, then what shows it: a display with no screen
-# (tigervnc), the page that draws it (novnc) and the socket between them (websockify).
+# The desktop, two of its programs and its keychain, where an app saves the user's sign-in
+# (gnome-keyring). Then what shows it: a display with no screen (tigervnc), the page that
+# draws it (novnc) and the socket between them (websockify).
 # xinit starts the display and then the desktop on it; dbus-x11 gives the desktop its
 # message bus, since no service manager runs in a container.
 RUN apt-get update \
- && apt-get install -y xfce4 xfce4-terminal mousepad \
+ && apt-get install -y xfce4 xfce4-terminal mousepad gnome-keyring \
         tigervnc-standalone-server novnc websockify xinit dbus-x11 \
  && rm -rf /var/lib/apt/lists/*
 
